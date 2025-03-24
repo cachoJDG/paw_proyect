@@ -1,24 +1,27 @@
-package ar.itba.edu.paw.models;
+package ar.edu.itba.paw.models;
 
 public class User {
-    private String email;
 
-    private String password;
+    private final String username;
 
-    public User(String email, String password) {
-        this.email = email;
-        this.password = password;
+    private final long id;
+
+    public User(final long id, final String username) {
+        this.username = username;
+
+        this.id = id;
+    }
+    public User(final String username, final String password) {
+       this(0, username);
     }
 
-    public String getEmail() {
-        return email;
+    public long getId() {
+        return id;
     }
 
-    public String getPassword() {
-        return password;
+
+    public String getusername() {
+        return username;
     }
 
-    public void setPassword(String password) {
-        this.password = password;
-    }
 }

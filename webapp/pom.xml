@@ -2,11 +2,12 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <artifactId>paw2025</artifactId>
+    <artifactId>paw-2025</artifactId>
     <groupId>ar.edu.itba.paw</groupId>
     <version>1.0-SNAPSHOT</version>
   </parent>
 
+  <groupId>ar.edu.itba.paw</groupId>
   <artifactId>webapp</artifactId>
   <version>1.0-SNAPSHOT</version>
   <packaging>war</packaging>
@@ -14,6 +15,8 @@
   <name>webapp Maven Webapp</name>
   <!-- FIXME change it to the project's website -->
   <url>http://www.example.com</url>
+
+
 
   <dependencies>
     <dependency>
@@ -25,36 +28,42 @@
       <groupId>javax.servlet</groupId>
       <artifactId>servlet-api</artifactId>
     </dependency>
-
     <dependency>
       <groupId>javax.servlet</groupId>
       <artifactId>jstl</artifactId>
     </dependency>
 
+      <dependency>
+        <groupId>${project.groupId}</groupId>
+        <artifactId>models</artifactId>
+        <version>${project.version}</version>
+      </dependency>
     <dependency>
-      <groupId>ar.edu.itba.paw</groupId>
+      <groupId>${project.groupId}</groupId>
       <artifactId>interfaces</artifactId>
-      <version>${parent.version}</version>
+        <version>${project.version}</version>
     </dependency>
-
     <dependency>
-      <groupId>ar.edu.itba.paw</groupId>
-      <artifactId>models</artifactId>
-      <version>${parent.version}</version>
-    </dependency>
-
-    <dependency>
-      <groupId>ar.edu.itba.paw</groupId>
+      <groupId>${project.groupId}</groupId>
       <artifactId>services</artifactId>
-      <version>${parent.version}</version>
+      <version>${project.version}</version>
       <scope>runtime</scope>
     </dependency>
-
     <dependency>
-      <groupId>ar.edu.itba.paw</groupId>
+      <groupId>${project.groupId}</groupId>
       <artifactId>persistence</artifactId>
-      <version>${parent.version}</version>
+      <version>${project.version}</version>
       <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-jdbc</artifactId>
+      <version>${org.springframework.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <version>${org.postgresql.version}</version>
     </dependency>
 
   </dependencies>
@@ -91,6 +100,11 @@
         <plugin>
           <artifactId>maven-deploy-plugin</artifactId>
           <version>3.1.2</version>
+        </plugin>
+        <plugin>
+          <groupId>org.eclipse.jetty</groupId>
+          <artifactId>jetty-server</artifactId>
+          <version>9.4.8.v20171121</version>
         </plugin>
       </plugins>
     </pluginManagement>
