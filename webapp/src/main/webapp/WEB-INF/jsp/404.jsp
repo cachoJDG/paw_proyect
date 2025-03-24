@@ -8,9 +8,9 @@
 <body>
 <div class="container">
   <h1 class="floating">404</h1>
-  <h2>SE TE FUE LARGA!</h2>
-  <p>No te rindas, vuelve al inicio y sigue compitiendo.</p>
-  <a href="/" class="back-home">🏆 VOLVER AL INICIO</a>
+  <h2>YOU'VE GONE TOO FAR!</h2>
+  <p>Don't give up, go back to the homepage and keep competing.</p>
+  <a href="/" class="back-home">🏆 GO BACK TO HOMEPAGE</a>
 </div>
 </body>
 </html>
