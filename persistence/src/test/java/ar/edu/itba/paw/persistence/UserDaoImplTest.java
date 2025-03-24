@@ -1,0 +1,98 @@
+package ar.edu.itba.paw.persistence;
+
+
+import org.junit.Assert;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.jdbc.Sql;
+import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.jdbc.JdbcTestUtils;
+import ar.edu.itba.paw.models.User;
+import javax.sql.DataSource;
+
+import java.util.Map;
+import java.util.Optional;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+
+@RunWith(SpringJUnit4ClassRunner.class)
+@ContextConfiguration(classes = TestConfig.class)
+
+@Sql("classpath:schema.sql")
+public class UserDaoImplTest {
+
+    private static final String USERNAME = "Username";
+
+    @Autowired
+    private DataSource ds;
+    @Autowired
+    private UserDaoImpl userDao;
+
+    private JdbcTemplate jdbcTemplate;
+    private SimpleJdbcInsert insert;
+
+    @Before
+    public void setUp() {
+        jdbcTemplate = new JdbcTemplate(ds);
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
+        insert = new SimpleJdbcInsert(ds).withTableName("users").usingGeneratedKeyColumns("id");
+    }
+
+    @Test
+    public void testCreateUser() {
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
+        final Optional<User> user = userDao.create(USERNAME);
+        assertNotNull(user);
+        Assert.assertTrue(user.isPresent());
+        assertEquals(USERNAME, user.get().getUsername());
+        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "users"));
+    }
+
+    @Test
+    public void testFindUserByUserIdExists() {
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
+        Number key = insert.executeAndReturnKey(Map.of("username", USERNAME));
+
+        final Optional<User> user = userDao.findById(key.longValue());
+        assertNotNull(user);
+        Assert.assertTrue(user.isPresent());
+        assertEquals(USERNAME, user.get().getUsername());
+    }
+
+    @Test
+    public void testFindUserByUserIdNotExists() {
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
+
+
+        final Optional<User> user = userDao.findById(1);
+        assertNotNull(user);
+        Assert.assertTrue(user.isEmpty());
+    }
+
+    @Test
+    public void testFindUserByUsernameExists() {
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
+        Number key = insert.executeAndReturnKey(Map.of("username", USERNAME));
+
+        final Optional<User> user = userDao.findByUsername(USERNAME);
+        assertNotNull(user);
+        Assert.assertTrue(user.isPresent());
+        assertEquals(USERNAME, user.get().getUsername());
+    }
+
+    @Test
+    public void testFindUserByUsernameNotExists() {
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
+
+
+        final Optional<User> user = userDao.findById(1);
+        assertNotNull(user);
+        Assert.assertTrue(user.isEmpty());
+    }
+}

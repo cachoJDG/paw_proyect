@@ -19,7 +19,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User createUser(String username) {
+    public Optional<User> createUser(String username) {
         return userDao.create(username);
     }
     @Override

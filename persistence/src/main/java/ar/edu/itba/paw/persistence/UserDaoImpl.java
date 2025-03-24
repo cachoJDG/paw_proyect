@@ -10,7 +10,6 @@ import org.springframework.stereotype.Repository;
 
 
 import javax.sql.DataSource;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -28,18 +27,15 @@ public class UserDaoImpl implements UserDao {
         insertUser = new SimpleJdbcInsert(jdbcTemplate)
                 .withTableName("users")
                 .usingGeneratedKeyColumns("id");
-        jdbcTemplate.execute("CREATE TABLE IF NOT EXISTS users ("
-        + "id SERIAL PRIMARY KEY, "
-        + "username varchar (100)"
-        + ")");
+
     }
 
     @Override
-    public User create(final String username) {
+    public Optional<User> create(final String username) {
         Map<String, Object> values = Map.of("username", username);
         Number key = insertUser.executeAndReturnKey(values);
         System.out.println("KEY" + key);
-        return new User(key.longValue(), username);
+        return Optional.of(new User(key.longValue(), username));
     }
 
 
@@ -47,9 +43,10 @@ public class UserDaoImpl implements UserDao {
 
     @Override
     public Optional<User> findById(final long id) {
-        return  jdbcTemplate.query("SELECT * FROM users WHERE Id =? ",new Object[] {id}, USER_MAPPER).stream().findFirst();
+        return jdbcTemplate.query("SELECT * FROM users WHERE id =? ",new Object[] {id}, USER_MAPPER).stream().findFirst();
     }
 
+    @Override
     public Optional<User> findByUsername(final String username) {
         return jdbcTemplate.query("SELECT * FROM users WHERE username =?",new Object[]{username} ,USER_MAPPER).stream().findFirst();
     }

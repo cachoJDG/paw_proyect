@@ -9,7 +9,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
-import java.util.function.Supplier;
+import java.util.Optional;
 
 @Controller
 public class HelloWorldController {
@@ -56,8 +56,8 @@ public class HelloWorldController {
     public ModelAndView register(@RequestParam(value = "username", required = true) final String username,
                                  @RequestParam(value = "password", required = true) final String password)
     {
-        final User user = userService.createUser(username);
-        return new ModelAndView("redirect:/"+user.getId());
+        final Optional<User> user = userService.createUser(username);
+        return new ModelAndView("redirect:/"+ user.get().getId());
     }
 
     @RequestMapping(value = "/register", method = RequestMethod.GET)

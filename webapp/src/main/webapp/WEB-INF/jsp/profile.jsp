@@ -6,7 +6,7 @@
     <link href="/css/main.css" rel="stylesheet">
 </head>
 <body>
-<h2>Hello <c:out value="${user.getusername()}" escapeXml="true"/></h2>
+<h2>Hello <c:out value="${user.username}" escapeXml="true"/></h2>
 <h2>ID: <c:out value="${user.id}" escapeXml="true"/></h2>
 </body>
 </html>

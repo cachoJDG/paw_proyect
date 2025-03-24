@@ -20,7 +20,7 @@ public class User {
     }
 
 
-    public String getusername() {
+    public String getUsername() {
         return username;
     }
 
