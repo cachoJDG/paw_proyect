@@ -27,9 +27,5 @@ public class UserServiceImpl implements UserService {
         return userDao.findById(id);
     }
 
-    @Override
-    public User register(String username) {
-        return userDao.create(username);
-    }
 
 }

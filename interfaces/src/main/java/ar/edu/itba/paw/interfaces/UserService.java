@@ -8,5 +8,4 @@ public interface UserService {
     User createUser(String username);
     Optional<User> findUserById(long id);
 
-    User register(String username);
 }

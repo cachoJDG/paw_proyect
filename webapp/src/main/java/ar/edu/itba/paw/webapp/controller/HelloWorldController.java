@@ -56,7 +56,7 @@ public class HelloWorldController {
     public ModelAndView register(@RequestParam(value = "username", required = true) final String username,
                                  @RequestParam(value = "password", required = true) final String password)
     {
-        User user = userService.createUser(username);
+        final User user = userService.createUser(username);
         return new ModelAndView("redirect:/"+user.getId());
     }
 
@@ -66,18 +66,10 @@ public class HelloWorldController {
         return mav;
     }
 
-//    @RequestMapping(value = "/create", method = {RequestMethod.POST})
-//    public ModelAndView register(@RequestParam(name = "username", required = true) String username){
-//        final User user = userService.register(username);
-//        return new ModelAndView("redirect:/"+user.getId());
-//    }
-
-
 
     @ExceptionHandler(UserNotfoundException.class)
     @ResponseStatus(code = HttpStatus.NOT_FOUND)
     public ModelAndView my404(){
-        final ModelAndView mav = new ModelAndView("404");
-        return mav;
+        return new ModelAndView("404");
     }
 }
