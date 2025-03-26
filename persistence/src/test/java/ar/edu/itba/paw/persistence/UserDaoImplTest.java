@@ -23,8 +23,7 @@ import static org.junit.Assert.assertNotNull;
 
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
-
-@Sql("classpath:schema.sql")
+//@Sql("classpath:schema.sql") // this is if i need the table to not be empty
 public class UserDaoImplTest {
 
     private static final String USERNAME = "Username";

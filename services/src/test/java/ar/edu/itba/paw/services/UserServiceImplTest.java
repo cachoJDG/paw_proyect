@@ -20,9 +20,6 @@ public class UserServiceImplTest {
     private static final String USERNAME = "username";
 
 
-
-
-
     @InjectMocks
     private UserServiceImpl userService;
 
