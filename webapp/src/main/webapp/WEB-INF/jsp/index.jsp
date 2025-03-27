@@ -3,7 +3,7 @@
 <head>
     <title>SportTrack - Your Sports Community</title>
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" type="text/css" href="/css/main.css">
+    <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/main.css">
 </head>
 <body>
 
@@ -14,6 +14,7 @@
             <li><a href="#">Home</a></li>
             <li><a href="#">How It Works</a></li>
             <li><a href="#">Login</a></li>
+            <li><a href="#">About us</a></li>
             <li><a href="#" class="btn-register">Sign Up</a></li>
         </ul>
     </nav>

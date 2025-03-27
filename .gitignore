@@ -50,3 +50,6 @@ Thumbs.db
 
 # Tomcat
 .smarttomcat/
+
+# Our
+./webapp/src/main/java/resources/application.properties
