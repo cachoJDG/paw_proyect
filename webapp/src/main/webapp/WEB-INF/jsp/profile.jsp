@@ -1,12 +1,11 @@
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
 <html>
 <head>
-    <link href="${pageContext.request.contextPath}/css/main.css" rel="stylesheet">
+    <link rel="stylesheet" href="<c:url value="${pageContext.request.contextPath}/css/main.css"/>" />
 </head>
 <body>
-<h2>Hello <c:out value="${user.username}" escapeXml="true"/></h2>
-<h2>ID: <c:out value="${user.id}" escapeXml="true"/></h2>
+<h2><spring:message code="user.greeting" arguments="${user.username}"/></h2>
+<h5><spring:message code="user.id" arguments="${user.id}"/></h5>
 </body>
 </html>

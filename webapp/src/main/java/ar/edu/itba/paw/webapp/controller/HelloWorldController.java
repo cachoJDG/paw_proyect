@@ -3,12 +3,15 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
+import ar.edu.itba.paw.webapp.form.UserForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.validation.Valid;
 import java.util.Optional;
 
 @Controller
@@ -32,10 +35,9 @@ public class HelloWorldController {
 //        return mav;
 //    }
     @RequestMapping("/")
-    public ModelAndView index()
+    public ModelAndView index(@ModelAttribute("registerForm") final UserForm form)
     {
-        final ModelAndView mav = new ModelAndView("index");
-        return mav;
+        return new ModelAndView("index");
     }
 
     @RequestMapping("/{id:\\d+}")
@@ -56,15 +58,20 @@ public class HelloWorldController {
 //    }
 
     @RequestMapping(value = "/register", method = RequestMethod.POST)
-    public ModelAndView register(@RequestParam(value = "username", required = true) final String username,
-                                 @RequestParam(value = "password", required = true) final String password)
+    public ModelAndView register(@Valid @ModelAttribute("registerForm") final UserForm
+                                             form, final BindingResult errors)
     {
-        final Optional<User> user = userService.createUser(username);
-        return new ModelAndView("redirect:/"+ user.get().getId());
+        if (errors.hasErrors()) {
+            return registerForm(form);
+        }
+        final Optional<User> u = userService.createUser(form.getUsername());
+
+        return new ModelAndView("redirect:/"+ u.get().getId());
     }
 
     @RequestMapping(value = "/register", method = RequestMethod.GET)
-    public ModelAndView registerForm(){
+    public ModelAndView registerForm(@Valid @ModelAttribute("registerForm") final UserForm form)
+    {
         final ModelAndView mav = new ModelAndView("register");
         return mav;
     }

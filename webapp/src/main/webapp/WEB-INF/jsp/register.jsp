@@ -1,24 +1,38 @@
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
 
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <html>
+<head>
+    <link rel="stylesheet" href="<c:url value="${pageContext.request.contextPath}/css/main.css"/>" />
+</head>
 <body>
-<h2>Register!</h2>
-<c:url var="registerUrl" value="/register" />
-<form action="${registerUrl}" method="post">
+<h2><spring:message code="register.title"/> </h2>
+<h4><spring:message code="register.subtitle"/></h4>
+<c:url value="/register" var="postPath"/>
+<form:form modelAttribute="registerForm" action="${postPath}" method="post">
     <div>
-        <label>username:
-            <input type="text" name="username"/>
-        </label>
+        <form:label path="username">
+            <spring:message code="register.form.username"/>
+        </form:label>
+        <form:input type="text" path="username"/>
+        <form:errors path="username" cssClass="formError" element="p"/>
     </div>
     <div>
-        <label>Password:
-            <input type="password" name="password"/>
-        </label>
+        <form:label path="password">Password: </form:label>
+        <form:input type="password" path="password" />
+        <form:errors path="password" cssClass="formError" element="p"/>
     </div>
     <div>
-        <input type="submit" value="Les go!"/>
+        <form:label path="repeatPassword">Repeat password: </form:label>
+        <form:input type="password" path="repeatPassword"/>
+        <form:errors path="repeatPassword" cssClass="formError" element="p"/>
     </div>
-</form>
+    <div>
+        <input type="submit" value="Register!"/>
+    </div>
+</form:form>
 </body>
 </html>
