@@ -33,7 +33,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
     public ViewResolver viewResolver() {
         final InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
         viewResolver.setViewClass(JstlView.class);
-        viewResolver.setPrefix("WEB-INF/jsp/");
+        viewResolver.setPrefix("/WEB-INF/jsp/");
         viewResolver.setSuffix(".jsp");
         return viewResolver;
     }
@@ -69,6 +69,10 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         dataSource.setUrl("jdbc:postgresql://localhost/paw");
         dataSource.setUsername("postgres");
         dataSource.setPassword("postgres");
+
+//        dataSource.setUrl("jdbc:postgresql://localhost/paw-2025a-07");
+//        dataSource.setUsername("paw-2025a-07");
+//        dataSource.setPassword("tmrc1EA5c");
         return dataSource;
     }
 

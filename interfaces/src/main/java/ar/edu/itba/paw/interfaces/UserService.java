@@ -8,4 +8,5 @@ public interface UserService {
     Optional<User> createUser(String username);
     Optional<User> findUserById(long id);
 
+    Optional<User> findUserByUsername(String username);
 }

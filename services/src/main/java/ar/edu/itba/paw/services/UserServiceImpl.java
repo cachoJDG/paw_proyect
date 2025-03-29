@@ -20,11 +20,17 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Optional<User> createUser(String username) {
-        return userDao.create(username);
+        Optional<User> user = userDao.create(username);
+        return user;
     }
     @Override
     public Optional<User> findUserById(long id) {
         return userDao.findById(id);
+    }
+
+    @Override
+    public Optional<User> findUserByUsername(String username) {
+        return userDao.findByUsername(username);
     }
 
 
