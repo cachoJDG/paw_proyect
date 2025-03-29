@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.Session;
 import ar.edu.itba.paw.models.SessionDetails;
 import ar.edu.itba.paw.models.Sports;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface SessionDao {
@@ -12,4 +13,6 @@ public interface SessionDao {
     Optional<Session> findSessionById(long id);
 
     Optional<Session> create(long creatorId, String description, String location, Sports sport, short maxPlayers);
+
+    List<SessionDetails> getAllSession();
 }

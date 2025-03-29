@@ -24,7 +24,7 @@
     <div class="hero-text">
         <h1>Improve your performance and find playing partners!</h1>
         <p>Track your progress, form teams, and challenge other athletes.</p>
-        <a href="#" class="btn-primary">Get Started</a>
+        <a href="${pageContext.request.contextPath}/session/" class="btn-primary">Get Started</a>
     </div>
 </section>
 
