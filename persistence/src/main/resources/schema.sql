@@ -26,10 +26,14 @@ CREATE TABLE IF NOT EXISTS images (
 CREATE TABLE IF NOT EXISTS sport_session (
                                              s_id SERIAL PRIMARY KEY,
                                              sport VARCHAR(50),
-                                             creator_id INT REFERENCES user_accounts(u_id),
+                                             creator_id INT REFERENCES users(id),
                                              description TEXT,
-                                             location VARCHAR(100)
+                                             location VARCHAR(100),
+                                             date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                                             max_players INT DEFAULT 15
 );
+-- aca enrealidad deberia ser creator_id INT REFERENCES user_accounts(u_id)
+
 
 -- Usuarios por sesión (relación muchos a muchos)
 CREATE TABLE IF NOT EXISTS users_per_session (
@@ -37,6 +41,8 @@ CREATE TABLE IF NOT EXISTS users_per_session (
                                                  u_id INT REFERENCES user_accounts(u_id),
                                                  PRIMARY KEY (s_id, u_id)
 );
+
+
 
 
 -- Estadísticas por evento en una sesión

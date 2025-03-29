@@ -1,0 +1,73 @@
+package ar.edu.itba.paw.persistence;
+
+import ar.edu.itba.paw.models.Session;
+import ar.edu.itba.paw.models.SessionDetails;
+import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.persistenceinterface.SessionDao;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
+import org.springframework.stereotype.Repository;
+
+import javax.sql.DataSource;
+import java.time.Instant;
+import java.util.Date;
+import java.util.Map;
+import java.util.Optional;
+
+@Repository
+public class SessionDaoImpl implements SessionDao {
+
+    private final SimpleJdbcInsert insertSession;
+    private final JdbcTemplate jdbcTemplate;
+    private static final RowMapper<Session> SESSION_MAPPER = (rs, rowNum) -> new Session(rs.getLong("creator_id"),
+            rs.getString("description"),
+            rs.getString("location"),
+            Sports.valueOf(rs.getString("sport")),
+            rs.getLong("s_id"),
+            Date.from(Instant.ofEpochMilli(rs.getLong("date_created"))),
+            rs.getShort("max_players"));
+
+    private static final RowMapper<SessionDetails> SESSION_DETAILS_MAPPER
+        = ((rs, rowNum) -> new SessionDetails(new Session(
+            rs.getLong("creator_id"),
+            rs.getString("description"),
+            rs.getString("location"),
+            Sports.valueOf(rs.getString("sport")),
+            rs.getLong("s_id"),
+            Date.from(Instant.ofEpochMilli(rs.getLong("date_created"))),
+            rs.getShort("max_players")),
+            new User(rs.getLong("id"), rs.getString("username"))));
+
+    @Override
+    public Optional<SessionDetails> findSessionDetailsById(long s_id) {
+        return jdbcTemplate.query("SELECT * FROM sport_session join users on sport_session.creator_id = users.id WHERE s_id =? ",new Object[] {s_id}, SESSION_DETAILS_MAPPER).stream().findFirst();
+    }
+
+    @Override
+    public Optional<Session> findSessionById(long s_id) {
+        return jdbcTemplate.query("SELECT * FROM sport_session WHERE s_id =? ",new Object[] {s_id}, SESSION_MAPPER).stream().findFirst();
+    }
+
+    @Override
+    public Optional<Session> create(long creatorId, String description, String location, Sports sport,  short maxPlayers) {
+        Map<String, Object> values = Map.of("creator_id", creatorId,
+                "description", description,
+                "location", location,
+                "sport", sport,
+                "max_players", maxPlayers);
+        Number key = insertSession.executeAndReturnKey(values);
+        return Optional.of(new Session(creatorId,description,location,sport,key.longValue(),Date.from(Instant.now()), maxPlayers));
+    }
+
+    @Autowired
+    public SessionDaoImpl(final DataSource dataSource) {
+        jdbcTemplate = new JdbcTemplate(dataSource);
+        insertSession = new SimpleJdbcInsert(jdbcTemplate)
+                .withTableName("sport_session")
+                .usingGeneratedKeyColumns("s_id");
+    }
+
+}
