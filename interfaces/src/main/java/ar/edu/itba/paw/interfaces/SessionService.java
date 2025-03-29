@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.SessionDetails;
 import ar.edu.itba.paw.models.Sports;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 public interface SessionService {
@@ -24,6 +25,8 @@ public interface SessionService {
     );
 
     Optional<Session> findSessionById(long id);
+
+    List<SessionDetails> getAllSession();
 
     Optional<SessionDetails> findSessionDetailsById(long id);
 }

@@ -9,6 +9,7 @@ import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -58,6 +59,10 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.findSessionDetailsById(id);
     }
 
+    @Override
+    public List<SessionDetails> getAllSession() {
+        return sessionDao.getAllSession();
+    }
 
 
 }

@@ -35,6 +35,19 @@ public class SessionController {
         this.userService = userService;
     }
 
+    @RequestMapping(value = "/")
+    public ModelAndView allSessions(HttpSession session){
+
+        if(session.getAttribute("user") == null) {
+            return new ModelAndView("redirect:/login");
+        }
+
+        final ModelAndView mav = new ModelAndView("session/allSessions");
+        mav.addObject("sessions", sessionService.getAllSession());
+        return mav;
+    }
+
+
     @RequestMapping(value = "/create", method = RequestMethod.GET)
     public ModelAndView createForm(@ModelAttribute("sessionCreateForm") final SessionCreateForm form, HttpSession session)
     {

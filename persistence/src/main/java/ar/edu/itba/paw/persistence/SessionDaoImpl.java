@@ -14,6 +14,7 @@ import org.springframework.stereotype.Repository;
 import javax.sql.DataSource;
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -60,6 +61,11 @@ public class SessionDaoImpl implements SessionDao {
                 "max_players", maxPlayers);
         Number key = insertSession.executeAndReturnKey(values);
         return Optional.of(new Session(creatorId,description,location,sport,key.longValue(),Date.from(Instant.now()), maxPlayers));
+    }
+
+    @Override
+    public List<SessionDetails> getAllSession() {
+        return jdbcTemplate.query("SELECT * FROM sport_session JOIN users ON sport_session.creator_id = users.id", SESSION_DETAILS_MAPPER);
     }
 
     @Autowired
