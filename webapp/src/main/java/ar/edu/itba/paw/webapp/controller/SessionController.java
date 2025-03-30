@@ -35,7 +35,7 @@ public class SessionController {
         this.userService = userService;
     }
 
-    @RequestMapping(value = "/")
+    @RequestMapping(value = "/", method = RequestMethod.GET)
     public ModelAndView allSessions(HttpSession session){
 
         if(session.getAttribute("user") == null) {
@@ -88,13 +88,27 @@ public class SessionController {
         return mav;
     }
 
-
-
     @ModelAttribute("loggedUser")
     public User getLoggedUser(final HttpSession session) {
         return (User) session.getAttribute("user");
     }
 
 //    @RequestMapping(value = "/create-session", method = RequestMethod.GET)
+
+    @RequestMapping(value = "/session/join/{id:\\d+}", method = RequestMethod.POST)
+    public ModelAndView joinSession(@PathVariable("id") final long sessionId,HttpSession session)
+    {
+        if(session.getAttribute("user") == null) {
+            return new ModelAndView("redirect:/login");
+        }
+
+        User loggedUser = (User) session.getAttribute("user");
+
+        //Lllamo al userservice.join
+//        sessionService.joinSession(sessionId, loggedUser.getId());
+        //
+
+        return new ModelAndView("redirect:/session/" + sessionId);
+    }
 
 }
