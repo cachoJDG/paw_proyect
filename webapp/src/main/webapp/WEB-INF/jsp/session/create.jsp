@@ -37,7 +37,7 @@
     <form:errors path="maxPlayers" cssClass="formError" element="p"/>
   </div>
   <div>
-    <input type="submit" value="Create session! (needs i18n)"/>
+    <input type="submit" value="<spring:message code="session.create.form.submit"/>" />
   </div>
 </form:form>
 </body>
