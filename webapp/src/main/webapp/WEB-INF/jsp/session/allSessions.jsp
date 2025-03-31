@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <html>
 <head>
     <title>Sports Sessions</title>
@@ -23,16 +24,17 @@
                     <p><strong>🕒 Date Created:</strong> ${session.session.date_created}</p>
                 </div>
                 <p class="creator">Created by: <span>${session.creator.mail}</span></p>
-                <form action="<c:url value='/session/join/${session.session.s_id}' />" method="post">
+                <c:url value='/session/join/${session.session.s_id}' var="joinPath"/>
+                <form:form action="${joinPath}" method="post">
                     <button type="submit" class="join-btn">Join</button>
-                </form>
+                </form:form>
             </div>
         </c:forEach>
     </div>
 </div>
 
 <footer>
-    <p>&copy; 2024 Sports Sessions</p>
+    <p>&copy; 2025 SportsTrack&Meet</p>
 </footer>
 </body>
 </html>
