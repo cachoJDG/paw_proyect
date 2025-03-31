@@ -43,6 +43,9 @@ public class SessionDaoImpl implements SessionDao {
             rs.getShort("max_players")),
             new User(rs.getLong("id"), rs.getString("username"))));
 
+    private static final RowMapper<Long> USER_SESSION_MAPPER =
+            (rs, rowNum) -> rs.getLong("u_id");
+
     @Override
     public Optional<SessionDetails> findSessionDetailsById(long s_id) {
         return jdbcTemplate.query("SELECT * FROM sport_session join users on sport_session.creator_id = users.id WHERE s_id =? ",new Object[] {s_id}, SESSION_DETAILS_MAPPER).stream().findFirst();
@@ -71,9 +74,14 @@ public class SessionDaoImpl implements SessionDao {
 
     @Override
     public boolean joinSession(long userId, long sessionId) {
-        Map<String, Object> values = Map.of("user_id", userId,
-                "session_id", sessionId);
+        Map<String, Object> values = Map.of("u_id", userId,
+                "s_id", sessionId);
         return joinSession.execute(values) != 0;
+    }
+
+    @Override
+    public boolean isUserJoinedInSession(long userId, long sessionId) {
+        return jdbcTemplate.query("SELECT * FROM users_per_session WHERE u_id = ? AND s_id = ?", new Object[]{userId, sessionId}, USER_SESSION_MAPPER).stream().findFirst().isPresent();
     }
 
     @Autowired
@@ -84,10 +92,9 @@ public class SessionDaoImpl implements SessionDao {
                 .usingGeneratedKeyColumns("s_id");
 
         joinSession = new SimpleJdbcInsert(jdbcTemplate);
-        joinSession.withTableName("session_users")
-                .usingColumns("user_id", "session_id");
+        joinSession.withTableName("users_per_session")
+                .usingColumns("u_id", "s_id");
 
     }
-
 
 }

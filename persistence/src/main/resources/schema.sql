@@ -38,7 +38,8 @@ CREATE TABLE IF NOT EXISTS sport_session (
 -- Usuarios por sesión (relación muchos a muchos)
 CREATE TABLE IF NOT EXISTS users_per_session (
                                                  s_id INT REFERENCES sport_session(s_id),
-                                                 u_id INT REFERENCES user_accounts(u_id),
+                                                 u_id INT REFERENCES users(id),
+                                                -- u_id INT REFERENCES user_accounts(u_id),
                                                  PRIMARY KEY (s_id, u_id)
 );
 

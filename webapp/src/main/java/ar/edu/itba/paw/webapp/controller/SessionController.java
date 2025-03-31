@@ -95,19 +95,22 @@ public class SessionController {
 
 //    @RequestMapping(value = "/create-session", method = RequestMethod.GET)
 
-    @RequestMapping(value = "/session/join/{id:\\d+}", method = RequestMethod.POST)
-    public ModelAndView joinSession(@PathVariable("id") final long sessionId,HttpSession session)
-    {
-        if(session.getAttribute("user") == null) {
+    @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
+    public ModelAndView joinSession(@PathVariable("id") final long sessionId, HttpSession session) {
+        if (session.getAttribute("user") == null) {
             return new ModelAndView("redirect:/login");
         }
 
         User loggedUser = (User) session.getAttribute("user");
-        if (!sessionService.joinSession(loggedUser.getId(), sessionId)) {;
+
+        if (sessionService.isUserJoinedInSession(loggedUser.getId(), sessionId)) {
+            return new ModelAndView("redirect:/session/" + sessionId);
+        }
+
+        if (!sessionService.joinSession(loggedUser.getId(), sessionId)) {
             return new ModelAndView("redirect:/session/");
         }
 
         return new ModelAndView("redirect:/session/" + sessionId);
     }
-
 }
