@@ -60,6 +60,11 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
+    public boolean joinSession(long userId, long sessionId) {
+        return sessionDao.joinSession(userId, sessionId);
+    }
+
+    @Override
     public List<SessionDetails> getAllSession() {
         return sessionDao.getAllSession();
     }

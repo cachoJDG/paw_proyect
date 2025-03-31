@@ -23,7 +23,7 @@
                     <p><strong>🕒 Date Created:</strong> ${session.session.date_created}</p>
                 </div>
                 <p class="creator">Created by: <span>${session.creator.username}</span></p>
-                <button onclick="window.location.href='<c:url value='/session/${session.session.s_id}' />'" class="join-btn">Join</button>
+                <button onclick="window.location.href='<c:url value='/session/join/${session.session.s_id}' />'" class="join-btn">Join</button>
             </div>
         </c:forEach>
     </div>

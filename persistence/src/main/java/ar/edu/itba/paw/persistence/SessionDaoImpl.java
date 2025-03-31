@@ -22,6 +22,7 @@ import java.util.Optional;
 public class SessionDaoImpl implements SessionDao {
 
     private final SimpleJdbcInsert insertSession;
+    private final SimpleJdbcInsert joinSession;
     private final JdbcTemplate jdbcTemplate;
     private static final RowMapper<Session> SESSION_MAPPER = (rs, rowNum) -> new Session(rs.getLong("creator_id"),
             rs.getString("description"),
@@ -68,12 +69,25 @@ public class SessionDaoImpl implements SessionDao {
         return jdbcTemplate.query("SELECT * FROM sport_session JOIN users ON sport_session.creator_id = users.id", SESSION_DETAILS_MAPPER);
     }
 
+    @Override
+    public boolean joinSession(long userId, long sessionId) {
+        Map<String, Object> values = Map.of("user_id", userId,
+                "session_id", sessionId);
+        return joinSession.execute(values) != 0;
+    }
+
     @Autowired
     public SessionDaoImpl(final DataSource dataSource) {
         jdbcTemplate = new JdbcTemplate(dataSource);
         insertSession = new SimpleJdbcInsert(jdbcTemplate)
                 .withTableName("sport_session")
                 .usingGeneratedKeyColumns("s_id");
+
+        joinSession = new SimpleJdbcInsert(jdbcTemplate);
+        joinSession.withTableName("session_users")
+                .usingColumns("user_id", "session_id");
+
     }
+
 
 }

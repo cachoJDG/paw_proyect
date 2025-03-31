@@ -15,4 +15,6 @@ public interface SessionDao {
     Optional<Session> create(long creatorId, String description, String location, Sports sport, short maxPlayers);
 
     List<SessionDetails> getAllSession();
+
+    boolean joinSession(long userId, long sessionId);
 }

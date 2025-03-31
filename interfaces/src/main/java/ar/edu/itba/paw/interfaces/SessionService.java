@@ -30,5 +30,5 @@ public interface SessionService {
 
     Optional<SessionDetails> findSessionDetailsById(long id);
 
-    long joinSession(long userId, long sessionId);
+    boolean joinSession(long userId, long sessionId);
 }
