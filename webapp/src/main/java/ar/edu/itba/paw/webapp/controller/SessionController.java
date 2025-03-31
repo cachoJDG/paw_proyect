@@ -4,11 +4,9 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Session;
-import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
-import ar.edu.itba.paw.webapp.form.UserForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -72,7 +70,7 @@ public class SessionController {
             return createForm(form,session);
         }
         final Optional<Session> s = sessionService.createSession(
-                loggedUser.getId(),
+                loggedUser.getU_id(),
                 form.getDescription(),
                 form.getLocation(),
                 form.getSport(),
@@ -105,7 +103,7 @@ public class SessionController {
 
 
         //Should work with exceptions!
-         sessionService.joinSession(loggedUser.getId(), sessionId);
+         sessionService.joinSession(loggedUser.getU_id(), sessionId);
 
         return new ModelAndView("redirect:/session/" + sessionId);
     }

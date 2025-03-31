@@ -22,7 +22,7 @@
                     <p><strong>👥 Max Players:</strong> ${session.session.max_players}</p>
                     <p><strong>🕒 Date Created:</strong> ${session.session.date_created}</p>
                 </div>
-                <p class="creator">Created by: <span>${session.creator.username}</span></p>
+                <p class="creator">Created by: <span>${session.creator.mail}</span></p>
                 <form action="<c:url value='/session/join/${session.session.s_id}' />" method="post">
                     <button type="submit" class="join-btn">Join</button>
                 </form>

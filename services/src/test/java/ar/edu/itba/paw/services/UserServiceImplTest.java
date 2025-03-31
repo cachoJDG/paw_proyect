@@ -30,7 +30,7 @@ public class UserServiceImplTest {
     public void testCreateUser() {
         //1. SETUP
 
-        Mockito.when(mockDao.create(Mockito.eq(USERNAME))).thenReturn(Optional.of(new User(1, USERNAME)));
+        Mockito.when(mockDao.create(Mockito.eq(USERNAME))).thenReturn(Optional.of(new User(USERNAME,1, PASSWORD, null, null, null, null, null, 0)));
 
 
         // 2. "ejercito" la class under test
@@ -40,7 +40,7 @@ public class UserServiceImplTest {
         // 3. ASSERTS
         Assert.assertNotNull(maybeUser);
         Assert.assertTrue(maybeUser.isPresent());
-        Assert.assertEquals(USERNAME, maybeUser.get().getUsername());
+        Assert.assertEquals(USERNAME, maybeUser.get().getMail());
 
     }
     @Test

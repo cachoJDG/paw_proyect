@@ -20,6 +20,6 @@
 <h5><spring:message code="session.details.location" arguments="${sessionDetails.session.location}"/></h5>
 <h5><spring:message code="session.details.maxPlayers" arguments="${sessionDetails.session.max_players}"/></h5>
 <h5><spring:message code="session.details.date" arguments="${sessionDetails.session.date_created}"/></h5>
-<h1><spring:message code="session.details.createdBy" arguments="${sessionDetails.creator.username}"/></h1>
+<h1><spring:message code="session.details.createdBy" arguments="${sessionDetails.creator.mail}"/></h1>
 </body>
 </html>

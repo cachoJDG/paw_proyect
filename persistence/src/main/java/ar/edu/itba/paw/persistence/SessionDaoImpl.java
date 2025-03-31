@@ -30,7 +30,7 @@ public class SessionDaoImpl implements SessionDao {
             Sports.valueOf(rs.getString("sport")),
             rs.getLong("s_id"),
             Date.from(Instant.ofEpochMilli(rs.getLong("date_created"))),
-            rs.getShort("max_players"));
+            rs.getShort("max_participants"));
 
     private static final RowMapper<SessionDetails> SESSION_DETAILS_MAPPER
         = ((rs, rowNum) -> new SessionDetails(new Session(
@@ -40,15 +40,15 @@ public class SessionDaoImpl implements SessionDao {
             Sports.valueOf(rs.getString("sport")),
             rs.getLong("s_id"),
             Date.from(Instant.ofEpochMilli(rs.getLong("date_created"))),
-            rs.getShort("max_players")),
-            new User(rs.getLong("id"), rs.getString("username"))));
+            rs.getShort("max_participants")),
+            new User(rs.getString("mail"), rs.getLong("u_id"), rs.getString("password"), rs.getString("firstname"), rs.getString("lastname"), rs.getDate("birthdate"), rs.getString("gender"), rs.getString("language"), rs.getLong("image_id"))));
 
     private static final RowMapper<Long> USER_SESSION_MAPPER =
             (rs, rowNum) -> rs.getLong("u_id");
 
     @Override
     public Optional<SessionDetails> findSessionDetailsById(long s_id) {
-        return jdbcTemplate.query("SELECT * FROM sport_session join users on sport_session.creator_id = users.id WHERE s_id =? ",new Object[] {s_id}, SESSION_DETAILS_MAPPER).stream().findFirst();
+        return jdbcTemplate.query("SELECT * FROM sport_session join user_accounts ON sport_session.creator_id = user_accounts.u_id WHERE s_id =? ",new Object[] {s_id}, SESSION_DETAILS_MAPPER).stream().findFirst();
     }
 
     @Override
@@ -62,14 +62,14 @@ public class SessionDaoImpl implements SessionDao {
                 "description", description,
                 "location", location,
                 "sport", sport,
-                "max_players", maxPlayers);
+                "max_participants", maxPlayers);
         Number key = insertSession.executeAndReturnKey(values);
         return Optional.of(new Session(creatorId,description,location,sport,key.longValue(),Date.from(Instant.now()), maxPlayers));
     }
 
     @Override
     public List<SessionDetails> getAllSession() {
-        return jdbcTemplate.query("SELECT * FROM sport_session JOIN users ON sport_session.creator_id = users.id", SESSION_DETAILS_MAPPER);
+        return jdbcTemplate.query("SELECT * FROM sport_session JOIN user_accounts ON sport_session.creator_id = user_accounts.u_id", SESSION_DETAILS_MAPPER);
     }
 
     @Override

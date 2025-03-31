@@ -75,7 +75,7 @@ public class HelloWorldController {
             return new ModelAndView("redirect:/register");
         }
         session.setAttribute("user", u.get());
-        return new ModelAndView("redirect:/"+ u.get().getId());
+        return new ModelAndView("redirect:/"+ u.get().getU_id());
     }
 
     @RequestMapping(value = "/register", method = RequestMethod.POST)
@@ -87,7 +87,7 @@ public class HelloWorldController {
         }
         final Optional<User> u = userService.createUser(form.getUsername());
 
-        return new ModelAndView("redirect:/"+ u.get().getId());
+        return new ModelAndView("redirect:/"+ u.get().getU_id());
     }
 
 

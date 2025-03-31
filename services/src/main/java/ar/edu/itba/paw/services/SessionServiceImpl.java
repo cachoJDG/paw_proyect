@@ -45,7 +45,7 @@ public class SessionServiceImpl implements SessionService {
 //            }
 //        }
 //
-//        return createSession(creator.get().getId(), description, location, sport, max_players);
+//        return createSession(creator.get().getU_id(), description, location, sport, max_players);
         return Optional.empty();
     }
 
