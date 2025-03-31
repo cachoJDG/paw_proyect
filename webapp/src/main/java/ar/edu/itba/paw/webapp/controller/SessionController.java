@@ -103,13 +103,9 @@ public class SessionController {
 
         User loggedUser = (User) session.getAttribute("user");
 
-        if (sessionService.isUserJoinedInSession(loggedUser.getId(), sessionId)) {
-            return new ModelAndView("redirect:/session/" + sessionId);
-        }
 
-        if (!sessionService.joinSession(loggedUser.getId(), sessionId)) {
-            return new ModelAndView("redirect:/session/");
-        }
+        //Should work with exceptions!
+         sessionService.joinSession(loggedUser.getId(), sessionId);
 
         return new ModelAndView("redirect:/session/" + sessionId);
     }

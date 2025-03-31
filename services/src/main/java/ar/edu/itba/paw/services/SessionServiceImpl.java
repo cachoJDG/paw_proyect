@@ -16,6 +16,7 @@ import java.util.Optional;
 public class SessionServiceImpl implements SessionService {
 
     private final SessionDao sessionDao;
+
     private final UserServiceImpl userService;
     @Autowired
     public SessionServiceImpl(final SessionDao sessionDao, final UserServiceImpl userService) {
@@ -61,6 +62,11 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     public boolean joinSession(long userId, long sessionId) {
+
+        if (isUserJoinedInSession(userId, sessionId)) {
+            return false;
+        }
+
         return sessionDao.joinSession(userId, sessionId);
     }
 

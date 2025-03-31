@@ -18,7 +18,8 @@
         <form:label path="username">
             <spring:message code="register.form.username"/>
         </form:label>
-        <form:input  path="username" type="text" />
+        <spring:message var="userHint" code="register.form.hint.username"/>
+        <form:input  path="username" type="text" placeholder="${userHint}"/>
         <form:errors path="username" cssClass="formError" element="p"/>
     </div>
     <div>
