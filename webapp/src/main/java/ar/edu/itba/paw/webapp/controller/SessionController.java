@@ -4,11 +4,9 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Session;
-import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
-import ar.edu.itba.paw.webapp.form.UserForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -35,7 +33,7 @@ public class SessionController {
         this.userService = userService;
     }
 
-    @RequestMapping(value = "/")
+    @RequestMapping(value = "/", method = RequestMethod.GET)
     public ModelAndView allSessions(HttpSession session){
 
         if(session.getAttribute("user") == null) {
@@ -72,7 +70,7 @@ public class SessionController {
             return createForm(form,session);
         }
         final Optional<Session> s = sessionService.createSession(
-                loggedUser.getId(),
+                loggedUser.getU_id(),
                 form.getDescription(),
                 form.getLocation(),
                 form.getSport(),
@@ -88,8 +86,6 @@ public class SessionController {
         return mav;
     }
 
-
-
     @ModelAttribute("loggedUser")
     public User getLoggedUser(final HttpSession session) {
         return (User) session.getAttribute("user");
@@ -97,4 +93,18 @@ public class SessionController {
 
 //    @RequestMapping(value = "/create-session", method = RequestMethod.GET)
 
+    @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
+    public ModelAndView joinSession(@PathVariable("id") final long sessionId, HttpSession session) {
+        if (session.getAttribute("user") == null) {
+            return new ModelAndView("redirect:/login");
+        }
+
+        User loggedUser = (User) session.getAttribute("user");
+
+
+        //Should work with exceptions!
+         sessionService.joinSession(loggedUser.getU_id(), sessionId);
+
+        return new ModelAndView("redirect:/session/" + sessionId);
+    }
 }

@@ -7,6 +7,7 @@
 <html>
 <head>
     <link rel="stylesheet" href="<c:url value="${pageContext.request.contextPath}/css/main.css"/>" />
+    <title>Register</title>
 </head>
 <body>
 <h2><spring:message code="register.title"/> </h2>
@@ -17,7 +18,8 @@
         <form:label path="username">
             <spring:message code="register.form.username"/>
         </form:label>
-        <form:input  path="username" type="text" />
+        <spring:message var="userHint" code="register.form.hint.username"/>
+        <form:input  path="username" type="text" placeholder="${userHint}"/>
         <form:errors path="username" cssClass="formError" element="p"/>
     </div>
     <div>
@@ -33,7 +35,7 @@
         <form:errors path="repeatPassword" cssClass="formError" element="p"/>
     </div>
     <div>
-        <input type="submit" value="Register!"/>
+        <input type="submit" value="<spring:message code="register.form.submit"/>"/>
     </div>
 </form:form>
 </body>

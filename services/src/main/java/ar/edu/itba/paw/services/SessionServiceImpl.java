@@ -16,6 +16,7 @@ import java.util.Optional;
 public class SessionServiceImpl implements SessionService {
 
     private final SessionDao sessionDao;
+
     private final UserServiceImpl userService;
     @Autowired
     public SessionServiceImpl(final SessionDao sessionDao, final UserServiceImpl userService) {
@@ -44,7 +45,7 @@ public class SessionServiceImpl implements SessionService {
 //            }
 //        }
 //
-//        return createSession(creator.get().getId(), description, location, sport, max_players);
+//        return createSession(creator.get().getU_id(), description, location, sport, max_players);
         return Optional.empty();
     }
 
@@ -57,6 +58,21 @@ public class SessionServiceImpl implements SessionService {
     @Override
     public Optional<SessionDetails> findSessionDetailsById(long id) {
         return sessionDao.findSessionDetailsById(id);
+    }
+
+    @Override
+    public boolean joinSession(long userId, long sessionId) {
+
+        if (isUserJoinedInSession(userId, sessionId)) {
+            return false;
+        }
+
+        return sessionDao.joinSession(userId, sessionId);
+    }
+
+    @Override
+    public boolean isUserJoinedInSession(long userId, long sessionId) {
+        return sessionDao.isUserJoinedInSession(userId, sessionId);
     }
 
     @Override

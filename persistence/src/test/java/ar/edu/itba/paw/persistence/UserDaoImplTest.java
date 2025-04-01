@@ -9,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.jdbc.JdbcTestUtils;
 import ar.edu.itba.paw.models.User;
@@ -49,7 +48,7 @@ public class UserDaoImplTest {
         final Optional<User> user = userDao.create(USERNAME);
         assertNotNull(user);
         Assert.assertTrue(user.isPresent());
-        assertEquals(USERNAME, user.get().getUsername());
+        assertEquals(USERNAME, user.get().getMail());
         assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "users"));
     }
 
@@ -61,7 +60,7 @@ public class UserDaoImplTest {
         final Optional<User> user = userDao.findById(key.longValue());
         assertNotNull(user);
         Assert.assertTrue(user.isPresent());
-        assertEquals(USERNAME, user.get().getUsername());
+        assertEquals(USERNAME, user.get().getMail());
     }
 
     @Test
@@ -82,7 +81,7 @@ public class UserDaoImplTest {
         final Optional<User> user = userDao.findByUsername(USERNAME);
         assertNotNull(user);
         Assert.assertTrue(user.isPresent());
-        assertEquals(USERNAME, user.get().getUsername());
+        assertEquals(USERNAME, user.get().getMail());
     }
 
     @Test

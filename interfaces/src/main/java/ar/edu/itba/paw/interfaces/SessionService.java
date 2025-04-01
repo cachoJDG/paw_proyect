@@ -29,4 +29,8 @@ public interface SessionService {
     List<SessionDetails> getAllSession();
 
     Optional<SessionDetails> findSessionDetailsById(long id);
+
+    boolean joinSession(long userId, long sessionId);
+
+    boolean isUserJoinedInSession(long userId, long sessionId);
 }
