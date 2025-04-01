@@ -66,7 +66,9 @@ public class WebConfig extends WebMvcConfigurerAdapter {
     {
         final SimpleDriverDataSource dataSource = new SimpleDriverDataSource();
         dataSource.setDriverClass(org.postgresql.Driver.class);
-        dataSource.setUrl("jdbc:postgresql://localhost/paw");
+        // Nico´s port. Si esta descomentado, solo comentarla sin borrarla pls
+        dataSource.setUrl("jdbc:postgresql://localhost:5433/paw");
+        //dataSource.setUrl("jdbc:postgresql://localhost:5433/paw");
         dataSource.setUsername("postgres");
         dataSource.setPassword("postgres");
 
