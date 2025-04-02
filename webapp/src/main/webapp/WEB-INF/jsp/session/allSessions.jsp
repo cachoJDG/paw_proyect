@@ -5,6 +5,13 @@
 <head>
     <title>Sports Sessions</title>
     <link rel="stylesheet" href="<c:url value='${pageContext.request.contextPath}/css/allSessions.css'/>" />
+
+    <!-- UIkit CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
+
+    <!-- UIkit JS -->
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 </head>
 <body>
 <header>
@@ -12,7 +19,7 @@
 </header>
 
 <div class="container">
-    <button class="create-session-btn" onclick="window.location.href='<c:url value='/session/create' />'">+ Create New Session</button>
+    <button class="uk-button uk-button-default" onclick="window.location.href='<c:url value='/session/create' />'">+ Create New Session</button>
     <div class="sessions-grid">
         <c:forEach var="session" items="${sessions}">
             <div class="session-card">
