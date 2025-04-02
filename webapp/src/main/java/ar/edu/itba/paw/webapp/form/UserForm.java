@@ -10,8 +10,8 @@ import javax.validation.constraints.Size;
 //no me esta agarrando las anotaciones bien con los mensajes
 //de i18n
 public class UserForm {
-    @Size(min = 6, max = 100)
-    @Pattern(regexp = "[a-zA-Z0-9]+")
+    @Size(min = 10, max = 100)
+    @Pattern(regexp = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")
     private String username;
     @Size(min = 6, max = 100)
     private String password;

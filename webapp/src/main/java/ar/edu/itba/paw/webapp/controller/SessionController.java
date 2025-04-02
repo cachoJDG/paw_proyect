@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 
+import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Session;
@@ -26,11 +27,14 @@ public class SessionController {
 
     private final SessionService sessionService;
     private final UserService userService;
+    private final MailService mailService;
 
     @Autowired
-    public SessionController(final SessionService sessionService, UserService userService) {
+    public SessionController(final SessionService sessionService, final UserService userService,
+                             final MailService mailService) {
         this.sessionService = sessionService;
         this.userService = userService;
+        this.mailService = mailService;
     }
 
     @RequestMapping(value = "/", method = RequestMethod.GET)
@@ -59,7 +63,7 @@ public class SessionController {
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm")
                                           final SessionCreateForm form, final BindingResult errors,
-                               HttpSession session
+                               final HttpSession session
     )
     {
         User loggedUser = (User) session.getAttribute("user");
