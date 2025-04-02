@@ -12,14 +12,13 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 @Repository
 public class SessionDaoImpl implements SessionDao {
@@ -27,14 +26,7 @@ public class SessionDaoImpl implements SessionDao {
     private final SimpleJdbcInsert insertSession;
     private final SimpleJdbcInsert joinSession;
     private final JdbcTemplate jdbcTemplate;
-    private static final RowMapper<Session> SESSION_MAPPER = (rs, rowNum) ->
-            new Session(rs.getLong("creator_id"),
-            rs.getString("description"),
-            rs.getString("location"),
-            Sports.valueOf(rs.getString("sport")),
-            rs.getLong("s_id"),
-            LocalDate.parse(rs.getDate("date_created").toString()),
-            rs.getShort("max_participants"));
+
 
     private static final RowMapper<SessionDetails> SESSION_DETAILS_MAPPER
         = ((rs, rowNum) -> new SessionDetails(new Session(
@@ -53,6 +45,11 @@ public class SessionDaoImpl implements SessionDao {
     private static final RowMapper<Long> SESSION_ID_MAPPER =
             (rs, rowNum) -> rs.getLong("s_id");
 
+
+
+
+
+
     @Override
     public Optional<SessionDetails> findSessionDetailsById(long s_id) {
         return jdbcTemplate.query("SELECT * FROM sport_session join user_accounts ON sport_session.creator_id = user_accounts.u_id WHERE s_id =? ",new Object[] {s_id}, SESSION_DETAILS_MAPPER).stream().findFirst();
@@ -60,7 +57,7 @@ public class SessionDaoImpl implements SessionDao {
 
     @Override
     public Optional<Session> findSessionById(long s_id) {
-        return jdbcTemplate.query("SELECT * FROM sport_session WHERE s_id =? ",new Object[] {s_id}, SESSION_MAPPER).stream().findFirst();
+        return jdbcTemplate.query("SELECT * FROM sport_session WHERE s_id =? ",new Object[] {s_id}, PersistanceUtils.SESSION_MAPPER).stream().findFirst();
     }
 
     @Override
@@ -96,6 +93,12 @@ public class SessionDaoImpl implements SessionDao {
     @Override
     public List<Long> getUserSessionsIDs(long userId) {
         return jdbcTemplate.query("SELECT s_id FROM users_per_session WHERE u_id = ?", new Object[]{userId}, SESSION_ID_MAPPER);
+    }
+
+    @Override
+    public List<User> getSesionParticipants(long sessionId) {
+        return jdbcTemplate.query("SELECT * FROM user_accounts as u WHERE EXISTS (" +
+                "SELECT * from users_per_session as s WHERE u.u_id = s.u_id AND s.s_id = ? )",new Object[]{sessionId}, PersistanceUtils.USER_MAPPER);
     }
 
     @Autowired

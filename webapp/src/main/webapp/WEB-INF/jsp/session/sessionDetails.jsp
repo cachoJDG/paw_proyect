@@ -1,25 +1,49 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
 <html>
 <head>
-    <link rel="stylesheet" href="<c:url value="${pageContext.request.contextPath}/css/main.css"/>" />
+    <link rel="stylesheet" href="<c:url value="${pageContext.request.contextPath}/css/allSessions.css"/>" />
+    <link rel="stylesheet" href="<c:url value="${pageContext.request.contextPath}/css/session_details.css"/>" />
+    <!-- UIkit CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
+
+    <!-- UIkit JS -->
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
     <title>SessionDetails</title>
 </head>
 <body>
-<%--<h1>FALTA i18n !!!!!!</h1>--%>
-<%--<h2>Sport: ${sessionDetails.session.sport}</h2>--%>
-<%--<h5>Description: ${sessionDetails.session.description}</h5>--%>
-<%--<h5>Location: ${sessionDetails.session.location}</h5>--%>
-<%--<h5>Max Players: ${sessionDetails.session.max_players}</h5>--%>
-<%--<h5>Date Created: ${sessionDetails.session.date_created}</h5>--%>
-<%--<h1>Created By: ${sessionDetails.creator.username}</h1>--%>
-<%--<h1>Session ID: ${sessionDetails.session.s_id}</h1>--%>
-<%--<h1>Creator ID: ${sessionDetails.creator.id}</h1>--%>
-<h2><spring:message code="session.details.sport" arguments="${sessionDetails.session.sport}"/></h2>
-<h5><spring:message code="session.details.description" arguments="${sessionDetails.session.description}"/></h5>
-<h5><spring:message code="session.details.location" arguments="${sessionDetails.session.location}"/></h5>
-<h5><spring:message code="session.details.maxPlayers" arguments="${sessionDetails.session.max_players}"/></h5>
-<h5><spring:message code="session.details.date" arguments="${sessionDetails.session.date_created}"/></h5>
-<h1><spring:message code="session.details.createdBy" arguments="${sessionDetails.creator.mail}"/></h1>
+<header>
+    <h1><spring:message code="session.details.sport" arguments="${sessionDetails.session.sport}"/></h1>
+</header>
+<div class="container-details">
+    <div class="sessions-grid">
+        <div class="session-header">
+            <p class="desc"><spring:message code="session.details.description" arguments="${sessionDetails.session.description}"/></p>
+            <p><strong>📍<spring:message code="session.details.location" arguments="${sessionDetails.session.location}"/></strong></p>
+            <p><strong>👥 <spring:message code="session.details.maxPlayers" arguments="${sessionDetails.session.max_players}"/> </p>
+            <p><strong>🕒 <spring:message code="session.details.date" arguments="${sessionDetails.session.date_created}"/></strong></p>
+            <p class="creator"><spring:message code="session.details.createdBy" arguments="${sessionDetails.creator.mail}"/></p>
+        </div>
+        <div class="participant-container">
+            <div class="participants">
+                <h2 class="details-title"><spring:message code="session.details.participants"/></h2>
+                <ul>
+                    <c:forEach var="participant" items="${participants}">
+                        <li>
+                            <div class="participant">
+                                <a href="<c:url value='/${participant.u_id}' />" class="details-link">${participant.mail}➔</a>
+                            </div>
+                        </li>
+                    </c:forEach>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
 </body>
 </html>

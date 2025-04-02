@@ -93,6 +93,7 @@ public class SessionController {
     public ModelAndView profile(@PathVariable("id") final long sessionId){
         final ModelAndView mav = new ModelAndView("session/sessionDetails");
         mav.addObject("sessionDetails", sessionService.findSessionDetailsById(sessionId).orElseThrow(UserNotfoundException::new));
+        mav.addObject("participants",sessionService.getSesionParticipants(sessionId));
         return mav;
     }
 

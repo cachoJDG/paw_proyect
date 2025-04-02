@@ -3,6 +3,7 @@ package ar.edu.itba.paw.persistenceinterface;
 import ar.edu.itba.paw.models.Session;
 import ar.edu.itba.paw.models.SessionDetails;
 import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.models.User;
 
 import java.util.List;
 import java.util.Optional;
@@ -21,4 +22,6 @@ public interface SessionDao {
     boolean isUserJoinedInSession(long userId, long sessionId);
 
     List<Long> getUserSessionsIDs(long userId);
+
+    List<User> getSesionParticipants(long sessionId);
 }

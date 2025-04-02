@@ -5,6 +5,7 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.Session;
 import ar.edu.itba.paw.models.SessionDetails;
 import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -78,6 +79,11 @@ public class SessionServiceImpl implements SessionService {
     @Override
     public List<Long> getUserSessionsIDs(long userId) {
         return sessionDao.getUserSessionsIDs(userId);
+    }
+
+    @Override
+    public List<User> getSesionParticipants(long sessionId) {
+        return sessionDao.getSesionParticipants(sessionId);
     }
 
     @Override
