@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.jdbc.JdbcTestUtils;
 import ar.edu.itba.paw.models.User;
@@ -38,18 +39,18 @@ public class UserDaoImplTest {
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
-        insert = new SimpleJdbcInsert(ds).withTableName("users").usingGeneratedKeyColumns("id");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
+        insert = new SimpleJdbcInsert(ds).withTableName("user_accounts").usingGeneratedKeyColumns("id");
     }
 
     @Test
     public void testCreateUser() {
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
         final Optional<User> user = userDao.create(USERNAME);
         assertNotNull(user);
         Assert.assertTrue(user.isPresent());
         assertEquals(USERNAME, user.get().getMail());
-        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "users"));
+        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "user_accounts"));
     }
 
     @Test

@@ -114,5 +114,6 @@ public class WebConfig extends WebMvcConfigurerAdapter {
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         super.addResourceHandlers(registry);
         registry.addResourceHandler("/css/**").addResourceLocations("/css/");
+        //Puedo hacerlo para que tambien ignore los archivos .js o los estaticos como imagenes
     }
 }
