@@ -24,10 +24,19 @@
                     <p><strong>🕒 Date Created:</strong> ${session.session.date_created}</p>
                 </div>
                 <p class="creator">Created by: <span>${session.creator.mail}</span></p>
-                <c:url value='/session/join/${session.session.s_id}' var="joinPath"/>
-                <form:form action="${joinPath}" method="post">
-                    <button type="submit" class="join-btn">Join</button>
-                </form:form>
+                <c:choose>
+                    <c:when test="${userSessions.contains(session.session.s_id)}">
+                        <div class="already-joined">
+                            <span>✔ Already joined</span>
+                            <a href="<c:url value='/session/${session.session.s_id}' />" class="details-link">➔</a>
+                        </div>
+                    </c:when>
+                    <c:otherwise>
+                        <form action="<c:url value='/session/join/${session.session.s_id}' />" method="post">
+                            <button type="submit" class="join-btn">Join</button>
+                        </form>
+                    </c:otherwise>
+                </c:choose>
             </div>
         </c:forEach>
     </div>

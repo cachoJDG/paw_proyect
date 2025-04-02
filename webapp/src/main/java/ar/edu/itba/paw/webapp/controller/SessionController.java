@@ -40,12 +40,15 @@ public class SessionController {
     @RequestMapping(value = "/", method = RequestMethod.GET)
     public ModelAndView allSessions(HttpSession session){
 
-        if(session.getAttribute("user") == null) {
+        User loggedUser = (User) session.getAttribute("user");
+
+        if(loggedUser == null) {
             return new ModelAndView("redirect:/login");
         }
 
         final ModelAndView mav = new ModelAndView("session/allSessions");
         mav.addObject("sessions", sessionService.getAllSession());
+        mav.addObject("userSessions", sessionService.getUserSessionsIDs(loggedUser.getU_id()));
         return mav;
     }
 
@@ -59,6 +62,8 @@ public class SessionController {
         //return new ModelAndView("session/create");
         return new ModelAndView("session/create");
     }
+
+
 
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm")
@@ -80,6 +85,7 @@ public class SessionController {
                 form.getSport(),
                 Short.parseShort(form.getMaxPlayers())
         );
+        sessionService.joinSession(loggedUser.getU_id(), s.get().getS_id());
         return s.map(value -> new ModelAndView("redirect:/session/" + value.getS_id())).orElseGet(() -> createForm(form,session));
     }
 

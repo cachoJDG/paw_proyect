@@ -19,4 +19,6 @@ public interface SessionDao {
     boolean joinSession(long userId, long sessionId);
 
     boolean isUserJoinedInSession(long userId, long sessionId);
+
+    List<Long> getUserSessionsIDs(long userId);
 }

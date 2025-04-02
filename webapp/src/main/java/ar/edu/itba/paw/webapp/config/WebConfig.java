@@ -1,10 +1,12 @@
 package ar.edu.itba.paw.webapp.config;
 
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
 import org.springframework.core.io.Resource;
 import org.springframework.jdbc.datasource.SimpleDriverDataSource;
@@ -23,6 +25,7 @@ import org.springframework.context.annotation.PropertySource;
 
 import java.nio.charset.StandardCharsets;
 
+
 @EnableWebMvc
 @ComponentScan({ "ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.services", "ar.edu.itba.paw.persistence",
         "ar.edu.itba.paw.webapp.config" })
@@ -39,42 +42,31 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         return viewResolver;
     }
 
-    // // Inyectar las propiedades desde el archivo
-    // @Value("${spring.datasource.url}")
-    // private String dbUrl;
-    //
-    // @Value("${spring.datasource.username}")
-    // private String dbUser;
-    //
-    // @Value("${spring.datasource.password}")
-    // private String dbPassword;
-    //
-    // @Bean
-    // public DataSource dataSource() {
-    // System.out.println("DB URL: " + dbUrl);
-    // System.out.println("DB USER: " + dbUser);
-    // System.out.println("DB PASSWORD: " + dbPassword);
-    // final SimpleDriverDataSource dataSource = new SimpleDriverDataSource();
-    // dataSource.setDriverClass(org.postgresql.Driver.class);
-    // dataSource.setUrl(dbUrl);
-    // dataSource.setUsername(dbUser);
-    // dataSource.setPassword(dbPassword);
-    // return dataSource;
-    // }
+    @Bean
+    public static PropertySourcesPlaceholderConfigurer propertySourcesPlaceholderConfigurer() {
+        return new PropertySourcesPlaceholderConfigurer();
+    }
+
+    // Inyectar las propiedades desde el archivo
+    @Value("${spring.datasource.url}")
+    private String dbUrl;
+
+    @Value("${spring.datasource.username}")
+    private String dbUser;
+
+    @Value("${spring.datasource.password}")
+    private String dbPassword;
 
     @Bean
     public DataSource dataSource() {
+        System.out.println("DB URL: " + dbUrl);
+        System.out.println("DB USER: " + dbUser);
+        System.out.println("DB PASSWORD: " + dbPassword);
         final SimpleDriverDataSource dataSource = new SimpleDriverDataSource();
         dataSource.setDriverClass(org.postgresql.Driver.class);
-        // Nico´s port. Si esta descomentado, solo comentarla sin borrarla pls
-        dataSource.setUrl("jdbc:postgresql://localhost:5433/paw");
-        // dataSource.setUrl("jdbc:postgresql://localhost:5433/paw");
-        dataSource.setUsername("postgres");
-        dataSource.setPassword("postgres");
-
-        // dataSource.setUrl("jdbc:postgresql://localhost/paw-2025a-07");
-        // dataSource.setUsername("paw-2025a-07");
-        // dataSource.setPassword("tmrc1EA5c");
+        dataSource.setUrl(dbUrl);
+        dataSource.setUsername(dbUser);
+        dataSource.setPassword(dbPassword);
         return dataSource;
     }
 
@@ -87,15 +79,6 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         return messageSource;
     }
 
-    // @Bean
-    // public DataSource dataSource() {
-    // final SimpleDriverDataSource dataSource = new SimpleDriverDataSource();
-    // dataSource.setDriverClass(org.postgresql.Driver.class);
-    // dataSource.setUrl("jdbc:postgresql://localhost/paw-2025a-07");
-    // dataSource.setUsername("paw-2025a-07");
-    // dataSource.setPassword("tmrc1EA5c");
-    // return dataSource;
-    // }
 
     @Value("classpath:schema.sql")
     private Resource schemaSql;

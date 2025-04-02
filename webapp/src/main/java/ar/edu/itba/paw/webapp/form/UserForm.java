@@ -1,5 +1,8 @@
 package ar.edu.itba.paw.webapp.form;
 
+import javax.validation.constraints.Email;
+
+
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
@@ -10,8 +13,8 @@ import javax.validation.constraints.Size;
 //no me esta agarrando las anotaciones bien con los mensajes
 //de i18n
 public class UserForm {
-    @Size(min = 10, max = 100)
-    @Pattern(regexp = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")
+    @Size(min = 6, max = 100)
+    @Email
     private String username;
     @Size(min = 6, max = 100)
     private String password;

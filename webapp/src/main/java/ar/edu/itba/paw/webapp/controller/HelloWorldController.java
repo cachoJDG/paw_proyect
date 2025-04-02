@@ -84,7 +84,7 @@ public class HelloWorldController {
 
     @RequestMapping(value = "/register", method = RequestMethod.POST)
     public ModelAndView register(@Valid @ModelAttribute("registerForm") final UserForm form,
-            final BindingResult errors) {
+            final BindingResult errors, HttpSession session) {
         if (errors.hasErrors()) {
             return registerForm(form);
         }
@@ -93,15 +93,20 @@ public class HelloWorldController {
         // Enviar email de bienvenida
         if (u.isPresent()) {
             mailService.sendWelcomeEmail(form.getUsername(), form.getUsername());
-        }
+            session.setAttribute("user", u.get());
+            return new ModelAndView("redirect:/"+ u.get().getU_id());
 
-        return new ModelAndView("redirect:/" + u.get().getU_id());
+        }
+            return new ModelAndView("redirect:/register");
     }
+
+
 
     @RequestMapping(value = "/register", method = RequestMethod.GET)
     public ModelAndView registerForm(@Valid @ModelAttribute("registerForm") final UserForm form) {
         return new ModelAndView("register");
     }
+
 
     @ExceptionHandler(UserNotfoundException.class)
     @ResponseStatus(code = HttpStatus.NOT_FOUND)

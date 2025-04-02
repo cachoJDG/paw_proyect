@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.models;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 public class Session {
@@ -9,14 +11,14 @@ public class Session {
     private final long creator_ID;
     private String description;
     private String location;
-    private Date date_created;
+    private LocalDate date_created;
     private short max_players;
 
-    public Date getDate_created() {
+    public LocalDate getDate_created() {
         return date_created;
     }
 
-    public void setDate_created(Date date_created) {
+    public void setDate_created(LocalDate date_created) {
         this.date_created = date_created;
     }
 
@@ -54,7 +56,7 @@ public class Session {
         this.max_players = max_players;
     }
 
-    public Session(long creator_ID, String description, String location, Sports sport, long s_id, Date date_created, short max_players) {
+    public Session(long creator_ID, String description, String location, Sports sport, long s_id, LocalDate date_created, short max_players) {
         this.creator_ID = creator_ID;
         this.description = description;
         this.location = location;
