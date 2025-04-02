@@ -13,6 +13,9 @@ import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +33,7 @@ public class SessionDaoImpl implements SessionDao {
             rs.getString("location"),
             Sports.valueOf(rs.getString("sport")),
             rs.getLong("s_id"),
-            Date.from(Instant.ofEpochMilli(rs.getLong("date_created"))),
+            LocalDate.parse(rs.getDate("date_created").toString()),
             rs.getShort("max_participants"));
 
     private static final RowMapper<SessionDetails> SESSION_DETAILS_MAPPER
@@ -40,7 +43,7 @@ public class SessionDaoImpl implements SessionDao {
             rs.getString("location"),
             Sports.valueOf(rs.getString("sport")),
             rs.getLong("s_id"),
-            Date.from(Instant.ofEpochMilli(rs.getLong("date_created"))),
+            LocalDate.parse(rs.getDate("date_created").toString()),
             rs.getShort("max_participants")),
             new User(rs.getString("mail"), rs.getLong("u_id"), rs.getString("password"), rs.getString("firstname"), rs.getString("lastname"), rs.getDate("birthdate"), rs.getString("gender"), rs.getString("language"), rs.getLong("image_id"))));
 
@@ -66,9 +69,10 @@ public class SessionDaoImpl implements SessionDao {
                 "description", description,
                 "location", location,
                 "sport", sport,
-                "max_participants", maxPlayers);
+                "max_participants", maxPlayers,
+                "date_created", LocalDate.now());
         Number key = insertSession.executeAndReturnKey(values);
-        return Optional.of(new Session(creatorId,description,location,sport,key.longValue(),Date.from(Instant.now()), maxPlayers));
+        return Optional.of(new Session(creatorId,description,location,sport,key.longValue(), LocalDate.now(), maxPlayers));
     }
 
     @Override

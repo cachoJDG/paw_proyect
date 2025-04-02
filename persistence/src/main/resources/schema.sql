@@ -1,13 +1,13 @@
 -- Tabla principal de usuarios
 CREATE TABLE IF NOT EXISTS user_accounts (
-                                             u_id SERIAL PRIMARY KEY,
-                                             firstname VARCHAR(50),
+    u_id SERIAL PRIMARY KEY,
+    firstname VARCHAR(50),
     lastname VARCHAR(50),
     birthdate DATE,
-    mail VARCHAR(100) UNIQUE,
+    mail VARCHAR(100) UNIQUE NOT NULL,
     password VARCHAR(100),
     gender VARCHAR(10),
-    language VARCHAR(10),
+    u_lenguage VARCHAR(10),
     image_id INT -- Referencia a la tabla de imágenes (sin FOREIGN KEY por pauta)
     );
 
@@ -25,20 +25,21 @@ CREATE TABLE IF NOT EXISTS sport_session (
     creator_id INT REFERENCES user_accounts(u_id),
     description TEXT,
     max_participants INT DEFAULT 20,
+    current_participants INT DEFAULT 1,
     date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     location VARCHAR(100)
     );
 
 -- Usuarios por sesión (relación muchos a muchos)
 CREATE TABLE IF NOT EXISTS users_per_session (
-                                                 s_id INT REFERENCES sport_session(s_id),
+    s_id INT REFERENCES sport_session(s_id),
     u_id INT REFERENCES user_accounts(u_id),
     PRIMARY KEY (s_id, u_id)
     );
 
 CREATE TABLE IF NOT EXISTS event_sport(
-                                          ev_id SERIAL PRIMARY KEY,
-                                          s_id INT REFERENCES sport_session(s_id),
+    ev_id SERIAL PRIMARY KEY,
+    s_id INT REFERENCES sport_session(s_id),
     scheduled_at TIMESTAMP NOT NULL,
     location VARCHAR(100),
     max_participants INT DEFAULT 10,

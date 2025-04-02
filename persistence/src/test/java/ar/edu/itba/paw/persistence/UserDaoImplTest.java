@@ -25,7 +25,7 @@ import static org.junit.Assert.assertNotNull;
 //@Sql("classpath:schema.sql") // this is if i need the table to not be empty
 public class UserDaoImplTest {
 
-    private static final String USERNAME = "Username";
+    private static final String USERNAME = "jgago@gmail.com";
 
     @Autowired
     private DataSource ds;
@@ -38,24 +38,24 @@ public class UserDaoImplTest {
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
-        insert = new SimpleJdbcInsert(ds).withTableName("users").usingGeneratedKeyColumns("id");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
+        insert = new SimpleJdbcInsert(ds).withTableName("user_accounts").usingGeneratedKeyColumns("u_id");
     }
 
     @Test
     public void testCreateUser() {
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
         final Optional<User> user = userDao.create(USERNAME);
         assertNotNull(user);
         Assert.assertTrue(user.isPresent());
         assertEquals(USERNAME, user.get().getMail());
-        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "users"));
+        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "user_accounts"));
     }
 
     @Test
     public void testFindUserByUserIdExists() {
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
-        Number key = insert.executeAndReturnKey(Map.of("username", USERNAME));
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
+        Number key = insert.executeAndReturnKey(Map.of("mail", USERNAME));
 
         final Optional<User> user = userDao.findById(key.longValue());
         assertNotNull(user);
@@ -65,7 +65,7 @@ public class UserDaoImplTest {
 
     @Test
     public void testFindUserByUserIdNotExists() {
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
 
 
         final Optional<User> user = userDao.findById(1);
@@ -75,8 +75,8 @@ public class UserDaoImplTest {
 
     @Test
     public void testFindUserByUsernameExists() {
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
-        Number key = insert.executeAndReturnKey(Map.of("username", USERNAME));
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
+        Number key = insert.executeAndReturnKey(Map.of("mail", USERNAME));
 
         final Optional<User> user = userDao.findByUsername(USERNAME);
         assertNotNull(user);
@@ -86,7 +86,7 @@ public class UserDaoImplTest {
 
     @Test
     public void testFindUserByUsernameNotExists() {
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "users");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
 
 
         final Optional<User> user = userDao.findById(1);

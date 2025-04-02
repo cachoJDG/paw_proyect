@@ -1,5 +1,8 @@
 package ar.edu.itba.paw.webapp.form;
 
+import javax.validation.constraints.Email;
+
+
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
@@ -11,7 +14,7 @@ import javax.validation.constraints.Size;
 //de i18n
 public class UserForm {
     @Size(min = 6, max = 100)
-    @Pattern(regexp = "[a-zA-Z0-9]+")
+    @Email
     private String username;
     @Size(min = 6, max = 100)
     private String password;
