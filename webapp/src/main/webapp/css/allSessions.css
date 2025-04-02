@@ -19,8 +19,19 @@ header {
 }
 
 .uk-button.uk-button-default{
-    background-color: #8e29b9;
+    background: linear-gradient(45deg, #3498db, #2980b9);
     color: white;
+    padding: 15px 40px;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.2em;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
 }
 
 header h1 {
