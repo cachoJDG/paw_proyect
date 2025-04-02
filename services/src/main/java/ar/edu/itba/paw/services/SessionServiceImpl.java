@@ -76,6 +76,11 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
+    public List<Long> getUserSessionsIDs(long userId) {
+        return sessionDao.getUserSessionsIDs(userId);
+    }
+
+    @Override
     public List<SessionDetails> getAllSession() {
         return sessionDao.getAllSession();
     }

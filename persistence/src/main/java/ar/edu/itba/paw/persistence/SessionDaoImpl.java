@@ -24,7 +24,8 @@ public class SessionDaoImpl implements SessionDao {
     private final SimpleJdbcInsert insertSession;
     private final SimpleJdbcInsert joinSession;
     private final JdbcTemplate jdbcTemplate;
-    private static final RowMapper<Session> SESSION_MAPPER = (rs, rowNum) -> new Session(rs.getLong("creator_id"),
+    private static final RowMapper<Session> SESSION_MAPPER = (rs, rowNum) ->
+            new Session(rs.getLong("creator_id"),
             rs.getString("description"),
             rs.getString("location"),
             Sports.valueOf(rs.getString("sport")),
@@ -45,6 +46,9 @@ public class SessionDaoImpl implements SessionDao {
 
     private static final RowMapper<Long> USER_SESSION_MAPPER =
             (rs, rowNum) -> rs.getLong("u_id");
+
+    private static final RowMapper<Long> SESSION_ID_MAPPER =
+            (rs, rowNum) -> rs.getLong("s_id");
 
     @Override
     public Optional<SessionDetails> findSessionDetailsById(long s_id) {
@@ -82,6 +86,12 @@ public class SessionDaoImpl implements SessionDao {
     @Override
     public boolean isUserJoinedInSession(long userId, long sessionId) {
         return jdbcTemplate.query("SELECT * FROM users_per_session WHERE u_id = ? AND s_id = ?", new Object[]{userId, sessionId}, USER_SESSION_MAPPER).stream().findFirst().isPresent();
+    }
+
+    //Not that sure how mapper works
+    @Override
+    public List<Long> getUserSessionsIDs(long userId) {
+        return jdbcTemplate.query("SELECT s_id FROM users_per_session WHERE u_id = ?", new Object[]{userId}, SESSION_ID_MAPPER);
     }
 
     @Autowired
