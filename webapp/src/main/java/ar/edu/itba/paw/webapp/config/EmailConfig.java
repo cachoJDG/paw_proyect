@@ -12,6 +12,7 @@ import java.util.Properties;
 @Configuration
 @EnableAsync
 public class EmailConfig {
+    // Propiedades de smtp
 
     @Value("${spring.mail.host}")
     private String host;
