@@ -45,7 +45,7 @@ public class SessionDaoImpl implements SessionDao {
             rs.getLong("s_id"),
             LocalDate.parse(rs.getDate("date_created").toString()),
             rs.getShort("max_participants")),
-            new User(rs.getString("mail"), rs.getLong("u_id"), rs.getString("password"), rs.getString("firstname"), rs.getString("lastname"), rs.getDate("birthdate"), rs.getString("gender"), rs.getString("language"), rs.getLong("image_id"))));
+            new User(rs.getString("mail"), rs.getLong("u_id"), rs.getString("password"), rs.getString("firstname"), rs.getString("lastname"), rs.getDate("birthdate"), rs.getString("gender"), rs.getString("u_language"), rs.getLong("image_id"))));
 
     private static final RowMapper<Long> USER_SESSION_MAPPER =
             (rs, rowNum) -> rs.getLong("u_id");

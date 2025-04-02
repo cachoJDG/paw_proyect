@@ -80,12 +80,17 @@ public class HelloWorldController {
 
     @RequestMapping(value = "/register", method = RequestMethod.POST)
     public ModelAndView register(@Valid @ModelAttribute("registerForm") final UserForm
-                                             form, final BindingResult errors)
+                                             form, final BindingResult errors, HttpSession session)
     {
         if (errors.hasErrors()) {
             return registerForm(form);
         }
         final Optional<User> u = userService.createUser(form.getUsername());
+
+        if(u.isEmpty()){
+            return new ModelAndView("redirect:/register");
+        }
+        session.setAttribute("user", u.get());
 
         return new ModelAndView("redirect:/"+ u.get().getU_id());
     }

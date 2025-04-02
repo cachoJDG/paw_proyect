@@ -22,7 +22,7 @@ public class UserDaoImpl implements UserDao {
     private static final RowMapper<User> USER_MAPPER = (rs, rowNum) ->
             new User(rs.getString("mail"), rs.getLong("u_id"), rs.getString("password"),
                     rs.getString("firstname"), rs.getString("lastname"), rs.getDate("birthdate"), rs.getString("gender"),
-                    rs.getString("language"), rs.getLong("image_id"));
+                    rs.getString("u_language"), rs.getLong("image_id"));
 
     @Autowired
     public UserDaoImpl(final DataSource dataSource) {
