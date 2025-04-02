@@ -1,28 +1,43 @@
-
-
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <html>
 <head>
-  <link rel="stylesheet" href="<c:url value="${pageContext.request.contextPath}/css/main.css"/>" />
+  <title><spring:message code="login.title" /></title>
+  <link rel="stylesheet" href="<c:url value='${pageContext.request.contextPath}/css/forms.css' />" />
 </head>
 <body>
-<h2><spring:message code="login.title"/> </h2>
 
-<c:url value="/login" var="postPath"/>
-<form:form modelAttribute="loginForm" action="${postPath}" method="post">
-  <div>
-    <form:label path="username">
-      <spring:message code="login.form.username"/>
-    </form:label>
-    <form:input  path="username" type="text" />
-    <form:errors path="username" cssClass="formError" element="p"/>
-  </div>
-  <div>
-    <input type="submit" value="Login!"/>
-  </div>
-</form:form>
+<div class="form-container">
+  <h2 class="form-title"><spring:message code="login.title"/></h2>
+
+  <c:url value="/login" var="postPath"/>
+  <form:form modelAttribute="loginForm" action="${postPath}" method="post">
+
+    <form:errors cssClass="form-error global-error" element="div"/>
+
+    <div class="form-group">
+      <form:label path="username" cssClass="form-label" for="username">
+        <spring:message code="login.form.username"/>
+      </form:label>
+      <form:input path="username" id="username" cssClass="form-input"/>
+      <form:errors path="username" cssClass="form-error" element="div"/>
+    </div>
+
+<%--    <div class="form-group">--%>
+<%--      <form:label path="password" cssClass="form-label" for="password">--%>
+<%--        <spring:message code="login.form.password"/>--%>
+<%--      </form:label>--%>
+<%--      <form:password path="password" id="password" cssClass="form-input"/>--%>
+<%--      <form:errors path="password" cssClass="form-error" element="div"/>--%>
+<%--    </div>--%>
+
+    <div class="form-submit-highlight">
+      <input type="submit" value="Login!" class="btn-submit"/>
+    </div>
+  </form:form>
+</div>
+
 </body>
 </html>
