@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.config;
 
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
@@ -12,6 +11,7 @@ import org.springframework.jdbc.datasource.SimpleDriverDataSource;
 import org.springframework.jdbc.datasource.init.DataSourceInitializer;
 import org.springframework.jdbc.datasource.init.DatabasePopulator;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.web.servlet.ViewResolver;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
@@ -23,11 +23,12 @@ import org.springframework.context.annotation.PropertySource;
 
 import java.nio.charset.StandardCharsets;
 
-
 @EnableWebMvc
-@ComponentScan({"ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.services", "ar.edu.itba.paw.persistence"})
+@ComponentScan({ "ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.services", "ar.edu.itba.paw.persistence",
+        "ar.edu.itba.paw.webapp.config" })
 @PropertySource("classpath:application.properties")
 @Configuration
+@EnableAsync
 public class WebConfig extends WebMvcConfigurerAdapter {
     @Bean
     public ViewResolver viewResolver() {
@@ -38,43 +39,42 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         return viewResolver;
     }
 
-//    // Inyectar las propiedades desde el archivo
-//    @Value("${spring.datasource.url}")
-//    private String dbUrl;
-//
-//    @Value("${spring.datasource.username}")
-//    private String dbUser;
-//
-//    @Value("${spring.datasource.password}")
-//    private String dbPassword;
-//
-//    @Bean
-//    public DataSource dataSource() {
-//        System.out.println("DB URL: " + dbUrl);
-//        System.out.println("DB USER: " + dbUser);
-//        System.out.println("DB PASSWORD: " + dbPassword);
-//        final SimpleDriverDataSource dataSource = new SimpleDriverDataSource();
-//        dataSource.setDriverClass(org.postgresql.Driver.class);
-//        dataSource.setUrl(dbUrl);
-//        dataSource.setUsername(dbUser);
-//        dataSource.setPassword(dbPassword);
-//        return dataSource;
-//    }
+    // // Inyectar las propiedades desde el archivo
+    // @Value("${spring.datasource.url}")
+    // private String dbUrl;
+    //
+    // @Value("${spring.datasource.username}")
+    // private String dbUser;
+    //
+    // @Value("${spring.datasource.password}")
+    // private String dbPassword;
+    //
+    // @Bean
+    // public DataSource dataSource() {
+    // System.out.println("DB URL: " + dbUrl);
+    // System.out.println("DB USER: " + dbUser);
+    // System.out.println("DB PASSWORD: " + dbPassword);
+    // final SimpleDriverDataSource dataSource = new SimpleDriverDataSource();
+    // dataSource.setDriverClass(org.postgresql.Driver.class);
+    // dataSource.setUrl(dbUrl);
+    // dataSource.setUsername(dbUser);
+    // dataSource.setPassword(dbPassword);
+    // return dataSource;
+    // }
 
     @Bean
-    public DataSource dataSource()
-    {
+    public DataSource dataSource() {
         final SimpleDriverDataSource dataSource = new SimpleDriverDataSource();
         dataSource.setDriverClass(org.postgresql.Driver.class);
         // Nico´s port. Si esta descomentado, solo comentarla sin borrarla pls
         dataSource.setUrl("jdbc:postgresql://localhost:5433/paw");
-        //dataSource.setUrl("jdbc:postgresql://localhost:5433/paw");
+        // dataSource.setUrl("jdbc:postgresql://localhost:5433/paw");
         dataSource.setUsername("postgres");
         dataSource.setPassword("postgres");
 
-//        dataSource.setUrl("jdbc:postgresql://localhost/paw-2025a-07");
-//        dataSource.setUsername("paw-2025a-07");
-//        dataSource.setPassword("tmrc1EA5c");
+        // dataSource.setUrl("jdbc:postgresql://localhost/paw-2025a-07");
+        // dataSource.setUsername("paw-2025a-07");
+        // dataSource.setPassword("tmrc1EA5c");
         return dataSource;
     }
 
@@ -87,18 +87,19 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         return messageSource;
     }
 
-//    @Bean
-//    public DataSource dataSource() {
-//        final SimpleDriverDataSource dataSource = new SimpleDriverDataSource();
-//        dataSource.setDriverClass(org.postgresql.Driver.class);
-//        dataSource.setUrl("jdbc:postgresql://localhost/paw-2025a-07");
-//        dataSource.setUsername("paw-2025a-07");
-//        dataSource.setPassword("tmrc1EA5c");
-//        return dataSource;
-//    }
+    // @Bean
+    // public DataSource dataSource() {
+    // final SimpleDriverDataSource dataSource = new SimpleDriverDataSource();
+    // dataSource.setDriverClass(org.postgresql.Driver.class);
+    // dataSource.setUrl("jdbc:postgresql://localhost/paw-2025a-07");
+    // dataSource.setUsername("paw-2025a-07");
+    // dataSource.setPassword("tmrc1EA5c");
+    // return dataSource;
+    // }
 
     @Value("classpath:schema.sql")
     private Resource schemaSql;
+
     @Bean
     public DataSourceInitializer dataSourceInitializer(final DataSource ds) {
         final DataSourceInitializer dsi = new DataSourceInitializer();
@@ -106,6 +107,7 @@ public class WebConfig extends WebMvcConfigurerAdapter {
         dsi.setDatabasePopulator(databasePopulator());
         return dsi;
     }
+
     private DatabasePopulator databasePopulator() {
         final ResourceDatabasePopulator dbp = new ResourceDatabasePopulator();
         dbp.addScript(schemaSql);
