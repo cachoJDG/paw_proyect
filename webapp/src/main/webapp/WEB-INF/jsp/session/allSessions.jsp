@@ -23,7 +23,7 @@
     <div class="sessions-grid">
         <c:forEach var="session" items="${sessions}">
             <div class="session-card">
-                <h2>${session.session.sport}</h2>
+                <h2 class="uk-heading-bullet uk-text-bold uk-text-primary">${session.session.sport}</h2>
                 <p class="desc">${session.session.description}</p>
                 <div class="session-details">
                     <p><strong>📍 Location:</strong> ${session.session.location}</p>

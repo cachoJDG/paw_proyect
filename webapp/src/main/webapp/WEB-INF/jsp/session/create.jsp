@@ -24,9 +24,14 @@
       <form:label path="sport" cssClass="form-label">
         <spring:message code="session.create.form.sport"/>
       </form:label>
-      <form:input path="sport" cssClass="form-input"/>
+      <form:select path="sport" cssClass="form-select">
+        <form:option value="" label="-- Select a sport --"/>
+        <form:option value="FOOTBALL" label="Football"/>
+<%--        <form:option value="TENNIS" label="Tennis"/>--%>
+      </form:select>
       <form:errors path="sport" cssClass="form-error" element="div"/>
     </div>
+
 
     <div class="form-group">
       <form:label path="description" cssClass="form-label">

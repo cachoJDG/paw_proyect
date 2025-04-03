@@ -37,7 +37,7 @@ public class SessionController {
         this.mailService = mailService;
     }
 
-    @RequestMapping(value = "/", method = RequestMethod.GET)
+    @RequestMapping( method = RequestMethod.GET)
     public ModelAndView allSessions(HttpSession session){
 
         User loggedUser = (User) session.getAttribute("user");
