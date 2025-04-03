@@ -32,7 +32,7 @@ public class Events {
     public int getMax_participants() {
         return max_participants;
     }
-    public void setMax_participants(short max_participants) {
+    public void setMax_participants(int max_participants) {
         this.max_participants = max_participants;
     }
     public int getWin_team() {

@@ -7,6 +7,7 @@ import ar.edu.itba.paw.models.Session;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
+import ar.edu.itba.paw.webapp.utils.SessionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -36,11 +37,12 @@ public class SessionController {
     @RequestMapping(value = "/", method = RequestMethod.GET)
     public ModelAndView allSessions(HttpSession session){
 
-        if(session.getAttribute("user") == null) {
-            return new ModelAndView("redirect:/login");
+        ModelAndView mav = SessionUtils.checkUserLoggedIn(session);
+        if (mav != null) {
+            return mav;
         }
 
-        final ModelAndView mav = new ModelAndView("session/allSessions");
+        mav = new ModelAndView("session/allSessions");
         mav.addObject("sessions", sessionService.getAllSession());
         return mav;
     }
@@ -49,8 +51,9 @@ public class SessionController {
     @RequestMapping(value = "/create", method = RequestMethod.GET)
     public ModelAndView createForm(@ModelAttribute("sessionCreateForm") final SessionCreateForm form, HttpSession session)
     {
-        if(session.getAttribute("user") == null) {
-            return new ModelAndView("redirect:/login");
+        ModelAndView mav = SessionUtils.checkUserLoggedIn(session);
+        if (mav != null) {
+            return mav;
         }
         //return new ModelAndView("session/create");
         return new ModelAndView("session/create");
@@ -95,8 +98,9 @@ public class SessionController {
 
     @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
     public ModelAndView joinSession(@PathVariable("id") final long sessionId, HttpSession session) {
-        if (session.getAttribute("user") == null) {
-            return new ModelAndView("redirect:/login");
+        ModelAndView mav = SessionUtils.checkUserLoggedIn(session);
+        if (mav != null) {
+            return mav;
         }
 
         User loggedUser = (User) session.getAttribute("user");
@@ -106,5 +110,7 @@ public class SessionController {
          sessionService.joinSession(loggedUser.getU_id(), sessionId);
 
         return new ModelAndView("redirect:/session/" + sessionId);
+        //return new ModelAndView("redirect:/session/" + sessionId + "/events/")
+        // ESTO ES PARA REDIRIGIR A LA PAGINA DE EVENTOS;
     }
 }

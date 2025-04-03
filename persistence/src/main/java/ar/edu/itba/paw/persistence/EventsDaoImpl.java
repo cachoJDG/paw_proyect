@@ -7,9 +7,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 import javax.sql.DataSource;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.List;
 
 @Repository
 public class EventsDaoImpl implements EventsDao {
@@ -28,13 +28,24 @@ public class EventsDaoImpl implements EventsDao {
 
     @Override
     public Optional<Events> findEventsBySessionId(long s_id) {
-        return jdbcTemplate.query("SELECT * FROM event_sport WHERE s_id =? ", new Object[]{s_id}, (rs, rowNum) -> new Events(rs.getLong("ev_id"),
-                rs.getLong("s_id"),
-                rs.getString("scheduled_at"),
-                rs.getString("location"),
-                rs.getInt("max_participants"),
-                rs.getInt("win_team"))).stream().findFirst();
+        String sql = "SELECT * FROM event_sport WHERE s_id = ?";
+
+        List<Events> events = jdbcTemplate.query(
+                sql,
+                (ps) -> ps.setLong(1, s_id),
+                (rs, rowNum) -> new Events(
+                        rs.getLong("ev_id"),
+                        rs.getLong("s_id"),
+                        rs.getString("scheduled_at"),
+                        rs.getString("location"),
+                        rs.getInt("max_participants"),
+                        rs.getInt("win_team")
+                )
+        );
+
+        return events.stream().findFirst();
     }
+
 
     @Autowired
     public EventsDaoImpl(final DataSource dataSource) {
