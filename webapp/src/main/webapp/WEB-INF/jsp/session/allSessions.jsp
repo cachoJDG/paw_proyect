@@ -4,7 +4,7 @@
 <html>
 <head>
     <title>Sports Sessions</title>
-    <link rel="stylesheet" href="<c:url value='${pageContext.request.contextPath}/css/allSessions.css'/>" />
+    <link rel="stylesheet" href="<c:url value='${pageContext.request.contextPath}/css/allSessions.css'/>" /> <!-- c:url value='/css/allSessions.css'-->
 </head>
 <body>
 <header>

@@ -1,7 +1,24 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.EventsService;
-import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.models.Events;
+import ar.edu.itba.paw.persistenceinterface.EventsDao;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
-    public class EventsServiceImpl implements EventsService {
+import java.util.Optional;
+
+@Service
+public class EventsServiceImpl implements EventsService {
+    private final EventsDao eventsDao;
+
+    @Autowired
+    public EventsServiceImpl(final EventsDao eventsDao) {
+        this.eventsDao = eventsDao;
+    }
+        @Override
+        public Optional<Events> findEventsBySessionId(long sessionId) {
+            return eventsDao.findEventsBySessionId(sessionId);
+        }
+
 }
