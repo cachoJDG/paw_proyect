@@ -79,7 +79,7 @@ public class HelloWorldController {
             return new ModelAndView("redirect:/register");
         }
         session.setAttribute("user", u.get());
-        return new ModelAndView("redirect:/" + u.get().getU_id());
+        return new ModelAndView("redirect:/session/");
     }
 
     @RequestMapping(value = "/register", method = RequestMethod.POST)

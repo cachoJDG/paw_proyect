@@ -3,6 +3,7 @@ package ar.edu.itba.paw.interfaces;
 import ar.edu.itba.paw.models.Session;
 import ar.edu.itba.paw.models.SessionDetails;
 import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.models.User;
 
 import java.util.Date;
 import java.util.List;
@@ -36,4 +37,5 @@ public interface SessionService {
 
     List<Long> getUserSessionsIDs(long userId);
 
+    List<User> getSesionParticipants(long sessionId);
 }

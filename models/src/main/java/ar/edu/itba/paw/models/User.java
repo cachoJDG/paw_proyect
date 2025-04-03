@@ -14,7 +14,8 @@ public class User {
     private final String u_language;
     private final long imageId;
 
-    public User(String mail, long u_id, String password, String firstName, 
+
+    public User(String mail, long u_id, String password, String firstName,
                 String lastName, Date birthDate, String gender, String language,
                 long imageId) {
         this.mail = mail;
@@ -27,6 +28,37 @@ public class User {
         this.u_language = language;
         this.imageId = imageId;
     }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public String getFirstName() {
+        return firstName;
+    }
+
+    public String getLastName() {
+        return lastName;
+    }
+
+    public Date getBirthDate() {
+        return birthDate;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public String getU_language() {
+        return u_language;
+    }
+
+    public long getImageId() {
+        return imageId;
+    }
+
+
+
 
     public long getU_id() {
         return u_id;

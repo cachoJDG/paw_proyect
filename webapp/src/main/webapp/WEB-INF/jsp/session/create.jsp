@@ -4,41 +4,65 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <html>
 <head>
-  <link rel="stylesheet" href="<c:url value="${pageContext.request.contextPath}/css/main.css"/>" />
+  <title><spring:message code="session.create.title"/></title>
+  <link rel="stylesheet" href="<c:url value='${pageContext.request.contextPath}/css/forms.css' />" />
 </head>
 <body>
-<h2><spring:message code="session.create.title"/> </h2>
-<h4><spring:message code="session.create.subtitle"/></h4>
-<c:url value="/session/create" var="postPath"/>
-<form:form modelAttribute="sessionCreateForm" action="${postPath}" method="post">
-  <div>
-    <form:label path="sport">
-      <spring:message code="session.create.form.sport"/>
-    </form:label>
-    <form:input  path="sport" type="text" />
-    <form:errors path="sport" cssClass="formError" element="p"/>
-  </div>
-  <div>
-    <form:label path="description">
-      <spring:message code="session.create.form.description"/> </form:label>
-    <form:input type="text" path="description" />
-    <form:errors path="description" cssClass="formError" element="p"/>
-  </div>
-  <div>
-    <form:label path="location">
-      <spring:message code="session.create.form.location"/> </form:label>
-    <form:input type="text" path="location"/>
-    <form:errors path="location" cssClass="formError" element="p"/>
-  </div>
-  <div>
-    <form:label path="maxPlayers">
-      <spring:message code="session.create.form.maxplayers"/> </form:label>
-    <form:input type="text" path="maxPlayers"/>
-    <form:errors path="maxPlayers" cssClass="formError" element="p"/>
-  </div>
-  <div>
-    <input type="submit" value="<spring:message code="session.create.form.submit"/>" />
-  </div>
-</form:form>
+
+<div class="form-container">
+  <h2 class="form-title"><spring:message code="session.create.title"/></h2>
+  <p style="text-align:center; margin-bottom: 30px;">
+    <spring:message code="session.create.subtitle"/>
+  </p>
+
+  <c:url value="/session/create" var="postPath"/>
+  <form:form modelAttribute="sessionCreateForm" action="${postPath}" method="post">
+
+    <form:errors cssClass="form-error global-error" element="div"/>
+
+    <div class="form-group">
+      <form:label path="sport" cssClass="form-label">
+        <spring:message code="session.create.form.sport"/>
+      </form:label>
+      <form:select path="sport" cssClass="form-select">
+        <form:option value="" label="-- Select a sport --"/>
+        <form:option value="FOOTBALL" label="Football"/>
+<%--        <form:option value="TENNIS" label="Tennis"/>--%>
+      </form:select>
+      <form:errors path="sport" cssClass="form-error" element="div"/>
+    </div>
+
+
+    <div class="form-group">
+      <form:label path="description" cssClass="form-label">
+        <spring:message code="session.create.form.description"/>
+      </form:label>
+      <form:input path="description" cssClass="form-input"/>
+      <form:errors path="description" cssClass="form-error" element="div"/>
+    </div>
+
+    <div class="form-group">
+      <form:label path="location" cssClass="form-label">
+        <spring:message code="session.create.form.location"/>
+      </form:label>
+      <form:input path="location" cssClass="form-input"/>
+      <form:errors path="location" cssClass="form-error" element="div"/>
+    </div>
+
+    <div class="form-group">
+      <form:label path="maxPlayers" cssClass="form-label">
+        <spring:message code="session.create.form.maxplayers"/>
+      </form:label>
+      <form:input path="maxPlayers" cssClass="form-input"/>
+      <form:errors path="maxPlayers" cssClass="form-error" element="div"/>
+    </div>
+
+    <div class="form-submit-highlight">
+      <input type="submit" value="<spring:message code='session.create.form.submit'/>" class="btn-submit"/>
+    </div>
+
+  </form:form>
+</div>
+
 </body>
 </html>
