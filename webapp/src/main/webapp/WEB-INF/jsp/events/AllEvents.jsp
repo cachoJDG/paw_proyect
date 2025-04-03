@@ -26,7 +26,7 @@
                 <!-- p class="creator">Created by: <span>{event.creator.mail}</span></p> -->
                 <c:url value='/session/${sessionId}/events/join/${event.ev_id}' var="joinPath"/>
                 <form:form action="${joinPath}" method="post">
-                    <button type="submit" class="join-btn">Join</button>
+                    <button type="submit" class="join-btn">Join match</button>
                 </form:form>
             </div>
         </c:forEach>
