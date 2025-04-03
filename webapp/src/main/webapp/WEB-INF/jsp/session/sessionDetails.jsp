@@ -17,6 +17,14 @@
 <header>
     <h1><spring:message code="session.details.sport" arguments="${sessionDetails.session.sport}"/></h1>
 </header>
+
+<!-- Botón de volver -->
+<div class="uk-container uk-margin-small-top uk-text-left">
+    <a href="<c:url value='/session/' />" class="uk-button uk-button-default uk-button-small">
+        ← Back to Sessions
+    </a>
+</div>
+
 <div class="container-details">
     <div class="sessions-grid">
         <div class="session-header">
@@ -41,8 +49,6 @@
             </div>
         </div>
     </div>
-
-
 </div>
 
 </body>
