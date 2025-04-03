@@ -17,15 +17,14 @@
     <div class="events-grid">
         <c:forEach var="event" items="${events}">
             <div class="event-card">
-                <h2>${event.event.name}</h2>
-                <p class="desc">${event.event.description}</p>
+                <h2>HAY QUE PONERLE NOMBRE</h2>
                 <div class="event-details">
-                    <p><strong>📍 Location:</strong> ${event.event.location}</p>
-                    <p><strong>👥 Max Players:</strong> ${event.event.max_players}</p>
-                    <p><strong>🕒 Match hour:</strong> ${event.event.date_created}</p>
+                    <p><strong>📍 Location:</strong> ${event.location}</p>
+                    <p><strong>👥 Max Players:</strong> ${event.max_participants}</p>
+                    <p><strong>🕒 Match hour:</strong> ${event.scheduled_at}</p>
                 </div>
-                <p class="creator">Created by: <span>${event.creator.mail}</span></p>
-                <c:url value='/session/${sessionId}/events/join/${event.event.e_id}' var="joinPath"/>
+                <!-- p class="creator">Created by: <span>{event.creator.mail}</span></p> -->
+                <c:url value='/session/${sessionId}/events/join/${event.ev_id}' var="joinPath"/>
                 <form:form action="${joinPath}" method="post">
                     <button type="submit" class="join-btn">Join</button>
                 </form:form>

@@ -26,8 +26,9 @@ public class EventsDaoImpl implements EventsDao {
         return Optional.of(new Events(key.longValue(), sessionId, eventDate, eventLocation, maxAttendees, winner));
     }
 
-    @Override
-    public Optional<Events> findEventsBySessionId(long s_id) {
+
+
+    public List<Events> findEventsBySessionId(long s_id) {
         String sql = "SELECT * FROM event_sport WHERE s_id = ?";
 
         List<Events> events = jdbcTemplate.query(
@@ -43,7 +44,7 @@ public class EventsDaoImpl implements EventsDao {
                 )
         );
 
-        return events.stream().findFirst();
+        return events;
     }
 
 

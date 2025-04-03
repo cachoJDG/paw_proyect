@@ -49,4 +49,6 @@ public class Events {
         this.max_participants = max_participants;
         this.win_team = win_team;
     }
+
+
 }

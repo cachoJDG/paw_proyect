@@ -6,6 +6,7 @@ import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -17,7 +18,7 @@ public class EventsServiceImpl implements EventsService {
         this.eventsDao = eventsDao;
     }
         @Override
-        public Optional<Events> findEventsBySessionId(long sessionId) {
+        public List<Events> findEventsBySessionId(long sessionId) {
             return eventsDao.findEventsBySessionId(sessionId);
         }
 
