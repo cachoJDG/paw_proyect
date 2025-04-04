@@ -32,6 +32,9 @@ public class MailServiceImpl implements MailService {
     @Value("${spring.mail.username}")
     private String senderEmail;
 
+    @Value("${app.base-url:http://localhost:8080}")
+    private String baseUrl;
+
     private String emailCss;
 
     @Autowired
@@ -56,6 +59,7 @@ public class MailServiceImpl implements MailService {
             context.setVariable("username", username);
             context.setVariable("email", to);
             context.setVariable("emailCss", emailCss);
+            context.setVariable("baseUrl", baseUrl);
 
             System.out.println("Processing template...");
             final String htmlContent = templateEngine.process("welcome-email", context);
@@ -92,6 +96,7 @@ public class MailServiceImpl implements MailService {
             context.setVariable("creatorMail", to);
             context.setVariable("competitorMail", newMember);
             context.setVariable("emailCss", emailCss);
+            context.setVariable("baseUrl", baseUrl);
 
             final String htmlContent = templateEngine.process("joined-session-email", context);
             final MimeMessage mimeMessage = mailSender.createMimeMessage();
