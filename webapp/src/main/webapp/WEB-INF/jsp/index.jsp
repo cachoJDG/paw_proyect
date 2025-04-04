@@ -1,3 +1,4 @@
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <html>
 <head>
@@ -29,6 +30,7 @@
 
 <section class="hero">
     <div class="hero-text">
+        <img src="<c:url value='/images/logo.png'/>" alt="logo"/>
         <h1>Find teammates. Track your performance.</h1>
         <p>Join the best sports community to challenge yourself and meet athletes near you.</p>
         <a href="${pageContext.request.contextPath}/session/" class="btn-primary">Get Started</a>
