@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <title>Event Statistics</title>
-    <link rel="stylesheet" th:href="@{/css/email.css}" />
+    <style th:utext="${emailCss}">
+    </style>
 </head>
 
 <body>
@@ -25,8 +26,7 @@
 
         <p>You can view more detailed statistics through your dashboard.</p>
 
-        <p>Best regards,<br>
-            The ST&M Team</p>
+        <p>The ST&M Team</p>
     </div>
 
     <div class="footer">

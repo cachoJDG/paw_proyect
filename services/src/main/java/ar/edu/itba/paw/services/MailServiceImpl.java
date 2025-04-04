@@ -3,15 +3,21 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.MailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.util.FileCopyUtils;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
 import javax.mail.MessagingException;
 import javax.mail.internet.MimeMessage;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 @Service
@@ -26,7 +32,22 @@ public class MailServiceImpl implements MailService {
     @Value("${spring.mail.username}")
     private String senderEmail;
 
-    // No need for a MailController because we can inject each method in the others controllers
+    private String emailCss;
+
+    @Autowired
+    public void loadEmailCss() {
+        try {
+            ClassPathResource resource = new ClassPathResource("email.css");
+            Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
+            emailCss = FileCopyUtils.copyToString(reader);
+        } catch (IOException e) {
+            System.err.println("Error loading email CSS: " + e.getMessage());
+            emailCss = "";
+        }
+    }
+
+    // No need for a MailController because we can inject each method in the others
+    // controllers
     @Override
     @Async
     public void sendWelcomeEmail(String to, String username) {
@@ -34,6 +55,7 @@ public class MailServiceImpl implements MailService {
             final Context context = new Context(Locale.getDefault());
             context.setVariable("username", username);
             context.setVariable("email", to);
+            context.setVariable("emailCss", emailCss);
 
             System.out.println("Processing template...");
             final String htmlContent = templateEngine.process("welcome-email", context);
@@ -67,6 +89,7 @@ public class MailServiceImpl implements MailService {
             final Context context = new Context(Locale.getDefault());
             context.setVariable("creatorMail", to);
             context.setVariable("competitorMail", newMember);
+            context.setVariable("emailCss", emailCss);
 
             final String htmlContent = templateEngine.process("joined-session-email", context);
             final MimeMessage mimeMessage = mailSender.createMimeMessage();

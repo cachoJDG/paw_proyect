@@ -112,7 +112,6 @@ public class SessionController {
 
         User loggedUser = (User) session.getAttribute("user");
 
-
         // Should work with exceptions!
          sessionService.joinSession(loggedUser.getU_id(), sessionId);
 
@@ -122,7 +121,6 @@ public class SessionController {
             User sessionCreator = sessionService.getSessionCreator(sessionId);
             User newMember = userService.findUserById(loggedUser.getU_id()).orElseThrow(UserNotfoundException::new);
             mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail());
-            System.out.println("llego hasta aca!!!");
         }
 
         return new ModelAndView("redirect:/session/" + sessionId);

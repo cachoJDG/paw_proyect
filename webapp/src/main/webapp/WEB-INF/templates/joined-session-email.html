@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <title>New Member Joined</title>
-    <link rel="stylesheet" th:href="@{/css/email.css}" />
+    <style th:utext="${emailCss}">
+    </style>
 </head>
 
 <body>
@@ -13,15 +14,12 @@
     </div>
 
     <div class="content">
-        <p>Hello!</p>
+        <p>Hello creator <span th:text="${creatorMail}">creator@mail.com</span>,</p>
+        <p>Good news!</p>
+        <p>A new member (<span th:text="${competitorMail}">competitor@mail.com</span>) has joined to your session.</p>
+        <p>What do you think of inviting him/her to an event?</p>
 
-        <p>A new member has joined your session:</p>
-        <p><strong>New Member Email:</strong> <span th:text="${competitorMail}">email@example.com</span></p>
-
-        <p>You can view the session details and manage participants through your dashboard.</p>
-
-        <p>Best regards,<br>
-            The ST&M Team</p>
+        <p>The ST&M Team</p>
     </div>
 
     <div class="footer">

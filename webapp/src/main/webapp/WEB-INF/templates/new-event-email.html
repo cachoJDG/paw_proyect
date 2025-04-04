@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <title>New Event Created</title>
-    <link rel="stylesheet" th:href="@{/css/email.css}" />
+    <style th:utext="${emailCss}">
+    </style>
 </head>
 
 <body>
@@ -24,8 +25,7 @@
 
         <p>You can view the event details and register through your dashboard.</p>
 
-        <p>Best regards,<br>
-            The ST&M Team</p>
+        <p>The ST&M Team</p>
     </div>
 
     <div class="footer">
