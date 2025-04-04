@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>New member in your session</title>
+</head>
+
+<body>
+<h1>Good news!</h1>
+<p>Hello creator <span th:text="${creatorMail}">creator@mail.com</span>,</p>
+<p>A new member (<span th:text="${competitorMail}">competitor@mail.com</span>) has joined to your session.</p>
+<p>What do you think of inviting him/her to an event?</p>
+<p>The ST&M Team</p>
+</body>
+
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>New event available</title>
+</head>
+
+<body>
+<h1>There's a new event in your session</h1>
+<p>Hello competitors,</p>
+<p>We are pleased to inform you that a new event has been created in your session by:</p>
+<p><span th:text="${competitorMail}">competitor@mail.com</span>.</p>
+<p>Event details:</p>
+<ul>
+    <li>Event id: <span th:text="${eventName}">Event Name</span></li>
+    <li>Event Date: <span th:text="${eventDate}">Event Date</span></li>
+    <li>Event Location: <span th:text="${eventLocation}">Event Location</span></li>
+    <li>Event Description: <span th:text="${eventDescription}">Event Description</span></li>
+</ul>
+<p>We encourage you to check it out and participate!</p>
+<p>The ST&M Team</p>
+</body>
+
+</html>
