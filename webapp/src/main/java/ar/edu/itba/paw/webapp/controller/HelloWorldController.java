@@ -63,6 +63,7 @@ public class HelloWorldController {
     // mav.addObject("user",user);
     // return mav;
     // }
+
     @RequestMapping(value = "/login", method = RequestMethod.GET)
     public ModelAndView loginForm(@Valid @ModelAttribute("loginForm") final LoginForm form) {
         return new ModelAndView("login");
@@ -90,7 +91,6 @@ public class HelloWorldController {
         }
         final Optional<User> u = userService.createUser(form.getUsername());
 
-        // Send welcome email
         if (u.isPresent()) {
             mailService.sendWelcomeEmail(form.getUsername(), form.getUsername());
             session.setAttribute("user", u.get());

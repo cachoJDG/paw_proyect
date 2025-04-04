@@ -63,8 +63,6 @@ public class SessionController {
         return new ModelAndView("session/create");
     }
 
-
-
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm")
                                           final SessionCreateForm form, final BindingResult errors,

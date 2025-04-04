@@ -17,8 +17,8 @@ import java.util.Optional;
 public class SessionServiceImpl implements SessionService {
 
     private final SessionDao sessionDao;
-
     private final UserServiceImpl userService;
+
     @Autowired
     public SessionServiceImpl(final SessionDao sessionDao, final UserServiceImpl userService) {
         this.sessionDao = sessionDao;
@@ -49,7 +49,6 @@ public class SessionServiceImpl implements SessionService {
 //        return createSession(creator.get().getU_id(), description, location, sport, max_players);
         return Optional.empty();
     }
-
 
     @Override
     public Optional<Session> findSessionById(long id) {
@@ -95,5 +94,4 @@ public class SessionServiceImpl implements SessionService {
     public User getSessionCreator(long sessionId) {
         return sessionDao.getSessionCreator(sessionId);
     }
-
 }
