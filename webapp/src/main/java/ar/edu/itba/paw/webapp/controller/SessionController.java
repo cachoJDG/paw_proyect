@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 
+import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
@@ -28,13 +29,15 @@ public class SessionController {
     private final SessionService sessionService;
     private final UserService userService;
     private final MailService mailService;
+    private final ImageService imageService;
 
     @Autowired
     public SessionController(final SessionService sessionService, final UserService userService,
-                             final MailService mailService) {
+                             final MailService mailService, ImageService imageService) {
         this.sessionService = sessionService;
         this.userService = userService;
         this.mailService = mailService;
+        this.imageService = imageService;
     }
 
     @RequestMapping( method = RequestMethod.GET)
@@ -90,10 +93,11 @@ public class SessionController {
     }
 
     @RequestMapping("/{id:\\d+}")
-    public ModelAndView profile(@PathVariable("id") final long sessionId){
+    public ModelAndView sessionDetails(@PathVariable("id") final long sessionId){
         final ModelAndView mav = new ModelAndView("session/sessionDetails");
         mav.addObject("sessionDetails", sessionService.findSessionDetailsById(sessionId).orElseThrow(UserNotfoundException::new));
         mav.addObject("participants",sessionService.getSesionParticipants(sessionId));
+        mav.addObject("sessionImage", imageService.getSessionImage(sessionId));
         return mav;
     }
 

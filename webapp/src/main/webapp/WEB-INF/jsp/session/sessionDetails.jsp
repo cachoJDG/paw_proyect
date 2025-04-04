@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <html>
 <head>
     <link rel="stylesheet" href="<c:url value="${pageContext.request.contextPath}/css/allSessions.css"/>" />
@@ -26,7 +27,38 @@
 </div>
 
 <div class="container-details">
+
+<%--<c:url value="/image/session/${sessionDetails.session.s_id}" var="postPath"/>--%>
+<%--<form:form method="POST" action="/${postPath}" enctype="multipart/form-data">--%>
+<%--    <table>--%>
+<%--    <tr>--%>
+<%--    <td><form:label path="file">Select a file to upload</form:label></td>--%>
+<%--    <td><input type="file" name="file" /></td>--%>
+<%--    </tr>--%>
+<%--    <tr>--%>
+<%--    <td><input type="submit" value="Submit" /></td>--%>
+<%--    </tr>--%>
+<%--    </table>--%>
+<%--</form:form>--%>
+
+
+
+
+    <img src="<spring:url value='/image/session/${sessionDetails.session.s_id}'/>" alt="Session Image" class="session-image"/>
+
     <div class="sessions-grid">
+        <div class="session-header"
+        <form:form method="POST" action="image/session/${sessionDetails.session.s_id}" enctype="multipart/form-data">
+            <p>Select a file to upload</p>
+        <input type="file" name="image" />
+        <input type="submit" value="Submit" />
+
+
+        </form:form>
+    </div>
+
+
+
         <div class="session-header">
             <p class="desc"><spring:message code="session.details.description" arguments="${sessionDetails.session.description}"/></p>
             <p><strong>📍<spring:message code="session.details.location" arguments="${sessionDetails.session.location}"/></strong></p>
@@ -34,6 +66,19 @@
             <p><strong>🕒 <spring:message code="session.details.date" arguments="${sessionDetails.session.date_created}"/></strong></p>
             <p class="creator"><spring:message code="session.details.createdBy" arguments="${sessionDetails.creator.mail}"/></p>
         </div>
+    <div class="sessions-header">
+        <h2>Submitted File</h2>
+        <table>
+            <tr>
+                <td>OriginalFileName:</td>
+                <td>${sessionImage.originalFilename}</td>
+            </tr>
+            <tr>
+                <td>Type:</td>
+                <td>${sessionImage.contentType}</td>
+            </tr>
+        </table>
+    </div>
         <div class="participant-container">
             <div class="participants">
                 <h2 class="details-title"><spring:message code="session.details.participants"/></h2>
