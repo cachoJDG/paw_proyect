@@ -46,8 +46,7 @@ public class MailServiceImpl implements MailService {
         }
     }
 
-    // No need for a MailController because we can inject each method in the others
-    // controllers
+    // No need for a MailController because we can inject each method in the other controllers
     @Override
     @Async
     public void sendWelcomeEmail(String to, String username) {
@@ -62,7 +61,6 @@ public class MailServiceImpl implements MailService {
             System.out.println("Template processed successfully");
 
             final MimeMessage mimeMessage = mailSender.createMimeMessage();
-            // ver si aca se puede setear el idioma del mail enviado
             final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
             message.setFrom(senderEmail);
