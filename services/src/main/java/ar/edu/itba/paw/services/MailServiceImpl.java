@@ -46,7 +46,8 @@ public class MailServiceImpl implements MailService {
         }
     }
 
-    // No need for a MailController because we can inject each method in the other controllers
+    // No need for a MailController because we can inject each method in the other
+    // controllers
     @Override
     @Async
     public void sendWelcomeEmail(String to, String username) {
@@ -67,6 +68,9 @@ public class MailServiceImpl implements MailService {
             message.setTo(to);
             message.setSubject("Welcome to ST&M!");
             message.setText(htmlContent, true);
+
+            ClassPathResource logoResource = new ClassPathResource("images/logo.png");
+            message.addInline("logo", logoResource);
 
             System.out.println("Sending email...");
             mailSender.send(mimeMessage);
@@ -97,6 +101,9 @@ public class MailServiceImpl implements MailService {
             message.setTo(to);
             message.setSubject("A new member has arrived!");
             message.setText(htmlContent, true);
+
+            ClassPathResource logoResource = new ClassPathResource("images/logo.png");
+            message.addInline("logo", logoResource);
 
             System.out.println("Sending new member email...");
             mailSender.send(mimeMessage);

@@ -53,3 +53,13 @@ li {
     border-radius: 5px;
     margin-top: 10px;
 }
+
+.logo-container {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.logo {
+    max-width: 150px;
+    height: auto;
+}
