@@ -101,6 +101,12 @@ public class SessionDaoImpl implements SessionDao {
                 "SELECT * from users_per_session as s WHERE u.u_id = s.u_id AND s.s_id = ? )",new Object[]{sessionId}, PersistanceUtils.USER_MAPPER);
     }
 
+    @Override
+    public User getSessionCreator(long sessionId) {
+        return jdbcTemplate.query("SELECT * FROM user_accounts as u WHERE EXISTS (" +
+                "SELECT * from sport_session as s WHERE u.u_id = s.creator_id AND s.s_id = ? )",new Object[]{sessionId}, PersistanceUtils.USER_MAPPER).stream().findFirst().orElse(null);
+    }
+
     @Autowired
     public SessionDaoImpl(final DataSource dataSource) {
         jdbcTemplate = new JdbcTemplate(dataSource);

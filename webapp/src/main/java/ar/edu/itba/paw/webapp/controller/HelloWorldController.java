@@ -90,7 +90,7 @@ public class HelloWorldController {
         }
         final Optional<User> u = userService.createUser(form.getUsername());
 
-        // Enviar email de bienvenida
+        // Send welcome email
         if (u.isPresent()) {
             mailService.sendWelcomeEmail(form.getUsername(), form.getUsername());
             session.setAttribute("user", u.get());

@@ -3,23 +3,34 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>New event available</title>
+    <title>New Event Created</title>
+    <link rel="stylesheet" th:href="@{/css/email.css}" />
 </head>
 
 <body>
-<h1>There's a new event in your session</h1>
-<p>Hello competitors,</p>
-<p>We are pleased to inform you that a new event has been created in your session by:</p>
-<p><span th:text="${competitorMail}">competitor@mail.com</span>.</p>
-<p>Event details:</p>
-<ul>
-    <li>Event id: <span th:text="${eventName}">Event Name</span></li>
-    <li>Event Date: <span th:text="${eventDate}">Event Date</span></li>
-    <li>Event Location: <span th:text="${eventLocation}">Event Location</span></li>
-    <li>Event Description: <span th:text="${eventDescription}">Event Description</span></li>
-</ul>
-<p>We encourage you to check it out and participate!</p>
-<p>The ST&M Team</p>
+    <div class="header">
+        <h1>New Event Created!</h1>
+    </div>
+
+    <div class="content">
+        <p>Hello!</p>
+
+        <p>A new event has been created:</p>
+        <div class="highlight">
+            <p><strong>Event Name:</strong> <span th:text="${eventName}">Event Name</span></p>
+            <p><strong>Date:</strong> <span th:text="${eventDate}">Event Date</span></p>
+            <p><strong>Location:</strong> <span th:text="${eventLocation}">Event Location</span></p>
+        </div>
+
+        <p>You can view the event details and register through your dashboard.</p>
+
+        <p>Best regards,<br>
+            The ST&M Team</p>
+    </div>
+
+    <div class="footer">
+        <p>This is an automated message, please do not reply to this email.</p>
+    </div>
 </body>
 
 </html>

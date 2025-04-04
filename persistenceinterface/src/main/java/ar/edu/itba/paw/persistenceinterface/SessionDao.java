@@ -17,6 +17,8 @@ public interface SessionDao {
 
     List<SessionDetails> getAllSession();
 
+    User getSessionCreator(long sessionId);
+
     boolean joinSession(long userId, long sessionId);
 
     boolean isUserJoinedInSession(long userId, long sessionId);

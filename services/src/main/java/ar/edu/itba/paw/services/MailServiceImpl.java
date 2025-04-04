@@ -52,11 +52,41 @@ public class MailServiceImpl implements MailService {
             mailSender.send(mimeMessage);
             System.out.println("Email sent successfully!");
         } catch (MessagingException e) {
-            System.err.println("Error sending email: " + e.getMessage());
+            System.err.println("Error sending registration email: " + e.getMessage());
             e.printStackTrace();
         } catch (Exception e) {
-            System.err.println("Unexpected error: " + e.getMessage());
+            System.err.println("Unexpected error (registration mail): " + e.getMessage());
             e.printStackTrace();
         }
     }
+
+    @Override
+    @Async
+    public void sendNewMemberEmail(String to, String newMember) {
+        try {
+            final Context context = new Context(Locale.getDefault());
+            context.setVariable("creatorMail", to);
+            context.setVariable("competitorMail", newMember);
+
+            final String htmlContent = templateEngine.process("joined-session-email", context);
+            final MimeMessage mimeMessage = mailSender.createMimeMessage();
+            final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+            message.setFrom(senderEmail);
+            message.setTo(to);
+            message.setSubject("A new member has arrived!");
+            message.setText(htmlContent, true);
+
+            System.out.println("Sending new member email...");
+            mailSender.send(mimeMessage);
+            System.out.println("Email sent successfully!");
+        } catch (MessagingException e) {
+            System.err.println("Error sending new member email: " + e.getMessage());
+            e.printStackTrace();
+        } catch (Exception e) {
+            System.err.println("Unexpected error (new member mail): " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
 }

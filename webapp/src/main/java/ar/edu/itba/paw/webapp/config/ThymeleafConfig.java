@@ -27,4 +27,5 @@ public class ThymeleafConfig {
         templateEngine.setEnableSpringELCompiler(true);
         return templateEngine;
     }
+
 }

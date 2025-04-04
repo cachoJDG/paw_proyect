@@ -3,16 +3,35 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>New stats uploaded</title>
+    <title>Event Statistics</title>
+    <link rel="stylesheet" th:href="@{/css/email.css}" />
 </head>
 
 <body>
-<h1>New stats of your recent event has been uploaded</h1>
-<p>Hello competitor <span th:text="${competitorMail}">competitor@mail.com</span>)!</p>
-<p>We are pleased to inform you that the stats of your recent event has been uploaded.</p>
-<p>Check them out in our platform!!</p>
+    <div class="header">
+        <h1>Event Statistics</h1>
+    </div>
 
-<p>The ST&M Team</p>
+    <div class="content">
+        <p>Hello!</p>
+
+        <p>Here are the statistics for your event:</p>
+        <div class="highlight">
+            <p><strong>Event Name:</strong> <span th:text="${eventName}">Event Name</span></p>
+            <p><strong>Total Participants:</strong> <span th:text="${totalParticipants}">0</span></p>
+            <p><strong>Average Score:</strong> <span th:text="${averageScore}">0.0</span></p>
+            <p><strong>Top Performer:</strong> <span th:text="${topPerformer}">Name</span></p>
+        </div>
+
+        <p>You can view more detailed statistics through your dashboard.</p>
+
+        <p>Best regards,<br>
+            The ST&M Team</p>
+    </div>
+
+    <div class="footer">
+        <p>This is an automated message, please do not reply to this email.</p>
+    </div>
 </body>
 
 </html>
