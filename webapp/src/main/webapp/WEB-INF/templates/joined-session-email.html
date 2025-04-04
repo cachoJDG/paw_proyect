@@ -3,15 +3,28 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>New member in your session</title>
+    <title>New Member Joined</title>
+    <style th:utext="${emailCss}">
+    </style>
 </head>
 
 <body>
-<h1>Good news!</h1>
-<p>Hello creator <span th:text="${creatorMail}">creator@mail.com</span>,</p>
-<p>A new member (<span th:text="${competitorMail}">competitor@mail.com</span>) has joined to your session.</p>
-<p>What do you think of inviting him/her to an event?</p>
-<p>The ST&M Team</p>
+    <div class="header">
+        <h1>New Member Joined!</h1>
+    </div>
+
+    <div class="content">
+        <p>Hello creator <span th:text="${creatorMail}">creator@mail.com</span>,</p>
+        <p>Good news!</p>
+        <p>A new member (<span th:text="${competitorMail}">competitor@mail.com</span>) has joined to your session.</p>
+        <p>What do you think of inviting him/her to an event?</p>
+
+        <p>The ST&M Team</p>
+    </div>
+
+    <div class="footer">
+        <p>This is an automated message, please do not reply to this email.</p>
+    </div>
 </body>
 
 </html>

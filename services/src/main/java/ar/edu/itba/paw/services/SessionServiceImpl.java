@@ -91,5 +91,9 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.getAllSession();
     }
 
+    @Override
+    public User getSessionCreator(long sessionId) {
+        return sessionDao.getSessionCreator(sessionId);
+    }
 
 }
