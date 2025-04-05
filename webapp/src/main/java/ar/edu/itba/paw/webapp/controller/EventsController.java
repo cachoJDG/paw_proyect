@@ -2,6 +2,8 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.MailService;
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
 import ar.edu.itba.paw.webapp.utils.SessionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +20,7 @@ import javax.validation.Valid;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.logging.Logger;
 import java.util.logging.Level;
 
@@ -25,12 +28,15 @@ import java.util.logging.Level;
 @RequestMapping("/session/{sessionId}/events")
 public class EventsController {
     private final EventsService eventsService;
+    private final MailService mailService;
+    private final SessionService sessionService;
     private static final int NO_WINNERS = 0;
-    private static final Logger LOGGER = Logger.getLogger(EventsController.class.getName());
 
     @Autowired
-    public EventsController(EventsService eventsService, SessionService sessionService) {
+    public EventsController(EventsService eventsService, SessionService sessionService, MailService mailService) {
         this.eventsService = eventsService;
+        this.sessionService = sessionService;
+        this.mailService = mailService;
     }
 
     @RequestMapping(value = "/", method = RequestMethod.GET)
@@ -77,9 +83,14 @@ public class EventsController {
             return mav;
         }
 
+        List<User> competitors = sessionService.getSesionParticipants(sessionId);
+        for (User competitor : competitors) {
+            mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(), form.getScheduledAt(),
+                    form.getMax_participants(), sessionId);
+        }
+
         try {
             if (form.getScheduledAt() == null) {
-                LOGGER.warning("scheduledAt is null");
                 mav = new ModelAndView("events/createEvents");
                 mav.addObject("sessionId", sessionId);
                 mav.addObject("errorMessage", "Event date.");

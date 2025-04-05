@@ -95,7 +95,6 @@ public class HelloWorldController {
             mailService.sendWelcomeEmail(form.getUsername(), form.getUsername());
             session.setAttribute("user", u.get());
             return new ModelAndView("redirect:/"+ u.get().getU_id());
-
         }
             return new ModelAndView("redirect:/register");
     }

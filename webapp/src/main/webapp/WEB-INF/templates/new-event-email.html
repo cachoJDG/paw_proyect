@@ -14,18 +14,27 @@
     </div>
 
     <div class="content">
-        <p>Hello!</p>
+        <p>Hello <span th:text="${competitor}">competitor@mail.com</span>,</p>
+        <p>A new event has been created in your session!</p>
 
-        <p>A new event has been created:</p>
         <div class="highlight">
-            <p><strong>Event Name:</strong> <span th:text="${eventName}">Event Name</span></p>
-            <p><strong>Date:</strong> <span th:text="${eventDate}">Event Date</span></p>
-            <p><strong>Location:</strong> <span th:text="${eventLocation}">Event Location</span></p>
+            <p><strong>Event Details:</strong></p>
+            <ul>
+                <li>Location: <span th:text="${eventLocation}">Location</span></li>
+                <li>Date: <span th:text="${eventDate}">Date</span></li>
+                <li>Max Participants: <span th:text="${maxPlayers}">Max Players</span></li>
+            </ul>
         </div>
 
-        <p>You can view the event details and register through your dashboard.</p>
+        <p>Click the button below to view all events in this session:</p>
+        <div class="button-container">
+            <a th:href="@{${baseUrl} + '/session/' + ${sessionId} + '/events/'}" class="action-button">View Events</a>
+        </div>
 
         <p>The ST&M Team</p>
+        <div class="logo-container">
+            <img src="cid:logo" alt="ST&M Logo" class="logo" />
+        </div>
     </div>
 
     <div class="footer">

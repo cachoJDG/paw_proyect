@@ -64,10 +64,9 @@ public class SessionController {
     }
 
     @RequestMapping(value = "/create", method = RequestMethod.POST)
-    public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm")
-                                          final SessionCreateForm form, final BindingResult errors,
-                               final HttpSession session
-    )
+    public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") final SessionCreateForm form,
+                               final BindingResult errors,
+                               final HttpSession session)
     {
         User loggedUser = (User) session.getAttribute("user");
 //        if (loggedUser == null) {
