@@ -1,15 +1,16 @@
 /* General */
 body {
     font-family: 'Poppins', sans-serif;
-    background: #1E1E2E; /* Azul oscuro con toque moderno */
+    background: linear-gradient(135deg, #1e2a3a, #2c3e50, #34495e);
     color: white;
     margin: 0;
     padding: 0;
+    min-height: 100vh;
 }
 
 /* Header */
 header {
-    background: linear-gradient(135deg, #FFA500, #FF4500);
+    background: rgba(0, 0, 0, 0.8);
     color: white;
     padding: 20px 0;
     text-align: center;
@@ -18,27 +19,27 @@ header {
     text-transform: uppercase;
     letter-spacing: 3px;
     box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.5);
-    border-bottom: 3px solid #FFD700;
+    border-bottom: 3px solid #ffcc00;
 }
 
 /* Container */
 .container {
     width: 85%;
-    margin: auto;
+    margin: 40px auto;
     padding: 40px;
     text-align: center;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(26, 26, 26, 0.9);
     border-radius: 15px;
     box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.3);
 }
 
 /* Botón para crear sesión */
 .create-session-btn {
-    background: linear-gradient(135deg, #FFD700, #FFA500);
+    background: #ffcc00;
     color: black;
     padding: 15px 30px;
     border: none;
-    border-radius: 12px;
+    border-radius: 30px;
     font-size: 1.2em;
     font-weight: bold;
     cursor: pointer;
@@ -48,8 +49,8 @@ header {
 }
 
 .create-session-btn:hover {
-    background: linear-gradient(135deg, #FFA500, #FF4500);
-    transform: scale(1.1);
+    background: #ff9900;
+    transform: scale(1.05);
     box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.4);
 }
 
@@ -63,26 +64,26 @@ header {
 
 /* Tarjetas */
 .event-card {
-    background: linear-gradient(135deg, #3A3D5E, #2E2E3E);
+    background: rgba(44, 62, 80, 0.9);
     padding: 20px;
     border-radius: 12px;
-    box-shadow: 0 4px 10px rgba(255, 255, 0, 0.3);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     position: relative;
     overflow: hidden;
-    border: 1px solid #FFFF00;
+    border: 1px solid #3498db;
     cursor: pointer;
 }
 
 .session-card:hover {
     transform: scale(1.02);
-    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.5);
-    border: 1px solid #FFA500;
+    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.5);
+    border: 1px solid #3498db;
 }
 
 /* Títulos de las sesiones */
 .session-card h2 {
-    color: #FFD700;
+    color: #3498db;
     font-size: 1.8em;
     margin-bottom: 10px;
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
@@ -108,18 +109,18 @@ header {
 .creator {
     font-size: 0.9em;
     margin-top: 15px;
-    color: #FFD700;
+    color: #3498db;
     font-weight: bold;
     text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 /* Botón de unirse */
 .join-btn {
-    background: linear-gradient(135deg, #32CD32, #228B22);
+    background: #3498db;
     color: white;
     padding: 10px 20px;
     border: none;
-    border-radius: 8px;
+    border-radius: 30px;
     font-size: 1em;
     font-weight: bold;
     cursor: pointer;
@@ -129,17 +130,95 @@ header {
 }
 
 .join-btn:hover {
-    background: linear-gradient(135deg, #228B22, #006400);
-    transform: scale(1.1);
+    background: #2980b9;
+    transform: scale(1.05);
     box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.4);
 }
 
 /* Footer */
 footer {
-    background: #151724;
+    background: rgba(0, 0, 0, 0.8);
     color: white;
     text-align: center;
     padding: 15px 0;
     bottom: 0;
     width: 100%;
+}
+
+.error-message {
+    color: #ff4d4d;
+    margin-bottom: 15px;
+    padding: 10px;
+    background-color: rgba(255, 77, 77, 0.1);
+    border-radius: 5px;
+    border-left: 4px solid #ff4d4d;
+    text-align: left;
+}
+
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #3498db;
+    font-weight: 500;
+}
+
+.form-group input[type="text"],
+.form-group input[type="datetime-local"],
+.form-group input[type="number"] {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #2c3e50;
+    border-radius: 8px;
+    background-color: rgba(44, 62, 80, 0.9);
+    color: white;
+    font-size: 1em;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-group input[type="text"]:focus,
+.form-group input[type="datetime-local"]:focus,
+.form-group input[type="number"]:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.3);
+    outline: none;
+}
+
+.formError {
+    color: #ff4d4d;
+    font-size: 0.9em;
+    margin-top: 5px;
+    display: block;
+}
+
+.form-group small {
+    display: block;
+    color: #BBB;
+    font-size: 0.8em;
+    margin-top: 5px;
+}
+
+/* Botón de envío del formulario */
+.form-group input[type="submit"] {
+    background: #3498db;
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 30px;
+    font-size: 1.1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s ease;
+    margin-top: 10px;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.form-group input[type="submit"]:hover {
+    background: #2980b9;
+    transform: scale(1.05);
+    box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.4);
 }
