@@ -71,48 +71,29 @@ public class EventsController {
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     public ModelAndView createEvent(@Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
             @PathVariable long sessionId,
-            BindingResult bindingResult,
             HttpSession session) {
         ModelAndView mav = SessionUtils.checkUserLoggedIn(session);
         if (mav != null) {
             return mav;
         }
 
-        // Log para depuración
-        LOGGER.info("Formulario recibido: location=" + form.getLocation() +
-                ", scheduledAt=" + form.getScheduledAt() +
-                ", max_participants=" + form.getMax_participants());
-
-        if (bindingResult.hasErrors()) {
-            LOGGER.warning("Errores de validación: " + bindingResult.getAllErrors());
-            mav = new ModelAndView("events/createEvents");
-            mav.addObject("sessionId", sessionId);
-            mav.addObject("errorMessage", "Hay errores en el formulario. Por favor, corrija los campos marcados.");
-            return mav;
-        }
-
         try {
-            // Verificar si scheduledAt es null
             if (form.getScheduledAt() == null) {
-                LOGGER.warning("scheduledAt es null");
+                LOGGER.warning("scheduledAt is null");
                 mav = new ModelAndView("events/createEvents");
                 mav.addObject("sessionId", sessionId);
-                mav.addObject("errorMessage", "La fecha del evento es obligatoria.");
+                mav.addObject("errorMessage", "Event date.");
                 return mav;
             }
 
-            // Convertir a Timestamp de manera segura
             Timestamp eventTimestamp = form.getScheduledAtAsTimestamp();
-            LOGGER.info("Timestamp convertido: " + eventTimestamp);
-
             eventsService.createEvents(sessionId, eventTimestamp, form.getLocation(), form.getMax_participants(),
                     NO_WINNERS);
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");
         } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Error al crear el evento", e);
             mav = new ModelAndView("events/createEvents");
             mav.addObject("sessionId", sessionId);
-            mav.addObject("errorMessage", "Error al crear el evento: " + e.getMessage());
+            mav.addObject("errorMessage", "Error: " + e.getMessage());
             return mav;
         }
     }
