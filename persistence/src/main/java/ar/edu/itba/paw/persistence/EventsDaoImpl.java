@@ -7,6 +7,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 import javax.sql.DataSource;
+import java.sql.Timestamp;
 import java.util.Map;
 import java.util.Optional;
 import java.util.List;
@@ -27,6 +28,18 @@ public class EventsDaoImpl implements EventsDao {
     }
 
 
+    @Override
+    public Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
+        Map<String,Object> values= Map.of(
+                "s_id", sessionId,
+                "scheduled_at", eventDate,
+                "location", eventLocation,
+                "max_participants", maxAttendees,
+                "win_team", winner
+        );
+        Number key= insertEvent.executeAndReturnKey(values);
+        return Optional.of(new Events(key.longValue(), sessionId, eventDate.toString(), eventLocation, maxAttendees, winner));
+    }
 
     public List<Events> findEventsBySessionId(long s_id) {
         String sql = "SELECT * FROM event_sport WHERE s_id = ?";

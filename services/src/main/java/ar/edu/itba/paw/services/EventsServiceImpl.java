@@ -6,6 +6,7 @@ import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.sql.Timestamp;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,5 +22,10 @@ public class EventsServiceImpl implements EventsService {
         public List<Events> findEventsBySessionId(long sessionId) {
             return eventsDao.findEventsBySessionId(sessionId);
         }
+
+    @Override
+    public Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
+        return eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner);
+    }
 
 }

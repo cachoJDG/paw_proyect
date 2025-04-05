@@ -13,7 +13,7 @@
 </header>
 
 <div class="container">
-    <button class="create-event-btn" onclick="window.location.href='<c:url value='/session/${sessionId}/events/create' />'">+ Create New Event</button>
+    <button class="create-event-btn" onclick="window.location.href='<c:url value='/session/${sessionId}/events/create'/>'">+ Create New Event</button>
     <div class="events-grid">
         <c:forEach var="event" items="${events}">
             <t:eventCard event="${event}" sessionId="${sessionId}" />
