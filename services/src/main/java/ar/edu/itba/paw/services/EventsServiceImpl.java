@@ -28,4 +28,9 @@ public class EventsServiceImpl implements EventsService {
         return eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner);
     }
 
+    @Override
+    public boolean isInEvent(long eventId, long userId) {
+        return eventsDao.isInEvent(eventId, userId);
+    }
+
 }

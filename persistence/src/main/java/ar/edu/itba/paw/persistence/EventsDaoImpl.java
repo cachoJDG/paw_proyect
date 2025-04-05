@@ -59,6 +59,28 @@ public class EventsDaoImpl implements EventsDao {
 
         return events;
     }
+//VOY A TENER Q CAMBIAR ESTO Y HACER UN ENUM DONDE LEA EL description DE LA TABLA DE SESIONES Y ELIJA LA TABLA PARA HACER EL QUERY
+    @Override
+    public boolean isInEvent(long eventId, long userId) {
+        String sql = "SELECT * FROM event_futbol_stats WHERE ev_id = ? AND u_id = ?";
+        List<Events> events = jdbcTemplate.query(
+                sql,
+                (ps) -> {
+                    ps.setLong(1, eventId);
+                    ps.setLong(2, userId);
+                },
+                (rs, rowNum) -> new Events(
+                        rs.getLong("ev_id"),
+                        rs.getLong("s_id"),
+                        rs.getString("scheduled_at"),
+                        rs.getString("location"),
+                        rs.getInt("max_participants"),
+                        rs.getInt("win_team")
+                )
+        );
+
+        return !events.isEmpty();
+    }
 
 
     @Autowired

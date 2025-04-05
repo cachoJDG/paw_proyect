@@ -9,4 +9,6 @@ public interface EventsDao {
     Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
 
     List<Events> findEventsBySessionId(long sessionId);
+
+    boolean isInEvent(long eventId, long userId);
 }

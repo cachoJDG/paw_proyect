@@ -9,9 +9,7 @@
     <div class="event-details">
         <p><strong>📍 Location:</strong> ${event.location}</p>
         <p><strong>👥 Max Players:</strong> ${event.max_participants}</p>
-        <p><strong>
-            <img src="<c:url value='/images/clock.png'/>" alt="Clock" style="width:16px;height:16px;">
-            Match hour:</strong> ${event.scheduled_at}
+        <p><strong>🕒 Match day:</strong> ${event.scheduled_at}
         </p>
         <p><strong>Winning Team: </strong>
             <c:choose>
@@ -24,7 +22,7 @@
             </c:choose>
         </p>
     </div>
-    <c:url value='/session/${sessionId}/events/join/${event.ev_id}' var="joinPath"/>
+    <c:url value='/session/${sessionId}/events/${event.ev_id}' var="joinPath"/>
     <form:form action="${joinPath}" method="post">
         <button type="submit" class="join-btn">
             <c:choose>

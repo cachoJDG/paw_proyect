@@ -7,7 +7,6 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
 import ar.edu.itba.paw.webapp.utils.SessionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -18,11 +17,7 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpSession;
 import javax.validation.Valid;
 import java.sql.Timestamp;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.logging.Logger;
-import java.util.logging.Level;
 
 @Controller
 @RequestMapping("/session/{sessionId}/events")
@@ -57,9 +52,30 @@ public class EventsController {
         if (mav != null) {
             return mav;
         }
-        mav = new ModelAndView("events/eventDetails");
-        mav.addObject("event", eventsService.findEventsBySessionId(sessionId));
+        mav = new ModelAndView("events/eventMatch");
+        mav.addObject("event", eventId);
         return mav;
+    }
+    @RequestMapping(value = "/{eventId}", method = RequestMethod.POST)
+    public ModelAndView getEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
+            HttpSession session, @Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
+            BindingResult bindingResult) {
+        ModelAndView mav = SessionUtils.checkUserLoggedIn(session);
+        if (mav != null) {
+            return mav;
+        }
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return new ModelAndView("redirect:/login");
+        }
+        if (eventsService.isInEvent(eventId, user.getU_id())) {
+            return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
+        }
+        if (bindingResult.hasErrors()) {
+            return new ModelAndView("events/eventMatch");
+        }
+        //eventsService.updateEvent(eventId, form.getLocation(), form.getScheduledAtAsTimestamp(), form.getMax_participants());
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
     @RequestMapping(value = "/create", method = RequestMethod.GET)
