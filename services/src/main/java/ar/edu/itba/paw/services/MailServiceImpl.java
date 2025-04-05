@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 import java.util.Locale;
 
 @Service
@@ -122,4 +123,41 @@ public class MailServiceImpl implements MailService {
         }
     }
 
+    @Override
+    @Async
+    public void sendNewEventEmail(String to, String eventLocation, LocalDateTime eventDate, int maxPlayers,
+            Long sessionId) {
+        try {
+            final Context context = new Context(Locale.getDefault());
+            context.setVariable("competitor", to);
+            context.setVariable("eventLocation", eventLocation);
+            context.setVariable("eventDate", eventDate);
+            context.setVariable("maxPlayers", maxPlayers);
+            context.setVariable("sessionId", sessionId);
+            context.setVariable("emailCss", emailCss);
+            context.setVariable("baseUrl", baseUrl);
+
+            final String htmlContent = templateEngine.process("new-event-email", context);
+            final MimeMessage mimeMessage = mailSender.createMimeMessage();
+            final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+            message.setFrom(senderEmail);
+            message.setTo(to);
+            message.setSubject("New event!");
+            message.setText(htmlContent, true);
+
+            ClassPathResource logoResource = new ClassPathResource("images/logo.png");
+            message.addInline("logo", logoResource);
+
+            System.out.println("Sending new event email...");
+            mailSender.send(mimeMessage);
+            System.out.println("New event email sent successfully!");
+        } catch (MessagingException e) {
+            System.err.println("Error sending new event email: " + e.getMessage());
+            e.printStackTrace();
+        } catch (Exception e) {
+            System.err.println("Unexpected error (new event email): " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
 }
