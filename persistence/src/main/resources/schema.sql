@@ -49,8 +49,8 @@ CREATE TABLE IF NOT EXISTS event_sport(
 
 -- Estadísticas por evento en una sesión
 CREATE TABLE IF NOT EXISTS event_futbol_stats (
-                                                  ev_id INT REFERENCES event_sport(ev_id),
---                                     s_id INT REFERENCES sport_session(s_id),
+    ev_id INT REFERENCES event_sport(ev_id),
+    --s_id INT REFERENCES sport_session(s_id),
     u_id INT REFERENCES user_accounts(u_id),
     goals INT DEFAULT 0,
     assists INT DEFAULT 0,
