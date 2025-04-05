@@ -5,7 +5,7 @@
     <title>SportTrack&Meet</title>
 
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/index.css" />
@@ -19,22 +19,22 @@
 
 <header class="compact-header">
     <div class="uk-container uk-text-center">
-        <h1 class="uk-heading-line uk-text-bold uk-light uk-margin-remove-top uk-margin-small-bottom">
+        <h1 class="uk-heading-line uk-text-bold uk-light">
             <span>SportTrack&Meet</span>
         </h1>
     </div>
 </header>
 
-
-
-
 <section class="hero">
-    <div class="hero-text">
-        <img src="<c:url value='/images/logo.png'/>" alt="logo"/>
-        <h1>Find teammates. Track your performance.</h1>
-        <p>Join the best sports community to challenge yourself and meet athletes near you.</p>
-        <a href="${pageContext.request.contextPath}/session/" class="btn-primary">Get Started</a>
-        <a href="${pageContext.request.contextPath}/register" class="btn-secondary">Sign Up</a>
+    <div class="overlay"></div>
+    <div class="hero-content">
+        <img src="<c:url value='/images/logo.png'/>" alt="logo" class="hero-logo"/>
+        <h1>Level Up Your Game</h1>
+        <p>Join the top sports community. Track your stats, find teammates, and compete with the best.</p>
+        <div class="hero-buttons">
+            <a href="${pageContext.request.contextPath}/session/" class="btn-primary">Log In</a>
+            <a href="${pageContext.request.contextPath}/register" class="btn-secondary">Sign Up</a>
+        </div>
     </div>
 </section>
 
