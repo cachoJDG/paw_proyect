@@ -4,7 +4,7 @@
 <html>
 <head>
     <title>Sports Sessions</title>
-    <link rel="stylesheet" href="<c:url value='${pageContext.request.contextPath}/css/allSessions.css'/>" />
+    <link rel="stylesheet" href="<c:url value='/css/allSessions.css'/>" />
 
     <!-- UIkit CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
@@ -35,15 +35,16 @@
                     <c:when test="${userSessions.contains(session.session.s_id)}">
                         <div class="already-joined">
                             <span>✔ Already joined</span>
-                            <a href="<c:url value='/session/${session.session.s_id}' />" class="details-link">➔</a>
+                            <a href="<c:url value='/session/${session.session.s_id}/events/' />" class="details-link">➔</a>
                         </div>
                     </c:when>
                     <c:otherwise>
-                        <form action="<c:url value='/session/join/${session.session.s_id}' />" method="post">
+                        <form action="<c:url value='/session/join/${session.session.s_id}/events/' />" method="post">
                             <button type="submit" class="join-btn">Join</button>
                         </form>
                     </c:otherwise>
                 </c:choose>
+                <button class="details-link" onclick="window.location.href='<c:url value='/session/${session.session.s_id}' />'">View Details</button>
             </div>
         </c:forEach>
     </div>
