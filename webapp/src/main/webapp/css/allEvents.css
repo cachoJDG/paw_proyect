@@ -38,6 +38,8 @@ header {
 
 /* Botón de crear evento */
 .create-event-btn {
+    display: block;
+    margin: 0 auto 40px auto; /* centers horizontally + keeps spacing below */
     background: linear-gradient(135deg, #00c6ff, #0072ff);
     color: white;
     padding: 15px 40px;
@@ -46,7 +48,6 @@ header {
     font-size: 1.2em;
     font-weight: 600;
     cursor: pointer;
-    margin-bottom: 40px;
     box-shadow: 0 8px 20px rgba(0, 114, 255, 0.4);
     transition: all 0.3s ease-in-out;
     text-transform: uppercase;
@@ -66,15 +67,16 @@ header {
 
 .event-card {
     position: relative;
-    background: rgba(20, 20, 30, 0.75);
+    background: rgba(10, 20, 40, 0.8);
     border-radius: 20px;
     padding: 32px;
     margin: 40px auto;
-    max-width: 900px;
+    max-width: 720px;
+    width: 90%;
     backdrop-filter: blur(12px);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: #f8f8ff;
+    box-shadow: 0 20px 60px rgba(0, 0, 50, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e0f0ff;
     font-family: 'Segoe UI', sans-serif;
     overflow: hidden;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
@@ -87,16 +89,16 @@ header {
     left: -100px;
     width: 300px;
     height: 300px;
-    background: radial-gradient(circle at center, #ff416c, #ff4b2b);
-    opacity: 0.2;
+    background: radial-gradient(circle at center, #1e3c72, #2a5298);
+    opacity: 0.25;
     transform: rotate(45deg);
     z-index: 0;
 }
 
 .event-card h2 {
-    font-size: 2.5rem;
+    font-size: 2.3rem;
     margin-bottom: 20px;
-    color: #ffd369;
+    color: #66d9ef;
     z-index: 1;
     position: relative;
     text-transform: uppercase;
@@ -105,7 +107,7 @@ header {
 
 .event-details {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 24px;
     z-index: 1;
     position: relative;
@@ -113,30 +115,28 @@ header {
 }
 
 .event-details p {
-    font-size: 1.15rem;
-    margin: 8px 0;
+    font-size: 1.1rem;
     display: flex;
     align-items: center;
     gap: 10px;
     line-height: 1.6;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .event-details strong {
     color: #ffffff;
     font-weight: 600;
-}
-
-.event-details img {
-    width: 22px;
-    height: 22px;
-    filter: brightness(1.5);
+    margin-right: 6px;
 }
 
 .join-btn {
-    padding: 16px 36px;
-    background: linear-gradient(to right, #ff416c, #ff4b2b);
+    padding: 14px 36px;
+    background: linear-gradient(to right, #00c6ff, #0072ff);
     color: white;
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     border: none;
     border-radius: 14px;
     cursor: pointer;
@@ -145,22 +145,30 @@ header {
     transition: background 0.3s ease, transform 0.2s ease;
     z-index: 1;
     position: relative;
-    box-shadow: 0 10px 20px rgba(255, 75, 43, 0.4);
+    box-shadow: 0 10px 20px rgba(0, 114, 255, 0.4);
 }
 
 .join-btn:hover {
-    background: linear-gradient(to right, #ff4b2b, #ff416c);
+    background: linear-gradient(to right, #0072ff, #00c6ff);
     transform: scale(1.03);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 600px) {
     .event-details {
         grid-template-columns: 1fr;
     }
 
     .join-btn {
         width: 100%;
-        padding: 16px;
+        padding: 14px;
+    }
+
+    .event-card h2 {
+        font-size: 1.8rem;
+    }
+
+    .event-card {
+        padding: 24px;
     }
 }
 
