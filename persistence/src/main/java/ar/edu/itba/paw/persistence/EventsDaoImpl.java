@@ -179,10 +179,11 @@ public class EventsDaoImpl implements EventsDao {
             List<User> teamList = teams.get(team);
             if (teamList == null) {
                 teamList = new ArrayList<>();
-                teamList.add(user);
-                teams.put(team, teamList);
             }
+            teamList.add(user);
+            teams.put(team, teamList);
         }
+
         return teams;
 
 
