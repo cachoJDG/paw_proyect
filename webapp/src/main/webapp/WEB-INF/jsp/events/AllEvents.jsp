@@ -6,7 +6,7 @@
 <html>
 <head>
     <title><spring:message code="events.title" /></title>
-    <link rel="stylesheet" href="<c:url value='/css/allEvents.css'/>" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/allEvents.css" />
 </head>
 <body>
 <header>
@@ -14,7 +14,10 @@
 </header>
 
 <div class="container">
-    <button class="create-event-btn" onclick="window.location.href='<c:url value='/session/${sessionId}/events/create'/>'"><spring:message code="event.createNewEvent" /></button>
+    <button class="create-event-btn" onclick="window.location.href='<c:url value='/session/${sessionId}/events/create'/>'">
+        <spring:message code="event.createNewEvent" />
+    </button>
+
     <div class="events-grid">
         <c:forEach var="event" items="${events}">
             <t:eventCard event="${event}" sessionId="${sessionId}" />
