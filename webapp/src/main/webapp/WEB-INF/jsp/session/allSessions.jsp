@@ -4,7 +4,7 @@
 <html>
 <head>
     <title>Sports Sessions</title>
-    <link rel="stylesheet" href="<c:url value='/css/allSessions.css'/>" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/allSessions.css" />
 
     <!-- UIkit CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
@@ -39,7 +39,7 @@
                         </div>
                     </c:when>
                     <c:otherwise>
-                        <form action="<c:url value='/session/join/${session.session.s_id}/events/' />" method="post">
+                        <form action="<c:url value='/session/join/${session.session.s_id}' />" method="post">
                             <button type="submit" class="join-btn">Join</button>
                         </form>
                     </c:otherwise>

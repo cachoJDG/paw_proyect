@@ -42,6 +42,8 @@ public class EventsController {
         }
         mav = new ModelAndView("events/AllEvents");
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
+//        mav.addObject("already_joined", eventsService.isInEvent()) LA IDEA ES PARA QUE NO SE PUEDA UNIR AL MISMO EVENTO
+        mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId)); //Para saber la cantidad de jugadres unidos
         return mav;
     }
 
@@ -68,8 +70,10 @@ public class EventsController {
         if (user == null) {
             return new ModelAndView("redirect:/login");
         }
-        if (eventsService.isInEvent(eventId, user.getU_id())) {
+        if (eventsService.isInEvent(eventId, user.getU_id())) { //Si ya se unio al evento entonces no lo tengo que crear en la tabla
             return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
+        }else{
+            eventsService.addUserToEvent(eventId, user.getU_id()); //Agrego al usario a la tabla de eventos
         }
         if (bindingResult.hasErrors()) {
             return new ModelAndView("events/eventMatch");

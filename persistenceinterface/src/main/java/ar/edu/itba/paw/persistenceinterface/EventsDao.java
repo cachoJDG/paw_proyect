@@ -11,4 +11,8 @@ public interface EventsDao {
     List<Events> findEventsBySessionId(long sessionId);
 
     boolean isInEvent(long eventId, long userId);
+
+    Integer getPlayersJoined(long sessionId);
+
+    void addUserToEvent(long eventId, long uId);
 }

@@ -8,7 +8,7 @@
     <h2>Event number <u>${event.ev_id}</u></h2>
     <div class="event-details">
         <p><strong>📍 Location:</strong> ${event.location}</p>
-        <p><strong>👥 Max Players:</strong> ${event.max_participants}</p>
+        <p><strong>👥 Players Needed:</strong> ${event.max_participants}</p>
         <p><strong>🕒 Match day:</strong> ${event.scheduled_at}
         </p>
         <p><strong>Winning Team: </strong>
@@ -30,7 +30,7 @@
                     Join match
                 </c:when>
                 <c:otherwise>
-                    See Statistics
+                    See Details
                 </c:otherwise>
             </c:choose>
         </button>

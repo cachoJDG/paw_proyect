@@ -33,4 +33,13 @@ public class EventsServiceImpl implements EventsService {
         return eventsDao.isInEvent(eventId, userId);
     }
 
+    @Override
+    public Integer getPlayersJoined(long sessionId) {
+        return eventsDao.getPlayersJoined(sessionId);
+    }
+
+    @Override
+    public void addUserToEvent(long eventId, long uId) {
+        eventsDao.addUserToEvent(eventId, uId);
+    }
 }

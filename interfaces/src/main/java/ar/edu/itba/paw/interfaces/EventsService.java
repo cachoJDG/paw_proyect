@@ -13,6 +13,10 @@ public interface EventsService {
     Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
 
     boolean isInEvent(long eventId, long userId);
+
+    Integer getPlayersJoined(long sessionId);
+
+    void addUserToEvent(long eventId, long uId);
 }
 
 

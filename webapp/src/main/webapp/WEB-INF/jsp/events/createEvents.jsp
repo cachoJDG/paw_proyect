@@ -45,7 +45,7 @@
                             <form:label path="max_participants">
                                 <spring:message code="event.create.form.max_people" />
                             </form:label>
-                            <form:input type="number" path="max_participants" min="1" max="20" />
+                            <form:input type="number" path="max_participants" min="1" max="25" />
                             <form:errors path="max_participants" cssClass="formError" element="p" />
                         </div>
 

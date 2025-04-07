@@ -120,6 +120,6 @@ public class SessionController {
             mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail());
         }
 
-        return new ModelAndView("redirect:/session/" + sessionId);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 }

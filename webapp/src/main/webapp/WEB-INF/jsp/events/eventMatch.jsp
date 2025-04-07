@@ -3,7 +3,7 @@
 <html>
 <head>
     <title>Team Assignment and Result</title>
-    <link rel="stylesheet" type="text/css" href="<c:url value='/css/eventMatch.css'/>"/>
+    <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/eventMatch.css/>"/>
 </head>
 <body>
 <div class="container">
@@ -28,6 +28,11 @@
             </div>
         </div>
     </div>
+</div>
+<div class="result-container">
+    <h2>Match Result</h2>
+    <div id="result" class="result-message">No result yet</div>
+    <button id="submitResult" class="submit-btn">Submit Result</button>
 </div>
 </body>
 </html>

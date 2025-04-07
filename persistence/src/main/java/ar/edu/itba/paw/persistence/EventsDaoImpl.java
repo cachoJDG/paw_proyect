@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.Events;
+import ar.edu.itba.paw.models.Football_Event;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -63,23 +64,37 @@ public class EventsDaoImpl implements EventsDao {
     @Override
     public boolean isInEvent(long eventId, long userId) {
         String sql = "SELECT * FROM event_futbol_stats WHERE ev_id = ? AND u_id = ?";
-        List<Events> events = jdbcTemplate.query(
+        List<Football_Event> events = jdbcTemplate.query(
                 sql,
                 (ps) -> {
                     ps.setLong(1, eventId);
                     ps.setLong(2, userId);
                 },
-                (rs, rowNum) -> new Events(
+                (rs, rowNum) -> new Football_Event(
                         rs.getLong("ev_id"),
-                        rs.getLong("s_id"),
-                        rs.getString("scheduled_at"),
-                        rs.getString("location"),
-                        rs.getInt("max_participants"),
-                        rs.getInt("win_team")
+                        rs.getLong("u_id"),
+                        rs.getInt("goals"),
+                        rs.getInt("assists"),
+                        rs.getInt("team"),
+                        rs.getString("card_status"),
+                        rs.getInt("minutes_played")
                 )
         );
 
         return !events.isEmpty();
+    }
+
+    @Override
+    public Integer getPlayersJoined(long sessionId) { //TENGO QUE CORREGIRLO ESTA MAL
+       /* String sql = "SELECT COUNT(*) FROM event_futbol_stats WHERE s_id = ?";
+        return jdbcTemplate.queryForObject(sql, new Object[]{sessionId}, Integer.class);*/
+        return 1;
+    }
+
+    @Override
+    public void addUserToEvent(long eventId, long userId) {
+        String sql = "INSERT INTO event_futbol_stats (ev_id, u_id) VALUES (?, ?)";
+        jdbcTemplate.update(sql, eventId, userId);
     }
 
 
