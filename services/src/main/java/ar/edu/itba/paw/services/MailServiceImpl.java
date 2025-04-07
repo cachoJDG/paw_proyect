@@ -41,7 +41,7 @@ public class MailServiceImpl implements MailService {
     @Autowired
     public void loadEmailCss() {
         try {
-            ClassPathResource resource = new ClassPathResource("email.css");
+            ClassPathResource resource = new ClassPathResource("css/email.css");
             Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
             emailCss = FileCopyUtils.copyToString(reader);
         } catch (IOException e) {
