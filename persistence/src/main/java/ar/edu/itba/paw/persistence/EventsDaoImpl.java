@@ -5,17 +5,14 @@ import ar.edu.itba.paw.models.Football_Event;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 import javax.sql.DataSource;
-import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.Timestamp;
-import java.util.Map;
-import java.util.Optional;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Repository
 public class EventsDaoImpl implements EventsDao {
@@ -124,19 +121,27 @@ public class EventsDaoImpl implements EventsDao {
 
 
     @Override
-    public boolean saveTeams(UUID eventId, List<User> teamA, List<User> teamB) {
+    public boolean saveTeams(UUID eventId, List<List<User>> teams) {
         String sql = """
         INSERT INTO event_futbol_stats (ev_id, u_id, team) VALUES (?, ?, ?)
         ON CONFLICT (ev_id, u_id) DO UPDATE SET team = EXCLUDED.team
         """;
 
         try{
-            for (User user : teamA) {
-                jdbcTemplate.update(sql, eventId, user.getU_id(), 1);
+            int teamNumber = 1;
+            for (List<User> team : teams) {
+                for (User user : team) {
+                jdbcTemplate.update(sql, eventId, user.getU_id(), teamNumber);
+                }
+                teamNumber++;
             }
-            for (User user : teamB) {
-                jdbcTemplate.update(sql, eventId, user.getU_id(), 2);
-            }
+
+//            for (User user : teamA) {
+//                jdbcTemplate.update(sql, eventId, user.getU_id(), 1);
+//            }
+//            for (User user : teamB) {
+//                jdbcTemplate.update(sql, eventId, user.getU_id(), 2);
+//            }
             return true;
         }
         catch (Exception e){
@@ -144,10 +149,71 @@ public class EventsDaoImpl implements EventsDao {
         }
     }
 
+
+
+    @Override
+    public Map<Integer, List<User>> getTeams(UUID eventId) {
+
+
+        String sql = """
+                SELECT * from event_futbol_stats es join user_accounts ua on es.ev_id = ua.u_id
+                WHERE es.ev_id = ? ORDER BY es.team
+                """;
+
+
+        List<UsersWithTeam> usersWithTeam = jdbcTemplate.query(
+                sql,(rs,rn) -> {
+                    return new UsersWithTeam(
+                            rs.getInt("team"),
+                            PersistanceUtils.getUserFromRs(rs,rn)
+                    );
+                }
+        );
+
+
+        //creo que se puede usar computeIfAbsent pero no entendi del todo como funciona
+        Map<Integer, List<User>> teams = new HashMap<>();
+        for (UsersWithTeam pair : usersWithTeam) {
+            int team = pair.getTeam();
+            User user = pair.getUser();
+            List<User> teamList = teams.get(team);
+            if (teamList == null) {
+                teamList = new ArrayList<>();
+                teamList.add(user);
+                teams.put(team, teamList);
+            }
+        }
+        return teams;
+
+
+    }
+//    //esto capaz puede ser estatico a cada deporte pero por las dudas cada evento guarda
+//    //cuantos equipos tiene
+//    private int getNTeams(UUID eventId) {
+//        String sql = "SELECT n_teams FROM event_sport WHERE ev_id = ?";
+//        return jdbcTemplate.query(sql,new Object[] {eventId}, (rs, rowNum) -> rs.getInt("n_teams")).getFirst();
+//    }
+
     @Autowired
     public EventsDaoImpl(final DataSource dataSource) {
         jdbcTemplate = new JdbcTemplate(dataSource);
         insertEvent = new SimpleJdbcInsert(dataSource).withTableName("event_sport").usingGeneratedKeyColumns("ev_id");
 
     }
+
+    private static class UsersWithTeam{
+        int team;
+        User user;
+        UsersWithTeam(int team, User user) {
+            this.team = team;
+            this.user = user;
+        }
+        public int getTeam() {
+            return team;
+        }
+        public User getUser() {
+            return user;
+        }
+    }
+
 }

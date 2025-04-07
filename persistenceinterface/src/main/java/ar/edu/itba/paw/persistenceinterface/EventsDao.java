@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistenceinterface;
 
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,5 +22,7 @@ public interface EventsDao {
 
     List<String> peopleInEvent(long eventId);
 
-    boolean saveTeams(UUID eventId, List<User> teamA, List<User> teamB);
+    boolean saveTeams(UUID eventId, List<List<User>> teams);
+
+    Map<Integer, List<User>> getTeams(UUID eventId);
 }

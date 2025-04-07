@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -51,7 +52,13 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public boolean saveTeams(UUID eventId, List<User> teamA, List<User> teamB) {
-        return eventsDao.saveTeams(eventId, teamA, teamB);
+    public boolean saveTeams(UUID eventId, List<List<User>> teams) {
+        return eventsDao.saveTeams(eventId, teams);
+    }
+
+
+    @Override
+    public Map<Integer, List<User>> getTeams(UUID eventId) {
+        return eventsDao.getTeams(eventId);
     }
 }

@@ -92,7 +92,7 @@ public class EventsController {
         if (mav != null) {
             return mav;
         }
-        eventsService.saveTeams(eventId, teamA, teamB); //Guardo los equipos en la base de datos
+        eventsService.saveTeams(eventId, List.of(teamA,teamB)); //Guardo los equipos en la base de datos
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
