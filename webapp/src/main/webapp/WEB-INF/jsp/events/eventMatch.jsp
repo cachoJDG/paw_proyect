@@ -11,14 +11,9 @@
 
     <div class="all-people-section">
         <div class="section-header">Available People:</div>
-        <div id="allPeopleContainer" class="all-people-container drop-zone"
-             ondragover="event.preventDefault()"
-             ondrop="dropOnAvailable(event)">
-            <!-- Use JSTL to iterate over your Java collection -->
+        <div id="allPeopleContainer" class="all-people-container drop-zone">
             <c:forEach var="person" items="${allPeopleList}">
-                <div class="person-chip" draggable="true"
-                     ondragstart="dragStart(event, '${person}', 'available')"
-                     ondragend="dragEnd(event)">
+                <div class="person-chip" draggable="true">
                         ${person}
                 </div>
             </c:forEach>
@@ -37,75 +32,85 @@
     <div class="teams-container">
         <div class="team">
             <div class="team-header">Team 1</div>
-            <div id="team1" class="team-members drop-zone"
-                 ondragover="event.preventDefault()"
-                 ondrop="dropOnTeam(event, 'team1')">
+            <div id="team1" class="team-members drop-zone" data-team-id="team1">
                 <div class="empty-message">Drag people here or use "Randomly Assign Teams"</div>
             </div>
         </div>
         <div class="team">
             <div class="team-header">Team 2</div>
-            <div id="team2" class="team-members drop-zone"
-                 ondragover="event.preventDefault()"
-                 ondrop="dropOnTeam(event, 'team2')">
+            <div id="team2" class="team-members drop-zone" data-team-id="team2">
                 <div class="empty-message">Drag people here or use "Randomly Assign Teams"</div>
             </div>
         </div>
     </div>
+    <div class="button-group">
+        <button class="tertiary">Save Teams</button>
+    </div>
+    <div class="result-container">
+        <h2>Match Result</h2>
+        <div id="result" class="result-message">No result yet</div>
+        <button id="submitResult" class="submit-btn">Submit Result</button>
 </div>
-<div class="result-container">
-    <h2>Match Result</h2>
-    <div id="result" class="result-message">No result yet</div>
-    <button id="submitResult" class="submit-btn">Submit Result</button>
 </div>
 
 <script>
-    // Initialize with data from the server
     let availablePeople = [];
     let team1People = [];
     let team2People = [];
 
-    // Convert JSTL data to JavaScript arrays
     <c:forEach var="person" items="${allPeopleList}">
     availablePeople.push("${person}");
     </c:forEach>
 
-    // DOM elements
     const assignTeamsBtn = document.getElementById('assignTeams');
     const clearTeamsBtn = document.getElementById('clearTeams');
     const team1Element = document.getElementById('team1');
     const team2Element = document.getElementById('team2');
     const allPeopleContainer = document.getElementById('allPeopleContainer');
 
-    // Add drag-over styling
-    const dropZones = document.querySelectorAll('.drop-zone');
-    dropZones.forEach(zone => {
-        zone.addEventListener('dragenter', function(e) {
-            this.classList.add('drag-over');
+    document.addEventListener("DOMContentLoaded", () => {
+        // Setup drop zones
+        const dropZones = document.querySelectorAll('.drop-zone');
+
+        dropZones.forEach(zone => {
+            zone.addEventListener('dragover', e => {
+                e.preventDefault();
+                zone.classList.add('drag-over');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drag-over');
+            });
+
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+
+                const teamId = zone.dataset.teamId;
+                if (teamId) {
+                    dropOnTeam(e, teamId);
+                } else {
+                    dropOnAvailable(e);
+                }
+            });
         });
 
-        zone.addEventListener('dragleave', function(e) {
-            this.classList.remove('drag-over');
-        });
-
-        zone.addEventListener('drop', function(e) {
-            this.classList.remove('drag-over');
-        });
+        // Initial UI
+        displayAvailablePeople();
+        updateTeam(team1Element, team1People);
+        updateTeam(team2Element, team2People);
     });
 
-    // Drag start handler
     function dragStart(e, person, source) {
         e.dataTransfer.setData('text/plain', person);
         e.dataTransfer.setData('source', source);
         e.target.classList.add('dragging');
     }
 
-    // Drag end handler
     function dragEnd(e) {
         e.target.classList.remove('dragging');
     }
 
-    // Display all available people
     function displayAvailablePeople() {
         allPeopleContainer.innerHTML = '';
 
@@ -120,8 +125,7 @@
             personElement.textContent = person;
             personElement.draggable = true;
 
-            // Set up drag events
-            personElement.addEventListener('dragstart', function(e) {
+            personElement.addEventListener('dragstart', e => {
                 dragStart(e, person, 'available');
             });
 
@@ -131,7 +135,6 @@
         });
     }
 
-    // Update team display
     function updateTeam(teamElement, teamPeople) {
         teamElement.innerHTML = '';
 
@@ -146,8 +149,7 @@
             memberElement.textContent = person;
             memberElement.draggable = true;
 
-            // Set up drag events
-            memberElement.addEventListener('dragstart', function(e) {
+            memberElement.addEventListener('dragstart', e => {
                 dragStart(e, person, teamElement.id);
             });
 
@@ -157,19 +159,13 @@
         });
     }
 
-    // Handle dropping on a team
     function dropOnTeam(e, teamId) {
-        e.preventDefault();
         const person = e.dataTransfer.getData('text/plain');
         const source = e.dataTransfer.getData('source');
-
-        // Determine which team array to use
         const teamPeople = teamId === 'team1' ? team1People : team2People;
 
-        // If the person is already in this team, do nothing
         if (source === teamId) return;
 
-        // Remove from source
         if (source === 'available') {
             availablePeople = availablePeople.filter(p => p !== person);
         } else if (source === 'team1') {
@@ -178,55 +174,44 @@
             team2People = team2People.filter(p => p !== person);
         }
 
-        // Add to destination team if not already there
         if (!teamPeople.includes(person)) {
             teamPeople.push(person);
         }
 
-        // Update displays
         displayAvailablePeople();
         updateTeam(team1Element, team1People);
         updateTeam(team2Element, team2People);
     }
 
-    // Handle dropping back to available
     function dropOnAvailable(e) {
-        e.preventDefault();
         const person = e.dataTransfer.getData('text/plain');
         const source = e.dataTransfer.getData('source');
 
-        // If already in available, do nothing
         if (source === 'available') return;
 
-        // Remove from source team
         if (source === 'team1') {
             team1People = team1People.filter(p => p !== person);
         } else if (source === 'team2') {
             team2People = team2People.filter(p => p !== person);
         }
 
-        // Add back to available if not already there
         if (!availablePeople.includes(person)) {
             availablePeople.push(person);
         }
 
-        // Update displays
         displayAvailablePeople();
         updateTeam(team1Element, team1People);
         updateTeam(team2Element, team2People);
     }
 
-    // Randomly assign teams
     assignTeamsBtn.addEventListener('click', () => {
         if (availablePeople.length === 0) {
             alert('No people available to assign!');
             return;
         }
 
-        // Create a copy of available people and shuffle it
         const shuffledPeople = [...availablePeople].sort(() => Math.random() - 0.5);
 
-        // Distribute people evenly between teams
         shuffledPeople.forEach((person, index) => {
             if (index % 2 === 0) {
                 team1People.push(person);
@@ -235,34 +220,26 @@
             }
         });
 
-        // Clear available people
         availablePeople = [];
 
-        // Update the UI
         displayAvailablePeople();
         updateTeam(team1Element, team1People);
         updateTeam(team2Element, team2People);
     });
 
-    // Reset everything
     clearTeamsBtn.addEventListener('click', () => {
-        // Get all people from both teams
-        const allPeopleFromTeams = [...team1People, ...team2People];
+        if (availablePeople.length > 0) {
+            return;
+        }
 
-        // Reset arrays
-        availablePeople = allPeopleFromTeams;
+        availablePeople = team1People.concat(team2People);
         team1People = [];
         team2People = [];
 
-        // Update the UI
         displayAvailablePeople();
         updateTeam(team1Element, team1People);
         updateTeam(team2Element, team2People);
     });
-
-    // Initialize the teams (they start empty)
-    updateTeam(team1Element, team1People);
-    updateTeam(team2Element, team2People);
 </script>
 </body>
 </html>
