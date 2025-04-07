@@ -12,6 +12,7 @@ import org.springframework.stereotype.Repository;
 import javax.sql.DataSource;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 
 @Repository
@@ -33,16 +34,20 @@ public class UserDaoImpl implements UserDao {
     @Override
     public Optional<User> create(final String username) {
         Map<String, Object> values = Map.of("mail", username);
-        Number key = insertUser.executeAndReturnKey(values);
-        System.out.println("KEY" + key);
-        return Optional.of(new User( username, key.longValue(), null, null, null, null, null, null, 0));
+        Object keyObj = insertUser.executeAndReturnKey(values);
+
+        UUID uuidKey = (UUID) keyObj;  // casteás correctamente a UUID
+
+        System.out.println("UUID: " + uuidKey);
+
+        return Optional.of(new User(username, uuidKey, null, null, null, null, null, null, null));
     }
 
 
 
 
     @Override
-    public Optional<User> findById(final long id) {
+    public Optional<User> findById(final UUID id) {
         return jdbcTemplate.query("SELECT * FROM user_accounts WHERE u_id =? ",new Object[] {id}, PersistanceUtils.USER_MAPPER).stream().findFirst();
     }
 

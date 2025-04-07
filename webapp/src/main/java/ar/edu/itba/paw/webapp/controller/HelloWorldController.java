@@ -16,6 +16,7 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpSession;
 import javax.validation.Valid;
 import java.util.Optional;
+import java.util.UUID;
 
 @Controller
 public class HelloWorldController {
@@ -32,22 +33,13 @@ public class HelloWorldController {
         this.mailService = mailService;
     }
 
-    // @RequestMapping("/")
-    // public ModelAndView index(@RequestParam(value = "userId", required = true)
-    // final int id)
-    // {
-    // final ModelAndView mav = new ModelAndView("index");
-    // mav.addObject("user",
-    // userService.findUserById(id).orElseThrow(UserNotfoundException::new));
-    // return mav;
-    // }
     @RequestMapping("/")
     public ModelAndView index(@ModelAttribute("registerForm") final UserForm form) {
         return new ModelAndView("index");
     }
 
     @RequestMapping("/{id:\\d+}")
-    public ModelAndView profile(@PathVariable("id") final long userId) {
+    public ModelAndView profile(@PathVariable("id") final UUID userId) {
         final ModelAndView mav = new ModelAndView("profile");
         mav.addObject("user", userService.findUserById(userId).orElseThrow(UserNotfoundException::new));
         return mav;

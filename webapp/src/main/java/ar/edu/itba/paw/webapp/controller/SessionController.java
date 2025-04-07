@@ -20,6 +20,7 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpSession;
 import javax.validation.Valid;
 import java.util.Optional;
+import java.util.UUID;
 
 @Controller
 @RequestMapping("/session")
@@ -87,7 +88,7 @@ public class SessionController {
     }
 
     @RequestMapping("/{id:\\d+}")
-    public ModelAndView profile(@PathVariable("id") final long sessionId){
+    public ModelAndView profile(@PathVariable("id") final UUID sessionId){
         final ModelAndView mav = new ModelAndView("session/sessionDetails");
         mav.addObject("sessionDetails", sessionService.findSessionDetailsById(sessionId).orElseThrow(UserNotfoundException::new));
         mav.addObject("participants",sessionService.getSesionParticipants(sessionId));
@@ -102,7 +103,7 @@ public class SessionController {
 //    @RequestMapping(value = "/create-session", method = RequestMethod.GET)
 
     @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
-    public ModelAndView joinSession(@PathVariable("id") final long sessionId, HttpSession session) {
+    public ModelAndView joinSession(@PathVariable("id") final UUID sessionId, HttpSession session) {
         if (session.getAttribute("user") == null) {
             return new ModelAndView("redirect:/login");
         }

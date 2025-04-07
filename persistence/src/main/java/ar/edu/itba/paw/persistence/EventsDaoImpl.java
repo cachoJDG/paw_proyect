@@ -11,25 +11,27 @@ import java.sql.Timestamp;
 import java.util.Map;
 import java.util.Optional;
 import java.util.List;
+import java.util.UUID;
 
 @Repository
 public class EventsDaoImpl implements EventsDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert insertEvent;
 
-    public Optional<Events> createEvents(long sessionId, String eventDate, String eventLocation, int maxAttendees, int winner) {
+    public Optional<Events> createEvents(UUID sessionId, String eventDate, String eventLocation, int maxAttendees, int winner) {
         Map<String, Object> value = Map.of("s_id", sessionId,
                 "scheduled_at", eventDate,
                 "location", eventLocation,
                 "max_participants", maxAttendees,
                 "win_team", winner);
-        Number key= insertEvent.executeAndReturnKey(value);
-        return Optional.of(new Events(key.longValue(), sessionId, eventDate, eventLocation, maxAttendees, winner));
+        Object keyObj = insertEvent.executeAndReturnKey(value);
+        UUID eventId = (UUID) keyObj;
+        return Optional.of(new Events(eventId, sessionId, eventDate, eventLocation, maxAttendees, winner));
     }
 
 
     @Override
-    public Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
+    public Optional<Events> createEvents(UUID sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
         Map<String,Object> values= Map.of(
                 "s_id", sessionId,
                 "scheduled_at", eventDate,
@@ -37,19 +39,20 @@ public class EventsDaoImpl implements EventsDao {
                 "max_participants", maxAttendees,
                 "win_team", winner
         );
-        Number key= insertEvent.executeAndReturnKey(values);
-        return Optional.of(new Events(key.longValue(), sessionId, eventDate.toString(), eventLocation, maxAttendees, winner));
+        Object keyObj = insertEvent.executeAndReturnKey(values);
+        UUID eventId = (UUID) keyObj;
+        return Optional.of(new Events(eventId, sessionId, eventDate.toString(), eventLocation, maxAttendees, winner));
     }
 
-    public List<Events> findEventsBySessionId(long s_id) {
+    public List<Events> findEventsBySessionId(UUID s_id) {
         String sql = "SELECT * FROM event_sport WHERE s_id = ?";
 
         List<Events> events = jdbcTemplate.query(
                 sql,
-                (ps) -> ps.setLong(1, s_id),
+                (ps) -> ps.setObject(1, s_id),
                 (rs, rowNum) -> new Events(
-                        rs.getLong("ev_id"),
-                        rs.getLong("s_id"),
+                        rs.getObject("ev_id", UUID.class),
+                        rs.getObject("s_id", UUID.class),
                         rs.getString("scheduled_at"),
                         rs.getString("location"),
                         rs.getInt("max_participants"),

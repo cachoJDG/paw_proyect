@@ -1,20 +1,22 @@
 package ar.edu.itba.paw.models;
 
+import java.util.UUID;
+
 public class Events {
-    private long ev_id;
-    private long s_id;
+    private UUID ev_id;
+    private UUID s_id;
     private String scheduled_at;
     private String location;
     private int max_participants;
     private int win_team; // 1 = Win team 1, 2 = Win team 2
 
-    public long getEv_id() {
+    public UUID getEv_id() {
         return ev_id;
     }
-    public void setEv_id(long ev_id) {
+    public void setEv_id(UUID ev_id) {
         this.ev_id = ev_id;
     }
-    public long getS_id() {
+    public UUID getS_id() {
         return s_id;
     }
     public String getScheduled_at() {
@@ -41,7 +43,7 @@ public class Events {
     public void setWin_team(int win_team) {
         this.win_team = win_team;
     }
-    public Events(long ev_id, long s_id, String scheduled_at, String location, int max_participants, int win_team) {
+    public Events(UUID ev_id, UUID s_id, String scheduled_at, String location, int max_participants, int win_team) {
         this.ev_id = ev_id;
         this.s_id = s_id;
         this.scheduled_at = scheduled_at;

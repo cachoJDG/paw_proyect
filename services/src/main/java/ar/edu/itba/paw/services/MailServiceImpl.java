@@ -20,6 +20,7 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.Locale;
+import java.util.UUID;
 
 @Service
 public class MailServiceImpl implements MailService {
@@ -126,7 +127,7 @@ public class MailServiceImpl implements MailService {
     @Override
     @Async
     public void sendNewEventEmail(String to, String eventLocation, LocalDateTime eventDate, int maxPlayers,
-            Long sessionId) {
+            UUID sessionId) {
         try {
             final Context context = new Context(Locale.getDefault());
             context.setVariable("competitor", to);

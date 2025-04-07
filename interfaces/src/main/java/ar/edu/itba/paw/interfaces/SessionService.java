@@ -8,15 +8,16 @@ import ar.edu.itba.paw.models.User;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface SessionService {
      Optional<Session> createSession(
-            long creator_ID, String description,
+            UUID creator_ID, String description,
             String location, Sports sport, short max_players
     );
 
     Optional<Session> createSession(
-            long creator_ID, String description,
+            UUID creator_ID, String description,
             String location, String sport, short max_players
     );
 
@@ -25,19 +26,19 @@ public interface SessionService {
             String location, Sports sport,  short max_players
     );
 
-    Optional<Session> findSessionById(long id);
+    Optional<Session> findSessionById(UUID id);
 
     List<SessionDetails> getAllSession();
 
-    Optional<SessionDetails> findSessionDetailsById(long id);
+    Optional<SessionDetails> findSessionDetailsById(UUID id);
 
-    boolean joinSession(long userId, long sessionId);
+    boolean joinSession(UUID userId, UUID sessionId);
 
-    boolean isUserJoinedInSession(long userId, long sessionId);
+    boolean isUserJoinedInSession(UUID userId, UUID sessionId);
 
-    List<Long> getUserSessionsIDs(long userId);
+    List<UUID> getUserSessionsIDs(UUID userId);
 
-    List<User> getSesionParticipants(long sessionId);
+    List<User> getSesionParticipants(UUID sessionId);
 
-    User getSessionCreator(long sessionId);
+    User getSessionCreator(UUID sessionId);
 }

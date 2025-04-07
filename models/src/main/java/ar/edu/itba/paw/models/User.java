@@ -1,23 +1,24 @@
 package ar.edu.itba.paw.models;
 
 import java.util.Date;
+import java.util.UUID;
 
 public class User {
 
     private final String mail;
-    private final long u_id;
+    private final UUID u_id;
     private final String password;
     private final String firstName;
     private final String lastName;
     private final Date birthDate;
     private final String gender;
     private final String u_language;
-    private final long imageId;
+    private final UUID imageId;
 
 
-    public User(String mail, long u_id, String password, String firstName,
+    public User(String mail, UUID u_id, String password, String firstName,
                 String lastName, Date birthDate, String gender, String language,
-                long imageId) {
+                UUID imageId) {
         this.mail = mail;
         this.u_id = u_id;
         this.password = password;
@@ -53,14 +54,14 @@ public class User {
         return u_language;
     }
 
-    public long getImageId() {
+    public UUID getImageId() {
         return imageId;
     }
 
 
 
 
-    public long getU_id() {
+    public UUID getU_id() {
         return u_id;
     }
 

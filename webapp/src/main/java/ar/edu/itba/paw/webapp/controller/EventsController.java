@@ -21,6 +21,7 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.UUID;
 import java.util.logging.Logger;
 import java.util.logging.Level;
 
@@ -40,7 +41,7 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/", method = RequestMethod.GET)
-    public ModelAndView listEvents(@PathVariable("sessionId") long sessionId, HttpSession session) {
+    public ModelAndView listEvents(@PathVariable("sessionId") UUID sessionId, HttpSession session) {
         ModelAndView mav = SessionUtils.checkUserLoggedIn(session);
         if (mav != null) {
             return mav;
@@ -51,7 +52,7 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/{eventId}", method = RequestMethod.GET)
-    public ModelAndView getEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
+    public ModelAndView getEvent(@PathVariable("sessionId") UUID sessionId, @PathVariable("eventId") UUID eventId,
             HttpSession session) {
         ModelAndView mav = SessionUtils.checkUserLoggedIn(session);
         if (mav != null) {
@@ -64,7 +65,7 @@ public class EventsController {
 
     @RequestMapping(value = "/create", method = RequestMethod.GET)
     public ModelAndView createEventForm(@ModelAttribute("eventCreateForm") final EventsCreateForm form,
-            @PathVariable("sessionId") long sessionId, HttpSession session) {
+            @PathVariable("sessionId") UUID sessionId, HttpSession session) {
         ModelAndView mav = SessionUtils.checkUserLoggedIn(session);
         if (mav != null) {
             return mav;
@@ -76,7 +77,7 @@ public class EventsController {
 
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     public ModelAndView createEvent(@Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
-            @PathVariable long sessionId,
+            @PathVariable UUID sessionId,
             HttpSession session) {
         ModelAndView mav = SessionUtils.checkUserLoggedIn(session);
         if (mav != null) {

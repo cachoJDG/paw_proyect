@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class SessionServiceImpl implements SessionService {
@@ -26,12 +27,12 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public Optional<Session> createSession(long creator_ID, String description, String location, Sports sport, short max_players) {
+    public Optional<Session> createSession(UUID creator_ID, String description, String location, Sports sport, short max_players) {
         return sessionDao.create(creator_ID, description, location, sport, max_players);
     }
 
     @Override
-    public Optional<Session> createSession(long creator_ID, String description, String location, String sport, short max_players) {
+    public Optional<Session> createSession(UUID creator_ID, String description, String location, String sport, short max_players) {
         return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport), max_players);
     }
 
@@ -51,17 +52,17 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public Optional<Session> findSessionById(long id) {
+    public Optional<Session> findSessionById(UUID id) {
         return sessionDao.findSessionById(id);
     }
 
     @Override
-    public Optional<SessionDetails> findSessionDetailsById(long id) {
+    public Optional<SessionDetails> findSessionDetailsById(UUID id) {
         return sessionDao.findSessionDetailsById(id);
     }
 
     @Override
-    public boolean joinSession(long userId, long sessionId) {
+    public boolean joinSession(UUID userId, UUID sessionId) {
 
         if (isUserJoinedInSession(userId, sessionId)) {
             return false;
@@ -71,17 +72,17 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public boolean isUserJoinedInSession(long userId, long sessionId) {
+    public boolean isUserJoinedInSession(UUID userId, UUID sessionId) {
         return sessionDao.isUserJoinedInSession(userId, sessionId);
     }
 
     @Override
-    public List<Long> getUserSessionsIDs(long userId) {
+    public List<UUID> getUserSessionsIDs(UUID userId) {
         return sessionDao.getUserSessionsIDs(userId);
     }
 
     @Override
-    public List<User> getSesionParticipants(long sessionId) {
+    public List<User> getSesionParticipants(UUID sessionId) {
         return sessionDao.getSesionParticipants(sessionId);
     }
 
@@ -91,7 +92,7 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public User getSessionCreator(long sessionId) {
+    public User getSessionCreator(UUID sessionId) {
         return sessionDao.getSessionCreator(sessionId);
     }
 }
