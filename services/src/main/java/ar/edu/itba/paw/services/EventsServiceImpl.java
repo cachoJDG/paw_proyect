@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.models.Events;
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class EventsServiceImpl implements EventsService {
@@ -46,5 +48,10 @@ public class EventsServiceImpl implements EventsService {
     @Override
     public List<String> peopleInEvent(long eventId) {
         return eventsDao.peopleInEvent(eventId);
+    }
+
+    @Override
+    public boolean saveTeams(UUID eventId, List<User> teamA, List<User> teamB) {
+        return eventsDao.saveTeams(eventId, teamA, teamB);
     }
 }

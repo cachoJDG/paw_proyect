@@ -18,6 +18,7 @@ import javax.servlet.http.HttpSession;
 import javax.validation.Valid;
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.UUID;
 
 @Controller
 @RequestMapping("/session/{sessionId}/events")
@@ -80,6 +81,19 @@ public class EventsController {
             return new ModelAndView("events/eventMatch");
         }
         //eventsService.updateEvent(eventId, form.getLocation(), form.getScheduledAtAsTimestamp(), form.getMax_participants());
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+    }
+
+    @RequestMapping(value = "/{eventId}/saveTeams", method = RequestMethod.POST)
+    public ModelAndView saveTeams(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") UUID eventId,
+                                  HttpSession session, List<User> teamA, List<User> teamB)
+    {
+        ModelAndView mav = SessionUtils.checkUserLoggedIn(session);
+        if (mav != null) {
+            return mav;
+        }
+        eventsService.saveTeams(eventId, teamA, teamB); //Guardo los equipos en la base de datos
+
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 

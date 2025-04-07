@@ -1,10 +1,12 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.Events;
+import ar.edu.itba.paw.models.User;
 
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface EventsService {
 
@@ -19,6 +21,8 @@ public interface EventsService {
     void addUserToEvent(long eventId, long uId);
 
     List<String> peopleInEvent(long eventId);
+
+    boolean saveTeams(UUID eventId, List<User> teamA, List<User> teamB);
 }
 
 

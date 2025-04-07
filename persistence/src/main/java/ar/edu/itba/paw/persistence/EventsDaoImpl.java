@@ -2,16 +2,20 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.Events;
 import ar.edu.itba.paw.models.Football_Event;
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 import javax.sql.DataSource;
+import java.sql.PreparedStatement;
 import java.sql.Timestamp;
 import java.util.Map;
 import java.util.Optional;
 import java.util.List;
+import java.util.UUID;
 
 @Repository
 public class EventsDaoImpl implements EventsDao {
@@ -106,6 +110,38 @@ public class EventsDaoImpl implements EventsDao {
         WHERE efs.ev_id = ?
     """;
         return jdbcTemplate.queryForList(sql, String.class, eventId);
+    }
+
+
+
+    //On conflict es lo que se corre si el insert me tira un error de que la key (ev_id, u_id) ya existe
+    //DO es lo que hace
+    //corro un UPDATE y seteo la columna team a EXCLUDED.team
+    //EXCLUDED seria la row que intente insertar pero no me dejo xq ya existia la key
+
+    //jdcb update parece ser una version no deprecated de correr QUERY para insertar
+    //o updatear algo
+
+
+    @Override
+    public boolean saveTeams(UUID eventId, List<User> teamA, List<User> teamB) {
+        String sql = """
+        INSERT INTO event_futbol_stats (ev_id, u_id, team) VALUES (?, ?, ?)
+        ON CONFLICT (ev_id, u_id) DO UPDATE SET team = EXCLUDED.team
+        """;
+
+        try{
+            for (User user : teamA) {
+                jdbcTemplate.update(sql, eventId, user.getU_id(), 1);
+            }
+            for (User user : teamB) {
+                jdbcTemplate.update(sql, eventId, user.getU_id(), 2);
+            }
+            return true;
+        }
+        catch (Exception e){
+            return false;
+        }
     }
 
     @Autowired
