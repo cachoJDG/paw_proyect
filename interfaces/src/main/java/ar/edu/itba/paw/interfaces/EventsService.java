@@ -23,9 +23,9 @@ public interface EventsService {
 
     List<String> peopleInEvent(long eventId);
 
-    boolean saveTeams(UUID eventId, List<List<User>> teams);
+    boolean saveTeams(long eventId, List<List<User>> teams);
 
-    Map<Integer, List<User>> getTeams(UUID eventId);
+    Map<Integer, List<User>> getTeams(long eventId);
 }
 
 

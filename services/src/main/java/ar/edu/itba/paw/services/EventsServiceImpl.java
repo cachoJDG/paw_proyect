@@ -52,13 +52,13 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public boolean saveTeams(UUID eventId, List<List<User>> teams) {
+    public boolean saveTeams(long eventId, List<List<User>> teams) {
         return eventsDao.saveTeams(eventId, teams);
     }
 
 
     @Override
-    public Map<Integer, List<User>> getTeams(UUID eventId) {
+    public Map<Integer, List<User>> getTeams(long eventId) {
         return eventsDao.getTeams(eventId);
     }
 }

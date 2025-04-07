@@ -57,7 +57,9 @@ public class EventsController {
         }
         mav = new ModelAndView("events/eventMatch");
         mav.addObject("event", eventId);
-        mav.addObject("allPeopleList",eventsService.peopleInEvent(eventId)); //Lista de todos los participantes del evento
+//        mav.addObject("allPeopleList",eventsService.peopleInEvent(eventId)); //Lista de todos los participantes del evento
+        mav.addObject("teams",eventsService.getTeams(eventId));
+        mav.addObject("allPeopleList",eventsService.getTeams(eventId).get(0));
         return mav;
     }
     @RequestMapping(value = "/{eventId}", method = RequestMethod.POST)
@@ -85,7 +87,7 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/{eventId}/saveTeams", method = RequestMethod.POST)
-    public ModelAndView saveTeams(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") UUID eventId,
+    public ModelAndView saveTeams(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
                                   HttpSession session, List<User> teamA, List<User> teamB)
     {
         ModelAndView mav = SessionUtils.checkUserLoggedIn(session);

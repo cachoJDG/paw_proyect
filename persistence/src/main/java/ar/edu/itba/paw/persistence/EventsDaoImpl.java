@@ -121,7 +121,7 @@ public class EventsDaoImpl implements EventsDao {
 
 
     @Override
-    public boolean saveTeams(UUID eventId, List<List<User>> teams) {
+    public boolean saveTeams(long eventId, List<List<User>> teams) {
         String sql = """
         INSERT INTO event_futbol_stats (ev_id, u_id, team) VALUES (?, ?, ?)
         ON CONFLICT (ev_id, u_id) DO UPDATE SET team = EXCLUDED.team
@@ -152,17 +152,17 @@ public class EventsDaoImpl implements EventsDao {
 
 
     @Override
-    public Map<Integer, List<User>> getTeams(UUID eventId) {
+    public Map<Integer, List<User>> getTeams(long eventId) {
 
 
         String sql = """
-                SELECT * from event_futbol_stats es join user_accounts ua on es.ev_id = ua.u_id
+                SELECT * from event_futbol_stats as es join user_accounts as ua on es.u_id = ua.u_id
                 WHERE es.ev_id = ? ORDER BY es.team
                 """;
 
 
         List<UsersWithTeam> usersWithTeam = jdbcTemplate.query(
-                sql,(rs,rn) -> {
+                sql,new Object[]{eventId},(rs,rn) -> {
                     return new UsersWithTeam(
                             rs.getInt("team"),
                             PersistanceUtils.getUserFromRs(rs,rn)

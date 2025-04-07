@@ -14,7 +14,7 @@
         <div id="allPeopleContainer" class="all-people-container drop-zone">
             <c:forEach var="person" items="${allPeopleList}">
                 <div class="person-chip" draggable="true">
-                        ${person}
+                        ${person.mail}
                 </div>
             </c:forEach>
 
@@ -58,15 +58,53 @@
     let team1People = [];
     let team2People = [];
 
-    <c:forEach var="person" items="${allPeopleList}">
-    availablePeople.push("${person}");
+
+
+<%--    <c:forEach var="person" items="${allPeopleList}">--%>
+<%--    availablePeople.push("${person}");--%>
+<%--    </c:forEach>--%>
+
+
+    <c:forEach var="team" items="${teams}">
+
+            <c:if test ="${team.key == 0}">
+            <c:forEach var="person" items="${team.value}">
+                availablePeople.push("${person}");
+            </c:forEach>
+            </c:if>
+<%--        </c:when>--%>
+
+
+    // Esto obviamente se puede hacer mejor. Con un teamPeople[][] puedes ir iterando más dinámicamente para n equipos,
+    //pero como tengo hardcode 2 equipos, por ahora con esto va a nadar
+            <c:if test ="${team.key == 1}">
+            <c:forEach var="person" items="${team.value}">
+            team1People.push("${person}");
+            </c:forEach>
+            </c:if>
+
+            <c:if test ="${team.key == 2}">
+            <c:forEach var="person" items="${team.value}">
+            team1People.push("${person}");
+            </c:forEach>
+            </c:if>
+
+<%--        <c:forEach var="person" items="${team.people}">--%>
+<%--            team1People.push("${person}");--%>
+<%--        </c:forEach>--%>
+
     </c:forEach>
+
 
     const assignTeamsBtn = document.getElementById('assignTeams');
     const clearTeamsBtn = document.getElementById('clearTeams');
     const team1Element = document.getElementById('team1');
     const team2Element = document.getElementById('team2');
     const allPeopleContainer = document.getElementById('allPeopleContainer');
+
+    displayAvailablePeople();
+    updateTeam(team1Element, team1People);
+    updateTeam(team2Element, team2People);
 
     document.addEventListener("DOMContentLoaded", () => {
         // Setup drop zones
