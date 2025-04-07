@@ -85,7 +85,7 @@ public class EventsDaoImpl implements EventsDao {
     }
 
     @Override
-    public Integer getPlayersJoined(long sessionId) { //TENGO QUE CORREGIRLO ESTA MAL
+    public Integer getPlayersJoined(long sessionId) { //TENGO QUE CORREGIRLO ESTA MAL PARA QUE ME DIGA LA GENTE POR EVENTO
        /* String sql = "SELECT COUNT(*) FROM event_futbol_stats WHERE s_id = ?";
         return jdbcTemplate.queryForObject(sql, new Object[]{sessionId}, Integer.class);*/
         return 1;
@@ -97,6 +97,16 @@ public class EventsDaoImpl implements EventsDao {
         jdbcTemplate.update(sql, eventId, userId);
     }
 
+    @Override
+    public List<String> peopleInEvent(long eventId) { //Esto ahora es el mail pero con usarios tiene que ser el nombre y apellido
+        String sql = """
+        SELECT ua.mail
+        FROM event_futbol_stats efs
+        JOIN user_accounts ua ON efs.u_id = ua.u_id
+        WHERE efs.ev_id = ?
+    """;
+        return jdbcTemplate.queryForList(sql, String.class, eventId);
+    }
 
     @Autowired
     public EventsDaoImpl(final DataSource dataSource) {

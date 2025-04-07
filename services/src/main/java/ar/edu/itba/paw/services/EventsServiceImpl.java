@@ -42,4 +42,9 @@ public class EventsServiceImpl implements EventsService {
     public void addUserToEvent(long eventId, long uId) {
         eventsDao.addUserToEvent(eventId, uId);
     }
+
+    @Override
+    public List<String> peopleInEvent(long eventId) {
+        return eventsDao.peopleInEvent(eventId);
+    }
 }

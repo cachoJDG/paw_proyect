@@ -15,4 +15,6 @@ public interface EventsDao {
     Integer getPlayersJoined(long sessionId);
 
     void addUserToEvent(long eventId, long uId);
+
+    List<String> peopleInEvent(long eventId);
 }

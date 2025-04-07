@@ -53,7 +53,7 @@
       <form:label path="maxPlayers" cssClass="form-label">
         <spring:message code="session.create.form.maxplayers"/>
       </form:label>
-      <form:input path="maxPlayers" cssClass="form-input"/>
+      <form:input path="maxPlayers" cssClass="form-input" type="number" min="1"/>
       <form:errors path="maxPlayers" cssClass="form-error" element="div"/>
     </div>
 

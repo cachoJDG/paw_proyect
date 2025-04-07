@@ -56,6 +56,7 @@ public class EventsController {
         }
         mav = new ModelAndView("events/eventMatch");
         mav.addObject("event", eventId);
+        mav.addObject("allPeopleList",eventsService.peopleInEvent(eventId)); //Lista de todos los participantes del evento
         return mav;
     }
     @RequestMapping(value = "/{eventId}", method = RequestMethod.POST)
