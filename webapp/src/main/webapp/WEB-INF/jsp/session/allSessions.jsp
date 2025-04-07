@@ -1,4 +1,4 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
@@ -20,7 +20,7 @@
 </header>
 
 <div class="container">
-    <button class="uk-button uk-button-default" onclick="window.location.href='<c:url value='/session/create' />'">+ Create New Session</button>
+    <button class="uk-button uk-button-default" onclick="window.location.href='<c:url value='/session/create' />'">+ <spring:message code="session.all.createSession"/></button>
     <div class="sessions-grid">
         <c:forEach var="session" items="${sessions}">
             <div class="session-card">

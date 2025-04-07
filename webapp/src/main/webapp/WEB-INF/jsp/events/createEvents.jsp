@@ -5,7 +5,7 @@
                 <html>
 
                 <head>
-                    <title>Create Event</title>
+                    <title><spring:message code="event.create.title" /></title>
                     <link rel="stylesheet" href="<c:url value='/css/allEvents.css'/>" />
                 </head>
 

@@ -1,8 +1,9 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <html>
 <head>
-    <title>SportTrack&Meet</title>
+    <title><spring:message code="index.title"/></title>
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
@@ -20,7 +21,7 @@
 <header class="compact-header">
     <div class="uk-container uk-text-center">
         <h1 class="uk-heading-line uk-text-bold uk-light">
-            <span>SportTrack&Meet</span>
+            <span><spring:message code="index.title"/></span>
         </h1>
     </div>
 </header>
@@ -29,17 +30,17 @@
     <div class="overlay"></div>
     <div class="hero-content">
         <img src="<c:url value='/images/logo.png'/>" alt="logo" class="hero-logo"/>
-        <h1>Level Up Your Game</h1>
-        <p>Join the top sports community. Track your stats, find teammates, and compete with the best.</p>
+        <h1><spring:message code="index.cheer"/></h1>
+        <p><spring:message code="index.poscheer"/></p>
         <div class="hero-buttons">
-            <a href="${pageContext.request.contextPath}/session/" class="btn-primary">Log In</a>
-            <a href="${pageContext.request.contextPath}/register" class="btn-secondary">Sign Up</a>
+            <a href="${pageContext.request.contextPath}/session/" class="btn-primary"><spring:message code="index.login"/></a>
+            <a href="${pageContext.request.contextPath}/register" class="btn-secondary"><spring:message code="index.signup"/></a>
         </div>
     </div>
 </section>
 
 <footer>
-    <p>© 2025 SportTrack&Meet - All rights reserved.</p>
+    <p><spring:message code="index.footer"/></p>
 </footer>
 
 </body>
