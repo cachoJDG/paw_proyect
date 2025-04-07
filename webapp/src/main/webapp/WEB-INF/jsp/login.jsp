@@ -35,7 +35,8 @@
 <%--    </div>--%>
 
     <div class="form-submit-highlight">
-      <input type="submit" value="Login!" class="btn-submit"/>
+      <spring:message var="loginSub" code="login.title"/>
+      <input type="submit" value="${loginSub}" class="btn-submit"/>
     </div>
   </form:form>
 </div>

@@ -36,12 +36,12 @@
                     <c:when test="${userSessions.contains(session.session.s_id)}">
                         <div class="already-joined">
                             <span>✔ <spring:message code="session.all.alreadyjoined"/></span>
-                            <a href="<c:url value='/session/${session.session.s_id}' />" class="details-link">➔</a>
+                            <a href="<c:url value='/session/${session.session.s_id}/events/' />" class="details-link">➔</a>
                         </div>
                     </c:when>
                     <c:otherwise>
                         <form action="<c:url value='/session/join/${session.session.s_id}' />" method="post">
-                            <button type="submit" class="join-btn">Join</button>
+                            <button type="submit" class="join-btn"><spring:message code="session.all.join"/></button>
                         </form>
                     </c:otherwise>
                 </c:choose>
