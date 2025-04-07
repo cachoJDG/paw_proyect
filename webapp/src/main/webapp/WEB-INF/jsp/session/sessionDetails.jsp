@@ -15,13 +15,14 @@
 </head>
 <body>
 <header>
-    <h1><spring:message code="session.details.sport" arguments="${sessionDetails.session.sport}"/></h1>
-</header>
+    <h1 class="uk-heading-medium uk-text-bold uk-light uk-text-center uk-margin-remove-top">
+        <spring:message code="session.details.sport" arguments="${sessionDetails.session.sport}"/>
+    </h1></header>
 
 <!-- Botón de volver -->
 <div class="uk-container uk-margin-small-top uk-text-left">
     <a href="<c:url value='/session/' />" class="uk-button uk-button-default uk-button-small">
-        ← Back to Sessions
+        <spring:message code="session.details.back"/>
     </a>
 </div>
 

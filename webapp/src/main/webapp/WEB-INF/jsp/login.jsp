@@ -19,9 +19,10 @@
 
     <div class="form-group">
       <form:label path="username" cssClass="form-label" for="username">
-        <spring:message code="login.form.username"/>
+        <spring:message code="login.form.email"/>
       </form:label>
-      <form:input path="username" id="username" cssClass="form-input"/>
+      <spring:message var="userHint" code="login.form.hint.email"/>
+      <form:input path="username" id="username" cssClass="form-input" placeholder="${userHint}"/>
       <form:errors path="username" cssClass="form-error" element="div"/>
     </div>
 
