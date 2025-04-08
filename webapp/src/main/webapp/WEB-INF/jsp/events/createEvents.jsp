@@ -5,8 +5,8 @@
 <html>
 <head>
     <title><spring:message code="event.create.title" /></title>
-    <link rel="stylesheet" href="<c:url value='/css/allEvents.css'/>" />
-    <link rel="stylesheet" href="<c:url value='/css/createEvent.css'/>" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/allEvents.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/createEvent.css" />
 </head>
 <body>
 <div class="container">

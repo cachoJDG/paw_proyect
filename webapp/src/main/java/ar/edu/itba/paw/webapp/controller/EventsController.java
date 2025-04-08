@@ -49,40 +49,14 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/{eventId}", method = RequestMethod.GET)
-    public ModelAndView getEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
-            HttpSession session) {
+    public ModelAndView getEvent(@PathVariable("sessionId") long sessionId,
+                                 @PathVariable("eventId") long eventId,
+                                 HttpSession session) {
         ModelAndView mav = WebappUtils.checkUserLoggedIn(session);
-        if (mav != null) {
-            return mav;
-        }
-        mav = new ModelAndView("events/eventMatch");
-        mav.addObject("event", eventId);
-        mav.addObject("sessionId", sessionId); // Optional, if you need it in the JSP
-
-        // ESTO DEBERIA ARREGLARME EL PROBLEMA DEL FSTATS
-        mav.addObject("fStats", new FStatsForm());
-
-        List<String> people = eventsService.peopleInEvent(eventId);
-        List<Football_Event> stats = eventsService.getAlldata(eventId);
-
-        Map<String, Football_Event> peopleWithStats = new LinkedHashMap<>();
-        for (int i = 0; i < people.size(); i++) {
-            peopleWithStats.put(people.get(i), stats.get(i));
-        }
-        mav.addObject("allPeopleList", people);
-        mav.addObject("peopleWithStats", peopleWithStats);
-
-
-//
-        Map<Integer, List<User>> teams = eventsService.getTeams(eventId);
-        mav.addObject("teamA", teams.get(1));
-        mav.addObject("teamB", teams.get(2));
-        mav.addObject("unasigned", teams.get(0));
-
-
-        //mav.addObject("allPeopleList",eventsService.getTeams(eventId).get(0));
-        return mav;
+        if (mav != null) return mav;
+        return buildEventMatchView(sessionId, eventId, new FStatsForm());
     }
+
     @RequestMapping(value = "/{eventId}", method = RequestMethod.POST)
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
             HttpSession session, @Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
@@ -101,7 +75,7 @@ public class EventsController {
             eventsService.addUserToEvent(eventId, user.getU_id()); //Agrego al usario a la tabla de eventos
         }
         if (bindingResult.hasErrors()) {
-            return new ModelAndView("events/eventMatch");
+            return buildEventMatchView(sessionId, eventId, new FStatsForm());
         }
         //eventsService.updateEvent(eventId, form.getLocation(), form.getScheduledAtAsTimestamp(), form.getMax_participants());
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
@@ -198,4 +172,29 @@ public class EventsController {
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
     }
+
+    private ModelAndView buildEventMatchView(long sessionId, long eventId, FStatsForm fStatsForm) {
+        ModelAndView mav = new ModelAndView("events/eventMatch");
+        mav.addObject("fStats", fStatsForm != null ? fStatsForm : new FStatsForm());
+        mav.addObject("event", eventId);
+        mav.addObject("sessionId", sessionId);
+
+        List<String> people = eventsService.peopleInEvent(eventId);
+        List<Football_Event> stats = eventsService.getAlldata(eventId);
+
+        Map<String, Football_Event> peopleWithStats = new LinkedHashMap<>();
+        for (int i = 0; i < people.size(); i++) {
+            peopleWithStats.put(people.get(i), stats.get(i));
+        }
+        mav.addObject("allPeopleList", people);
+        mav.addObject("peopleWithStats", peopleWithStats);
+
+        Map<Integer, List<User>> teams = eventsService.getTeams(eventId);
+        mav.addObject("teamA", teams.get(1));
+        mav.addObject("teamB", teams.get(2));
+        mav.addObject("unasigned", teams.get(0));
+
+        return mav;
+    }
+
 }

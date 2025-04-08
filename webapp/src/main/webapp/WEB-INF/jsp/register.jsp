@@ -5,7 +5,7 @@
 <html>
 <head>
     <title><spring:message code="register.title"/></title>
-    <link rel="stylesheet" href="<c:url value='${pageContext.request.contextPath}/css/forms.css' />" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/forms.css" />
 </head>
 <body>
 

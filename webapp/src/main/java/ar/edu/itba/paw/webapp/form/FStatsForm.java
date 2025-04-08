@@ -49,7 +49,7 @@ public class FStatsForm {
     public UUID getUserId() {
         return userId;
     }
-    public void setuserId(UUID user_id) {
+    public void setUserId(UUID user_id) {
         this.userId = user_id;
     }
 }

@@ -77,8 +77,6 @@
         <button type="button" onclick="saveTeams()">✅ OK - Save Changes</button>
     </form>
 </div>
-
-    <c:url value="/session/${sessionId}/events/${event}/submitStats" var="postPath" />
     <!-- Convert peopleWithStats to a JS object -->
     <script>
         const playerStatsMap = {
@@ -94,7 +92,7 @@
             </c:forEach>
         };
     </script>
-
+<c:url value="/session/${sessionId}/events/${event}/submitStats" var="postPath" />
     <!-- Single player-stats-form, JS will populate fields based on selected user -->
 <form:form modelAttribute="fStats" action="${postPath}" method="post" class="player-stats-form" data-event="${event}">
     <div class="player-stats-card">
