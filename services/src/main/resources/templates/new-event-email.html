@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; img-src 'self' cid:; style-src 'self' 'unsafe-inline';">
-    <title>New Event Created</title>
+    <title th:text="${newEventTitle}">New Event Created</title>
     <style th:utext="${emailCss}">
     </style>
 </head>
@@ -13,37 +13,37 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>New Event Created!</h1>
+            <h1 th:text="${newEventTitle}">New Event Created!</h1>
         </div>
 
         <div class="content">
-            <p>Hello <span th:text="${#strings.escapeJavaScript(competitor)}">competitor@mail.com</span>,</p>
-            <p>A new event has been created in your session!</p>
+            <p><span th:text="${newEventGreeting}">Hello competitor@mail.com,</span></p>
+            <p th:text="${newEventNewEvent}">A new event has been created in your session!</p>
 
             <div class="highlight">
-                <p><strong>Event Details:</strong></p>
+                <p><strong th:text="${newEventEventDetails}">Event Details:</strong></p>
                 <ul>
-                    <li>Location: <span th:text="${#strings.escapeJavaScript(eventLocation)}">Location</span></li>
-                    <li>Date: <span th:text="${#temporals.format(eventDate, 'dd/MM/yyyy HH:mm')}">Date</span></li>
-                    <li>Max Participants: <span th:text="${maxPlayers}">Max Players</span></li>
+                    <li><span th:text="${newEventLocation}">Location: Location</span></li>
+                    <li><span th:text="${newEventDate}">Date: Date</span></li>
+                    <li><span th:text="${newEventMaxParticipants}">Max Participants: Max Players</span></li>
                 </ul>
             </div>
 
-            <p>Click the button below to view all events in this session:</p>
+            <p th:text="${newEventViewEvents}">Click the button below to view all events in this session:</p>
             <div class="button-container">
                 <a th:href="@{${#strings.escapeJavaScript(baseUrl)} + '/session/' + ${sessionId} + '/events/'}"
-                    class="action-button">View
+                    class="action-button" th:text="${newEventViewEventsButton}">View
                     Events</a>
             </div>
 
-            <p>The ST&M Team</p>
+            <p th:text="${newEventTeam}">The ST&M Team</p>
             <div class="logo-container">
                 <img src="cid:logo" alt="ST&M Logo" class="logo" />
             </div>
         </div>
 
         <div class="footer">
-            <p>This is an automated message, please do not reply to this email.</p>
+            <p th:text="${newEventFooter}">This is an automated message, please do not reply to this email.</p>
         </div>
     </div>
 </body>
