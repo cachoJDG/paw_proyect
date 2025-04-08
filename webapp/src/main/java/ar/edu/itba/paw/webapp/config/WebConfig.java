@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.config;
 
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
@@ -24,7 +23,6 @@ import org.springframework.context.annotation.PropertySource;
 
 import java.nio.charset.StandardCharsets;
 
-
 @EnableWebMvc
 @ComponentScan({ "ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.services", "ar.edu.itba.paw.persistence",
         "ar.edu.itba.paw.webapp.config" })
@@ -40,7 +38,6 @@ public class WebConfig implements WebMvcConfigurer {
         viewResolver.setSuffix(".jsp");
         return viewResolver;
     }
-
 
     @Bean
     public static PropertySourcesPlaceholderConfigurer propertySourcesPlaceholderConfigurer() {
@@ -79,8 +76,6 @@ public class WebConfig implements WebMvcConfigurer {
         return messageSource;
     }
 
-
-
     @Value("classpath:schema.sql")
     private Resource schemaSql;
 
@@ -91,7 +86,6 @@ public class WebConfig implements WebMvcConfigurer {
         dsi.setDatabasePopulator(databasePopulator());
         return dsi;
     }
-
 
     private DatabasePopulator databasePopulator() {
         final ResourceDatabasePopulator dbp = new ResourceDatabasePopulator();
