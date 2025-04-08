@@ -70,4 +70,10 @@ public class User {
         return mail;
     }
 
+    @Override
+    public String toString() {
+        return "User{" +
+                "mail='" + mail + '\'' +
+                '}';
+    }
 }

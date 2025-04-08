@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.Events;
+import ar.edu.itba.paw.models.Football_Event;
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -8,9 +10,7 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 import javax.sql.DataSource;
 import java.sql.Timestamp;
-import java.util.Map;
-import java.util.Optional;
-import java.util.List;
+import java.util.*;
 
 @Repository
 public class EventsDaoImpl implements EventsDao {
@@ -59,7 +59,146 @@ public class EventsDaoImpl implements EventsDao {
 
         return events;
     }
+//VOY A TENER Q CAMBIAR ESTO Y HACER UN ENUM DONDE LEA EL description DE LA TABLA DE SESIONES Y ELIJA LA TABLA PARA HACER EL QUERY
+    @Override
+    public boolean isInEvent(long eventId, UUID userId) {
+        String sql = "SELECT * FROM event_futbol_stats WHERE ev_id = ? AND u_id = ?";
+        List<Football_Event> events = jdbcTemplate.query(
+                sql,
+                (ps) -> {
+                    ps.setLong(1, eventId);
+                    ps.setObject(2, userId);
+                },
+                (rs, rowNum) -> new Football_Event(
+                        rs.getLong("ev_id"),
+                        rs.getObject("u_id",UUID.class),
+                        rs.getInt("goals"),
+                        rs.getInt("assists"),
+                        rs.getInt("team"),
+                        rs.getString("card_status"),
+                        rs.getInt("minutes_played")
+                )
+        );
 
+        return !events.isEmpty();
+    }
+
+    @Override
+    public Integer getPlayersJoined(long sessionId) { //TENGO QUE CORREGIRLO ESTA MAL PARA QUE ME DIGA LA GENTE POR EVENTO
+       /* String sql = "SELECT COUNT(*) FROM event_futbol_stats WHERE s_id = ?";
+        return jdbcTemplate.queryForObject(sql, new Object[]{sessionId}, Integer.class);*/
+        return 1;
+    }
+
+    @Override
+    public void addUserToEvent(long eventId, UUID userId) {
+        String sql = "INSERT INTO event_futbol_stats (ev_id, u_id) VALUES (?, ?)";
+        jdbcTemplate.update(sql, eventId, userId);
+    }
+
+    @Override
+    public List<String> peopleInEvent(long eventId) { //Esto ahora es el mail pero con usarios tiene que ser el nombre y apellido
+        String sql = """
+        SELECT ua.mail
+        FROM event_futbol_stats efs
+        JOIN user_accounts ua ON efs.u_id = ua.u_id
+        WHERE efs.ev_id = ?
+    """;
+        return jdbcTemplate.queryForList(sql, String.class, eventId);
+    }
+
+
+
+    //On conflict es lo que se corre si el insert me tira un error de que la key (ev_id, u_id) ya existe
+    //DO es lo que hace
+    //corro un UPDATE y seteo la columna team a EXCLUDED.team
+    //EXCLUDED seria la row que intente insertar pero no me dejo xq ya existia la key
+
+    //jdcb update parece ser una version no deprecated de correr QUERY para insertar
+    //o updatear algo
+
+
+    @Override
+    public boolean saveTeams(long eventId, Map<Integer, List<UUID>> teams) {
+        String sql = """
+        INSERT INTO event_futbol_stats (ev_id, u_id, team) VALUES (?, ?, ?)
+        ON CONFLICT (ev_id, u_id) DO UPDATE SET team = EXCLUDED.team
+        """;
+
+        try{
+            for (Integer teamId : teams.keySet()) {
+                List<UUID> teamMembers = teams.get(teamId);
+                for (UUID userId : teamMembers) {
+                    jdbcTemplate.update(sql, eventId, userId, teamId);
+                }
+            }
+
+//            int teamNumber = 1;
+//            for (List<User> team : teams) {
+//                for (User user : team) {
+//                jdbcTemplate.update(sql, eventId, user.getU_id(), teamNumber);
+//                }
+//                teamNumber++;
+//            }
+
+//            for (User user : teamA) {
+//                jdbcTemplate.update(sql, eventId, user.getU_id(), 1);
+//            }
+//            for (User user : teamB) {
+//                jdbcTemplate.update(sql, eventId, user.getU_id(), 2);
+//            }
+            return true;
+        }
+        catch (Exception e){
+            return false;
+        }
+    }
+
+
+
+    @Override
+    public Map<Integer, List<User>> getTeams(long eventId) {
+
+
+        String sql = """
+                SELECT * from event_futbol_stats as es join user_accounts as ua on es.u_id = ua.u_id
+                WHERE es.ev_id = ? ORDER BY es.team
+                """;
+
+
+        List<UsersWithTeam> usersWithTeam = jdbcTemplate.query(
+                sql,new Object[]{eventId},(rs,rn) -> {
+                    return new UsersWithTeam(
+                            rs.getInt("team"),
+                            PersistanceUtils.getUserFromRs(rs,rn)
+                    );
+                }
+        );
+
+
+        //creo que se puede usar computeIfAbsent pero no entendi del todo como funciona
+        Map<Integer, List<User>> teams = new HashMap<>();
+        for (UsersWithTeam pair : usersWithTeam) {
+            int team = pair.getTeam();
+            User user = pair.getUser();
+            List<User> teamList = teams.get(team);
+            if (teamList == null) {
+                teamList = new ArrayList<>();
+            }
+            teamList.add(user);
+            teams.put(team, teamList);
+        }
+
+        return teams;
+
+
+    }
+//    //esto capaz puede ser estatico a cada deporte pero por las dudas cada evento guarda
+//    //cuantos equipos tiene
+//    private int getNTeams(UUID eventId) {
+//        String sql = "SELECT n_teams FROM event_sport WHERE ev_id = ?";
+//        return jdbcTemplate.query(sql,new Object[] {eventId}, (rs, rowNum) -> rs.getInt("n_teams")).getFirst();
+//    }
 
     @Autowired
     public EventsDaoImpl(final DataSource dataSource) {
@@ -67,4 +206,20 @@ public class EventsDaoImpl implements EventsDao {
         insertEvent = new SimpleJdbcInsert(dataSource).withTableName("event_sport").usingGeneratedKeyColumns("ev_id");
 
     }
+
+    private static class UsersWithTeam{
+        int team;
+        User user;
+        UsersWithTeam(int team, User user) {
+            this.team = team;
+            this.user = user;
+        }
+        public int getTeam() {
+            return team;
+        }
+        public User getUser() {
+            return user;
+        }
+    }
+
 }

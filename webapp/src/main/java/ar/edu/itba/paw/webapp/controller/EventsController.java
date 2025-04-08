@@ -5,24 +5,16 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
-import ar.edu.itba.paw.webapp.utils.SessionUtils;
+import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpSession;
 import javax.validation.Valid;
 import java.sql.Timestamp;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.logging.Logger;
-import java.util.logging.Level;
+import java.util.*;
 
 @Controller
 @RequestMapping("/session/{sessionId}/events")
@@ -41,31 +33,80 @@ public class EventsController {
 
     @RequestMapping(value = "/", method = RequestMethod.GET)
     public ModelAndView listEvents(@PathVariable("sessionId") long sessionId, HttpSession session) {
-        ModelAndView mav = SessionUtils.checkUserLoggedIn(session);
+        ModelAndView mav = WebappUtils.checkUserLoggedIn(session);
         if (mav != null) {
             return mav;
         }
         mav = new ModelAndView("events/AllEvents");
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
+//        mav.addObject("already_joined", eventsService.isInEvent()) LA IDEA ES PARA QUE NO SE PUEDA UNIR AL MISMO EVENTO
+        mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId)); //Para saber la cantidad de jugadres unidos
         return mav;
     }
 
     @RequestMapping(value = "/{eventId}", method = RequestMethod.GET)
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
             HttpSession session) {
-        ModelAndView mav = SessionUtils.checkUserLoggedIn(session);
+        ModelAndView mav = WebappUtils.checkUserLoggedIn(session);
         if (mav != null) {
             return mav;
         }
-        mav = new ModelAndView("events/eventDetails");
-        mav.addObject("event", eventsService.findEventsBySessionId(sessionId));
+        mav = new ModelAndView("events/eventMatch");
+        mav.addObject("event", eventId);
+//
+        Map<Integer, List<User>> teams = eventsService.getTeams(eventId);
+        mav.addObject("teamA", teams.get(1));
+        mav.addObject("teamB", teams.get(2));
+        mav.addObject("unasigned", teams.get(0));
+
+
+        //mav.addObject("allPeopleList",eventsService.getTeams(eventId).get(0));
         return mav;
+    }
+    @RequestMapping(value = "/{eventId}", method = RequestMethod.POST)
+    public ModelAndView getEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
+            HttpSession session, @Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
+            BindingResult bindingResult) {
+        ModelAndView mav = WebappUtils.checkUserLoggedIn(session);
+        if (mav != null) {
+            return mav;
+        }
+        User user = (User) session.getAttribute("user");
+        if (user == null) {
+            return new ModelAndView("redirect:/login");
+        }
+        if (eventsService.isInEvent(eventId, user.getU_id())) { //Si ya se unio al evento entonces no lo tengo que crear en la tabla
+            return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
+        }else{
+            eventsService.addUserToEvent(eventId, user.getU_id()); //Agrego al usario a la tabla de eventos
+        }
+        if (bindingResult.hasErrors()) {
+            return new ModelAndView("events/eventMatch");
+        }
+        //eventsService.updateEvent(eventId, form.getLocation(), form.getScheduledAtAsTimestamp(), form.getMax_participants());
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+    }
+
+    @RequestMapping(value = "/{eventId}/saveTeams", method = RequestMethod.POST)
+    public ModelAndView saveTeams(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
+                                  HttpSession session, @RequestParam("assignments") List<String> assignments) {
+        // assignments llega con la pinta ["1:teamA", "2:unassigned", "3:teamB"]
+
+
+            ModelAndView mav = WebappUtils.checkUserLoggedIn(session);
+            if (mav != null) {
+                return mav;
+            }
+
+            eventsService.saveTeams(eventId,assignments,WebappUtils.getTeamsMapper());
+
+            return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
     @RequestMapping(value = "/create", method = RequestMethod.GET)
     public ModelAndView createEventForm(@ModelAttribute("eventCreateForm") final EventsCreateForm form,
             @PathVariable("sessionId") long sessionId, HttpSession session) {
-        ModelAndView mav = SessionUtils.checkUserLoggedIn(session);
+        ModelAndView mav = WebappUtils.checkUserLoggedIn(session);
         if (mav != null) {
             return mav;
         }
@@ -78,7 +119,7 @@ public class EventsController {
     public ModelAndView createEvent(@Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
             @PathVariable long sessionId,
             HttpSession session) {
-        ModelAndView mav = SessionUtils.checkUserLoggedIn(session);
+        ModelAndView mav = WebappUtils.checkUserLoggedIn(session);
         if (mav != null) {
             return mav;
         }

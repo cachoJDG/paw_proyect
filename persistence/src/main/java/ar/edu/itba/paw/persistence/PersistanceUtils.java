@@ -25,4 +25,19 @@ public class PersistanceUtils {
                     rs.getLong("s_id"),
                     LocalDate.parse(rs.getDate("date_created").toString()),
                     rs.getShort("max_participants"));
+
+    public static User getUserFromRs(ResultSet rs, int rowNum) throws SQLException {
+        return new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),
+                rs.getString("firstname"), rs.getString("lastname"), rs.getDate("birthdate"), rs.getString("gender"),
+                rs.getString("u_language"), rs.getLong("image_id"));
+    }
+    public static Session getSessionFromRs(ResultSet rs, int rowNum) throws SQLException {
+        return new Session(rs.getObject("creator_id", UUID.class),
+                rs.getString("description"),
+                rs.getString("location"),
+                Sports.valueOf(rs.getString("sport")),
+                rs.getLong("s_id"),
+                LocalDate.parse(rs.getDate("date_created").toString()),
+                rs.getShort("max_participants"));
+    }
 }

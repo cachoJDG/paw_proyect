@@ -2,13 +2,14 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.models.Events;
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.function.Function;
 
 @Service
 public class EventsServiceImpl implements EventsService {
@@ -28,4 +29,46 @@ public class EventsServiceImpl implements EventsService {
         return eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner);
     }
 
+    @Override
+    public boolean isInEvent(long eventId, UUID userId) {
+        return eventsDao.isInEvent(eventId, userId);
+    }
+
+    @Override
+    public Integer getPlayersJoined(long sessionId) {
+        return eventsDao.getPlayersJoined(sessionId);
+    }
+
+    @Override
+    public void addUserToEvent(long eventId, UUID uId) {
+        eventsDao.addUserToEvent(eventId, uId);
+    }
+
+    @Override
+    public List<String> peopleInEvent(long eventId) {
+        return eventsDao.peopleInEvent(eventId);
+    }
+
+//    @Override
+//    public <T> boolean saveTeams(long eventId, List<T> teams, Function<T, Integer> teamMapper, Function<T, UUID> playerMapper) {
+//        Map<Integer, List<UUID>> teamsMap = new HashMap<>();
+//        for (T team : teams) {
+//            int teamId = mapper.apply(team);
+//            teamsMap.computeIfAbsent(teamId, k -> new ArrayList<>()).add(team)
+//        }
+//
+//        return eventsDao.saveTeams(eventId,teamsMap);
+//    }
+
+    @Override
+    public <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer, List<UUID>>> mapper) {
+        return eventsDao.saveTeams(eventId, mapper.apply(teams));
+    }
+
+
+
+    @Override
+    public Map<Integer, List<User>> getTeams(long eventId) {
+        return eventsDao.getTeams(eventId);
+    }
 }
