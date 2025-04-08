@@ -7,6 +7,6 @@ public interface MailService {
 
     void sendNewMemberEmail(String to, String newMember);
 
-    void sendNewEventEmail(String toString, String eventLocation, LocalDateTime eventDate, int maxPlayers,
+    void sendNewEventEmail(String to, String eventLocation, LocalDateTime eventDate, int maxPlayers,
             Long sessionId);
 }
