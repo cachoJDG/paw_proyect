@@ -1,6 +1,8 @@
 -- Tabla principal de usuarios
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+
 CREATE TABLE IF NOT EXISTS user_accounts (
-    u_id SERIAL PRIMARY KEY,
+    u_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     firstname VARCHAR(50),
     lastname VARCHAR(50),
     birthdate DATE,
@@ -13,16 +15,16 @@ CREATE TABLE IF NOT EXISTS user_accounts (
 
 -- Tabla para guardar imágenes
 CREATE TABLE IF NOT EXISTS images (
-                                      image_id SERIAL PRIMARY KEY,
-                                      content BYTEA NOT NULL, -- Acá va el array de bytes de la imagen
-                                      uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    image_id SERIAL PRIMARY KEY,
+    content BYTEA NOT NULL, -- Acá va el array de bytes de la imagen
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Tabla principal de sesiones
 CREATE TABLE IF NOT EXISTS sport_session (
-                                             s_id SERIAL PRIMARY KEY,
-                                             sport VARCHAR(50),
-    creator_id INT REFERENCES user_accounts(u_id),
+    s_id SERIAL PRIMARY KEY,
+    sport VARCHAR(50),
+    creator_id UUID REFERENCES user_accounts(u_id),
     description TEXT,
     max_participants INT DEFAULT 20,
     current_participants INT DEFAULT 1,
@@ -33,7 +35,7 @@ CREATE TABLE IF NOT EXISTS sport_session (
 -- Usuarios por sesión (relación muchos a muchos)
 CREATE TABLE IF NOT EXISTS users_per_session (
     s_id INT REFERENCES sport_session(s_id),
-    u_id INT REFERENCES user_accounts(u_id),
+    u_id UUID REFERENCES user_accounts(u_id),
     PRIMARY KEY (s_id, u_id)
     );
 
@@ -51,7 +53,7 @@ CREATE TABLE IF NOT EXISTS event_sport(
 CREATE TABLE IF NOT EXISTS event_futbol_stats (
     ev_id INT REFERENCES event_sport(ev_id),
     --s_id INT REFERENCES sport_session(s_id),
-    u_id INT REFERENCES user_accounts(u_id),
+    u_id UUID REFERENCES user_accounts(u_id),
     goals INT DEFAULT 0,
     assists INT DEFAULT 0,
     team  INT DEFAULT 0,

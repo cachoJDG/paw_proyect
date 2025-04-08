@@ -16,6 +16,7 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpSession;
 import javax.validation.Valid;
 import java.util.Optional;
+import java.util.UUID;
 
 @Controller
 public class HelloWorldController {
@@ -32,37 +33,18 @@ public class HelloWorldController {
         this.mailService = mailService;
     }
 
-    // @RequestMapping("/")
-    // public ModelAndView index(@RequestParam(value = "userId", required = true)
-    // final int id)
-    // {
-    // final ModelAndView mav = new ModelAndView("index");
-    // mav.addObject("user",
-    // userService.findUserById(id).orElseThrow(UserNotfoundException::new));
-    // return mav;
-    // }
+
     @RequestMapping("/")
     public ModelAndView index(@ModelAttribute("registerForm") final UserForm form) {
         return new ModelAndView("index");
     }
 
-    @RequestMapping("/{id:\\d+}")
-    public ModelAndView profile(@PathVariable("id") final long userId) {
+    @GetMapping("/{id}")
+    public ModelAndView profile(@PathVariable UUID id) {
         final ModelAndView mav = new ModelAndView("profile");
-        mav.addObject("user", userService.findUserById(userId).orElseThrow(UserNotfoundException::new));
+        mav.addObject("user", userService.findUserById(id).orElseThrow(UserNotfoundException::new));
         return mav;
     }
-
-    // @RequestMapping(value = "/register", method = RequestMethod.POST)
-    // public ModelAndView register(@RequestParam(value = "username", required =
-    // true) final String username,
-    // @RequestParam(value = "password", required = true) final String password){
-    //
-    // User user = userService.createUser(username);
-    // final ModelAndView mav = new ModelAndView("index");
-    // mav.addObject("user",user);
-    // return mav;
-    // }
 
     @RequestMapping(value = "/login", method = RequestMethod.GET)
     public ModelAndView loginForm(@Valid @ModelAttribute("loginForm") final LoginForm form) {

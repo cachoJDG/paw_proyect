@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class SessionServiceImpl implements SessionService {
@@ -26,12 +27,12 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public Optional<Session> createSession(long creator_ID, String description, String location, Sports sport, short max_players) {
+    public Optional<Session> createSession(UUID creator_ID, String description, String location, Sports sport, short max_players) {
         return sessionDao.create(creator_ID, description, location, sport, max_players);
     }
 
     @Override
-    public Optional<Session> createSession(long creator_ID, String description, String location, String sport, short max_players) {
+    public Optional<Session> createSession(UUID creator_ID, String description, String location, String sport, short max_players) {
         return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport), max_players);
     }
 
@@ -61,7 +62,7 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public boolean joinSession(long userId, long sessionId) {
+    public boolean joinSession(UUID userId, long sessionId) {
 
         if (isUserJoinedInSession(userId, sessionId)) {
             return false;
@@ -71,12 +72,12 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public boolean isUserJoinedInSession(long userId, long sessionId) {
+    public boolean isUserJoinedInSession(UUID userId, long sessionId) {
         return sessionDao.isUserJoinedInSession(userId, sessionId);
     }
 
     @Override
-    public List<Long> getUserSessionsIDs(long userId) {
+    public List<Long> getUserSessionsIDs(UUID userId) {
         return sessionDao.getUserSessionsIDs(userId);
     }
 
