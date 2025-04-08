@@ -30,7 +30,7 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public boolean isInEvent(long eventId, long userId) {
+    public boolean isInEvent(long eventId, UUID userId) {
         return eventsDao.isInEvent(eventId, userId);
     }
 
@@ -40,7 +40,7 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public void addUserToEvent(long eventId, long uId) {
+    public void addUserToEvent(long eventId, UUID uId) {
         eventsDao.addUserToEvent(eventId, uId);
     }
 
@@ -61,7 +61,7 @@ public class EventsServiceImpl implements EventsService {
 //    }
 
     @Override
-    public <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer, List<Long>>> mapper) {
+    public <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer, List<UUID>>> mapper) {
         return eventsDao.saveTeams(eventId, mapper.apply(teams));
     }
 

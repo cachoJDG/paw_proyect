@@ -9,10 +9,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 import javax.sql.DataSource;
-import java.sql.ResultSet;
 import java.sql.Timestamp;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Repository
 public class EventsDaoImpl implements EventsDao {
@@ -63,17 +61,17 @@ public class EventsDaoImpl implements EventsDao {
     }
 //VOY A TENER Q CAMBIAR ESTO Y HACER UN ENUM DONDE LEA EL description DE LA TABLA DE SESIONES Y ELIJA LA TABLA PARA HACER EL QUERY
     @Override
-    public boolean isInEvent(long eventId, long userId) {
+    public boolean isInEvent(long eventId, UUID userId) {
         String sql = "SELECT * FROM event_futbol_stats WHERE ev_id = ? AND u_id = ?";
         List<Football_Event> events = jdbcTemplate.query(
                 sql,
                 (ps) -> {
                     ps.setLong(1, eventId);
-                    ps.setLong(2, userId);
+                    ps.setObject(2, userId);
                 },
                 (rs, rowNum) -> new Football_Event(
                         rs.getLong("ev_id"),
-                        rs.getLong("u_id"),
+                        rs.getObject("u_id",UUID.class),
                         rs.getInt("goals"),
                         rs.getInt("assists"),
                         rs.getInt("team"),
@@ -93,7 +91,7 @@ public class EventsDaoImpl implements EventsDao {
     }
 
     @Override
-    public void addUserToEvent(long eventId, long userId) {
+    public void addUserToEvent(long eventId, UUID userId) {
         String sql = "INSERT INTO event_futbol_stats (ev_id, u_id) VALUES (?, ?)";
         jdbcTemplate.update(sql, eventId, userId);
     }
@@ -121,7 +119,7 @@ public class EventsDaoImpl implements EventsDao {
 
 
     @Override
-    public boolean saveTeams(long eventId, Map<Integer, List<Long>> teams) {
+    public boolean saveTeams(long eventId, Map<Integer, List<UUID>> teams) {
         String sql = """
         INSERT INTO event_futbol_stats (ev_id, u_id, team) VALUES (?, ?, ?)
         ON CONFLICT (ev_id, u_id) DO UPDATE SET team = EXCLUDED.team
@@ -129,8 +127,8 @@ public class EventsDaoImpl implements EventsDao {
 
         try{
             for (Integer teamId : teams.keySet()) {
-                List<Long> teamMembers = teams.get(teamId);
-                for (Long userId : teamMembers) {
+                List<UUID> teamMembers = teams.get(teamId);
+                for (UUID userId : teamMembers) {
                     jdbcTemplate.update(sql, eventId, userId, teamId);
                 }
             }

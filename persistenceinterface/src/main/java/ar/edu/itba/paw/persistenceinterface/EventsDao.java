@@ -14,15 +14,15 @@ public interface EventsDao {
 
     List<Events> findEventsBySessionId(long sessionId);
 
-    boolean isInEvent(long eventId, long userId);
+    boolean isInEvent(long eventId, UUID userId);
 
     Integer getPlayersJoined(long sessionId);
 
-    void addUserToEvent(long eventId, long uId);
+    void addUserToEvent(long eventId, UUID uId);
 
     List<String> peopleInEvent(long eventId);
 
-    boolean saveTeams(long eventId, Map<Integer,List<Long>> teams);
+    boolean saveTeams(long eventId, Map<Integer,List<UUID>> teams);
 
     Map<Integer, List<User>> getTeams(long eventId);
 }

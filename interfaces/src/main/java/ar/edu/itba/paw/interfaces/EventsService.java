@@ -16,15 +16,15 @@ public interface EventsService {
 
     Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
 
-    boolean isInEvent(long eventId, long userId);
+    boolean isInEvent(long eventId, UUID userId);
 
     Integer getPlayersJoined(long sessionId);
 
-    void addUserToEvent(long eventId, long uId);
+    void addUserToEvent(long eventId, UUID uId);
 
     List<String> peopleInEvent(long eventId);
 
-    <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer,List<Long>>> mapper);
+    <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer,List<UUID>>> mapper);
 
     //<T> boolean saveTeams(long eventId, List<T> teams, Function<T,Integer> mapper);
     Map<Integer, List<User>> getTeams(long eventId);

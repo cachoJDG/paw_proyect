@@ -15,12 +15,12 @@ public class WebappUtils {
         return null;
     }
 
-    public static Function<List<String>, Map<Integer,List<Long>>> getTeamsMapper() {
+    public static Function<List<String>, Map<Integer,List<UUID>>> getTeamsMapper() {
         return teams -> {
-            Map<Integer, List<Long>> map = new HashMap<>();
+            Map<Integer, List<UUID>> map = new HashMap<>();
             for (String team : teams) {
                 String[] parts = team.split(":");
-                Long userId = Long.parseLong(parts[0]);
+                UUID userId = UUID.fromString(parts[0]);
                 int teamId = Integer.parseInt(parts[1]);
                 map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(userId);
             }
