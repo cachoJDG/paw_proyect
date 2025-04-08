@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.Session;
+import ar.edu.itba.paw.models.SessionStats;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import org.springframework.jdbc.core.RowMapper;
@@ -40,4 +41,22 @@ public class PersistanceUtils {
                 LocalDate.parse(rs.getDate("date_created").toString()),
                 rs.getShort("max_participants"));
     }
+    public static final RowMapper<SessionStats> SESSION_STATS_MAPPER = (rs, rowNum) -> {
+        SessionStats stats = new SessionStats();
+
+        stats.setS_id(rs.getLong("s_id"));
+        stats.setU_id(rs.getObject("u_id", UUID.class));
+        stats.setGoals(rs.getInt("goals"));
+        stats.setAssists(rs.getInt("assists"));
+        stats.setMinutes_played(rs.getInt("minutes_played"));
+        stats.setYellow_cards(rs.getInt("yellow_cards"));
+        stats.setRed_cards(rs.getInt("red_cards"));
+        stats.setParticipations(rs.getInt("participations"));
+        stats.setWins(rs.getInt("wins"));
+        stats.setDefeats(rs.getInt("defeats"));
+        stats.setWinrate(rs.getDouble("winrate"));
+
+        return stats;
+    };
+
 }

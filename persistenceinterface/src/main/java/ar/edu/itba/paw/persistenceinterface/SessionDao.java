@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.persistenceinterface;
 
-import ar.edu.itba.paw.models.Session;
-import ar.edu.itba.paw.models.SessionDetails;
-import ar.edu.itba.paw.models.Sports;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,4 +24,6 @@ public interface SessionDao {
     List<Long> getUserSessionsIDs(UUID userId);
 
     List<User> getSesionParticipants(long sessionId);
+
+    List<SessionStats> getSessionStats(long sessionId);
 }
