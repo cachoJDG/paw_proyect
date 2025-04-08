@@ -9,10 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
+import java.util.function.Function;
 
 @Service
 public class EventsServiceImpl implements EventsService {
@@ -33,7 +31,7 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public boolean isInEvent(long eventId, long userId) {
+    public boolean isInEvent(long eventId, UUID userId) {
         return eventsDao.isInEvent(eventId, userId);
     }
 
@@ -43,7 +41,7 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public void addUserToEvent(long eventId, long uId) {
+    public void addUserToEvent(long eventId, UUID uId) {
         eventsDao.addUserToEvent(eventId, uId);
     }
 
@@ -51,30 +49,34 @@ public class EventsServiceImpl implements EventsService {
     public List<String> peopleInEvent(long eventId) {
         return eventsDao.peopleInEvent(eventId);
     }
+
+//    @Override
+//    public <T> boolean saveTeams(long eventId, List<T> teams, Function<T, Integer> teamMapper, Function<T, UUID> playerMapper) {
+//        Map<Integer, List<UUID>> teamsMap = new HashMap<>();
+//        for (T team : teams) {
+//            int teamId = mapper.apply(team);
+//            teamsMap.computeIfAbsent(teamId, k -> new ArrayList<>()).add(team)
+//        }
+//
+//        return eventsDao.saveTeams(eventId,teamsMap);
+//    }
+
     @Override
-    public void savePlayerStats(long eventId, long userId, int goals, int assists, int teams, String card_status, int minutes_played) {
+    public void savePlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played) {
         eventsDao.savePlayerStats(eventId, userId, goals, assists, teams, card_status, minutes_played);
     }
     @Override
-    public boolean saveTeams(UUID eventId, List<List<User>> teams) {
-        return eventsDao.saveTeams(eventId, teams);
+    public <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer, List<UUID>>> mapper) {
+        return eventsDao.saveTeams(eventId, mapper.apply(teams));
+    }
+
+    @Override
+    public Map<Integer, List<User>> getTeams(long eventId) {
+        return eventsDao.getTeams(eventId);
     }
     @Override
     public List<Football_Event> getAlldata(long eventId) {
         return eventsDao.getAlldata(eventId);
     }
 
-    public Map<Integer, List<User>> getTeams(long eventId) {
-        // Convert the long ID to a UUID
-        UUID eventUuid = generateUuidFromLong(eventId);
-        return eventsDao.getTeams(eventUuid);
-    }
-
-    /**
-     * Converts a long ID to a deterministic UUID
-     */
-    private UUID generateUuidFromLong(long id) {
-        // Create a deterministic UUID based on the long ID
-        return UUID.nameUUIDFromBytes(String.valueOf(id).getBytes());
-    }
 }

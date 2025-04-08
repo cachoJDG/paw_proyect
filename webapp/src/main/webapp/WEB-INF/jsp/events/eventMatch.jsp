@@ -3,58 +3,82 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+
 <html>
 <head>
-    <title>Team Assignment and Result</title>
-    <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/eventMatch.css"/>
+    <title>Team Assignment</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/teams.css">
 </head>
 <body>
 <div class="container">
-    <h1>Team Assignment</h1>
+    <h1>Assign Teams for: <span class="event-name">${event}</span></h1>
 
-    <div class="all-people-section">
-        <div class="section-header">Available People:</div>
-        <div id="allPeopleContainer" class="all-people-container drop-zone">
-            <c:forEach var="person" items="${allPeopleList}">
-                <div class="person-chip" draggable="true">
-                        ${person}
+    <div class="team-columns">
+        <!-- Team A -->
+                <div class="team team-a">
+                    <h2>Team A</h2>
+                    <div id="teamA" class="team-box">
+                        <c:if test="${not empty teamA}">
+                            <c:forEach var="user" items="${teamA}">
+                                <div class="participant" data-id="${user.u_id}">
+                                    <span>${user.mail}</span>
+                                    <div class="actions">
+                                        <!-- Button to move to Team B or Unassigned -->
+                                        <button onclick="moveTo('teamB', this)">🅱</button>
+                                        <button onclick="moveTo('unassigned', this)">↩</button>
+                                    </div>
+                                </div>
+                            </c:forEach>
+                        </c:if>
+                    </div>
                 </div>
-            </c:forEach>
 
-            <c:if test="${empty allPeopleList}">
-                <div class="empty-message">All people have been assigned</div>
-            </c:if>
-        </div>
-    </div>
+                <!-- Unassigned -->
+                <div class="team unassigned">
+                    <h2>Unassigned</h2>
+                    <div id="unassigned" class="team-box">
+                        <c:if test="${not empty unasigned}">
+                            <c:forEach var="user" items="${unasigned}">
+                                <div class="participant" data-id="${user.u_id}">
+                                    <span>${user.mail}</span>
+                                    <div class="actions">
+                                        <!-- Button to move to Team A or Team B -->
+                                        <button onclick="moveTo('teamA', this)">🅰</button>
+                                        <button onclick="moveTo('teamB', this)">🅱</button>
+                                    </div>
+                                </div>
+                            </c:forEach>
+                        </c:if>
+                    </div>
+                </div>
 
-    <div class="button-group">
-        <button id="assignTeams" class="tertiary">Randomly Assign Teams</button>
-        <button id="clearTeams" class="secondary">Reset All</button>
+                <!-- Team B -->
+                <div class="team team-b">
+                    <h2>Team B</h2>
+                    <div id="teamB" class="team-box">
+                        <c:if test="${not empty teamB}">
+                            <c:forEach var="user" items="${teamB}">
+                                <div class="participant" data-id="${user.u_id}">
+                                    <span>${user.mail}</span>
+                                    <div class="actions">
+                                        <!-- Button to move to Team A or Unassigned -->
+                                        <button onclick="moveTo('teamA', this)">🅰</button>
+                                        <button onclick="moveTo('unassigned', this)">↩</button>
+                                    </div>
+                                </div>
+                            </c:forEach>
+                        </c:if>
+                    </div>
+                </div>
     </div>
+    <!-- Save Form -->
+    <form id="saveForm" method="post" action="/session/${sessionId}/events/${eventId}/saveTeams">
+        <input type="hidden" name="eventId" value="${event}" />
+        <button type="button" onclick="saveTeams()">✅ OK - Save Changes</button>
+    </form>
+</div>
 
-    <div class="teams-container">
-        <div class="team">
-            <div class="team-header">Team 1</div>
-            <div id="team1" class="team-members drop-zone" data-team-id="team1">
-                <div class="empty-message">Drag people here or use "Randomly Assign Teams"</div>
-            </div>
-        </div>
-        <div class="team">
-            <div class="team-header">Team 2</div>
-            <div id="team2" class="team-members drop-zone" data-team-id="team2">
-                <div class="empty-message">Drag people here or use "Randomly Assign Teams"</div>
-            </div>
-        </div>
-    </div>
-    <div class="button-group">
-        <form id="saveTeamsForm" method="POST" action="${pageContext.request.contextPath}/session/${sessionId}/events/${event}/saveTeams">
-            <input type="hidden" id="team1Data" name="team1Data">
-            <input type="hidden" id="team2Data" name="team2Data">
-            <button type="button" onclick="submitTeams()" class="tertiary">Save Teams</button>
-        </form>
-    </div>
     <c:url value="/session/${sessionId}/events/${event}/submitStats" var="postPath" />
-
     <!-- Convert peopleWithStats to a JS object -->
     <script>
         const playerStatsMap = {
@@ -72,61 +96,53 @@
     </script>
 
     <!-- Single player-stats-form, JS will populate fields based on selected user -->
-    <form:form modelAttribute="fStats" action="${postPath}" method="post" class="player-stats-form" data-event="${event}">
-        <div class="player-stats-card">
-
-            <h3>Select player:
-                <form:select path="userId">
-                    <c:forEach var="entry" items="${peopleWithStats}">
-                        <form:option value="${entry.value.u_id}">${entry.key}</form:option>
-                    </c:forEach>
-                </form:select>
-            </h3>
-
-            <div class="stats-row">
-                <div class="stats-field">
-                    <form:label path="goals">
-                        <spring:message code="label.goals"/>
-                    </form:label>
-                    <form:input type="number" id="goals" path="goals" min="0" />
-                </div>
-
+<form:form modelAttribute="fStats" action="${postPath}" method="post" class="player-stats-form" data-event="${event}">
+    <div class="player-stats-card">
+        <h3>Select player:
+            <form:select path="userId">
+                <c:forEach var="entry" items="${peopleWithStats}">
+                    <form:option value="${entry.value.u_id}">${entry.key}</form:option>
+                </c:forEach>
+            </form:select>
+        </h3>
+        <div class="stats-row">
+            <div class="stats-field">
+                <form:label path="goals">
+                    <spring:message code="label.goals"/>
+                </form:label>
+                <form:input type="number" id="goals" path="goals" min="0" />
+            </div>
                 <div class="stats-field">
                     <label for="assists">Assists</label>
                     <form:input type="number" id="assists" path="assists" min="0" />
                 </div>
             </div>
-
-            <div class="stats-row">
-                <div class="stats-field">
-                    <label for="team">Team</label>
-                    <form:select id="team" path="team">
-                        <form:option value="1">Team 1</form:option>
-                        <form:option value="2">Team 2</form:option>
-                    </form:select>
-                </div>
-
-                <div class="stats-field">
-                    <label for="card">Card Status</label>
-                    <form:select id="card" path="card_status">
-                        <form:option value="none">None</form:option>
-                        <form:option value="yellow">Yellow Card</form:option>
-                        <form:option value="red">Red Card</form:option>
-                    </form:select>
-                </div>
+        <div class="stats-row">
+            <div class="stats-field">
+                <label for="team">Team</label>
+                <form:select id="team" path="team">
+                    <form:option value="1">Team 1</form:option>
+                    <form:option value="2">Team 2</form:option>
+                </form:select>
             </div>
-
-            <div class="stats-row">
-                <div class="stats-field">
-                    <label for="minutes">Minutes Played</label>
-                    <form:input type="number" id="minutes" path="minutes_played" min="0" max="90" />
-                </div>
+            <div class="stats-field">
+                <label for="card">Card Status</label>
+                <form:select id="card" path="card_status">
+                    <form:option value="none">None</form:option>
+                    <form:option value="yellow">Yellow Card</form:option>
+                    <form:option value="red">Red Card</form:option>
+                </form:select>
             </div>
-
-            <button type="submit" class="save-stats-btn">Save Stats</button>
         </div>
-    </form:form>
-
+        <div class="stats-row">
+            <div class="stats-field">
+                <label for="minutes">Minutes Played</label>
+                <form:input type="number" id="minutes" path="minutes_played" min="0" max="90" />
+            </div>
+        </div>
+        <button type="submit" class="save-stats-btn">Save Stats</button>
+    </div>
+</form:form>
 
     <style>
         .player-stats-card {
@@ -183,226 +199,58 @@
         }
     </style>
 
-</div>
 <script>
-    let availablePeople = [];
-    let team1People = [];
-    let team2People = [];
+    function moveTo(teamId, button) {
+        const participantDiv = button.closest(".participant");
+        const targetTeamDiv = document.getElementById(teamId);
+        if (participantDiv && targetTeamDiv) {
+            targetTeamDiv.appendChild(participantDiv);
 
-    <c:forEach var="person" items="${allPeopleList}">
-    availablePeople.push("${person}");
-    </c:forEach>
+            const actionsDiv = participantDiv.querySelector(".actions");
+            actionsDiv.innerHTML = "";
 
-const assignTeamsBtn = document.getElementById('assignTeams');
-    const clearTeamsBtn = document.getElementById('clearTeams');
-    const team1Element = document.getElementById('team1');
-    const team2Element = document.getElementById('team2');
-    const allPeopleContainer = document.getElementById('allPeopleContainer');
-
-    document.addEventListener("DOMContentLoaded", () => {
-        // Check if teams are already assigned
-        const teamsAssigned = ${teamsAssigned};
-
-        if (teamsAssigned) {
-            // Initialize with pre-assigned teams
-            team1People = [];
-            team2People = [];
-
-            <c:forEach var="player" items="${team1}">
-            team1People.push("${player}");
-            </c:forEach>
-
-            <c:forEach var="player" items="${team2}">
-            team2People.push("${player}");
-            </c:forEach>
-
-            // Remove assigned players from available list
-            availablePeople = availablePeople.filter(person =>
-                !team1People.includes(person) && !team2People.includes(person));
-        }
-
-        // Setup drop zones
-        const dropZones = document.querySelectorAll('.drop-zone');
-
-        dropZones.forEach(zone => {
-            zone.addEventListener('dragover', e => {
-                e.preventDefault();
-                zone.classList.add('drag-over');
-            });
-
-            zone.addEventListener('dragleave', () => {
-                zone.classList.remove('drag-over');
-            });
-
-            zone.addEventListener('drop', e => {
-                e.preventDefault();
-                zone.classList.remove('drag-over');
-
-                const teamId = zone.dataset.teamId;
-                if (teamId) {
-                    dropOnTeam(e, teamId);
-                } else {
-                    dropOnAvailable(e);
-                }
-            });
-        });
-
-        // Initial UI
-        displayAvailablePeople();
-        updateTeam(team1Element, team1People);
-        updateTeam(team2Element, team2People);
-    });
-
-    function dragStart(e, person, source) {
-        e.dataTransfer.setData('text/plain', person);
-        e.dataTransfer.setData('source', source);
-        e.target.classList.add('dragging');
-    }
-
-    function dragEnd(e) {
-        e.target.classList.remove('dragging');
-    }
-
-    function displayAvailablePeople() {
-        allPeopleContainer.innerHTML = '';
-
-        if (availablePeople.length === 0) {
-            allPeopleContainer.innerHTML = '<div class="empty-message">All people have been assigned</div>';
-            return;
-        }
-
-        availablePeople.forEach(person => {
-            const personElement = document.createElement('div');
-            personElement.className = 'person-chip';
-            personElement.textContent = person;
-            personElement.draggable = true;
-
-            personElement.addEventListener('dragstart', e => {
-                dragStart(e, person, 'available');
-            });
-
-            personElement.addEventListener('dragend', dragEnd);
-
-            allPeopleContainer.appendChild(personElement);
-        });
-    }
-
-    function updateTeam(teamElement, teamPeople) {
-        teamElement.innerHTML = '';
-
-        if (teamPeople.length === 0) {
-            teamElement.innerHTML = '<div class="empty-message">No members assigned yet</div>';
-            return;
-        }
-
-        teamPeople.forEach(person => {
-            const memberElement = document.createElement('div');
-            memberElement.className = 'member';
-            memberElement.textContent = person;
-            memberElement.draggable = true;
-
-            memberElement.addEventListener('dragstart', e => {
-                dragStart(e, person, teamElement.id);
-            });
-
-            memberElement.addEventListener('dragend', dragEnd);
-
-            teamElement.appendChild(memberElement);
-        });
-    }
-
-    function dropOnTeam(e, teamId) {
-        const person = e.dataTransfer.getData('text/plain');
-        const source = e.dataTransfer.getData('source');
-        const teamPeople = teamId === 'team1' ? team1People : team2People;
-
-        if (source === teamId) return;
-
-        if (source === 'available') {
-            availablePeople = availablePeople.filter(p => p !== person);
-        } else if (source === 'team1') {
-            team1People = team1People.filter(p => p !== person);
-        } else if (source === 'team2') {
-            team2People = team2People.filter(p => p !== person);
-        }
-
-        if (!teamPeople.includes(person)) {
-            teamPeople.push(person);
-        }
-
-        displayAvailablePeople();
-        updateTeam(team1Element, team1People);
-        updateTeam(team2Element, team2People);
-    }
-
-    function dropOnAvailable(e) {
-        const person = e.dataTransfer.getData('text/plain');
-        const source = e.dataTransfer.getData('source');
-
-        if (source === 'available') return;
-
-        if (source === 'team1') {
-            team1People = team1People.filter(p => p !== person);
-        } else if (source === 'team2') {
-            team2People = team2People.filter(p => p !== person);
-        }
-
-        if (!availablePeople.includes(person)) {
-            availablePeople.push(person);
-        }
-
-        displayAvailablePeople();
-        updateTeam(team1Element, team1People);
-        updateTeam(team2Element, team2People);
-    }
-
-    assignTeamsBtn.addEventListener('click', () => {
-        if (availablePeople.length === 0) {
-            alert('No people available to assign!');
-            return;
-        }
-
-        const shuffledPeople = [...availablePeople].sort(() => Math.random() - 0.5);
-
-        shuffledPeople.forEach((person, index) => {
-            if (index % 2 === 0) {
-                team1People.push(person);
+            if (teamId === "teamA") {
+                actionsDiv.innerHTML = `
+                    <button onclick="moveTo('teamB', this)">🅱</button>
+                    <button onclick="moveTo('unassigned', this)">↩</button>`;
+            } else if (teamId === "teamB") {
+                actionsDiv.innerHTML = `
+                    <button onclick="moveTo('teamA', this)">🅰</button>
+                    <button onclick="moveTo('unassigned', this)">↩</button>`;
             } else {
-                team2People.push(person);
+                actionsDiv.innerHTML = `
+                    <button onclick="moveTo('teamA', this)">🅰</button>
+                    <button onclick="moveTo('teamB', this)">🅱</button>`;
             }
-        });
-
-        availablePeople = [];
-
-        displayAvailablePeople();
-        updateTeam(team1Element, team1People);
-        updateTeam(team2Element, team2People);
-    });
-
-    clearTeamsBtn.addEventListener('click', () => {
-        if (availablePeople.length > 0) {
-            return;
         }
-
-        availablePeople = team1People.concat(team2People);
-        team1People = [];
-        team2People = [];
-
-        displayAvailablePeople();
-        updateTeam(team1Element, team1People);
-        updateTeam(team2Element, team2People);
-    });
-    function submitTeams() {
-        if (team1People.length === 0 || team2People.length === 0) {
-            alert('Both teams must have players assigned');
-            return;
-        }
-
-        document.getElementById('team1Data').value = JSON.stringify(team1People);
-        document.getElementById('team2Data').value = JSON.stringify(team2People);
-        document.getElementById('saveTeamsForm').submit();
     }
 
+    function saveTeams() {
+        const form = document.getElementById("saveForm");
+        form.querySelectorAll("input[name='assignments']").forEach(el => el.remove()); // limpiar viejos
+
+        const teams = ["teamA", "teamB", "unassigned"];
+        const teamMapping = {
+            "unassigned": "0",
+            "teamA": "1",
+            "teamB": "2"
+        };
+        teams.forEach(team => {
+            const container = document.getElementById(team);
+            const participants = container.querySelectorAll(".participant");
+            participants.forEach(p => {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = "assignments";
+                input.value = p.dataset.id + ":" + teamMapping[team];
+                form.appendChild(input);
+            });
+        });
+
+        console.log("Saving assignments...");
+        [...form.querySelectorAll("input[name='assignments']")].forEach(i => console.log(i.value));
+        form.submit();
+    }
         document.addEventListener("DOMContentLoaded", function () {
         const form = document.querySelector(".player-stats-form");
         const playerSelect = form.querySelector("select[name$='userId']");
@@ -439,7 +287,6 @@ const assignTeamsBtn = document.getElementById('assignTeams');
         // Fill on initial load
         fillStats(playerSelect.value);
     });
-
 </script>
 </body>
 </html>

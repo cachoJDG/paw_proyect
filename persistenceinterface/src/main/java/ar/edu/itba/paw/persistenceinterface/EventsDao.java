@@ -15,19 +15,19 @@ public interface EventsDao {
 
     List<Events> findEventsBySessionId(long sessionId);
 
-    boolean isInEvent(long eventId, long userId);
+    boolean isInEvent(long eventId, UUID userId);
 
     Integer getPlayersJoined(long sessionId);
 
-    void addUserToEvent(long eventId, long uId);
+    void addUserToEvent(long eventId, UUID uId);
 
     List<String> peopleInEvent(long eventId);
 
-    boolean saveTeams(UUID eventId, List<List<User>> teams);
+    boolean saveTeams(long eventId, Map<Integer,List<UUID>> teams);
 
-    Map<Integer, List<User>> getTeams(UUID eventId);
+    Map<Integer, List<User>> getTeams(long eventId);
 
     List<Football_Event> getAlldata(long eventId);
 
-    void savePlayerStats(long eventId,long userId, int goals, int assists, int teams, String card_status, int minutes_played);
+    void savePlayerStats(long eventId,UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 }

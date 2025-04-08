@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
+import java.util.UUID;
 
 
 @Service
@@ -24,7 +25,7 @@ public class UserServiceImpl implements UserService {
         return user;
     }
     @Override
-    public Optional<User> findUserById(long id) {
+    public Optional<User> findUserById(UUID id) {
         return userDao.findById(id);
     }
 

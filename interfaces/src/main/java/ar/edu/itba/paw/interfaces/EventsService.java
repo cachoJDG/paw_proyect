@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 
 public interface EventsService {
 
@@ -16,20 +17,21 @@ public interface EventsService {
 
     Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
 
-    boolean isInEvent(long eventId, long userId);
+    boolean isInEvent(long eventId, UUID userId);
 
     Integer getPlayersJoined(long sessionId);
 
-    void addUserToEvent(long eventId, long uId);
+    void addUserToEvent(long eventId, UUID uId);
 
     List<String> peopleInEvent(long eventId);
 
-    boolean saveTeams(UUID eventId, List<List<User>> teams);
+    <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer,List<UUID>>> mapper);
 
+    //<T> boolean saveTeams(long eventId, List<T> teams, Function<T,Integer> mapper);
     Map<Integer, List<User>> getTeams(long eventId);
 
     List<Football_Event> getAlldata(long eventId);
 
-    void savePlayerStats(long eventId,long userId, int goals, int assists, int teams, String card_status, int minutes_played);
+    void savePlayerStats(long eventId,UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 }
 
