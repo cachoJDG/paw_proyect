@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.Events;
+import ar.edu.itba.paw.models.Football_Event;
 import ar.edu.itba.paw.models.User;
 
 import java.sql.Timestamp;
@@ -25,7 +26,9 @@ public interface EventsService {
 
     boolean saveTeams(UUID eventId, List<List<User>> teams);
 
-    Map<Integer, List<User>> getTeams(UUID eventId);
+    Map<Integer, List<User>> getTeams(long eventId);
+
+    List<Football_Event> getAlldata(long eventId);
 }
 
 

@@ -109,6 +109,26 @@ public class EventsDaoImpl implements EventsDao {
         return jdbcTemplate.queryForList(sql, String.class, eventId);
     }
 
+    public List<Football_Event> getAlldata(long eventId) {
+        String sql = """
+                SELECT * FROM event_futbol_stats WHERE ev_id = ?
+                """;
+        return jdbcTemplate.query(
+                sql,
+                (ps) -> ps.setLong(1, eventId),
+                (rs, rowNum) -> new Football_Event(
+                        rs.getLong("ev_id"),
+                        rs.getLong("u_id"),
+                        rs.getInt("goals"),
+                        rs.getInt("assists"),
+                        rs.getInt("team"),
+                        rs.getString("card_status"),
+                        rs.getInt("minutes_played")
+                )
+        );
+
+    }
+
 
 
     //On conflict es lo que se corre si el insert me tira un error de que la key (ev_id, u_id) ya existe

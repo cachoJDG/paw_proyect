@@ -1,3 +1,4 @@
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <html>
@@ -44,15 +45,18 @@
         </div>
     </div>
     <div class="button-group">
-        <button class="tertiary">Save Teams</button>
+        <form id="saveTeamsForm" method="POST" action="${pageContext.request.contextPath}/session/${sessionId}/events/${event}/saveTeams">
+            <input type="hidden" id="team1Data" name="team1Data">
+            <input type="hidden" id="team2Data" name="team2Data">
+            <button type="button" onclick="submitTeams()" class="tertiary">Save Teams</button>
+        </form>
     </div>
-    <div class="result-container">
-        <h2>Match Result</h2>
-        <div id="result" class="result-message">No result yet</div>
-        <button id="submitResult" class="submit-btn">Submit Result</button>
-</div>
-</div>
+    <c:forEach var="entry" items="${peopleWithStats}">
+        <t:football_result name="${entry.key}" event="${eventId}" sessionId="${sessionId}" goals="${entry.value.goals}"
+        assists="${entry.value.assists}" minutes="${entry.value.minutes_played}" team="${entry.value.team}" cards="${entry.value.card_status}"/>
+    </c:forEach>
 
+</div>
 <script>
     let availablePeople = [];
     let team1People = [];
@@ -69,6 +73,27 @@
     const allPeopleContainer = document.getElementById('allPeopleContainer');
 
     document.addEventListener("DOMContentLoaded", () => {
+        // Check if teams are already assigned
+        const teamsAssigned = ${teamsAssigned};
+
+        if (teamsAssigned) {
+            // Initialize with pre-assigned teams
+            team1People = [];
+            team2People = [];
+
+            <c:forEach var="player" items="${team1}">
+            team1People.push("${player}");
+            </c:forEach>
+
+            <c:forEach var="player" items="${team2}">
+            team2People.push("${player}");
+            </c:forEach>
+
+            // Remove assigned players from available list
+            availablePeople = availablePeople.filter(person =>
+                !team1People.includes(person) && !team2People.includes(person));
+        }
+
         // Setup drop zones
         const dropZones = document.querySelectorAll('.drop-zone');
 
@@ -240,6 +265,16 @@
         updateTeam(team1Element, team1People);
         updateTeam(team2Element, team2People);
     });
+    function submitTeams() {
+        if (team1People.length === 0 || team2People.length === 0) {
+            alert('Both teams must have players assigned');
+            return;
+        }
+
+        document.getElementById('team1Data').value = JSON.stringify(team1People);
+        document.getElementById('team2Data').value = JSON.stringify(team2People);
+        document.getElementById('saveTeamsForm').submit();
+    }
 </script>
 </body>
 </html>
