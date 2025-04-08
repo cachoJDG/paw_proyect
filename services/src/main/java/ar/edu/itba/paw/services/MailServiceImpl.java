@@ -44,7 +44,7 @@ public class MailServiceImpl implements MailService {
     private String emailCss;
 
     @Autowired
-    public void loadEmailCss() {
+    private void loadEmailCss() {
         try {
             ClassPathResource resource = new ClassPathResource("css/email.css");
             Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
@@ -59,7 +59,7 @@ public class MailServiceImpl implements MailService {
     @Async
     public void sendWelcomeEmail(String to, String username) {
         try {
-            // Obtener el locale del usuario (o usar el predeterminado)
+            // Internalizacion de los mails (si no lo obtiene, usa el default)
             Locale locale = LocaleContextHolder.getLocale();
             if (locale == null) {
                 locale = Locale.getDefault();
@@ -71,7 +71,6 @@ public class MailServiceImpl implements MailService {
             context.setVariable("emailCss", emailCss);
             context.setVariable("baseUrl", baseUrl);
 
-            // Agregar mensajes traducidos al contexto
             context.setVariable("welcomeTitle", messageSource.getMessage("welcome.email.title", null, locale));
             context.setVariable("welcomeGreeting",
                     messageSource.getMessage("welcome.email.greeting", new Object[] { username }, locale));
@@ -106,7 +105,7 @@ public class MailServiceImpl implements MailService {
             ClassPathResource logoResource = new ClassPathResource("images/logo.png");
             message.addInline("logo", logoResource);
 
-            System.out.println("Sending email...");
+            System.out.println("Sending welcome email...");
             mailSender.send(mimeMessage);
             System.out.println("Email sent successfully!");
         } catch (MessagingException e) {
@@ -122,7 +121,6 @@ public class MailServiceImpl implements MailService {
     @Async
     public void sendNewMemberEmail(String to, String newMember) {
         try {
-            // Obtener el locale del usuario (o usar el predeterminado)
             Locale locale = LocaleContextHolder.getLocale();
             if (locale == null) {
                 locale = Locale.getDefault();
@@ -134,7 +132,6 @@ public class MailServiceImpl implements MailService {
             context.setVariable("emailCss", emailCss);
             context.setVariable("baseUrl", baseUrl);
 
-            // Agregar mensajes traducidos al contexto
             context.setVariable("newMemberTitle", messageSource.getMessage("newmember.email.title", null, locale));
             context.setVariable("newMemberGreeting",
                     messageSource.getMessage("newmember.email.greeting", new Object[] { to }, locale));
@@ -178,7 +175,6 @@ public class MailServiceImpl implements MailService {
     public void sendNewEventEmail(String to, String eventLocation, LocalDateTime eventDate, int maxPlayers,
             Long sessionId) {
         try {
-            // Obtener el locale del usuario (o usar el predeterminado)
             Locale locale = LocaleContextHolder.getLocale();
             if (locale == null) {
                 locale = Locale.getDefault();
@@ -193,7 +189,6 @@ public class MailServiceImpl implements MailService {
             context.setVariable("emailCss", emailCss);
             context.setVariable("baseUrl", baseUrl);
 
-            // Agregar mensajes traducidos al contexto
             context.setVariable("newEventTitle", messageSource.getMessage("newevent.email.title", null, locale));
             context.setVariable("newEventGreeting",
                     messageSource.getMessage("newevent.email.greeting", new Object[] { to }, locale));
@@ -239,10 +234,9 @@ public class MailServiceImpl implements MailService {
 
     @Override
     @Async
-    public void sendEventStatisticsEmail(String to, String eventName, int totalParticipants, double averageScore,
+    public void sendEventStatsEmail(String to, String eventName, int totalParticipants, double averageScore,
             String topPerformer) {
         try {
-            // Obtener el locale del usuario (o usar el predeterminado)
             Locale locale = LocaleContextHolder.getLocale();
             if (locale == null) {
                 locale = Locale.getDefault();
@@ -256,7 +250,6 @@ public class MailServiceImpl implements MailService {
             context.setVariable("emailCss", emailCss);
             context.setVariable("baseUrl", baseUrl);
 
-            // Agregar mensajes traducidos al contexto
             context.setVariable("statsTitle", messageSource.getMessage("stats.email.title", null, locale));
             context.setVariable("statsGreeting", messageSource.getMessage("stats.email.greeting", null, locale));
             context.setVariable("statsIntro", messageSource.getMessage("stats.email.stats.intro", null, locale));

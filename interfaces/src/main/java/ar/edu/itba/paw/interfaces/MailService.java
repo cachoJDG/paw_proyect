@@ -10,6 +10,6 @@ public interface MailService {
     void sendNewEventEmail(String to, String eventLocation, LocalDateTime eventDate, int maxPlayers,
             Long sessionId);
 
-    void sendEventStatisticsEmail(String to, String eventName, int totalParticipants, double averageScore,
+    void sendEventStatsEmail(String to, String eventName, int totalParticipants, double averageScore,
             String topPerformer);
 }

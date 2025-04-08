@@ -21,8 +21,6 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.logging.Logger;
-import java.util.logging.Level;
 
 @Controller
 @RequestMapping("/session/{sessionId}/events")
