@@ -45,7 +45,7 @@ public class FStatsForm {
     public void setMinutes_played(int minutes_played) {
         this.minutes_played = minutes_played;
     }
-    public long getuserId() {
+    public long getUserId() {
         return userId;
     }
     public void setuserId(long user_id) {

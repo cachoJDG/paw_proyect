@@ -213,7 +213,7 @@ public class EventsController {
         // Save the player statistics
         eventsService.savePlayerStats(
                 eventId,
-                form.getuserId(),
+                form.getUserId(),
                 form.getGoals(),
                 form.getAssists(),
                 form.getTeam(),
