@@ -4,11 +4,12 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.UUID;
 
 public class Session {
     private final long s_id;
     private final Sports sport;
-    private final long creator_ID;
+    private final UUID creator_ID;
     private String description;
     private String location;
     private LocalDate date_created;
@@ -38,7 +39,7 @@ public class Session {
         this.description = description;
     }
 
-    public long getCreator_ID() {
+    public UUID getCreator_ID() {
         return creator_ID;
     }
 
@@ -56,7 +57,7 @@ public class Session {
         this.max_players = max_players;
     }
 
-    public Session(long creator_ID, String description, String location, Sports sport, long s_id, LocalDate date_created, short max_players) {
+    public Session(UUID creator_ID, String description, String location, Sports sport, long s_id, LocalDate date_created, short max_players) {
         this.creator_ID = creator_ID;
         this.description = description;
         this.location = location;

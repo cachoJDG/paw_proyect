@@ -16,6 +16,7 @@ import javax.sql.DataSource;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -55,9 +56,9 @@ public class UserDaoImplTest {
     @Test
     public void testFindUserByUserIdExists() {
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
-        Number key = insert.executeAndReturnKey(Map.of("mail", USERNAME));
-
-        final Optional<User> user = userDao.findById(key.longValue());
+        Object keyObj = insert.executeAndReturnKey(Map.of("mail", USERNAME));
+        UUID uuidKey = (UUID) keyObj;
+        final Optional<User> user = userDao.findById(uuidKey);
         assertNotNull(user);
         Assert.assertTrue(user.isPresent());
         assertEquals(USERNAME, user.get().getMail());
@@ -67,8 +68,9 @@ public class UserDaoImplTest {
     public void testFindUserByUserIdNotExists() {
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
 
+        UUID userId = UUID.randomUUID();
 
-        final Optional<User> user = userDao.findById(1);
+        final Optional<User> user = userDao.findById(userId);
         assertNotNull(user);
         Assert.assertTrue(user.isEmpty());
     }
@@ -88,8 +90,9 @@ public class UserDaoImplTest {
     public void testFindUserByUsernameNotExists() {
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
 
+        UUID userId = UUID.randomUUID();
 
-        final Optional<User> user = userDao.findById(1);
+        final Optional<User> user = userDao.findById(userId);
         assertNotNull(user);
         Assert.assertTrue(user.isEmpty());
     }
