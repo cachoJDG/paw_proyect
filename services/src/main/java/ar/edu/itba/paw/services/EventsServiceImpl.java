@@ -8,10 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
+import java.util.function.Function;
 
 @Service
 public class EventsServiceImpl implements EventsService {
@@ -51,10 +49,22 @@ public class EventsServiceImpl implements EventsService {
         return eventsDao.peopleInEvent(eventId);
     }
 
+//    @Override
+//    public <T> boolean saveTeams(long eventId, List<T> teams, Function<T, Integer> teamMapper, Function<T, UUID> playerMapper) {
+//        Map<Integer, List<UUID>> teamsMap = new HashMap<>();
+//        for (T team : teams) {
+//            int teamId = mapper.apply(team);
+//            teamsMap.computeIfAbsent(teamId, k -> new ArrayList<>()).add(team)
+//        }
+//
+//        return eventsDao.saveTeams(eventId,teamsMap);
+//    }
+
     @Override
-    public boolean saveTeams(long eventId, List<List<User>> teams) {
-        return eventsDao.saveTeams(eventId, teams);
+    public <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer, List<Long>>> mapper) {
+        return eventsDao.saveTeams(eventId, mapper.apply(teams));
     }
+
 
 
     @Override

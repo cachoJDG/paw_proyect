@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 
 public interface EventsService {
 
@@ -23,8 +24,9 @@ public interface EventsService {
 
     List<String> peopleInEvent(long eventId);
 
-    boolean saveTeams(long eventId, List<List<User>> teams);
+    <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer,List<Long>>> mapper);
 
+    //<T> boolean saveTeams(long eventId, List<T> teams, Function<T,Integer> mapper);
     Map<Integer, List<User>> getTeams(long eventId);
 }
 

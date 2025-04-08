@@ -121,20 +121,27 @@ public class EventsDaoImpl implements EventsDao {
 
 
     @Override
-    public boolean saveTeams(long eventId, List<List<User>> teams) {
+    public boolean saveTeams(long eventId, Map<Integer, List<Long>> teams) {
         String sql = """
         INSERT INTO event_futbol_stats (ev_id, u_id, team) VALUES (?, ?, ?)
         ON CONFLICT (ev_id, u_id) DO UPDATE SET team = EXCLUDED.team
         """;
 
         try{
-            int teamNumber = 1;
-            for (List<User> team : teams) {
-                for (User user : team) {
-                jdbcTemplate.update(sql, eventId, user.getU_id(), teamNumber);
+            for (Integer teamId : teams.keySet()) {
+                List<Long> teamMembers = teams.get(teamId);
+                for (Long userId : teamMembers) {
+                    jdbcTemplate.update(sql, eventId, userId, teamId);
                 }
-                teamNumber++;
             }
+
+//            int teamNumber = 1;
+//            for (List<User> team : teams) {
+//                for (User user : team) {
+//                jdbcTemplate.update(sql, eventId, user.getU_id(), teamNumber);
+//                }
+//                teamNumber++;
+//            }
 
 //            for (User user : teamA) {
 //                jdbcTemplate.update(sql, eventId, user.getU_id(), 1);

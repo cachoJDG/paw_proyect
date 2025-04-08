@@ -22,7 +22,7 @@ public interface EventsDao {
 
     List<String> peopleInEvent(long eventId);
 
-    boolean saveTeams(long eventId, List<List<User>> teams);
+    boolean saveTeams(long eventId, Map<Integer,List<Long>> teams);
 
     Map<Integer, List<User>> getTeams(long eventId);
 }
