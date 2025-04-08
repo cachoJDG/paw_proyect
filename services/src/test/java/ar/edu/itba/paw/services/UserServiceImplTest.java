@@ -12,6 +12,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 import ar.edu.itba.paw.models.User;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @RunWith(MockitoJUnitRunner.class)
 public class UserServiceImplTest {
@@ -29,8 +30,9 @@ public class UserServiceImplTest {
     @Test
     public void testCreateUser() {
         //1. SETUP
+        UUID userId = UUID.randomUUID();
 
-        Mockito.when(mockDao.create(Mockito.eq(USERNAME))).thenReturn(Optional.of(new User(USERNAME,1, PASSWORD, null, null, null, null, null, 0)));
+        Mockito.when(mockDao.create(Mockito.eq(USERNAME))).thenReturn(Optional.of(new User(USERNAME,userId, PASSWORD, null, null, null, null, null, 0)));
 
 
         // 2. "ejercito" la class under test
