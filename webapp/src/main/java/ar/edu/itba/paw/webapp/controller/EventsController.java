@@ -88,15 +88,14 @@ public class EventsController {
 
     @RequestMapping(value = "/{eventId}/saveTeams", method = RequestMethod.POST)
     public ModelAndView saveTeams(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
-                                  HttpSession session, List<User> teamA, List<User> teamB)
-    {
-        ModelAndView mav = SessionUtils.checkUserLoggedIn(session);
-        if (mav != null) {
-            return mav;
-        }
-        eventsService.saveTeams(eventId, List.of(teamA,teamB)); //Guardo los equipos en la base de datos
+                                  HttpSession session, List<User> teamA, List<User> teamB, List<User> unassigned) {
+            ModelAndView mav = SessionUtils.checkUserLoggedIn(session);
+            if (mav != null) {
+                return mav;
+            }
+            eventsService.saveTeams(eventId, List.of(teamA, teamB, unassigned)); //Guardo los equipos en la base de datos
 
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+            return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
     @RequestMapping(value = "/create", method = RequestMethod.GET)

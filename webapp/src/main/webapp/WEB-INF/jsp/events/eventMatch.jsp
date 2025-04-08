@@ -4,31 +4,6 @@
 <head>
     <title>Team Assignment</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/teams.css">
-    <script>
-        function moveTo(teamId, participantDiv) {
-            document.getElementById(teamId).appendChild(participantDiv);
-        }
-
-        function saveTeams() {
-            const form = document.getElementById("saveForm");
-            form.innerHTML = ""; // Clear existing form content
-
-            const teams = ["teamA", "unassigned", "teamB"];
-            teams.forEach(team => {
-                const container = document.getElementById(team);
-                const participants = container.querySelectorAll(".participant");
-                participants.forEach(p => {
-                    const inputId = document.createElement("input");
-                    inputId.type = "hidden";
-                    inputId.name = "assignments";
-                    inputId.value = p.dataset.id + ":" + team;
-                    form.appendChild(inputId);
-                });
-            });
-
-            form.submit();
-        }
-    </script>
 </head>
 <body>
 <div class="container">
@@ -38,29 +13,19 @@
         <!-- Team A -->
         <div class="team team-a">
             <h2>Team A</h2>
-            <div id="teamA">
-                <c:forEach var="participant" items="${teamA}">
-                    <div class="participant" data-id="${participant.id}">
-                            ${participant.name}
-                        <div class="actions">
-                            <button onclick="moveTo('unassigned', this.parentElement.parentElement)">↩</button>
-                            <button onclick="moveTo('teamB', this.parentElement.parentElement)">➡</button>
-                        </div>
-                    </div>
-                </c:forEach>
-            </div>
+            <div id="teamA" class="team-box"></div>
         </div>
 
         <!-- Unassigned -->
         <div class="team unassigned">
             <h2>Unassigned</h2>
-            <div id="unassigned">
+            <div id="unassigned" class="team-box">
                 <c:forEach var="participant" items="${allPeopleList}">
                     <div class="participant" data-id="${participant.u_id}">
-                            ${participant.mail}
+                        <span>${participant.mail}</span>
                         <div class="actions">
-                            <button onclick="moveTo('teamA', this.parentElement.parentElement)">🅰</button>
-                            <button onclick="moveTo('teamB', this.parentElement.parentElement)">🅱</button>
+                            <button onclick="moveTo('teamA', this)">🅰</button>
+                            <button onclick="moveTo('teamB', this)">🅱</button>
                         </div>
                     </div>
                 </c:forEach>
@@ -70,17 +35,7 @@
         <!-- Team B -->
         <div class="team team-b">
             <h2>Team B</h2>
-            <div id="teamB">
-                <c:forEach var="participant" items="${teamB}">
-                    <div class="participant" data-id="${participant.id}">
-                        <div class="actions">
-                            <button onclick="moveTo('teamA', this.parentElement.parentElement)">⬅</button>
-                            <button onclick="moveTo('unassigned', this.parentElement.parentElement)">↩</button>
-                        </div>
-                            ${participant.name}
-                    </div>
-                </c:forEach>
-            </div>
+            <div id="teamB" class="team-box"></div>
         </div>
     </div>
 
@@ -90,5 +45,56 @@
         <button type="button" onclick="saveTeams()">✅ OK - Save Changes</button>
     </form>
 </div>
+
+<script>
+    function moveTo(teamId, button) {
+        const participantDiv = button.closest(".participant");
+        const targetTeamDiv = document.getElementById(teamId);
+        if (participantDiv && targetTeamDiv) {
+            targetTeamDiv.appendChild(participantDiv);
+
+            const actionsDiv = participantDiv.querySelector(".actions");
+            actionsDiv.innerHTML = "";
+
+            if (teamId === "teamA") {
+                actionsDiv.innerHTML = `
+                    <button onclick="moveTo('teamB', this)">🅱</button>
+                    <button onclick="moveTo('unassigned', this)">↩</button>`;
+            } else if (teamId === "teamB") {
+                actionsDiv.innerHTML = `
+                    <button onclick="moveTo('teamA', this)">🅰</button>
+                    <button onclick="moveTo('unassigned', this)">↩</button>`;
+            } else {
+                actionsDiv.innerHTML = `
+                    <button onclick="moveTo('teamA', this)">🅰</button>
+                    <button onclick="moveTo('teamB', this)">🅱</button>`;
+            }
+        }
+    }
+
+    function saveTeams() {
+        const form = document.getElementById("saveForm");
+        form.querySelectorAll("input[name='assignments']").forEach(el => el.remove()); // limpiar viejos
+
+        const teams = ["teamA", "teamB", "unassigned"];
+        teams.forEach(team => {
+            const container = document.getElementById(team);
+            const participants = container.querySelectorAll(".participant");
+            participants.forEach(p => {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = "assignments";
+                input.value = p.dataset.id + ":" + team;
+                form.appendChild(input);
+            });
+        });
+
+        console.log("Saving assignments...");
+        [...form.querySelectorAll("input[name='assignments']")].forEach(i => console.log(i.value));
+
+
+        //form.submit();
+    }
+</script>
 </body>
 </html>
