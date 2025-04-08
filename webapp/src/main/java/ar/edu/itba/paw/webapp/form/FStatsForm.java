@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.form;
 import javax.validation.constraints.Min;
 
 public class FStatsForm {
+    private long userId;
     @Min(value=0, message = "Los goles no pueden ser negativos")
     private int goals;
     @Min(value=0, message = "Las asistencias no pueden ser negativas")
@@ -43,5 +44,11 @@ public class FStatsForm {
     }
     public void setMinutes_played(int minutes_played) {
         this.minutes_played = minutes_played;
+    }
+    public long getuserId() {
+        return userId;
+    }
+    public void setuserId(long user_id) {
+        this.userId = user_id;
     }
 }

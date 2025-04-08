@@ -73,7 +73,7 @@ public class EventsController {
         for (int i = 0; i < people.size(); i++) {
             peopleWithStats.put(people.get(i), stats.get(i));
         }
-        mav.addObject("allPeopleList", eventsService.peopleInEvent(eventId));
+        mav.addObject("allPeopleList", people);
         mav.addObject("peopleWithStats", peopleWithStats);
 
         try {
@@ -209,19 +209,17 @@ public class EventsController {
             return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
         }
 
-        // Set the event ID
-        //form.setEv_id(eventId);
 
         // Save the player statistics
-        /*eventsService.savePlayerStats(
+        eventsService.savePlayerStats(
                 eventId,
-                form.getU_id(),
+                form.getuserId(),
                 form.getGoals(),
                 form.getAssists(),
                 form.getTeam(),
                 form.getCard_status(),
                 form.getMinutes_played()
-        );*/
+        );
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
     }

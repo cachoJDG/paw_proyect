@@ -29,6 +29,7 @@ public interface EventsService {
     Map<Integer, List<User>> getTeams(long eventId);
 
     List<Football_Event> getAlldata(long eventId);
-}
 
+    void savePlayerStats(long eventId,long userId, int goals, int assists, int teams, String card_status, int minutes_played);
+}
 

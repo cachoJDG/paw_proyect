@@ -108,7 +108,7 @@ public class EventsDaoImpl implements EventsDao {
     """;
         return jdbcTemplate.queryForList(sql, String.class, eventId);
     }
-
+    @Override
     public List<Football_Event> getAlldata(long eventId) {
         String sql = """
                 SELECT * FROM event_futbol_stats WHERE ev_id = ?
@@ -127,6 +127,20 @@ public class EventsDaoImpl implements EventsDao {
                 )
         );
 
+    }
+
+    @Override
+    public void savePlayerStats(long eventId, long userId, int goals, int assists, int team, String card_status, int minutes_played) {
+        final String query = "INSERT INTO event_futbol_stats (ev_id, u_id, goals, assists, team, card_status, minutes_played) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?) " +
+                "ON CONFLICT (ev_id, u_id) DO UPDATE SET " +
+                "goals = EXCLUDED.goals, " +
+                "assists = EXCLUDED.assists, " +
+                "team = EXCLUDED.team, " +
+                "card_status = EXCLUDED.card_status, " +
+                "minutes_played = EXCLUDED.minutes_played";
+
+        jdbcTemplate.update(query, eventId, userId, goals, assists, team, card_status, minutes_played);
     }
 
 

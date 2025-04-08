@@ -4,8 +4,9 @@
 <%@ attribute name="goals" %>
 <%@ attribute name="assists" %>
 <%@ attribute name="minutes" %>
-<%@ attribute name="team" %>
+<%@ attribute name="team"%>
 <%@ attribute name="cards" %>
+<%@ attribute name="userId"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
@@ -16,6 +17,7 @@
     <h3>Player Statistics: ${name}</h3>
     <c:url value="/session/${sessionId}/events/${event}/submitStats" var="postPath" />
     <form:form modelAttribute="fStats" action="${postPath}" method="post" class="player-stats-form" data-player="${name}" data-event="${event}">
+        <form:hidden path="userId" value="${userId}" />
         <div class="stats-row">
             <div class="stats-field">
                 <form:label path="goals">
@@ -33,7 +35,7 @@
         <div class="stats-row">
             <div class="stats-field">
                 <label for="team-${name}">Team</label>
-                <form:select id="team-${name}" path="team" itemValue="${team}">
+                <form:select id="team-${name}" path="team" value="${team}">
                     <form:option value="1">Team 1</form:option>
                     <form:option value="2">Team 2</form:option>
                 </form:select>
@@ -41,7 +43,7 @@
 
             <div class="stats-field">
                 <label for="card-${name}">Card Status</label>
-                <form:select id="card-${name}" path="card_status" itemValue="${cards}">
+                <form:select id="card-${name}" path="card_status" value="${cards}">
                     <form:option value="none">None</form:option>
                     <form:option value="yellow">Yellow Card</form:option>
                     <form:option value="red">Red Card</form:option>

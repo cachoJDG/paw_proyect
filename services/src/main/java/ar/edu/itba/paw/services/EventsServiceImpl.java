@@ -51,7 +51,10 @@ public class EventsServiceImpl implements EventsService {
     public List<String> peopleInEvent(long eventId) {
         return eventsDao.peopleInEvent(eventId);
     }
-
+    @Override
+    public void savePlayerStats(long eventId, long userId, int goals, int assists, int teams, String card_status, int minutes_played) {
+        eventsDao.savePlayerStats(eventId, userId, goals, assists, teams, card_status, minutes_played);
+    }
     @Override
     public boolean saveTeams(UUID eventId, List<List<User>> teams) {
         return eventsDao.saveTeams(eventId, teams);

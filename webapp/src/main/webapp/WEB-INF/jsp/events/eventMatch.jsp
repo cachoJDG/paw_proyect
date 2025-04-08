@@ -52,7 +52,7 @@
         </form>
     </div>
     <c:forEach var="entry" items="${peopleWithStats}">
-        <t:football_result name="${entry.key}" event="${eventId}" sessionId="${sessionId}" goals="${entry.value.goals}"
+        <t:football_result name="${entry.key}" event="${eventId}" sessionId="${sessionId}" goals="${entry.value.goals}" userId="${entry.value.u_id}"
         assists="${entry.value.assists}" minutes="${entry.value.minutes_played}" team="${entry.value.team}" cards="${entry.value.card_status}"/>
     </c:forEach>
 
