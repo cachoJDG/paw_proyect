@@ -3,6 +3,8 @@
 
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' cid:; style-src 'self' 'unsafe-inline';">
     <title>Welcome to ST&M</title>
     <style th:utext="${emailCss}">
     </style>
@@ -15,10 +17,10 @@
         </div>
 
         <div class="content">
-            <p>Hello <span th:text="${username}">User</span>!</p>
+            <p>Hello <span th:text="${#strings.escapeJavaScript(username)}">User</span>!</p>
             <p>Thank you for registering with ST&M. We're excited to have you join our community!</p>
             <p>Your account has been successfully created with the email: <span
-                    th:text="${email}">email@example.com</span>
+                    th:text="${#strings.escapeJavaScript(email)}">email@example.com</span>
             </p>
             <p>You can now:</p>
             <ul>
@@ -30,7 +32,8 @@
             <p>You can now log in and start using our platform.</p>
             <p>Take a look at our website and start using ST&M!</p>
             <div class="button-container">
-                <a th:href="@{${baseUrl} + '/session'}" class="action-button">View Sessions</a>
+                <a th:href="@{${#strings.escapeJavaScript(baseUrl)} + '/session'}" class="action-button">View
+                    Sessions</a>
             </div>
 
             <p>The ST&M Team</p>
