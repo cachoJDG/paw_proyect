@@ -63,7 +63,7 @@ public class HelloWorldController {
         }
         session.setAttribute("user", u.get());
 
-        mailService.sendSimpleMail(form.getUsername());
+//        mailService.sendSimpleMail(form.getUsername());
 
         return new ModelAndView("redirect:/session/");
     }
@@ -77,7 +77,8 @@ public class HelloWorldController {
         final Optional<User> u = userService.createUser(form.getUsername());
 
         if (u.isPresent()) {
-            mailService.sendWelcomeEmail(form.getUsername(), form.getUsername());
+//            mailService.sendWelcomeEmail(form.getUsername(), form.getUsername());
+            mailService.sendSimpleMail(form.getUsername());
             session.setAttribute("user", u.get());
             return new ModelAndView("redirect:/session/");
         }

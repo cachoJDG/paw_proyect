@@ -59,15 +59,17 @@ public class MailServiceImpl implements MailService {
     @Async
     public void sendSimpleMail(String to) {
         try {
-            final Context context = new Context(Locale.getDefault());
-            context.setVariable("user", to);
-            final String htmlContent = templateEngine.process("simple-mail", context);
+        final Context context = new Context(Locale.getDefault());
+        context.setVariable("user", to);
 
+        final String htmlContent = templateEngine.process("simple-mail", context);
         final MimeMessage mimeMessage = mailSender.createMimeMessage();
         final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
         message.setFrom(senderEmail);
         message.setTo(to);
+        message.setSubject("Welcome to SportsTrack&Meet!"); // Asunto del correo
+
         message.setText(htmlContent, true);
 
         mailSender.send(mimeMessage);
