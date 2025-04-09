@@ -3,34 +3,41 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Event Statistics</title>
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' cid:; style-src 'self' 'unsafe-inline';">
+    <title th:text="${statsTitle}">Event Statistics</title>
     <style th:utext="${emailCss}">
     </style>
 </head>
 
 <body>
-    <div class="header">
-        <h1>Event Statistics</h1>
-    </div>
-
-    <div class="content">
-        <p>Hello!</p>
-
-        <p>Here are the statistics for your event:</p>
-        <div class="highlight">
-            <p><strong>Event Name:</strong> <span th:text="${eventName}">Event Name</span></p>
-            <p><strong>Total Participants:</strong> <span th:text="${totalParticipants}">0</span></p>
-            <p><strong>Average Score:</strong> <span th:text="${averageScore}">0.0</span></p>
-            <p><strong>Top Performer:</strong> <span th:text="${topPerformer}">Name</span></p>
+    <div class="container">
+        <div class="header">
+            <h1 th:text="${statsTitle}">Event Statistics</h1>
         </div>
 
-        <p>You can view more detailed statistics through your dashboard.</p>
+        <div class="content">
+            <p th:text="${statsGreeting}">Hello!</p>
 
-        <p>The ST&M Team</p>
-    </div>
+            <p th:text="${statsIntro}">Here are the statistics for your event:</p>
+            <div class="highlight">
+                <p><strong th:text="${statsEventName}">Event Name: Event Name</strong></p>
+                <p><strong th:text="${statsTotalParticipants}">Total Participants: 0</strong></p>
+                <p><strong th:text="${statsAverageScore}">Average Score: 0.0</strong></p>
+                <p><strong th:text="${statsTopPerformer}">Top Performer: Name</strong></p>
+            </div>
 
-    <div class="footer">
-        <p>This is an automated message, please do not reply to this email.</p>
+            <p th:text="${statsViewDashboard}">You can view more detailed statistics through your dashboard.</p>
+
+            <p th:text="${statsTeam}">The ST&M Team</p>
+            <div class="logo-container">
+                <img src="cid:logo" alt="ST&M Logo" class="logo" />
+            </div>
+        </div>
+
+        <div class="footer">
+            <p th:text="${statsFooter}">This is an automated message, please do not reply to this email.</p>
+        </div>
     </div>
 </body>
 
