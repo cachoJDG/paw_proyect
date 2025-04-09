@@ -15,7 +15,7 @@
 <div class="uk-container uk-margin-small-top uk-text-left">
     <h1>Assign Teams for: <span class="event-name">${event}</span></h1>
     <a href="<c:url value='/session/${sessionId}/events/' />" class="uk-button uk-button-default uk-button-small">
-        <spring:message code="session.details.back"/>
+        <spring:message code="event.details.back"/>
     </a>
 </div>
 
