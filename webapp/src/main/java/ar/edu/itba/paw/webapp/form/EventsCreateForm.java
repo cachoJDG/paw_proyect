@@ -16,8 +16,8 @@ public class EventsCreateForm {
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime scheduledAt;
 
-    @Min(value = 1, message = "El número mínimo de participantes es 1")
-    @Max(value = 20, message = "El número máximo de participantes es 20")
+    @Min(value = 1)
+    @Max(value = 22)
     private int max_participants;
 
     public LocalDateTime getScheduledAt() {

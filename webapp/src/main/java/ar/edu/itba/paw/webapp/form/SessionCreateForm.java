@@ -18,7 +18,6 @@ public class SessionCreateForm {
 
     @Min(value = 1)
     @Max(value = 22)
-    @NotNull
     private int maxPlayers;
 
     public String getSport() {

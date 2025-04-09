@@ -42,7 +42,7 @@
                 <form:label path="max_participants">
                     <spring:message code="event.create.form.max_people" />
                 </form:label>
-                <form:input type="number" path="max_participants" min="1" max="20" />
+                <form:input type="number" path="max_participants"/>
                 <form:errors path="max_participants" cssClass="formError" element="p" />
             </div>
 
@@ -52,5 +52,18 @@
         </form:form>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const maxPlayersInput = document.querySelector('input[name="max_participants"]');
+
+        // Prevent form submission with empty value
+        document.querySelector('form').addEventListener('submit', function() {
+            if (!maxPlayersInput.value || maxPlayersInput.value.trim() === '') {
+                maxPlayersInput.value = '0';
+            }
+        });
+    });
+</script>
 </body>
 </html>
