@@ -70,9 +70,6 @@ public class MailServiceImpl implements MailService {
         message.setTo(to);
         message.setText(htmlContent, true);
 
-        ClassPathResource logoResource = new ClassPathResource("images/logo.png");
-        message.addInline("logo", logoResource);
-
         mailSender.send(mimeMessage);
 
     } catch (MessagingException e) {
