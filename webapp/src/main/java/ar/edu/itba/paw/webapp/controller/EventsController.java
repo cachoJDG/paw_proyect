@@ -113,12 +113,16 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/create", method = RequestMethod.POST)
-    public ModelAndView createEvent(@Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
+    public ModelAndView createEvent(@Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form, final BindingResult errors,
             @PathVariable long sessionId,
-            HttpSession session) {
+            HttpSession session
+    ) {
         ModelAndView mav = WebappUtils.checkUserLoggedIn(session);
         if (mav != null) {
             return mav;
+        }
+        if (errors.hasErrors()) {
+            return createEventForm(form,sessionId,session);
         }
 
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
