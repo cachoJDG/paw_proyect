@@ -2,10 +2,7 @@ package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.models.Sports;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.Pattern;
-import javax.validation.constraints.Size;
+import javax.validation.constraints.*;
 
 public class SessionCreateForm {
 
@@ -19,8 +16,9 @@ public class SessionCreateForm {
     @Size(min = 1, max = 50)
     private String location;
 
-    @Min(value = 1, message = "El número mínimo de participantes es 1")
-    @Max(value = 20, message = "El número máximo de participantes es 20")
+    @Min(value = 1)
+    @Max(value = 22)
+    @NotNull
     private int maxPlayers;
 
     public String getSport() {

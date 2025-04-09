@@ -25,7 +25,7 @@
         <spring:message code="session.create.form.sport"/>
       </form:label>
       <form:select path="sport" cssClass="form-select">
-        <form:option value="" label="-- Select a sport --"/>
+<%--        <form:option value="" label="-- Select a sport --"/>--%>
         <form:option value="FOOTBALL" label="Football"/>
 <%--        <form:option value="TENNIS" label="Tennis"/>--%>
       </form:select>
@@ -53,7 +53,7 @@
       <form:label path="maxPlayers" cssClass="form-label">
         <spring:message code="session.create.form.maxplayers"/>
       </form:label>
-      <form:input path="maxPlayers" cssClass="form-input" type="number" min="1"/>
+      <form:input path="maxPlayers" cssClass="form-input" type="number"/>
       <form:errors path="maxPlayers" cssClass="form-error" element="div"/>
     </div>
 
@@ -64,5 +64,19 @@
   </form:form>
 </div>
 
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const maxPlayersInput = document.querySelector('input[name="maxPlayers"]');
+
+        // Prevent form submission with empty value
+        document.querySelector('form').addEventListener('submit', function() {
+            if (!maxPlayersInput.value || maxPlayersInput.value.trim() === '') {
+                maxPlayersInput.value = '0';
+            }
+        });
+    });
+</script>
 </body>
 </html>
+
+

@@ -20,40 +20,47 @@
 </header>
 
 <div class="container">
-    <button class="uk-button uk-button-default" onclick="window.location.href='<c:url value='/session/create' />'">+ <spring:message code="session.all.createSession"/></button>
-    <div class="sessions-grid">
-        <c:forEach var="session" items="${sessions}">
-            <div class="session-card">
-                <h2 class="uk-heading-bullet uk-text-bold uk-text-primary">${session.session.sport}</h2>
-                <p class="desc">${session.session.description}</p>
-                <div class="session-details">
-                    <p><strong>📍 <spring:message code="session.all.location"/>:</strong> ${session.session.location}</p>
-                    <p><strong>👥 <spring:message code="session.all.maxPlayers"/>:</strong> ${session.session.max_players}</p>
-                    <p><strong>🕒 <spring:message code="session.all.date"/>:</strong> ${session.session.date_created}</p>
+    <button class="uk-button uk-button-default" onclick="window.location.href='<c:url value='/session/create' />'"><spring:message code="session.all.createSession"/></button>
+
+    <c:if test="${empty sessions}">
+        <p class="no-sessions-message"><spring:message code="session.all.noSessions"/></p>
+    </c:if>
+
+    <c:if test="${not empty sessions}">
+        <div class="sessions-grid">
+            <c:forEach var="session" items="${sessions}">
+                <div class="session-card">
+                    <h2 class="uk-heading-bullet uk-text-bold uk-text-primary">${session.session.sport}</h2>
+                    <p class="desc">${session.session.description}</p>
+                    <div class="session-details">
+                        <p><strong>📍 <spring:message code="session.all.location"/>:</strong> ${session.session.location}</p>
+                        <p><strong>👥 <spring:message code="session.all.maxPlayers"/>:</strong> ${session.session.max_players}</p>
+                        <p><strong>🕒 <spring:message code="session.all.date"/>:</strong> ${session.session.date_created}</p>
+                    </div>
+                    <p class="creator"><spring:message code="session.all.createdBy"/>: <span>${session.creator.mail}</span></p>
+                    <c:choose>
+                        <c:when test="${userSessions.contains(session.session.s_id)}">
+                            <div class="already-joined">
+                                <span>✔ <spring:message code="session.all.alreadyjoined"/></span>
+                                <a href="<c:url value='/session/${session.session.s_id}/events/' />" class="details-link">➔</a>
+                            </div>
+                        </c:when>
+                        <c:otherwise>
+                            <form action="<c:url value='/session/join/${session.session.s_id}' />" method="post">
+                                <button type="submit" class="join-btn"><spring:message code="session.all.join"/></button>
+                            </form>
+                        </c:otherwise>
+                    </c:choose>
+                    <form action="<c:url value='${session.session.s_id}'/>" method="post">
+                        <button type="submit" class="details-btn"><spring:message code="session.all.details"/></button>
+                    </form>
+                    <form action="<c:url value='/session/${session.session.s_id}/stats/' />" method="post">
+                        <button type="submit" class="delete-btn"><spring:message code="session.all.stats"/></button>
+                    </form>
                 </div>
-                <p class="creator"><spring:message code="session.all.createdBy"/>: <span>${session.creator.mail}</span></p>
-                <c:choose>
-                    <c:when test="${userSessions.contains(session.session.s_id)}">
-                        <div class="already-joined">
-                            <span>✔ <spring:message code="session.all.alreadyjoined"/></span>
-                            <a href="<c:url value='/session/${session.session.s_id}/events/' />" class="details-link">➔</a>
-                        </div>
-                    </c:when>
-                    <c:otherwise>
-                        <form action="<c:url value='/session/join/${session.session.s_id}' />" method="post">
-                            <button type="submit" class="join-btn"><spring:message code="session.all.join"/></button>
-                        </form>
-                    </c:otherwise>
-                </c:choose>
-                <form action="<c:url value='${session.session.s_id}'/>" method="post">
-                    <button type="submit" class="details-btn"><spring:message code="session.all.details"/></button>
-                </form>
-                <form action="<c:url value='/session/${session.session.s_id}/stats/' />" method="post">
-                    <button type="submit" class="delete-btn"><spring:message code="session.all.stats"/></button>
-                </form>
-            </div>
-        </c:forEach>
-    </div>
+            </c:forEach>
+        </div>
+    </c:if>
 </div>
 
 <footer>
