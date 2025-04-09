@@ -10,7 +10,7 @@ public class Session {
     private String description;
     private String location;
     private LocalDate date_created;
-    private short max_players;
+    private int max_players;
 
     public LocalDate getDate_created() {
         return date_created;
@@ -47,14 +47,14 @@ public class Session {
     public long getS_id() {
         return s_id;
     }
-    public short getMax_players() {
+    public int getMax_players() {
         return max_players;
     }
-    public void setMax_players(short max_players) {
+    public void setMax_players(int max_players) {
         this.max_players = max_players;
     }
 
-    public Session(UUID creator_ID, String description, String location, Sports sport, long s_id, LocalDate date_created, short max_players) {
+    public Session(UUID creator_ID, String description, String location, Sports sport, long s_id, LocalDate date_created, int max_players) {
         this.creator_ID = creator_ID;
         this.description = description;
         this.location = location;

@@ -82,7 +82,7 @@ public class SessionController {
                 form.getDescription(),
                 form.getLocation(),
                 form.getSport(),
-                Short.parseShort(form.getMaxPlayers())
+                form.getMaxPlayers()
         );
         sessionService.joinSession(loggedUser.getU_id(), s.get().getS_id());
         return s.map(value -> new ModelAndView("redirect:/session/" + value.getS_id())).orElseGet(() -> createForm(form,session));
