@@ -3,6 +3,7 @@ package ar.edu.itba.paw.interfaces;
 import ar.edu.itba.paw.models.Events;
 import ar.edu.itba.paw.models.Football_Event;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserWithStats;
 
 import java.sql.Timestamp;
 import java.util.List;
@@ -30,7 +31,7 @@ public interface EventsService {
     //<T> boolean saveTeams(long eventId, List<T> teams, Function<T,Integer> mapper);
     Map<Integer, List<User>> getTeams(long eventId);
 
-    List<Football_Event> getAlldata(long eventId);
+    List<UserWithStats> getAlldata(long eventId);
 
     void savePlayerStats(long eventId,UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 }

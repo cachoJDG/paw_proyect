@@ -62,9 +62,9 @@ public class MailServiceImpl implements MailService {
             context.setVariable("emailCss", emailCss);
             context.setVariable("baseUrl", baseUrl);
 
-            System.out.println("Processing template...");
+
             final String htmlContent = templateEngine.process("welcome-email", context);
-            System.out.println("Template processed successfully");
+
 
             final MimeMessage mimeMessage = mailSender.createMimeMessage();
             final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
@@ -77,9 +77,9 @@ public class MailServiceImpl implements MailService {
             ClassPathResource logoResource = new ClassPathResource("images/logo.png");
             message.addInline("logo", logoResource);
 
-            System.out.println("Sending email...");
+
             mailSender.send(mimeMessage);
-            System.out.println("Email sent successfully!");
+
         } catch (MessagingException e) {
             System.err.println("Error sending registration email: " + e.getMessage());
             e.printStackTrace();
@@ -111,9 +111,9 @@ public class MailServiceImpl implements MailService {
             ClassPathResource logoResource = new ClassPathResource("images/logo.png");
             message.addInline("logo", logoResource);
 
-            System.out.println("Sending new member email...");
+
             mailSender.send(mimeMessage);
-            System.out.println("Email sent successfully!");
+
         } catch (MessagingException e) {
             System.err.println("Error sending new member email: " + e.getMessage());
             e.printStackTrace();
@@ -149,9 +149,9 @@ public class MailServiceImpl implements MailService {
             ClassPathResource logoResource = new ClassPathResource("images/logo.png");
             message.addInline("logo", logoResource);
 
-            System.out.println("Sending new event email...");
+
             mailSender.send(mimeMessage);
-            System.out.println("New event email sent successfully!");
+
         } catch (MessagingException e) {
             System.err.println("Error sending new event email: " + e.getMessage());
             e.printStackTrace();

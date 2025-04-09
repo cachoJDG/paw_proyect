@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.models.Events;
 import ar.edu.itba.paw.models.Football_Event;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserWithStats;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -75,7 +76,7 @@ public class EventsServiceImpl implements EventsService {
         return eventsDao.getTeams(eventId);
     }
     @Override
-    public List<Football_Event> getAlldata(long eventId) {
+    public List<UserWithStats> getAlldata(long eventId) {
         return eventsDao.getAlldata(eventId);
     }
 

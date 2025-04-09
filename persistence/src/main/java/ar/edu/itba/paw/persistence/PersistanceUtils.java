@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.Session;
-import ar.edu.itba.paw.models.SessionStats;
-import ar.edu.itba.paw.models.Sports;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 import org.springframework.jdbc.core.RowMapper;
 
 import java.sql.ResultSet;
@@ -32,6 +29,8 @@ public class PersistanceUtils {
                 rs.getString("firstname"), rs.getString("lastname"), rs.getDate("birthdate"), rs.getString("gender"),
                 rs.getString("u_language"), rs.getLong("image_id"));
     }
+
+
     public static Session getSessionFromRs(ResultSet rs, int rowNum) throws SQLException {
         return new Session(rs.getObject("creator_id", UUID.class),
                 rs.getString("description"),
@@ -40,6 +39,16 @@ public class PersistanceUtils {
                 rs.getLong("s_id"),
                 LocalDate.parse(rs.getDate("date_created").toString()),
                 rs.getShort("max_participants"));
+    }
+
+    public static Football_Event getFootballEventFromRs(ResultSet rs, int rowNum) throws SQLException {
+        return new Football_Event(rs.getLong("ev_id"),
+                rs.getObject("u_id", UUID.class),
+                rs.getInt("goals"),
+                rs.getInt("assists"),
+                rs.getInt("team"),
+                rs.getString("card_status"),
+                rs.getInt("minutes_played"));
     }
     public static final RowMapper<SessionStats> SESSION_STATS_MAPPER = (rs, rowNum) -> {
         SessionStats stats = new SessionStats();

@@ -136,7 +136,7 @@
         <h3>Select player:
             <form:select path="userId">
                 <c:forEach var="entry" items="${peopleWithStats}">
-                    <form:option value="${entry.value.u_id}">${entry.key}</form:option>
+                    <form:option value="${entry.user.u_id}">${entry.user.mail}</form:option>
                 </c:forEach>
             </form:select>
         </h3>
@@ -269,13 +269,13 @@
     <!-- Convert peopleWithStats to a JS object -->
         const playerStatsMap = {
         <c:forEach var="entry" items="${peopleWithStats}" varStatus="loop">
-        "${entry.value.u_id}": {
-        name: "${entry.key}",
-        goals: ${entry.value.goals},
-        assists: ${entry.value.assists},
-        team: ${entry.value.team},
-        card_status: "${entry.value.card_status}",
-        minutes_played: ${entry.value.minutes_played}
+        "${entry.user.u_id}": {
+        name: "${entry.user.mail}",
+        goals: ${entry.event.goals},
+        assists: ${entry.event.assists},
+        team: ${entry.event.team},
+        card_status: "${entry.event.card_status}",
+        minutes_played: ${entry.event.minutes_played}
     }<c:if test="${!loop.last}">,</c:if>
         </c:forEach>
     };

@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserWithStats;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
 import ar.edu.itba.paw.webapp.form.FStatsForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
@@ -176,19 +177,19 @@ public class EventsController {
     }
 
     private ModelAndView buildEventMatchView(long sessionId, long eventId, FStatsForm fStatsForm) {
+
+
+
         ModelAndView mav = new ModelAndView("events/eventMatch");
         mav.addObject("fStats", fStatsForm != null ? fStatsForm : new FStatsForm());
         mav.addObject("event", eventId);
         mav.addObject("sessionId", sessionId);
 
-        List<String> people = eventsService.peopleInEvent(eventId);
-        List<Football_Event> stats = eventsService.getAlldata(eventId);
 
-        Map<String, Football_Event> peopleWithStats = new TreeMap<>();
-        for (int i = 0; i < people.size(); i++) {
-            peopleWithStats.put(people.get(i), stats.get(i));
-        }
-        mav.addObject("allPeopleList", people);
+        List<UserWithStats> peopleWithStats = eventsService.getAlldata(eventId);
+
+
+
         mav.addObject("peopleWithStats", peopleWithStats);
 
         Map<Integer, List<User>> teams = eventsService.getTeams(eventId);

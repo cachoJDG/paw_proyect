@@ -3,6 +3,7 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.models.Events;
 import ar.edu.itba.paw.models.Football_Event;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserWithStats;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -107,22 +108,15 @@ public class EventsDaoImpl implements EventsDao {
         return jdbcTemplate.queryForList(sql, String.class, eventId);
     }
     @Override
-    public List<Football_Event> getAlldata(long eventId) {
+    public List<UserWithStats> getAlldata(long eventId) {
         String sql = """
-                SELECT * FROM event_futbol_stats WHERE ev_id = ?
+                SELECT * FROM event_futbol_stats as efs join public.user_accounts on efs.u_id = user_accounts.u_id WHERE ev_id = ?
                 """;
         return jdbcTemplate.query(
                 sql,
                 (ps) -> ps.setLong(1, eventId),
-                (rs, rowNum) -> new Football_Event(
-                        rs.getLong("ev_id"),
-                        rs.getObject("u_id",UUID.class),
-                        rs.getInt("goals"),
-                        rs.getInt("assists"),
-                        rs.getInt("team"),
-                        rs.getString("card_status"),
-                        rs.getInt("minutes_played")
-                )
+                (rs, rowNum) -> new UserWithStats(PersistanceUtils.getUserFromRs(rs,rowNum)
+                        ,PersistanceUtils.getFootballEventFromRs(rs,rowNum))
         );
 
     }
