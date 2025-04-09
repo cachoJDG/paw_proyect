@@ -16,15 +16,15 @@
     <div class="team-columns">
         <!-- Team A -->
                 <div class="team team-a">
-                    <h2>Team A</h2>
-                    <div id="teamA" class="team-box">
-                        <c:if test="${not empty teamA}">
-                            <c:forEach var="user" items="${teamA}">
+                    <h2>Team 1</h2>
+                    <div id="team1" class="team-box">
+                        <c:if test="${not empty team1}">
+                            <c:forEach var="user" items="${team1}">
                                 <div class="participant" data-id="${user.u_id}">
                                     <span>${user.mail}</span>
                                     <div class="actions">
                                         <!-- Button to move to Team B or Unassigned -->
-                                        <button onclick="moveTo('teamB', this)">🅱</button>
+                                        <button onclick="moveTo('team2', this)">🅱</button>
                                         <button onclick="moveTo('unassigned', this)">↩</button>
                                     </div>
                                 </div>
@@ -42,9 +42,9 @@
                                 <div class="participant" data-id="${user.u_id}">
                                     <span>${user.mail}</span>
                                     <div class="actions">
-                                        <!-- Button to move to Team A or Team B -->
-                                        <button onclick="moveTo('teamA', this)">🅰</button>
-                                        <button onclick="moveTo('teamB', this)">🅱</button>
+                                        <!-- Button to move to Team 1 or Team 2 -->
+                                        <button onclick="moveTo('team1', this)">1</button>
+                                        <button onclick="moveTo('team2', this)">2</button>
                                     </div>
                                 </div>
                             </c:forEach>
@@ -54,15 +54,15 @@
 
                 <!-- Team B -->
                 <div class="team team-b">
-                    <h2>Team B</h2>
-                    <div id="teamB" class="team-box">
-                        <c:if test="${not empty teamB}">
-                            <c:forEach var="user" items="${teamB}">
+                    <h2>Team 2</h2>
+                    <div id="team2" class="team-box">
+                        <c:if test="${not empty team2}">
+                            <c:forEach var="user" items="${team2}">
                                 <div class="participant" data-id="${user.u_id}">
                                     <span>${user.mail}</span>
                                     <div class="actions">
                                         <!-- Button to move to Team A or Unassigned -->
-                                        <button onclick="moveTo('teamA', this)">🅰</button>
+                                        <button onclick="moveTo('team1', this)">🅰</button>
                                         <button onclick="moveTo('unassigned', this)">↩</button>
                                     </div>
                                 </div>
@@ -72,7 +72,8 @@
                 </div>
     </div>
     <!-- Save Form -->
-    <form:form id="saveForm" method="post" action="/session/${sessionId}/events/${eventId}/saveTeams">
+    <c:url value="/session/${sessionId}/events/${eventId}/saveTeams" var="savePath" />
+    <form:form id="saveForm" method="post" action="${savePath}">
         <input type="hidden" name="eventId" value="${event}" />
         <button type="button" onclick="saveTeams()">✅ OK - Save Changes</button>
     </form:form>
@@ -188,18 +189,18 @@
             const actionsDiv = participantDiv.querySelector(".actions");
             actionsDiv.innerHTML = "";
 
-            if (teamId === "teamA") {
+            if (teamId === "team1") {
                 actionsDiv.innerHTML = `
-                    <button onclick="moveTo('teamB', this)">🅱</button>
+                    <button onclick="moveTo('team2', this)">2</button>
                     <button onclick="moveTo('unassigned', this)">↩</button>`;
-            } else if (teamId === "teamB") {
+            } else if (teamId === "team2") {
                 actionsDiv.innerHTML = `
-                    <button onclick="moveTo('teamA', this)">🅰</button>
+                    <button onclick="moveTo('team1', this)">1</button>
                     <button onclick="moveTo('unassigned', this)">↩</button>`;
             } else {
                 actionsDiv.innerHTML = `
-                    <button onclick="moveTo('teamA', this)">🅰</button>
-                    <button onclick="moveTo('teamB', this)">🅱</button>`;
+                    <button onclick="moveTo('team1', this)">1</button>
+                    <button onclick="moveTo('team2', this)">2</button>`;
             }
         }
     }
@@ -208,11 +209,11 @@
         const form = document.getElementById("saveForm");
         form.querySelectorAll("input[name='assignments']").forEach(el => el.remove()); // limpiar viejos
 
-        const teams = ["teamA", "teamB", "unassigned"];
+        const teams = ["team1", "team2", "unassigned"];
         const teamMapping = {
             "unassigned": "0",
-            "teamA": "1",
-            "teamB": "2"
+            "team1": "1",
+            "team2": "2"
         };
         teams.forEach(team => {
             const container = document.getElementById(team);
