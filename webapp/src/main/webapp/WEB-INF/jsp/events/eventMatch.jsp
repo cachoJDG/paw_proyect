@@ -72,10 +72,10 @@
                 </div>
     </div>
     <!-- Save Form -->
-    <form id="saveForm" method="post" action="/session/${sessionId}/events/${eventId}/saveTeams">
+    <form:form id="saveForm" method="post" action="/session/${sessionId}/events/${eventId}/saveTeams">
         <input type="hidden" name="eventId" value="${event}" />
         <button type="button" onclick="saveTeams()">✅ OK - Save Changes</button>
-    </form>
+    </form:form>
 </div>
 <style> .player-stats-card {
     border: 1px solid #ddd;
