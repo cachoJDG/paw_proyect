@@ -18,6 +18,8 @@ import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
 import java.util.LinkedHashMap;
+import java.util.TreeMap;
+
 import ar.edu.itba.paw.models.Football_Event;
 
 @Controller
@@ -182,7 +184,7 @@ public class EventsController {
         List<String> people = eventsService.peopleInEvent(eventId);
         List<Football_Event> stats = eventsService.getAlldata(eventId);
 
-        Map<String, Football_Event> peopleWithStats = new LinkedHashMap<>();
+        Map<String, Football_Event> peopleWithStats = new TreeMap<>();
         for (int i = 0; i < people.size(); i++) {
             peopleWithStats.put(people.get(i), stats.get(i));
         }

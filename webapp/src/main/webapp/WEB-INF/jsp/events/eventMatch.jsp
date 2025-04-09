@@ -77,21 +77,58 @@
         <button type="button" onclick="saveTeams()">✅ OK - Save Changes</button>
     </form>
 </div>
-    <!-- Convert peopleWithStats to a JS object -->
-    <script>
-        const playerStatsMap = {
-            <c:forEach var="entry" items="${peopleWithStats}" varStatus="loop">
-            "${entry.value.u_id}": {
-                name: "${entry.key}",
-                goals: ${entry.value.goals},
-                assists: ${entry.value.assists},
-                team: ${entry.value.team},
-                card_status: "${entry.value.card_status}",
-                minutes_played: ${entry.value.minutes_played}
-            }<c:if test="${!loop.last}">,</c:if>
-            </c:forEach>
-        };
-    </script>
+<style> .player-stats-card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 10px 0;
+    background-color: #f9f9f9;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.player-stats-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.stats-row {
+    display: flex;
+    gap: 15px;
+}
+
+.stats-field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.stats-field label {
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.stats-field input,
+.stats-field select {
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.save-stats-btn {
+    background-color: #4caf50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 10px 15px;
+    cursor: pointer;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.save-stats-btn:hover {
+    background-color: #45a049;
+}</style>
 <c:url value="/session/${sessionId}/events/${event}/submitStats" var="postPath" />
     <!-- Single player-stats-form, JS will populate fields based on selected user -->
 <form:form modelAttribute="fStats" action="${postPath}" method="post" class="player-stats-form" data-event="${event}">
@@ -141,62 +178,6 @@
         <button type="submit" class="save-stats-btn">Save Stats</button>
     </div>
 </form:form>
-
-    <style>
-        .player-stats-card {
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            padding: 15px;
-            margin: 10px 0;
-            background-color: #f9f9f9;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-        }
-
-        .player-stats-form {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .stats-row {
-            display: flex;
-            gap: 15px;
-        }
-
-        .stats-field {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .stats-field label {
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-
-        .stats-field input,
-        .stats-field select {
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-        }
-
-        .save-stats-btn {
-            background-color: #4caf50;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            padding: 10px 15px;
-            cursor: pointer;
-            margin-top: 10px;
-            font-weight: bold;
-        }
-
-        .save-stats-btn:hover {
-            background-color: #45a049;
-        }
-    </style>
-
 <script>
     function moveTo(teamId, button) {
         const participantDiv = button.closest(".participant");
@@ -285,6 +266,19 @@
         // Fill on initial load
         fillStats(playerSelect.value);
     });
+    <!-- Convert peopleWithStats to a JS object -->
+        const playerStatsMap = {
+        <c:forEach var="entry" items="${peopleWithStats}" varStatus="loop">
+        "${entry.value.u_id}": {
+        name: "${entry.key}",
+        goals: ${entry.value.goals},
+        assists: ${entry.value.assists},
+        team: ${entry.value.team},
+        card_status: "${entry.value.card_status}",
+        minutes_played: ${entry.value.minutes_played}
+    }<c:if test="${!loop.last}">,</c:if>
+        </c:forEach>
+    };
 </script>
 </body>
 </html>
