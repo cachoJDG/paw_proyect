@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.Session;
-import ar.edu.itba.paw.models.SessionDetails;
-import ar.edu.itba.paw.models.Sports;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -12,12 +9,7 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.*;
 
 @Repository
@@ -105,6 +97,11 @@ public class SessionDaoImpl implements SessionDao {
     public User getSessionCreator(long sessionId) {
         return jdbcTemplate.query("SELECT * FROM user_accounts as u WHERE EXISTS (" +
                 "SELECT * from sport_session as s WHERE u.u_id = s.creator_id AND s.s_id = ? )",new Object[]{sessionId}, PersistanceUtils.USER_MAPPER).stream().findFirst().orElse(null);
+    }
+
+    @Override
+    public List<SessionStats> getSessionStats(long sessionId) {
+        return jdbcTemplate.query("SELECT * FROM session_user_stats WHERE s_id = ?", new Object[]{sessionId}, PersistanceUtils.SESSION_STATS_MAPPER);
     }
 
     @Autowired

@@ -4,7 +4,9 @@ import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserWithStats;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
+import ar.edu.itba.paw.webapp.form.FStatsForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -14,7 +16,12 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.servlet.http.HttpSession;
 import javax.validation.Valid;
 import java.sql.Timestamp;
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.TreeMap;
+
+import ar.edu.itba.paw.models.Football_Event;
 
 @Controller
 @RequestMapping("/session/{sessionId}/events")
@@ -45,24 +52,14 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/{eventId}", method = RequestMethod.GET)
-    public ModelAndView getEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
-            HttpSession session) {
+    public ModelAndView getEvent(@PathVariable("sessionId") long sessionId,
+                                 @PathVariable("eventId") long eventId,
+                                 HttpSession session) {
         ModelAndView mav = WebappUtils.checkUserLoggedIn(session);
-        if (mav != null) {
-            return mav;
-        }
-        mav = new ModelAndView("events/eventMatch");
-        mav.addObject("event", eventId);
-//
-        Map<Integer, List<User>> teams = eventsService.getTeams(eventId);
-        mav.addObject("teamA", teams.get(1));
-        mav.addObject("teamB", teams.get(2));
-        mav.addObject("unasigned", teams.get(0));
-
-
-        //mav.addObject("allPeopleList",eventsService.getTeams(eventId).get(0));
-        return mav;
+        if (mav != null) return mav;
+        return buildEventMatchView(sessionId, eventId, new FStatsForm());
     }
+
     @RequestMapping(value = "/{eventId}", method = RequestMethod.POST)
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
             HttpSession session, @Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
@@ -81,7 +78,7 @@ public class EventsController {
             eventsService.addUserToEvent(eventId, user.getU_id()); //Agrego al usario a la tabla de eventos
         }
         if (bindingResult.hasErrors()) {
-            return new ModelAndView("events/eventMatch");
+            return buildEventMatchView(sessionId, eventId, new FStatsForm());
         }
         //eventsService.updateEvent(eventId, form.getLocation(), form.getScheduledAtAsTimestamp(), form.getMax_participants());
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
@@ -149,4 +146,58 @@ public class EventsController {
             return mav;
         }
     }
+    @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.POST)
+    public ModelAndView submitStats(@PathVariable("sessionId") long sessionId,
+                                    @PathVariable("eventId") long eventId,
+                                    @Valid @ModelAttribute("fStats") FStatsForm form,
+                                    BindingResult bindingResult,
+                                    HttpSession session) {
+        ModelAndView mav = WebappUtils.checkUserLoggedIn(session);
+        if (mav != null) {
+            return mav;
+        }
+
+        if (bindingResult.hasErrors()) {
+            return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
+        }
+
+
+        // Save the player statistics
+        eventsService.savePlayerStats(
+                eventId,
+                form.getUserId(),
+                form.getGoals(),
+                form.getAssists(),
+                form.getTeam(),
+                form.getCard_status(),
+                form.getMinutes_played()
+        );
+
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
+    }
+
+    private ModelAndView buildEventMatchView(long sessionId, long eventId, FStatsForm fStatsForm) {
+
+
+
+        ModelAndView mav = new ModelAndView("events/eventMatch");
+        mav.addObject("fStats", fStatsForm != null ? fStatsForm : new FStatsForm());
+        mav.addObject("event", eventId);
+        mav.addObject("sessionId", sessionId);
+
+
+        List<UserWithStats> peopleWithStats = eventsService.getAlldata(eventId);
+
+
+
+        mav.addObject("peopleWithStats", peopleWithStats);
+
+        Map<Integer, List<User>> teams = eventsService.getTeams(eventId);
+        mav.addObject("teamA", teams.get(1));
+        mav.addObject("teamB", teams.get(2));
+        mav.addObject("unasigned", teams.get(0));
+
+        return mav;
+    }
+
 }

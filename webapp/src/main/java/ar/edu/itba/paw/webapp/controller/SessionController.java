@@ -5,6 +5,7 @@ import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Session;
+import ar.edu.itba.paw.models.SessionStats;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
@@ -19,7 +20,8 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpSession;
 import javax.validation.Valid;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/session")
@@ -122,4 +124,76 @@ public class SessionController {
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
+
+    @RequestMapping(value="/{sessionId}/",method = RequestMethod.POST)
+    public ModelAndView seeSessionDetails(@PathVariable("sessionId") long sessionId, HttpSession session) {
+        if (session.getAttribute("user") == null) {
+            return new ModelAndView("redirect:/login");
+        }
+
+        final ModelAndView mav = new ModelAndView("session/sessionDetails");
+        mav.addObject("sessionDetails", sessionService.findSessionDetailsById(sessionId).orElseThrow(UserNotfoundException::new));
+        mav.addObject("participants",sessionService.getSesionParticipants(sessionId));
+        return mav;
+    }
+
+    @RequestMapping(value="/{sessionId}/",method = RequestMethod.GET)
+    public ModelAndView seeSessionDetailsGet(@PathVariable("sessionId") long sessionId, HttpSession session) {
+
+        final ModelAndView mav = new ModelAndView("session/sessionDetails");
+        mav.addObject("sessionDetails", sessionService.findSessionDetailsById(sessionId).orElseThrow(UserNotfoundException::new));
+        mav.addObject("participants",sessionService.getSesionParticipants(sessionId));
+        return mav;
+    }
+
+    @RequestMapping(value="/{sessionId}/stats/", method = RequestMethod.GET)
+    public ModelAndView seeSessionStats(@PathVariable("sessionId") long sessionId, HttpSession session) {
+        if (session.getAttribute("user") == null) {
+            return new ModelAndView("redirect:/login");
+        }
+
+        final ModelAndView mav = new ModelAndView("stats/SessionStats");
+
+        mav.addObject("sessionDetails", sessionService.findSessionDetailsById(sessionId)
+                .orElseThrow(UserNotfoundException::new));
+
+        List<SessionStats> stats = sessionService.getSessionStats(sessionId);
+        List<User> participants = sessionService.getSesionParticipants(sessionId);
+        Map<String, SessionStats> emailStatsMap = mapEmailToStats(stats, participants);
+
+        mav.addObject("emailStatsMap", emailStatsMap);
+
+        return mav;
+    }
+
+
+    @RequestMapping(value="/{sessionId}/stats/",method = RequestMethod.POST)
+    public ModelAndView seeSessionStatsPost(@PathVariable("sessionId") long sessionId, HttpSession session) {
+
+        final ModelAndView mav = new ModelAndView("stats/SessionStats");
+        List<SessionStats> stats = sessionService.getSessionStats(sessionId);
+        mav.addObject("sessionDetails", sessionService.findSessionDetailsById(sessionId).orElseThrow(UserNotfoundException::new));
+        List<User> participants = sessionService.getSesionParticipants(sessionId);
+        Map<String, SessionStats> emailStatsMap = mapEmailToStats(stats, participants);
+        mav.addObject("emailStatsMap", emailStatsMap);
+        return mav;
+    }
+
+    private Map<String, SessionStats> mapEmailToStats(List<SessionStats> statsList, List<User> userList) {
+        Map<UUID, String> uuidToEmail = userList.stream()
+                .collect(Collectors.toMap(User::getU_id, User::getMail));
+
+        Map<String, SessionStats> result = new HashMap<>();
+
+        for (SessionStats stats : statsList) {
+            UUID userId = stats.getU_id();
+            String email = uuidToEmail.get(userId);
+            if (email != null) {
+                result.put(email, stats);
+            }
+        }
+
+        return result;
+    }
+
 }

@@ -192,3 +192,57 @@ button.tertiary:hover {
         margin-bottom: 20px;
     }
 }
+
+/* Add to your eventMatch.css file */
+.result-card {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 20px;
+    margin-top: 20px;
+}
+
+.result-options {
+    display: flex;
+    justify-content: space-between;
+    margin: 15px 0;
+}
+
+.result-option {
+    background-color: #f5f5f5;
+    border-radius: 6px;
+    padding: 10px 15px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    flex: 1;
+    margin: 0 5px;
+    text-align: center;
+}
+
+.result-option:hover {
+    background-color: #e9e9e9;
+}
+
+.result-option.selected {
+    background-color: #e1f5fe;
+    border: 1px solid #29b6f6;
+}
+
+.score-input {
+    display: flex;
+    justify-content: space-between;
+    margin: 15px 0;
+}
+
+.team-score {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin: 0 10px;
+}
+
+.team-score input {
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}

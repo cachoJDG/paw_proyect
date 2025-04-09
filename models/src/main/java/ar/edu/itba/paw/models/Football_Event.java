@@ -65,5 +65,16 @@ public class Football_Event {
         this.minutes_played = minutes_played;
     }
 
-
+    @Override
+    public String toString() {
+        return "Football_Event{" +
+                "ev_id=" + ev_id +
+                ", u_id=" + u_id +
+                ", goals=" + goals +
+                ", assists=" + assists +
+                ", team=" + team +
+                ", card_status='" + card_status + '\'' +
+                ", minutes_played=" + minutes_played +
+                '}';
+    }
 }

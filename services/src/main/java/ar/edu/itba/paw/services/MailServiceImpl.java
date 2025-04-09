@@ -90,9 +90,9 @@ public class MailServiceImpl implements MailService {
             context.setVariable("welcomeTeam", messageSource.getMessage("welcome.email.team", null, locale));
             context.setVariable("welcomeFooter", messageSource.getMessage("welcome.email.footer", null, locale));
 
-            System.out.println("Processing template...");
+
             final String htmlContent = templateEngine.process("welcome-email", context);
-            System.out.println("Template processed successfully");
+
 
             final MimeMessage mimeMessage = mailSender.createMimeMessage();
             final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
@@ -105,9 +105,9 @@ public class MailServiceImpl implements MailService {
             ClassPathResource logoResource = new ClassPathResource("images/logo.png");
             message.addInline("logo", logoResource);
 
-            System.out.println("Sending welcome email...");
+
             mailSender.send(mimeMessage);
-            System.out.println("Email sent successfully!");
+
         } catch (MessagingException e) {
             System.err.println("Error sending registration email: " + e.getMessage());
             e.printStackTrace();
@@ -158,9 +158,9 @@ public class MailServiceImpl implements MailService {
             ClassPathResource logoResource = new ClassPathResource("images/logo.png");
             message.addInline("logo", logoResource);
 
-            System.out.println("Sending new member email...");
+
             mailSender.send(mimeMessage);
-            System.out.println("Email sent successfully!");
+
         } catch (MessagingException e) {
             System.err.println("Error sending new member email: " + e.getMessage());
             e.printStackTrace();
@@ -220,9 +220,9 @@ public class MailServiceImpl implements MailService {
             ClassPathResource logoResource = new ClassPathResource("images/logo.png");
             message.addInline("logo", logoResource);
 
-            System.out.println("Sending new event email...");
+
             mailSender.send(mimeMessage);
-            System.out.println("New event email sent successfully!");
+
         } catch (MessagingException e) {
             System.err.println("Error sending new event email: " + e.getMessage());
             e.printStackTrace();
@@ -278,9 +278,9 @@ public class MailServiceImpl implements MailService {
             ClassPathResource logoResource = new ClassPathResource("images/logo.png");
             message.addInline("logo", logoResource);
 
-            System.out.println("Sending event statistics email...");
+
             mailSender.send(mimeMessage);
-            System.out.println("Event statistics email sent successfully!");
+
         } catch (MessagingException e) {
             System.err.println("Error sending event statistics email: " + e.getMessage());
             e.printStackTrace();

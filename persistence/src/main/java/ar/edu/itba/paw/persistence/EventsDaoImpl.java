@@ -3,6 +3,7 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.models.Events;
 import ar.edu.itba.paw.models.Football_Event;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserWithStats;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -105,6 +106,33 @@ public class EventsDaoImpl implements EventsDao {
         WHERE efs.ev_id = ?
     """;
         return jdbcTemplate.queryForList(sql, String.class, eventId);
+    }
+    @Override
+    public List<UserWithStats> getAlldata(long eventId) {
+        String sql = """
+                SELECT * FROM event_futbol_stats as efs join public.user_accounts on efs.u_id = user_accounts.u_id WHERE ev_id = ?
+                """;
+        return jdbcTemplate.query(
+                sql,
+                (ps) -> ps.setLong(1, eventId),
+                (rs, rowNum) -> new UserWithStats(PersistanceUtils.getUserFromRs(rs,rowNum)
+                        ,PersistanceUtils.getFootballEventFromRs(rs,rowNum))
+        );
+
+    }
+
+    @Override
+    public void savePlayerStats(long eventId, UUID userId, int goals, int assists, int team, String card_status, int minutes_played) {
+        final String query = "INSERT INTO event_futbol_stats (ev_id, u_id, goals, assists, team, card_status, minutes_played) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?) " +
+                "ON CONFLICT (ev_id, u_id) DO UPDATE SET " +
+                "goals = EXCLUDED.goals, " +
+                "assists = EXCLUDED.assists, " +
+                "team = EXCLUDED.team, " +
+                "card_status = EXCLUDED.card_status, " +
+                "minutes_played = EXCLUDED.minutes_played";
+
+        jdbcTemplate.update(query, eventId, userId, goals, assists, team, card_status, minutes_played);
     }
 
 

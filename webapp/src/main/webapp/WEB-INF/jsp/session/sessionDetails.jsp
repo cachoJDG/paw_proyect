@@ -3,8 +3,8 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
 <html>
 <head>
-    <link rel="stylesheet" href="<c:url value="${pageContext.request.contextPath}/css/Sessions/allSessions.css"/>" />
-    <link rel="stylesheet" href="<c:url value="${pageContext.request.contextPath}/css/session_details.css"/>" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/allSessions.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/session_details.css" />
     <!-- UIkit CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
 

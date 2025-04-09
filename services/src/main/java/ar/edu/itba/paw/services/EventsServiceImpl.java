@@ -2,7 +2,9 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.models.Events;
+import ar.edu.itba.paw.models.Football_Event;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserWithStats;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -61,14 +63,21 @@ public class EventsServiceImpl implements EventsService {
 //    }
 
     @Override
+    public void savePlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played) {
+        eventsDao.savePlayerStats(eventId, userId, goals, assists, teams, card_status, minutes_played);
+    }
+    @Override
     public <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer, List<UUID>>> mapper) {
         return eventsDao.saveTeams(eventId, mapper.apply(teams));
     }
-
-
 
     @Override
     public Map<Integer, List<User>> getTeams(long eventId) {
         return eventsDao.getTeams(eventId);
     }
+    @Override
+    public List<UserWithStats> getAlldata(long eventId) {
+        return eventsDao.getAlldata(eventId);
+    }
+
 }
