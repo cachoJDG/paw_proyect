@@ -12,4 +12,6 @@ public interface MailService {
 
     void sendEventStatsEmail(String to, String eventName, int totalParticipants, double averageScore,
             String topPerformer);
+
+    void sendSimpleMail(String to);
 }

@@ -57,6 +57,35 @@ public class MailServiceImpl implements MailService {
 
     @Override
     @Async
+    public void sendSimpleMail(String to) {
+        try {
+            final Context context = new Context(Locale.getDefault());
+            context.setVariable("user", to);
+            final String htmlContent = templateEngine.process("simple-mail", context);
+
+        final MimeMessage mimeMessage = mailSender.createMimeMessage();
+        final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+        message.setFrom(senderEmail);
+        message.setTo(to);
+        message.setText(htmlContent, true);
+
+        ClassPathResource logoResource = new ClassPathResource("images/logo.png");
+        message.addInline("logo", logoResource);
+
+        mailSender.send(mimeMessage);
+
+    } catch (MessagingException e) {
+        System.err.println("Error sending registration email: " + e.getMessage());
+        e.printStackTrace();
+    } catch (Exception e) {
+        System.err.println("Unexpected error (registration mail): " + e.getMessage());
+        e.printStackTrace();
+    }
+    }
+
+    @Override
+    @Async
     public void sendWelcomeEmail(String to, String username) {
         try {
             // Internalizacion de los mails (si no lo obtiene, usa el default)

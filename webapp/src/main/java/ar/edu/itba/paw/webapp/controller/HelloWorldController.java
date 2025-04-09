@@ -62,6 +62,9 @@ public class HelloWorldController {
             return new ModelAndView("redirect:/register");
         }
         session.setAttribute("user", u.get());
+
+        mailService.sendSimpleMail(form.getUsername());
+
         return new ModelAndView("redirect:/session/");
     }
 
