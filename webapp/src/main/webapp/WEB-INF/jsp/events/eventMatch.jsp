@@ -10,8 +10,17 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/teams.css">
 </head>
 <body>
-<div class="container">
+
+
+<div class="uk-container uk-margin-small-top uk-text-left">
     <h1>Assign Teams for: <span class="event-name">${event}</span></h1>
+    <a href="<c:url value='/session/${sessionId}/events/' />" class="uk-button uk-button-default uk-button-small">
+        <spring:message code="session.details.back"/>
+    </a>
+</div>
+
+<div class="container">
+
 
     <div class="team-columns">
         <!-- Team A -->
