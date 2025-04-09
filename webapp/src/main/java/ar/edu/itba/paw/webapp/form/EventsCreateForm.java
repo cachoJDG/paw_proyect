@@ -9,10 +9,10 @@ import java.time.LocalDateTime;
 import java.sql.Timestamp;
 
 public class EventsCreateForm {
-    @Size(min = 1, max = 50, message = "La ubicación debe tener entre 1 y 50 caracteres")
+    @Size(min = 1, max = 50)
     private String location;
 
-    @NotNull(message = "La fecha del evento es obligatoria")
+    @NotNull
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime scheduledAt;
 
