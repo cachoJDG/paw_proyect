@@ -193,8 +193,8 @@ public class EventsController {
         mav.addObject("peopleWithStats", peopleWithStats);
 
         Map<Integer, List<User>> teams = eventsService.getTeams(eventId);
-        mav.addObject("teamA", teams.get(1));
-        mav.addObject("teamB", teams.get(2));
+        mav.addObject("team1", teams.get(1));
+        mav.addObject("team2", teams.get(2));
         mav.addObject("unasigned", teams.get(0));
 
         return mav;
