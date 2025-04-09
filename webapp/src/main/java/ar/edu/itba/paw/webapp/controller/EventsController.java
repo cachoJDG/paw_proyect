@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.MailService;
+import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserWithStats;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
@@ -29,13 +30,15 @@ public class EventsController {
     private final EventsService eventsService;
     private final MailService mailService;
     private final SessionService sessionService;
+    private final UserService userService;
     private static final int NO_WINNERS = 0;
 
     @Autowired
-    public EventsController(EventsService eventsService, SessionService sessionService, MailService mailService) {
+    public EventsController(EventsService eventsService, SessionService sessionService, MailService mailService, UserService userService) {
         this.eventsService = eventsService;
         this.sessionService = sessionService;
         this.mailService = mailService;
+        this.userService = userService;
     }
 
     @RequestMapping(value = "/", method = RequestMethod.GET)
@@ -172,6 +175,10 @@ public class EventsController {
                 form.getCard_status(),
                 form.getMinutes_played()
         );
+
+        User competitor = userService.findUserById(form.getUserId()).orElseThrow(() -> new IllegalArgumentException("User not found"));
+        mailService.sendEventStatsEmail(competitor.getMail(), form.getGoals(), form.getAssists(),
+                 form.getMinutes_played());
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
     }

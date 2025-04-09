@@ -234,8 +234,7 @@ public class MailServiceImpl implements MailService {
 
     @Override
     @Async
-    public void sendEventStatsEmail(String to, String eventName, int totalParticipants, double averageScore,
-            String topPerformer) {
+    public void sendEventStatsEmail(String to, int goals, int assists, int minutesPlayed) {
         try {
             Locale locale = LocaleContextHolder.getLocale();
             if (locale == null) {
@@ -243,24 +242,21 @@ public class MailServiceImpl implements MailService {
             }
 
             final Context context = new Context(locale);
-            context.setVariable("eventName", eventName);
-            context.setVariable("totalParticipants", totalParticipants);
-            context.setVariable("averageScore", averageScore);
-            context.setVariable("topPerformer", topPerformer);
+            context.setVariable("competitor", to);
+            context.setVariable("goals", goals);
+            context.setVariable("assists", assists);
+            context.setVariable("minutesPlayed", minutesPlayed);
             context.setVariable("emailCss", emailCss);
             context.setVariable("baseUrl", baseUrl);
 
             context.setVariable("statsTitle", messageSource.getMessage("stats.email.title", null, locale));
             context.setVariable("statsGreeting", messageSource.getMessage("stats.email.greeting", null, locale));
             context.setVariable("statsIntro", messageSource.getMessage("stats.email.stats.intro", null, locale));
-            context.setVariable("statsEventName",
-                    messageSource.getMessage("stats.email.event.name", new Object[] { eventName }, locale));
-            context.setVariable("statsTotalParticipants", messageSource.getMessage("stats.email.total.participants",
-                    new Object[] { totalParticipants }, locale));
-            context.setVariable("statsAverageScore",
-                    messageSource.getMessage("stats.email.average.score", new Object[] { averageScore }, locale));
-            context.setVariable("statsTopPerformer",
-                    messageSource.getMessage("stats.email.top.performer", new Object[] { topPerformer }, locale));
+            context.setVariable("goals",
+                    messageSource.getMessage("stats.email.event.goals", new Object[] { goals }, locale));
+            context.setVariable("assists", messageSource.getMessage("stats.email.event.assists", new Object[] { assists }, locale));
+            context.setVariable("minutesPlayed",
+                    messageSource.getMessage("stats.email.average.minutesPlayed", new Object[] { minutesPlayed }, locale));
             context.setVariable("statsViewDashboard",
                     messageSource.getMessage("stats.email.view.dashboard", null, locale));
             context.setVariable("statsTeam", messageSource.getMessage("stats.email.team", null, locale));
