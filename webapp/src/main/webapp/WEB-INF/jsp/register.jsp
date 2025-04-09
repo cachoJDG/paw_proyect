@@ -24,7 +24,7 @@
             <form:label path="username" cssClass="form-label">
                 <spring:message code="register.form.email"/>
             </form:label>
-            <spring:message var="userHint" code="register.form.hint.username"/>
+            <spring:message var="userHint" code="register.form.hint.email"/>
             <form:input path="username" cssClass="form-input" placeholder="${userHint}"/>
             <form:errors path="username" cssClass="form-error" element="div"/>
         </div>

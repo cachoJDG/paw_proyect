@@ -195,6 +195,31 @@ footer {
     margin-top: 50px;
 }
 
+.no-sessions-message {
+    font-size: 1.5em;
+    color: #ecf0f1;
+    text-align: center;
+    margin: 20px 0;
+    padding: 15px;
+    background: linear-gradient(135deg, #2c3e50, #34495e);
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    animation: fadeIn 1s ease-in-out;
+}
+
+/* Animación para el mensaje */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 /* Animaciones */
 @keyframes pulse {
     0% { transform: scale(1); }

@@ -113,18 +113,22 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/create", method = RequestMethod.POST)
-    public ModelAndView createEvent(@Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
+    public ModelAndView createEvent(@Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form, final BindingResult errors,
             @PathVariable long sessionId,
-            HttpSession session) {
+            HttpSession session
+    ) {
         ModelAndView mav = WebappUtils.checkUserLoggedIn(session);
         if (mav != null) {
             return mav;
         }
+        if (errors.hasErrors()) {
+            return createEventForm(form,sessionId,session);
+        }
 
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
         for (User competitor : competitors) {
-            mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(), form.getScheduledAt(),
-                    form.getMax_participants(), sessionId);
+//            mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(), form.getScheduledAt(),
+//                    form.getMax_participants(), sessionId);
         }
 
         try {
@@ -193,8 +197,8 @@ public class EventsController {
         mav.addObject("peopleWithStats", peopleWithStats);
 
         Map<Integer, List<User>> teams = eventsService.getTeams(eventId);
-        mav.addObject("teamA", teams.get(1));
-        mav.addObject("teamB", teams.get(2));
+        mav.addObject("team1", teams.get(1));
+        mav.addObject("team2", teams.get(2));
         mav.addObject("unasigned", teams.get(0));
 
         return mav;

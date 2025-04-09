@@ -82,7 +82,7 @@ public class SessionController {
                 form.getDescription(),
                 form.getLocation(),
                 form.getSport(),
-                Short.parseShort(form.getMaxPlayers())
+                form.getMaxPlayers()
         );
         sessionService.joinSession(loggedUser.getU_id(), s.get().getS_id());
         return s.map(value -> new ModelAndView("redirect:/session/" + value.getS_id())).orElseGet(() -> createForm(form,session));
@@ -119,7 +119,7 @@ public class SessionController {
         if (sessionOptional.isPresent()) {
             User sessionCreator = sessionService.getSessionCreator(sessionId);
             User newMember = userService.findUserById(loggedUser.getU_id()).orElseThrow(UserNotfoundException::new);
-            mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail());
+//            mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail());
         }
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");

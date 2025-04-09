@@ -9,15 +9,15 @@ import java.time.LocalDateTime;
 import java.sql.Timestamp;
 
 public class EventsCreateForm {
-    @Size(min = 1, max = 50, message = "La ubicación debe tener entre 1 y 50 caracteres")
+    @Size(min = 1, max = 50)
     private String location;
 
-    @NotNull(message = "La fecha del evento es obligatoria")
+    @NotNull
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime scheduledAt;
 
-    @Min(value = 1, message = "El número mínimo de participantes es 1")
-    @Max(value = 20, message = "El número máximo de participantes es 20")
+    @Min(value = 1)
+    @Max(value = 22)
     private int max_participants;
 
     public LocalDateTime getScheduledAt() {

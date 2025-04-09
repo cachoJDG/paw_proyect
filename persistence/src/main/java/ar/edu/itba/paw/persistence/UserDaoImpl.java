@@ -36,15 +36,22 @@ public class UserDaoImpl implements UserDao {
     @Override
     public Optional<User> create(final String username) {
         Map<String, Object> values = Map.of("mail", username);
+        Optional<User> u = findByUsername(username);
+        if(u.isPresent()){
+            return Optional.empty();
+        }
+
 
 
         KeyHolder keyHolder = insertUser.executeAndReturnKeyHolder(values);
+
+
 
         // Extraemos la clave generada desde el mapa de claves
         UUID uuidKey = (UUID) keyHolder.getKeys().get("u_id");
         System.out.println("KEY: " + uuidKey);
 
-        // Retornamos el usuario con la clave correcta (recordá adaptar el constructor)
+
         return Optional.of(new User(username, uuidKey, null, null, null, null, null, null, 0));
     }
 

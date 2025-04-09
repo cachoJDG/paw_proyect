@@ -11,7 +11,7 @@ public interface SessionDao {
 
     Optional<Session> findSessionById(long id);
 
-    Optional<Session> create(UUID creatorId, String description, String location, Sports sport, short maxPlayers);
+    Optional<Session> create(UUID creatorId, String description, String location, Sports sport, int maxPlayers);
 
     List<SessionDetails> getAllSession();
 

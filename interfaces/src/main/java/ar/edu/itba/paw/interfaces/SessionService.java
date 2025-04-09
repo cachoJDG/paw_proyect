@@ -10,17 +10,17 @@ import java.util.UUID;
 public interface SessionService {
      Optional<Session> createSession(
             UUID creator_ID, String description,
-            String location, Sports sport, short max_players
+            String location, Sports sport, int max_players
     );
 
     Optional<Session> createSession(
             UUID creator_ID, String description,
-            String location, String sport, short max_players
+            String location, String sport, int max_players
     );
 
      Optional<Session> createSession(
             String username, String description,
-            String location, Sports sport,  short max_players
+            String location, Sports sport,  int max_players
     );
 
     Optional<Session> findSessionById(long id);

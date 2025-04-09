@@ -10,10 +10,9 @@ import javax.validation.constraints.Size;
 //para validar el password y confirm password
 //pero hay que crearla a mano.
 
-//no me esta agarrando las anotaciones bien con los mensajes
-//de i18n
+
 public class UserForm {
-    @Size(min = 6, max = 100)
+    @Size(min = 1)
     @Email
     private String username;
     @Size(min = 6, max = 100)

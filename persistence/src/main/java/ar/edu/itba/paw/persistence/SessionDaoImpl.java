@@ -53,7 +53,7 @@ public class SessionDaoImpl implements SessionDao {
     }
 
     @Override
-    public Optional<Session> create(UUID creatorId, String description, String location, Sports sport,  short maxPlayers) {
+    public Optional<Session> create(UUID creatorId, String description, String location, Sports sport,  int maxPlayers) {
         Map<String, Object> values = Map.of("creator_id", creatorId,
                 "description", description,
                 "location", location,

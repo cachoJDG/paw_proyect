@@ -24,7 +24,9 @@
                                 onclick="window.location.href='<c:url value='/session/${sessionId}/events/create'/>'">
                                 <spring:message code="event.createNewEvent" />
                             </button>
-
+                            <a href="<c:url value='/session/' />" class="back-btn">
+                                <spring:message code="session.details.back"/>
+                            </a>
                             <div class="events-grid">
                                 <c:forEach var="event" items="${events}">
                                     <t:eventCard event="${event}" sessionId="${sessionId}" />
