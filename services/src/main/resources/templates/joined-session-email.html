@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' cid:; style-src 'self' 'unsafe-inline';">
+    <title th:text="${newMemberTitle}">New Member Joined</title>
+    <style th:utext="${emailCss}">
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 th:text="${newMemberTitle}">New Member Joined!</h1>
+        </div>
+
+        <div class="content">
+            <p><span th:text="${newMemberGreeting}">Hello creator creator@mail.com,</span></p>
+            <p th:text="${newMemberGoodnews}">Good news!</p>
+            <p><span th:text="${newMemberNewmember}">A new member (competitor@mail.com) has joined to your
+                    session.</span></p>
+
+            <p th:text="${newMemberViewSessions}">Go and take a look at your sessions:</p>
+            <div class="button-container">
+                <a th:href="@{${#strings.escapeJavaScript(baseUrl)} + '/session'}" class="action-button"
+                    th:text="${newMemberViewSessionsButton}">View
+                    Sessions</a>
+            </div>
+
+            <p th:text="${newMemberTeam}">The ST&M Team</p>
+            <div class="logo-container">
+                <img src="cid:logo" alt="ST&M Logo" class="logo" />
+            </div>
+        </div>
+
+        <div class="footer">
+            <p th:text="${newMemberFooter}">This is an automated message, please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,52 @@
+package ar.edu.itba.paw.webapp.form;
+
+import ar.edu.itba.paw.models.Sports;
+
+import javax.validation.constraints.*;
+
+public class SessionCreateForm {
+
+
+    //private Sports sport;
+    private String sport;
+
+    @Size(min = 1, max = 100)
+    private String description;
+
+    @Size(min = 1, max = 50)
+    private String location;
+
+    @Min(value = 1)
+    @Max(value = 22)
+    private int maxPlayers;
+
+    public String getSport() {
+        return sport;
+    }
+    public void setSport(String sport) {
+        this.sport = sport;
+    }
+    public String getDescription() {
+        return description;
+    }
+    
+
+    
+    public void setDescription(String description) {
+        this.description = description;
+    }
+    public String getLocation() {
+        return location;
+    }
+    public void setLocation(String location) {
+        this.location = location;
+    }
+    public int getMaxPlayers() {
+        return maxPlayers;
+    }
+    public void setMaxPlayers(int maxPlayers) {
+        this.maxPlayers = maxPlayers;
+    }
+
+
+}

@@ -7,11 +7,14 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
+import org.springframework.jdbc.support.GeneratedKeyHolder;
+import org.springframework.jdbc.support.KeyHolder;
 
 
 import javax.sql.DataSource;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 
 @Repository
@@ -19,35 +22,53 @@ public class UserDaoImpl implements UserDao {
 
     private final SimpleJdbcInsert insertUser;
     private final JdbcTemplate jdbcTemplate;
-    private static final RowMapper<User> USER_MAPPER = (rs, rowNum) -> new User(rs.getLong("id"), rs.getString("username"));
+
 
     @Autowired
     public UserDaoImpl(final DataSource dataSource) {
         jdbcTemplate = new JdbcTemplate(dataSource);
         insertUser = new SimpleJdbcInsert(jdbcTemplate)
-                .withTableName("users")
-                .usingGeneratedKeyColumns("id");
+                .withTableName("user_accounts")
+                .usingGeneratedKeyColumns("u_id");
     }
 
+    //Should receive all fields (password... y toda la bola)
     @Override
     public Optional<User> create(final String username) {
-        Map<String, Object> values = Map.of("username", username);
-        Number key = insertUser.executeAndReturnKey(values);
-        System.out.println("KEY" + key);
-        return Optional.of(new User(key.longValue(), username));
+        Map<String, Object> values = Map.of("mail", username);
+        Optional<User> u = findByUsername(username);
+        if(u.isPresent()){
+            return Optional.empty();
+        }
+
+
+
+        KeyHolder keyHolder = insertUser.executeAndReturnKeyHolder(values);
+
+
+
+        // Extraemos la clave generada desde el mapa de claves
+        UUID uuidKey = (UUID) keyHolder.getKeys().get("u_id");
+        System.out.println("KEY: " + uuidKey);
+
+
+        return Optional.of(new User(username, uuidKey, null, null, null, null, null, null, 0));
     }
 
 
 
 
     @Override
-    public Optional<User> findById(final long id) {
-        return jdbcTemplate.query("SELECT * FROM users WHERE id =? ",new Object[] {id}, USER_MAPPER).stream().findFirst();
-    }
+    public Optional<User> findById(final UUID id) {
+        return jdbcTemplate.query(
+                "SELECT * FROM user_accounts WHERE u_id = ?",
+                ps -> ps.setObject(1, id),
+                PersistanceUtils.USER_MAPPER
+        ).stream().findFirst();    }
 
     @Override
     public Optional<User> findByUsername(final String username) {
-        return jdbcTemplate.query("SELECT * FROM users WHERE username =?",new Object[]{username} ,USER_MAPPER).stream().findFirst();
+        return jdbcTemplate.query("SELECT * FROM user_accounts WHERE mail =?",new Object[]{username} ,PersistanceUtils.USER_MAPPER).stream().findFirst();
     }
 
 }

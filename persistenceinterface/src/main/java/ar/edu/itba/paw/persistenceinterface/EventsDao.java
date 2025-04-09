@@ -1,0 +1,34 @@
+package ar.edu.itba.paw.persistenceinterface;
+
+import java.sql.Timestamp;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import ar.edu.itba.paw.models.Events;
+import ar.edu.itba.paw.models.Football_Event;
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserWithStats;
+
+public interface EventsDao {
+    Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
+
+    List<Events> findEventsBySessionId(long sessionId);
+
+    boolean isInEvent(long eventId, UUID userId);
+
+    Integer getPlayersJoined(long sessionId);
+
+    void addUserToEvent(long eventId, UUID uId);
+
+    List<String> peopleInEvent(long eventId);
+
+    boolean saveTeams(long eventId, Map<Integer,List<UUID>> teams);
+
+    Map<Integer, List<User>> getTeams(long eventId);
+
+    List<UserWithStats> getAlldata(long eventId);
+
+    void savePlayerStats(long eventId,UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
+}

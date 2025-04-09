@@ -1,50 +1,46 @@
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <html>
 <head>
-    <title>SportTrack - Your Sports Community</title>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/main.css">
+    <title><spring:message code="index.title"/></title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/index.css" />
+
+    <!-- UIkit -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 </head>
 <body>
 
-<header>
-    <div class="logo">SportTrack&Meet</div>
-    <nav>
-        <ul>
-            <li><a href="#">Home</a></li>
-            <li><a href="#">How It Works</a></li>
-            <li><a href="#">Login</a></li>
-            <li><a href="#">About us</a></li>
-            <li><a href="#" class="btn-register">Sign Up</a></li>
-        </ul>
-    </nav>
+<header class="compact-header">
+    <div class="uk-container uk-text-center">
+        <h1 class="uk-heading-line uk-text-bold uk-light">
+            <span><spring:message code="index.title"/></span>
+        </h1>
+    </div>
 </header>
 
 <section class="hero">
-    <div class="hero-text">
-        <h1>Improve your performance and find playing partners!</h1>
-        <p>Track your progress, form teams, and challenge other athletes.</p>
-        <a href="#" class="btn-primary">Get Started</a>
-    </div>
-</section>
-
-<section class="features">
-    <div class="feature">
-        <h2>📊 Track your performance</h2>
-        <p>Record your workouts and matches to see your progress.</p>
-    </div>
-    <div class="feature">
-        <h2>🤝 Find players</h2>
-        <p>Connect with people who share your passion for sports.</p>
-    </div>
-    <div class="feature">
-        <h2>🏆 Join tournaments</h2>
-        <p>Participate in competitions and show your skills.</p>
+    <div class="overlay"></div>
+    <div class="hero-content">
+        <img src="<c:url value='/images/logo.png'/>" alt="logo" class="hero-logo"/>
+        <h1><spring:message code="index.cheer"/></h1>
+        <p><spring:message code="index.poscheer"/></p>
+        <div class="hero-buttons">
+            <a href="${pageContext.request.contextPath}/session/" class="btn-primary"><spring:message code="index.login"/></a>
+            <a href="${pageContext.request.contextPath}/register" class="btn-secondary"><spring:message code="index.signup"/></a>
+        </div>
     </div>
 </section>
 
 <footer>
-    <p>© 2025 SportTrack&Meet - All rights reserved.</p>
+    <p><spring:message code="index.footer"/></p>
 </footer>
 
 </body>
