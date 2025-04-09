@@ -123,8 +123,8 @@ public class EventsController {
 
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
         for (User competitor : competitors) {
-            mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(), form.getScheduledAt(),
-                    form.getMax_participants(), sessionId);
+//            mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(), form.getScheduledAt(),
+//                    form.getMax_participants(), sessionId);
         }
 
         try {

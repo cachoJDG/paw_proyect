@@ -119,7 +119,7 @@ public class SessionController {
         if (sessionOptional.isPresent()) {
             User sessionCreator = sessionService.getSessionCreator(sessionId);
             User newMember = userService.findUserById(loggedUser.getU_id()).orElseThrow(UserNotfoundException::new);
-            mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail());
+//            mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail());
         }
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
