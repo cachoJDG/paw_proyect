@@ -55,7 +55,7 @@
                         <button type="submit" class="details-btn"><spring:message code="session.all.details"/></button>
                     </form>
                     <form action="<c:url value='/session/${session.session.s_id}/stats/' />" method="post">
-                        <button type="submit" class="delete-btn"><spring:message code="session.all.stats"/></button>
+                        <button type="submit" class="details-stats"><spring:message code="session.all.stats"/></button>
                     </form>
                 </div>
             </c:forEach>
