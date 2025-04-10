@@ -17,7 +17,7 @@
   </p>
 
   <c:url value="/session/create" var="postPath"/>
-  <form:form modelAttribute="sessionCreateForm" action="${postPath}" method="post">
+  <form:form modelAttribute="sessionCreateForm" action="${postPath}" method="post" onsubmit="disableSubmitButton(this);">
 
     <form:errors cssClass="form-error global-error" element="div"/>
 
@@ -66,6 +66,15 @@
 </div>
 
 <script>
+
+    function disableSubmitButton(form) {
+        const submitButton = form.querySelector('input[type="submit"]');
+        if (submitButton) {
+            submitButton.disabled = true;
+        }
+        return true; // Para continuar con el envío del formulario
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         const maxPlayersInput = document.querySelector('input[name="maxPlayers"]');
 
