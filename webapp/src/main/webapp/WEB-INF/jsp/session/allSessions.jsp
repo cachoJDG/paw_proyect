@@ -46,14 +46,14 @@
 <%--                        <p><strong>📍 </strong><c:out value=" ${session.session.location}" /></p>--%>
                         <c:choose>
                             <c:when test="${fn:length(session.session.location) > 40}">
-                                <c:out value="${fn:substring(session.session.location, 0, 40)}..." />
+                                <c:out value="📍 ${fn:substring(session.session.location, 0, 40)}..." />
                             </c:when>
                             <c:otherwise>
-                                <c:out value="${session.session.location}" />
+                                <c:out value="📍 ${session.session.location}" />
                             </c:otherwise>
                         </c:choose>
-                        <p><strong>👥 </strong><c:out value=" ${session.session.max_players}" /></p>
-                        <p><strong>🕒 </strong><c:out value=" ${session.session.date_created}" /></p>
+                        <p><strong> 👥 </strong><c:out value=" ${session.session.max_players}" /></p>
+                        <p><strong> 🕒 </strong><c:out value=" ${session.session.date_created}" /></p>
                     </div>
                     <p class="creator"><spring:message code="session.all.createdBy"/>: <span>${session.creator.mail}</span></p>
                     <c:choose>
