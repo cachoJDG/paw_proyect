@@ -24,19 +24,19 @@
     <button class="uk-button uk-button-default" onclick="window.location.href='<c:url value='/session/create' />'"><spring:message code="session.all.createSession"/></button>
 
     <c:if test="${empty sessions}">
-        <p class="no-sessions-message"><spring:message code="session.all.noSessions"/></p>
-    </c:if>
+        <spring:message code="session.all.noSessions" var="noSessionsMessage" />
+        <p class="no-sessions-message"><c:out value="${noSessionsMessage}" /></p>    </c:if>
 
     <c:if test="${not empty sessions}">
         <div class="sessions-grid">
             <c:forEach var="session" items="${sessions}">
                 <div class="session-card">
-                    <h2 class="uk-heading-bullet uk-text-bold uk-text-primary">${session.session.sport}</h2>
-                    <p class="desc">${session.session.description}</p>
+                    <h2 class="uk-heading-bullet uk-text-bold uk-text-primary"><c:out value="${session.session.sport}" /></h2>
+                    <p class="desc"><c:out value=" ${session.session.description}" /></p>
                     <div class="session-details">
-                        <p><strong>📍 <spring:message code="session.all.location"/>:</strong> ${session.session.location}</p>
-                        <p><strong>👥 <spring:message code="session.all.maxPlayers"/>:</strong> ${session.session.max_players}</p>
-                        <p><strong>🕒 <spring:message code="session.all.date"/>:</strong> ${session.session.date_created}</p>
+                        <p><strong>📍 </strong><c:out value=" ${session.session.location}" /></p>
+                        <p><strong>👥 </strong><c:out value=" ${session.session.max_players}" /></p>
+                        <p><strong>🕒 </strong><c:out value=" ${session.session.date_created}" /></p>
                     </div>
                     <p class="creator"><spring:message code="session.all.createdBy"/>: <span>${session.creator.mail}</span></p>
                     <c:choose>
