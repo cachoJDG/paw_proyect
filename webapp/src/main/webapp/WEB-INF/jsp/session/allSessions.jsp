@@ -2,6 +2,8 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+
 <html>
 <head>
     <title><spring:message code="session.all.wTitle"/></title>
@@ -32,9 +34,24 @@
             <c:forEach var="session" items="${sessions}">
                 <div class="session-card">
                     <h2 class="uk-heading-bullet uk-text-bold uk-text-primary"><c:out value="${session.session.sport}" /></h2>
-                    <p class="desc"><c:out value=" ${session.session.description}" /></p>
+                    <c:choose>
+                        <c:when test="${fn:length(session.session.description) > 40}">
+                            <c:out value="${fn:substring(session.session.description, 0, 40)}..." />
+                        </c:when>
+                        <c:otherwise>
+                            <c:out value="${session.session.description}" />
+                        </c:otherwise>
+                    </c:choose>
                     <div class="session-details">
-                        <p><strong>📍 </strong><c:out value=" ${session.session.location}" /></p>
+<%--                        <p><strong>📍 </strong><c:out value=" ${session.session.location}" /></p>--%>
+                        <c:choose>
+                            <c:when test="${fn:length(session.session.location) > 40}">
+                                <c:out value="${fn:substring(session.session.location, 0, 40)}..." />
+                            </c:when>
+                            <c:otherwise>
+                                <c:out value="${session.session.location}" />
+                            </c:otherwise>
+                        </c:choose>
                         <p><strong>👥 </strong><c:out value=" ${session.session.max_players}" /></p>
                         <p><strong>🕒 </strong><c:out value=" ${session.session.date_created}" /></p>
                     </div>

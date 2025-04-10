@@ -34,7 +34,7 @@
                                     <span>${user.mail}</span>
                                     <div class="actions">
                                         <!-- Button to move to Team B or Unassigned -->
-                                        <button onclick="moveTo('team2', this)">🅱</button>
+                                        <button onclick="moveTo('team2', this)">2</button>
                                         <button onclick="moveTo('unassigned', this)">↩</button>
                                     </div>
                                 </div>
@@ -72,7 +72,7 @@
                                     <span>${user.mail}</span>
                                     <div class="actions">
                                         <!-- Button to move to Team A or Unassigned -->
-                                        <button onclick="moveTo('team1', this)">🅰</button>
+                                        <button onclick="moveTo('team1', this)">1</button>
                                         <button onclick="moveTo('unassigned', this)">↩</button>
                                     </div>
                                 </div>

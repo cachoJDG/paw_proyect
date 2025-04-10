@@ -120,7 +120,7 @@ form .form-group {
     width: 100%;
     padding: 15px;
     background-color: #3498db;
-    color: #000;
+    color: #fff;
     border: none;
     border-radius: 30px;
     font-weight: bold;
@@ -149,7 +149,7 @@ form .form-group {
 
 .form-submit-highlight .btn-submit {
     background-color: #3498db;
-    color: #0c0c0c;
+    color: #fff;
 }
 
 .form-submit-highlight .btn-submit:hover {
