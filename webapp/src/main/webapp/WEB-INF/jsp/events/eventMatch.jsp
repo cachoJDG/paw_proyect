@@ -107,11 +107,11 @@
                     <form:label path="goals">
                         <spring:message code="label.goals"/>
                     </form:label>
-                    <form:input type="number" id="goals" path="goals" min="0" />
+                    <form:input type="number" id="goals" path="goals" min="0" max="15"/>
                 </div>
                 <div class="stats-field">
                     <label for="assists">Assists</label>
-                    <form:input type="number" id="assists" path="assists" min="0" />
+                    <form:input type="number" id="assists" path="assists" min="0" max="15"/>
                 </div>
             </div>
             <div class="stats-row">
