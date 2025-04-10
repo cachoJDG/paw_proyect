@@ -7,6 +7,7 @@
 <html>
 <head>
     <title>Team Assignment</title>
+    <jsp:include page="/WEB-INF/fragments/head.jsp" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/teams.css">
 </head>
 <body>

@@ -3,6 +3,7 @@
 <html>
 <head>
   <title><spring:message code="404.title"/></title>
+  <jsp:include page="/WEB-INF/fragments/head.jsp" />
   <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Orbitron:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/404.css">
 </head>

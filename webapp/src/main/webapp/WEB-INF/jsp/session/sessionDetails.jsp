@@ -3,6 +3,8 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
 <html>
 <head>
+    <title><spring:message code="session.details.title"/></title>
+    <jsp:include page="/WEB-INF/fragments/head.jsp" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/allSessions.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/session_details.css" />
     <!-- UIkit CSS -->
