@@ -97,7 +97,8 @@ public class EventsController {
 
             eventsService.saveTeams(eventId,assignments,WebappUtils.getTeamsMapper());
 
-            return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+//            return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+            return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
     }
 
     @RequestMapping(value = "/create", method = RequestMethod.GET)

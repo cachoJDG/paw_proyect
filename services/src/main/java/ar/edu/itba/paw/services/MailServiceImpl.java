@@ -59,28 +59,28 @@ public class MailServiceImpl implements MailService {
     @Async
     public void sendSimpleMail(String to) {
         try {
-        final Context context = new Context(Locale.getDefault());
-        context.setVariable("user", to);
+            final Context context = new Context(Locale.getDefault());
+            context.setVariable("user", to);
 
-        final String htmlContent = templateEngine.process("simple-mail", context);
-        final MimeMessage mimeMessage = mailSender.createMimeMessage();
-        final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+            final String htmlContent = templateEngine.process("simple-mail", context);
+            final MimeMessage mimeMessage = mailSender.createMimeMessage();
+            final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
-        message.setFrom(senderEmail);
-        message.setTo(to);
-        message.setSubject("Welcome to SportsTrack&Meet!"); // Asunto del correo
+            message.setFrom(senderEmail);
+            message.setTo(to);
+            message.setSubject("Welcome to SportsTrack&Meet!"); // Asunto del correo
 
-        message.setText(htmlContent, true);
+            message.setText(htmlContent, true);
 
-        mailSender.send(mimeMessage);
+            mailSender.send(mimeMessage);
 
-    } catch (MessagingException e) {
-        System.err.println("Error sending registration email: " + e.getMessage());
-        e.printStackTrace();
-    } catch (Exception e) {
-        System.err.println("Unexpected error (registration mail): " + e.getMessage());
-        e.printStackTrace();
-    }
+        } catch (MessagingException e) {
+            System.err.println("Error sending registration email: " + e.getMessage());
+            e.printStackTrace();
+        } catch (Exception e) {
+            System.err.println("Unexpected error (registration mail): " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     @Override
@@ -118,9 +118,7 @@ public class MailServiceImpl implements MailService {
             context.setVariable("welcomeTeam", messageSource.getMessage("welcome.email.team", null, locale));
             context.setVariable("welcomeFooter", messageSource.getMessage("welcome.email.footer", null, locale));
 
-
             final String htmlContent = templateEngine.process("welcome-email", context);
-
 
             final MimeMessage mimeMessage = mailSender.createMimeMessage();
             final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
@@ -132,7 +130,6 @@ public class MailServiceImpl implements MailService {
 
             ClassPathResource logoResource = new ClassPathResource("images/logo.png");
             message.addInline("logo", logoResource);
-
 
             mailSender.send(mimeMessage);
 
@@ -185,7 +182,6 @@ public class MailServiceImpl implements MailService {
 
             ClassPathResource logoResource = new ClassPathResource("images/logo.png");
             message.addInline("logo", logoResource);
-
 
             mailSender.send(mimeMessage);
 
@@ -248,7 +244,6 @@ public class MailServiceImpl implements MailService {
             ClassPathResource logoResource = new ClassPathResource("images/logo.png");
             message.addInline("logo", logoResource);
 
-
             mailSender.send(mimeMessage);
 
         } catch (MessagingException e) {
@@ -305,7 +300,6 @@ public class MailServiceImpl implements MailService {
 
             ClassPathResource logoResource = new ClassPathResource("images/logo.png");
             message.addInline("logo", logoResource);
-
 
             mailSender.send(mimeMessage);
 

@@ -101,3 +101,18 @@ small {
     font-size: 0.9rem;
     margin-top: 6px;
 }
+
+/* Date Picker personalizado para el campo datetime-local */
+.form-group input[type="datetime-local"] {
+    color: white;
+    border: none;
+    padding: 12px 16px;
+    border-radius: 12px;
+    outline: none;
+    font-size: 1rem;
+}
+
+.form-group input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    cursor: pointer;
+}

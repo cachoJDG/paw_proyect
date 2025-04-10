@@ -5,6 +5,7 @@
 <html>
 <head>
   <title><spring:message code="login.title" /></title>
+  <jsp:include page="/WEB-INF/fragments/head.jsp" />
   <link rel="stylesheet" href="${pageContext.request.contextPath}/css/forms.css" />
 </head>
 <body>
@@ -34,11 +35,28 @@
 <%--      <form:errors path="password" cssClass="form-error" element="div"/>--%>
 <%--    </div>--%>
 
+
     <div class="form-submit-highlight">
       <spring:message var="loginSub" code="login.title"/>
       <input type="submit" value="${loginSub}" class="btn-submit"/>
     </div>
+
+
+
   </form:form>
+
+  <div class="form-back-links">
+    <c:url value="/register" var="registerUrl" />
+    <a href="${registerUrl}" class="form-btn-back">
+      ← <spring:message code="login.back.register" />
+    </a>
+
+    <c:url value="/" var="indexUrl" />
+    <a href="${indexUrl}" class="form-btn-back">
+      → <spring:message code="login.back.index"  />
+    </a>
+  </div>
+
 </div>
 
 </body>
