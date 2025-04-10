@@ -14,7 +14,7 @@
 
 
 <div class="uk-container uk-margin-small-top uk-text-left">
-    <h1>Assign Teams for: <span class="event-name">${event}</span></h1>
+    <h1>Assign Teams for: <span class="event-name"><c:out value="${event}" /></span></h1>
     <a href="<c:url value='/session/${sessionId}/events/' />" class="uk-button uk-button-default uk-button-small">
         <spring:message code="event.details.back"/>
     </a>
@@ -31,7 +31,7 @@
                         <c:if test="${not empty team1}">
                             <c:forEach var="user" items="${team1}">
                                 <div class="participant" data-id="${user.u_id}">
-                                    <span>${user.mail}</span>
+                                    <span><c:out value="${user.mail}" /></span>
                                     <div class="actions">
                                         <!-- Button to move to Team B or Unassigned -->
                                         <button onclick="moveTo('team2', this)">2</button>
@@ -50,7 +50,7 @@
                         <c:if test="${not empty unasigned}">
                             <c:forEach var="user" items="${unasigned}">
                                 <div class="participant" data-id="${user.u_id}">
-                                    <span>${user.mail}</span>
+                                    <span><c:out value="${user.mail}" /></span>
                                     <div class="actions">
                                         <!-- Button to move to Team 1 or Team 2 -->
                                         <button onclick="moveTo('team1', this)">1</button>
@@ -69,7 +69,7 @@
                         <c:if test="${not empty team2}">
                             <c:forEach var="user" items="${team2}">
                                 <div class="participant" data-id="${user.u_id}">
-                                    <span>${user.mail}</span>
+                                    <span><c:out value="${user.mail}" /></span>
                                     <div class="actions">
                                         <!-- Button to move to Team A or Unassigned -->
                                         <button onclick="moveTo('team1', this)">1</button>
