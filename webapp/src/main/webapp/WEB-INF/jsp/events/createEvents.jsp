@@ -5,8 +5,14 @@
 <html>
 <head>
     <title><spring:message code="event.create.title" /></title>
+
+    <!-- Favicon y configuraciones comunes -->
+    <jsp:include page="/WEB-INF/fragments/head.jsp" />
+
+    <!-- Estilos específicos -->
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/allEvents.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/createEvent.css" />
+
 </head>
 <body>
 <div class="container">
@@ -21,6 +27,7 @@
         <c:url value="/session/${sessionId}/events/create" var="postPath" />
         <form:form modelAttribute="eventCreateForm" action="${postPath}" method="post">
 
+            <!-- Location -->
             <div class="form-group">
                 <form:label path="location">
                     <spring:message code="event.create.form.location" />
@@ -29,15 +36,16 @@
                 <form:errors path="location" cssClass="formError" element="p" />
             </div>
 
+            <!-- Date and Time -->
             <div class="form-group">
                 <form:label path="scheduledAt">
                     <spring:message code="event.create.form.date" />
                 </form:label>
-                <form:input type="datetime-local" path="scheduledAt" />
+                <form:input type="datetime-local" path="scheduledAt" step="600" />
                 <form:errors path="scheduledAt" cssClass="formError" element="p" />
-                <small>Formato: YYYY-MM-DDThh:mm</small>
             </div>
 
+            <!-- Participants -->
             <div class="form-group">
                 <form:label path="max_participants">
                     <spring:message code="event.create.form.max_people" />
@@ -46,6 +54,7 @@
                 <form:errors path="max_participants" cssClass="formError" element="p" />
             </div>
 
+            <!-- Submit -->
             <div class="form-group center-submit">
                 <input type="submit" value="<spring:message code='event.create.form.submit' />" />
             </div>
@@ -53,16 +62,49 @@
     </div>
 </div>
 
+<!-- Default value fallback for participants -->
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const maxPlayersInput = document.querySelector('input[name="max_participants"]');
+        const dateInput = document.querySelector('input[name="scheduledAt"]');
 
-        // Prevent form submission with empty value
         document.querySelector('form').addEventListener('submit', function() {
             if (!maxPlayersInput.value || maxPlayersInput.value.trim() === '') {
                 maxPlayersInput.value = '0';
             }
         });
+
+        dateInput.addEventListener('change', () => {
+            const date = new Date(dateInput.value);
+
+            if (!isNaN(date.getTime())) {
+                let minutes = date.getMinutes();
+                let remainder = minutes % 10;
+
+                if (remainder !== 0) {
+                    // Redondear al múltiplo más cercano de 10
+                    if (remainder < 5) {
+                        minutes -= remainder;
+                    } else {
+                        minutes += (10 - remainder);
+                    }
+
+                    date.setMinutes(minutes);
+                    date.setSeconds(0);
+                    date.setMilliseconds(0);
+
+                    const offsetMinutes = date.getTimezoneOffset();
+
+                    // Restar el offset para pasar de UTC a hora local
+                    date.setMinutes(date.getMinutes() - offsetMinutes);
+
+                    // Ahora sí podemos usar toISOString
+                    const iso = date.toISOString().slice(0, 16);
+                    dateInput.value = iso;
+                }
+            }
+        });
+
     });
 </script>
 </body>

@@ -4,6 +4,8 @@
 <html>
 <head>
     <title><spring:message code="index.title"/></title>
+    <jsp:include page="/WEB-INF/fragments/head.jsp" />
+
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">

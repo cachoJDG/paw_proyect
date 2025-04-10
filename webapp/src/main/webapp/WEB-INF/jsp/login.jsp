@@ -5,6 +5,7 @@
 <html>
 <head>
   <title><spring:message code="login.title" /></title>
+  <jsp:include page="/WEB-INF/fragments/head.jsp" />
   <link rel="stylesheet" href="${pageContext.request.contextPath}/css/forms.css" />
 </head>
 <body>

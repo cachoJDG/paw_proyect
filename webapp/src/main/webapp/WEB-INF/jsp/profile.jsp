@@ -3,6 +3,8 @@
 <html>
 <head>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/main.css" />
+    <jsp:include page="/WEB-INF/fragments/head.jsp" />
+
 </head>
 <body>
 <h2><spring:message code="user.greeting" arguments="${user.mail}"/></h2>
