@@ -155,3 +155,12 @@ form .form-group {
 .form-submit-highlight .btn-submit:hover {
     background-color: #2980b9;
 }
+
+
+.form-container-inner {
+    background: #000 !important;         /* Fondo negro puro */
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(255, 204, 0, 0.15);
+    color: #fff;
+}
