@@ -64,6 +64,31 @@ form .form-group {
     background: #3a3a3a;
 }
 
+
+.form-back-links {
+    display: flex;
+    justify-content: center; /* Centra los enlaces en el contenedor */
+    gap: 20px;               /* Espacio entre los botones */
+    margin-top: 20px;
+}
+
+.form-btn-back {
+    display: inline-block;
+    padding: 10px 20px;
+    border: 2px solid #66d9ef;  /* borde celeste */
+    border-radius: 30px;
+    color: #66d9ef;             /* texto celeste */
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.95rem;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.form-btn-back:hover {
+    background-color: #66d9ef;  /* fondo celeste en hover */
+    color: #ffffff;             /* texto blanco en hover */
+}
+
 /* ---------- Textarea específico ---------- */
 .form-textarea {
     resize: vertical;
