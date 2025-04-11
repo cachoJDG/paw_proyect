@@ -19,10 +19,10 @@ import javax.validation.Valid;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
-import java.util.LinkedHashMap;
-import java.util.TreeMap;
+import java.util.Optional;
 
 import ar.edu.itba.paw.models.Football_Event;
+import ar.edu.itba.paw.models.Events;
 
 @Controller
 @RequestMapping("/session/{sessionId}/events")
@@ -134,29 +134,38 @@ public class EventsController {
             return createEventForm(form, sessionId, session);
         }
 
-        List<User> competitors = sessionService.getSesionParticipants(sessionId);
-        for (User competitor : competitors) {
-            // mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
-            // form.getScheduledAt(),
-            // form.getMax_participants(), sessionId);
-        }
-
         try {
             if (form.getScheduledAt() == null) {
                 mav = new ModelAndView("events/createEvents");
                 mav.addObject("sessionId", sessionId);
-                mav.addObject("errorMessage", "Event date.");
+                mav.addObject("errorMessage", "Event date is required.");
                 return mav;
             }
 
             Timestamp eventTimestamp = form.getScheduledAtAsTimestamp();
+            if (eventTimestamp == null) {
+                mav = new ModelAndView("events/createEvents");
+                mav.addObject("sessionId", sessionId);
+                mav.addObject("errorMessage", "Invalid event date format.");
+                return mav;
+            }
+
             eventsService.createEvents(sessionId, eventTimestamp, form.getLocation(), form.getMax_participants(),
                     NO_WINNERS);
+
+            // Send emails to participants
+//            List<User> competitors = sessionService.getSesionParticipants(sessionId);
+//            for (User competitor : competitors) {
+//                mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
+//                        form.getScheduledAt(),
+//                        form.getMax_participants(), sessionId);
+//            }
+
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");
         } catch (Exception e) {
             mav = new ModelAndView("events/createEvents");
             mav.addObject("sessionId", sessionId);
-            mav.addObject("errorMessage", "Error: " + e.getMessage());
+            mav.addObject("errorMessage", "Error creating event: " + e.getMessage());
             return mav;
         }
     }
@@ -186,9 +195,37 @@ public class EventsController {
                 form.getCard_status(),
                 form.getMinutes_played());
 
-        User competitor = userService.findUserById(form.getUserId())
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        mailService.sendEventStatsEmail(competitor.getMail(), "Event " + eventId, 1, 0.0, competitor.getMail());
+        // Get all players with stats for this event
+        List<UserWithStats> allStats = eventsService.getAlldata(eventId);
+
+        // Calculate total participants and average score
+        int totalParticipants = allStats.size();
+        double averageScore = allStats.stream()
+                .mapToDouble(stats -> stats.getEvent().getGoals() + stats.getEvent().getAssists())
+                .average()
+                .orElse(0.0);
+
+        // Find top performer
+        String topPerformer = allStats.stream()
+                .max((a, b) -> {
+                    int scoreA = a.getEvent().getGoals() + a.getEvent().getAssists();
+                    int scoreB = b.getEvent().getGoals() + b.getEvent().getAssists();
+                    return Integer.compare(scoreA, scoreB);
+                })
+                .map(stats -> stats.getUser().getMail())
+                .orElse("No players");
+
+        // Get event details
+        Optional<Events> eventOpt = eventsService.findEventsBySessionId(sessionId).stream()
+                .filter(e -> e.getEv_id() == eventId)
+                .findFirst();
+        String eventName = eventOpt.map(e -> "Event at " + e.getLocation()).orElse("Event " + eventId);
+
+        // Send email to the event players
+        for (UserWithStats stats : allStats) {
+            User competitor = userService.findUserById(stats.getUser().getU_id()).orElseThrow(() -> new IllegalArgumentException("User not found"));
+            mailService.sendEventStatsEmail(competitor.getMail(), eventName, totalParticipants, averageScore, topPerformer);
+        }
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
     }
