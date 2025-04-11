@@ -17,14 +17,14 @@
         </div>
 
         <div class="content">
-            <p th:text="${statsGreeting}">Hello!</p>
+            <p><span th:text="${statsGreeting}">Hello competitor@mail.com,</span></p>
 
             <p th:text="${statsIntro}">Here are the statistics for your event:</p>
             <div class="highlight">
-                <p><strong th:text="${statsEventName}">Event Name: Event Name</strong></p>
+                <p><strong th:text="${statsEventName}">Event: Event Name</strong></p>
                 <p><strong th:text="${statsTotalParticipants}">Total Participants: 0</strong></p>
                 <p><strong th:text="${statsAverageScore}">Average Score: 0.0</strong></p>
-                <p><strong th:text="${statsTopPerformer}">Top Performer: Name</strong></p>
+                <p><strong th:text="${statsTopPerformer}">Top Performer: Player Name</strong></p>
             </div>
 
             <p th:text="${statsViewDashboard}">You can view more detailed statistics through your dashboard.</p>
