@@ -79,7 +79,8 @@
                                         <c:forEach var="session" items="${sessions}">
                                             <div class="session-card">
                                                 <h2 class="uk-heading-bullet uk-text-bold uk-text-primary">
-                                                    <c:out value="${session.session.sport}" />
+                                                    <spring:message
+                                                        code="session.create.form.sport.${fn:toLowerCase(session.session.sport)}" />
                                                 </h2>
                                                 <c:choose>
                                                     <c:when test="${fn:length(session.session.description) > 40}">
