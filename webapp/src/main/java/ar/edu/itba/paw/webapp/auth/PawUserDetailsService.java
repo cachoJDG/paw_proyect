@@ -1,0 +1,45 @@
+package ar.edu.itba.paw.webapp.auth;
+
+import ar.edu.itba.paw.interfaces.UserService;
+
+import ar.edu.itba.paw.models.User;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Component;
+
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Optional;
+
+@Component
+public class PawUserDetailsService implements UserDetailsService {
+    UserService us;
+
+    @Autowired
+    public PawUserDetailsService(final UserService us) {
+        this.us = us;
+    }
+
+    @Override
+    public UserDetails loadUserByUsername(final String s) throws UsernameNotFoundException {
+        final User user = us.findUserByUsername(s)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found with mail: " + s));
+
+
+        //esto tiene que ser cargado dinamicamente con la info de la database y el usuario
+        //siempre aca va con ROLE_
+        final Collection<? extends GrantedAuthority> authorities = Arrays.asList(
+                new SimpleGrantedAuthority("ROLE_USER"),
+                new SimpleGrantedAuthority("ROLE_ADMIN")
+        );
+
+        //el User de spring este, puede tomar mas parametros en el constructor si es necesario
+        //cosas como
+        //enabled, accountNotExpired, credentialsNotExpired, accountNonLocked
+        return new PawAuthUser(s,user.getPassword(),authorities);
+    }
+}

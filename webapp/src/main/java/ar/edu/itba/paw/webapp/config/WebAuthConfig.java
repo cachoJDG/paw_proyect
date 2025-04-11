@@ -1,0 +1,65 @@
+package ar.edu.itba.paw.webapp.config;
+
+import ar.edu.itba.paw.webapp.auth.PawUserDetailsService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.builders.WebSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+
+import java.util.concurrent.TimeUnit;
+
+@Configuration
+@EnableWebSecurity
+@ComponentScan("ar.edu.itba.paw.webapp.auth")
+public class WebAuthConfig extends WebSecurityConfigurerAdapter {
+    @Autowired
+    private PawUserDetailsService userDetailsService;
+
+
+
+    //POR LO QUE ENTIENDO DE ESTE SETUP:
+
+    //los antMatchers son reglas que cuando vos intentas pegarle a un endpoint, se fija si matchea con alguna
+    //POR DEFAULT Y ACA NO ESTA ESCRITO spring te va a patear a la pagina configurada como LoginPage
+    //el invalidSessionUrl es cuando estas "logueado" pero la sesion es invalida por algun motivo (ej: expirada)
+    //Y el AccessDeniedPage te lo tira cuando vos estas logueado con una sesion valida, pero no tenes
+    //permiso para acceder a ese recurso (ejemplo un rol USER intenta entrar a /admin que le pide rol ADMIN)
+    @Override
+    protected void configure(final HttpSecurity http) throws Exception {
+        HttpSecurity disable = http.userDetailsService(userDetailsService)
+                .sessionManagement()
+                .invalidSessionUrl("/login")
+                .and().authorizeRequests()
+                    .antMatchers("/login", "/register").anonymous()
+
+                    .antMatchers("/session/").permitAll()//por ahora esto esta para que los invitados puedan ver las sesiones
+                    .antMatchers("/session/{id}").permitAll() //y temporalmente unirse a ellas, este tendriamos que chequear para las privadas como hacemos
+                    // .antMatchers("/admin/**").hasRole("ADMIN") Lo dejo como ejemplo de como seria una de estas
+
+                    //.antMatchers("/**").authenticated()
+                .and().formLogin()
+                    .loginPage("/login")
+                    .usernameParameter("username")
+                    .passwordParameter("password")
+                    .defaultSuccessUrl("/session/", false)
+                .and().rememberMe()
+                    .rememberMeParameter("rememberme")
+                    .userDetailsService(userDetailsService)
+                    .key("mysupersecretketthatnobodyknowsabout")
+                    .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30))
+                .and().logout()
+                    .logoutUrl("/logout")
+                    .logoutSuccessUrl("/login")
+                .and().exceptionHandling()
+                    .accessDeniedPage("/error/403")
+                .and().csrf().disable();
+    }
+    @Override
+    public void configure(final WebSecurity web) throws Exception {
+        web.ignoring()
+                .antMatchers("/css/**", "/js/**", "/img/**", "/favicon.ico", "/error/**");
+    }
+}

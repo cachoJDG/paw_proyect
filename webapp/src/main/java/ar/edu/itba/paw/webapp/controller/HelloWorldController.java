@@ -34,6 +34,11 @@ public class HelloWorldController {
     }
 
 
+    //lo dejo aca para tenerlo que se puede hacer, para agarrar el usuario logueado:
+    //String email = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    //User user = userService.findUserByUsername(email).orElseThrow(UserNotfoundException::new);
+    //orElseThrow es que si esta vacio te tira una exception
+
     @RequestMapping("/")
     public ModelAndView index(@ModelAttribute("registerForm") final UserForm form) {
         return new ModelAndView("index");
@@ -96,6 +101,6 @@ public class HelloWorldController {
     @ExceptionHandler(UserNotfoundException.class)
     @ResponseStatus(code = HttpStatus.NOT_FOUND)
     public ModelAndView my404() {
-        return new ModelAndView("404");
+        return new ModelAndView("error/404");
     }
 }

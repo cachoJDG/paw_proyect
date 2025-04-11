@@ -27,13 +27,20 @@
       <form:errors path="username" cssClass="form-error" element="div"/>
     </div>
 
-<%--    <div class="form-group">--%>
-<%--      <form:label path="password" cssClass="form-label" for="password">--%>
-<%--        <spring:message code="login.form.password"/>--%>
-<%--      </form:label>--%>
-<%--      <form:password path="password" id="password" cssClass="form-input"/>--%>
-<%--      <form:errors path="password" cssClass="form-error" element="div"/>--%>
-<%--    </div>--%>
+    <div class="form-group">
+      <form:label path="password" cssClass="form-label" for="password">
+        <spring:message code="login.form.password"/>
+      </form:label>
+      <form:password path="password" id="password" cssClass="form-input"/>
+      <form:errors path="password" cssClass="form-error" element="div"/>
+    </div>
+
+    <div class="form-group">
+      <form:label path="rememberme" cssClass="form-label" for="rememberme">
+        <spring:message code="login.form.rememberme"/>
+      </form:label>
+      <form:checkbox path="rememberme" id="rememberme" cssClass="form-input"/>
+    </div>
 
     <div class="form-submit-highlight">
       <spring:message var="loginSub" code="login.title"/>
