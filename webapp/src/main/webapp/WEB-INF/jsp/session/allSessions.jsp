@@ -52,10 +52,13 @@
                                 <h1>🏆
                                     <spring:message code="session.all.title" /> 🏆
                                 </h1>
-                                <a href="<c:url value='/profile'/>" class="profile-button"
-                                    title="<spring:message code='profile.title' />">
-                                    <i class="fas fa-user"></i>
-                                </a>
+                                <div class="user-info">
+                                    <span class="user-email">Hello, ${loggedUser.mail}</span>
+                                    <a href="<c:url value='/${loggedUser.u_id}'/>" class="profile-button"
+                                        title="<spring:message code='profile.title' />">
+                                        <i class="fas fa-user"></i>
+                                    </a>
+                                </div>
                             </header>
 
                             <div class="container">
