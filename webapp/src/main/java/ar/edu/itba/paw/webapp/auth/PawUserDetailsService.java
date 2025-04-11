@@ -14,6 +14,8 @@ import org.springframework.stereotype.Component;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Optional;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @Component
 public class PawUserDetailsService implements UserDetailsService {
@@ -30,6 +32,7 @@ public class PawUserDetailsService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with mail: " + s));
 
 
+
         //esto tiene que ser cargado dinamicamente con la info de la database y el usuario
         //siempre aca va con ROLE_
         final Collection<? extends GrantedAuthority> authorities = Arrays.asList(
@@ -40,6 +43,6 @@ public class PawUserDetailsService implements UserDetailsService {
         //el User de spring este, puede tomar mas parametros en el constructor si es necesario
         //cosas como
         //enabled, accountNotExpired, credentialsNotExpired, accountNonLocked
-        return new PawAuthUser(s,user.getPassword(),authorities);
+        return new PawAuthUser(s,user.getPassword(),authorities, user.getU_id());
     }
 }

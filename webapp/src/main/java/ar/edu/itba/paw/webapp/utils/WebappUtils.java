@@ -1,6 +1,9 @@
 package ar.edu.itba.paw.webapp.utils;
 
 import javax.servlet.http.HttpSession;
+
+import ar.edu.itba.paw.webapp.auth.PawAuthUser;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.*;
@@ -8,11 +11,12 @@ import java.util.function.Function;
 
 public class WebappUtils {
 
-    public static ModelAndView checkUserLoggedIn(HttpSession session) {
-        if (session.getAttribute("user") == null) {
-            return new ModelAndView("redirect:/login");
-        }
-        return null;
+    public static PawAuthUser getLoggedUser() {
+        return (PawAuthUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    }
+
+    public static Optional<PawAuthUser> getOptionalLoggedUser() {
+        return Optional.ofNullable((PawAuthUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal());
     }
 
     public static Function<List<String>, Map<Integer,List<UUID>>> getTeamsMapper() {

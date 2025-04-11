@@ -4,7 +4,7 @@ import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
-import ar.edu.itba.paw.webapp.form.LoginForm;
+
 import ar.edu.itba.paw.webapp.form.UserForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -13,7 +13,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpSession;
+
 import javax.validation.Valid;
 import java.util.Optional;
 import java.util.UUID;
@@ -52,39 +52,23 @@ public class HelloWorldController {
     }
 
     @RequestMapping(value = "/login", method = RequestMethod.GET)
-    public ModelAndView loginForm(@Valid @ModelAttribute("loginForm") final LoginForm form) {
+    public ModelAndView loginForm() {
         return new ModelAndView("login");
     }
 
-    @RequestMapping(value = "/login", method = RequestMethod.POST)
-    public ModelAndView login(@Valid @ModelAttribute("loginForm") final LoginForm form,
-            final BindingResult errors, HttpSession session) {
-        if (errors.hasErrors()) {
-            return loginForm(form);
-        }
-        final Optional<User> u = userService.findUserByUsername(form.getUsername());
-        if (u.isEmpty()) {
-            return new ModelAndView("redirect:/register");
-        }
-        session.setAttribute("user", u.get());
 
-//        mailService.sendSimpleMail(form.getUsername());
-
-        return new ModelAndView("redirect:/session/");
-    }
 
     @RequestMapping(value = "/register", method = RequestMethod.POST)
     public ModelAndView register(@Valid @ModelAttribute("registerForm") final UserForm form,
-            final BindingResult errors, HttpSession session) {
+            final BindingResult errors) {
         if (errors.hasErrors()) {
             return registerForm(form);
         }
-        final Optional<User> u = userService.createUser(form.getUsername());
+        final Optional<User> u = userService.createUser(form.getUsername(), form.getPassword());
 
         if (u.isPresent()) {
 //            mailService.sendWelcomeEmail(form.getUsername(), form.getUsername());
             mailService.sendSimpleMail(form.getUsername());
-            session.setAttribute("user", u.get());
             return new ModelAndView("redirect:/session/");
         }
             return new ModelAndView("redirect:/register");
