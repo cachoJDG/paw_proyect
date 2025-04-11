@@ -52,10 +52,13 @@
                                 <h1>🏆
                                     <spring:message code="session.all.title" /> 🏆
                                 </h1>
-                                <a href="<c:url value='/profile'/>" class="profile-button"
-                                    title="<spring:message code='profile.title' />">
-                                    <i class="fas fa-user"></i>
-                                </a>
+                                <div class="user-info">
+                                    <span class="user-email">Hello, ${loggedUser.mail}</span>
+                                    <a href="<c:url value='/${loggedUser.u_id}'/>" class="profile-button"
+                                        title="<spring:message code='profile.title' />">
+                                        <i class="fas fa-user"></i>
+                                    </a>
+                                </div>
                             </header>
 
                             <div class="container">
@@ -76,7 +79,8 @@
                                         <c:forEach var="session" items="${sessions}">
                                             <div class="session-card">
                                                 <h2 class="uk-heading-bullet uk-text-bold uk-text-primary">
-                                                    <c:out value="${session.session.sport}" />
+                                                    <spring:message
+                                                        code="session.create.form.sport.${fn:toLowerCase(session.session.sport)}" />
                                                 </h2>
                                                 <c:choose>
                                                     <c:when test="${fn:length(session.session.description) > 40}">
