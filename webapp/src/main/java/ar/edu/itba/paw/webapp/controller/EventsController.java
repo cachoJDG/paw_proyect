@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.MailService;
+import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserWithStats;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
@@ -29,13 +30,16 @@ public class EventsController {
     private final EventsService eventsService;
     private final MailService mailService;
     private final SessionService sessionService;
+    private final UserService userService;
     private static final int NO_WINNERS = 0;
 
     @Autowired
-    public EventsController(EventsService eventsService, SessionService sessionService, MailService mailService) {
+    public EventsController(EventsService eventsService, SessionService sessionService, MailService mailService,
+            UserService userService) {
         this.eventsService = eventsService;
         this.sessionService = sessionService;
         this.mailService = mailService;
+        this.userService = userService;
     }
 
     @RequestMapping(value = "/", method = RequestMethod.GET)
@@ -46,17 +50,20 @@ public class EventsController {
         }
         mav = new ModelAndView("events/AllEvents");
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
-//        mav.addObject("already_joined", eventsService.isInEvent()) LA IDEA ES PARA QUE NO SE PUEDA UNIR AL MISMO EVENTO
-        mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId)); //Para saber la cantidad de jugadres unidos
+        // mav.addObject("already_joined", eventsService.isInEvent()) LA IDEA ES PARA
+        // QUE NO SE PUEDA UNIR AL MISMO EVENTO
+        mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId)); // Para saber la cantidad de
+                                                                                    // jugadres unidos
         return mav;
     }
 
     @RequestMapping(value = "/{eventId}", method = RequestMethod.GET)
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId,
-                                 @PathVariable("eventId") long eventId,
-                                 HttpSession session) {
+            @PathVariable("eventId") long eventId,
+            HttpSession session) {
         ModelAndView mav = WebappUtils.checkUserLoggedIn(session);
-        if (mav != null) return mav;
+        if (mav != null)
+            return mav;
         return buildEventMatchView(sessionId, eventId, new FStatsForm());
     }
 
@@ -72,33 +79,34 @@ public class EventsController {
         if (user == null) {
             return new ModelAndView("redirect:/login");
         }
-        if (eventsService.isInEvent(eventId, user.getU_id())) { //Si ya se unio al evento entonces no lo tengo que crear en la tabla
+        if (eventsService.isInEvent(eventId, user.getU_id())) { // Si ya se unio al evento entonces no lo tengo que
+                                                                // crear en la tabla
             return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
-        }else{
-            eventsService.addUserToEvent(eventId, user.getU_id()); //Agrego al usario a la tabla de eventos
+        } else {
+            eventsService.addUserToEvent(eventId, user.getU_id()); // Agrego al usario a la tabla de eventos
         }
         if (bindingResult.hasErrors()) {
             return buildEventMatchView(sessionId, eventId, new FStatsForm());
         }
-        //eventsService.updateEvent(eventId, form.getLocation(), form.getScheduledAtAsTimestamp(), form.getMax_participants());
+        // eventsService.updateEvent(eventId, form.getLocation(),
+        // form.getScheduledAtAsTimestamp(), form.getMax_participants());
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
     @RequestMapping(value = "/{eventId}/saveTeams", method = RequestMethod.POST)
     public ModelAndView saveTeams(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
-                                  HttpSession session, @RequestParam("assignments") List<String> assignments) {
+            HttpSession session, @RequestParam("assignments") List<String> assignments) {
         // assignments llega con la pinta ["1:teamA", "2:unassigned", "3:teamB"]
 
+        ModelAndView mav = WebappUtils.checkUserLoggedIn(session);
+        if (mav != null) {
+            return mav;
+        }
 
-            ModelAndView mav = WebappUtils.checkUserLoggedIn(session);
-            if (mav != null) {
-                return mav;
-            }
+        eventsService.saveTeams(eventId, assignments, WebappUtils.getTeamsMapper());
 
-            eventsService.saveTeams(eventId,assignments,WebappUtils.getTeamsMapper());
-
-//            return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-            return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
+        // return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
     }
 
     @RequestMapping(value = "/create", method = RequestMethod.GET)
@@ -114,22 +122,23 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/create", method = RequestMethod.POST)
-    public ModelAndView createEvent(@Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form, final BindingResult errors,
+    public ModelAndView createEvent(@Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
+            final BindingResult errors,
             @PathVariable long sessionId,
-            HttpSession session
-    ) {
+            HttpSession session) {
         ModelAndView mav = WebappUtils.checkUserLoggedIn(session);
         if (mav != null) {
             return mav;
         }
         if (errors.hasErrors()) {
-            return createEventForm(form,sessionId,session);
+            return createEventForm(form, sessionId, session);
         }
 
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
         for (User competitor : competitors) {
-//            mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(), form.getScheduledAt(),
-//                    form.getMax_participants(), sessionId);
+            // mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
+            // form.getScheduledAt(),
+            // form.getMax_participants(), sessionId);
         }
 
         try {
@@ -151,12 +160,13 @@ public class EventsController {
             return mav;
         }
     }
+
     @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.POST)
     public ModelAndView submitStats(@PathVariable("sessionId") long sessionId,
-                                    @PathVariable("eventId") long eventId,
-                                    @Valid @ModelAttribute("fStats") FStatsForm form,
-                                    BindingResult bindingResult,
-                                    HttpSession session) {
+            @PathVariable("eventId") long eventId,
+            @Valid @ModelAttribute("fStats") FStatsForm form,
+            BindingResult bindingResult,
+            HttpSession session) {
         ModelAndView mav = WebappUtils.checkUserLoggedIn(session);
         if (mav != null) {
             return mav;
@@ -166,7 +176,6 @@ public class EventsController {
             return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
         }
 
-
         // Save the player statistics
         eventsService.savePlayerStats(
                 eventId,
@@ -175,25 +184,23 @@ public class EventsController {
                 form.getAssists(),
                 form.getTeam(),
                 form.getCard_status(),
-                form.getMinutes_played()
-        );
+                form.getMinutes_played());
+
+        User competitor = userService.findUserById(form.getUserId())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        mailService.sendEventStatsEmail(competitor.getMail(), "Event " + eventId, 1, 0.0, competitor.getMail());
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
     }
 
     private ModelAndView buildEventMatchView(long sessionId, long eventId, FStatsForm fStatsForm) {
 
-
-
         ModelAndView mav = new ModelAndView("events/eventMatch");
         mav.addObject("fStats", fStatsForm != null ? fStatsForm : new FStatsForm());
         mav.addObject("event", eventId);
         mav.addObject("sessionId", sessionId);
 
-
         List<UserWithStats> peopleWithStats = eventsService.getAlldata(eventId);
-
-
 
         mav.addObject("peopleWithStats", peopleWithStats);
 

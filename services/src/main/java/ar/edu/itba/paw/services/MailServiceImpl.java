@@ -266,6 +266,7 @@ public class MailServiceImpl implements MailService {
             }
 
             final Context context = new Context(locale);
+            context.setVariable("competitor", to);
             context.setVariable("eventName", eventName);
             context.setVariable("totalParticipants", totalParticipants);
             context.setVariable("averageScore", averageScore);
@@ -278,8 +279,9 @@ public class MailServiceImpl implements MailService {
             context.setVariable("statsIntro", messageSource.getMessage("stats.email.stats.intro", null, locale));
             context.setVariable("statsEventName",
                     messageSource.getMessage("stats.email.event.name", new Object[] { eventName }, locale));
-            context.setVariable("statsTotalParticipants", messageSource.getMessage("stats.email.total.participants",
-                    new Object[] { totalParticipants }, locale));
+            context.setVariable("statsTotalParticipants",
+                    messageSource.getMessage("stats.email.total.participants", new Object[] { totalParticipants },
+                            locale));
             context.setVariable("statsAverageScore",
                     messageSource.getMessage("stats.email.average.score", new Object[] { averageScore }, locale));
             context.setVariable("statsTopPerformer",
