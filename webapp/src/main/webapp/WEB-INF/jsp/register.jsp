@@ -51,6 +51,19 @@
         </div>
 
     </form:form>
+
+    <div class="form-back-links">
+        <c:url value="/login" var="registerUrl" />
+        <a href="${registerUrl}" class="form-btn-back">
+            ← <spring:message code="login.back.register" />
+        </a>
+
+        <c:url value="/" var="indexUrl" />
+        <a href="${indexUrl}" class="form-btn-back">
+            → <spring:message code="login.back.index"  />
+        </a>
+    </div>
+
 </div>
 
 </body>

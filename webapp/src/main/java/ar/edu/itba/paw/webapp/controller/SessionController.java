@@ -48,6 +48,7 @@ public class SessionController {
     public ModelAndView allSessions()
     {
         final ModelAndView mav = new ModelAndView("session/allSessions");
+        mav.addObject("sessionCreateForm", new SessionCreateForm());
         mav.addObject("sessions", sessionService.getAllSession());
         Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
         if(loggedUser.isPresent()){

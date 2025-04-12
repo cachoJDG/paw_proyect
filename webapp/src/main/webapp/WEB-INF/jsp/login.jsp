@@ -4,37 +4,47 @@
 
 <html>
 <head>
-  <link rel="stylesheet" href="<c:url value="/css/main.css"/>"/>
-  <title>t</title>
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/forms.css" />
+  <jsp:include page="/WEB-INF/fragments/head.jsp" />
+  <title><spring:message code="login.title" /></title>
 </head>
 <body>
-<h2>Login</h2>
-<c:url var="loginUrl" value="/login"/>
+<div class="form-container">
+  <h2 class="form-title"><spring:message code="login.title"/></h2>
+
 <!--
     Para spring security, el formulario de login lo hacemos con un form html, no un form:form de spring. Este
     formulario no es manejado por nosotros pero interceptado por spring-security. Ver webapp.config.WebAuthConfig.java
--->
+--><c:url var="loginUrl" value="/login"/>
 <form action="${loginUrl}" method="post">
-  <div>
-    <label>
-      Email:
-      <input type="text" name="username" placeholder="Email"/>
+
+  <div class="form-group">
+      <spring:message code="login.form.email"/>
+    <label class="form-label">
+      <spring:message var="userHint" code="login.form.hint.email"/>
+      <input type="text" name="username" placeholder="<spring:message var="userHint" code="login.form.hint.email"/>"/>
     </label>
   </div>
-  <div>
-    <label>
-      Password:
-      <input type="password" name="password" placeholder="Password"/>
+
+
+  <div class="form-group">
+    <spring:message code="login.form.password"/>
+    <label class="form-label">
+      <spring:message var="passwordHint" code="login.form.hint.password"/>
+      <input type="password" name="password" placeholder="${passwordHint}"/>
     </label>
   </div>
+
   <div>
     <label>
-      Remember:
+      <spring:message code="login.form.rememberme"/>
       <input type="checkbox" name="rememberme"/>
     </label>
   </div>
-  <div>
-    <input type="submit" value="Log in"/>
+
+  <div class="form-submit-highlight">
+    <spring:message var="loginSub" code="login.title"/>
+    <input type="submit" value="${loginSub}" class="btn-submit"/>
   </div>
 </form>
 </body>

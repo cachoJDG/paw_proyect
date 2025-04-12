@@ -1,16 +1,32 @@
-<%--
-  Created by IntelliJ IDEA.
-  User: nep
-  Date: 4/10/25
-  Time: 10:01 PM
-  To change this template use File | Settings | File Templates.
---%>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <html>
+
 <head>
-    <title>404</title>
+    <title>
+        <spring:message code="403.title" />
+    </title>
+    <jsp:include page="/WEB-INF/fragments/head.jsp" />
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Orbitron:wght@500&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/404.css">
 </head>
+
 <body>
-<p>403</p>
+<div class="container">
+    <h1 class="floating">
+        <spring:message code="403.header" />
+    </h1>
+    <h2>
+        <spring:message code="403.message" />
+    </h2>
+    <p>
+        <spring:message code="403.posmessage" />
+    </p>
+    <a href="${pageContext.request.contextPath}/" class="back-home">
+        <spring:message code="403.goback" />
+    </a>
+</div>
 </body>
+
 </html>

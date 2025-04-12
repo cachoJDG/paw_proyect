@@ -17,6 +17,9 @@ import org.springframework.web.servlet.config.annotation.*;
 import org.springframework.web.servlet.view.InternalResourceViewResolver;
 import org.springframework.web.servlet.view.JstlView;
 import javax.sql.DataSource;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.web.servlet.handler.SimpleMappingExceptionResolver;
+import java.util.Properties;
 
 import java.nio.charset.StandardCharsets;
 
@@ -93,13 +96,25 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-//        super.addResourceHandlers(registry);
+        // super.addResourceHandlers(registry);
         registry.addResourceHandler("/css/**").addResourceLocations("/css/");
         registry.addResourceHandler("/images/**").addResourceLocations("/images/");
     }
 
     @Override
     public void configurePathMatch(PathMatchConfigurer configurer) {
-        configurer.setUseTrailingSlashMatch(true);
+        configurer.setUseSuffixPatternMatch(false);
+    }
+
+    @Bean
+    public SimpleMappingExceptionResolver exceptionResolver() {
+        SimpleMappingExceptionResolver exceptionResolver = new SimpleMappingExceptionResolver();
+        Properties exceptionMappings = new Properties();
+        exceptionMappings.setProperty("java.lang.Exception", "500");
+        exceptionMappings.setProperty("org.springframework.web.servlet.NoHandlerFoundException", "404");
+        exceptionMappings.setProperty("org.springframework.web.HttpRequestMethodNotSupportedException", "400");
+        exceptionResolver.setExceptionMappings(exceptionMappings);
+        exceptionResolver.setDefaultErrorView("500");
+        return exceptionResolver;
     }
 }

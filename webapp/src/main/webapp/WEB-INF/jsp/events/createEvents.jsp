@@ -25,7 +25,7 @@
         </c:if>
 
         <c:url value="/session/${sessionId}/events/create" var="postPath" />
-        <form:form modelAttribute="eventCreateForm" action="${postPath}" method="post">
+        <form:form modelAttribute="eventCreateForm" action="${postPath}" method="post"  onsubmit="disableSubmitButton(this);">
 
             <!-- Location -->
             <div class="form-group">
@@ -64,6 +64,15 @@
 
 <!-- Default value fallback for participants -->
 <script>
+
+    function disableSubmitButton(form) {
+        const submitButton = form.querySelector('input[type="submit"]');
+        if (submitButton) {
+            submitButton.disabled = true;
+        }
+        return true; // Para continuar con el envío del formulario
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
         const maxPlayersInput = document.querySelector('input[name="max_participants"]');
         const dateInput = document.querySelector('input[name="scheduledAt"]');

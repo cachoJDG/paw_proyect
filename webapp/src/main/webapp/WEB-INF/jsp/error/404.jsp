@@ -12,7 +12,7 @@
   <h1 class="floating"><spring:message code="404.header"/></h1>
   <h2><spring:message code="404.message"/></h2>
   <p><spring:message code="404.posmessage"/></p>
-  <a href="/" class="back-home"><spring:message code="404.goback"/></a>
+  <a href="${pageContext.request.contextPath}/" class="back-home"><spring:message code="404.goback"/></a>
 </div>
 </body>
 </html>
