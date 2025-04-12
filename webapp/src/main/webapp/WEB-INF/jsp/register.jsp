@@ -30,13 +30,13 @@
             <form:errors path="username" cssClass="form-error" element="div"/>
         </div>
 
-<%--        <div class="form-group">--%>
-<%--            <form:label path="password" cssClass="form-label">--%>
-<%--                <spring:message code="register.form.password"/>--%>
-<%--            </form:label>--%>
-<%--            <form:password path="password" cssClass="form-input"/>--%>
-<%--            <form:errors path="password" cssClass="form-error" element="div"/>--%>
-<%--        </div>--%>
+        <div class="form-group">
+            <form:label path="password" cssClass="form-label">
+                <spring:message code="register.form.password"/>
+            </form:label>
+            <form:password path="password" cssClass="form-input"/>
+            <form:errors path="password" cssClass="form-error" element="div"/>
+        </div>
 
 <%--        <div class="form-group">--%>
 <%--            <form:label path="repeatPassword" cssClass="form-label">--%>

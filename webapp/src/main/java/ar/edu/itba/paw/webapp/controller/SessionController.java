@@ -7,9 +7,13 @@ import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Session;
 import ar.edu.itba.paw.models.SessionStats;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
+import ar.edu.itba.paw.webapp.form.UserForm;
+import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -18,8 +22,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 
-import javax.servlet.http.HttpSession;
+
 import javax.validation.Valid;
+import java.security.Security;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -40,53 +45,50 @@ public class SessionController {
     }
 
     @RequestMapping( method = RequestMethod.GET)
-    public ModelAndView allSessions(HttpSession session){
-
-        User loggedUser = (User) session.getAttribute("user");
-
-        if(loggedUser == null) {
-            return new ModelAndView("redirect:/login");
-        }
-
+    public ModelAndView allSessions()
+    {
         final ModelAndView mav = new ModelAndView("session/allSessions");
         mav.addObject("sessionCreateForm", new SessionCreateForm());
         mav.addObject("sessions", sessionService.getAllSession());
-        mav.addObject("userSessions", sessionService.getUserSessionsIDs(loggedUser.getU_id()));
+        Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
+        if(loggedUser.isPresent()){
+            mav.addObject("userSessions", sessionService.getUserSessionsIDs(loggedUser.get().getU_id()));
+        }
+        else{
+            mav.addObject("userSessions", Collections.emptyList());
+        }
+
         return mav;
     }
 
 
     @RequestMapping(value = "/create", method = RequestMethod.GET)
-    public ModelAndView createForm(@ModelAttribute("sessionCreateForm") final SessionCreateForm form, HttpSession session)
+    public ModelAndView createForm(@ModelAttribute("sessionCreateForm") final SessionCreateForm form)
     {
-        if(session.getAttribute("user") == null) {
-            return new ModelAndView("redirect:/login");
-        }
-        //return new ModelAndView("session/create");
         return new ModelAndView("session/create");
     }
 
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") final SessionCreateForm form,
-                               final BindingResult errors,
-                               final HttpSession session)
+                               final BindingResult errors)
     {
-        User loggedUser = (User) session.getAttribute("user");
-//        if (loggedUser == null) {
-//            return new ModelAndView("redirect:/login");  //capaz no es necesario el chequeo
-//        }
+
         if (errors.hasErrors()) {
-            return createForm(form,session);
+            return createForm(form);
         }
         final Optional<Session> s = sessionService.createSession(
-                loggedUser.getU_id(),
+                WebappUtils.getLoggedUser().getU_id(),
                 form.getDescription(),
                 form.getLocation(),
                 form.getSport(),
                 form.getMaxPlayers()
         );
-        sessionService.joinSession(loggedUser.getU_id(), s.get().getS_id());
-        return s.map(value -> new ModelAndView("redirect:/session/" + value.getS_id())).orElseGet(() -> createForm(form,session));
+        if(s.isEmpty()){
+            throw new RuntimeException("Session creation failed");
+        }
+
+        sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), s.get().getS_id());
+        return s.map(value -> new ModelAndView("redirect:/session/" + value.getS_id())).orElseGet(() -> createForm(form));
     }
 
     @RequestMapping("/{id:\\d+}")
@@ -97,29 +99,23 @@ public class SessionController {
         return mav;
     }
 
-    @ModelAttribute("loggedUser")
-    public User getLoggedUser(final HttpSession session) {
-        return (User) session.getAttribute("user");
-    }
 
 //    @RequestMapping(value = "/create-session", method = RequestMethod.GET)
 
     @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
-    public ModelAndView joinSession(@PathVariable("id") final long sessionId, HttpSession session) {
-        if (session.getAttribute("user") == null) {
-            return new ModelAndView("redirect:/login");
-        }
+    public ModelAndView joinSession(@PathVariable("id") final long sessionId) {
 
-        User loggedUser = (User) session.getAttribute("user");
+
+
 
         // Should work with exceptions!
-         sessionService.joinSession(loggedUser.getU_id(), sessionId);
+         sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);
 
          // Send new member email to the session creator
         Optional<Session> sessionOptional = sessionService.findSessionById(sessionId);
         if (sessionOptional.isPresent()) {
             User sessionCreator = sessionService.getSessionCreator(sessionId);
-            User newMember = userService.findUserById(loggedUser.getU_id()).orElseThrow(UserNotfoundException::new);
+            User newMember = userService.findUserById(WebappUtils.getLoggedUser().getU_id()).orElseThrow(UserNotfoundException::new);
 //            mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail());
         }
 
@@ -127,10 +123,7 @@ public class SessionController {
     }
 
     @RequestMapping(value="/{sessionId}/",method = RequestMethod.POST)
-    public ModelAndView seeSessionDetails(@PathVariable("sessionId") long sessionId, HttpSession session) {
-        if (session.getAttribute("user") == null) {
-            return new ModelAndView("redirect:/login");
-        }
+    public ModelAndView seeSessionDetails(@PathVariable("sessionId") long sessionId) {
 
         final ModelAndView mav = new ModelAndView("session/sessionDetails");
         mav.addObject("sessionDetails", sessionService.findSessionDetailsById(sessionId).orElseThrow(UserNotfoundException::new));
@@ -139,7 +132,7 @@ public class SessionController {
     }
 
     @RequestMapping(value="/{sessionId}/",method = RequestMethod.GET)
-    public ModelAndView seeSessionDetailsGet(@PathVariable("sessionId") long sessionId, HttpSession session) {
+    public ModelAndView seeSessionDetailsGet(@PathVariable("sessionId") long sessionId) {
 
         final ModelAndView mav = new ModelAndView("session/sessionDetails");
         mav.addObject("sessionDetails", sessionService.findSessionDetailsById(sessionId).orElseThrow(UserNotfoundException::new));
@@ -148,10 +141,8 @@ public class SessionController {
     }
 
     @RequestMapping(value="/{sessionId}/stats/", method = RequestMethod.GET)
-    public ModelAndView seeSessionStats(@PathVariable("sessionId") long sessionId, HttpSession session) {
-        if (session.getAttribute("user") == null) {
-            return new ModelAndView("redirect:/login");
-        }
+    public ModelAndView seeSessionStats(@PathVariable("sessionId") long sessionId,PawAuthUser user) {
+
 
         final ModelAndView mav = new ModelAndView("stats/SessionStats");
 
@@ -169,7 +160,7 @@ public class SessionController {
 
 
     @RequestMapping(value="/{sessionId}/stats/",method = RequestMethod.POST)
-    public ModelAndView seeSessionStatsPost(@PathVariable("sessionId") long sessionId, HttpSession session) {
+    public ModelAndView seeSessionStatsPost(@PathVariable("sessionId") long sessionId) {
 
         final ModelAndView mav = new ModelAndView("stats/SessionStats");
         List<SessionStats> stats = sessionService.getSessionStats(sessionId);
@@ -196,5 +187,7 @@ public class SessionController {
 
         return result;
     }
+
+
 
 }

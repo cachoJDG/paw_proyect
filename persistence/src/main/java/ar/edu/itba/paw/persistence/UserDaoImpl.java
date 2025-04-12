@@ -34,8 +34,8 @@ public class UserDaoImpl implements UserDao {
 
     //Should receive all fields (password... y toda la bola)
     @Override
-    public Optional<User> create(final String username) {
-        Map<String, Object> values = Map.of("mail", username);
+    public Optional<User> create(final String username, final String password) {
+        Map<String, Object> values = Map.of("mail", username,"password", password);
         Optional<User> u = findByUsername(username);
         if(u.isPresent()){
             return Optional.empty();
@@ -52,7 +52,7 @@ public class UserDaoImpl implements UserDao {
         System.out.println("KEY: " + uuidKey);
 
 
-        return Optional.of(new User(username, uuidKey, null, null, null, null, null, null, 0));
+        return Optional.of(new User(username, uuidKey, password, null, null, null, null, null, 0));
     }
 
 
@@ -68,7 +68,8 @@ public class UserDaoImpl implements UserDao {
 
     @Override
     public Optional<User> findByUsername(final String username) {
-        return jdbcTemplate.query("SELECT * FROM user_accounts WHERE mail =?",new Object[]{username} ,PersistanceUtils.USER_MAPPER).stream().findFirst();
+        Optional<User> u = jdbcTemplate.query("SELECT * FROM user_accounts WHERE mail = ?",new Object[]{username} ,PersistanceUtils.USER_MAPPER).stream().findFirst();
+        return u;
     }
 
 }

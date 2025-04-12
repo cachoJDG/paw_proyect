@@ -35,6 +35,7 @@ public interface SessionService {
 
     List<Long> getUserSessionsIDs(UUID userId);
 
+
     List<User> getSesionParticipants(long sessionId);
 
     User getSessionCreator(long sessionId);
