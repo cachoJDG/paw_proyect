@@ -2,8 +2,7 @@ package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.models.Sports;
 
-import javax.validation.constraints.Pattern;
-import javax.validation.constraints.Size;
+import javax.validation.constraints.*;
 
 public class SessionCreateForm {
 
@@ -17,9 +16,9 @@ public class SessionCreateForm {
     @Size(min = 1, max = 50)
     private String location;
 
-    @Size(min = 2, max = 15)
-    @Pattern(regexp = "[0-9]+")
-    private String maxPlayers;
+    @Min(value = 1)
+    @Max(value = 22)
+    private int maxPlayers;
 
     public String getSport() {
         return sport;
@@ -42,10 +41,10 @@ public class SessionCreateForm {
     public void setLocation(String location) {
         this.location = location;
     }
-    public String getMaxPlayers() {
+    public int getMaxPlayers() {
         return maxPlayers;
     }
-    public void setMaxPlayers(String maxPlayers) {
+    public void setMaxPlayers(int maxPlayers) {
         this.maxPlayers = maxPlayers;
     }
 

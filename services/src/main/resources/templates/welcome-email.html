@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' cid:; style-src 'self' 'unsafe-inline';">
+    <title th:text="${welcomeTitle}">Welcome to ST&M</title>
+    <style th:utext="${emailCss}">
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 th:text="${welcomeTitle}">Welcome to ST&M!</h1>
+        </div>
+
+        <div class="content">
+            <p><span th:text="${welcomeGreeting}">Hello User!</span></p>
+            <p th:text="${welcomeThankyou}">Thank you for registering with ST&M. We're excited to have you join our
+                community!</p>
+            <p><span th:text="${welcomeAccountCreated}">Your account has been successfully created with the email:
+                    email@example.com</span></p>
+            <p th:text="${welcomeYouCan}">You can now:</p>
+            <ul>
+                <li th:text="${welcomeCreateSessions}">Create and join sessions</li>
+                <li th:text="${welcomeTrackStats}">Track your statistics</li>
+                <li th:text="${welcomeConnect}">Connect with other players</li>
+            </ul>
+
+            <p th:text="${welcomeLogin}">You can now log in and start using our platform.</p>
+            <p th:text="${welcomeTakeLook}">Take a look at our website and start using ST&M!</p>
+            <div class="button-container">
+                <a th:href="@{${#strings.escapeJavaScript(baseUrl)} + '/session'}" class="action-button"
+                    th:text="${welcomeViewSessions}">View
+                    Sessions</a>
+            </div>
+
+            <p th:text="${welcomeTeam}">The ST&M Team</p>
+            <div class="logo-container">
+                <img src="cid:logo" alt="ST&M Logo" class="logo" />
+            </div>
+        </div>
+
+        <div class="footer">
+            <p th:text="${welcomeFooter}">This is an automated message, please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+
+</html>

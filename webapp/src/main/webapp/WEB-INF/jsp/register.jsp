@@ -5,7 +5,8 @@
 <html>
 <head>
     <title><spring:message code="register.title"/></title>
-    <link rel="stylesheet" href="<c:url value='${pageContext.request.contextPath}/css/forms.css' />" />
+    <jsp:include page="/WEB-INF/fragments/head.jsp" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/forms.css" />
 </head>
 <body>
 
@@ -22,9 +23,9 @@
 
         <div class="form-group">
             <form:label path="username" cssClass="form-label">
-                <spring:message code="register.form.username"/>
+                <spring:message code="register.form.email"/>
             </form:label>
-            <spring:message var="userHint" code="register.form.hint.username"/>
+            <spring:message var="userHint" code="register.form.hint.email"/>
             <form:input path="username" cssClass="form-input" placeholder="${userHint}"/>
             <form:errors path="username" cssClass="form-error" element="div"/>
         </div>
@@ -37,19 +38,32 @@
             <form:errors path="password" cssClass="form-error" element="div"/>
         </div>
 
-        <div class="form-group">
-            <form:label path="repeatPassword" cssClass="form-label">
-                <spring:message code="register.form.repeatpassword"/>
-            </form:label>
-            <form:password path="repeatPassword" cssClass="form-input"/>
-            <form:errors path="repeatPassword" cssClass="form-error" element="div"/>
-        </div>
+<%--        <div class="form-group">--%>
+<%--            <form:label path="repeatPassword" cssClass="form-label">--%>
+<%--                <spring:message code="register.form.repeatpassword"/>--%>
+<%--            </form:label>--%>
+<%--            <form:password path="repeatPassword" cssClass="form-input"/>--%>
+<%--            <form:errors path="repeatPassword" cssClass="form-error" element="div"/>--%>
+<%--        </div>--%>
 
         <div class="form-submit-highlight">
             <input type="submit" value="<spring:message code='register.form.submit'/>" class="btn-submit"/>
         </div>
 
     </form:form>
+
+    <div class="form-back-links">
+        <c:url value="/login" var="registerUrl" />
+        <a href="${registerUrl}" class="form-btn-back">
+            ← <spring:message code="login.back.register" />
+        </a>
+
+        <c:url value="/" var="indexUrl" />
+        <a href="${indexUrl}" class="form-btn-back">
+            → <spring:message code="login.back.index"  />
+        </a>
+    </div>
+
 </div>
 
 </body>

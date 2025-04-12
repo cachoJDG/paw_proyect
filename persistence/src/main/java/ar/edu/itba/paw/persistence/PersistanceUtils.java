@@ -1,27 +1,71 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.Session;
-import ar.edu.itba.paw.models.Sports;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 import org.springframework.jdbc.core.RowMapper;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.UUID;
 
 public class PersistanceUtils {
 
     public static final RowMapper<User> USER_MAPPER = (rs, rowNum) ->
-            new User(rs.getString("mail"), rs.getLong("u_id"), rs.getString("password"),
+            new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),
                     rs.getString("firstname"), rs.getString("lastname"), rs.getDate("birthdate"), rs.getString("gender"),
                     rs.getString("u_language"), rs.getLong("image_id"));
 
     public static final RowMapper<Session> SESSION_MAPPER = (rs, rowNum) ->
-            new Session(rs.getLong("creator_id"),
+            new Session(rs.getObject("creator_id", UUID.class),
                     rs.getString("description"),
                     rs.getString("location"),
                     Sports.valueOf(rs.getString("sport")),
                     rs.getLong("s_id"),
                     LocalDate.parse(rs.getDate("date_created").toString()),
                     rs.getShort("max_participants"));
+
+    public static User getUserFromRs(ResultSet rs, int rowNum) throws SQLException {
+        return new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),
+                rs.getString("firstname"), rs.getString("lastname"), rs.getDate("birthdate"), rs.getString("gender"),
+                rs.getString("u_language"), rs.getLong("image_id"));
+    }
+
+
+    public static Session getSessionFromRs(ResultSet rs, int rowNum) throws SQLException {
+        return new Session(rs.getObject("creator_id", UUID.class),
+                rs.getString("description"),
+                rs.getString("location"),
+                Sports.valueOf(rs.getString("sport")),
+                rs.getLong("s_id"),
+                LocalDate.parse(rs.getDate("date_created").toString()),
+                rs.getShort("max_participants"));
+    }
+
+    public static Football_Event getFootballEventFromRs(ResultSet rs, int rowNum) throws SQLException {
+        return new Football_Event(rs.getLong("ev_id"),
+                rs.getObject("u_id", UUID.class),
+                rs.getInt("goals"),
+                rs.getInt("assists"),
+                rs.getInt("team"),
+                rs.getString("card_status"),
+                rs.getInt("minutes_played"));
+    }
+    public static final RowMapper<SessionStats> SESSION_STATS_MAPPER = (rs, rowNum) -> {
+        SessionStats stats = new SessionStats();
+
+        stats.setS_id(rs.getLong("s_id"));
+        stats.setU_id(rs.getObject("u_id", UUID.class));
+        stats.setGoals(rs.getInt("goals"));
+        stats.setAssists(rs.getInt("assists"));
+        stats.setMinutes_played(rs.getInt("minutes_played"));
+        stats.setYellow_cards(rs.getInt("yellow_cards"));
+        stats.setRed_cards(rs.getInt("red_cards"));
+        stats.setParticipations(rs.getInt("participations"));
+        stats.setWins(rs.getInt("wins"));
+        stats.setDefeats(rs.getInt("defeats"));
+        stats.setWinrate(rs.getDouble("winrate"));
+
+        return stats;
+    };
+
 }

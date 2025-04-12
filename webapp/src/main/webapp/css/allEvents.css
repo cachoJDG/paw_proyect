@@ -1,0 +1,207 @@
+/* General */
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(to bottom right, #1e1e2f, #12121c);
+    color: white;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Header - más compacto */
+header {
+    width: 100%;
+    padding: 15px 0; /* antes 30px */
+    background: rgba(255, 255, 255, 0.03); /* más sutil */
+    backdrop-filter: blur(6px);
+    text-align: center;
+    font-size: 1.8em; /* antes 2.5em */
+    font-weight: 600;
+    letter-spacing: 1px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Container */
+.container {
+    max-width: 1200px;
+    width: 90%;
+    margin: 40px auto;
+    padding: 40px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.3);
+}
+
+/* Botón de crear evento */
+.create-event-btn {
+    display: block;
+    margin: 0 auto 40px auto; /* centers horizontally + keeps spacing below */
+    background: linear-gradient(135deg, #00c6ff, #0072ff);
+    color: white;
+    padding: 15px 40px;
+    border: none;
+    border-radius: 30px;
+    font-size: 1.2em;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 114, 255, 0.4);
+    transition: all 0.3s ease-in-out;
+    text-transform: uppercase;
+}
+
+.create-event-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 10px 25px rgba(0, 114, 255, 0.6);
+}
+
+/* Grid */
+.events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 40px;
+}
+
+.event-card {
+    position: relative;
+    background: rgba(10, 20, 40, 0.8);
+    border-radius: 20px;
+    padding: 32px;
+    /*margin: 40px auto;*/
+    max-width: 720px;
+    width: 90%;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 20px 60px rgba(0, 0, 50, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e0f0ff;
+    font-family: 'Segoe UI', sans-serif;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.event-card::before {
+    content: "";
+    position: absolute;
+    top: -100px;
+    left: -100px;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle at center, #1e3c72, #2a5298);
+    opacity: 0.25;
+    transform: rotate(45deg);
+    z-index: 0;
+}
+
+.event-card h2 {
+    font-size: 2.3rem;
+    margin-bottom: 20px;
+    color: #66d9ef;
+    z-index: 1;
+    position: relative;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.event-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    z-index: 1;
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.event-details p {
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.6;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.event-details strong {
+    color: #ffffff;
+    font-weight: 600;
+    margin-right: 6px;
+}
+
+.join-btn {
+    padding: 14px 36px;
+    background: linear-gradient(to right, #00c6ff, #0072ff);
+    color: white;
+    font-size: 1.15rem;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    font-weight: bold;
+    text-transform: uppercase;
+    transition: background 0.3s ease, transform 0.2s ease;
+    z-index: 1;
+    position: relative;
+    box-shadow: 0 10px 20px rgba(0, 114, 255, 0.4);
+}
+
+.join-btn:hover {
+    background: linear-gradient(to right, #0072ff, #00c6ff);
+    transform: scale(1.03);
+}
+
+@media (max-width: 600px) {
+    .event-details {
+        grid-template-columns: 1fr;
+    }
+
+    .join-btn {
+        width: 100%;
+        padding: 14px;
+    }
+
+    .event-card h2 {
+        font-size: 1.8rem;
+    }
+
+    .event-card {
+        padding: 24px;
+    }
+
+}
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 30px;
+    background: linear-gradient(135deg, #5e5e5e, #333333);
+    color: white;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: 600;
+    text-transform: uppercase;
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    text-decoration: none;
+    margin-right: 20px;
+    margin-bottom: 40px;
+}
+
+.back-btn::before {
+    content: "←";
+    font-size: 1.3rem;
+}
+
+.back-btn:hover {
+    transform: translateX(-5px);
+    background: linear-gradient(135deg, #6e6e6e, #444444);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+/* --- Aquí después adaptaremos el estilo de <t:eventCard> con glass y sombras suaves --- */
+

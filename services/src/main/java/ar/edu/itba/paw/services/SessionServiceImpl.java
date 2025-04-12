@@ -2,23 +2,21 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.SessionService;
 
-import ar.edu.itba.paw.models.Session;
-import ar.edu.itba.paw.models.SessionDetails;
-import ar.edu.itba.paw.models.Sports;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class SessionServiceImpl implements SessionService {
 
     private final SessionDao sessionDao;
-
     private final UserServiceImpl userService;
+
     @Autowired
     public SessionServiceImpl(final SessionDao sessionDao, final UserServiceImpl userService) {
         this.sessionDao = sessionDao;
@@ -26,17 +24,17 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public Optional<Session> createSession(long creator_ID, String description, String location, Sports sport, short max_players) {
+    public Optional<Session> createSession(UUID creator_ID, String description, String location, Sports sport, int max_players) {
         return sessionDao.create(creator_ID, description, location, sport, max_players);
     }
 
     @Override
-    public Optional<Session> createSession(long creator_ID, String description, String location, String sport, short max_players) {
+    public Optional<Session> createSession(UUID creator_ID, String description, String location, String sport, int max_players) {
         return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport), max_players);
     }
 
     @Override
-    public Optional<Session> createSession(String username, String description, String location, Sports sport, short max_players) {
+    public Optional<Session> createSession(String username, String description, String location, Sports sport, int max_players) {
 //        Optional<User> creator = userService.findUserByUsername(username);
 //        if(creator.isEmpty()){
 //            creator = userService.createUser(username);
@@ -50,7 +48,6 @@ public class SessionServiceImpl implements SessionService {
         return Optional.empty();
     }
 
-
     @Override
     public Optional<Session> findSessionById(long id) {
         return sessionDao.findSessionById(id);
@@ -62,7 +59,7 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public boolean joinSession(long userId, long sessionId) {
+    public boolean joinSession(UUID userId, long sessionId) {
 
         if (isUserJoinedInSession(userId, sessionId)) {
             return false;
@@ -72,12 +69,12 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public boolean isUserJoinedInSession(long userId, long sessionId) {
+    public boolean isUserJoinedInSession(UUID userId, long sessionId) {
         return sessionDao.isUserJoinedInSession(userId, sessionId);
     }
 
     @Override
-    public List<Long> getUserSessionsIDs(long userId) {
+    public List<Long> getUserSessionsIDs(UUID userId) {
         return sessionDao.getUserSessionsIDs(userId);
     }
 
@@ -91,5 +88,13 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.getAllSession();
     }
 
+    @Override
+    public User getSessionCreator(long sessionId) {
+        return sessionDao.getSessionCreator(sessionId);
+    }
 
+    @Override
+    public List<SessionStats> getSessionStats(long sessionId) {
+        return sessionDao.getSessionStats(sessionId);
+    }
 }

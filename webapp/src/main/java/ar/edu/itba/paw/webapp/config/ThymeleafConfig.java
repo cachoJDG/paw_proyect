@@ -7,13 +7,14 @@ import org.thymeleaf.spring5.SpringTemplateEngine;
 import org.thymeleaf.spring5.templateresolver.SpringResourceTemplateResolver;
 import org.thymeleaf.templatemode.TemplateMode;
 
+
 @Configuration
 public class ThymeleafConfig {
-    // Como procesar las plantillas
+    // Como procesar las plantillas html
     @Bean
     public SpringResourceTemplateResolver templateResolver() {
         SpringResourceTemplateResolver templateResolver = new SpringResourceTemplateResolver();
-        templateResolver.setPrefix("/WEB-INF/templates/");
+        templateResolver.setPrefix("classpath:/templates/");
         templateResolver.setSuffix(".html");
         templateResolver.setTemplateMode(TemplateMode.HTML);
         templateResolver.setCacheable(false);
@@ -27,4 +28,5 @@ public class ThymeleafConfig {
         templateEngine.setEnableSpringELCompiler(true);
         return templateEngine;
     }
+
 }

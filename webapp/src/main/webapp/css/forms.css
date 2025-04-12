@@ -64,6 +64,31 @@ form .form-group {
     background: #3a3a3a;
 }
 
+
+.form-back-links {
+    display: flex;
+    justify-content: center; /* Centra los enlaces en el contenedor */
+    gap: 20px;               /* Espacio entre los botones */
+    margin-top: 20px;
+}
+
+.form-btn-back {
+    display: inline-block;
+    padding: 10px 20px;
+    border: 2px solid #66d9ef;  /* borde celeste */
+    border-radius: 30px;
+    color: #66d9ef;             /* texto celeste */
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.95rem;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.form-btn-back:hover {
+    background-color: #66d9ef;  /* fondo celeste en hover */
+    color: #ffffff;             /* texto blanco en hover */
+}
+
 /* ---------- Textarea específico ---------- */
 .form-textarea {
     resize: vertical;
@@ -95,7 +120,7 @@ form .form-group {
     width: 100%;
     padding: 15px;
     background-color: #3498db;
-    color: #000;
+    color: #fff;
     border: none;
     border-radius: 30px;
     font-weight: bold;
@@ -124,9 +149,18 @@ form .form-group {
 
 .form-submit-highlight .btn-submit {
     background-color: #3498db;
-    color: #0c0c0c;
+    color: #fff;
 }
 
 .form-submit-highlight .btn-submit:hover {
     background-color: #2980b9;
+}
+
+
+.form-container-inner {
+    background: #000 !important;         /* Fondo negro puro */
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(255, 204, 0, 0.15);
+    color: #fff;
 }

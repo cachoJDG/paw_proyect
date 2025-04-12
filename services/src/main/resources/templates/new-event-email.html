@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' cid:; style-src 'self' 'unsafe-inline';">
+    <title th:text="${newEventTitle}">New Event Created</title>
+    <style th:utext="${emailCss}">
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 th:text="${newEventTitle}">New Event Created!</h1>
+        </div>
+
+        <div class="content">
+            <p><span th:text="${newEventGreeting}">Hello competitor@mail.com,</span></p>
+            <p th:text="${newEventNewEvent}">A new event has been created in your session!</p>
+
+            <div class="highlight">
+                <p><strong th:text="${newEventEventDetails}">Event Details:</strong></p>
+                <ul>
+                    <li><span th:text="${newEventLocation}">Location: Location</span></li>
+                    <li><span th:text="${newEventDate}">Date: Date</span></li>
+                    <li><span th:text="${newEventMaxParticipants}">Max Participants: Max Players</span></li>
+                </ul>
+            </div>
+
+            <p th:text="${newEventViewEvents}">Click the button below to view all events in this session:</p>
+            <div class="button-container">
+                <a th:href="@{${#strings.escapeJavaScript(baseUrl)} + '/session/' + ${sessionId} + '/events/'}"
+                    class="action-button" th:text="${newEventViewEventsButton}">View
+                    Events</a>
+            </div>
+
+            <p th:text="${newEventTeam}">The ST&M Team</p>
+            <div class="logo-container">
+                <img src="cid:logo" alt="ST&M Logo" class="logo" />
+            </div>
+        </div>
+
+        <div class="footer">
+            <p th:text="${newEventFooter}">This is an automated message, please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+
+</html>
