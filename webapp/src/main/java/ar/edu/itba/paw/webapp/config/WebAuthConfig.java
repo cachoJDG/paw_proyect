@@ -1,3 +1,4 @@
+
 package ar.edu.itba.paw.webapp.config;
 
 import ar.edu.itba.paw.webapp.auth.PawUserDetailsService;
@@ -58,6 +59,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .invalidSessionUrl("/login")
                 .and().authorizeRequests()
                     .antMatchers("/login", "/register").anonymous()
+                    //.antMatchers("/session/{id}/events/create").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #pat)")
+
+
                     // .antMatchers("/admin/**").hasRole("ADMIN") Lo dejo como ejemplo de como seria una de estas
                     .antMatchers("/session/create", "/session/*/join/**", "/session/*/stats/**").authenticated()
                     .antMatchers("/session/").permitAll()//por ahora esto esta para que los invitados puedan ver las sesiones
