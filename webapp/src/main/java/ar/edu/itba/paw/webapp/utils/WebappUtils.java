@@ -12,11 +12,19 @@ import java.util.function.Function;
 public class WebappUtils {
 
     public static PawAuthUser getLoggedUser() {
+        System.out.println("PRINCIPAL" + SecurityContextHolder.getContext().getAuthentication().getPrincipal());
         return (PawAuthUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 
+
     public static Optional<PawAuthUser> getOptionalLoggedUser() {
-        return Optional.ofNullable((PawAuthUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal());
+        Object o = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if(o instanceof PawAuthUser) {
+            return Optional.of((PawAuthUser) o);
+        }
+        else {
+            return Optional.empty();
+        }
     }
 
     public static Function<List<String>, Map<Integer,List<UUID>>> getTeamsMapper() {

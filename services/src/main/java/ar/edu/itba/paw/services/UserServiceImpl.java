@@ -35,9 +35,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Optional<User> findUserByUsername(String username) {
-       Optional<User> u = userDao.findByUsername(username);
-       System.out.println(u.get());
-       return u;
+        return userDao.findByUsername(username);
     }
 
 

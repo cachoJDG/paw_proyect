@@ -2,9 +2,12 @@ package ar.edu.itba.paw.webapp.config;
 
 import ar.edu.itba.paw.webapp.auth.PawUserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.core.io.Resource;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -20,10 +23,14 @@ import java.util.concurrent.TimeUnit;
 @Configuration
 @EnableWebSecurity
 @ComponentScan("ar.edu.itba.paw.webapp.auth")
+@PropertySource("classpath:application.properties")
 public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     private final UserDetailsService userDetailsService;
     private final PasswordEncoder passwordEncoder;
+
+    @Value("${spring.security.rememberme.key}")
+    private String rememberMeKey;
 
     @Autowired
     public WebAuthConfig(UserDetailsService userDetailsService,
@@ -51,12 +58,13 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .invalidSessionUrl("/login")
                 .and().authorizeRequests()
                     .antMatchers("/login", "/register").anonymous()
-
-                    .antMatchers("/session/").permitAll()//por ahora esto esta para que los invitados puedan ver las sesiones
-                    .antMatchers("/session/{id}").permitAll() //y temporalmente unirse a ellas, este tendriamos que chequear para las privadas como hacemos
                     // .antMatchers("/admin/**").hasRole("ADMIN") Lo dejo como ejemplo de como seria una de estas
+                    .antMatchers("/session/create", "/session/*/join/**", "/session/*/stats/**").authenticated()
+                    .antMatchers("/session/").permitAll()//por ahora esto esta para que los invitados puedan ver las sesiones
+                    .antMatchers("/session/{id:[\\d+]}").permitAll() //y temporalmente unirse a ellas, este tendriamos que chequear para las privadas como hacemos
+                    .antMatchers("/**").authenticated()
 
-                    //.antMatchers("/**").authenticated()
+
                 .and().formLogin()
                     .loginPage("/login")
                     .usernameParameter("username")
@@ -65,7 +73,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .and().rememberMe()
                     .rememberMeParameter("rememberme")
                     .userDetailsService(userDetailsService)
-                    .key("mysupersecretketthatnobodyknowsabout")
+                    .key(rememberMeKey)
                     .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30))
                 .and().logout()
                     .logoutUrl("/logout")

@@ -49,7 +49,14 @@ public class SessionController {
     {
         final ModelAndView mav = new ModelAndView("session/allSessions");
         mav.addObject("sessions", sessionService.getAllSession());
-        mav.addObject("userSessions", sessionService.getUserSessionsIDs(WebappUtils.getLoggedUser().getU_id()));
+        Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
+        if(loggedUser.isPresent()){
+            mav.addObject("userSessions", sessionService.getUserSessionsIDs(loggedUser.get().getU_id()));
+        }
+        else{
+            mav.addObject("userSessions", Collections.emptyList());
+        }
+
         return mav;
     }
 
