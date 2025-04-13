@@ -20,10 +20,12 @@
 </header>
 
 <div class="container">
-    <button class="create-event-btn"
-            onclick="window.location.href='<c:url value='/session/${sessionId}/events/create'/>'">
-        <spring:message code="event.createNewEvent" />
-    </button>
+    <c:if test="${isCreator}">
+        <button class="create-event-btn"
+                onclick="window.location.href='<c:url value='/session/${sessionId}/events/create'/>'">
+            <spring:message code="event.createNewEvent" />
+        </button>
+    </c:if>
     <a href="<c:url value='/session/' />" class="back-btn">
         <spring:message code="session.details.back"/>
     </a>

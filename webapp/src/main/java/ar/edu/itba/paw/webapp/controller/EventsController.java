@@ -46,6 +46,8 @@ public class EventsController {
     public ModelAndView listEvents(@PathVariable("sessionId") long sessionId) {
 
         ModelAndView mav = new ModelAndView("events/AllEvents");
+        mav.addObject("isCreator", sessionService.getSessionCreator(sessionId).
+                getU_id().equals(WebappUtils.getLoggedUser().getU_id()));
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
         // mav.addObject("already_joined", eventsService.isInEvent()) LA IDEA ES PARA
         // QUE NO SE PUEDA UNIR AL MISMO EVENTO
@@ -213,6 +215,8 @@ public class EventsController {
         mav.addObject("sessionId", sessionId);
 
         List<UserWithStats> peopleWithStats = eventsService.getAlldata(eventId);
+
+
 
         mav.addObject("peopleWithStats", peopleWithStats);
 
