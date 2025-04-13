@@ -14,13 +14,15 @@ import ar.edu.itba.paw.webapp.form.SessionCreateForm;
 import ar.edu.itba.paw.webapp.form.UserForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 
 
@@ -46,6 +48,28 @@ public class SessionController {
         this.mailService = mailService;
         this.imageService = imageService;
     }
+    @RequestMapping(path = "/{sessionId}/image", method = RequestMethod.POST)
+    public ModelAndView addSessionImage(@PathVariable("sessionId") final long sessionId,
+                                        @RequestParam("image") final MultipartFile image) {
+        System.out.println("CONTROLLER");
+        System.out.println("IMAGE: " + image.getOriginalFilename());
+        imageService.uploadSessionImage(sessionId,image);
+        return new ModelAndView("redirect:/session/" + sessionId);
+    }
+    @RequestMapping(path = "/{sessionId}/image", method = RequestMethod.GET)
+    public ResponseEntity<byte[]> getSessionImage(@PathVariable("sessionId") final long sessionId) {
+        // Retrieve the image (for example, as a byte array)
+        final byte[] imageBytes = imageService.getSessionImage(sessionId);
+        System.out.println(Arrays.toString(imageBytes));
+        if (imageBytes == null) {
+            return ResponseEntity.notFound().build();
+        }
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.IMAGE_JPEG); // or the correct type
+        return new ResponseEntity<>(imageBytes, headers, HttpStatus.OK);
+    }
+
+
 
     @RequestMapping( method = RequestMethod.GET)
     public ModelAndView allSessions()
