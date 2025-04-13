@@ -5,6 +5,7 @@ import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 
+import ar.edu.itba.paw.webapp.form.UserDetailsForm;
 import ar.edu.itba.paw.webapp.form.UserForm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -45,10 +46,28 @@ public class HelloWorldController {
     }
 
     @GetMapping("/{id}")
-    public ModelAndView profile(@PathVariable UUID id) {
+    public ModelAndView profile(@PathVariable UUID id,
+            @ModelAttribute("UserDetailsForm") final UserDetailsForm form) {
         final ModelAndView mav = new ModelAndView("profile");
         mav.addObject("user", userService.findUserById(id).orElseThrow(UserNotfoundException::new));
+        mav.addObject("userDetailsForm", form);
         return mav;
+    }
+
+    @RequestMapping(value = "/{id}/details", method = RequestMethod.POST)
+    public ModelAndView details(@PathVariable UUID id, @ModelAttribute("UserDetailsForm") final UserDetailsForm form,
+                                final BindingResult errors) {
+        if (errors.hasErrors()) {
+            return profile(id,form);
+        }
+
+        if(userService.updateUserDetails(id, form.getPassword(), form.getFirstName(),
+                form.getLastName(), form.getGender(), form.getBirthDate())) {
+            return new ModelAndView("redirect:/" + id);
+        }
+        else {
+            throw new UserNotfoundException();
+        }
     }
 
     @RequestMapping(value = "/login", method = RequestMethod.GET)
