@@ -3,15 +3,15 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.PropertyResolver;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
-import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 
 
 import javax.sql.DataSource;
+import java.time.LocalDate;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -22,14 +22,16 @@ public class UserDaoImpl implements UserDao {
 
     private final SimpleJdbcInsert insertUser;
     private final JdbcTemplate jdbcTemplate;
+    private final PropertyResolver propertyResolver;
 
 
     @Autowired
-    public UserDaoImpl(final DataSource dataSource) {
+    public UserDaoImpl(final DataSource dataSource, PropertyResolver propertyResolver) {
         jdbcTemplate = new JdbcTemplate(dataSource);
         insertUser = new SimpleJdbcInsert(jdbcTemplate)
                 .withTableName("user_accounts")
                 .usingGeneratedKeyColumns("u_id");
+        this.propertyResolver = propertyResolver;
     }
 
     //Should receive all fields (password... y toda la bola)
@@ -70,6 +72,19 @@ public class UserDaoImpl implements UserDao {
     public Optional<User> findByUsername(final String username) {
         Optional<User> u = jdbcTemplate.query("SELECT * FROM user_accounts WHERE mail = ?",new Object[]{username} ,PersistanceUtils.USER_MAPPER).stream().findFirst();
         return u;
+    }
+
+    @Override
+    public boolean updateUserDetails(UUID id, String password, String firstName, String lastName, String gender, LocalDate birthDate) {
+        String sql = "UPDATE user_accounts SET password = ?, firstname = ?, lastname = ?, gender = ?, birthdate = ? WHERE u_id = ?";
+
+        try {
+            jdbcTemplate.update(sql,password, firstName,lastName,gender,birthDate,id);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+
     }
 
 }
