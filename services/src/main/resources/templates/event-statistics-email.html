@@ -6,8 +6,7 @@
     <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; img-src 'self' cid:; style-src 'self' 'unsafe-inline';">
     <title th:text="${statsTitle}">Event Statistics</title>
-    <style th:utext="${emailCss}">
-    </style>
+    <link rel="stylesheet" th:href="@{/css/email.css}" />
 </head>
 
 <body>
@@ -28,6 +27,10 @@
             </div>
 
             <p th:text="${statsViewDashboard}">You can view more detailed statistics through your dashboard.</p>
+            <div class="button-container">
+                <a th:href="@{${#strings.escapeJavaScript(baseUrl)} + '/session'}" class="action-button"
+                    th:text="${statsViewDashboard}">View Dashboard</a>
+            </div>
 
             <p th:text="${statsTeam}">The ST&M Team</p>
             <div class="logo-container">
