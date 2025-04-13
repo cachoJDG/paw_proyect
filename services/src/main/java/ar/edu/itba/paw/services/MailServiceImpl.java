@@ -275,7 +275,8 @@ public class MailServiceImpl implements MailService {
             context.setVariable("baseUrl", baseUrl);
 
             context.setVariable("statsTitle", messageSource.getMessage("stats.email.title", null, locale));
-            context.setVariable("statsGreeting", messageSource.getMessage("stats.email.greeting", null, locale));
+            context.setVariable("statsGreeting",
+                    messageSource.getMessage("stats.email.greeting", new Object[] { to }, locale));
             context.setVariable("statsIntro", messageSource.getMessage("stats.email.stats.intro", null, locale));
             context.setVariable("statsEventName",
                     messageSource.getMessage("stats.email.event.name", new Object[] { eventName }, locale));

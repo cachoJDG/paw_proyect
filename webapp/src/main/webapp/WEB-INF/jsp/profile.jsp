@@ -2,7 +2,8 @@
     <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
         <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
             <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
-                <html>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<html>
 
                 <head>
                     <title>
@@ -144,6 +145,27 @@
                                         </c:otherwise>
                                     </c:choose>
                                 </div>
+                            </div>
+                            <div class="profile-field">
+                                <c:url value="/${user.u_id}/details" var="postPath"/>
+                                <form:form modelAttribute="UserDetailsForm" action="${postPath}" method="post">
+                                <div class="profile-value">
+                                    <c:url var="changePassword" value="/${user.u_id}/details"/>
+                                    <h1>Change first name</h1>
+                                    <label>
+                                        <input type="text" name="firstName"/>
+                                    </label>
+                                    <h1>Change password</h1>
+                                        <label>
+                                            <input type="text" name="password"/>
+                                        </label>
+                                    <h1>Change password</h1>
+                                    <label>
+                                        <input type="text" name="repeatPassword"/>
+                                    </label>
+                                        <input type="submit" value="changePassword" class="btn-submit"/>
+                                </div>
+                                </form:form>
                             </div>
                         </div>
                     </div>

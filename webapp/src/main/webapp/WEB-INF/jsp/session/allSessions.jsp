@@ -53,7 +53,9 @@
                                     <spring:message code="session.all.title" /> 🏆
                                 </h1>
                                 <div class="user-info">
-                                    <span class="user-email">Hello, ${loggedUser.mail}</span>
+                                    <span class="user-email">
+                                        <spring:message code="user.greeting" arguments="${loggedUser.mail}" />
+                                    </span>
                                     <a href="<c:url value='/${loggedUser.u_id}'/>" class="profile-button"
                                         title="<spring:message code='profile.title' />">
                                         <i class="fas fa-user"></i>

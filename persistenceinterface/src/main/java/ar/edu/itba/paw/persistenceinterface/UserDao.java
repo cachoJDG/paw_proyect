@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistenceinterface;
 
 import ar.edu.itba.paw.models.User;
 
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -10,4 +11,6 @@ public interface UserDao {
    Optional<User> findById(final UUID id);
 
     Optional<User> findByUsername(String username);
+
+    boolean updateUserDetails(UUID id, String encode, String firstName, String lastName, String gender, LocalDate birthDate);
 }
