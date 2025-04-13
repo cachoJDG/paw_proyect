@@ -1,4 +1,5 @@
 
+
 package ar.edu.itba.paw.webapp.config;
 
 import ar.edu.itba.paw.webapp.auth.PawUserDetailsService;
@@ -54,18 +55,20 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     //permiso para acceder a ese recurso (ejemplo un rol USER intenta entrar a /admin que le pide rol ADMIN)
     @Override
     protected void configure(final HttpSecurity http) throws Exception {
+
         HttpSecurity disable = http.userDetailsService(userDetailsService)
                 .sessionManagement()
                 .invalidSessionUrl("/login")
                 .and().authorizeRequests()
                     .antMatchers("/login", "/register").anonymous()
-                    //.antMatchers("/session/{id}/events/create").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #pat)")
+                    .antMatchers("/session/{id}/events/create").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
 
 
                     // .antMatchers("/admin/**").hasRole("ADMIN") Lo dejo como ejemplo de como seria una de estas
                     .antMatchers("/session/create", "/session/*/join/**", "/session/*/stats/**").authenticated()
                     .antMatchers("/session/").permitAll()//por ahora esto esta para que los invitados puedan ver las sesiones
                     .antMatchers("/session/{id:[\\d+]}").permitAll() //y temporalmente unirse a ellas, este tendriamos que chequear para las privadas como hacemos
+                    .antMatchers("/").permitAll()
                     .antMatchers("/**").authenticated()
 
 
@@ -89,6 +92,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     @Override
     public void configure(final WebSecurity web) throws Exception {
         web.ignoring()
-                .antMatchers("/css/**", "/js/**", "/img/**", "/favicon.ico", "/error/**");
+                .antMatchers("/css/**", "/js/**", "/images/**", "/favicon.ico", "/error/**");
     }
 }
