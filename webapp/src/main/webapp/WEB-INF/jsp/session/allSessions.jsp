@@ -29,7 +29,8 @@
                         </head>
 
                         <body>
-
+                        <!-- Add this at the beginning of your allSessions.jsp body -->
+                        <div style="display:block">Loading...</div>
 
                             <style>
                                 /* Apunta específicamente a tu modal y su diálogo */
