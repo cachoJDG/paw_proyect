@@ -62,21 +62,9 @@ CREATE TABLE IF NOT EXISTS event_futbol_stats (
     PRIMARY KEY (ev_id, u_id)
     );
 
---Estadisticas por evento en una sesion de tenis opcion 1
-CREATE TABLE IF NOT EXISTS  event_tennis_stats (
-    ev_id INT REFERENCES event_sport(ev_id),
-    u_id UUID REFERENCES user_accounts(u_id),
-    games_won INT DEFAULT 0,
-    games_lost INT DEFAULT 0,
-    sets_won INT DEFAULT 0,
-    sets_lost INT DEFAULT 0,
-    aces INT DEFAULT 0,
-    double_faults INT DEFAULT 0,
-    PRIMARY KEY (ev_id, u_id)
-);
 
--- Estadisticas por evento en una sesion de tenis opcion 2
-CREATE TABLE IF NOT EXISTS event_tennis_stats_2 (
+-- Estadisticas por evento en una sesion de tenis
+CREATE TABLE IF NOT EXISTS event_tennis_stats (
     ev_id INT REFERENCES event_sport(ev_id),
     u_id UUID REFERENCES user_accounts(u_id),
     number_of_set INT DEFAULT 0, --La idea es decir cuantos games hice en cada set diferencio por el set
@@ -94,7 +82,7 @@ CREATE TABLE IF NOT EXISTS event_tennis_stats_2 (
 -- Vista mia general
 CREATE OR REPLACE VIEW user_tennis_stats AS
 SELECT
-    ett.u_id,
+    ets.u_id,
 
     COUNT(*) AS total_sets_played,
     SUM(set_won) AS total_sets_won,
@@ -117,9 +105,9 @@ SELECT
                 END, 2
     ) AS winrate_percentage
 
-FROM event_tennis_stats_2 ett
-         JOIN event_sport es ON ett.ev_id = es.ev_id
-GROUP BY ett.u_id;
+FROM event_tennis_stats ets
+         JOIN event_sport es ON ets.ev_id = es.ev_id
+GROUP BY ets.u_id;
 
 
 
