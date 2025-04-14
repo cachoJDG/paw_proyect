@@ -62,6 +62,65 @@ CREATE TABLE IF NOT EXISTS event_futbol_stats (
     PRIMARY KEY (ev_id, u_id)
     );
 
+--Estadisticas por evento en una sesion de tenis opcion 1
+CREATE TABLE IF NOT EXISTS  event_tennis_stats (
+    ev_id INT REFERENCES event_sport(ev_id),
+    u_id UUID REFERENCES user_accounts(u_id),
+    games_won INT DEFAULT 0,
+    games_lost INT DEFAULT 0,
+    sets_won INT DEFAULT 0,
+    sets_lost INT DEFAULT 0,
+    aces INT DEFAULT 0,
+    double_faults INT DEFAULT 0,
+    PRIMARY KEY (ev_id, u_id)
+);
+
+-- Estadisticas por evento en una sesion de tenis opcion 2
+CREATE TABLE IF NOT EXISTS event_tennis_stats_2 (
+    ev_id INT REFERENCES event_sport(ev_id),
+    u_id UUID REFERENCES user_accounts(u_id),
+    number_of_set INT DEFAULT 0, --La idea es decir cuantos games hice en cada set diferencio por el set
+    games_won INT DEFAULT 0,
+    games_lost INT DEFAULT 0,
+    set_won INT DEFAULT 0, -- 1 = set won, 0 = set lost
+    aces INT DEFAULT 0,
+    double_faults INT DEFAULT 0,
+    tiebreak_points_won INT DEFAULT 0, --TENGO QUE CHEQUEAR Q SI PERDI LOS MISMOS GAMES QUE GANE CARGAR EL TIEBREAK
+    tiebreak_points_lost INT DEFAULT 0,
+
+    PRIMARY KEY (ev_id, u_id)
+);
+
+-- Vista mia general
+CREATE OR REPLACE VIEW user_tennis_stats AS
+SELECT
+    ett.u_id,
+
+    COUNT(*) AS total_sets_played,
+    SUM(set_won) AS total_sets_won,
+    COUNT(*) - SUM(set_won) AS total_sets_lost,
+
+    SUM(tiebreak_points_won) AS total_tiebreak_points_won,
+    SUM(tiebreak_points_lost) AS total_tiebreak_points_lost,
+
+
+    SUM(games_won) AS total_games_won,
+    SUM(games_lost) AS total_games_lost,
+
+    SUM(aces) AS total_aces,
+    SUM(double_faults) AS total_double_faults,
+
+    ROUND(
+            CASE
+                WHEN COUNT(*) = 0 THEN 0
+                ELSE 100.0 * SUM(set_won) / COUNT(*)
+                END, 2
+    ) AS winrate_percentage
+
+FROM event_tennis_stats_2 ett
+         JOIN event_sport es ON ett.ev_id = es.ev_id
+GROUP BY ett.u_id;
+
 
 
 CREATE OR REPLACE VIEW user_futbol_stats AS
