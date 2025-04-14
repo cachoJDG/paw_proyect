@@ -3,6 +3,9 @@
 <%@ taglib uri="http://www.springframework.org/tags" prefix="spring" %>
 <%@ attribute name="user" required="true" type="ar.edu.itba.paw.models.User"%>
 
+<link rel="icon" type="image/x-icon" href="<c:url value='/images/logo.png' />" />
+
+
 <header class="site-header primary-color">
     <div class="header-content">
         <c:url value="/" var="homeUrl"/>
@@ -33,9 +36,26 @@
                              </span>
                         </c:otherwise>
                     </c:choose>
-                    <a href="<c:url value='/${user.u_id}'/>" class="profile-button" title="<spring:message code='profile.title' />">
-                        <i class="fas fa-user"></i>
-                    </a>
+                    <div>
+                    <a href="" class="uk-icon-button" uk-icon="icon: user"></a>
+                        <div uk-dropdown="mode: click">
+                            <ul class="uk-nav uk-dropdown-nav">
+                                <li>
+                                    <a href="<c:url value='${pageContext.request.contextPath}/${user.u_id}'/>">
+                                        <span uk-icon="icon: user" class="uk-margin-small-right"></span>
+                                        <spring:message code="profile.title"/>
+                                    </a>
+                                </li>
+                                <li class="uk-nav-divider"></li>
+                                <li>
+                                    <a href="<c:url value='${pageContext.request.contextPath}/logout'/>">
+                                        <span uk-icon="icon: sign-out" class="uk-margin-small-right"></span>
+                                        <spring:message code="user.logout"/>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                </div>
                 </div>
             </c:otherwise>
 

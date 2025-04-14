@@ -80,3 +80,8 @@
     align-items: center;
     gap: 4px;
 }
+
+.uk-list-none {
+    list-style: none;
+    padding-left: 0;
+}
