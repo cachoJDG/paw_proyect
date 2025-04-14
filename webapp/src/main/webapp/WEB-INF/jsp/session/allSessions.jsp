@@ -5,6 +5,7 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
+<%@ taglib prefix="s" tagdir="/WEB-INF/tags/Sessions" %>
 <html>
 
 <head>
@@ -12,9 +13,9 @@
         <spring:message code="session.all.wTitle" />
     </title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/allSessions.css" />
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/profile.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/sessionCard.css" />
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
@@ -27,7 +28,7 @@
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 </head>
 
-<body>
+<body class="background-color">
 
     <style>
         /* Apunta específicamente a tu modal y su diálogo */
@@ -48,11 +49,6 @@
 
     <l:header user="${loggedUser}" />
     <div class="container">
-        <!-- Botón Create modificado para abrir el modal -->
-        <button class="uk-button uk-button-default" uk-toggle="target: #create-session-modal">
-            <spring:message code="session.all.createSession" />
-        </button>
-
         <c:if test="${empty sessions}">
             <spring:message code="session.all.noSessions" var="noSessionsMessage" />
             <p class="no-sessions-message">
@@ -63,70 +59,7 @@
         <c:if test="${not empty sessions}">
             <div class="sessions-grid">
                 <c:forEach var="session" items="${sessions}">
-                    <div class="session-card">
-                        <h2 class="uk-heading-bullet uk-text-bold uk-text-primary">
-                            <spring:message
-                                code="session.create.form.sport.${fn:toLowerCase(session.session.sport)}" />
-                        </h2>
-                        <c:choose>
-                            <c:when test="${fn:length(session.session.description) > 40}">
-                                <c:out value="${fn:substring(session.session.description, 0, 40)}..." />
-                            </c:when>
-                            <c:otherwise>
-                                <c:out value="${session.session.description}" />
-                            </c:otherwise>
-                        </c:choose>
-                        <div class="session-details">
-                            <c:choose>
-                                <c:when test="${fn:length(session.session.location) > 40}">
-                                    <c:out value="📍 ${fn:substring(session.session.location, 0, 40)}..." />
-                                </c:when>
-                                <c:otherwise>
-                                    <c:out value="📍 ${session.session.location}" />
-                                </c:otherwise>
-                            </c:choose>
-                            <p><strong> 👥 </strong>
-                                <c:out value="${session.session.max_players}" />
-                            </p>
-                            <p><strong> 🕒 </strong>
-                                <c:out value="${session.session.date_created}" />
-                            </p>
-                        </div>
-                        <p class="creator">
-                            <spring:message code="session.all.createdBy" />
-                            <span>
-                                <c:out value="${session.creator.mail}" />
-                            </span>
-                        </p>
-                        <c:choose>
-                            <c:when test="${userSessions.contains(session.session.s_id)}">
-                                <div class="already-joined">
-                                    <span>✔
-                                        <spring:message code="session.all.alreadyjoined" />
-                                    </span>
-                                    <a href="<c:url value='/session/${session.session.s_id}/events/' />"
-                                        class="details-link">➔</a>
-                                </div>
-                            </c:when>
-                            <c:otherwise>
-                                <form action="<c:url value='/session/join/${session.session.s_id}' />" method="post">
-                                    <button type="submit" class="join-btn">
-                                        <spring:message code="session.all.join" />
-                                    </button>
-                                </form>
-                            </c:otherwise>
-                        </c:choose>
-                        <form action="<c:url value='${session.session.s_id}'/>" method="post">
-                            <button type="submit" class="details-btn">
-                                <spring:message code="session.all.details" />
-                            </button>
-                        </form>
-                        <form action="<c:url value='/session/${session.session.s_id}/stats/' />" method="post">
-                            <button type="submit" class="details-stats">
-                                <spring:message code="session.all.stats" />
-                            </button>
-                        </form>
-                    </div>
+                   <s:sessionCard session="${session}" userSessions="${userSessions}"/>
                 </c:forEach>
             </div>
         </c:if>
@@ -144,10 +77,9 @@
             <t:createSessionForm modelAttribute="sessionCreateForm" />
         </div>
     </div>
-
-    <footer>
-        <p>&copy; 2025 SportsTrack&Meet</p>
-    </footer>
+    <a href="#" uk-toggle="target: #create-session-modal" class="floating-button">
+        <span uk-icon="icon: plus; ratio: 1.5"></span>
+    </a>
 
 </body>
 

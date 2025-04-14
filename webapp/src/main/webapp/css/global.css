@@ -13,6 +13,9 @@
 .secondary-color{
     background: #274690;
 }
+.text-primary-color{
+    color: #274690;
+}
 .on-secondary-color{
     color: #f5f3f5;
 }
@@ -20,6 +23,9 @@
 /*Primary Color*/
 .primary-color{
     background: #1b264f
+}
+.text-primary-color{
+    color: #1b264f;
 }
 
 .on-primary-color{
