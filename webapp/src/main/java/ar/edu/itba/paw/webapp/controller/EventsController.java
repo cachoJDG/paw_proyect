@@ -4,10 +4,10 @@ import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserWithStats;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
 import ar.edu.itba.paw.webapp.form.FStatsForm;
+import ar.edu.itba.paw.webapp.form.TStatsForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -20,9 +20,7 @@ import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import ar.edu.itba.paw.models.Football_Event;
-import ar.edu.itba.paw.models.Events;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Controller
 @RequestMapping("/session/{sessionId}/events")
@@ -60,21 +58,29 @@ public class EventsController {
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId,
                                  @PathVariable("eventId") long eventId) {
 
-        return buildEventMatchView(sessionId, eventId, new FStatsForm());
+        return buildFootballMatch(sessionId, eventId, new FStatsForm());
     }
 
     @RequestMapping(value = "/{eventId}", method = RequestMethod.POST)
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
                                  @Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
                                  BindingResult bindingResult) {
-
+        AtomicReference<ModelAndView> modelAndView = new AtomicReference<>(null);
+        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
         if (eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) { //Si ya se unio al evento entonces no lo tengo que crear en la tabla
             return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
         } else {
             eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id()); //Agrego al usario a la tabla de eventos
         }
         if (bindingResult.hasErrors()) {
-            return buildEventMatchView(sessionId, eventId, new FStatsForm());
+            detailsOpt.ifPresent(details -> {
+                Session session = details.getSession();
+                if (session.getSport() == Sports.TENNIS) {
+                    modelAndView.set(buildTennismatch(sessionId, eventId, new TStatsForm()));
+                }
+            });
+
+        return modelAndView.get()!=null ? modelAndView.get() : buildFootballMatch(sessionId, eventId, new FStatsForm());
         }
         //eventsService.updateEvent(eventId, form.getLocation(), form.getScheduledAtAsTimestamp(), form.getMax_participants());
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
@@ -207,7 +213,7 @@ public class EventsController {
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
     }
 
-    private ModelAndView buildEventMatchView(long sessionId, long eventId, FStatsForm fStatsForm) {
+    private ModelAndView buildFootballMatch(long sessionId, long eventId, FStatsForm fStatsForm) {
 
         ModelAndView mav = new ModelAndView("events/eventMatch");
         mav.addObject("fStats", fStatsForm != null ? fStatsForm : new FStatsForm());
@@ -226,6 +232,10 @@ public class EventsController {
         mav.addObject("unasigned", teams.get(0));
 
         return mav;
+    }
+
+    private ModelAndView buildTennismatch(long sessionId, long eventId,TStatsForm form){
+        return new ModelAndView("sports/tennisMatch");
     }
 
 }
