@@ -22,9 +22,8 @@
                         </header>
 
                         <div class="container">
-                            <a href="<c:url value='/session/' />" class="back-btn">
-                                <spring:message code="session.details.back" />
-                            </a>
+                            <a href="<c:url value='/session/' />" class="back-btn"
+                                title="<spring:message code='session.details.back' />"></a>
                             <div class="events-grid">
                                 <c:forEach var="event" items="${events}">
                                     <t:eventCard event="${event}" sessionId="${sessionId}" />

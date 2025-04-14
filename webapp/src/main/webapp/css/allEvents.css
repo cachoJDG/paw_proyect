@@ -240,26 +240,27 @@ a.floating-action-button {
 .back-btn {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 12px 30px;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
     background: linear-gradient(135deg, #5e5e5e, #333333);
     color: white;
-    font-size: 1.1rem;
+    font-size: 1.5rem;
     border: none;
-    border-radius: 30px;
+    border-radius: 50%;
     cursor: pointer;
-    font-weight: 600;
-    text-transform: uppercase;
     transition: all 0.3s ease-in-out;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
     text-decoration: none;
     margin-right: 20px;
     margin-bottom: 40px;
+    padding: 0;
 }
 
 .back-btn::before {
     content: "←";
-    font-size: 1.3rem;
+    font-size: 1.5rem;
+    line-height: 1;
 }
 
 .back-btn:hover {
