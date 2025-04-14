@@ -22,17 +22,21 @@
       <spring:message code="login.form.email"/>
     <label class="form-label">
       <spring:message var="userHint" code="login.form.hint.email"/>
-      <input type="text" name="username" placeholder="<spring:message var="userHint" code="login.form.hint.email"/>"/>
+      <input class="form-input" type="text" name="username" placeholder="${userHint}"/>
     </label>
   </div>
 
 
   <div class="form-group">
     <spring:message code="login.form.password"/>
-    <label class="form-label">
-      <spring:message var="passwordHint" code="login.form.hint.password"/>
-      <input type="password" name="password" placeholder="${passwordHint}"/>
-    </label>
+
+      <label class="form-label">
+
+        <spring:message var="passwordHint" code="login.form.hint.password"/>
+
+        <input class="form-input" type="password" name="password" placeholder="${passwordHint}"/>
+      </label>
+
   </div>
 
   <div>
@@ -40,6 +44,14 @@
       <spring:message code="login.form.rememberme"/>
       <input type="checkbox" name="rememberme"/>
     </label>
+  <c:if test="${error != null}">
+    </div>
+      <label class="form-error">
+        <spring:message code="login.form.loginError"/>
+      </label>
+    <div>
+  </c:if>
+
   </div>
 
   <div class="form-submit-highlight">

@@ -71,8 +71,10 @@ public class HelloWorldController {
     }
 
     @RequestMapping(value = "/login", method = RequestMethod.GET)
-    public ModelAndView loginForm() {
-        return new ModelAndView("login");
+    public ModelAndView loginForm(@RequestParam(value = "error", required = false) String error) {
+        ModelAndView mav = new  ModelAndView("login");
+        mav.addObject("error", error);
+        return mav;
     }
 
 
