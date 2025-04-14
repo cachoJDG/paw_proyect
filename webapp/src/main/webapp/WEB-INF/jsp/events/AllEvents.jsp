@@ -12,6 +12,8 @@
                         <jsp:include page="/WEB-INF/fragments/head.jsp" />
 
                         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/allEvents.css" />
+                        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/events.css" />
+
                     </head>
 
                     <body>
@@ -21,7 +23,7 @@
                             </h1>
                         </header>
 
-                        <div class="container">
+                        <div class="container events-page">
                             <a href="<c:url value='/session/' />" class="back-btn"
                                 title="<spring:message code='session.details.back' />"></a>
                             <div class="events-grid">
