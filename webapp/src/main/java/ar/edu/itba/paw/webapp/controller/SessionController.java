@@ -54,6 +54,7 @@ public class SessionController {
             user.ifPresent(u -> mav.addObject("loggedUser", u));
         } else {
             mav.addObject("userSessions", Collections.emptyList());
+            mav.addObject("loggedUser", null);
         }
 
         return mav;

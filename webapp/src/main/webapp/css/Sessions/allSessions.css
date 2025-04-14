@@ -9,61 +9,41 @@ body {
 }
 
 /* Header */
-header {
-    background: linear-gradient(90deg, #2c3e50, #3498db);
-    padding: 25px 0;
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-}
+/*header {*/
+/*    background: linear-gradient(90deg, #2c3e50, #3498db);*/
+/*    padding: 25px 0;*/
+/*    text-align: center;*/
+/*    position: relative;*/
+/*    overflow: hidden;*/
+/*    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);*/
+/*    display: flex;*/
+/*    justify-content: center;*/
+/*    align-items: center;*/
+/*    flex-direction: column;*/
+/*}*/
 
-.uk-button.uk-button-default {
-    background: linear-gradient(45deg, #3498db, #2980b9);
-    color: white;
-    padding: 15px 40px;
-    border: none;
-    border-radius: 50px;
-    font-size: 1.2em;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    margin-bottom: 30px;
-    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
-    animation: pulse 2s infinite;
-}
+/*.uk-button.uk-button-default {*/
+/*    background: linear-gradient(45deg, #3498db, #2980b9);*/
+/*    color: white;*/
+/*    padding: 15px 40px;*/
+/*    border: none;*/
+/*    border-radius: 50px;*/
+/*    font-size: 1.2em;*/
+/*    font-weight: bold;*/
+/*    text-transform: uppercase;*/
+/*    letter-spacing: 2px;*/
+/*    cursor: pointer;*/
+/*    transition: all 0.3s ease;*/
+/*    margin-bottom: 30px;*/
+/*    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);*/
+/*    animation: pulse 2s infinite;*/
+/*}*/
 
-.uk-button.uk-button-default:hover {
-    transform: translateY(-3px);
-    background: linear-gradient(45deg, #2980b9, #2573a7);
-    box-shadow: 0 6px 20px rgba(52, 152, 219, 0.6);
-}
-
-header h1 {
-    font-size: 2.5em;
-    text-transform: uppercase;
-    letter-spacing: 4px;
-    margin: 0;
-    position: relative;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
-    color: ghostwhite;
-}
-
-header::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, #3498db, #2980b9, #3498db);
-}
+/*.uk-button.uk-button-default:hover {*/
+/*    transform: translateY(-3px);*/
+/*    background: linear-gradient(45deg, #2980b9, #2573a7);*/
+/*    box-shadow: 0 6px 20px rgba(52, 152, 219, 0.6);*/
+/*}*/
 
 /* Container con fondo más suave */
 .container {
@@ -285,44 +265,3 @@ footer {
     }
 }
 
-.user-info {
-    position: absolute;
-    right: 50px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.user-email {
-    color: #0D47A1;
-    font-size: 1.1em;
-    font-weight: 500;
-}
-
-.profile-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    background-color: #0D47A1;
-    border-radius: 50%;
-    color: white;
-    text-decoration: none;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 10px rgba(13, 71, 161, 0.4);
-}
-
-.profile-button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 15px rgba(13, 71, 161, 0.6);
-    color: white;
-    text-decoration: none;
-}
-
-.profile-button i {
-    font-size: 1.2em;
-    color: white;
-}
