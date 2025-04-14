@@ -107,6 +107,8 @@ public class EventsDaoImpl implements EventsDao {
     """;
         return jdbcTemplate.queryForList(sql, String.class, eventId);
     }
+
+    /// TODO cambiar rs.getInt(minutesPlayed) por alguna mejor forma de ver si ya se agregaron las stats
     @Override
     public List<UserWithStats> getAlldata(long eventId) {
         String sql = """
@@ -116,7 +118,7 @@ public class EventsDaoImpl implements EventsDao {
                 sql,
                 (ps) -> ps.setLong(1, eventId),
                 (rs, rowNum) -> new UserWithStats(PersistanceUtils.getUserFromRs(rs,rowNum)
-                        ,PersistanceUtils.getFootballEventFromRs(rs,rowNum))
+                        ,PersistanceUtils.getFootballEventFromRs(rs,rowNum),rs.getInt("minutes_played") > 0)
         );
 
     }

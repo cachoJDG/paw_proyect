@@ -219,6 +219,7 @@ public class EventsController {
 
 
         mav.addObject("peopleWithStats", peopleWithStats);
+        System.out.println("NEP STATS" + peopleWithStats.getFirst());
 
         Map<Integer, List<User>> teams = eventsService.getTeams(eventId);
         mav.addObject("team1", teams.get(1));
