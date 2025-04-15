@@ -1,0 +1,164 @@
+/* Estilo para la matriz de sesiones */
+.sessions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+/* Mejoras para las tarjetas de sesión */
+.session-card {
+    transition: transform 0.3s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    max-height: 420px;
+    border-radius: 8px;
+    overflow: hidden;
+    border-color: #576ca8;
+}
+.uk-card-header {
+    border-bottom: none;
+}
+
+/* Ajustes para el contenido de la tarjeta */
+.uk-card-body {
+    overflow: hidden; /* Contiene el desbordamiento */
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Estilo para textos largos */
+.session-details p {
+    word-break: break-word; /* Rompe palabras largas */
+    overflow-wrap: break-word;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: flex-start;
+}
+
+.session-details p span[uk-icon] {
+    margin-right: 8px;
+    flex-shrink: 0; /* Evita que los iconos se compriman */
+}
+
+/* Asegura que el creador no desborde */
+.creator {
+    word-break: break-word;
+    margin-top: 10px;
+}
+
+.session-info {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Clase para solucionar textos muy largos sin espacios */
+.uk-text-truncate {
+    max-width: 100%;
+}
+
+.session-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    position: relative;
+}
+
+/* Estilo para el mensaje de no sesiones */
+.no-sessions-message {
+    font-size: 1.5em;
+    color: #ecf0f1;
+    text-align: center;
+    margin: 30px auto;
+    padding: 25px;
+    background: linear-gradient(135deg, #2c3e50, #34495e);
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    max-width: 600px;
+}
+
+/* Mejorar la apariencia de las imágenes */
+.uk-card-media-top {
+    position: relative;
+    overflow: hidden;
+    height: 140px;
+}
+
+.uk-card-media-top img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;  /* Mantiene la proporción y cubre todo el espacio */
+    transition: transform 0.5s ease;
+}
+
+.session-card:hover .uk-card-media-top img {
+    transform: scale(1.05);  /* Efecto de zoom al pasar el cursor */
+}
+
+/* Ajustar el espacio en el cuerpo de la tarjeta */
+.uk-card-body {
+    padding: 15px 20px;
+}
+
+/* Ajuste de color y estilo para el badge */
+.uk-badge {
+    background: #1b264f !important;
+    padding: 12px !important;
+}
+
+/* Asegurar que los textos largos no desborden */
+.uk-card-title {
+    color: #1b264f!important;
+
+}
+
+.uk-text-meta {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+.location-icon {
+    flex-shrink: 0;
+    min-width: 20px;
+}
+
+.location-text {
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+
+/* Ajustar la flecha para usuarios no unidos */
+.uk-text-right .uk-icon {
+    vertical-align: middle;
+    margin-left: 2px;
+    transition: transform 0.2s ease;
+}
+
+.session-card:hover .uk-text-right .uk-icon {
+    transform: translateX(3px);
+}
+
+
+.session-card-footer {
+    padding: 10px 15px;
+    border-top: 1px solid rgba(27, 38, 79, 0.1);
+    margin-top: auto;
+    background-color: #f8f8f8;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+}
+
+.joined-indicator {
+    color: #32d296;
+    width: 100%;
+    text-align: center;
+}
+
+.details-indicator {
+    width: 100%;
+    text-align: right;
+}

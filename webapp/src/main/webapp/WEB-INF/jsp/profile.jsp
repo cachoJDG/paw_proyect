@@ -4,12 +4,10 @@
             <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <html>
-
                 <head>
                     <title>
                         <spring:message code="profile.title" />
                     </title>
-                    <jsp:include page="/WEB-INF/fragments/head.jsp" />
                     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/profile.css" />
                     <link
                         href="https://fonts.googleapis.com/css2?family=Russo+One&family=Orbitron:wght@500&display=swap"
