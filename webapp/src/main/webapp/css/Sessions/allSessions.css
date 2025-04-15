@@ -40,3 +40,7 @@
     transform: scale(0.95);
 }
 
+.uk-heading-medium {
+    font-weight: 600 !important;
+    margin-top: 20px;
+}

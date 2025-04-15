@@ -49,6 +49,9 @@
 
     <l:header user="${loggedUser}" />
     <div class="container">
+        <h1 class="uk-heading-medium uk-margin-medium-bottom uk-text-center text-primary-color">
+            <spring:message code="session.all.availableGroups" />
+        </h1>
         <c:if test="${empty sessions}">
             <spring:message code="session.all.noSessions" var="noSessionsMessage" />
             <p class="no-sessions-message">
@@ -65,21 +68,24 @@
         </c:if>
     </div>
 
-    <!-- Modal UIkit para el formulario de creación de sesión -->
-    <div id="create-session-modal" uk-modal>
-        <div class="uk-modal-dialog uk-modal-body">
-            <button class="uk-modal-close-default" type="button" uk-close></button>
-            <h2 class="uk-modal-title">
-                <spring:message code="session.create.title" />
-            </h2>
+    <!-- Uso del modal genérico -->
+    <t:modal modalId="create-session-modal" title="<spring:message code='session.create.title'/>" modalClass="custom-modal-class">
+        <!-- Contenido personalizado dentro del modal; por ejemplo, tu formulario -->
+        <t:createSessionForm modelAttribute="sessionCreateForm" />
+    </t:modal>
 
-            <!-- Aquí tu formulario (tag file) -->
-            <t:createSessionForm modelAttribute="sessionCreateForm" />
-        </div>
-    </div>
+    <!-- Botón para abrir el modal (usa uk-toggle de UIkit) -->
     <a href="#" uk-toggle="target: #create-session-modal" class="floating-button">
         <span uk-icon="icon: plus; ratio: 1.5"></span>
     </a>
+
+    <c:if test="${openModal == true}">
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                UIkit.modal('#create-session-modal').show();
+            });
+        </script>
+    </c:if>
 
 </body>
 

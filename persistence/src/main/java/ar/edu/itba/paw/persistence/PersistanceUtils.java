@@ -22,7 +22,9 @@ public class PersistanceUtils {
                     Sports.valueOf(rs.getString("sport")),
                     rs.getLong("s_id"),
                     LocalDate.parse(rs.getDate("date_created").toString()),
-                    rs.getShort("max_participants"));
+                    rs.getShort("max_participants"),
+                    rs.getInt("current_participants"));
+
 
     public static User getUserFromRs(ResultSet rs, int rowNum) throws SQLException {
         return new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),
@@ -38,7 +40,8 @@ public class PersistanceUtils {
                 Sports.valueOf(rs.getString("sport")),
                 rs.getLong("s_id"),
                 LocalDate.parse(rs.getDate("date_created").toString()),
-                rs.getShort("max_participants"));
+                rs.getShort("max_participants"),
+                rs.getInt("current_participants"));
     }
 
     public static Football_Event getFootballEventFromRs(ResultSet rs, int rowNum) throws SQLException {

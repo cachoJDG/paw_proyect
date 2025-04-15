@@ -70,7 +70,13 @@ public class SessionController {
             final BindingResult errors) {
 
         if (errors.hasErrors()) {
-            return createForm(form);
+            // Obtiene la vista principal con la lista de sesiones y demás datos necesarios
+            ModelAndView mav = allSessions();
+            // Reemplaza el formulario con el enviado (que contiene los errores)
+            mav.addObject("sessionCreateForm", form);
+            // Agrega un flag para que la vista abra automáticamente el modal
+            mav.addObject("openModal", true);
+            return mav;
         }
         final Optional<Session> s = sessionService.createSession(
                 WebappUtils.getLoggedUser().getU_id(),
