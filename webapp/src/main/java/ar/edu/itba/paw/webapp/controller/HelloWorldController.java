@@ -46,7 +46,7 @@ public class HelloWorldController {
         return new ModelAndView("index");
     }
 
-    @GetMapping("/{id}")
+    @RequestMapping(value = "/{id}", method = RequestMethod.GET)
     public ModelAndView profile(@PathVariable UUID id,
             @ModelAttribute("UserDetailsForm") final UserDetailsForm form) {
         final ModelAndView mav = new ModelAndView("profile");

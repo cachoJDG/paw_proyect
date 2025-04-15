@@ -1,19 +1,30 @@
 package ar.edu.itba.paw.webapp.form;
 
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Past;
+import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
 
 import java.time.LocalDate;
 
+
 public class UserDetailsForm {
-        //@Size(min = 6, max = 100)
+        @NotBlank
+        @Pattern(regexp = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).{8,}$")
         private String password;
         //@Size(min = 6, max = 100)
         private String repeatPassword;
 
+        @NotBlank
+        @Size(min = 1, max = 50)
         private String firstName;
+        @NotBlank
+        @Size(min = 1, max = 50)
         private String lastName;
+        @Past
         private LocalDate birthDate;
+        @NotBlank
         private String gender;
 
         /// TODO implement language

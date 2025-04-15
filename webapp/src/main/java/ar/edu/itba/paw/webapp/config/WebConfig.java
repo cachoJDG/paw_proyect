@@ -110,11 +110,11 @@ public class WebConfig implements WebMvcConfigurer {
     public SimpleMappingExceptionResolver exceptionResolver() {
         SimpleMappingExceptionResolver exceptionResolver = new SimpleMappingExceptionResolver();
         Properties exceptionMappings = new Properties();
-        exceptionMappings.setProperty("java.lang.Exception", "500");
+       // exceptionMappings.setProperty("java.lang.Exception", "500");
         exceptionMappings.setProperty("org.springframework.web.servlet.NoHandlerFoundException", "404");
         exceptionMappings.setProperty("org.springframework.web.HttpRequestMethodNotSupportedException", "400");
         exceptionResolver.setExceptionMappings(exceptionMappings);
-        exceptionResolver.setDefaultErrorView("500");
+        //exceptionResolver.setDefaultErrorView("500");
         return exceptionResolver;
     }
 }
