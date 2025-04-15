@@ -26,10 +26,17 @@
                         <div class="container events-page">
                             <a href="<c:url value='/session/' />" class="back-btn"
                                 title="<spring:message code='session.details.back' />"></a>
-                            <div class="events-grid">
-                                <c:forEach var="event" items="${events}">
-                                    <t:eventCard event="${event}" sessionId="${sessionId}" />
-                                </c:forEach>
+
+                            <div class="events-content">
+                                <div class="events-grid">
+                                    <c:forEach var="event" items="${events}">
+                                        <t:eventCard event="${event}" sessionId="${sessionId}" />
+                                    </c:forEach>
+                                </div>
+
+                                <div class="group-sidebar">
+                                    <t:groupComponent creatorEmail="${creatorEmail}" />
+                                </div>
                             </div>
                         </div>
 
