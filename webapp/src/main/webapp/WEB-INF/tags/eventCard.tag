@@ -5,12 +5,12 @@
 <%@ attribute name="event" required="true" type="ar.edu.itba.paw.models.Events" %>
 
 <div class="event-card">
-    <h2>Event number <u>${event.ev_id}</u></h2>
+    <h2>Event number <u><c:out value="${event.ev_id}"/></u></h2>
     <div class="event-details">
-        <p><strong>📍 Location:</strong> ${event.location}</p>
-        <p><strong>👥 Players Needed:</strong> ${event.max_participants}</p>
-        <p><strong>🕒 Match day:</strong> ${event.scheduled_at}
-        </p>
+        <p><strong>📍</strong> <c:out value="${event.location}"/></p>
+        <p><strong>👥</strong> <c:out value="${event.max_participants}"/></p>
+        <p><strong>🕒</strong> <c:out value="${event.scheduled_at}"/></p>
+    </div>
         <p><strong>Winning Team: </strong>
             <c:choose>
                 <c:when test="${event.win_team == 0}">
