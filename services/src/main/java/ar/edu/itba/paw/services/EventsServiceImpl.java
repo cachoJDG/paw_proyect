@@ -80,4 +80,15 @@ public class EventsServiceImpl implements EventsService {
         return eventsDao.getAlldata(eventId);
     }
 
+    @Override
+    public Map<Integer, List<UserWithStats>> getTeamsWithStats(long eventId) {
+        Map<Integer, List<UserWithStats>> map = new HashMap<>();
+        List<UserWithStats> users = eventsDao.getAlldata(eventId);
+        for (UserWithStats u : users){
+            int teamId = u.getEvent().getTeam();
+            map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
+        }
+        return map;
+    }
+
 }

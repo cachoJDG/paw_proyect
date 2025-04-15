@@ -214,17 +214,11 @@ public class EventsController {
         mav.addObject("event", eventId);
         mav.addObject("sessionId", sessionId);
 
-        List<UserWithStats> peopleWithStats = eventsService.getAlldata(eventId);
+        Map<Integer,List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId);
 
-
-
-        mav.addObject("peopleWithStats", peopleWithStats);
-        System.out.println("NEP STATS" + peopleWithStats.getFirst());
-
-        Map<Integer, List<User>> teams = eventsService.getTeams(eventId);
-        mav.addObject("team1", teams.get(1));
-        mav.addObject("team2", teams.get(2));
-        mav.addObject("unasigned", teams.get(0));
+        mav.addObject("team1", peopleWithStats.get(1));
+        mav.addObject("team2", peopleWithStats.get(2));
+        mav.addObject("unasigned", peopleWithStats.get(0));
 
         return mav;
     }
