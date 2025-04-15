@@ -61,6 +61,15 @@
 
             </div>
 
+            <div class="form-register-link">
+              <span>
+                <spring:message code="login.form.noaccount" />
+              </span>
+              <a href="${pageContext.request.contextPath}/register" class="form-btn-back">
+                <spring:message code="login.form.register" />
+              </a>
+            </div>
+
             <div class="form-submit-highlight">
               <spring:message var="loginSub" code="login.title" />
               <input type="submit" value="${loginSub}" class="btn-submit" />

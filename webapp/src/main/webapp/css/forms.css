@@ -67,17 +67,21 @@ form .form-group {
 
 .form-back-links {
     display: flex;
-    justify-content: center; /* Centra los enlaces en el contenedor */
-    gap: 20px;               /* Espacio entre los botones */
+    justify-content: center;
+    /* Centra los enlaces en el contenedor */
+    gap: 20px;
+    /* Espacio entre los botones */
     margin-top: 20px;
 }
 
 .form-btn-back {
     display: inline-block;
     padding: 10px 20px;
-    border: 2px solid #66d9ef;  /* borde celeste */
+    border: 2px solid #66d9ef;
+    /* borde celeste */
     border-radius: 30px;
-    color: #66d9ef;             /* texto celeste */
+    color: #66d9ef;
+    /* texto celeste */
     text-decoration: none;
     font-weight: bold;
     font-size: 0.95rem;
@@ -85,8 +89,10 @@ form .form-group {
 }
 
 .form-btn-back:hover {
-    background-color: #66d9ef;  /* fondo celeste en hover */
-    color: #ffffff;             /* texto blanco en hover */
+    background-color: #66d9ef;
+    /* fondo celeste en hover */
+    color: #ffffff;
+    /* texto blanco en hover */
 }
 
 /* ---------- Textarea específico ---------- */
@@ -158,9 +164,21 @@ form .form-group {
 
 
 .form-container-inner {
-    background: #000 !important;         /* Fondo negro puro */
+    background: #000 !important;
+    /* Fondo negro puro */
     padding: 40px;
     border-radius: 15px;
     box-shadow: 0 0 20px rgba(255, 204, 0, 0.15);
     color: #fff;
+}
+
+/* ---------- Registro Link ---------- */
+.form-register-link {
+    text-align: center;
+    margin-top: 30px !important;
+    margin-left: 10px;
+}
+
+.form-register-link span {
+    margin-right: 10px;
 }
