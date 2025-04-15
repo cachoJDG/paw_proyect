@@ -58,7 +58,6 @@ CREATE TABLE IF NOT EXISTS event_tennis_stats (
     set_5_games_won INT DEFAULT null,
     aces INT DEFAULT 0,
     double_faults INT DEFAULT 0,
-    tiebrake_points_won INT DEFAULT 0,
     team INT DEFAULT 0,
     PRIMARY KEY (ev_id, u_id)
     );
@@ -119,10 +118,6 @@ SELECT
             (COALESCE(ets.set_4_games_won, -1) > COALESCE(opp.set_4_games_won, -1))::int +
             (COALESCE(ets.set_5_games_won, -1) > COALESCE(opp.set_5_games_won, -1))::int
     ) AS total_sets_lost,
-
-    -- Tiebreaks
-    SUM(ets.tiebrake_points_won) AS total_tiebreak_points_won,
-    SUM(opp.tiebrake_points_won) AS total_tiebreak_points_lost,
 
     -- Aces / Faults
     SUM(ets.aces) AS total_aces,
@@ -191,8 +186,6 @@ FROM (
              0 AS games_lost,
              0 AS sets_won,
              0 AS sets_lost,
-             0 AS tiebreak_points_won,
-             0 AS tiebreak_points_lost,
              0 AS aces,
              0 AS double_faults,
 
@@ -258,8 +251,6 @@ FROM (
                      (COALESCE(opp.set_5_games_won, -1) > COALESCE(ets.set_5_games_won, -1))::int
              ) AS sets_lost,
 
-             SUM(ets.tiebrake_points_won) AS tiebreak_points_won,
-             SUM(opp.tiebrake_points_won) AS tiebreak_points_lost,
              SUM(ets.aces) AS aces,
              SUM(ets.double_faults) AS double_faults,
 
