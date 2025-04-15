@@ -58,6 +58,11 @@ public class EventsController {
         User creator = sessionService.getSessionCreator(sessionId);
         mav.addObject("creatorEmail", creator.getMail());
 
+        // Verificar si el usuario está en la sesión
+        boolean isUserInSession = sessionService.isUserJoinedInSession(WebappUtils.getLoggedUser().getU_id(),
+                sessionId);
+        mav.addObject("isUserInSession", isUserInSession);
+
         return mav;
     }
 
@@ -73,19 +78,23 @@ public class EventsController {
             @Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
             BindingResult bindingResult) {
 
-        if (eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) { // Si ya se unio al evento
-                                                                                       // entonces no lo tengo que crear
-                                                                                       // en la tabla
+        // Primero verificar si el usuario está en la sesión
+        if (!sessionService.isUserJoinedInSession(WebappUtils.getLoggedUser().getU_id(), sessionId)) {
+            // Si no está en la sesión, lo agregamos
+            sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);
+            return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+        }
+
+        // Si ya está en la sesión, verificar si está en el evento
+        if (eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) {
             return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
         } else {
-            eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id()); // Agrego al usario a la tabla
-                                                                                          // de eventos
+            eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id());
         }
+
         if (bindingResult.hasErrors()) {
             return buildEventMatchView(sessionId, eventId, new FStatsForm());
         }
-        // eventsService.updateEvent(eventId, form.getLocation(),
-        // form.getScheduledAtAsTimestamp(), form.getMax_participants());
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 

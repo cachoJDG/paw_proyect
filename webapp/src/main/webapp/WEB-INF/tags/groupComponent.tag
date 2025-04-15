@@ -1,6 +1,10 @@
 <%@ attribute name="creatorEmail" required="true" type="java.lang.String" %>
+<%@ attribute name="sessionId" required="true" type="java.lang.Long" %>
+<%@ attribute name="isUserInSession" required="true" type="java.lang.Boolean" %>
 <%@ tag language="java" pageEncoding="UTF-8" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
 <div class="group-component">
     <div class="group-emoji">⚽</div>
@@ -15,8 +19,22 @@
         <button class="group-btn">
             <spring:message code="group.see.members" />
         </button>
-        <button class="group-btn">
-            <spring:message code="group.see.stats" />
-        </button>
+        <c:choose>
+            <c:when test="${isUserInSession}">
+                <!-- Botón dummy de Ver estadísticas (sin funcionalidad) -->
+                <button class="group-btn" disabled>
+                    <spring:message code="group.see.stats" />
+                </button>
+            </c:when>
+            <c:otherwise>
+                <!-- Botón para unirse al grupo -->
+                <c:url value='/session/join/${sessionId}' var="joinSessionPath"/>
+                <form:form action="${joinSessionPath}" method="post" class="group-form">
+                    <button type="submit" class="group-btn">
+                        <spring:message code="event.join.group" />
+                    </button>
+                </form:form>
+            </c:otherwise>
+        </c:choose>
     </div>
 </div> 
