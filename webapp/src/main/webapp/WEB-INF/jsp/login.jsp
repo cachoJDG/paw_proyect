@@ -1,63 +1,71 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
-<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
-<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+  <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+    <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
-<html>
-<head>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/forms.css" />
-  <jsp:include page="/WEB-INF/fragments/head.jsp" />
-  <title><spring:message code="login.title" /></title>
-</head>
-<body>
-<div class="form-container">
-  <h2 class="form-title"><spring:message code="login.title"/></h2>
+      <html>
 
-<!--
+      <head>
+        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/forms.css" />
+        <jsp:include page="/WEB-INF/fragments/head.jsp" />
+        <title>
+          <spring:message code="login.title" />
+        </title>
+      </head>
+
+      <body>
+        <div class="form-container">
+          <h2 class="form-title">
+            <spring:message code="login.title" />
+          </h2>
+
+          <!--
     Para spring security, el formulario de login lo hacemos con un form html, no un form:form de spring. Este
     formulario no es manejado por nosotros pero interceptado por spring-security. Ver webapp.config.WebAuthConfig.java
---><c:url var="loginUrl" value="/login"/>
-<form action="${loginUrl}" method="post">
+-->
+          <c:url var="loginUrl" value="/login" />
+          <form action="${loginUrl}" method="post">
 
-  <div class="form-group">
-      <spring:message code="login.form.email"/>
-    <label class="form-label">
-      <spring:message var="userHint" code="login.form.hint.email"/>
-      <input class="form-input" type="text" name="username" placeholder="${userHint}"/>
-    </label>
-  </div>
+            <div class="form-group">
+              <spring:message code="login.form.email" />
+              <label class="form-label">
+                <spring:message var="userHint" code="login.form.hint.email" />
+                <input class="form-input" type="text" name="username" placeholder="${userHint}" />
+              </label>
+            </div>
 
 
-  <div class="form-group">
-    <spring:message code="login.form.password"/>
+            <div class="form-group">
+              <spring:message code="login.form.password" />
 
-      <label class="form-label">
+              <label class="form-label">
 
-        <spring:message var="passwordHint" code="login.form.hint.password"/>
+                <spring:message var="passwordHint" code="login.form.hint.password" />
 
-        <input class="form-input" type="password" name="password" placeholder="${passwordHint}"/>
-      </label>
+                <input class="form-input" type="password" name="password" placeholder="${passwordHint}" />
+              </label>
 
-  </div>
+            </div>
 
-  <div>
-    <label>
-      <spring:message code="login.form.rememberme"/>
-      <input type="checkbox" name="rememberme"/>
-    </label>
-  <c:if test="${error != null}">
-    </div>
-      <label class="form-error">
-        <spring:message code="login.form.loginError"/>
-      </label>
-    <div>
-  </c:if>
+            <div>
+              <label>
+                <spring:message code="login.form.rememberme" />
+                <input type="checkbox" name="rememberme" />
+              </label>
+              <c:if test="${error != null}">
+            </div>
+            <label class="form-error">
+              <spring:message code="login.form.loginError" />
+            </label>
+            <div>
+              </c:if>
 
-  </div>
+            </div>
 
-  <div class="form-submit-highlight">
-    <spring:message var="loginSub" code="login.title"/>
-    <input type="submit" value="${loginSub}" class="btn-submit"/>
-  </div>
-</form>
-</body>
-</html>
+            <div class="form-submit-highlight">
+              <spring:message var="loginSub" code="login.title" />
+              <input type="submit" value="${loginSub}" class="btn-submit" />
+            </div>
+          </form>
+      </body>
+
+      </html>

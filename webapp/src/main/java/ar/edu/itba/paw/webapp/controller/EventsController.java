@@ -9,6 +9,7 @@ import ar.edu.itba.paw.models.UserWithStats;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
 import ar.edu.itba.paw.webapp.form.FStatsForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
+import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -44,24 +45,25 @@ public class EventsController {
 
     @RequestMapping(value = "/", method = RequestMethod.GET)
     public ModelAndView listEvents(@PathVariable("sessionId") long sessionId) {
-
         ModelAndView mav = new ModelAndView("events/AllEvents");
-        mav.addObject("isCreator",
-                sessionService.getSessionCreator(sessionId).getU_id().equals(WebappUtils.getLoggedUser().getU_id()));
+
+        Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
+        if (loggedUser.isPresent()) {
+            mav.addObject("isCreator",
+                    sessionService.getSessionCreator(sessionId).getU_id().equals(loggedUser.get().getU_id()));
+            boolean isUserInSession = sessionService.isUserJoinedInSession(loggedUser.get().getU_id(), sessionId);
+            mav.addObject("isUserInSession", isUserInSession);
+        } else {
+            mav.addObject("isCreator", false);
+            mav.addObject("isUserInSession", false);
+        }
+
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
-        // mav.addObject("already_joined", eventsService.isInEvent()) LA IDEA ES PARA
-        // QUE NO SE PUEDA UNIR AL MISMO EVENTO
-        mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId)); // Para saber la cantidad de
-                                                                                    // jugadres unidos
+        mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId));
 
         // Agregar el email del creador de la sesión
         User creator = sessionService.getSessionCreator(sessionId);
         mav.addObject("creatorEmail", creator.getMail());
-
-        // Verificar si el usuario está en la sesión
-        boolean isUserInSession = sessionService.isUserJoinedInSession(WebappUtils.getLoggedUser().getU_id(),
-                sessionId);
-        mav.addObject("isUserInSession", isUserInSession);
 
         return mav;
     }

@@ -1,5 +1,3 @@
-
-
 package ar.edu.itba.paw.webapp.config;
 
 import ar.edu.itba.paw.webapp.auth.PawUserDetailsService;
@@ -36,7 +34,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     @Autowired
     public WebAuthConfig(UserDetailsService userDetailsService,
-                         PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder) {
         this.userDetailsService = userDetailsService;
         this.passwordEncoder = passwordEncoder;
     }
@@ -46,13 +44,18 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         auth.userDetailsService(userDetailsService).passwordEncoder(passwordEncoder);
     }
 
-    //POR LO QUE ENTIENDO DE ESTE SETUP:
+    // POR LO QUE ENTIENDO DE ESTE SETUP:
 
-    //los antMatchers son reglas que cuando vos intentas pegarle a un endpoint, se fija si matchea con alguna
-    //POR DEFAULT Y ACA NO ESTA ESCRITO spring te va a patear a la pagina configurada como LoginPage
-    //el invalidSessionUrl es cuando estas "logueado" pero la sesion es invalida por algun motivo (ej: expirada)
-    //Y el AccessDeniedPage te lo tira cuando vos estas logueado con una sesion valida, pero no tenes
-    //permiso para acceder a ese recurso (ejemplo un rol USER intenta entrar a /admin que le pide rol ADMIN)
+    // los antMatchers son reglas que cuando vos intentas pegarle a un endpoint, se
+    // fija si matchea con alguna
+    // POR DEFAULT Y ACA NO ESTA ESCRITO spring te va a patear a la pagina
+    // configurada como LoginPage
+    // el invalidSessionUrl es cuando estas "logueado" pero la sesion es invalida
+    // por algun motivo (ej: expirada)
+    // Y el AccessDeniedPage te lo tira cuando vos estas logueado con una sesion
+    // valida, pero no tenes
+    // permiso para acceder a ese recurso (ejemplo un rol USER intenta entrar a
+    // /admin que le pide rol ADMIN)
     @Override
     protected void configure(final HttpSecurity http) throws Exception {
 
@@ -60,35 +63,36 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .sessionManagement()
                 .invalidSessionUrl("/login")
                 .and().authorizeRequests()
-                    .antMatchers("/login", "/register").anonymous()
-                    .antMatchers("/session/{id}/events/create").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
-
-
-                    // .antMatchers("/admin/**").hasRole("ADMIN") Lo dejo como ejemplo de como seria una de estas
-                    .antMatchers("/session/create", "/session/*/join/**", "/session/*/stats/**").authenticated()
-                    .antMatchers("/session/").permitAll()//por ahora esto esta para que los invitados puedan ver las sesiones
-                    .antMatchers("/session/{id:[\\d+]}").permitAll() //y temporalmente unirse a ellas, este tendriamos que chequear para las privadas como hacemos
-                    .antMatchers("/").permitAll()
-                    .antMatchers("/**").authenticated()
-
+                .antMatchers("/login", "/register").anonymous()
+                .antMatchers("/session/{id}/events/create")
+                .access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
+                .antMatchers("/session/{id}/events/").permitAll()
+                .antMatchers("/session/create", "/session/*/join/**", "/session/*/stats/**").authenticated()
+                .antMatchers("/session/").permitAll()// por ahora esto esta para que los invitados puedan ver las
+                                                     // sesiones
+                .antMatchers("/session/{id:[\\d+]}").permitAll() // y temporalmente unirse a ellas, este tendriamos que
+                                                                 // chequear para las privadas como hacemos
+                .antMatchers("/").permitAll()
+                .antMatchers("/**").authenticated()
 
                 .and().formLogin()
-                    .loginPage("/login")
-                    .usernameParameter("username")
-                    .passwordParameter("password")
-                    .defaultSuccessUrl("/session/", false)
+                .loginPage("/login")
+                .usernameParameter("username")
+                .passwordParameter("password")
+                .defaultSuccessUrl("/session/", false)
                 .and().rememberMe()
-                    .rememberMeParameter("rememberme")
-                    .userDetailsService(userDetailsService)
-                    .key(rememberMeKey)
-                    .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30))
+                .rememberMeParameter("rememberme")
+                .userDetailsService(userDetailsService)
+                .key(rememberMeKey)
+                .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30))
                 .and().logout()
-                    .logoutUrl("/logout")
-                    .logoutSuccessUrl("/login")
+                .logoutUrl("/logout")
+                .logoutSuccessUrl("/login")
                 .and().exceptionHandling()
-                    .accessDeniedPage("/error/403")
+                .accessDeniedPage("/error/403")
                 .and().csrf().disable();
     }
+
     @Override
     public void configure(final WebSecurity web) throws Exception {
         web.ignoring()
