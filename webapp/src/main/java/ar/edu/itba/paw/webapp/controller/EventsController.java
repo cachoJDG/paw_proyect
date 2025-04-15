@@ -57,8 +57,11 @@ public class EventsController {
     @RequestMapping(value = "/{eventId}", method = RequestMethod.GET)
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId,
                                  @PathVariable("eventId") long eventId) {
+        AtomicReference<ModelAndView> modelAndView = new AtomicReference<>(null);
 
-        return buildFootballMatch(sessionId, eventId, new FStatsForm());
+        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
+        return getModelAndView(sessionId, eventId, modelAndView, detailsOpt);
+
     }
 
     @RequestMapping(value = "/{eventId}", method = RequestMethod.POST)
@@ -67,20 +70,18 @@ public class EventsController {
                                  BindingResult bindingResult) {
         AtomicReference<ModelAndView> modelAndView = new AtomicReference<>(null);
         Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
+        Sports sport = detailsOpt
+                .map(SessionDetails::getSession)
+                .map(Session::getSport)
+                .orElse(null);
+
         if (eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) { //Si ya se unio al evento entonces no lo tengo que crear en la tabla
             return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
         } else {
-            eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id()); //Agrego al usario a la tabla de eventos
+            eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id(),sport); //Agrego al usario a la tabla de eventos
         }
         if (bindingResult.hasErrors()) {
-            detailsOpt.ifPresent(details -> {
-                Session session = details.getSession();
-                if (session.getSport() == Sports.TENNIS) {
-                    modelAndView.set(buildTennismatch(sessionId, eventId, new TStatsForm()));
-                }
-            });
-
-        return modelAndView.get()!=null ? modelAndView.get() : buildFootballMatch(sessionId, eventId, new FStatsForm());
+            return getModelAndView(sessionId, eventId, modelAndView, detailsOpt);
         }
         //eventsService.updateEvent(eventId, form.getLocation(), form.getScheduledAtAsTimestamp(), form.getMax_participants());
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
@@ -234,8 +235,26 @@ public class EventsController {
         return mav;
     }
 
-    private ModelAndView buildTennismatch(long sessionId, long eventId,TStatsForm form){
-        return new ModelAndView("sports/tennisMatch");
+    private ModelAndView buildTennismatch(long sessionId, long eventId,TStatsForm tStatsForm){
+        ModelAndView mav = new ModelAndView("sports/tennisMatch");
+        mav.addObject("event", eventId);
+        mav.addObject("sessionId", sessionId);
+        mav.addObject("tStats", tStatsForm != null ? tStatsForm : new TStatsForm());
+        List<UserWithStats> peopleWithStats = eventsService.getAlldata(eventId);
+        mav.addObject("peopleWithStats", peopleWithStats.getFirst());
+
+        return mav;
+    }
+
+
+    private ModelAndView getModelAndView(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId, AtomicReference<ModelAndView> modelAndView, Optional<SessionDetails> detailsOpt) {
+        detailsOpt.ifPresent(details -> {
+            Session session = details.getSession();
+            if (session.getSport() == Sports.TENNIS) {
+                modelAndView.set(buildTennismatch(sessionId, eventId, new TStatsForm()));
+            }
+        });
+        return modelAndView.get()!=null ? modelAndView.get() : buildFootballMatch(sessionId, eventId, new FStatsForm());
     }
 
 }

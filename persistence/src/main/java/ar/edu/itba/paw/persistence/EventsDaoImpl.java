@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.Events;
 import ar.edu.itba.paw.models.Football_Event;
+import ar.edu.itba.paw.models.Tennis_Match;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserWithStats;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
@@ -60,7 +61,6 @@ public class EventsDaoImpl implements EventsDao {
 
         return events;
     }
-//VOY A TENER Q CAMBIAR ESTO Y HACER UN ENUM DONDE LEA EL description DE LA TABLA DE SESIONES Y ELIJA LA TABLA PARA HACER EL QUERY
     @Override
     public boolean isInEvent(long eventId, UUID userId) {
         String sql = "SELECT * FROM event_futbol_stats WHERE ev_id = ? AND u_id = ?";
@@ -83,7 +83,30 @@ public class EventsDaoImpl implements EventsDao {
 
         return !events.isEmpty();
     }
-
+    @Override
+    public boolean isInTennisEvent(long eventId, UUID userId) {
+        String sql = "SELECT * FROM event_tennis_stats WHERE ev_id = ? AND u_id = ?";
+        List<Tennis_Match> match= jdbcTemplate.query(
+                sql,
+                (ps) -> {
+                    ps.setLong(1, eventId);
+                    ps.setObject(2, userId);
+                },
+                (rs, rowNum) -> new Tennis_Match(
+                        rs.getLong("ev_id"),
+                        rs.getObject("u_id",UUID.class),
+                        rs.getInt("set_1_games_won"),
+                        rs.getInt("set_2_games_won"),
+                        rs.getInt("set_3_games_won"),
+                        rs.getInt("set_4_games_won"),
+                        rs.getInt("set_5_games_won"),
+                        rs.getInt("aces"),
+                        rs.getInt("double_faults"),
+                        rs.getInt("team")
+                )
+        );
+        return !match.isEmpty();
+    }
     @Override
     public Integer getPlayersJoined(long sessionId) { //TENGO QUE CORREGIRLO ESTA MAL PARA QUE ME DIGA LA GENTE POR EVENTO
        /* String sql = "SELECT COUNT(*) FROM event_futbol_stats WHERE s_id = ?";
@@ -94,6 +117,12 @@ public class EventsDaoImpl implements EventsDao {
     @Override
     public void addUserToEvent(long eventId, UUID userId) {
         String sql = "INSERT INTO event_futbol_stats (ev_id, u_id) VALUES (?, ?)";
+        jdbcTemplate.update(sql, eventId, userId);
+    }
+
+    @Override
+    public void addUserToTennisEvent(long eventId, UUID userId) {
+        String sql = "INSERT INTO event_tennis_stats (ev_id, u_id) VALUES (?, ?)";
         jdbcTemplate.update(sql, eventId, userId);
     }
 
@@ -110,15 +139,24 @@ public class EventsDaoImpl implements EventsDao {
     @Override
     public List<UserWithStats> getAlldata(long eventId) {
         String sql = """
-                SELECT * FROM event_futbol_stats as efs join public.user_accounts on efs.u_id = user_accounts.u_id WHERE ev_id = ?
-                """;
+            SELECT ua.*, efs.*, ets.*
+            FROM user_accounts ua
+            LEFT JOIN event_futbol_stats efs ON ua.u_id = efs.u_id AND efs.ev_id = ?
+            LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
+            """;
+
         return jdbcTemplate.query(
                 sql,
-                (ps) -> ps.setLong(1, eventId),
-                (rs, rowNum) -> new UserWithStats(PersistanceUtils.getUserFromRs(rs,rowNum)
-                        ,PersistanceUtils.getFootballEventFromRs(rs,rowNum))
+                (ps) -> {
+                    ps.setLong(1, eventId);
+                    ps.setLong(2, eventId);
+                },
+                (rs, rowNum) -> new UserWithStats(
+                        PersistanceUtils.getUserFromRs(rs, rowNum),
+                        PersistanceUtils.getFootballEventFromRs(rs, rowNum),
+                        PersistanceUtils.getTennisMatchFromRs(rs, rowNum)
+                )
         );
-
     }
 
     @Override

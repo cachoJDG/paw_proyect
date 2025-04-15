@@ -1,10 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.EventsService;
-import ar.edu.itba.paw.models.Events;
-import ar.edu.itba.paw.models.Football_Event;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserWithStats;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -33,7 +30,9 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public boolean isInEvent(long eventId, UUID userId) {
-        return eventsDao.isInEvent(eventId, userId);
+        boolean football= eventsDao.isInEvent(eventId, userId);
+        boolean tennis= eventsDao.isInTennisEvent(eventId, userId);
+        return football || tennis;
     }
 
     @Override
@@ -42,7 +41,10 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public void addUserToEvent(long eventId, UUID uId) {
+    public void addUserToEvent(long eventId, UUID uId, Sports sports) {
+        if (sports == Sports.TENNIS) {
+            eventsDao.addUserToTennisEvent(eventId, uId);
+        }
         eventsDao.addUserToEvent(eventId, uId);
     }
 
