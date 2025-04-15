@@ -3,9 +3,12 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <html>
 <head>
-    <title>Tenis Match</title>
+    <title><spring:message code="events.title" /></title>
+    <jsp:include page="/WEB-INF/fragments/head.jsp" />
 
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/tennisMatch.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/profile.css" />
+
 </head>
 <body>
 <a href="<c:url value='/session/${sessionId}/events/' />" class="uk-button uk-button-small">←</a>
