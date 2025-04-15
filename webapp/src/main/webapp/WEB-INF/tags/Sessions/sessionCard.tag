@@ -18,20 +18,20 @@
             <h3 class="uk-card-title uk-margin-remove text-primary-color">
                 <spring:message code="session.create.form.sport.${fn:toLowerCase(session.session.sport)}" />
             </h3>
-            <span class="uk-badge">x/${session.session.max_players} <span uk-icon="icon: users; ratio: 0.7"></span></span>
+            <span class="uk-badge"><c:out value ="${session.session.current_players}/${session.session.max_players}"/> <span uk-icon="icon: users; ratio: 0.7"></span></span>
         </div>
     </div>
 
     <div class="uk-card-body uk-padding-small">
         <div class="session-info">
             <p class="uk-margin-small-bottom location-text">
-                <strong>${fn:length(session.session.description) > 60 ? fn:substring(session.session.description, 0, 60).concat('...') : session.session.description}</strong>
+                <strong><c:out value ="${fn:length(session.session.description) > 60 ? fn:substring(session.session.description, 0, 60).concat('...') : session.session.description}"/></strong>
             </p>
 
             <p class="uk-margin-small-bottom uk-flex uk-flex-middle">
                 <span uk-icon="icon: location; ratio: 0.9" class="uk-margin-small-right location-icon"></span>
                 <span class="location-text" uk-tooltip="${session.session.location}">
-                    ${fn:length(session.session.location) > 30 ? fn:substring(session.session.location, 0, 30).concat('...') : session.session.location}
+                    <c:out value="${fn:length(session.session.location) > 30 ? fn:substring(session.session.location, 0, 30).concat('...') : session.session.location}"/>
                 </span>
             </p>
         </div>

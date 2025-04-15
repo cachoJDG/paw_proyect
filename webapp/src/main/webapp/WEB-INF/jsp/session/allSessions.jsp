@@ -49,6 +49,9 @@
 
     <l:header user="${loggedUser}" />
     <div class="container">
+        <h1 class="uk-heading-medium uk-margin-medium-bottom uk-text-center text-primary-color">
+            <spring:message code="session.all.availableGroups" />
+        </h1>
         <c:if test="${empty sessions}">
             <spring:message code="session.all.noSessions" var="noSessionsMessage" />
             <p class="no-sessions-message">
