@@ -40,7 +40,7 @@
                             </div>
                         </div>
 
-                        <!-- Botón flotante circular para crear evento (solo visible para el creador de la sesión) -->
+                        <!-- Botón circular para crear evento (solo visible para el creador de la sesión) -->
                         <c:if test="${isCreator}">
                             <a href="<c:url value='/session/${sessionId}/events/create'/>"
                                 class="floating-action-button"
