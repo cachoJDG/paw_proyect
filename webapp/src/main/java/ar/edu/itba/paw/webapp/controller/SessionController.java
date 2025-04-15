@@ -9,10 +9,8 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
-import ar.edu.itba.paw.webapp.form.UserForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -22,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
-import java.security.Security;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -54,6 +51,7 @@ public class SessionController {
             user.ifPresent(u -> mav.addObject("loggedUser", u));
         } else {
             mav.addObject("userSessions", Collections.emptyList());
+            mav.addObject("loggedUser", null);
         }
 
         return mav;
@@ -69,7 +67,13 @@ public class SessionController {
             final BindingResult errors) {
 
         if (errors.hasErrors()) {
-            return createForm(form);
+            // Obtiene la vista principal con la lista de sesiones y demás datos necesarios
+            ModelAndView mav = allSessions();
+            // Reemplaza el formulario con el enviado (que contiene los errores)
+            mav.addObject("sessionCreateForm", form);
+            // Agrega un flag para que la vista abra automáticamente el modal
+            mav.addObject("openModal", true);
+            return mav;
         }
         final Optional<Session> s = sessionService.createSession(
                 WebappUtils.getLoggedUser().getU_id(),

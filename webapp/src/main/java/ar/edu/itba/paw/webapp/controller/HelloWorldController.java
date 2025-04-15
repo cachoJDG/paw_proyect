@@ -14,7 +14,6 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
-
 import javax.validation.Valid;
 import java.util.Optional;
 import java.util.UUID;
@@ -34,18 +33,20 @@ public class HelloWorldController {
         this.mailService = mailService;
     }
 
-
-    //lo dejo aca para tenerlo que se puede hacer, para agarrar el usuario logueado:
-    //String email = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-    //User user = userService.findUserByUsername(email).orElseThrow(UserNotfoundException::new);
-    //orElseThrow es que si esta vacio te tira una exception
+    // lo dejo aca para tenerlo que se puede hacer, para agarrar el usuario
+    // logueado:
+    // String email = (String)
+    // SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    // User user =
+    // userService.findUserByUsername(email).orElseThrow(UserNotfoundException::new);
+    // orElseThrow es que si esta vacio te tira una exception
 
     @RequestMapping("/")
     public ModelAndView index(@ModelAttribute("registerForm") final UserForm form) {
         return new ModelAndView("index");
     }
 
-    @GetMapping("/{id}")
+    @RequestMapping(value = "/{id}", method = RequestMethod.GET)
     public ModelAndView profile(@PathVariable UUID id,
             @ModelAttribute("UserDetailsForm") final UserDetailsForm form) {
         final ModelAndView mav = new ModelAndView("profile");
@@ -56,26 +57,25 @@ public class HelloWorldController {
 
     @RequestMapping(value = "/{id}/details", method = RequestMethod.POST)
     public ModelAndView details(@PathVariable UUID id, @ModelAttribute("UserDetailsForm") final UserDetailsForm form,
-                                final BindingResult errors) {
+            final BindingResult errors) {
         if (errors.hasErrors()) {
-            return profile(id,form);
+            return profile(id, form);
         }
 
-        if(userService.updateUserDetails(id, form.getPassword(), form.getFirstName(),
+        if (userService.updateUserDetails(id, form.getPassword(), form.getFirstName(),
                 form.getLastName(), form.getGender(), form.getBirthDate())) {
             return new ModelAndView("redirect:/" + id);
-        }
-        else {
+        } else {
             throw new UserNotfoundException();
         }
     }
 
     @RequestMapping(value = "/login", method = RequestMethod.GET)
-    public ModelAndView loginForm() {
-        return new ModelAndView("login");
+    public ModelAndView loginForm(@RequestParam(value = "error", required = false) String error) {
+        ModelAndView mav = new ModelAndView("login");
+        mav.addObject("error", error);
+        return mav;
     }
-
-
 
     @RequestMapping(value = "/register", method = RequestMethod.POST)
     public ModelAndView register(@Valid @ModelAttribute("registerForm") final UserForm form,
@@ -86,20 +86,17 @@ public class HelloWorldController {
         final Optional<User> u = userService.createUser(form.getUsername(), form.getPassword());
 
         if (u.isPresent()) {
-//            mailService.sendWelcomeEmail(form.getUsername(), form.getUsername());
-            mailService.sendSimpleMail(form.getUsername());
+            // //mailService.sendWelcomeEmail(form.getUsername(), form.getUsername());
+            // mailService.sendSimpleMail(form.getUsername());
             return new ModelAndView("redirect:/session/");
         }
-            return new ModelAndView("redirect:/register");
+        return new ModelAndView("redirect:/register");
     }
-
-
 
     @RequestMapping(value = "/register", method = RequestMethod.GET)
     public ModelAndView registerForm(@Valid @ModelAttribute("registerForm") final UserForm form) {
         return new ModelAndView("register");
     }
-
 
     @ExceptionHandler(UserNotfoundException.class)
     @ResponseStatus(code = HttpStatus.NOT_FOUND)

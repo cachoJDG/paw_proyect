@@ -28,7 +28,8 @@ public class SessionDaoImpl implements SessionDao {
             Sports.valueOf(rs.getString("sport")),
             rs.getLong("s_id"),
             LocalDate.parse(rs.getDate("date_created").toString()),
-            rs.getShort("max_participants")),
+            rs.getShort("max_participants"),
+            rs.getInt("current_participants")),
             new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"), rs.getString("firstname"), rs.getString("lastname"), rs.getDate("birthdate"), rs.getString("gender"), rs.getString("u_language"), rs.getLong("image_id"))));
 
     private static final RowMapper<UUID> USER_SESSION_MAPPER =
@@ -59,9 +60,10 @@ public class SessionDaoImpl implements SessionDao {
                 "location", location,
                 "sport", sport,
                 "max_participants", maxPlayers,
-                "date_created", LocalDate.now());
+                "date_created", LocalDate.now(),
+                "current_participants", 1);
         Number key = insertSession.executeAndReturnKey(values);
-        return Optional.of(new Session(creatorId,description,location,sport,key.longValue(), LocalDate.now(), maxPlayers));
+        return Optional.of(new Session(creatorId,description,location,sport,key.longValue(), LocalDate.now(), maxPlayers, 1));
     }
 
     @Override
