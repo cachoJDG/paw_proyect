@@ -25,7 +25,7 @@
             <c:otherwise>
                 <div class="user-info on-primary-color">
                     <c:choose>
-                        <c:when test="${user.firstName != null}">
+                        <c:when test="${!empty user.firstName}">
                             <span class="user-email on-primary-color">
                                 <spring:message code="user.greeting" arguments="${user.firstName}" />
                             </span>
