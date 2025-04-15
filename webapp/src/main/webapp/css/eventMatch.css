@@ -1,10 +1,153 @@
-.container {
-    background-color: white;
-    border-radius: 10px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    padding: 20px;
-    margin: 20px;
-    display: flex;
-    flex-direction: column;
+/* Custom color variables */
+:root {
+    --color-dark-blue: #1b264f;
+    --color-medium-blue: #274690;
+    --color-light-blue: #576ca8;
+    --color-dark-brown: #302b27;
+    --color-off-white: #f5f3f5;
 }
 
+/* Base styles */
+body {
+    background-color: var(--color-off-white);
+    color: var(--color-dark-brown);
+    font-family: 'Oswald', sans-serif;
+}
+
+a {
+    color: var(--color-light-blue);
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: var(--color-medium-blue);
+    text-decoration: none;
+}
+
+/* UIKit overrides */
+.uk-card {
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(27, 38, 79, 0.1);
+}
+
+.uk-card-default {
+    background-color: white;
+    border: 1px solid rgba(87, 108, 168, 0.2);
+}
+
+.uk-button-default {
+    background-color: transparent;
+    color: var(--color-medium-blue);
+    border: 1px solid var(--color-medium-blue);
+    transition: all 0.3s ease;
+}
+
+.uk-button-default:hover {
+    background-color: var(--color-medium-blue);
+    color: var(--color-off-white);
+}
+
+.uk-button-primary {
+    background-color: var(--color-dark-blue);
+    color: var(--color-off-white);
+    border: none;
+}
+
+.uk-button-primary:hover {
+    background-color: var(--color-medium-blue);
+}
+
+.uk-button-secondary {
+    background-color: var(--color-medium-blue);
+    color: var(--color-off-white);
+}
+
+.uk-button-secondary:hover {
+    background-color: var(--color-dark-blue);
+}
+
+.uk-navbar-container:not(.uk-navbar-transparent) {
+    background-color: var(--color-dark-blue);
+}
+
+.uk-navbar-nav > li > a {
+    color: var(--color-off-white);
+}
+
+.uk-navbar-nav > li:hover > a,
+.uk-navbar-nav > li > a:focus,
+.uk-navbar-nav > li > a.uk-open {
+    color: var(--color-light-blue);
+}
+
+.uk-modal-dialog {
+    background-color: var(--color-off-white);
+    border-radius: 10px;
+}
+
+.uk-modal-title {
+    color: var(--color-dark-blue);
+}
+
+/* Custom components for the event match page */
+.player-stats-form {
+    padding: 15px;
+}
+
+.player-stats-card {
+    background-color: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(27, 38, 79, 0.1);
+}
+
+.stats-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.stats-field {
+    width: 48%;
+}
+
+.stats-field label {
+    display: block;
+    color: var(--color-dark-blue);
+    margin-bottom: 5px;
+    font-weight: 500;
+}
+
+.stats-field input,
+.stats-field select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--color-light-blue);
+    border-radius: 4px;
+}
+
+.details-stats {
+    background-color: var(--color-dark-blue);
+    color: var(--color-off-white);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.3s ease;
+}
+
+.details-stats:hover {
+    background-color: var(--color-medium-blue);
+}
+
+/* Team layout */
+.uk-flex-between {
+    padding: 10px;
+    border-bottom: 1px solid rgba(87, 108, 168, 0.2);
+    align-items: center;
+}
+
+.uk-flex-between:hover {
+    background-color: rgba(87, 108, 168, 0.05);
+}

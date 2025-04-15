@@ -137,6 +137,17 @@ public class EventsDaoImpl implements EventsDao {
         jdbcTemplate.update(query, eventId, userId, goals, assists, team, card_status, minutes_played);
     }
 
+    @Override
+    public void saveWinningTeam(long eventId, int winner) {
+        final String query = "UPDATE event_sport SET win_team = ? WHERE ev_id = ?";
+        jdbcTemplate.update(query, winner, eventId);
+    }
+
+    @Override
+    public Optional<Events> getEvent(long eventId){
+        final String query = "SELECT * FROM event_sport WHERE ev_id = ?";
+        return jdbcTemplate.query(query,new Object[]{eventId},PersistanceUtils.EVENTS_MAPPER).stream().findFirst();
+    }
 
 
     //On conflict es lo que se corre si el insert me tira un error de que la key (ev_id, u_id) ya existe

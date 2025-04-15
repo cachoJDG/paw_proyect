@@ -36,5 +36,9 @@ public interface EventsService {
     Map<Integer, List<UserWithStats>> getTeamsWithStats(long eventId);
 
     void savePlayerStats(long eventId,UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
+
+    void saveWinningTeam(long eventId, int winner);
+
+    Optional<Events> getEventDetails(long eventId);
 }
 

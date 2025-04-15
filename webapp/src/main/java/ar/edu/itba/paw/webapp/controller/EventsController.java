@@ -150,6 +150,14 @@ public class EventsController {
             return mav;
         }
     }
+    @RequestMapping(value = "/{eventId}/submitWinner", method = RequestMethod.POST)
+    public ModelAndView submitWinner(@PathVariable("sessionId") long sessionId, @PathVariable String eventId,
+                                     @RequestParam("winner") int winner)
+    {
+
+        eventsService.saveWinningTeam(Long.parseLong(eventId),winner);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
+    }
 
     @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.POST)
     public ModelAndView submitStats(@PathVariable("sessionId") long sessionId,
@@ -211,8 +219,13 @@ public class EventsController {
 
         ModelAndView mav = new ModelAndView("events/eventMatch");
         mav.addObject("fStats", fStatsForm != null ? fStatsForm : new FStatsForm());
-        mav.addObject("event", eventId);
+
+        Optional<Events> eventDetails = eventsService.getEventDetails(eventId);
+        mav.addObject("event", eventDetails.orElse(null));
         mav.addObject("sessionId", sessionId);
+
+        /// todo add event Name
+        mav.addObject("eventId", eventId);
 
         Map<Integer,List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId);
 

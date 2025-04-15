@@ -30,7 +30,80 @@
 </div>
 
 <div class="uk-container">
-    <div class="uk-child-width-expand@s uk-text-center" uk-grid>
+
+    <c:url value="/session/${sessionId}/events/${eventId}/submitWinner" var="postPath" />
+    <form action="${postPath}" method="post">
+        <div class="uk-flex uk-flex-between uk-flex-middle">
+            <!-- Left Column: Event ID -->
+            <div class="uk-width-1-2">
+                <div class="uk-card uk-card-default uk-card-body">
+                    <spring:message code="event.stats.title" arguments="${eventId}"/>
+                </div>
+            </div>
+
+            <!-- Right Column: Dropdown & Buttons -->
+            <div class="uk-width-1-2 uk-text-right">
+                <!-- Dropdown Trigger -->
+                <div class="uk-inline">
+                    <button class="uk-button uk-button-default" type="button" id="dropdownButton">
+                        Select Winner
+                    </button>
+                    <!-- Dropdown Content -->
+                    <div uk-dropdown="mode: click">
+                        <ul class="uk-nav uk-dropdown-nav">
+                            <li>
+                                <a href="#" class="dropdown-option" data-value="1">Team 1</a>
+                            </li>
+                            <li class="uk-nav-divider"></li>
+                            <li>
+                                <a href="#" class="dropdown-option" data-value="2">Team 2</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Hidden Field for the Selected Team -->
+                <input type="hidden" name="winner" id="winner" value="">
+
+                <!-- Submit Button to Post the Data -->
+                <c:choose>
+                    <c:when test="${event.win_team != 0}">
+<%--                        <button type="button" class="uk-button uk-button-primary" onclick="submit" ">Save Winner</button>--%>
+                        <input type="submit" value="<spring:message code='event.stats.updateWinner'/>" class="uk-button uk-button-primary"/>
+                    </c:when>
+                    <c:otherwise>
+<%--                        <button type="button" class="uk-button uk-button-primary"">Update</button>--%>
+                        <input type="submit" value="<spring:message code='event.stats.saveWinner'/>" class="uk-button uk-button-primary"/>
+                    </c:otherwise>
+                </c:choose>
+
+            </div>
+        </div>
+    </form>
+
+    <script>
+
+    </script>
+
+<%--    <div class="uk-flex uk-flex-between">--%>
+<%--        <div class="uk-card"><spring:message code="event.stats.title" arguments="${eventId}"/></div>--%>
+<%--        <button class="uk-button">asdasdasdasd</button>--%>
+<%--            <div uk-dropdown="mode: click">--%>
+<%--                <ul class="uk-nav uk-dropdown-nav">--%>
+<%--                        <li>--%>
+<%--                            Opcion 1--%>
+<%--                        </li>--%>
+<%--                        <li class="uk-nav-divider"></li>--%>
+<%--                        <li>--%>
+<%--                            Opcion 2--%>
+<%--                        </li>--%>
+<%--                    </ul>--%>
+<%--            </div>--%>
+
+<%--    </div>--%>
+
+
+    <div class="uk-child-width-expand@s uk-text-center uk-flex uk-flex-center ">
       <div class="uk-card uk-card-default uk-card-body">
         <t:TeamAddOrModifyStats modalTarget="#modify-player-stats-modal" teamWithStats="${team1}" />
       </div>
@@ -108,7 +181,30 @@
     if (userIdInput) userIdInput.value = userId;
   }
 
+  // Initialize dropdown selection based on current winner
+  document.addEventListener('DOMContentLoaded', function() {
+      const currentWinner = ${event.win_team};
+      if (currentWinner === 1 || currentWinner === 2) {
+          // Set hidden input value
+          document.getElementById('winner').value = currentWinner;
 
+          // Update dropdown button text
+          const buttonText = currentWinner === 1 ? 'Team 1' : 'Team 2';
+          document.getElementById('dropdownButton').innerText = buttonText;
+      }
+  });
+
+  // Add event listeners to each dropdown option.
+  document.querySelectorAll('.dropdown-option').forEach(function(option) {
+      option.addEventListener('click', function(event) {
+          event.preventDefault();
+          // Retrieve the selected value from the data attribute.
+          // Update the hidden field with the selected value.
+          document.getElementById('winner').value = this.getAttribute('data-value');
+          // Optionally, update the button text for user feedback.
+          document.getElementById('dropdownButton').innerText = this.textContent;
+      });
+  });
 
   function moveTo(teamId, button) {
     const participantDiv = button.closest(".participant");

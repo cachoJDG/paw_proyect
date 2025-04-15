@@ -66,6 +66,17 @@ public class EventsServiceImpl implements EventsService {
     public void savePlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played) {
         eventsDao.savePlayerStats(eventId, userId, goals, assists, teams, card_status, minutes_played);
     }
+
+    @Override
+    public void saveWinningTeam(long eventId, int winner) {
+        eventsDao.saveWinningTeam(eventId, winner);
+    }
+
+    @Override
+    public Optional<Events> getEventDetails(long eventId) {
+        return eventsDao.getEvent(eventId);
+    }
+
     @Override
     public <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer, List<UUID>>> mapper) {
         return eventsDao.saveTeams(eventId, mapper.apply(teams));
