@@ -30,8 +30,12 @@
             <p th:text="${welcomeLogin}">You can now log in and start using our platform.</p>
             <p th:text="${welcomeTakeLook}">Take a look at our website and start using ST&M!</p>
 
-            <div class="button-container">
+           <!--  <div class="button-container">
                 <a th:href="@{(${baseUrl} + '/session')}" class="action-button">View Sessions</a>
+            </div> -->
+
+            <div class="button-container">
+                <a th:href="${baseUrl + '/session'}" class="action-button">View Sessions</a>
             </div>
 
             <p th:text="${welcomeTeam}">The ST&M Team</p>
