@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
     const modal = document.getElementById(`infoModal-${sessionId}`);
-    const openModalBtn = document.getElementById(`seeMembers-${sessionId}`);
+    const openModalBtn = document.getElementById(`seeDetails-${sessionId}`);
 
     if (!modal) {
         console.error(`Modal with id 'infoModal-${sessionId}' not found in the DOM.`);
@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (!openModalBtn) {
-        console.error(`Open button with id 'seeMembers-${sessionId}' not found in the DOM.`);
+        console.error(`Open button with id 'seeDetails-${sessionId}' not found in the DOM.`);
         return;
     }
 

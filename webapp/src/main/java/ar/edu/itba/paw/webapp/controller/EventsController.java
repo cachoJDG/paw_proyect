@@ -62,7 +62,13 @@ public class EventsController {
         // Agregar el email del creador de la sesión
         User creator = sessionService.getSessionCreator(sessionId);
         mav.addObject("creatorEmail", creator.getMail());
-
+        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
+        detailsOpt.ifPresent(details -> {
+            Session session = details.getSession();
+            mav.addObject("s_location", session.getLocation());
+            mav.addObject("s_date_created", session.getDate_created());
+            mav.addObject("s_maxPlayers", session.getMax_players());
+        });
         return mav;
     }
 

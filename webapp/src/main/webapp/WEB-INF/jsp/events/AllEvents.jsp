@@ -34,7 +34,7 @@
 
                                 <div class="group-sidebar">
                                     <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
-                                        isUserInSession="${isUserInSession}" />
+                                        isUserInSession="${isUserInSession}" s_location="${s_location}" s_maxPlayers="${s_maxPlayers}" s_dateCreated="${s_date_created}"/>
                                 </div>
                             </div>
                         </div>
@@ -49,8 +49,7 @@
                         </c:if>
                         <script>
                             const sessionId = "${sessionId}";
-                            console.log("Session ID:", sessionId); // Debugging: Verify the sessionId value
                         </script>
-                        <script src="${pageContext.request.contextPath}/js/allEventHandler.js"></script>
+                        <script src="${pageContext.request.contextPath}/js/allEventHandler.js?v=1.0"></script>
                     </body>
                     </html>
