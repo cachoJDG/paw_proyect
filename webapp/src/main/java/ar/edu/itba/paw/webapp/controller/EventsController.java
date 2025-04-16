@@ -66,6 +66,11 @@ public class EventsController {
         User creator = sessionService.getSessionCreator(sessionId);
         mav.addObject("creatorEmail", creator.getMail());
 
+        // Agregar la fecha actual al modelo
+        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        String currentTimeStr = sdf.format(new java.util.Date());
+        mav.addObject("currentTimeStr", currentTimeStr);
+
         return mav;
     }
 
@@ -171,12 +176,12 @@ public class EventsController {
             return mav;
         }
     }
+
     @RequestMapping(value = "/{eventId}/submitWinner", method = RequestMethod.POST)
     public ModelAndView submitWinner(@PathVariable("sessionId") long sessionId, @PathVariable String eventId,
-                                     @RequestParam("winner") int winner)
-    {
+            @RequestParam("winner") int winner) {
 
-        eventsService.saveWinningTeam(Long.parseLong(eventId),winner);
+        eventsService.saveWinningTeam(Long.parseLong(eventId), winner);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
     }
 
@@ -243,14 +248,14 @@ public class EventsController {
         mav.addObject("fStats", fStatsForm != null ? fStatsForm : new FStatsForm());
 
         Optional<Events> eventDetails = eventsService.getEventDetails(eventId);
-        mav.addObject("loggedUser",userService.findUserById(WebappUtils.getLoggedUser().getU_id()).orElse(null));
+        mav.addObject("loggedUser", userService.findUserById(WebappUtils.getLoggedUser().getU_id()).orElse(null));
         mav.addObject("event", eventDetails.orElse(null));
         mav.addObject("sessionId", sessionId);
 
         /// todo add event Name
         mav.addObject("eventId", eventId);
 
-        Map<Integer,List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId);
+        Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId);
 
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
