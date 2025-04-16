@@ -6,7 +6,7 @@
 <%@ attribute name="userSessions" required="true" type="java.util.List"%>
 
 <div class="uk-card uk-card-default uk-card-hover session-card"
-     onclick="window.location.href='${pageContext.request.contextPath}/session/${session.session.s_id}'">
+     onclick="window.location.href='${pageContext.request.contextPath}/session/${session.session.s_id}/events/'">
     <div class="uk-card-media-top">
         <img src="${pageContext.request.contextPath}/images/logo.png"
              alt="${fn:toLowerCase(session.session.sport)}"

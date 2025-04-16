@@ -3,6 +3,9 @@ package ar.edu.itba.paw.webapp.utils;
 import javax.servlet.http.HttpSession;
 
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -38,5 +41,17 @@ public class WebappUtils {
             }
             return map;
         };
+    }
+
+
+    public static void customLogin(String username, String password, AuthenticationManager authManager) {
+        UsernamePasswordAuthenticationToken authToken =
+                new UsernamePasswordAuthenticationToken(username, password);
+
+        // Authenticate the token (this will verify the credentials using your configured AuthenticationProvider)
+        Authentication authentication = authManager.authenticate(authToken);
+
+        // Set the authenticated user into the security context
+        SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 }

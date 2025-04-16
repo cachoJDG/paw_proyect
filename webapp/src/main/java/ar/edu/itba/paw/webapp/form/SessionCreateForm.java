@@ -17,7 +17,7 @@ public class SessionCreateForm {
     private String location;
 
     @Min(value = 1)
-    @Max(value = 22)
+    @Max(value = 50)
     private int maxPlayers;
 
     public String getSport() {
