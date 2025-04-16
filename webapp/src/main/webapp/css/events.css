@@ -1,0 +1,376 @@
+/* Estilos específicos para la página de eventos */
+
+/* Grid de eventos */
+.events-page .events-grid {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 20px !important;
+    width: 100% !important;
+    margin-top: 20px !important;
+}
+
+/* Tarjeta de evento */
+.events-page .event-card {
+    position: relative !important;
+    background: #f5f3f5 !important;
+    border-radius: 8px !important;
+    padding: 24px !important;
+    width: 100% !important;
+    max-width: 800px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    border: 1px solid #576ca8 !important;
+    color: #302b27 !important;
+    font-family: 'Segoe UI', sans-serif !important;
+    overflow: hidden !important;
+    margin-bottom: 20px !important;
+}
+
+/* Override hover effect from allEvents.css */
+.events-page .event-card:hover {
+    transform: none !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Encabezado de la tarjeta de evento */
+.events-page .event-card-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-bottom: 20px !important;
+    z-index: 1 !important;
+    position: relative !important;
+    padding-bottom: 15px !important;
+    border-bottom: 1px solid #576ca8 !important;
+}
+
+.events-page .event-card h2 {
+    font-size: 1.8rem !important;
+    margin: 0 !important;
+    color: #1b264f !important;
+    z-index: 1 !important;
+    position: relative !important;
+    text-transform: uppercase !important;
+    letter-spacing: 1px !important;
+}
+
+.events-page .join-form {
+    margin: 0 !important;
+    z-index: 1 !important;
+}
+
+/* Estilos para el formulario de estadísticas */
+.events-page .stats-form {
+    margin: 0 !important;
+    margin-left: 10px !important;
+    z-index: 1 !important;
+}
+
+/* Botón de estadísticas */
+.events-page .stats-btn {
+    padding: 12px 28px !important;
+    background: #1b264f !important;
+    color: white !important;
+    font-size: 1rem !important;
+    border: none !important;
+    border-radius: 12px !important;
+    cursor: pointer !important;
+    font-weight: bold !important;
+    text-transform: uppercase !important;
+    z-index: 1 !important;
+    position: relative !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    min-width: 120px !important;
+    text-align: center !important;
+}
+
+.events-page .stats-btn:hover {
+    background: #274690 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Estilos para el botón deshabilitado */
+.events-page .stats-btn:disabled {
+    background: #a0a0a0 !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2) !important;
+    opacity: 0.7 !important;
+}
+
+.events-page .stats-btn:disabled:hover {
+    transform: none !important;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Detalles del evento */
+.events-page .event-details {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 15px !important;
+    z-index: 1 !important;
+    position: relative !important;
+    padding: 10px 0 !important;
+    flex-wrap: wrap !important;
+}
+
+.events-page .event-details p {
+    font-size: 1.1rem !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    line-height: 1.6 !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    padding: 5px 0 !important;
+    flex: 1 !important;
+    min-width: 150px !important;
+}
+
+.events-page .event-details strong {
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    margin-right: 2px !important;
+    min-width: auto !important;
+}
+
+/* Botón de unirse */
+.events-page .join-btn {
+    padding: 12px 28px !important;
+    background: #1b264f !important;
+    color: white !important;
+    font-size: 1rem !important;
+    border: none !important;
+    border-radius: 12px !important;
+    cursor: pointer !important;
+    font-weight: bold !important;
+    text-transform: uppercase !important;
+    z-index: 1 !important;
+    position: relative !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    min-width: 120px !important;
+    text-align: center !important;
+}
+
+.events-page .join-btn:hover {
+    background: #274690 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Dropdown styles */
+.events-page .dropdown {
+    position: relative !important;
+    display: inline-block !important;
+    margin-left: 10px !important;
+}
+
+.events-page .dropdown-details {
+    position: relative !important;
+}
+
+.events-page .dropdown-toggle {
+    background: none !important;
+    border: none !important;
+    color: #e0f0ff !important;
+    font-size: 24px !important;
+    cursor: pointer !important;
+    padding: 5px 10px !important;
+    border-radius: 4px !important;
+    list-style: none !important;
+}
+
+.events-page .dropdown-toggle::-webkit-details-marker {
+    display: none !important;
+}
+
+.events-page .dropdown-menu {
+    position: absolute !important;
+    right: 0 !important;
+    top: 100% !important;
+    background: rgba(10, 20, 40, 0.95) !important;
+    border-radius: 8px !important;
+    padding: 8px 0 !important;
+    min-width: 120px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    z-index: 1000 !important;
+}
+
+.events-page .dropdown-item {
+    display: block !important;
+    width: 100% !important;
+    padding: 8px 16px !important;
+    text-align: left !important;
+    background: none !important;
+    border: none !important;
+    color: #e0f0ff !important;
+    cursor: pointer !important;
+    font-size: 14px !important;
+}
+
+/* Group Component Styles */
+.group-component {
+    background: #f5f3f5 !important;
+    border-radius: 8px !important;
+    padding: 20px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    border: 1px solid #576ca8 !important;
+    margin-top: 20px !important;
+}
+
+.group-emoji {
+    font-size: 4rem !important;
+    align-items: center !important;
+    margin-bottom: 10px !important;
+}
+
+.group-creator {
+    color: #1b264f !important;
+    text-align: center !important;
+    margin-bottom: 20px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+}
+
+.group-creator .creator-label {
+    font-size: 0.9rem !important;
+    color: #1b264f !important;
+    margin: 0 !important;
+    font-weight: 500 !important;
+}
+
+.group-creator .creator-email {
+    font-size: 1rem !important;
+    color: #1b264f !important;
+    margin: 0 !important;
+    word-break: break-word !important;
+    font-weight: 600 !important;
+}
+
+.group-buttons {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    width: 100% !important;
+}
+
+.group-btn {
+    padding: 10px 20px !important;
+    background: #1b264f !important;
+    color: white !important;
+    font-size: 0.9rem !important;
+    border: none !important;
+    border-radius: 8px !important;
+    cursor: pointer !important;
+    font-weight: bold !important;
+    text-transform: uppercase !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    min-width: 100px !important;
+    text-align: center !important;
+    margin: 5px !important;
+}
+
+.group-btn:hover {
+    background: #274690 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Events content layout */
+.events-content {
+    display: flex !important;
+    gap: 20px !important;
+    width: 100% !important;
+    margin-top: 20px !important;
+    align-items: flex-start !important;
+}
+
+.events-grid {
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 20px !important;
+    max-width: 70% !important;
+}
+
+.group-sidebar {
+    width: 250px !important;
+    flex-shrink: 0 !important;
+    top: 20px !important;
+    align-self: flex-start !important;
+}
+
+.events-page .event-card-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .events-page .event-details {
+        grid-template-columns: 1fr !important;
+    }
+
+    .events-page .join-btn {
+        padding: 8px 16px !important;
+        font-size: 0.9rem !important;
+    }
+
+    .events-page .event-card h2 {
+        font-size: 1.5rem !important;
+    }
+
+    .events-page .event-card {
+        padding: 20px !important;
+    }
+}
+
+/* Ajuste responsive para pantallas pequeñas */
+@media (max-width: 768px) {
+    .events-page .event-details {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+    }
+
+    .events-page .event-details p {
+        width: 100% !important;
+    }
+
+    .group-component {
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-top: 20px !important;
+    }
+
+    .events-content {
+        flex-direction: column !important;
+    }
+
+    .events-grid {
+        max-width: 100% !important;
+    }
+
+    .group-sidebar {
+        width: 100% !important;
+        position: static !important;
+    }
+}
+
+/* Estilos para el botón deshabilitado en el groupComponent */
+.group-component .group-btn:disabled {
+    background-color: #a0a0a0 !important;
+    cursor: not-allowed !important;
+    opacity: 0.7 !important;
+}
+
+.group-component .group-form {
+    margin: 0 !important;
+    width: 100% !important;
+}

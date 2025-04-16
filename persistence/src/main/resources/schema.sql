@@ -59,6 +59,7 @@ CREATE TABLE IF NOT EXISTS event_futbol_stats (
     team  INT DEFAULT 0,
     card_status VARCHAR(10), -- 'none', 'yellow', 'red'
     minutes_played INT DEFAULT 0, -- minutos en cancha
+    --stats_uploaded Boolean DEFAULT false,  -- Sprint 2 migration
     PRIMARY KEY (ev_id, u_id)
     );
 

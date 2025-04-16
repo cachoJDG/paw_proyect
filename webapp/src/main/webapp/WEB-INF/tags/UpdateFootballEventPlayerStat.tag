@@ -5,7 +5,7 @@
 
 
 <%@ attribute name="modelAttribute" required="true" %>
-<%@ attribute name="event" %>
+<%@ attribute name="eventId" %>
 <%@ attribute name="sessionId" %>
 <%@ attribute name="goals" %>
 <%@ attribute name="assists" %>
@@ -14,7 +14,7 @@
 <%@ attribute name="cards" %>
 <%@ attribute name="userId"%>
 
-<c:url value="/session/${sessionId}/events/${event}/submitStats" var="postPath" />
+<c:url value="/session/${sessionId}/events/${eventId}/submitStats" var="postPath" />
 <!-- Single player-stats-form, JS will populate fields based on selected user -->
 <form:form modelAttribute="${modelAttribute}" action="${postPath}" method="post" class="player-stats-form" data-event="${event}">
     <div class="player-stats-card">

@@ -30,62 +30,62 @@
 
 <body class="background-color">
 
-    <style>
-        /* Apunta específicamente a tu modal y su diálogo */
-        #create-session-modal .uk-modal-dialog.uk-modal-body {
-            background-color: #2c2c2c !important;
-            /* gris oscuro */
-            color: #ffffff !important;
-            /* texto blanco */
-            border-radius: 20px;
-            /* opcional, para bordes redondeados */
-        }
+<style>
+    /* Apunta específicamente a tu modal y su diálogo */
+    #create-session-modal .uk-modal-dialog.uk-modal-body {
+        background-color: #2c2c2c !important;
+        /* gris oscuro */
+        color: #ffffff !important;
+        /* texto blanco */
+        border-radius: 20px;
+        /* opcional, para bordes redondeados */
+    }
 
-        #create-session-modal .uk-modal-title {
-            color: #ffffff !important;
-            /* Título en blanco */
-        }
-    </style>
+    #create-session-modal .uk-modal-title {
+        color: #ffffff !important;
+        /* Título en blanco */
+    }
+</style>
 
-    <l:header user="${loggedUser}" />
-    <div class="container">
-        <h1 class="uk-heading-medium uk-margin-medium-bottom uk-text-center text-primary-color">
-            <spring:message code="session.all.availableGroups" />
-        </h1>
-        <c:if test="${empty sessions}">
-            <spring:message code="session.all.noSessions" var="noSessionsMessage" />
-            <p class="no-sessions-message">
-                <c:out value="${noSessionsMessage}" />
-            </p>
-        </c:if>
-
-        <c:if test="${not empty sessions}">
-            <div class="sessions-grid">
-                <c:forEach var="session" items="${sessions}">
-                   <s:sessionCard session="${session}" userSessions="${userSessions}"/>
-                </c:forEach>
-            </div>
-        </c:if>
-    </div>
-
-    <!-- Uso del modal genérico -->
-    <t:modal modalId="create-session-modal" title="<spring:message code='session.create.title'/>" modalClass="custom-modal-class">
-        <!-- Contenido personalizado dentro del modal; por ejemplo, tu formulario -->
-        <t:createSessionForm modelAttribute="sessionCreateForm" />
-    </t:modal>
-
-    <!-- Botón para abrir el modal (usa uk-toggle de UIkit) -->
-    <a href="#" uk-toggle="target: #create-session-modal" class="floating-button">
-        <span uk-icon="icon: plus; ratio: 1.5"></span>
-    </a>
-
-    <c:if test="${openModal == true}">
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                UIkit.modal('#create-session-modal').show();
-            });
-        </script>
+<l:header user="${loggedUser}" />
+<div class="container">
+    <h1 class="uk-heading-medium uk-margin-medium-bottom uk-text-center text-primary-color">
+        <spring:message code="session.all.availableGroups" />
+    </h1>
+    <c:if test="${empty sessions}">
+        <spring:message code="session.all.noSessions" var="noSessionsMessage" />
+        <p class="no-sessions-message">
+            <c:out value="${noSessionsMessage}" />
+        </p>
     </c:if>
+
+    <c:if test="${not empty sessions}">
+        <div class="sessions-grid">
+            <c:forEach var="session" items="${sessions}">
+                <s:sessionCard session="${session}" userSessions="${userSessions}"/>
+            </c:forEach>
+        </div>
+    </c:if>
+</div>
+
+<!-- Invocación del modal: asigna el id y el título deseado -->
+<t:modal modalId="create-session-modal" title="Crear Grupo">
+    <!-- Aquí puedes incluir tu formulario u otro contenido -->
+    <t:createSessionForm modelAttribute="sessionCreateForm" />
+</t:modal>
+
+<!-- Botón para abrir el modal (llama a la función openModal) -->
+<a href="#" onclick="openModal('create-session-modal'); return false;" class="floating-button">
+    <span uk-icon="icon: plus; ratio: 1.5"></span>
+</a>
+
+<c:if test="${openModal == true}">
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            openModal('create-session-modal');
+        });
+    </script>
+</c:if>
 
 </body>
 
