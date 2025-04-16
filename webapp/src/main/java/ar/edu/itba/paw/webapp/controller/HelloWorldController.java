@@ -88,7 +88,7 @@ public class HelloWorldController {
         if (u.isPresent()) {
             // //mailService.sendWelcomeEmail(form.getUsername(), form.getUsername());
             // mailService.sendSimpleMail(form.getUsername());
-            return new ModelAndView("redirect:/session/");
+            return new ModelAndView("redirect:/login");
         }
         return new ModelAndView("redirect:/register");
     }
