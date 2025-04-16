@@ -35,7 +35,8 @@
                                 </div>
 
                                 <div class="group-sidebar">
-                                    <t:groupComponent creatorEmail="${creatorEmail}" />
+                                    <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
+                                        isUserInSession="${isUserInSession}" />
                                 </div>
                             </div>
                         </div>
