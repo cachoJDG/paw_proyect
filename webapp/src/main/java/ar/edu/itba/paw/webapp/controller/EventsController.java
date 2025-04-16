@@ -54,11 +54,13 @@ public class EventsController {
                     sessionService.getSessionCreator(sessionId).getU_id().equals(loggedUser.get().getU_id()));
             boolean isUserInSession = sessionService.isUserJoinedInSession(loggedUser.get().getU_id(), sessionId);
             mav.addObject("isUserInSession", isUserInSession);
+            Optional<User> user = userService.findUserById(loggedUser.get().getU_id());
+            user.ifPresent(u -> mav.addObject("loggedUser", u));
         } else {
             mav.addObject("isCreator", false);
             mav.addObject("isUserInSession", false);
+            mav.addObject("loggedUser", null);
         }
-
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
         mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId));
 
