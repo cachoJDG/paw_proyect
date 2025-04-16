@@ -2,138 +2,135 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="l" tagdir="/WEB-INF/tags/layout" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 
 <html>
 <head>
   <title>Team Assignment</title>
-  <jsp:include page="/WEB-INF/fragments/head.jsp" />
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
 
-  <link rel="stylesheet" href="<c:url value='/css/eventMatch.css' />" />
+    <!-- UIkit JS -->
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
+
+
+
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/eventMatch.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css" />
 
   <!-- UIkit CSS -->
-  <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
 
-  <!-- UIkit JS -->
-  <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 
 </head>
 
-<body>
+<body class="background-color">
 
-<div class="uk-container uk-margin-small-top uk-text-left">
-  <a href="<c:url value='/session/${sessionId}/events/' />" class="uk-button uk-button-default uk-button-small">
-    <spring:message code="event.details.back"/>
-  </a>
-</div>
-
-<div class="uk-container">
-
-    <c:url value="/session/${sessionId}/events/${eventId}/submitWinner" var="postPath" />
-    <form action="${postPath}" method="post">
-        <div class="uk-flex uk-flex-between uk-flex-middle">
-            <!-- Left Column: Event ID -->
-            <div class="uk-width-1-2">
-                <div class="uk-card uk-card-default uk-card-body">
-                    <spring:message code="event.stats.title" arguments="${eventId}"/>
-                </div>
-            </div>
-
-            <!-- Right Column: Dropdown & Buttons -->
-            <div class="uk-width-1-2 uk-text-right">
-                <!-- Dropdown Trigger -->
-                <div class="uk-inline">
-                    <button class="uk-button uk-button-default" type="button" id="dropdownButton">
-                        Select Winner
-                    </button>
-                    <!-- Dropdown Content -->
-                    <div uk-dropdown="mode: click">
-                        <ul class="uk-nav uk-dropdown-nav">
-                            <li>
-                                <a href="#" class="dropdown-option" data-value="1">Team 1</a>
-                            </li>
-                            <li class="uk-nav-divider"></li>
-                            <li>
-                                <a href="#" class="dropdown-option" data-value="2">Team 2</a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-                <!-- Hidden Field for the Selected Team -->
-                <input type="hidden" name="winner" id="winner" value="">
-
-                <!-- Submit Button to Post the Data -->
-                <c:choose>
-                    <c:when test="${event.win_team != 0}">
-<%--                        <button type="button" class="uk-button uk-button-primary" onclick="submit" ">Save Winner</button>--%>
-                        <input type="submit" value="<spring:message code='event.stats.updateWinner'/>" class="uk-button uk-button-primary"/>
-                    </c:when>
-                    <c:otherwise>
-<%--                        <button type="button" class="uk-button uk-button-primary"">Update</button>--%>
-                        <input type="submit" value="<spring:message code='event.stats.saveWinner'/>" class="uk-button uk-button-primary"/>
-                    </c:otherwise>
-                </c:choose>
-
-            </div>
-        </div>
-    </form>
-
-    <script>
-
-    </script>
-
-<%--    <div class="uk-flex uk-flex-between">--%>
-<%--        <div class="uk-card"><spring:message code="event.stats.title" arguments="${eventId}"/></div>--%>
-<%--        <button class="uk-button">asdasdasdasd</button>--%>
-<%--            <div uk-dropdown="mode: click">--%>
-<%--                <ul class="uk-nav uk-dropdown-nav">--%>
-<%--                        <li>--%>
-<%--                            Opcion 1--%>
-<%--                        </li>--%>
-<%--                        <li class="uk-nav-divider"></li>--%>
-<%--                        <li>--%>
-<%--                            Opcion 2--%>
-<%--                        </li>--%>
-<%--                    </ul>--%>
-<%--            </div>--%>
-
+<div>
+    <l:header user="${loggedUser}"/>
+<%--    <div>--%>
+<%--        <a href="<c:url value='/session/${sessionId}/events/' />" class="uk-button uk-button-default uk-button-small">--%>
+<%--            <span uk-icon="icon: arrow-left; ratio: 1"></span>--%>
+<%--        </a>--%>
 <%--    </div>--%>
+    <a href="<c:url value='/session/${sessionId}/events/' />" class="floating-button">
+        <span uk-icon="icon: arrow-left; ratio: 1.5"></span>
+    </a>
+
+    <div class="uk-container uk-height-viewport uk-align-center uk-padding-large">
+    <div class="container">
+        <c:url value="/session/${sessionId}/events/${eventId}/submitWinner" var="postPath" />
+        <form action="${postPath}" method="post">
+            <div class=" uk-flex uk-flex-between uk-flex-middle">
+                <!-- Left Column: Event ID -->
+                <div class="uk-width-1-2 uk-margin-small">
+                       <h1> <spring:message code="event.stats.title" arguments="${eventId}"/></h1>
+                </div>
+
+                <!-- Right Column: Dropdown & Buttons -->
+                <div class="uk-width-1-2 uk-text-right">
+                    <!-- Dropdown Trigger -->
+                    <div class="uk-inline">
+                        <button class="uk-button uk-button-default primary-color on-secondary-color" type="button" id="dropdownButton">
+                                <spring:message code="event.stats.selectWinner"/>
+                                <span uk-icon="icon: chevron-down; ratio: 1"></span>
+                        </button>
+                        <!-- Dropdown Content -->
+                        <div uk-dropdown="mode: click" class="background-color">
+                            <ul class="uk-nav uk-dropdown-nav">
+                                <li>
+                                    <a href="#" class="dropdown-option on-background" data-value="1"><spring:message code="event.form.stats.team.option.1"/></a>
+                                </li>
+                                <li class="uk-nav-divider"></li>
+                                <li>
+                                    <a href="#" class="dropdown-option on-background" data-value="2"><spring:message code="event.form.stats.team.option.2"/></a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Hidden Field for the Selected Team -->
+                    <input type="hidden" name="winner" id="winner" value="">
+
+                    <!-- Submit Button to Post the Data -->
+                    <c:choose>
+                        <c:when test="${event.win_team != 0}">
+    <%--                        <button type="button" class="uk-button uk-button-primary" onclick="submit" ">Save Winner</button>--%>
+                            <input type="submit" value="<spring:message code='event.stats.updateWinner'/>" class="uk-button uk-button-primary"/>
+                        </c:when>
+                        <c:otherwise>
+    <%--                        <button type="button" class="uk-button uk-button-primary"">Update</button>--%>
+                            <input type="submit" value="<spring:message code='event.stats.saveWinner'/>" class="uk-button uk-button-primary"/>
+                        </c:otherwise>
+                    </c:choose>
+
+                </div>
+            </div>
+        </form>
+
+        <script>
+
+        </script>
 
 
-    <div class="uk-child-width-expand@s uk-text-center uk-flex uk-flex-center ">
-      <div class="uk-card uk-card-default uk-card-body">
-        <t:TeamAddOrModifyStats modalTarget="#modify-player-stats-modal" teamWithStats="${team1}" />
-      </div>
-      <div class="uk-card uk-card-default uk-card-body">
-        <t:TeamAddOrModifyStats modalTarget="#modify-player-stats-modal" teamWithStats="${team2}"/>
-      </div>
-    </div>
 
 
-  <%--MODIFY PLAYER STATS MODAL--%>
-      <div id="modify-player-stats-modal" class="uk-modal" uk-modal>
-        <div class="uk-modal-dialog uk-modal-body">
+        <div class="uk-child-width-expand@s uk-text-center uk-flex uk-flex-center gap">
+          <div class="uk-card uk-card-default uk-card-body ">
+              <h3 class="uk-card-title"> TEAM 1</h3>
+            <t:TeamAddOrModifyStats modalTarget="#modify-player-stats-modal" teamWithStats="${team1}" />
+          </div>
+          <div class="uk-card uk-card-default uk-card-body">
+              <h3 class="uk-card-title"> TEAM 2</h3>
+            <t:TeamAddOrModifyStats modalTarget="#modify-player-stats-modal" teamWithStats="${team2}"/>
+          </div>
+        </div>
 
-          <button class="uk-modal-close-default" type="button" uk-close></button>
+
+      <%--MODIFY PLAYER STATS MODAL--%>
+          <div id="modify-player-stats-modal" class="uk-modal" uk-modal>
+            <div class="uk-modal-dialog uk-modal-body">
+
+              <button class="uk-modal-close-default" type="button" uk-close></button>
 
 
 
-    <%--    Esto es complicado de entender--%>
-    <%--    data-template "guarda mas informacion" sobre el objeto h2 en este caso--%>
-    <%--    yo le estoy diciendo que voy a tener guardado el <spring:message code="event.form.stats.title"/>--%>
-    <%--    que seria "saving stats for player {0}" o algo asi--%>
-    <%--    explicacion sigue en el javaScript --%>
-          <h2 class="uk-modal-title" id="modal-player-name" data-template="<spring:message code='event.form.stats.title' javaScriptEscape='true'/>">
-            <spring:message code="event.form.stats.title"/>
-          </h2>
-          <t:UpdateFootballEventPlayerStat modelAttribute="fStats"/>
+        <%--    Esto es complicado de entender--%>
+        <%--    data-template "guarda mas informacion" sobre el objeto h2 en este caso--%>
+        <%--    yo le estoy diciendo que voy a tener guardado el <spring:message code="event.form.stats.title"/>--%>
+        <%--    que seria "saving stats for player {0}" o algo asi--%>
+        <%--    explicacion sigue en el javaScript --%>
+              <h2 class="uk-modal-title" id="modal-player-name" data-template="<spring:message code='event.form.stats.title' javaScriptEscape='true'/>">
+                <spring:message code="event.form.stats.title"/>
+              </h2>
+              <t:UpdateFootballEventPlayerStat modelAttribute="fStats"/>
+            </div>
         </div>
     </div>
 </div>
-
+</div>
 </body>
 </html>
 

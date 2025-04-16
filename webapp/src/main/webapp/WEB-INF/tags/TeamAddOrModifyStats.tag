@@ -9,10 +9,12 @@
 
 
 <c:forEach var="entry" items="${teamWithStats}">
-    <div class="uk-flex uk-flex-between">
-
+    <div class="uk-flex uk-flex-between uk-padding-small">
+        <div class="uk-margin-auto-vertical">
+        <span uk-icon="icon: user; ratio: 1"></span>
         <c:out value="${entry.user.mail}" />
-        <button class="uk-button uk-button-default"
+        </div>
+        <button class="uk-button uk-button-primary uk-button-default primary-color on-primary-color"
                 uk-toggle="target: ${modalTarget}"
                 data-user-id="${entry.user.u_id}"
                 data-user-name="${entry.user.mail}"

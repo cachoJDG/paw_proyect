@@ -1,153 +1,139 @@
-/* Custom color variables */
-:root {
-    --color-dark-blue: #1b264f;
-    --color-medium-blue: #274690;
-    --color-light-blue: #576ca8;
-    --color-dark-brown: #302b27;
-    --color-off-white: #f5f3f5;
-}
-
-/* Base styles */
+/* Base body and typography */
 body {
-    background-color: var(--color-off-white);
-    color: var(--color-dark-brown);
-    font-family: 'Oswald', sans-serif;
+    background-color: #f5f3f5;
+    color: #302b27;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
+/* Header and Footer (if applicable) */
+.header, .footer {
+    background-color: #1b264f;
+    color: #f5f3f5;
+    padding: 1rem;
+}
+
+/* Primary UIkit Card style */
+.uk-card {
+    background-color: #f5f3f5;
+    border: 1px solid #576ca8;
+    border-radius: 15px;
+    color: #302b27;
+}
+
+/* Primary button (override UIkit primary) */
+.uk-button-primary {
+    background-color: #1b264f;
+    border-color: #1b264f;
+    color: #f5f3f5;
+}
+
+/* Secondary button styling */
+.uk-button-secondary, .secondary-btn {
+    background-color: #274690;
+    border-color: #274690;
+    color: #f5f3f5;
+}
+
+/* Default UIkit button override for a cohesive look */
+.uk-button {
+    border-radius: 4px;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+.uk-button-primary:hover{
+    background-color: #2a6ec9 !important;
+    /*transform: scale(1.05);*/
+    box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    color: #f5f3f5;
+}
+
+/* Hover and active states for primary buttons */
+.uk-button-primary:hover,
+.uk-button-primary:active {
+    background-color: #172a59;
+    border-color: #172a59;
+}
+
+/* Link styling */
 a {
-    color: var(--color-light-blue);
-    transition: color 0.2s ease;
-}
-
-a:hover {
-    color: var(--color-medium-blue);
+    color: #576ca8;
     text-decoration: none;
 }
 
-/* UIKit overrides */
-.uk-card {
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(27, 38, 79, 0.1);
+a:hover {
+    text-decoration: underline;
 }
 
-.uk-card-default {
-    background-color: white;
-    border: 1px solid rgba(87, 108, 168, 0.2);
+/* Dropdown styling (UIkit dropdown customization) */
+.uk-dropdown-nav li a {
+    color: #302b27;
+}
+.container {
+    /*width: 100%;*/
+    /*height: 100%;*/
+    /*margin: 30px auto;*/
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(8px);
 }
 
-.uk-button-default {
-    background-color: transparent;
-    color: var(--color-medium-blue);
-    border: 1px solid var(--color-medium-blue);
-    transition: all 0.3s ease;
+.uk-dropdown-nav li.uk-nav-divider {
+    border-bottom: 1px solid #576ca8;
 }
 
-.uk-button-default:hover {
-    background-color: var(--color-medium-blue);
-    color: var(--color-off-white);
+.gap {
+    gap: 2%;
 }
 
-.uk-button-primary {
-    background-color: var(--color-dark-blue);
-    color: var(--color-off-white);
-    border: none;
+/* Example badge or secondary text elements */
+.badge, .secondary-text {
+    background-color: #274690;
+    color: #f5f3f5;
+    padding: 0.2em 0.6em;
+    border-radius: 4px;
 }
 
-.uk-button-primary:hover {
-    background-color: var(--color-medium-blue);
-}
-
-.uk-button-secondary {
-    background-color: var(--color-medium-blue);
-    color: var(--color-off-white);
-}
-
-.uk-button-secondary:hover {
-    background-color: var(--color-dark-blue);
-}
-
-.uk-navbar-container:not(.uk-navbar-transparent) {
-    background-color: var(--color-dark-blue);
-}
-
-.uk-navbar-nav > li > a {
-    color: var(--color-off-white);
-}
-
-.uk-navbar-nav > li:hover > a,
-.uk-navbar-nav > li > a:focus,
-.uk-navbar-nav > li > a.uk-open {
-    color: var(--color-light-blue);
-}
-
-.uk-modal-dialog {
-    background-color: var(--color-off-white);
-    border-radius: 10px;
-}
-
-.uk-modal-title {
-    color: var(--color-dark-blue);
-}
-
-/* Custom components for the event match page */
-.player-stats-form {
-    padding: 15px;
-}
-
-.player-stats-card {
-    background-color: white;
-    border-radius: 8px;
-    padding: 20px;
-    box-shadow: 0 2px 8px rgba(27, 38, 79, 0.1);
-}
-
-.stats-row {
+.floating-button {
+    position: sticky ;
+    top: 100px;
+    left: 20px;
+    width: 60px;
+    height: 60px;
+    background-color: #1b264f;
+    border-radius: 50%;
     display: flex;
-    justify-content: space-between;
-    margin-bottom: 15px;
-}
-
-.stats-field {
-    width: 48%;
-}
-
-.stats-field label {
-    display: block;
-    color: var(--color-dark-blue);
-    margin-bottom: 5px;
-    font-weight: 500;
-}
-
-.stats-field input,
-.stats-field select {
-    width: 100%;
-    padding: 8px;
-    border: 1px solid var(--color-light-blue);
-    border-radius: 4px;
-}
-
-.details-stats {
-    background-color: var(--color-dark-blue);
-    color: var(--color-off-white);
-    border: none;
-    padding: 10px 20px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: 500;
-    transition: background-color 0.3s ease;
-}
-
-.details-stats:hover {
-    background-color: var(--color-medium-blue);
-}
-
-/* Team layout */
-.uk-flex-between {
-    padding: 10px;
-    border-bottom: 1px solid rgba(87, 108, 168, 0.2);
     align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+    z-index: 999;
+    color: #f5f3f5;
+}
+.floating-button:hover {
+    background-color: #274690;
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    color: #f5f3f5;
 }
 
-.uk-flex-between:hover {
-    background-color: rgba(87, 108, 168, 0.05);
+
+/* Accent borders for forms and inputs */
+input, select, textarea {
+    border: 1px solid #576ca8;
+}
+
+/* Override card header (if used) */
+.uk-card .uk-card-header {
+    background-color: #1b264f;
+    color: #f5f3f5;
+}
+
+/* Optional: style for the container holding the event ID section */
+.primary-color {
+    color: #302b27;
+}
+
+/* Example modal header styling */
+.uk-modal-dialog .uk-modal-title {
+    color: #1b264f;
 }

@@ -6,6 +6,7 @@ import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserWithStats;
+import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
 import ar.edu.itba.paw.webapp.form.FStatsForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
@@ -221,6 +222,7 @@ public class EventsController {
         mav.addObject("fStats", fStatsForm != null ? fStatsForm : new FStatsForm());
 
         Optional<Events> eventDetails = eventsService.getEventDetails(eventId);
+        mav.addObject("loggedUser",userService.findUserById(WebappUtils.getLoggedUser().getU_id()).orElse(null));
         mav.addObject("event", eventDetails.orElse(null));
         mav.addObject("sessionId", sessionId);
 
