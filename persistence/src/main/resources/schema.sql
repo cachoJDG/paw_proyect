@@ -29,7 +29,8 @@ CREATE TABLE IF NOT EXISTS sport_session (
     max_participants INT DEFAULT 20,
     current_participants INT DEFAULT 1,
     date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    location VARCHAR(100)
+    location VARCHAR(100),
+    image_id INT -- Referencia a la tabla de imágenes (sin FOREIGN KEY por pauta)
     );
 
 -- Usuarios por sesión (relación muchos a muchos)

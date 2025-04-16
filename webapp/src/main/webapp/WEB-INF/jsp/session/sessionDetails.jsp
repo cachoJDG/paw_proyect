@@ -2,7 +2,8 @@
     <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
         <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
             <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
-                <html>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<html>
 
                 <head>
                     <title>
@@ -32,6 +33,19 @@
                         <a href="<c:url value='/session/' />" class="uk-button uk-button-default uk-button-small">
                             <spring:message code="session.details.back" />
                         </a>
+                    </div>
+
+                    <img src="<spring:url value='${pageContext.request.contextPath}/images/session/${sessionDetails.session.s_id}'/>" alt="Session Image" class="session-image"/>
+
+                    <div class="sessions-grid">
+
+
+                    <div class="session-header">
+                        <form method="POST" action="${pageContext.request.contextPath}/session/${sessionDetails.session.s_id}/image" enctype="multipart/form-data">
+                            <p>Select a file to upload</p>
+                            <input type="file" name="image" />
+                            <input type="submit" value="Submit" />
+                        </form>
                     </div>
 
                     <div class="container-details">
