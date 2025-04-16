@@ -27,10 +27,8 @@
     transform: scale(0.95);
 }
 
+/*Has to be put inside a container with position relative*/
 .back-button {
-    display: flex;
-    align-items: center;
-    gap: 8px;
     padding: 8px 16px;
     background-color: #f5f3f5;
     border-radius: 20px;
@@ -40,9 +38,18 @@
     font-weight: 500;
     transition: all 0.3s ease;
     width: fit-content;
-    margin-bottom: 10px;
-    margin-top: 20px;
+    position: absolute;
+    left: 0;
+    margin: 0;
 }
+.back-button-container {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    position: relative;
+    width: 100%;
+}
+
 
 .back-button:hover {
     background-color: #274690;

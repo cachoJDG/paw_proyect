@@ -25,6 +25,11 @@ body {
     background: #f5f3f5;
 }
 
+.uk-heading-medium {
+    width: 100%;
+    margin: 0 !important;
+}
+
 /* Responsive */
 @media (max-width: 600px) {
     .floating-action-button {

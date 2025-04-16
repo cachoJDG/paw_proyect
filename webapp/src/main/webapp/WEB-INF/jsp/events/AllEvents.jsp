@@ -28,13 +28,14 @@
 <l:header user="${loggedUser}" />
 
 <div class="container events-page">
-    <a href="javascript:history.back()" class="back-button">
-        <span uk-icon="icon: arrow-left"></span>
-    </a>
-    <h1 class="uk-heading-medium uk-margin-medium-bottom uk-margin-remove-top uk-text-center text-primary-color">
-        <spring:message code="events.title" />
-    </h1>
-
+    <div class="back-button-container">
+        <a href="${pageContext.request.contextPath}/session/" class="back-button">
+            <span uk-icon="icon: arrow-left"></span>
+        </a>
+        <h1 class="uk-heading-medium uk-text-center text-primary-color">
+            <spring:message code="events.title" />
+        </h1>
+    </div>
     <div class="events-content">
         <div class="events-grid">
             <c:forEach var="event" items="${events}">
