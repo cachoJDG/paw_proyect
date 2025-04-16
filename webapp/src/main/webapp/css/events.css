@@ -59,6 +59,51 @@
     z-index: 1 !important;
 }
 
+/* Estilos para el formulario de estadísticas */
+.events-page .stats-form {
+    margin: 0 !important;
+    margin-left: 10px !important;
+    z-index: 1 !important;
+}
+
+/* Botón de estadísticas */
+.events-page .stats-btn {
+    padding: 12px 28px !important;
+    background: linear-gradient(to right, #ff6b6b, #ff4757) !important;
+    color: white !important;
+    font-size: 1rem !important;
+    border: none !important;
+    border-radius: 12px !important;
+    cursor: pointer !important;
+    font-weight: bold !important;
+    text-transform: uppercase !important;
+    z-index: 1 !important;
+    position: relative !important;
+    box-shadow: 0 10px 20px rgba(255, 71, 87, 0.4) !important;
+    min-width: 120px !important;
+    text-align: center !important;
+}
+
+.events-page .stats-btn:hover {
+    background: linear-gradient(to right, #ff4757, #ff6b6b) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 15px 25px rgba(255, 71, 87, 0.5) !important;
+}
+
+/* Estilos para el botón deshabilitado */
+.events-page .stats-btn:disabled {
+    background: linear-gradient(to right, #a0a0a0, #808080) !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2) !important;
+    opacity: 0.7 !important;
+}
+
+.events-page .stats-btn:disabled:hover {
+    transform: none !important;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2) !important;
+}
+
 /* Detalles del evento */
 .events-page .event-details {
     display: flex !important;
@@ -178,7 +223,7 @@
 }
 
 .group-emoji {
-    font-size: 3rem !important;
+    font-size: 4rem !important;
     margin-bottom: 10px !important;
 }
 
@@ -303,4 +348,16 @@
         width: 100% !important;
         position: static !important;
     }
+}
+
+/* Estilos para el botón deshabilitado en el groupComponent */
+.group-component .group-btn:disabled {
+    background-color: #a0a0a0 !important;
+    cursor: not-allowed !important;
+    opacity: 0.7 !important;
+}
+
+.group-component .group-form {
+    margin: 0 !important;
+    width: 100% !important;
 }

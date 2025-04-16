@@ -9,6 +9,7 @@ import ar.edu.itba.paw.webapp.form.EventsCreateForm;
 import ar.edu.itba.paw.webapp.form.FStatsForm;
 import ar.edu.itba.paw.webapp.form.TStatsForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
+import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -42,15 +43,21 @@ public class EventsController {
 
     @RequestMapping(value = "/", method = RequestMethod.GET)
     public ModelAndView listEvents(@PathVariable("sessionId") long sessionId) {
-
         ModelAndView mav = new ModelAndView("events/AllEvents");
-        mav.addObject("isCreator",
-                sessionService.getSessionCreator(sessionId).getU_id().equals(WebappUtils.getLoggedUser().getU_id()));
+
+        Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
+        if (loggedUser.isPresent()) {
+            mav.addObject("isCreator",
+                    sessionService.getSessionCreator(sessionId).getU_id().equals(loggedUser.get().getU_id()));
+            boolean isUserInSession = sessionService.isUserJoinedInSession(loggedUser.get().getU_id(), sessionId);
+            mav.addObject("isUserInSession", isUserInSession);
+        } else {
+            mav.addObject("isCreator", false);
+            mav.addObject("isUserInSession", false);
+        }
+
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
-        // mav.addObject("already_joined", eventsService.isInEvent()) LA IDEA ES PARA
-        // QUE NO SE PUEDA UNIR AL MISMO EVENTO
-        mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId)); // Para saber la cantidad de
-                                                                                    // jugadres unidos
+        mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId));
 
         // Agregar el email del creador de la sesión
         User creator = sessionService.getSessionCreator(sessionId);
@@ -80,18 +87,23 @@ public class EventsController {
                 .map(Session::getSport)
                 .orElse(null);
 
-        if (eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) { // Si ya se unio al evento
-                                                                                       // entonces no lo tengo que crear
-                                                                                       // en la tabla
+        // Primero verificar si el usuario está en la sesión
+        if (!sessionService.isUserJoinedInSession(WebappUtils.getLoggedUser().getU_id(), sessionId)) {
+            // Si no está en la sesión, lo agregamos
+            sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);
+            return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+        }
+
+        // Si ya está en la sesión, verificar si está en el evento
+        if (eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) {
             return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
         } else {
             eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id(),sport); //Agrego al usario a la tabla de eventos
         }
+
         if (bindingResult.hasErrors()) {
             return getModelAndView(sessionId, eventId, modelAndView, detailsOpt);
         }
-        // eventsService.updateEvent(eventId, form.getLocation(),
-        // form.getScheduledAtAsTimestamp(), form.getMax_participants());
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
