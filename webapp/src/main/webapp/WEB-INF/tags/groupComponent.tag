@@ -13,10 +13,10 @@
         <p class="creator-email">${creatorEmail}</p>
     </div>
     <div class="group-buttons">
-        <button class="group-btn">
+        <button class="group-btn" id="seeDetails">
             <spring:message code="group.see.details" />
         </button>
-        <button class="group-btn">
+        <button class="group-btn" id="seeMembers-${sessionId}">
             <spring:message code="group.see.members" />
         </button>
         <c:choose>
@@ -37,4 +37,12 @@
             </c:otherwise>
         </c:choose>
     </div>
-</div> 
+</div>
+
+<div id="infoModal-${sessionId}" class="modal">
+    <div class="modal-content">
+        <span class="close-btn close-btn-${sessionId}">&times;</span>
+        <h2>Group Details</h2>
+        <p>Here is some information about the group...</p>
+    </div>
+</div>

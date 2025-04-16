@@ -1,21 +1,19 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-    <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-        <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
-            <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
-                <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
-                    <html>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 
-                    <head>
-                        <title>
-                            <spring:message code="events.title" />
-                        </title>
-                        <jsp:include page="/WEB-INF/fragments/head.jsp" />
-
-                        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/allEvents.css" />
-                        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/events.css" />
-
-                    </head>
-
+<!DOCTYPE html>
+<html>
+<head>
+    <title>
+        <spring:message code="events.title" />
+    </title>
+    <jsp:include page="/WEB-INF/fragments/head.jsp" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/allEvents.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/events.css" />
+</head>
                     <body>
                         <header>
                             <h1>
@@ -49,7 +47,10 @@
                                 +
                             </a>
                         </c:if>
-
+                        <script>
+                            const sessionId = "${sessionId}";
+                            console.log("Session ID:", sessionId); // Debugging: Verify the sessionId value
+                        </script>
+                        <script src="${pageContext.request.contextPath}/js/allEventHandler.js"></script>
                     </body>
-
                     </html>
