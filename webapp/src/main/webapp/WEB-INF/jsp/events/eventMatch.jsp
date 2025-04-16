@@ -76,11 +76,11 @@
                         <c:choose>
                             <c:when test="${event.win_team != 0}">
                                 <input type="submit" value="<spring:message code='event.stats.updateWinner'/>"
-                                       class="uk-button uk-button-primary"/>
+                                       class="uk-button" id="submitUpdateWinner" disabled/>
                             </c:when>
                             <c:otherwise>
-                                <input type="submit" value="<spring:message code='event.stats.saveWinner'/>"
-                                       class="uk-button uk-button-primary"/>
+                                <input type="submit" value="<spring:message code='event.stats.saveWinner' />"
+                                       class="uk-button" id="submitSaveWinner" disabled/>
                             </c:otherwise>
                         </c:choose>
                     </div>
@@ -183,6 +183,15 @@
             // Update dropdown button text
             const buttonText = currentWinner === 1 ? 'Team 1' : 'Team 2';
             document.getElementById('dropdownButton').innerText = buttonText;
+
+            const updateWinnerBtn = document.getElementById('submitUpdateWinner');
+            if (updateWinnerBtn) {
+                updateWinnerBtn.removeAttribute('disabled');
+                updateWinnerBtn.classList.add('uk-button-primary');
+            }
+        }
+        else{
+
         }
     });
 
@@ -195,6 +204,19 @@
             document.getElementById('winner').value = this.getAttribute('data-value');
             // Optionally, update the button text for user feedback.
             document.getElementById('dropdownButton').innerText = this.textContent;
+            // Check if elements exist before modifying them
+            const updateWinnerBtn = document.getElementById('submitUpdateWinner');
+            const saveWinnerBtn = document.getElementById('submitSaveWinner');
+
+            if (updateWinnerBtn) {
+                updateWinnerBtn.removeAttribute('disabled');
+                updateWinnerBtn.classList.add('uk-button-primary');
+            }
+
+            if (saveWinnerBtn) {
+                saveWinnerBtn.removeAttribute('disabled');
+                saveWinnerBtn.classList.add('uk-button-primary');
+            }
         });
     });
 
