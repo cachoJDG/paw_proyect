@@ -55,16 +55,23 @@ public class SessionController {
         imageService.uploadSessionImage(sessionId,image);
         return new ModelAndView("redirect:/session/" + sessionId);
     }
+
+    //ResponseEntity<T> te permite basicamente devolver una custom HTTP response
+    //vos le podes meter los headers que quieras, el content que quieras y el
+    //status code que quieras.
+    //aca la estoy usando con T = byte[] para agarrar la imagen que es un byte[]
+    // si lo lees se explica solo mas o menos, al final yo te devuelvo una
+    //responseEntity con el content (imageBytes), los headers y un httpStatus
     @RequestMapping(path = "/{sessionId}/image", method = RequestMethod.GET)
     public ResponseEntity<byte[]> getSessionImage(@PathVariable("sessionId") final long sessionId) {
-        // Retrieve the image (for example, as a byte array)
+
         final byte[] imageBytes = imageService.getSessionImage(sessionId);
         System.out.println(Arrays.toString(imageBytes));
         if (imageBytes == null) {
             return ResponseEntity.notFound().build();
         }
         HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.IMAGE_JPEG); // or the correct type
+        headers.setContentType(MediaType.IMAGE_JPEG);
         return new ResponseEntity<>(imageBytes, headers, HttpStatus.OK);
     }
 
