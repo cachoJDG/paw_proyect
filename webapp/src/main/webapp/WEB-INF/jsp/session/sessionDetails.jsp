@@ -35,16 +35,10 @@
                         </a>
                     </div>
 
-                    <img src="<spring:url value='${pageContext.request.contextPath}/session/${sessionDetails.session.s_id}/image'/>" alt="Session Image" class="session-image"/>--%>
+                    <img src="<spring:url value='${pageContext.request.contextPath}/images/session/${sessionDetails.session.s_id}'/>" alt="Session Image" class="session-image"/>
 
                     <div class="sessions-grid">
-<%--                        <div class="session-header"--%>
-<%--                        <form:form method="POST" action="/image/session/${sessionDetails.session.s_id}" enctype="multipart/form-data">--%>
-<%--                            <p>Select a file to upload</p>--%>
-<%--                            <input type="file" name="image" />--%>
-<%--                            <input type="submit" value="Submit" />--%>
-<%--                        </form:form>--%>
-<%--                        </div>--%>
+
 
                     <div class="session-header">
                         <form method="POST" action="${pageContext.request.contextPath}/session/${sessionDetails.session.s_id}/image" enctype="multipart/form-data">
