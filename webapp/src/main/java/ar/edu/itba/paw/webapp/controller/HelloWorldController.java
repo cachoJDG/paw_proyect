@@ -49,7 +49,7 @@ public class HelloWorldController {
 
     @RequestMapping("/")
     public ModelAndView index(@ModelAttribute("registerForm") final UserForm form) {
-        return new ModelAndView("index");
+        return new ModelAndView("redirect:/session/" );
     }
 
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
