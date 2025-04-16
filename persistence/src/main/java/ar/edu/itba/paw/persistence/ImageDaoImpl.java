@@ -39,8 +39,11 @@ public class ImageDaoImpl implements ImageDao {
     public boolean uploadSessionImage(long sessionId, MultipartFile image) {
 //        insertSessionImage.execute()
 
+//        Number key = insertImage(image);
+//        return jdbcTemplate.query(UPDATE_SESSION_IMAGE_SQL,new Object[] {key,sessionId}, PersistanceUtils.USER_MAPPER).stream().findFirst().isPresent();
         Number key = insertImage(image);
-        return jdbcTemplate.query(UPDATE_SESSION_IMAGE_SQL,new Object[] {key,sessionId}, PersistanceUtils.USER_MAPPER).stream().findFirst().isPresent();
+        int rowsAffected = jdbcTemplate.update(UPDATE_SESSION_IMAGE_SQL, key, sessionId);
+        return rowsAffected > 0;
     }
 
 

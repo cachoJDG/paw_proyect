@@ -37,7 +37,7 @@
 
                     <img src="<spring:url value='${pageContext.request.contextPath}/images/session/${sessionDetails.session.s_id}'/>" alt="Session Image" class="session-image"/>
 
-                    <div class="sessions-grid">
+                    <div class="sessions-grid"> </div>
 
 
                     <div class="session-header">

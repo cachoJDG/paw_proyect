@@ -57,7 +57,14 @@
         <span class="close-btn close-btn-${sessionId}">&times;</span>
 
         <div class="modal-photo">
-            <img src="/path/to/group-photo-${sessionId}.jpg" alt="Group Photo" class="group-photo" />
+            <img src="<spring:url value='${pageContext.request.contextPath}/images/session/${sessionId}'/>" alt="Session Image" class="session-image"/>
+        </div>
+        <div class="session-header">
+            <form method="POST" action="${pageContext.request.contextPath}/images/session/${sessionId}" enctype="multipart/form-data">
+                <p>Select a file to upload</p>
+                <input type="file" name="image" />
+                <input type="submit" value="Submit" />
+            </form>
         </div>
 
         <div class="modal-details">

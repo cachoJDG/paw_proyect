@@ -43,7 +43,7 @@ public class ImageController {
     // si lo lees se explica solo mas o menos, al final yo te devuelvo una
     //responseEntity con el content (imageBytes), los headers y un httpStatus
 
-    @RequestMapping(path = "/{sessionId}/image", method = RequestMethod.GET)
+    @RequestMapping(path = "/session/{sessionId}", method = RequestMethod.GET)
     public ResponseEntity<byte[]> getSessionImage(@PathVariable("sessionId") final long sessionId) {
 
         final byte[] imageBytes = imageService.getSessionImage(sessionId);
