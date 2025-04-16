@@ -24,6 +24,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
+import java.security.Security;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -96,15 +97,6 @@ public class SessionController {
                 .orElseGet(() -> createForm(form));
     }
 
-    @RequestMapping("/{id:\\d+}")
-    public ModelAndView profile(@PathVariable("id") final long sessionId) {
-        final ModelAndView mav = new ModelAndView("session/sessionDetails");
-        mav.addObject("sessionDetails", sessionService.findSessionDetailsById(sessionId).orElseThrow(UserNotfoundException::new));
-        mav.addObject("participants",sessionService.getSesionParticipants(sessionId));
-        mav.addObject("sessionImage", imageService.getSessionImage(sessionId));
-        return mav;
-    }
-
     // @RequestMapping(value = "/create-session", method = RequestMethod.GET)
 
     @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
@@ -127,25 +119,8 @@ public class SessionController {
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
-    @RequestMapping(value = "/{sessionId}/", method = RequestMethod.POST)
-    public ModelAndView seeSessionDetails(@PathVariable("sessionId") long sessionId) {
 
-        final ModelAndView mav = new ModelAndView("session/sessionDetails");
-        mav.addObject("sessionDetails",
-                sessionService.findSessionDetailsById(sessionId).orElseThrow(UserNotfoundException::new));
-        mav.addObject("participants", sessionService.getSesionParticipants(sessionId));
-        return mav;
-    }
 
-    @RequestMapping(value = "/{sessionId}/", method = RequestMethod.GET)
-    public ModelAndView seeSessionDetailsGet(@PathVariable("sessionId") long sessionId) {
-
-        final ModelAndView mav = new ModelAndView("session/sessionDetails");
-        mav.addObject("sessionDetails",
-                sessionService.findSessionDetailsById(sessionId).orElseThrow(UserNotfoundException::new));
-        mav.addObject("participants", sessionService.getSesionParticipants(sessionId));
-        return mav;
-    }
 
     @RequestMapping(value = "/{sessionId}/stats/", method = RequestMethod.GET)
     public ModelAndView seeSessionStats(@PathVariable("sessionId") long sessionId, PawAuthUser user) {

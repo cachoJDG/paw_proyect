@@ -64,14 +64,13 @@
     color: #333;
 }
 
-.uk-button-secondary{
-    background-color: #f5f3f5 !important;
-    color: #274690 !important;
+.button-secondary{
+    background-color: #f5f3f5;
 }
 
-.uk-button-secondary:hover{
-    background-color: #274690 !important;
-    color: white;
+.button-secondary:hover{
+    background-color: #274690;
+    color: white !important;
 }
 
 .container-button{

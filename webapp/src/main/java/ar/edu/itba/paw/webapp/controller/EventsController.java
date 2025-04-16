@@ -53,11 +53,13 @@ public class EventsController {
                     sessionService.getSessionCreator(sessionId).getU_id().equals(loggedUser.get().getU_id()));
             boolean isUserInSession = sessionService.isUserJoinedInSession(loggedUser.get().getU_id(), sessionId);
             mav.addObject("isUserInSession", isUserInSession);
+            Optional<User> user = userService.findUserById(loggedUser.get().getU_id());
+            user.ifPresent(u -> mav.addObject("loggedUser", u));
         } else {
             mav.addObject("isCreator", false);
             mav.addObject("isUserInSession", false);
+            mav.addObject("loggedUser", null);
         }
-
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
         mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId));
         // Agregar el email del creador de la sesión
@@ -71,6 +73,12 @@ public class EventsController {
             mav.addObject("s_maxPlayers", session.getMax_players());
             mav.addObject("maxPlayersInSession",session.getCurrent_players()==session.getMax_players());
         });
+
+        // Agregar la fecha actual al modelo DUDOSO
+        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        String currentTimeStr = sdf.format(new java.util.Date());
+        mav.addObject("currentTimeStr", currentTimeStr);
+
         return mav;
     }
 
@@ -186,12 +194,12 @@ public class EventsController {
             return mav;
         }
     }
+
     @RequestMapping(value = "/{eventId}/submitWinner", method = RequestMethod.POST)
     public ModelAndView submitWinner(@PathVariable("sessionId") long sessionId, @PathVariable String eventId,
-                                     @RequestParam("winner") int winner)
-    {
+            @RequestParam("winner") int winner) {
 
-        eventsService.saveWinningTeam(Long.parseLong(eventId),winner);
+        eventsService.saveWinningTeam(Long.parseLong(eventId), winner);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
     }
 
@@ -258,14 +266,14 @@ public class EventsController {
         mav.addObject("fStats", fStatsForm != null ? fStatsForm : new FStatsForm());
 
         Optional<Events> eventDetails = eventsService.getEventDetails(eventId);
-        mav.addObject("loggedUser",userService.findUserById(WebappUtils.getLoggedUser().getU_id()).orElse(null));
+        mav.addObject("loggedUser", userService.findUserById(WebappUtils.getLoggedUser().getU_id()).orElse(null));
         mav.addObject("event", eventDetails.orElse(null));
         mav.addObject("sessionId", sessionId);
 
         /// todo add event Name
         mav.addObject("eventId", eventId);
 
-        Map<Integer,List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId);
+        Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId);
 
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));

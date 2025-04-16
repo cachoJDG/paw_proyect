@@ -1,0 +1,65 @@
+/* Estilo para el botón flotante */
+.floating-button {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 60px;
+    height: 60px;
+    background-color: #1b264f;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+    z-index: 999;
+    color: #f5f3f5;
+}
+
+.floating-button:hover {
+    background-color: #274690;
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    color: #f5f3f5;
+}
+
+.floating-button:active {
+    transform: scale(0.95);
+}
+
+/*Has to be put inside a container with position relative*/
+.back-button {
+    padding: 8px 16px;
+    background-color: #f5f3f5;
+    border-radius: 20px;
+    color: #302b27;
+    text-decoration: none;
+    border: 1px solid #e0e0e0;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    width: fit-content;
+    position: absolute;
+    left: 0;
+    margin: 0;
+}
+.back-button-container {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    position: relative;
+    width: 100%;
+}
+
+
+.back-button:hover {
+    background-color: #274690;
+    color: #f5f3f5;
+    transform: translateX(-5px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    text-decoration: none;
+}
+
+.back-button span {
+    display: flex;
+    align-items: center;
+}

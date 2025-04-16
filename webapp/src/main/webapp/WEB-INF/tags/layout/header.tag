@@ -3,7 +3,7 @@
 <%@ taglib uri="http://www.springframework.org/tags" prefix="spring" %>
 <%@ attribute name="user" required="true" type="ar.edu.itba.paw.models.User"%>
 
-<link rel="icon" type="image/x-icon" href="<c:url value='/images/logo.png' />" />
+<link rel="icon" type="image/x-icon" href='${pageContext.request.contextPath}/images/logo.png'/>
 
 
 <header class="site-header primary-color">
@@ -18,8 +18,8 @@
         <c:choose>
             <c:when test="${user == null}">
               <div class="container-button">
-                  <button class="uk-button uk-button-secondary " onclick="window.location.href='<c:url value='${pageContext.request.contextPath}/login'/>'"><spring:message code="login.title"/>
-                  <button class="uk-button uk-button-secondary " onclick="window.location.href='<c:url value='${pageContext.request.contextPath}/register'/>'"><spring:message code="register.form.submit"/></button>
+                  <button class="uk-button button-secondary text-primary-color " onclick="window.location.href='<c:url value='${pageContext.request.contextPath}/login'/>'"><spring:message code="login.title"/>
+                  <button class="uk-button button-secondary text-primary-color " onclick="window.location.href='<c:url value='${pageContext.request.contextPath}/register'/>'"><spring:message code="register.form.submit"/></button>
               </div>
             </c:when>
             <c:otherwise>
