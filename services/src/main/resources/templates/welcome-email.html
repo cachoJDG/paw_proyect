@@ -3,8 +3,6 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; img-src 'self' cid:; style-src 'self' 'unsafe-inline';">
     <title th:text="${welcomeTitle}">Welcome to ST&M</title>
     <style th:utext="${emailCss}">
     </style>
@@ -32,9 +30,7 @@
             <p th:text="${welcomeLogin}">You can now log in and start using our platform.</p>
             <p th:text="${welcomeTakeLook}">Take a look at our website and start using ST&M!</p>
             <div class="button-container">
-                <a th:href="@{${#strings.escapeJavaScript(baseUrl)} + '/session'}" class="action-button"
-                    th:text="${welcomeViewSessions}">View
-                    Sessions</a>
+                <a th:href="@{${baseUrl} + '/session'}" class="action-button">View Sessions</a>
             </div>
 
             <p th:text="${welcomeTeam}">The ST&M Team</p>

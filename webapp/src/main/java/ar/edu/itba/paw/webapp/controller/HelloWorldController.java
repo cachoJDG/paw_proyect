@@ -92,8 +92,8 @@ public class HelloWorldController {
         final Optional<User> u = userService.createUser(form.getUsername(), form.getPassword());
 
         if (u.isPresent()) {
-            // //mailService.sendWelcomeEmail(form.getUsername(), form.getUsername());
-            // mailService.sendSimpleMail(form.getUsername());
+            mailService.sendWelcomeEmail(form.getUsername(), form.getUsername());
+            //mailService.sendSimpleMail(form.getUsername());
 
             WebappUtils.customLogin(form.getUsername(), form.getPassword(), authenticationManager);
             /// TODO auto login instead of redirecting to login
