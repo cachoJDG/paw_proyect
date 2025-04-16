@@ -12,15 +12,14 @@
 /* Tarjeta de evento */
 .events-page .event-card {
     position: relative !important;
-    background: rgba(10, 20, 40, 0.8) !important;
-    border-radius: 16px !important;
+    background: #f5f3f5 !important;
+    border-radius: 8px !important;
     padding: 24px !important;
     width: 100% !important;
     max-width: 800px !important;
-    backdrop-filter: blur(12px) !important;
-    box-shadow: 0 20px 60px rgba(0, 0, 50, 0.5) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    color: #e0f0ff !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    border: 1px solid #576ca8 !important;
+    color: #302b27 !important;
     font-family: 'Segoe UI', sans-serif !important;
     overflow: hidden !important;
     margin-bottom: 20px !important;
@@ -29,7 +28,7 @@
 /* Override hover effect from allEvents.css */
 .events-page .event-card:hover {
     transform: none !important;
-    box-shadow: 0 20px 60px rgba(0, 0, 50, 0.5) !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2) !important;
 }
 
 /* Encabezado de la tarjeta de evento */
@@ -41,13 +40,13 @@
     z-index: 1 !important;
     position: relative !important;
     padding-bottom: 15px !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-bottom: 1px solid #576ca8 !important;
 }
 
 .events-page .event-card h2 {
     font-size: 1.8rem !important;
     margin: 0 !important;
-    color: #66d9ef !important;
+    color: #1b264f !important;
     z-index: 1 !important;
     position: relative !important;
     text-transform: uppercase !important;
@@ -69,7 +68,7 @@
 /* Botón de estadísticas */
 .events-page .stats-btn {
     padding: 12px 28px !important;
-    background: linear-gradient(to right, #ff6b6b, #ff4757) !important;
+    background: #1b264f !important;
     color: white !important;
     font-size: 1rem !important;
     border: none !important;
@@ -79,20 +78,20 @@
     text-transform: uppercase !important;
     z-index: 1 !important;
     position: relative !important;
-    box-shadow: 0 10px 20px rgba(255, 71, 87, 0.4) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
     min-width: 120px !important;
     text-align: center !important;
 }
 
 .events-page .stats-btn:hover {
-    background: linear-gradient(to right, #ff4757, #ff6b6b) !important;
+    background: #274690 !important;
     transform: translateY(-2px) !important;
-    box-shadow: 0 15px 25px rgba(255, 71, 87, 0.5) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
 }
 
 /* Estilos para el botón deshabilitado */
 .events-page .stats-btn:disabled {
-    background: linear-gradient(to right, #a0a0a0, #808080) !important;
+    background: #a0a0a0 !important;
     cursor: not-allowed !important;
     transform: none !important;
     box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2) !important;
@@ -142,7 +141,7 @@
 /* Botón de unirse */
 .events-page .join-btn {
     padding: 12px 28px !important;
-    background: linear-gradient(to right, #00c6ff, #0072ff) !important;
+    background: #1b264f !important;
     color: white !important;
     font-size: 1rem !important;
     border: none !important;
@@ -152,9 +151,15 @@
     text-transform: uppercase !important;
     z-index: 1 !important;
     position: relative !important;
-    box-shadow: 0 10px 20px rgba(0, 114, 255, 0.4) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
     min-width: 120px !important;
     text-align: center !important;
+}
+
+.events-page .join-btn:hover {
+    background: #274690 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
 }
 
 /* Dropdown styles */
@@ -210,24 +215,22 @@
 
 /* Group Component Styles */
 .group-component {
-    background-color: #1A237E !important;
-    border-radius: 16px !important;
-    padding: 24px !important;
-    width: 250px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: 20px !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
-    margin-left: 20px !important;
+    background: #f5f3f5 !important;
+    border-radius: 8px !important;
+    padding: 20px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    border: 1px solid #576ca8 !important;
+    margin-top: 20px !important;
 }
 
 .group-emoji {
     font-size: 4rem !important;
+    align-items: center !important;
     margin-bottom: 10px !important;
 }
 
 .group-creator {
+    color: #1b264f !important;
     text-align: center !important;
     margin-bottom: 20px !important;
     display: flex !important;
@@ -237,14 +240,14 @@
 
 .group-creator .creator-label {
     font-size: 0.9rem !important;
-    color: rgba(255, 255, 255, 0.7) !important;
+    color: #1b264f !important;
     margin: 0 !important;
     font-weight: 500 !important;
 }
 
 .group-creator .creator-email {
     font-size: 1rem !important;
-    color: white !important;
+    color: #1b264f !important;
     margin: 0 !important;
     word-break: break-word !important;
     font-weight: 600 !important;
@@ -258,15 +261,25 @@
 }
 
 .group-btn {
-    background-color: #1976D2 !important;
+    padding: 10px 20px !important;
+    background: #1b264f !important;
     color: white !important;
+    font-size: 0.9rem !important;
     border: none !important;
     border-radius: 8px !important;
-    padding: 12px !important;
-    font-size: 1rem !important;
     cursor: pointer !important;
-    width: 100% !important;
+    font-weight: bold !important;
+    text-transform: uppercase !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    min-width: 100px !important;
     text-align: center !important;
+    margin: 5px !important;
+}
+
+.group-btn:hover {
+    background: #274690 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
 }
 
 /* Events content layout */
