@@ -1,13 +1,12 @@
+/* Base styles with your specified color scheme */
 :root {
-    --primary-color: #1b264f;
-    --secondary-color: #274690;
-    --accent-color: #576ca8;
-    --text-color: #f5f3f5;
-    --background-color: #1b264f;
-    --card-bg-color: #222b50;
-    --border-color: #576ca8;
-    --hover-dark: #131c3a;
-    --shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    --primary-color: #1b264f;    /* Dark blue */
+    --secondary-color: #274690;  /* Medium blue */
+    --accent-color: #576ca8;     /* Light blue */
+    --text-color: #302b27;       /* Dark brown */
+    --background-color: #f5f3f5; /* Off-white */
+    --border-color: #576ca8;     /* Light blue for borders */
+    --shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 
 * {
@@ -23,11 +22,12 @@ body {
     background-color: var(--background-color);
 }
 
-header, footer {
+header {
     background-color: var(--primary-color);
-    color: var(--text-color);
+    color: var(--background-color);
     text-align: center;
     padding: 1.5rem 0;
+    margin-bottom: 2rem;
     box-shadow: var(--shadow);
 }
 
@@ -38,23 +38,23 @@ main {
 }
 
 section {
-    margin-bottom: 2.5rem;
-    background-color: var(--card-bg-color);
-    border-radius: 10px;
-    padding: 2rem;
+    margin-bottom: 3rem;
+    background-color: var(--background-color);
+    border-radius: 8px;
+    padding: 1.5rem;
     box-shadow: var(--shadow);
 }
 
 h2 {
-    color: var(--text-color);
+    color: var(--primary-color);
     margin-bottom: 1.5rem;
-    border-bottom: 2px solid var(--accent-color);
     padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--accent-color);
 }
 
 h3 {
     margin-bottom: 0.5rem;
-    color: var(--accent-color);
+    color: var(--secondary-color);
 }
 
 a {
@@ -66,22 +66,24 @@ a:hover {
     text-decoration: underline;
 }
 
-/* Players */
+/* Players section */
 .players-container {
     display: flex;
     justify-content: space-around;
     align-items: center;
     flex-wrap: wrap;
-    gap: 1.5rem;
+    gap: 1rem;
 }
 
 .player-card {
-    background-color: var(--primary-color);
-    padding: 1.5rem;
-    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem;
+    border-radius: 8px;
+    background-color: var(--background-color);
+    width: 200px;
     box-shadow: var(--shadow);
-    width: 220px;
-    text-align: center;
     transition: transform 0.3s ease;
     border: 1px solid var(--border-color);
 }
@@ -91,53 +93,75 @@ a:hover {
 }
 
 .player-image img {
-    width: 140px;
-    height: 140px;
+    width: 150px;
+    height: 150px;
     border-radius: 50%;
     object-fit: cover;
-    border: 3px solid var(--accent-color);
+    border: 3px solid var(--secondary-color);
+}
+
+.player-info {
+    text-align: center;
+    margin-top: 1rem;
+}
+
+.player-info h3[contenteditable="true"] {
+    padding: 0.25rem;
+    border-radius: 4px;
+    cursor: text;
 }
 
 .vs-indicator {
     font-size: 2rem;
     font-weight: bold;
-    color: var(--accent-color);
+    color: var(--secondary-color);
+    margin: 0 1rem;
 }
 
-/* Form */
+/* Form styles */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
 label {
     display: block;
-    margin-bottom: 0.3rem;
+    margin-bottom: 0.5rem;
     font-weight: 600;
+    color: var(--text-color);
 }
 
 input, textarea {
     width: 100%;
     padding: 0.75rem;
-    border-radius: 5px;
-    background-color: #1b2a4e;
     border: 1px solid var(--border-color);
+    border-radius: 4px;
+    font-family: inherit;
     color: var(--text-color);
+    background-color: var(--background-color);
 }
 
 input:focus, textarea:focus {
     outline: none;
-    border-color: var(--accent-color);
-    box-shadow: 0 0 0 2px rgba(87, 108, 168, 0.5);
+    border-color: var(--secondary-color);
+    box-shadow: 0 0 0 2px rgba(39, 70, 144, 0.2);
+}
+
+.sets-container {
+    margin-bottom: 1.5rem;
 }
 
 .set {
-    background-color: var(--primary-color);
+    background-color: var(--background-color);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
     padding: 1rem;
-    border-radius: 8px;
     margin-bottom: 1rem;
-    border: 1px solid var(--accent-color);
 }
 
 .set-header {
     margin-bottom: 0.5rem;
     font-weight: 600;
-    color: var(--accent-color);
+    color: var(--secondary-color);
 }
 
 .set-scores {
@@ -150,48 +174,44 @@ input:focus, textarea:focus {
 }
 
 .player-score input {
-    width: 70px;
+    width: 60px;
 }
 
-/* Buttons */
 button {
     cursor: pointer;
     padding: 0.75rem 1.5rem;
-    border-radius: 5px;
-    font-weight: 600;
+    background-color: var(--primary-color);
+    color: var(--background-color);
     border: none;
-    color: var(--text-color);
+    border-radius: 4px;
+    font-weight: 600;
     transition: background-color 0.3s ease;
 }
 
-.submit-btn {
-    background-color: var(--secondary-color);
-}
-
-.cancel-btn {
-    background-color: transparent;
-    border: 1px solid var(--border-color);
-}
-
-.cancel-btn:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+button:hover {
+    background-color: #131c3a; /* Darker shade of primary color */
 }
 
 #addSetBtn {
-    background-color: var(--accent-color);
+    background-color: var(--secondary-color);
     color: var(--background-color);
+    border: none;
     margin-bottom: 1rem;
 }
 
 #addSetBtn:hover {
-    background-color: #4a5d99;
+    background-color: #1d3670; /* Darker shade of secondary color */
 }
 
-button:hover {
-    background-color: var(--hover-dark);
+.submit-btn {
+    display: block;
+    width: 100%;
+    padding: 1rem;
+    font-size: 1.1rem;
+    background-color: var(--primary-color);
 }
 
-/* Results */
+/* Match results */
 .match-results {
     display: flex;
     flex-direction: column;
@@ -199,59 +219,89 @@ button:hover {
 }
 
 .match-card {
-    background-color: var(--card-bg-color);
+    background-color: var(--background-color);
+    border-radius: 6px;
     padding: 1rem;
-    border-radius: 8px;
-    border: 1px solid var(--accent-color);
     box-shadow: var(--shadow);
+    border: 1px solid var(--border-color);
 }
 
-.match-date,
+.match-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.match-date {
+    font-weight: 600;
+    color: var(--secondary-color);
+}
+
+.match-players {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
 .match-score {
     font-weight: bold;
-    color: var(--accent-color);
+    font-size: 1.2rem;
+    color: var(--secondary-color);
+}
+
+.match-sets {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
 }
 
 .set-result {
-    background-color: var(--primary-color);
+    background-color: var(--background-color);
     border: 1px solid var(--accent-color);
-    padding: 0.4rem 0.6rem;
+    padding: 0.25rem 0.5rem;
     border-radius: 4px;
     font-size: 0.9rem;
-}
-
-.match-notes {
-    opacity: 0.8;
-    font-style: italic;
     color: var(--text-color);
 }
 
+.match-notes {
+    font-style: italic;
+    color: var(--text-color);
+    opacity: 0.8;
+    font-size: 0.9rem;
+}
+
 .winner {
-    color: var(--accent-color);
+    color: var(--secondary-color);
     font-weight: bold;
 }
 
 .no-results {
     text-align: center;
+    color: var(--text-color);
     opacity: 0.7;
     font-style: italic;
 }
 
 /* Footer */
 footer {
-    background-color: var(--primary-color);
-    color: var(--text-color);
+    text-align: center;
     padding: 1.5rem 0;
     margin-top: 2rem;
+    background-color: var(--primary-color);
+    color: var(--background-color);
 }
 
-/* Delete */
+/* Delete button */
 .delete-btn {
     background-color: #d32f2f;
-    color: white;
-    padding: 0.4rem 0.7rem;
+    color: var(--background-color);
     border: none;
     border-radius: 4px;
+    padding: 0.25rem 0.5rem;
+    cursor: pointer;
     font-size: 0.8rem;
 }
 
@@ -259,18 +309,42 @@ footer {
     background-color: #b71c1c;
 }
 
-/* Form layout */
+/* Form buttons */
 .form-buttons {
     display: flex;
     gap: 1rem;
-    margin-top: 1.5rem;
+    margin-top: 1rem;
 }
 
+.cancel-btn {
+    flex: 1;
+    background-color: transparent;
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+}
+
+.cancel-btn:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.submit-btn {
+    flex: 2;
+}
+
+/* Animation for form visibility */
 .match-form-section {
     transition: all 0.3s ease;
 }
 
-/* Mobile */
+
+
+
+/* Animation for form visibility */
+.match-form-section {
+    transition: all 0.3s ease;
+}
+
+/* Responsive design */
 @media (max-width: 768px) {
     .players-container {
         flex-direction: column;
