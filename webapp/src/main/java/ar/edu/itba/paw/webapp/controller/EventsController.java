@@ -76,6 +76,41 @@ public class EventsController {
         return buildEventMatchView(sessionId, eventId, new FStatsForm());
     }
 
+    @RequestMapping(value = "/{eventId}/assignTeams", method = RequestMethod.GET)
+    public ModelAndView assignTeams(@PathVariable("sessionId") long sessionId,
+                                    @PathVariable("eventId") long eventId) {
+        ModelAndView mav = new ModelAndView("events/TeamAssignment");
+
+        // Se obtiene la información del evento (puedes adaptarlo según convenga)
+        Optional<Events> eventDetails = eventsService.getEventDetails(eventId);
+        mav.addObject("event", eventDetails.orElse(null));
+
+        // Se agregan los identificadores de sesión y evento para la vista
+        mav.addObject("sessionId", sessionId);
+        mav.addObject("eventId", eventId);
+
+        // Se obtiene el usuario logueado, similar a buildEventMatchView
+        mav.addObject("loggedUser", userService.findUserById(WebappUtils.getLoggedUser().getU_id()).orElse(null));
+
+        Map<Integer, List<User>> peopleWithStats = eventsService.getTeams(eventId);
+        mav.addObject("team1", peopleWithStats.get(1));
+        mav.addObject("team2", peopleWithStats.get(2));
+        mav.addObject("unasigned", peopleWithStats.get(0));
+
+
+//        // Se obtienen los equipos, usando el método que retorna un mapa con UserWithStats
+//        Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId);
+//        mav.addObject("team1", peopleWithStats.get(1));
+//        mav.addObject("team2", peopleWithStats.get(2));
+//        mav.addObject("unasigned", peopleWithStats.get(0));
+//
+        System.out.println("team1: " + peopleWithStats.get(1));
+        System.out.println("team2: " + peopleWithStats.get(2));
+        System.out.println("unasigned: " + peopleWithStats.get(0));
+
+        return mav;
+    }
+
     @RequestMapping(value = "/{eventId}", method = RequestMethod.POST)
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
             @Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
@@ -90,6 +125,7 @@ public class EventsController {
 
         // Si ya está en la sesión, verificar si está en el evento
         if (eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) {
+//            return new ModelAndView("redirect:/session/" + sessionId +"/events/" + eventId + "/assignTeams" );
             return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
         } else {
             eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id());
@@ -98,6 +134,7 @@ public class EventsController {
         if (bindingResult.hasErrors()) {
             return buildEventMatchView(sessionId, eventId, new FStatsForm());
         }
+//        return new ModelAndView("redirect:/session/" + sessionId +"/events/" + eventId + "/assignTeams" ); // ACA
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
