@@ -31,23 +31,6 @@
 
 <body class="background-color">
 
-<style>
-    /* Apunta específicamente a tu modal y su diálogo */
-    #create-session-modal .uk-modal-dialog.uk-modal-body {
-        background-color: #2c2c2c !important;
-        /* gris oscuro */
-        color: #ffffff !important;
-        /* texto blanco */
-        border-radius: 20px;
-        /* opcional, para bordes redondeados */
-    }
-
-    #create-session-modal .uk-modal-title {
-        color: #ffffff !important;
-        /* Título en blanco */
-    }
-</style>
-
 <l:header user="${loggedUser}" />
 <div class="container">
     <h1 class="uk-heading-medium uk-margin-medium-bottom uk-text-center text-primary-color">

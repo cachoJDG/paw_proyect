@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.persistenceinterface.ImageDao;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
@@ -56,7 +57,6 @@ public class ImageDaoImpl implements ImageDao {
             System.out.println("IMAGE SERVICE "+ Arrays.toString(img));
             return img;
         } catch (Exception e) {
-            System.out.println("NO IMAGE");
             return null;
         }
 

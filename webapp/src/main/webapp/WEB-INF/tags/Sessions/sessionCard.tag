@@ -8,10 +8,12 @@
 <div class="uk-card uk-card-default uk-card-hover session-card"
      onclick="window.location.href='${pageContext.request.contextPath}/session/${session.session.s_id}/events/'">
     <div class="uk-card-media-top">
-        <img src="${pageContext.request.contextPath}/images/logo.png"
-             alt="${fn:toLowerCase(session.session.sport)}"
-             width="600" height="300">
+        <img src="<spring:url value='${pageContext.request.contextPath}/images/session/${session.session.s_id}'/>"
+             alt="Fallback image"
+             width="600" height="300"
+             onerror="this.onerror=null; this.src='<spring:url value='${pageContext.request.contextPath}/images/logo.png' />';"/>
     </div>
+
 
     <div class="uk-card-header uk-padding-small">
         <div class="uk-flex uk-flex-between uk-flex-middle">

@@ -266,7 +266,6 @@ public class EventsController {
         mav.addObject("fStats", fStatsForm != null ? fStatsForm : new FStatsForm());
 
         Optional<Events> eventDetails = eventsService.getEventDetails(eventId);
-        mav.addObject("loggedUser", userService.findUserById(WebappUtils.getLoggedUser().getU_id()).orElse(null));
         mav.addObject("event", eventDetails.orElse(null));
         mav.addObject("sessionId", sessionId);
 
@@ -283,12 +282,20 @@ public class EventsController {
     }
 
     private ModelAndView buildTennismatch(long sessionId, long eventId,TStatsForm tStatsForm){
+        Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
+
         ModelAndView mav = new ModelAndView("sports/tennisMatch");
         mav.addObject("event", eventId);
         mav.addObject("sessionId", sessionId);
         mav.addObject("tStats", tStatsForm != null ? tStatsForm : new TStatsForm());
         List<UserWithStats> peopleWithStats = eventsService.getAlldata(eventId);
         mav.addObject("peopleWithStats", peopleWithStats.getFirst());
+        if(loggedUser.isPresent()){
+            Optional<User> user = userService.findUserById(loggedUser.get().getU_id());
+            user.ifPresent(u -> mav.addObject("loggedUser", u));}
+        else{
+            mav.addObject("loggedUser", null);
+        }
 
         return mav;
     }

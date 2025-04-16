@@ -61,9 +61,9 @@ public class SessionDaoImpl implements SessionDao {
                 "sport", sport,
                 "max_participants", maxPlayers,
                 "date_created", LocalDate.now(),
-                "current_participants", 1);
+                "current_participants", 0);
         Number key = insertSession.executeAndReturnKey(values);
-        return Optional.of(new Session(creatorId,description,location,sport,key.longValue(), LocalDate.now(), maxPlayers, 1));
+        return Optional.of(new Session(creatorId,description,location,sport,key.longValue(), LocalDate.now(), maxPlayers, 0));
     }
 
     @Override

@@ -30,7 +30,6 @@ public class ImageServiceImpl implements ImageService {
     @Override
     public byte[] getSessionImage(long sessionId) {
        byte [] img = imageDao.getSessionImage(sessionId);
-       System.out.println("IMAGE SERVICE "+ Arrays.toString(img));
        return img;
     }
 }

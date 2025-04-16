@@ -33,7 +33,7 @@ public class ImageController {
     public ModelAndView addSessionImage(@PathVariable("sessionId") final long sessionId,
                                         @RequestParam("image") final MultipartFile image) {
         imageService.uploadSessionImage(sessionId,image);
-        return new ModelAndView("redirect:/session/" + sessionId);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
     //ResponseEntity<T> te permite basicamente devolver una custom HTTP response

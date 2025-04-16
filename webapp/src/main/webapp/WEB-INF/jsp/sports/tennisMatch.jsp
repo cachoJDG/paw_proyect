@@ -1,16 +1,29 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="l" tagdir="/WEB-INF/tags/layout" %>
+
+
 <html>
 <head>
     <title><spring:message code="events.title" /></title>
-    <jsp:include page="/WEB-INF/fragments/head.jsp" />
-
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/tennisMatch.css" />
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/profile.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css" />
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <!-- UIkit CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
+
+    <!-- UIkit JS -->
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 
 </head>
 <body>
+<l:header user="${loggedUser}" />
 <a href="<c:url value='/session/${sessionId}/events/' />" class="floating-button">
     <span uk-icon="icon: arrow-left; ratio: 1.5"></span>
 </a><section class="players-section">

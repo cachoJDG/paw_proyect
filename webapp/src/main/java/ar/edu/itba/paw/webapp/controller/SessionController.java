@@ -92,8 +92,8 @@ public class SessionController {
             throw new RuntimeException("Session creation failed");
         }
 
-//        sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), s.get().getS_id());
-        return s.map(value -> new ModelAndView("redirect:/session/" + value.getS_id()))
+        sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), s.get().getS_id());
+        return s.map(value -> new ModelAndView("redirect:/session/" + value.getS_id() + "/events/"))
                 .orElseGet(() -> createForm(form));
     }
 
