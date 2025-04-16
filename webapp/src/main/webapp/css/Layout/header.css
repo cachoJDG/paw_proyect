@@ -71,6 +71,7 @@
 
 .uk-button-secondary:hover{
     background-color: #274690 !important;
+    color: white;
 }
 
 .container-button{

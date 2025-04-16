@@ -6,6 +6,7 @@ import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserWithStats;
+import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
 import ar.edu.itba.paw.webapp.form.FStatsForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
@@ -170,6 +171,14 @@ public class EventsController {
             return mav;
         }
     }
+    @RequestMapping(value = "/{eventId}/submitWinner", method = RequestMethod.POST)
+    public ModelAndView submitWinner(@PathVariable("sessionId") long sessionId, @PathVariable String eventId,
+                                     @RequestParam("winner") int winner)
+    {
+
+        eventsService.saveWinningTeam(Long.parseLong(eventId),winner);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
+    }
 
     @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.POST)
     public ModelAndView submitStats(@PathVariable("sessionId") long sessionId,
@@ -232,17 +241,20 @@ public class EventsController {
 
         ModelAndView mav = new ModelAndView("events/eventMatch");
         mav.addObject("fStats", fStatsForm != null ? fStatsForm : new FStatsForm());
-        mav.addObject("event", eventId);
+
+        Optional<Events> eventDetails = eventsService.getEventDetails(eventId);
+        mav.addObject("loggedUser",userService.findUserById(WebappUtils.getLoggedUser().getU_id()).orElse(null));
+        mav.addObject("event", eventDetails.orElse(null));
         mav.addObject("sessionId", sessionId);
 
-        List<UserWithStats> peopleWithStats = eventsService.getAlldata(eventId);
+        /// todo add event Name
+        mav.addObject("eventId", eventId);
 
-        mav.addObject("peopleWithStats", peopleWithStats);
+        Map<Integer,List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId);
 
-        Map<Integer, List<User>> teams = eventsService.getTeams(eventId);
-        mav.addObject("team1", teams.get(1));
-        mav.addObject("team2", teams.get(2));
-        mav.addObject("unasigned", teams.get(0));
+        mav.addObject("team1", peopleWithStats.get(1));
+        mav.addObject("team2", peopleWithStats.get(2));
+        mav.addObject("unasigned", peopleWithStats.get(0));
 
         return mav;
     }

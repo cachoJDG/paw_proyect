@@ -50,5 +50,15 @@ public class Events {
         this.win_team = win_team;
     }
 
-
+    @Override
+    public String toString() {
+        return "Events{" +
+                "ev_id=" + ev_id +
+                ", s_id=" + s_id +
+                ", scheduled_at='" + scheduled_at + '\'' +
+                ", location='" + location + '\'' +
+                ", max_participants=" + max_participants +
+                ", win_team=" + win_team +
+                '}';
+    }
 }

@@ -7,7 +7,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 import ar.edu.itba.paw.models.Events;
-import ar.edu.itba.paw.models.Football_Event;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserWithStats;
 
@@ -24,6 +23,8 @@ public interface EventsDao {
 
     List<String> peopleInEvent(long eventId);
 
+    Optional<Events> getEvent(long eventId);
+
     boolean saveTeams(long eventId, Map<Integer,List<UUID>> teams);
 
     Map<Integer, List<User>> getTeams(long eventId);
@@ -31,4 +32,6 @@ public interface EventsDao {
     List<UserWithStats> getAlldata(long eventId);
 
     void savePlayerStats(long eventId,UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
+
+    void saveWinningTeam(long eventId, int winner);
 }
