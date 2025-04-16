@@ -85,7 +85,7 @@ public class SessionController {
             throw new RuntimeException("Session creation failed");
         }
 
-        sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), s.get().getS_id());
+//        sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), s.get().getS_id());
         return s.map(value -> new ModelAndView("redirect:/session/" + value.getS_id()))
                 .orElseGet(() -> createForm(form));
     }
@@ -103,6 +103,7 @@ public class SessionController {
 
     @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
     public ModelAndView joinSession(@PathVariable("id") final long sessionId) {
+
 
         // Should work with exceptions!
         sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);

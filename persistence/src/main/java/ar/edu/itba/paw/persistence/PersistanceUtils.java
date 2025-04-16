@@ -25,6 +25,16 @@ public class PersistanceUtils {
                     rs.getShort("max_participants"),
                     rs.getInt("current_participants"));
 
+    public static final RowMapper<Events> EVENTS_MAPPER = (rs, rowNum) ->
+            new Events(
+                    rs.getLong("ev_id"),
+                    rs.getLong("s_id"),
+                    rs.getString("scheduled_at"),
+                    rs.getString("location"),
+                    rs.getInt("max_participants"),
+                    rs.getInt("win_team")
+            );
+
 
     public static User getUserFromRs(ResultSet rs, int rowNum) throws SQLException {
         return new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),

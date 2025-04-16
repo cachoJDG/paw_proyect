@@ -11,8 +11,9 @@
 
 </head>
 <body>
-<a href="<c:url value='/session/${sessionId}/events/' />" class="uk-button uk-button-small">←</a>
-<section class="players-section">
+<a href="<c:url value='/session/${sessionId}/events/' />" class="floating-button">
+    <span uk-icon="icon: arrow-left; ratio: 1.5"></span>
+</a><section class="players-section">
     <h2>Players</h2>
     <div class="players-container">
         <div class="player-card" id="player1">

@@ -1,8 +1,8 @@
 /* General */
 body {
     font-family: 'Poppins', sans-serif;
-    background: linear-gradient(to bottom right, #1e1e2f, #12121c);
-    color: white;
+    background: #f5f3f5 !important;
+    color: #302b27;
     margin: 0;
     padding: 0;
     min-height: 100vh;
@@ -16,27 +16,25 @@ body {
 header {
     width: 100%;
     padding: 15px 0;
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(6px);
+    background: #1b264f;
     text-align: center;
     font-size: 1.8em;
     font-weight: 600;
     letter-spacing: 1px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    color: #f5f3f5;
 }
 
 /* Container */
 .container {
-    max-width: 1200px;
     width: 90%;
-    margin: 40px auto;
-    padding: 40px;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(12px);
-    border-radius: 16px;
-    box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
-    position: relative;
-    padding-bottom: 80px;
+    margin: 30px auto;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    background: #f5f3f5;
 }
 
 /* Botón flotante circular para crear evento */
@@ -47,7 +45,7 @@ header {
     width: 60px;
     height: 60px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #00c6ff, #0072ff);
+    background: #1b264f;
     color: white;
     border: none;
     font-size: 24px;
@@ -55,7 +53,7 @@ header {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(0, 114, 255, 0.5);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     transition: all 0.3s ease;
     z-index: 9999;
     text-decoration: none;
@@ -64,8 +62,9 @@ header {
 }
 
 .floating-action-button:hover {
-    transform: scale(1.1);
-    box-shadow: 0 6px 20px rgba(0, 114, 255, 0.7);
+    background: #274690;
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
 }
 
 .floating-action-button:active {
@@ -87,7 +86,7 @@ header {
     justify-content: center;
     width: 50px;
     height: 50px;
-    background: linear-gradient(135deg, #5e5e5e, #333333);
+    background: #1b264f;
     color: white;
     font-size: 1.5rem;
     border: none;

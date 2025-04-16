@@ -335,7 +335,28 @@ footer {
 .match-form-section {
     transition: all 0.3s ease;
 }
-
+.floating-button {
+    position: sticky ;
+    top: 100px;
+    left: 20px;
+    width: 60px;
+    height: 60px;
+    background-color: #1b264f;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transition: all 0.3s ease;
+    z-index: 999;
+    color: #f5f3f5;
+}
+.floating-button:hover {
+    background-color: #274690;
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    color: #f5f3f5;
+}
 
 
 

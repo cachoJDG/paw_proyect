@@ -5,11 +5,13 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserWithStats;
+import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
 import ar.edu.itba.paw.webapp.form.FStatsForm;
 import ar.edu.itba.paw.webapp.form.TStatsForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
-import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -58,7 +60,6 @@ public class EventsController {
 
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
         mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId));
-
         // Agregar el email del creador de la sesión
         User creator = sessionService.getSessionCreator(sessionId);
         mav.addObject("creatorEmail", creator.getMail());
@@ -68,6 +69,7 @@ public class EventsController {
             mav.addObject("s_location", session.getLocation());
             mav.addObject("s_date_created", session.getDate_created());
             mav.addObject("s_maxPlayers", session.getMax_players());
+            mav.addObject("maxPlayersInSession",session.getCurrent_players()==session.getMax_players());
         });
         return mav;
     }
@@ -93,12 +95,13 @@ public class EventsController {
                 .map(Session::getSport)
                 .orElse(null);
 
-        // Primero verificar si el usuario está en la sesión
-        if (!sessionService.isUserJoinedInSession(WebappUtils.getLoggedUser().getU_id(), sessionId)) {
-            // Si no está en la sesión, lo agregamos
-            sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);
-            return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-        }
+//          NO SABEMOS PQ SE USA ESTO EL QUE SABE QUE LO CAMBIE Y AVISE AL RESTO
+//        // Primero verificar si el usuario está en la sesión
+//        if (!sessionService.isUserJoinedInSession(WebappUtils.getLoggedUser().getU_id(), sessionId)) {
+//            // Si no está en la sesión, lo agregamos
+//            sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);
+//            return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+//        }
 
         // Si ya está en la sesión, verificar si está en el evento
         if (eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) {
@@ -183,6 +186,14 @@ public class EventsController {
             return mav;
         }
     }
+    @RequestMapping(value = "/{eventId}/submitWinner", method = RequestMethod.POST)
+    public ModelAndView submitWinner(@PathVariable("sessionId") long sessionId, @PathVariable String eventId,
+                                     @RequestParam("winner") int winner)
+    {
+
+        eventsService.saveWinningTeam(Long.parseLong(eventId),winner);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
+    }
 
     @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.POST)
     public ModelAndView submitStats(@PathVariable("sessionId") long sessionId,
@@ -245,17 +256,20 @@ public class EventsController {
 
         ModelAndView mav = new ModelAndView("events/eventMatch");
         mav.addObject("fStats", fStatsForm != null ? fStatsForm : new FStatsForm());
-        mav.addObject("event", eventId);
+
+        Optional<Events> eventDetails = eventsService.getEventDetails(eventId);
+        mav.addObject("loggedUser",userService.findUserById(WebappUtils.getLoggedUser().getU_id()).orElse(null));
+        mav.addObject("event", eventDetails.orElse(null));
         mav.addObject("sessionId", sessionId);
 
-        List<UserWithStats> peopleWithStats = eventsService.getAlldata(eventId);
+        /// todo add event Name
+        mav.addObject("eventId", eventId);
 
-        mav.addObject("peopleWithStats", peopleWithStats);
+        Map<Integer,List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId);
 
-        Map<Integer, List<User>> teams = eventsService.getTeams(eventId);
-        mav.addObject("team1", teams.get(1));
-        mav.addObject("team2", teams.get(2));
-        mav.addObject("unasigned", teams.get(0));
+        mav.addObject("team1", peopleWithStats.get(1));
+        mav.addObject("team2", peopleWithStats.get(2));
+        mav.addObject("unasigned", peopleWithStats.get(0));
 
         return mav;
     }

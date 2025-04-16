@@ -25,6 +25,8 @@ public interface EventsDao {
 
     List<String> peopleInEvent(long eventId);
 
+    Optional<Events> getEvent(long eventId);
+
     boolean saveTeams(long eventId, Map<Integer,List<UUID>> teams);
 
     Map<Integer, List<User>> getTeams(long eventId);
@@ -34,4 +36,6 @@ public interface EventsDao {
     void savePlayerStats(long eventId,UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 
     boolean isInTennisEvent(long eventId, UUID userId);
+
+    void saveWinningTeam(long eventId, int winner);
 }

@@ -2,483 +2,307 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="l" tagdir="/WEB-INF/tags/layout" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 
 <html>
 <head>
-    <title>Team Assignment</title>
-    <jsp:include page="/WEB-INF/fragments/head.jsp" />
+  <title>Team Assignment</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
 
-    <link rel="stylesheet" href="<c:url value='/css/teams.css?v=2' />" />
+    <!-- UIkit JS -->
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
+
+
+
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/eventMatch.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css" />
+
+  <!-- UIkit CSS -->
+
 
 </head>
 
-<body>
+<body class="background-color">
 
-<div style="height: 50px;"></div>
-
-<div class="uk-container uk-margin-small-top uk-text-left">
-    <a href="<c:url value='/session/${sessionId}/events/' />" class="uk-button uk-button-default uk-button-small">
-        <spring:message code="event.details.back"/>
+<div>
+    <l:header user="${loggedUser}"/>
+<%--    <div>--%>
+<%--        <a href="<c:url value='/session/${sessionId}/events/' />" class="uk-button uk-button-default uk-button-small">--%>
+<%--            <span uk-icon="icon: arrow-left; ratio: 1"></span>--%>
+<%--        </a>--%>
+<%--    </div>--%>
+    <a href="<c:url value='/session/${sessionId}/events/' />" class="floating-button">
+        <span uk-icon="icon: arrow-left; ratio: 1.5"></span>
     </a>
-</div>
 
-<div class="container">
-    <div class="team-columns">
-        <!-- Team A -->
-        <div class="team team-a">
-            <h2>Team 1</h2>
-            <div id="team1" class="team-box">
-                <c:if test="${not empty team1}">
-                    <c:forEach var="user" items="${team1}">
-                        <div class="participant" data-id="${user.u_id}">
-                            <span><c:out value="${user.mail}" /></span>
-                            <div class="actions">
-                                <!-- Button to move to Team B or Unassigned -->
-                                <button onclick="moveTo('team2', this)">2</button>
-                                <button onclick="moveTo('unassigned', this)">↩</button>
-                            </div>
+    <div class="uk-container uk-height-viewport uk-align-center uk-padding-large">
+    <div class="container">
+        <c:url value="/session/${sessionId}/events/${eventId}/submitWinner" var="postPath" />
+        <form action="${postPath}" method="post">
+            <div class=" uk-flex uk-flex-between uk-flex-middle">
+                <!-- Left Column: Event ID -->
+                <div class="uk-width-1-2 uk-margin-small">
+                       <h1> <spring:message code="event.stats.title" arguments="${eventId}"/></h1>
+                </div>
+
+                <!-- Right Column: Dropdown & Buttons -->
+                <div class="uk-width-1-2 uk-text-right">
+                    <!-- Dropdown Trigger -->
+                    <div class="uk-inline">
+                        <button class="uk-button uk-button-default primary-color on-secondary-color" type="button" id="dropdownButton">
+                                <spring:message code="event.stats.selectWinner"/>
+                                <span uk-icon="icon: chevron-down; ratio: 1"></span>
+                        </button>
+                        <!-- Dropdown Content -->
+                        <div uk-dropdown="mode: click" class="background-color">
+                            <ul class="uk-nav uk-dropdown-nav">
+                                <li>
+                                    <a href="#" class="dropdown-option on-background" data-value="1"><spring:message code="event.form.stats.team.option.1"/></a>
+                                </li>
+                                <li class="uk-nav-divider"></li>
+                                <li>
+                                    <a href="#" class="dropdown-option on-background" data-value="2"><spring:message code="event.form.stats.team.option.2"/></a>
+                                </li>
+                            </ul>
                         </div>
-                    </c:forEach>
-                </c:if>
+                    </div>
+
+                    <!-- Hidden Field for the Selected Team -->
+                    <input type="hidden" name="winner" id="winner" value="">
+
+                    <!-- Submit Button to Post the Data -->
+                    <c:choose>
+                        <c:when test="${event.win_team != 0}">
+    <%--                        <button type="button" class="uk-button uk-button-primary" onclick="submit" ">Save Winner</button>--%>
+                            <input type="submit" value="<spring:message code='event.stats.updateWinner'/>" class="uk-button uk-button-primary"/>
+                        </c:when>
+                        <c:otherwise>
+    <%--                        <button type="button" class="uk-button uk-button-primary"">Update</button>--%>
+                            <input type="submit" value="<spring:message code='event.stats.saveWinner'/>" class="uk-button uk-button-primary"/>
+                        </c:otherwise>
+                    </c:choose>
+
+                </div>
             </div>
+        </form>
+
+        <script>
+
+        </script>
+
+
+
+
+        <div class="uk-child-width-expand@s uk-text-center uk-flex uk-flex-center gap">
+          <div class="uk-card uk-card-default uk-card-body ">
+              <h3 class="uk-card-title"> TEAM 1</h3>
+            <t:TeamAddOrModifyStats modalTarget="#modify-player-stats-modal" teamWithStats="${team1}" />
+          </div>
+          <div class="uk-card uk-card-default uk-card-body">
+              <h3 class="uk-card-title"> TEAM 2</h3>
+            <t:TeamAddOrModifyStats modalTarget="#modify-player-stats-modal" teamWithStats="${team2}"/>
+          </div>
         </div>
 
-        <!-- Unassigned -->
-        <div class="team unassigned">
-            <h2>Unassigned</h2>
-            <div id="unassigned" class="team-box">
-                <c:if test="${not empty unasigned}">
-                    <c:forEach var="user" items="${unasigned}">
-                        <div class="participant" data-id="${user.u_id}">
-                            <span><c:out value="${user.mail}" /></span>
-                            <div class="actions">
-                                <!-- Button to move to Team 1 or Team 2 -->
-                                <button onclick="moveTo('team1', this)">1</button>
-                                <button onclick="moveTo('team2', this)">2</button>
-                            </div>
-                        </div>
-                    </c:forEach>
-                </c:if>
-            </div>
-        </div>
 
-        <!-- Team B -->
-        <div class="team team-b">
-            <h2>Team 2</h2>
-            <div id="team2" class="team-box">
-                <c:if test="${not empty team2}">
-                    <c:forEach var="user" items="${team2}">
-                        <div class="participant" data-id="${user.u_id}">
-                            <span><c:out value="${user.mail}" /></span>
-                            <div class="actions">
-                                <!-- Button to move to Team A or Unassigned -->
-                                <button onclick="moveTo('team1', this)">1</button>
-                                <button onclick="moveTo('unassigned', this)">↩</button>
-                            </div>
-                        </div>
-                    </c:forEach>
-                </c:if>
+      <%--MODIFY PLAYER STATS MODAL--%>
+          <div id="modify-player-stats-modal" class="uk-modal" uk-modal>
+            <div class="uk-modal-dialog uk-modal-body">
+
+              <button class="uk-modal-close-default" type="button" uk-close></button>
+
+
+
+        <%--    Esto es complicado de entender--%>
+        <%--    data-template "guarda mas informacion" sobre el objeto h2 en este caso--%>
+        <%--    yo le estoy diciendo que voy a tener guardado el <spring:message code="event.form.stats.title"/>--%>
+        <%--    que seria "saving stats for player {0}" o algo asi--%>
+        <%--    explicacion sigue en el javaScript --%>
+              <h2 class="uk-modal-title" id="modal-player-name" data-template="<spring:message code='event.form.stats.title' javaScriptEscape='true'/>">
+                <spring:message code="event.form.stats.title"/>
+              </h2>
+              <t:UpdateFootballEventPlayerStat modelAttribute="fStats"/>
             </div>
         </div>
     </div>
-    <!-- Save Form -->
-    <c:url value="/session/${sessionId}/events/${eventId}/saveTeams" var="savePath" />
-    <form:form id="saveForm" method="post" action="${savePath}">
-        <input type="hidden" name="eventId" value="${event}" />
-        <button type="button" onclick="saveTeams()" class="details-btn">✅ OK - Save Changes</button>
-    </form:form>
 </div>
-
-<div class="container">
-    <c:url value="/session/${sessionId}/events/${event}/submitStats" var="postPath" />
-    <!-- Single player-stats-form, JS will populate fields based on selected user -->
-    <form:form modelAttribute="fStats" action="${postPath}" method="post" class="player-stats-form" data-event="${event}">
-        <div class="player-stats-card">
-            <h3>Select player:
-                <form:select path="userId">
-                    <c:forEach var="entry" items="${peopleWithStats}">
-                        <form:option value="${entry.user.u_id}">${entry.user.mail}</form:option>
-                    </c:forEach>
-                </form:select>
-            </h3>
-            <div class="stats-row">
-                <div class="stats-field">
-                    <form:label path="goals">
-                        <spring:message code="label.goals"/>
-                    </form:label>
-                    <form:input type="number" id="goals" path="goals" min="0" max="15"/>
-                </div>
-                <div class="stats-field">
-                    <label for="assists">Assists</label>
-                    <form:input type="number" id="assists" path="assists" min="0" max="15"/>
-                </div>
-            </div>
-            <div class="stats-row">
-                <div class="stats-field">
-                    <label for="team">Team</label>
-                    <form:select id="team" path="team">
-                        <form:option value="1">Team 1</form:option>
-                        <form:option value="2">Team 2</form:option>
-                    </form:select>
-                </div>
-                <div class="stats-field">
-                    <label for="card">Card Status</label>
-                    <form:select id="card" path="card_status">
-                        <form:option value="none">None</form:option>
-                        <form:option value="yellow">Yellow Card</form:option>
-                        <form:option value="red">Red Card</form:option>
-                    </form:select>
-                </div>
-            </div>
-            <div class="stats-row">
-                <div class="stats-field">
-                    <label for="minutes">Minutes Played</label>
-                    <form:input type="number" id="minutes" path="minutes_played" min="0" max="90" />
-                </div>
-            </div>
-            <button type="submit" class="details-stats">Save Stats</button>
-        </div>
-    </form:form>
 </div>
+</body>
+</html>
 
 <script>
-    function moveTo(teamId, button) {
-        const participantDiv = button.closest(".participant");
-        const targetTeamDiv = document.getElementById(teamId);
-        if (participantDiv && targetTeamDiv) {
-            targetTeamDiv.appendChild(participantDiv);
+  function prepareModal(button) {
+    //Estos son los atributos data-algo que tiene metido el boton. los pusimos para usarlos aca
+    const userId = button.getAttribute('data-user-id');
+    const goals = button.getAttribute('data-goals');
+    const assists = button.getAttribute('data-assists');
+    const minutes = button.getAttribute('data-minutes');
+    const team = button.getAttribute('data-team');
+    const cards = button.getAttribute('data-cards');
+    const playerName = button.getAttribute('data-user-name');
 
-            const actionsDiv = participantDiv.querySelector(".actions");
-            actionsDiv.innerHTML = "";
+    // Update modal title
+    //yo aca entonces le digo que guarde en la variable template lo que estaria en data-template
+    //quiero que agarres entonces de esa variable y reemplaces el {0} por el nombre del jugador
+    const template = document.getElementById('modal-player-name').dataset.template;
 
-            if (teamId === "team1") {
-                actionsDiv.innerHTML = `
+    //el textContent es el texto que va dentro del elemento con el id que especifique (en este caso el <h2>
+    //y le estoy diciendo que le meta lo que esta en template pero reemplazando {0} por el nombre del jugador
+    //textContent toma el texto como texto plano directamente, osea que supuestamente no te pueden hacer HTML injection
+    document.getElementById('modal-player-name').textContent = template.replace('{0}', playerName);
+
+    // Update form fields
+    document.getElementById('userId').value = userId;
+    document.getElementById('goals').value = goals;
+    document.getElementById('assists').value = assists;
+    document.getElementById('minutes').value = minutes;
+    document.getElementById('team').value = team;
+    document.getElementById('card').value = cards;
+
+
+    // Update form attributes
+    // const form = document.getElementById('player-stats-form');
+    // form.setAttribute('userId', userId);
+    // form.setAttribute('goals', goals || 0);
+    // form.setAttribute('assists', assists || 0);
+    // form.setAttribute('minutes', minutes || 0);
+    // form.setAttribute('team', team || 1);
+    // form.setAttribute('cards', cards || 'none');
+
+    // Update hidden input directly
+    // const userIdInput = form.querySelector('input[name="userId"]');
+    if (userIdInput) userIdInput.value = userId;
+  }
+
+  // Initialize dropdown selection based on current winner
+  document.addEventListener('DOMContentLoaded', function() {
+      const currentWinner = ${event.win_team};
+      if (currentWinner === 1 || currentWinner === 2) {
+          // Set hidden input value
+          document.getElementById('winner').value = currentWinner;
+
+          // Update dropdown button text
+          const buttonText = currentWinner === 1 ? 'Team 1' : 'Team 2';
+          document.getElementById('dropdownButton').innerText = buttonText;
+      }
+  });
+
+  // Add event listeners to each dropdown option.
+  document.querySelectorAll('.dropdown-option').forEach(function(option) {
+      option.addEventListener('click', function(event) {
+          event.preventDefault();
+          // Retrieve the selected value from the data attribute.
+          // Update the hidden field with the selected value.
+          document.getElementById('winner').value = this.getAttribute('data-value');
+          // Optionally, update the button text for user feedback.
+          document.getElementById('dropdownButton').innerText = this.textContent;
+      });
+  });
+
+  function moveTo(teamId, button) {
+    const participantDiv = button.closest(".participant");
+    const targetTeamDiv = document.getElementById(teamId);
+    if (participantDiv && targetTeamDiv) {
+      targetTeamDiv.appendChild(participantDiv);
+
+      const actionsDiv = participantDiv.querySelector(".actions");
+      actionsDiv.innerHTML = "";
+
+      if (teamId === "team1") {
+        actionsDiv.innerHTML = `
                     <button onclick="moveTo('team2', this)">2</button>
                     <button onclick="moveTo('unassigned', this)">↩</button>`;
-            } else if (teamId === "team2") {
-                actionsDiv.innerHTML = `
+      } else if (teamId === "team2") {
+        actionsDiv.innerHTML = `
                     <button onclick="moveTo('team1', this)">1</button>
                     <button onclick="moveTo('unassigned', this)">↩</button>`;
-            } else {
-                actionsDiv.innerHTML = `
+      } else {
+        actionsDiv.innerHTML = `
                     <button onclick="moveTo('team1', this)">1</button>
                     <button onclick="moveTo('team2', this)">2</button>`;
-            }
-        }
+      }
     }
+  }
 
-    function saveTeams() {
-        const form = document.getElementById("saveForm");
-        form.querySelectorAll("input[name='assignments']").forEach(el => el.remove()); // limpiar viejos
+  function saveTeams() {
+    const form = document.getElementById("saveForm");
+    form.querySelectorAll("input[name='assignments']").forEach(el => el.remove()); // limpiar viejos
 
-        const teams = ["team1", "team2", "unassigned"];
-        const teamMapping = {
-            "unassigned": "0",
-            "team1": "1",
-            "team2": "2"
-        };
-        teams.forEach(team => {
-            const container = document.getElementById(team);
-            const participants = container.querySelectorAll(".participant");
-            participants.forEach(p => {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = "assignments";
-                input.value = p.dataset.id + ":" + teamMapping[team];
-                form.appendChild(input);
-            });
-        });
-
-        console.log("Saving assignments...");
-        [...form.querySelectorAll("input[name='assignments']")].forEach(i => console.log(i.value));
-        form.submit();
-    }
-
-    document.addEventListener("DOMContentLoaded", function () {
-        const form = document.querySelector(".player-stats-form");
-        const playerSelect = form.querySelector("select[name$='userId']");
-
-        const goalsInput = form.querySelector("#goals");
-        const assistsInput = form.querySelector("#assists");
-        const teamSelect = form.querySelector("#team");
-        const cardSelect = form.querySelector("#card");
-        const minutesInput = form.querySelector("#minutes");
-
-        function fillStats(userId) {
-            const stats = playerStatsMap[userId];
-            if (stats) {
-                goalsInput.value = stats.goals;
-                assistsInput.value = stats.assists;
-                teamSelect.value = stats.team;
-                cardSelect.value = stats.card_status;
-                minutesInput.value = stats.minutes_played;
-            } else {
-                // Clear form if no stats found
-                goalsInput.value = '';
-                assistsInput.value = '';
-                teamSelect.value = '';
-                cardSelect.value = '';
-                minutesInput.value = '';
-            }
-        }
-
-        // On change: fill stats for selected player
-        playerSelect.addEventListener("change", function () {
-            fillStats(this.value);
-        });
-
-        // Fill on initial load
-        fillStats(playerSelect.value);
+    const teams = ["team1", "team2", "unassigned"];
+    const teamMapping = {
+      "unassigned": "0",
+      "team1": "1",
+      "team2": "2"
+    };
+    teams.forEach(team => {
+      const container = document.getElementById(team);
+      const participants = container.querySelectorAll(".participant");
+      participants.forEach(p => {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = "assignments";
+        input.value = p.dataset.id + ":" + teamMapping[team];
+        form.appendChild(input);
+      });
     });
 
-    // Convert peopleWithStats to a JS object
-    const playerStatsMap = {
-        <c:forEach var="entry" items="${peopleWithStats}" varStatus="loop">
-        "${entry.user.u_id}": {
-            name: "${entry.user.mail}",
-            goals: ${entry.event.goals},
-            assists: ${entry.event.assists},
-            team: ${entry.event.team},
-            card_status: "${entry.event.card_status}",
-            minutes_played: ${entry.event.minutes_played}
-        }<c:if test="${!loop.last}">,</c:if>
-        </c:forEach>
-    };
+    console.log("Saving assignments...");
+    [...form.querySelectorAll("input[name='assignments']")].forEach(i => console.log(i.value));
+    form.submit();
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const form = document.querySelector(".player-stats-form");
+    const playerSelect = form.querySelector("select[name$='userId']");
+
+    const goalsInput = form.querySelector("#goals");
+    const assistsInput = form.querySelector("#assists");
+    const teamSelect = form.querySelector("#team");
+    const cardSelect = form.querySelector("#card");
+    const minutesInput = form.querySelector("#minutes");
+
+    function fillStats(userId) {
+      const stats = playerStatsMap[userId];
+      if (stats) {
+        goalsInput.value = stats.goals;
+        assistsInput.value = stats.assists;
+        teamSelect.value = stats.team;
+        cardSelect.value = stats.card_status;
+        minutesInput.value = stats.minutes_played;
+      } else {
+        // Clear form if no stats found
+        goalsInput.value = '';
+        assistsInput.value = '';
+        teamSelect.value = '';
+        cardSelect.value = '';
+        minutesInput.value = '';
+      }
+    }
+
+    // On change: fill stats for selected player
+    playerSelect.addEventListener("change", function () {
+      fillStats(this.value);
+    });
+
+    // Fill on initial load
+    fillStats(playerSelect.value);
+  });
+
+  // Convert peopleWithStats to a JS object
+  const playerStatsMap = {
+    <c:forEach var="entry" items="${peopleWithStats}" varStatus="loop">
+    "${entry.user.u_id}": {
+      name: "${entry.user.mail}",
+      goals: ${entry.event.goals},
+      assists: ${entry.event.assists},
+      team: ${entry.event.team},
+      card_status: "${entry.event.card_status}",
+      minutes_played: ${entry.event.minutes_played}
+    }<c:if test="${!loop.last}">,</c:if>
+    </c:forEach>
+  };
 </script>
-</body>
-
-
-<%--<body>--%>
-
-<%--<div style="height: 50px;"></div>--%>
-
-<%--<div class="uk-container uk-margin-small-top uk-text-left">--%>
-<%--    <a href="<c:url value='/session/${sessionId}/events/' />" class="uk-button uk-button-default uk-button-small">--%>
-<%--        <spring:message code="event.details.back"/>--%>
-<%--    </a>--%>
-<%--</div>--%>
-
-<%--<div class="container">--%>
-<%--    <div class="team-columns">--%>
-<%--        <!-- Team A -->--%>
-<%--        <div class="team team-a">--%>
-<%--            <h2>Team 1</h2>--%>
-<%--            <div id="team1" class="team-box">--%>
-<%--                <c:if test="${not empty team1}">--%>
-<%--                    <c:forEach var="user" items="${team1}">--%>
-<%--                        <div class="participant" data-id="${user.u_id}">--%>
-<%--                            <span><c:out value="${user.mail}" /></span>--%>
-<%--                            <div class="actions">--%>
-<%--                                <!-- Button to move to Team B or Unassigned -->--%>
-<%--                                <button onclick="moveTo('team2', this)">2</button>--%>
-<%--                                <button onclick="moveTo('unassigned', this)">↩</button>--%>
-<%--                            </div>--%>
-<%--                        </div>--%>
-<%--                    </c:forEach>--%>
-<%--                </c:if>--%>
-<%--            </div>--%>
-<%--        </div>--%>
-
-<%--        <!-- Unassigned -->--%>
-<%--        <div class="team unassigned">--%>
-<%--            <h2>Unassigned</h2>--%>
-<%--            <div id="unassigned" class="team-box">--%>
-<%--                <c:if test="${not empty unasigned}">--%>
-<%--                    <c:forEach var="user" items="${unasigned}">--%>
-<%--                        <div class="participant" data-id="${user.u_id}">--%>
-<%--                            <span><c:out value="${user.mail}" /></span>--%>
-<%--                            <div class="actions">--%>
-<%--                                <!-- Button to move to Team 1 or Team 2 -->--%>
-<%--                                <button onclick="moveTo('team1', this)">1</button>--%>
-<%--                                <button onclick="moveTo('team2', this)">2</button>--%>
-<%--                            </div>--%>
-<%--                        </div>--%>
-<%--                    </c:forEach>--%>
-<%--                </c:if>--%>
-<%--            </div>--%>
-<%--        </div>--%>
-
-<%--        <!-- Team B -->--%>
-<%--        <div class="team team-b">--%>
-<%--            <h2>Team 2</h2>--%>
-<%--            <div id="team2" class="team-box">--%>
-<%--                <c:if test="${not empty team2}">--%>
-<%--                    <c:forEach var="user" items="${team2}">--%>
-<%--                        <div class="participant" data-id="${user.u_id}">--%>
-<%--                            <span><c:out value="${user.mail}" /></span>--%>
-<%--                            <div class="actions">--%>
-<%--                                <!-- Button to move to Team A or Unassigned -->--%>
-<%--                                <button onclick="moveTo('team1', this)">1</button>--%>
-<%--                                <button onclick="moveTo('unassigned', this)">↩</button>--%>
-<%--                            </div>--%>
-<%--                        </div>--%>
-<%--                    </c:forEach>--%>
-<%--                </c:if>--%>
-<%--            </div>--%>
-<%--        </div>--%>
-<%--    </div>--%>
-<%--    <!-- Save Form -->--%>
-<%--    <c:url value="/session/${sessionId}/events/${eventId}/saveTeams" var="savePath" />--%>
-<%--    <form:form id="saveForm" method="post" action="${savePath}">--%>
-<%--        <input type="hidden" name="eventId" value="${event}" />--%>
-<%--        <button type="button" onclick="saveTeams()">✅ OK - Save Changes</button>--%>
-<%--    </form:form>--%>
-<%--</div>--%>
-
-<%--<div class="container">--%>
-<%--    <c:url value="/session/${sessionId}/events/${event}/submitStats" var="postPath" />--%>
-<%--    <!-- Single player-stats-form, JS will populate fields based on selected user -->--%>
-<%--    <form:form modelAttribute="fStats" action="${postPath}" method="post" class="player-stats-form" data-event="${event}">--%>
-<%--        <h3>Select player:--%>
-<%--            <form:select path="userId">--%>
-<%--                <c:forEach var="entry" items="${peopleWithStats}">--%>
-<%--                    <form:option value="${entry.user.u_id}">${entry.user.mail}</form:option>--%>
-<%--                </c:forEach>--%>
-<%--            </form:select>--%>
-<%--        </h3>--%>
-<%--        <div class="stats-row" style="display: flex; gap: 15px; margin-bottom: 15px;">--%>
-<%--            <div class="stats-field" style="flex: 1;">--%>
-<%--                <form:label path="goals">--%>
-<%--                    <spring:message code="label.goals"/>--%>
-<%--                </form:label>--%>
-<%--                <form:input type="number" id="goals" path="goals" min="0" style="width: 100%;" />--%>
-<%--            </div>--%>
-<%--            <div class="stats-field" style="flex: 1;">--%>
-<%--                <label for="assists">Assists</label>--%>
-<%--                <form:input type="number" id="assists" path="assists" min="0" style="width: 100%;" />--%>
-<%--            </div>--%>
-<%--        </div>--%>
-<%--        <div class="stats-row" style="display: flex; gap: 15px; margin-bottom: 15px;">--%>
-<%--            <div class="stats-field" style="flex: 1;">--%>
-<%--                <label for="team">Team</label>--%>
-<%--                <form:select id="team" path="team" style="width: 100%;">--%>
-<%--                    <form:option value="1">Team 1</form:option>--%>
-<%--                    <form:option value="2">Team 2</form:option>--%>
-<%--                </form:select>--%>
-<%--            </div>--%>
-<%--            <div class="stats-field" style="flex: 1;">--%>
-<%--                <label for="card">Card Status</label>--%>
-<%--                <form:select id="card" path="card_status" style="width: 100%;">--%>
-<%--                    <form:option value="none">None</form:option>--%>
-<%--                    <form:option value="yellow">Yellow Card</form:option>--%>
-<%--                    <form:option value="red">Red Card</form:option>--%>
-<%--                </form:select>--%>
-<%--            </div>--%>
-<%--        </div>--%>
-<%--        <div class="stats-row" style="display: flex; gap: 15px; margin-bottom: 15px;">--%>
-<%--            <div class="stats-field" style="flex: 1;">--%>
-<%--                <label for="minutes">Minutes Played</label>--%>
-<%--                <form:input type="number" id="minutes" path="minutes_played" min="0" max="90" style="width: 100%;" />--%>
-<%--            </div>--%>
-<%--        </div>--%>
-<%--        <button type="submit" class="save-stats-btn">Save Stats</button>--%>
-<%--    </form:form>--%>
-<%--</div>--%>
-
-<%--<script>--%>
-<%--    function moveTo(teamId, button) {--%>
-<%--        const participantDiv = button.closest(".participant");--%>
-<%--        const targetTeamDiv = document.getElementById(teamId);--%>
-<%--        if (participantDiv && targetTeamDiv) {--%>
-<%--            targetTeamDiv.appendChild(participantDiv);--%>
-
-<%--            const actionsDiv = participantDiv.querySelector(".actions");--%>
-<%--            actionsDiv.innerHTML = "";--%>
-
-<%--            if (teamId === "team1") {--%>
-<%--                actionsDiv.innerHTML = `--%>
-<%--                    <button onclick="moveTo('team2', this)">2</button>--%>
-<%--                    <button onclick="moveTo('unassigned', this)">↩</button>`;--%>
-<%--            } else if (teamId === "team2") {--%>
-<%--                actionsDiv.innerHTML = `--%>
-<%--                    <button onclick="moveTo('team1', this)">1</button>--%>
-<%--                    <button onclick="moveTo('unassigned', this)">↩</button>`;--%>
-<%--            } else {--%>
-<%--                actionsDiv.innerHTML = `--%>
-<%--                    <button onclick="moveTo('team1', this)">1</button>--%>
-<%--                    <button onclick="moveTo('team2', this)">2</button>`;--%>
-<%--            }--%>
-<%--        }--%>
-<%--    }--%>
-
-<%--    function saveTeams() {--%>
-<%--        const form = document.getElementById("saveForm");--%>
-<%--        form.querySelectorAll("input[name='assignments']").forEach(el => el.remove()); // limpiar viejos--%>
-
-<%--        const teams = ["team1", "team2", "unassigned"];--%>
-<%--        const teamMapping = {--%>
-<%--            "unassigned": "0",--%>
-<%--            "team1": "1",--%>
-<%--            "team2": "2"--%>
-<%--        };--%>
-<%--        teams.forEach(team => {--%>
-<%--            const container = document.getElementById(team);--%>
-<%--            const participants = container.querySelectorAll(".participant");--%>
-<%--            participants.forEach(p => {--%>
-<%--                const input = document.createElement("input");--%>
-<%--                input.type = "hidden";--%>
-<%--                input.name = "assignments";--%>
-<%--                input.value = p.dataset.id + ":" + teamMapping[team];--%>
-<%--                form.appendChild(input);--%>
-<%--            });--%>
-<%--        });--%>
-
-<%--        console.log("Saving assignments...");--%>
-<%--        [...form.querySelectorAll("input[name='assignments']")].forEach(i => console.log(i.value));--%>
-<%--        form.submit();--%>
-<%--    }--%>
-
-<%--    document.addEventListener("DOMContentLoaded", function () {--%>
-<%--        const form = document.querySelector(".player-stats-form");--%>
-<%--        const playerSelect = form.querySelector("select[name$='userId']");--%>
-
-<%--        const goalsInput = form.querySelector("#goals");--%>
-<%--        const assistsInput = form.querySelector("#assists");--%>
-<%--        const teamSelect = form.querySelector("#team");--%>
-<%--        const cardSelect = form.querySelector("#card");--%>
-<%--        const minutesInput = form.querySelector("#minutes");--%>
-
-<%--        function fillStats(userId) {--%>
-<%--            const stats = playerStatsMap[userId];--%>
-<%--            if (stats) {--%>
-<%--                goalsInput.value = stats.goals;--%>
-<%--                assistsInput.value = stats.assists;--%>
-<%--                teamSelect.value = stats.team;--%>
-<%--                cardSelect.value = stats.card_status;--%>
-<%--                minutesInput.value = stats.minutes_played;--%>
-<%--            } else {--%>
-<%--                // Clear form if no stats found--%>
-<%--                goalsInput.value = '';--%>
-<%--                assistsInput.value = '';--%>
-<%--                teamSelect.value = '';--%>
-<%--                cardSelect.value = '';--%>
-<%--                minutesInput.value = '';--%>
-<%--            }--%>
-<%--        }--%>
-
-<%--        // On change: fill stats for selected player--%>
-<%--        playerSelect.addEventListener("change", function () {--%>
-<%--            fillStats(this.value);--%>
-<%--        });--%>
-
-<%--        // Fill on initial load--%>
-<%--        fillStats(playerSelect.value);--%>
-<%--    });--%>
-
-<%--    // Convert peopleWithStats to a JS object--%>
-<%--    const playerStatsMap = {--%>
-<%--        <c:forEach var="entry" items="${peopleWithStats}" varStatus="loop">--%>
-<%--        "${entry.user.u_id}": {--%>
-<%--            name: "${entry.user.mail}",--%>
-<%--            goals: ${entry.event.goals},--%>
-<%--            assists: ${entry.event.assists},--%>
-<%--            team: ${entry.event.team},--%>
-<%--            card_status: "${entry.event.card_status}",--%>
-<%--            minutes_played: ${entry.event.minutes_played}--%>
-<%--        }<c:if test="${!loop.last}">,</c:if>--%>
-<%--        </c:forEach>--%>
-<%--    };--%>
-<%--</script>--%>
-<%--</body>--%>
-</html>

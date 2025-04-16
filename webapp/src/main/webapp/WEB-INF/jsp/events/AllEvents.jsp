@@ -11,6 +11,7 @@
         <spring:message code="events.title" />
     </title>
     <jsp:include page="/WEB-INF/fragments/head.jsp" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/allEvents.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/events.css" />
 </head>
@@ -34,7 +35,8 @@
 
                                 <div class="group-sidebar">
                                     <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
-                                        isUserInSession="${isUserInSession}" s_location="${s_location}" s_maxPlayers="${s_maxPlayers}" s_dateCreated="${s_date_created}"/>
+                                        isUserInSession="${isUserInSession}" s_location="${s_location}"
+                                                      s_maxPlayers="${s_maxPlayers}" s_dateCreated="${s_date_created}" maxInSession="${maxPlayersInSession}"/>
                                 </div>
                             </div>
                         </div>
@@ -43,7 +45,7 @@
                         <c:if test="${isCreator}">
                             <a href="<c:url value='/session/${sessionId}/events/create'/>"
                                 class="floating-action-button"
-                                style="position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #00c6ff, #0072ff); color: white; border: none; font-size: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 114, 255, 0.5); transition: all 0.3s ease; z-index: 9999; text-decoration: none; padding: 0; line-height: 1;">
+                                style="position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; border-radius: 50%; background: #1b264f; color: white; border: none; font-size: 24px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: all 0.3s ease; z-index: 9999; text-decoration: none; padding: 0; line-height: 1;">
                                 +
                             </a>
                         </c:if>
@@ -52,4 +54,5 @@
                         </script>
                         <script src="${pageContext.request.contextPath}/js/allEventHandler.js?v=1.0"></script>
                     </body>
+
                     </html>
