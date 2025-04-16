@@ -7,8 +7,11 @@ import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 
 import ar.edu.itba.paw.webapp.form.UserDetailsForm;
 import ar.edu.itba.paw.webapp.form.UserForm;
+import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -23,14 +26,17 @@ public class HelloWorldController {
 
     private final UserService userService;
     private final MailService mailService;
+    private final AuthenticationManager authenticationManager;
+
     // private UserDao userDao;
     // Shouldn't be able to do this.
     // Not sure why maybe because it is not a service and should not be used here
 
     @Autowired
-    public HelloWorldController(final UserService userService, final MailService mailService) {
+    public HelloWorldController(final UserService userService, final MailService mailService, final AuthenticationManager authenticationManager) {
         this.userService = userService;
         this.mailService = mailService;
+        this.authenticationManager = authenticationManager;
     }
 
     // lo dejo aca para tenerlo que se puede hacer, para agarrar el usuario
@@ -89,11 +95,14 @@ public class HelloWorldController {
             // //mailService.sendWelcomeEmail(form.getUsername(), form.getUsername());
             // mailService.sendSimpleMail(form.getUsername());
 
+            WebappUtils.customLogin(form.getUsername(), form.getPassword(), authenticationManager);
             /// TODO auto login instead of redirecting to login
-            return new ModelAndView("redirect:/login");
+            return new ModelAndView("redirect:/session/");
         }
         return new ModelAndView("redirect:/register");
     }
+
+
 
     @RequestMapping(value = "/register", method = RequestMethod.GET)
     public ModelAndView registerForm(@Valid @ModelAttribute("registerForm") final UserForm form) {
@@ -105,4 +114,6 @@ public class HelloWorldController {
     public ModelAndView my404() {
         return new ModelAndView("error/404");
     }
+
+
 }
