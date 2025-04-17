@@ -96,8 +96,7 @@ public class HelloWorldController {
         final Optional<User> u = userService.createUser(form.getUsername(), form.getPassword());
 
         if (u.isPresent()) {
-            // //mailService.sendWelcomeEmail(form.getUsername(), form.getUsername());
-            // mailService.sendSimpleMail(form.getUsername());
+            mailService.sendWelcomeEmail(form.getUsername(), form.getUsername());
 
             LOGGER.info("Registered new user with mail {}", u.get().getMail());
 
@@ -106,7 +105,6 @@ public class HelloWorldController {
         }
         return new ModelAndView("redirect:/register");
     }
-
 
 
     @RequestMapping(value = "/register", method = RequestMethod.GET)

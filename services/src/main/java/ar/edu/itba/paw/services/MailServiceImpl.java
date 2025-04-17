@@ -57,34 +57,6 @@ public class MailServiceImpl implements MailService {
 
     @Override
     @Async
-    public void sendSimpleMail(String to) {
-        try {
-            final Context context = new Context(Locale.getDefault());
-            context.setVariable("user", to);
-
-            final String htmlContent = templateEngine.process("simple-mail", context);
-            final MimeMessage mimeMessage = mailSender.createMimeMessage();
-            final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
-
-            message.setFrom(senderEmail);
-            message.setTo(to);
-            message.setSubject("Welcome to SportsTrack&Meet!"); // Asunto del correo
-
-            message.setText(htmlContent, true);
-
-            mailSender.send(mimeMessage);
-
-        } catch (MessagingException e) {
-            System.err.println("Error sending registration email: " + e.getMessage());
-            e.printStackTrace();
-        } catch (Exception e) {
-            System.err.println("Unexpected error (registration mail): " + e.getMessage());
-            e.printStackTrace();
-        }
-    }
-
-    @Override
-    @Async
     public void sendWelcomeEmail(String to, String username) {
         try {
             // Internalizacion de los mails (si no lo obtiene, usa el default)
@@ -157,19 +129,19 @@ public class MailServiceImpl implements MailService {
             context.setVariable("emailCss", emailCss);
             context.setVariable("baseUrl", baseUrl);
 
-            context.setVariable("newMemberTitle", messageSource.getMessage("newmember.email.title", null, locale));
+            context.setVariable("newMemberTitle", messageSource.getMessage("member.email.title", null, locale));
             context.setVariable("newMemberGreeting",
-                    messageSource.getMessage("newmember.email.greeting", new Object[] { to }, locale));
+                    messageSource.getMessage("member.email.greeting", new Object[] { to }, locale));
             context.setVariable("newMemberGoodnews",
-                    messageSource.getMessage("newmember.email.goodnews", null, locale));
+                    messageSource.getMessage("member.email.goodnews", null, locale));
             context.setVariable("newMemberNewmember",
-                    messageSource.getMessage("newmember.email.newmember", new Object[] { newMember }, locale));
+                    messageSource.getMessage("member.email.newmember", new Object[] { newMember }, locale));
             context.setVariable("newMemberViewSessions",
-                    messageSource.getMessage("newmember.email.view.sessions", null, locale));
+                    messageSource.getMessage("member.email.view.sessions", null, locale));
             context.setVariable("newMemberViewSessionsButton",
-                    messageSource.getMessage("newmember.email.view.sessions.button", null, locale));
-            context.setVariable("newMemberTeam", messageSource.getMessage("newmember.email.team", null, locale));
-            context.setVariable("newMemberFooter", messageSource.getMessage("newmember.email.footer", null, locale));
+                    messageSource.getMessage("member.email.view.sessions.button", null, locale));
+            context.setVariable("newMemberTeam", messageSource.getMessage("member.email.team", null, locale));
+            context.setVariable("newMemberFooter", messageSource.getMessage("member.email.footer", null, locale));
 
             final String htmlContent = templateEngine.process("joined-session-email", context);
             final MimeMessage mimeMessage = mailSender.createMimeMessage();
@@ -177,7 +149,7 @@ public class MailServiceImpl implements MailService {
 
             message.setFrom(senderEmail);
             message.setTo(to);
-            message.setSubject(messageSource.getMessage("newmember.email.title", null, locale));
+            message.setSubject(messageSource.getMessage("member.email.title", null, locale));
             message.setText(htmlContent, true);
 
             ClassPathResource logoResource = new ClassPathResource("images/logo.png");
