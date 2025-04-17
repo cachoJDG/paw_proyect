@@ -137,12 +137,13 @@ public class EventsController {
         }
 
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
-        // for (User competitor : competitors) {
-        //// mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
-        // form.getScheduledAt(),
-        //// form.getMax_participants(), sessionId);
-        // }
+        for (User competitor : competitors) {
+            mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
+                    form.getScheduledAt(), form.getMax_participants(), sessionId);
+        }
+
         ModelAndView mav;
+
         try {
             if (form.getScheduledAt() == null) {
                 mav = new ModelAndView("events/createEvents");
@@ -161,14 +162,6 @@ public class EventsController {
 
             eventsService.createEvents(sessionId, eventTimestamp, form.getLocation(), form.getMax_participants(),
                     NO_WINNERS);
-
-            // Send emails to participants
-            // List<User> competitors = sessionService.getSesionParticipants(sessionId);
-            // for (User competitor : competitors) {
-            // mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
-            // form.getScheduledAt(),
-            // form.getMax_participants(), sessionId);
-            // }
 
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");
         } catch (Exception e) {

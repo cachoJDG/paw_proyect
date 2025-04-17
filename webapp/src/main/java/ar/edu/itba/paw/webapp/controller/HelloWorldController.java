@@ -93,7 +93,6 @@ public class HelloWorldController {
 
         if (u.isPresent()) {
             mailService.sendWelcomeEmail(form.getUsername(), form.getUsername());
-            //mailService.sendSimpleMail(form.getUsername());
 
             WebappUtils.customLogin(form.getUsername(), form.getPassword(), authenticationManager);
             /// TODO auto login instead of redirecting to login
@@ -101,7 +100,6 @@ public class HelloWorldController {
         }
         return new ModelAndView("redirect:/register");
     }
-
 
 
     @RequestMapping(value = "/register", method = RequestMethod.GET)
