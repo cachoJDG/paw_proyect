@@ -136,12 +136,6 @@ public class EventsController {
             return createEventForm(form, sessionId);
         }
 
-        List<User> competitors = sessionService.getSesionParticipants(sessionId);
-        for (User competitor : competitors) {
-            mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
-                    form.getScheduledAt(), form.getMax_participants(), sessionId);
-        }
-
         ModelAndView mav;
 
         try {
@@ -163,8 +157,15 @@ public class EventsController {
             eventsService.createEvents(sessionId, eventTimestamp, form.getLocation(), form.getMax_participants(),
                     NO_WINNERS);
 
+            List<User> competitors = sessionService.getSesionParticipants(sessionId);
+            for (User competitor : competitors) {
+                mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
+                        form.getScheduledAt(), form.getMax_participants(), sessionId);
+            }
+
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-        } catch (Exception e) {
+        }
+        catch (Exception e) {
             mav = new ModelAndView("events/createEvents");
             mav.addObject("sessionId", sessionId);
             mav.addObject("errorMessage", "Error creating event: " + e.getMessage());
