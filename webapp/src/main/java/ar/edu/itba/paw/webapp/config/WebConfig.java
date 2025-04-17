@@ -57,9 +57,7 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Bean
     public DataSource dataSource() {
-        System.out.println("DB URL: " + dbUrl);
-        System.out.println("DB USER: " + dbUser);
-        System.out.println("DB PASSWORD: " + dbPassword);
+
         final SimpleDriverDataSource dataSource = new SimpleDriverDataSource();
         dataSource.setDriverClass(org.postgresql.Driver.class);
         dataSource.setUrl(dbUrl);

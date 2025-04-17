@@ -51,7 +51,7 @@ public class UserDaoImpl implements UserDao {
 
         // Extraemos la clave generada desde el mapa de claves
         UUID uuidKey = (UUID) keyHolder.getKeys().get("u_id");
-        System.out.println("KEY: " + uuidKey);
+
 
 
         return Optional.of(new User(username, uuidKey, password, null, null, null, null, null, 0));
