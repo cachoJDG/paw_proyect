@@ -18,7 +18,6 @@ public class AccessHelper {
     }
 
     public boolean isSessionCreator(UUID userId, long sessionId) {
-        System.out.println("IS SESSION CREATOR UID: " + userId + " SESSION ID:" + sessionId);
         return sessionService.getSessionCreator(sessionId).getU_id().equals(userId);
     }
 }

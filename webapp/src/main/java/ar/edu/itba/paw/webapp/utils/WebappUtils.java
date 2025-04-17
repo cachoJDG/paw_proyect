@@ -15,7 +15,7 @@ import java.util.function.Function;
 public class WebappUtils {
 
     public static PawAuthUser getLoggedUser() {
-        System.out.println("PRINCIPAL" + SecurityContextHolder.getContext().getAuthentication().getPrincipal());
+
         return (PawAuthUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 

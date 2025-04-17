@@ -8,6 +8,8 @@ import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 import ar.edu.itba.paw.webapp.form.UserDetailsForm;
 import ar.edu.itba.paw.webapp.form.UserForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -23,6 +25,8 @@ import java.util.UUID;
 
 @Controller
 public class HelloWorldController {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(HelloWorldController.class);
 
     private final UserService userService;
     private final MailService mailService;
@@ -95,8 +99,9 @@ public class HelloWorldController {
             // //mailService.sendWelcomeEmail(form.getUsername(), form.getUsername());
             // mailService.sendSimpleMail(form.getUsername());
 
+            LOGGER.info("Registered new user with mail {}", u.get().getMail());
+
             WebappUtils.customLogin(form.getUsername(), form.getPassword(), authenticationManager);
-            /// TODO auto login instead of redirecting to login
             return new ModelAndView("redirect:/session/");
         }
         return new ModelAndView("redirect:/register");
