@@ -47,7 +47,6 @@ public class ImageController {
     public ResponseEntity<byte[]> getSessionImage(@PathVariable("sessionId") final long sessionId) {
 
         final byte[] imageBytes = imageService.getSessionImage(sessionId);
-        System.out.println(Arrays.toString(imageBytes));
         if (imageBytes == null) {
             return ResponseEntity.notFound().build();
         }
