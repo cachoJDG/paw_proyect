@@ -11,8 +11,17 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/teams.css?v=2"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css"/>
+
+    <!-- UIkit CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
+    <!-- UIkit JS -->
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 </head>
 <body>
+
+<l:header user="${loggedUser}" />
+
 
 <div style="height: 50px;"></div>
 

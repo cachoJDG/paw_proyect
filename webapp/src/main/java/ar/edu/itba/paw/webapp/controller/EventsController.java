@@ -95,6 +95,9 @@ public class EventsController {
         ModelAndView mav = new ModelAndView("events/TeamAssignment");
         mav.addObject("sessionId", sessionId);
         mav.addObject("eventId",  eventId);
+        //todo Juanba arreglame el header q no me lo toma
+//        mav.addObject("loggedUser", userService.findUserById(WebappUtils.getLoggedUser().getU_id()).orElse(null));
+
 
         eventsService.getEventDetails(eventId)
                 .ifPresent(e -> mav.addObject("event", e));
