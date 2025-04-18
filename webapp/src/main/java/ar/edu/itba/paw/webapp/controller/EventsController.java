@@ -261,6 +261,7 @@ public class EventsController {
     }
 
     private ModelAndView buildFootballMatch(long sessionId, long eventId, FStatsForm fStatsForm) {
+        Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
 
         ModelAndView mav = new ModelAndView("events/eventMatch");
         mav.addObject("fStats", fStatsForm != null ? fStatsForm : new FStatsForm());
@@ -271,13 +272,17 @@ public class EventsController {
 
         /// todo add event Name
         mav.addObject("eventId", eventId);
-
+        if(loggedUser.isPresent()){
+            Optional<User> user = userService.findUserById(loggedUser.get().getU_id());
+            user.ifPresent(u -> mav.addObject("loggedUser", u));}
+        else{
+            mav.addObject("loggedUser", null);
+        }
         Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId);
 
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
         mav.addObject("unasigned", peopleWithStats.get(0));
-
         return mav;
     }
 
