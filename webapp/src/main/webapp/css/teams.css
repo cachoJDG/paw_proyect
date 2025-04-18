@@ -1,246 +1,151 @@
-body {
-    font-family: Arial, sans-serif;
-    background-color: #1a1a2e;
-    margin: 0;
-    padding: 20px;
-    color: #ffffff;
+/*=====================================
+  Custom Properties (palette)
+=====================================*/
+:root {
+    --bg: #f5f3f5;
+    --on-bg: #302b27;
+    --secondary: #274690;
+    --on-secondary: #f5f3f5;
+    --primary: #1b264f;
+    --on-primary: #f5f3f5;
+    --accent: #576ca8;
 }
 
+/*=====================================
+  Global Reset & Base
+=====================================*/
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+body {
+    background: var(--bg);
+    color: var(--on-bg);
+    font-family: Arial, sans-serif;
+    line-height: 1.4;
+}
+
+/*=====================================
+  Container & Layout
+=====================================*/
 .container {
     max-width: 1200px;
-    margin: 25px auto 25px;
-}
-
-h1 {
-    text-align: center;
-    margin-bottom: 40px;
-    color: #ffffff;
+    margin: 20px auto;
+    padding: 0 16px;
 }
 
 .team-columns {
     display: flex;
-    justify-content: space-between;
     gap: 20px;
+    flex-wrap: wrap;
 }
 
+/*=====================================
+  Team Card
+=====================================*/
 .team {
-    background-color: #16213e;
-    border-radius: 8px;
-    padding: 15px;
     flex: 1;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
-}
-
-.team h2 {
-    text-align: center;
-    margin-bottom: 10px;
-    border-bottom: 2px solid #0f3460;
-    padding-bottom: 10px;
-    color: #00bcd4;
-}
-
-.participant {
-    background-color: #0f3460;
-    border-radius: 5px;
-    margin: 10px 0;
-    padding: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    color: #ffffff;
-}
-
-.participant form {
-    display: inline;
-}
-
-button {
-    padding: 5px 10px;
-    border: none;
-    background-color: #00bcd4;
-    color: white;
-    border-radius: 4px;
-    cursor: pointer;
-    margin-left: 5px;
-    font-size: 14px;
-    transition: all 0.3s ease;
-}
-
-button:hover {
-    background-color: #0097a7;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 188, 212, 0.4);
-}
-
-.uk-button.uk-button-default {
-    background: linear-gradient(45deg, #00bcd4, #0097a7);
-    color: white;
-    padding: 15px 40px;
-    border: none;
-    border-radius: 50px;
-    font-size: 1.2em;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    cursor: pointer;
-    margin-bottom: 30px;
-    box-shadow: 0 4px 15px rgba(0, 188, 212, 0.4);
-    animation: pulse 2s infinite;
-}
-
-.uk-button.uk-button-default:hover {
-    transform: translateY(-3px);
-    background: linear-gradient(45deg, #0097a7, #00838f);
-    box-shadow: 0 6px 20px rgba(0, 188, 212, 0.6);
-}
-
-.my-left-button {
-    margin-left: 0;
-    margin-top: 10px;
-    margin-bottom: 15px;
-    text-align: left;
-}
-
-.event-name {
-    color: #00bcd4;
-}
-
-/* Estilos para los botones de guardar */
-.details-btn, .details-stats, #saveForm button, .save-stats-btn {
-    background: linear-gradient(135deg, #2ecc71, #27ae60);
-    color: white;
-    padding: 12px 25px;
-    border: none;
+    background: #fff;
     border-radius: 8px;
-    font-size: 1em;
-    font-weight: bold;
-    cursor: pointer;
-    transition: all 0.4s ease;
-    position: relative;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
     overflow: hidden;
-    box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3);
+    min-width: 280px;
 }
 
-.details-btn, #saveForm button {
-    margin-top: 20px;
+/* Header for each team */
+.team h2 {
+    font-size: 1.2rem;
+    padding: 12px;
+    text-align: center;
+}
+.team-a h2 {
+    background: var(--primary);
+    color: var(--on-primary);
+}
+.team-b h2 {
+    background: var(--secondary);
+    color: var(--on-secondary);
+}
+.unassigned h2 {
+    background: var(--accent);
+    color: #fff;
 }
 
-.details-btn::before, .details-stats::before, #saveForm button::before, .save-stats-btn::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 200%;
-    height: 100%;
-    background: rgba(255, 255, 255, 0.2);
-    transform: skewX(-45deg);
-    transition: all 0.4s ease;
-    z-index: 1;
+/* Box holding participants */
+.team-box {
+    min-height: 200px;
+    padding: 12px;
+    background: var(--bg);
+    border: 2px dashed var(--accent);
 }
 
-.details-btn:hover::before, .details-stats:hover::before, #saveForm button:hover::before, .save-stats-btn:hover::before {
-    left: 100%;
-}
-
-.details-btn:hover, .details-stats:hover, #saveForm button:hover, .save-stats-btn:hover {
-    background: linear-gradient(135deg, #27ae60, #2ecc71);
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(46, 204, 113, 0.5);
-}
-
-/* Estilos para la sección de estadísticas del jugador */
-.player-stats-card {
-    border: 1px solid #0f3460;
-    border-radius: 8px;
-    padding: 15px;
-    margin: 10px 0;
-    background-color: #16213e;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-}
-
-.player-stats-form {
+/*=====================================
+  Participant Item
+=====================================*/
+.participant {
     display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.stats-row {
-    display: flex;
-    gap: 15px;
-}
-
-.stats-field {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-}
-
-.stats-field label {
-    margin-bottom: 5px;
-    font-weight: bold;
-    color: #00bcd4;
-}
-
-.stats-field input,
-.stats-field select {
-    padding: 8px;
-    border: 1px solid #0f3460;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border: 1px solid #ddd;
     border-radius: 4px;
-    background-color: #1a1a2e;
-    color: #ffffff;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    transition: background 0.2s;
+}
+.participant:hover {
+    background: var(--bg);
 }
 
-.save-stats-btn {
-    background-color: #2ecc71;
-    color: white;
+.participant span {
+    flex: 1;
+    font-size: 0.9rem;
+    color: var(--on-bg);
+    word-break: break-word;
+}
+
+/*=====================================
+  Action Buttons
+=====================================*/
+.actions button {
     border: none;
     border-radius: 4px;
-    padding: 10px 15px;
+    padding: 4px 8px;
+    font-size: 0.8rem;
     cursor: pointer;
-    margin-top: 10px;
-    font-weight: bold;
+    transition: filter 0.2s;
+    margin-left: 4px;
+}
+/* Primer botón: mover entre equipos */
+.actions button:first-child {
+    background: var(--secondary);
+    color: var(--on-secondary);
+}
+/* Segundo botón: regresar o desasignar */
+.actions button:last-child {
+    background: var(--primary);
+    color: var(--on-primary);
+}
+.actions button:hover {
+    filter: brightness(0.9);
 }
 
-.save-stats-btn:hover {
-    background-color: #27ae60;
-}
-
-@keyframes pulse {
-    0% {
-        box-shadow: 0 0 0 0 rgba(0, 188, 212, 0.4);
-    }
-    70% {
-        box-shadow: 0 0 0 10px rgba(0, 188, 212, 0);
-    }
-    100% {
-        box-shadow: 0 0 0 0 rgba(0, 188, 212, 0);
-    }
-}
-
-/* Estilos para los botones de acción en los participantes */
-.participant .actions button {
-    background-color: #00bcd4;
-    color: white;
-    transition: all 0.3s ease;
-}
-
-.participant .actions button:hover {
-    background-color: #0097a7;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 188, 212, 0.4);
-}
-
-/* Estilos para el botón de guardar cambios */
-#saveForm button {
+/*=====================================
+  Save Changes Button
+=====================================*/
+.details-btn {
     display: inline-block;
-    margin-top: 20px;
-}
-
-/* Estilos para los selects e inputs */
-select, input {
-    background-color: #1a1a2e;
-    color: #ffffff;
-    border: 1px solid #0f3460;
+    margin-top: 16px;
+    padding: 10px 24px;
+    font-size: 1rem;
+    background: var(--secondary);
+    color: var(--on-secondary);
+    border: none;
     border-radius: 4px;
-    padding: 8px;
+    cursor: pointer;
+    transition: filter 0.2s;
+}
+.details-btn:hover {
+    filter: brightness(0.9);
 }

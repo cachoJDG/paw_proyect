@@ -4,8 +4,7 @@ import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserWithStats;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
 import ar.edu.itba.paw.webapp.form.FStatsForm;
@@ -19,12 +18,11 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import ar.edu.itba.paw.models.Football_Event;
-import ar.edu.itba.paw.models.Events;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/session/{sessionId}/events")
@@ -83,6 +81,39 @@ public class EventsController {
         return buildEventMatchView(sessionId, eventId, new FStatsForm());
     }
 
+    @RequestMapping(value = "/{eventId}/details", method = RequestMethod.GET)
+    public ModelAndView getEventDetails(@PathVariable("sessionId") long sessionId,
+                                 @PathVariable("eventId") long eventId) {
+
+        return buildEventMatchView(sessionId, eventId, new FStatsForm());
+    }
+
+    @RequestMapping("/{eventId}/assignTeams")
+    public ModelAndView assignTeams(@PathVariable long sessionId,
+                                    @PathVariable long eventId) {
+
+        ModelAndView mav = new ModelAndView("events/TeamAssignment");
+        mav.addObject("sessionId", sessionId);
+        mav.addObject("eventId",  eventId);
+        //todo Juanba arreglame el header q no me lo toma
+//        mav.addObject("loggedUser", userService.findUserById(WebappUtils.getLoggedUser().getU_id()).orElse(null));
+
+
+        eventsService.getEventDetails(eventId)
+                .ifPresent(e -> mav.addObject("event", e));
+
+        TeamAssignment ta = eventsService.buildTeamAssignment(
+                eventId,
+                WebappUtils.getLoggedUser().getU_id());
+
+        mav.addObject("team1",     ta.getTeam1());
+        mav.addObject("team2",     ta.getTeam2());
+        mav.addObject("unasigned", ta.getUnassigned());
+
+        return mav;
+    }
+
+
     @RequestMapping(value = "/{eventId}", method = RequestMethod.POST)
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
             @Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
@@ -97,6 +128,7 @@ public class EventsController {
 
         // Si ya está en la sesión, verificar si está en el evento
         if (eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) {
+//            return new ModelAndView("redirect:/session/" + sessionId +"/events/" + eventId + "/assignTeams" );
             return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
         } else {
             eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id());
@@ -105,6 +137,7 @@ public class EventsController {
         if (bindingResult.hasErrors()) {
             return buildEventMatchView(sessionId, eventId, new FStatsForm());
         }
+//        return new ModelAndView("redirect:/session/" + sessionId +"/events/" + eventId + "/assignTeams" ); // ACA
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 

@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.interfaces;
 
-import ar.edu.itba.paw.models.Events;
-import ar.edu.itba.paw.models.Football_Event;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserWithStats;
+import ar.edu.itba.paw.models.*;
 
 import java.sql.Timestamp;
 import java.util.List;
@@ -40,5 +37,8 @@ public interface EventsService {
     void saveWinningTeam(long eventId, int winner);
 
     Optional<Events> getEventDetails(long eventId);
+
+    TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId);
+
 }
 
