@@ -75,7 +75,6 @@
 
     document.addEventListener('DOMContentLoaded', function() {
         const maxPlayersInput = document.querySelector('input[name="max_participants"]');
-        const maxPlayersInput = document.querySelector('input[name="max_participants"]');
         const dateInput = document.querySelector('input[name="scheduledAt"]');
 
         document.querySelector('form').addEventListener('submit', function() {

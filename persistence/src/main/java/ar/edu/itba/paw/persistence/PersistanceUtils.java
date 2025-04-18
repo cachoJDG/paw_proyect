@@ -63,6 +63,18 @@ public class PersistanceUtils {
                 rs.getString("card_status"),
                 rs.getInt("minutes_played"));
     }
+    public static Tennis_Match getTennisMatchFromRs(ResultSet rs, int rowNum) throws SQLException {
+        return new Tennis_Match(rs.getLong("ev_id"),
+                rs.getObject("u_id", UUID.class),
+                rs.getInt("set_1_games_won"),
+                rs.getInt("set_2_games_won"),
+                rs.getInt("set_3_games_won"),
+                rs.getInt("set_4_games_won"),
+                rs.getInt("set_5_games_won"),
+                rs.getInt("aces"),
+                rs.getInt("double_faults"),
+                rs.getInt("team"));
+    }
     public static final RowMapper<SessionStats> SESSION_STATS_MAPPER = (rs, rowNum) -> {
         SessionStats stats = new SessionStats();
 

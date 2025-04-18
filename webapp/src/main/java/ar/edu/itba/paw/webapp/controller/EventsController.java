@@ -4,13 +4,12 @@ import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserWithStats;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
 import ar.edu.itba.paw.webapp.form.FStatsForm;
+import ar.edu.itba.paw.webapp.form.TStatsForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
-import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -19,12 +18,12 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import ar.edu.itba.paw.models.Football_Event;
-import ar.edu.itba.paw.models.Events;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/session/{sessionId}/events")
@@ -63,10 +62,17 @@ public class EventsController {
         }
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
         mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId));
-
         // Agregar el email del creador de la sesión
         User creator = sessionService.getSessionCreator(sessionId);
         mav.addObject("creatorEmail", creator.getMail());
+        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
+        detailsOpt.ifPresent(details -> {
+            Session session = details.getSession();
+            mav.addObject("s_location", session.getLocation());
+            mav.addObject("s_date_created", session.getDate_created());
+            mav.addObject("s_maxPlayers", session.getMax_players());
+            mav.addObject("maxPlayersInSession",session.getCurrent_players()==session.getMax_players());
+        });
 
         // Agregar la fecha actual al modelo
         java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
@@ -78,33 +84,78 @@ public class EventsController {
 
     @RequestMapping(value = "/{eventId}", method = RequestMethod.GET)
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId,
-            @PathVariable("eventId") long eventId) {
+                                 @PathVariable("eventId") long eventId) {
+        AtomicReference<ModelAndView> modelAndView = new AtomicReference<>(null);
 
-        return buildEventMatchView(sessionId, eventId, new FStatsForm());
+        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
+        return getModelAndView(sessionId, eventId, modelAndView, detailsOpt);
+
     }
+
+//    @RequestMapping(value = "/{eventId}/details", method = RequestMethod.GET)
+//    public ModelAndView getEventDetails(@PathVariable("sessionId") long sessionId,
+//                                 @PathVariable("eventId") long eventId) {
+//
+//        return buildEventMatchView(sessionId, eventId, new FStatsForm());
+//    }
+
+    @RequestMapping("/{eventId}/assignTeams")
+    public ModelAndView assignTeams(@PathVariable long sessionId,
+                                    @PathVariable long eventId) {
+
+        ModelAndView mav = new ModelAndView("events/TeamAssignment");
+        mav.addObject("sessionId", sessionId);
+        mav.addObject("eventId",  eventId);
+        //todo Juanba arreglame el header q no me lo toma
+//        mav.addObject("loggedUser", userService.findUserById(WebappUtils.getLoggedUser().getU_id()).orElse(null));
+
+
+        eventsService.getEventDetails(eventId)
+                .ifPresent(e -> mav.addObject("event", e));
+
+        TeamAssignment ta = eventsService.buildTeamAssignment(
+                eventId,
+                WebappUtils.getLoggedUser().getU_id());
+
+        mav.addObject("team1",     ta.getTeam1());
+        mav.addObject("team2",     ta.getTeam2());
+        mav.addObject("unasigned", ta.getUnassigned());
+
+        return mav;
+    }
+
 
     @RequestMapping(value = "/{eventId}", method = RequestMethod.POST)
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
-            @Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
-            BindingResult bindingResult) {
+                                 @Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
+                                 BindingResult bindingResult) {
+        AtomicReference<ModelAndView> modelAndView = new AtomicReference<>(null);
+        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
+        Sports sport = detailsOpt
+                .map(SessionDetails::getSession)
+                .map(Session::getSport)
+                .orElse(null);
 
-        // Primero verificar si el usuario está en la sesión
-        if (!sessionService.isUserJoinedInSession(WebappUtils.getLoggedUser().getU_id(), sessionId)) {
-            // Si no está en la sesión, lo agregamos
-            sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);
-            return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-        }
+//          NO SABEMOS PQ SE USA ESTO EL QUE SABE QUE LO CAMBIE Y AVISE AL RESTO
+//        // Primero verificar si el usuario está en la sesión
+//        if (!sessionService.isUserJoinedInSession(WebappUtils.getLoggedUser().getU_id(), sessionId)) {
+//            // Si no está en la sesión, lo agregamos
+//            sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);
+//            return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+//        }
 
         // Si ya está en la sesión, verificar si está en el evento
         if (eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) {
+//            return new ModelAndView("redirect:/session/" + sessionId +"/events/" + eventId + "/assignTeams" );
             return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
         } else {
-            eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id());
+            eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id(),sport); //Agrego al usario a la tabla de eventos
         }
 
         if (bindingResult.hasErrors()) {
-            return buildEventMatchView(sessionId, eventId, new FStatsForm());
+            return getModelAndView(sessionId, eventId, modelAndView, detailsOpt);
         }
+//        return new ModelAndView("redirect:/session/" + sessionId +"/events/" + eventId + "/assignTeams" ); // ACA
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
@@ -238,26 +289,60 @@ public class EventsController {
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
     }
 
-    private ModelAndView buildEventMatchView(long sessionId, long eventId, FStatsForm fStatsForm) {
+    private ModelAndView buildFootballMatch(long sessionId, long eventId, FStatsForm fStatsForm) {
+        Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
 
         ModelAndView mav = new ModelAndView("events/eventMatch");
         mav.addObject("fStats", fStatsForm != null ? fStatsForm : new FStatsForm());
 
         Optional<Events> eventDetails = eventsService.getEventDetails(eventId);
-        mav.addObject("loggedUser", userService.findUserById(WebappUtils.getLoggedUser().getU_id()).orElse(null));
         mav.addObject("event", eventDetails.orElse(null));
         mav.addObject("sessionId", sessionId);
 
         /// todo add event Name
         mav.addObject("eventId", eventId);
-
+        if(loggedUser.isPresent()){
+            Optional<User> user = userService.findUserById(loggedUser.get().getU_id());
+            user.ifPresent(u -> mav.addObject("loggedUser", u));}
+        else{
+            mav.addObject("loggedUser", null);
+        }
         Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId);
 
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
         mav.addObject("unasigned", peopleWithStats.get(0));
+        return mav;
+    }
+
+    private ModelAndView buildTennismatch(long sessionId, long eventId,TStatsForm tStatsForm){
+        Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
+
+        ModelAndView mav = new ModelAndView("sports/tennisMatch");
+        mav.addObject("event", eventId);
+        mav.addObject("sessionId", sessionId);
+        mav.addObject("tStats", tStatsForm != null ? tStatsForm : new TStatsForm());
+        List<UserWithStats> peopleWithStats = eventsService.getAlldata(eventId);
+        mav.addObject("peopleWithStats", peopleWithStats.getFirst());
+        if(loggedUser.isPresent()){
+            Optional<User> user = userService.findUserById(loggedUser.get().getU_id());
+            user.ifPresent(u -> mav.addObject("loggedUser", u));}
+        else{
+            mav.addObject("loggedUser", null);
+        }
 
         return mav;
+    }
+
+
+    private ModelAndView getModelAndView(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId, AtomicReference<ModelAndView> modelAndView, Optional<SessionDetails> detailsOpt) {
+        detailsOpt.ifPresent(details -> {
+            Session session = details.getSession();
+            if (session.getSport() == Sports.TENNIS) {
+                modelAndView.set(buildTennismatch(sessionId, eventId, new TStatsForm()));
+            }
+        });
+        return modelAndView.get()!=null ? modelAndView.get() : buildFootballMatch(sessionId, eventId, new FStatsForm());
     }
 
 }

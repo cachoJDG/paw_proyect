@@ -33,7 +33,7 @@
                                 <!-- Fixed group component -->
                                 <div class="group-component-container">
                                     <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
-                                        isUserInSession="${isUserInSession}" />
+                                                      isUserInSession="${isUserInSession}" />
                                 </div>
 
                                 <ul uk-tab>
@@ -109,13 +109,18 @@
                                 </ul>
                             </div>
 
-                            <!-- Botón circular para crear evento (solo visible para el creador de la sesión) -->
-                            <c:if test="${isCreator}">
-                                <a href="<c:url value='/session/${sessionId}/events/create'/>" class="floating-button">
-                                    <span uk-icon="icon: plus; ratio: 1.5"></span>
-                                </a>
-                            </c:if>
+<!-- Botón circular para crear evento (solo visible para el creador de la sesión) -->
+<c:if test="${isCreator}">
+  <a href="<c:url value='/session/${sessionId}/events/create'/>" class="floating-button">
+      <span uk-icon="icon: plus; ratio: 1.5"></span>
+  </a>
+</c:if>
 
-                        </body>
+</body>
 
-                        </html>
+</html>
+
+<script>
+    const sessionId = "${sessionId}";
+</script>
+<script src="${pageContext.request.contextPath}/js/allEventHandler.js?v=1.0"></script>

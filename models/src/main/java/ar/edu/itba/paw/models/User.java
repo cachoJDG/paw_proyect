@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.models;
 
 import java.util.Date;
+import java.util.Objects;
 import java.util.UUID;
 
 public class User {
@@ -75,5 +76,18 @@ public class User {
         return "User{" +
                 "mail='" + mail + '\'' +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;               // misma instancia
+        if (o == null || getClass() != o.getClass()) return false;
+        User other = (User) o;
+        return Objects.equals(u_id, other.u_id);  // misma clave → mismo usuario
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(u_id);
     }
 }

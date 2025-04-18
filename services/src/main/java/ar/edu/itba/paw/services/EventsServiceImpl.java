@@ -1,10 +1,8 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.EventsService;
-import ar.edu.itba.paw.models.Events;
-import ar.edu.itba.paw.models.Football_Event;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserWithStats;
+import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -17,9 +15,37 @@ import java.util.function.Function;
 public class EventsServiceImpl implements EventsService {
     private final EventsDao eventsDao;
 
+    private final UserService userService;
+
+
+    @Override
+    public TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId) {
+
+        Map<Integer,List<User>> teams = eventsDao.getTeams(eventId);
+        List<User> team1      = new ArrayList<>(teams.getOrDefault(1, List.of()));
+        List<User> team2      = new ArrayList<>(teams.getOrDefault(2, List.of()));
+        List<User> unassigned = new ArrayList<>(teams.getOrDefault(0, List.of()));
+
+        User current = userService.findUserById(currentUserId).orElse(null);
+
+        unassigned.removeAll(team1);
+        unassigned.removeAll(team2);
+
+        if (current != null &&
+                !team1.contains(current) &&
+                !team2.contains(current) &&
+                !unassigned.contains(current)) {
+            unassigned.add(current);
+        }
+
+        return new TeamAssignment(team1, team2, unassigned);
+    }
+
+
     @Autowired
-    public EventsServiceImpl(final EventsDao eventsDao) {
+    public EventsServiceImpl(final EventsDao eventsDao, UserService userService) {
         this.eventsDao = eventsDao;
+        this.userService = userService;
     }
         @Override
         public List<Events> findEventsBySessionId(long sessionId) {
@@ -33,7 +59,9 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public boolean isInEvent(long eventId, UUID userId) {
-        return eventsDao.isInEvent(eventId, userId);
+        boolean football= eventsDao.isInEvent(eventId, userId);
+        boolean tennis= eventsDao.isInTennisEvent(eventId, userId);
+        return football || tennis;
     }
 
     @Override
@@ -42,7 +70,10 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public void addUserToEvent(long eventId, UUID uId) {
+    public void addUserToEvent(long eventId, UUID uId, Sports sports) {
+        if (sports == Sports.TENNIS) {
+            eventsDao.addUserToTennisEvent(eventId, uId);
+        }
         eventsDao.addUserToEvent(eventId, uId);
     }
 
