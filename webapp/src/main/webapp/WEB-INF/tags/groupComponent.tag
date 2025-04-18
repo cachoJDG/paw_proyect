@@ -8,33 +8,37 @@
 
 <div class="group-component">
     <div class="group-emoji">⚽</div>
+
+    <%-- aca mostramos la imagen del grupo. mostramos el logo como imagen default --%>
+
+
     <div class="group-creator">
         <p class="creator-label"><spring:message code="group.creator" /></p>
         <p class="creator-email">${creatorEmail}</p>
     </div>
-    <div class="group-buttons">
-        <button class="group-btn">
-            <spring:message code="group.see.details" />
-        </button>
-        <button class="group-btn">
-            <spring:message code="group.see.members" />
-        </button>
-        <c:choose>
-            <c:when test="${isUserInSession}">
-                <!-- Botón dummy de Ver estadísticas (sin funcionalidad) -->
-                <button class="group-btn" disabled>
-                    <spring:message code="group.see.stats" />
-                </button>
-            </c:when>
-            <c:otherwise>
-                <!-- Botón para unirse al grupo -->
-                <c:url value='/session/join/${sessionId}' var="joinSessionPath"/>
-                <form:form action="${joinSessionPath}" method="post" class="group-form">
-                    <button type="submit" class="group-btn">
-                        <spring:message code="event.join.group" />
+
+
+        <%-- esto lo dejo por si se necesitan los botones --%>
+            <%--
+            <button class="group-btn">
+                <spring:message code="group.see.details" />
+            </button>
+            <c:choose>
+                <c:when test="${isUserInSession}">
+                    <!-- Botón dummy de Ver estadísticas (sin funcionalidad) -->
+                    <button class="group-btn" disabled>
+                        <spring:message code="group.see.stats" />
                     </button>
-                </form:form>
-            </c:otherwise>
-        </c:choose>
-    </div>
+                </c:when>
+                <c:otherwise>
+                    <!-- Botón para unirse al grupo -->
+                    <c:url value='/session/join/${sessionId}' var="joinSessionPath"/>
+                    <form:form action="${joinSessionPath}" method="post" class="group-form">
+                        <button type="submit" class="group-btn">
+                            <spring:message code="event.join.group" />
+                        </button>
+                    </form:form>
+                </c:otherwise>
+            </c:choose>
+            --%>
 </div> 
