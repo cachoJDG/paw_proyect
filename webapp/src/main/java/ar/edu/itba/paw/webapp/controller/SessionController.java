@@ -101,14 +101,12 @@ public class SessionController {
         // Should work with exceptions!
         sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);
 
-        // Send new member email to the session creator
         Optional<Session> sessionOptional = sessionService.findSessionById(sessionId);
         if (sessionOptional.isPresent()) {
             User sessionCreator = sessionService.getSessionCreator(sessionId);
             User newMember = userService.findUserById(WebappUtils.getLoggedUser().getU_id())
                     .orElseThrow(UserNotfoundException::new);
-            // mailService.sendNewMemberEmail(sessionCreator.getMail(),
-            // newMember.getMail());
+            mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail());
         }
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");

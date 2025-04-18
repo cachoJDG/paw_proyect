@@ -3,8 +3,6 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; img-src 'self' cid:; style-src 'self' 'unsafe-inline';">
     <title th:text="${newEventTitle}">New Event Created</title>
     <style th:utext="${emailCss}">
     </style>
@@ -30,9 +28,10 @@
             </div>
 
             <p th:text="${newEventViewEvents}">Click the button below to view all events in this session:</p>
+
             <div class="button-container">
-                <a th:href="@{${#strings.escapeJavaScript(baseUrl)} + '/session/' + ${sessionId} + '/events/'}"
-                    class="action-button" th:text="${newEventViewEventsButton}">View
+                <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button"
+                   th:text="${newEventViewEventsButton}">View
                     Events</a>
             </div>
 
