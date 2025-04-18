@@ -10,7 +10,11 @@
     <div class="group-emoji">⚽</div>
 
     <%-- aca mostramos la imagen del grupo. mostramos el logo como imagen default --%>
-
+    <div class="uk-card-media-top">
+        <img src="${pageContext.request.contextPath}/images/logo.png"
+             alt="Group Logo"
+             width="600" height="300">
+    </div>
 
     <div class="group-creator">
         <p class="creator-label"><spring:message code="group.creator" /></p>

@@ -1,0 +1,25 @@
+.group-component-container {
+    position: fixed;
+    right: 20px;
+    top: 100px;
+    width: 300px;
+    z-index: 1000;
+}
+
+/* Ensure the main content doesn't overlap with the fixed sidebar */
+.events-content {
+    margin-right: 320px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+    .group-component-container {
+        position: static;
+        width: 100%;
+        margin-top: 20px;
+    }
+
+    .events-content {
+        margin-right: 0;
+    }
+}

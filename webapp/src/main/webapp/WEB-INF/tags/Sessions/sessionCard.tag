@@ -12,6 +12,7 @@
              alt="${fn:toLowerCase(session.session.sport)}"
              width="600" height="300">
     </div>
+    <br>
 
     <div class="uk-card-header uk-padding-small">
         <div class="uk-flex uk-flex-between uk-flex-middle">
