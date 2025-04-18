@@ -64,20 +64,20 @@ public class HelloWorldController {
         return mav;
     }
 
-    @RequestMapping(value = "/{id}/details", method = RequestMethod.POST)
-    public ModelAndView details(@PathVariable UUID id, @ModelAttribute("UserDetailsForm") final UserDetailsForm form,
-            final BindingResult errors) {
-        if (errors.hasErrors()) {
-            return profile(id, form);
-        }
-
-        if (userService.updateUserDetails(id, form.getPassword(), form.getFirstName(),
-                form.getLastName(), form.getGender(), form.getBirthDate())) {
-            return new ModelAndView("redirect:/" + id);
-        } else {
-            throw new UserNotfoundException();
-        }
-    }
+//    @RequestMapping(value = "/{id}/details", method = RequestMethod.POST)
+//    public ModelAndView details(@PathVariable UUID id, @ModelAttribute("UserDetailsForm") final UserDetailsForm form,
+//            final BindingResult errors) {
+//        if (errors.hasErrors()) {
+//            return profile(id, form);
+//        }
+//
+//        if (userService.updateUserDetails(id, form.getPassword(), form.getFirstName(),
+//                form.getLastName(), form.getGender(), form.getBirthDate())) {
+//            return new ModelAndView("redirect:/" + id);
+//        } else {
+//            throw new UserNotfoundException();
+//        }
+//    }
 
     @RequestMapping(value = "/login", method = RequestMethod.GET)
     public ModelAndView loginForm(@RequestParam(value = "error", required = false) String error) {

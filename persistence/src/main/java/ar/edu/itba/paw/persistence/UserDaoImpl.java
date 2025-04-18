@@ -2,6 +2,9 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
+import org.apache.commons.logging.Log;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.PropertyResolver;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -20,6 +23,7 @@ import java.util.UUID;
 @Repository
 public class UserDaoImpl implements UserDao {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(UserDaoImpl.class);
     private final SimpleJdbcInsert insertUser;
     private final JdbcTemplate jdbcTemplate;
     private final PropertyResolver propertyResolver;
@@ -99,6 +103,7 @@ public class UserDaoImpl implements UserDao {
                         "SET firstname = ?, lastname = ?, gender = ?, birthdate = ? " +
                         "WHERE u_id = ?";
 
+        LOGGER.info("Changing details for user {}", id);
             jdbcTemplate.update(sql,
                     firstName,
                     lastName,

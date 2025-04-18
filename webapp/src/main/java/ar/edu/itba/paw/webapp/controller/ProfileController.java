@@ -4,6 +4,8 @@ import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.form.user.UserDetailsForm;
 import ar.edu.itba.paw.webapp.form.user.UserForm;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -19,6 +21,7 @@ import java.util.UUID;
 public class ProfileController {
 
     private final UserService userService;
+    private static final Logger LOGGER = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
     public ProfileController(final UserService userService) {
@@ -65,6 +68,7 @@ public class ProfileController {
             mav.addObject("userForm", form);
             return mav;
         }
+        LOGGER.error("Changing password for user {}", id);
 
         userService.updatePassword(id, form.getPassword());
         // En caso de éxito, redirigimos al GET del perfil
@@ -76,14 +80,18 @@ public class ProfileController {
     public ModelAndView updateDetails(@PathVariable UUID id,
                                       @Valid @ModelAttribute("userDetailsForm") UserDetailsForm form,
                                       BindingResult errors) {
+
+
         if (errors.hasErrors()) {
             // Renderizamos de nuevo la vista con errores
+
+            LOGGER.error("Error while updating details for user {}", errors);
             ModelAndView mav = showProfile(id);
-            mav.addObject("org.springframework.validation.BindingResult.userDetailsForm", errors);
+           // mav.addObject("org.springframework.validation.BindingResult.userDetailsForm", errors);
             mav.addObject("userDetailsForm", form);
             return mav;
         }
-
+        LOGGER.info("Changing details for user {}", id);
         userService.updateUserDetailsWithoutPassword(
                 id,
                 form.getFirstName(),
