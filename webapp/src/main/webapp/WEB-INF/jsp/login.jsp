@@ -1,18 +1,27 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
-  <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
-    <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="l" tagdir="/WEB-INF/tags/layout" %>
 
-      <html>
+<html>
 
-      <head>
-        <link rel="stylesheet" href="${pageContext.request.contextPath}/css/forms.css" />
-        <jsp:include page="/WEB-INF/fragments/head.jsp" />
-        <title>
-          <spring:message code="login.title" />
-        </title>
-      </head>
+<head>
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/login.css" />
+
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css" />
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
+
+  <title>
+    <spring:message code="login.title" />
+  </title>
+</head>
 
       <body>
+      <l:header user="${loggedUser}" />
         <div class="form-container">
           <h2 class="form-title">
             <spring:message code="login.title" />

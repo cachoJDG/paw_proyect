@@ -2,15 +2,33 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="l" tagdir="/WEB-INF/tags/layout" %>
 <html>
 <head>
     <title><spring:message code="register.title"/></title>
     <jsp:include page="/WEB-INF/fragments/head.jsp" />
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/forms.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/login.css" />
+
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 </head>
 <body>
 
+<l:header user="${loggedUser}" />
+
+<div class="form-header">
+        <h1 class="form-header-title-text">
+            <spring:message code="register.title"/>
+        </h1>
+</div>
+
 <div class="form-container">
+
+
     <h2 class="form-title"><spring:message code="register.title"/></h2>
     <p style="text-align:center; margin-bottom: 30px;">
         <spring:message code="register.subtitle"/>
