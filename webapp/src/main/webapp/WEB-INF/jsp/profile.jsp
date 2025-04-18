@@ -16,14 +16,14 @@
     … <!-- cabecera de perfil sin cambios -->
 
     <!-- Rutas para cada acción -->
-    <c:url value="/${user.u_id}/password" var="passwordPath" />
-    <c:url value="/${user.u_id}/details"  var="detailsPath" />
+    <c:url value='/profile/${user.u_id}/password' var='passwordPath'/>
+    <c:url value='/profile/${user.u_id}/details'  var='detailsPath'/>
 
     <!-- Contenedor flex para alinear los dos formularios -->
     <div class="profile-edit-container">
         <!-- ---------- Formulario 1: Cambiar contraseña ---------- -->
         <form:form action="${passwordPath}"
-                   modelAttribute="PasswordForm"
+                   modelAttribute="userForm"
                    method="post"
                    cssClass="edit-column edit-column-left">
             <h2>Change Password</h2>

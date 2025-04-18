@@ -4,6 +4,8 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Past;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
+import org.springframework.format.annotation.DateTimeFormat;
+
 
 
 import java.time.LocalDate;
@@ -22,7 +24,8 @@ public class UserDetailsForm {
         @NotBlank
         @Size(min = 1, max = 50)
         private String lastName;
-        @Past
+
+        @DateTimeFormat(pattern = "dd/MM/yyyy")
         private LocalDate birthDate;
         @NotBlank
         private String gender;

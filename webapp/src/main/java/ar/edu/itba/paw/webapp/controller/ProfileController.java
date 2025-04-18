@@ -9,16 +9,11 @@ import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Muestra el perfil del usuario y gestiona las dos ediciones:
- * (a) cambio de contraseña, (b) actualización de datos personales.
- */
 @Controller
 @RequestMapping("/profile")
 public class ProfileController {
@@ -30,12 +25,11 @@ public class ProfileController {
         this.userService = userService;
     }
 
+    /** GET /profile/{id} */
     @GetMapping("/{id}")
     public ModelAndView showProfile(@PathVariable UUID id) {
-
         Optional<User> maybeUser = userService.findUserById(id);
         if (!maybeUser.isPresent()) {
-            // Usa tu propia vista o redirección para "usuario no encontrado"
             return new ModelAndView("error/404");
         }
 
@@ -43,7 +37,7 @@ public class ProfileController {
         ModelAndView mav = new ModelAndView("profile");
         mav.addObject("user", user);
 
-        /* --------- Formulario de datos personales --------- */
+        // Formulario de datos personales
         UserDetailsForm detailsForm = new UserDetailsForm();
         detailsForm.setFirstName(user.getFirstName());
         detailsForm.setLastName(user.getLastName());
@@ -51,57 +45,53 @@ public class ProfileController {
         detailsForm.setBirthDate(user.getBirthDate());
         mav.addObject("userDetailsForm", detailsForm);
 
-        /* --------- Formulario de contraseña --------- */
+        // Formulario de contraseña
         UserForm pwdForm = new UserForm();
-        pwdForm.setUsername(user.getFirstName());   // username/mail para validación
+        pwdForm.setUsername(user.getMail());
         mav.addObject("userForm", pwdForm);
 
         return mav;
     }
 
-    /*------------------------------------------------------------------
-     * POST  /profile/{id}/password   (cambio de contraseña)
-     *-----------------------------------------------------------------*/
+    /** POST /profile/{id}/password */
     @PostMapping("/{id}/password")
-    public String changePassword(@PathVariable UUID id,
-                                 @Valid @ModelAttribute("userForm") UserForm form,
-                                 BindingResult br,
-                                 RedirectAttributes ra) {
-
-        if (br.hasErrors()) {
-            ra.addFlashAttribute("org.springframework.validation.BindingResult.userForm", br);
-            ra.addFlashAttribute("userForm", form);
-            return "redirect:/profile/" + id;
+    public ModelAndView changePassword(@PathVariable UUID id,
+                                       @Valid @ModelAttribute("userForm") UserForm form,
+                                       BindingResult errors) {
+        if (errors.hasErrors()) {
+            // Renderizamos de nuevo la vista con errores
+            ModelAndView mav = showProfile(id);
+            mav.addObject("org.springframework.validation.BindingResult.userForm", errors);
+            mav.addObject("userForm", form);
+            return mav;
         }
 
-        boolean ok = userService.updatePassword(id, form.getPassword());
-        ra.addFlashAttribute("successPwd", ok);
-        return "redirect:/profile/" + id;
+        userService.updatePassword(id, form.getPassword());
+        // En caso de éxito, redirigimos al GET del perfil
+        return new ModelAndView("redirect:/profile/" + id);
     }
 
-    /*------------------------------------------------------------------
-     * POST  /profile/{id}/details   (datos personales)
-     *-----------------------------------------------------------------*/
+    /** POST /profile/{id}/details */
     @PostMapping("/{id}/details")
-    public String updateDetails(@PathVariable UUID id,
-                                @Valid @ModelAttribute("userDetailsForm") UserDetailsForm form,
-                                BindingResult br,
-                                RedirectAttributes ra) {
-
-        if (br.hasErrors()) {
-            ra.addFlashAttribute("org.springframework.validation.BindingResult.userDetailsForm", br);
-            ra.addFlashAttribute("userDetailsForm", form);
-            return "redirect:/profile/" + id;
+    public ModelAndView updateDetails(@PathVariable UUID id,
+                                      @Valid @ModelAttribute("userDetailsForm") UserDetailsForm form,
+                                      BindingResult errors) {
+        if (errors.hasErrors()) {
+            // Renderizamos de nuevo la vista con errores
+            ModelAndView mav = showProfile(id);
+            mav.addObject("org.springframework.validation.BindingResult.userDetailsForm", errors);
+            mav.addObject("userDetailsForm", form);
+            return mav;
         }
 
-        boolean ok = userService.updateUserDetails(
+        userService.updateUserDetailsWithoutPassword(
                 id,
                 form.getFirstName(),
                 form.getLastName(),
                 form.getGender(),
-                form.getBirthDate());
-
-        ra.addFlashAttribute("successDetails", ok);
-        return "redirect:/profile/" + id;
+                form.getBirthDate()
+        );
+        // En caso de éxito, redirigimos al GET del perfil
+        return new ModelAndView("redirect:/profile/" + id);
     }
 }
