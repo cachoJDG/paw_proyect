@@ -92,13 +92,6 @@ public class EventsController {
 
     }
 
-    @RequestMapping(value = "/{eventId}/details", method = RequestMethod.GET)
-    public ModelAndView getEventDetails(@PathVariable("sessionId") long sessionId,
-                                 @PathVariable("eventId") long eventId) {
-
-        return buildEventMatchView(sessionId, eventId, new FStatsForm());
-    }
-
     @RequestMapping("/{eventId}/assignTeams")
     public ModelAndView assignTeams(@PathVariable long sessionId,
                                     @PathVariable long eventId) {
