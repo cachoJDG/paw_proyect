@@ -43,12 +43,13 @@
             </c:forEach>
         </div>
 
-        <div class="group-sidebar">
-            <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
-                              isUserInSession="${isUserInSession}"/>
-        </div>
-    </div>
-</div>
+                                <div class="group-sidebar">
+                                    <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
+                                        isUserInSession="${isUserInSession}" s_location="${s_location}"
+                                                      s_maxPlayers="${s_maxPlayers}" s_dateCreated="${s_date_created}" maxInSession="${maxPlayersInSession}"/>
+                                </div>
+                            </div>
+                        </div>
 
 <!-- Botón circular para crear evento (solo visible para el creador de la sesión) -->
 <c:if test="${isCreator}">
@@ -56,6 +57,10 @@
       <span uk-icon="icon: plus; ratio: 1.5"></span>
   </a>
 </c:if>
+<script>
+    const sessionId = "${sessionId}";
+</script>
+<script src="${pageContext.request.contextPath}/js/allEventHandler.js?v=1.0"></script>
 
 </body>
 

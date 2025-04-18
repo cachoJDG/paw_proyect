@@ -82,6 +82,7 @@
             </form:label>
             <form:select path="sport" cssClass="form-select">
                 <form:option value="FOOTBALL" label="Football"/>
+                <form:option value="TENNIS" label="Tennis"/>
             </form:select>
             <form:errors path="sport" cssClass="form-error" element="div"/>
         </div>
