@@ -6,6 +6,66 @@
     z-index: 1000;
 }
 
+.group-component {
+    background: #f5f3f5 !important;
+    border-radius: 8px !important;
+    padding: 20px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    border: 1px solid #576ca8 !important;
+    margin-top: 20px !important;
+}
+
+.group-emoji {
+    font-size: 4rem !important;
+    align-items: center !important;
+    margin-bottom: 10px !important;
+    display: flex !important;
+    justify-content: center !important;
+}
+
+.group-creator {
+    color: #1b264f !important;
+    text-align: center !important;
+    margin-top: 20px !important;
+    margin-bottom: 20px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+}
+
+.group-creator .creator-label {
+    font-size: 0.9rem !important;
+    color: #1b264f !important;
+    margin-top: 20px !important;
+    margin: 0 !important;
+    font-weight: 500 !important;
+}
+
+.creator-email {
+    font-size: 1rem;
+    color: #576ca8;
+}
+
+.group-btn {
+    padding: 10px 20px;
+    background: #1b264f;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer !important;
+    font-weight: bold;
+    margin: 0 auto !important;
+    display: block !important;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+}
+
+.group-btn:hover {
+    background: #274690;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
 /* Ensure the main content doesn't overlap with the fixed sidebar */
 .events-content {
     margin-right: 320px;
@@ -14,12 +74,17 @@
 /* Responsive adjustments */
 @media (max-width: 1200px) {
     .group-component-container {
-        /*position: static;*/
         width: 100%;
         margin-top: 20px;
     }
 
     .events-content {
         margin-right: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .group-component {
+        padding: 15px !important;
     }
 }

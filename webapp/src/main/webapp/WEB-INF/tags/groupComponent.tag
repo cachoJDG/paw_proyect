@@ -21,12 +21,23 @@
         <p class="creator-email">${creatorEmail}</p>
     </div>
 
+    <c:choose>
+                <c:when test="${isUserInSession}">
+                </c:when>
+                <c:otherwise>
+                    <!-- Botón para unirse al grupo -->
+                    <c:url value='/session/join/${sessionId}' var="joinSessionPath"/>
+                    <form:form action="${joinSessionPath}" method="post" class="group-form">
+                        <button type="submit" class="group-btn">
+                            <spring:message code="event.join.group" />
+                        </button>
+                    </form:form>
+                </c:otherwise>
+    </c:choose>
+
 
         <%-- esto lo dejo por si se necesitan los botones --%>
             <%--
-            <button class="group-btn">
-                <spring:message code="group.see.details" />
-            </button>
             <c:choose>
                 <c:when test="${isUserInSession}">
                     <!-- Botón dummy de Ver estadísticas (sin funcionalidad) -->
