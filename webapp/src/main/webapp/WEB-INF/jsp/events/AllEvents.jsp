@@ -28,26 +28,56 @@
 <l:header user="${loggedUser}" />
 
 <div class="container events-page">
-    <div class="back-button-container">
-        <a href="${pageContext.request.contextPath}/session/" class="back-button">
-            <span uk-icon="icon: arrow-left"></span>
-        </a>
-        <h1 class="uk-heading-medium uk-text-center text-primary-color">
-            <spring:message code="events.title" />
-        </h1>
-    </div>
-    <div class="events-content">
-        <div class="events-grid">
-            <c:forEach var="event" items="${events}">
-                <t:eventCard event="${event}" sessionId="${sessionId}"/>
-            </c:forEach>
-        </div>
 
-        <div class="group-sidebar">
-            <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
-                              isUserInSession="${isUserInSession}"/>
-        </div>
-    </div>
+    <ul uk-tab>
+        <li class="uk-active"><a href="#">Matches</a></li>
+        <li><a href="#">Details</a></li>
+        <li><a href="#">Stats</a></li>
+    </ul>
+    <!-- Tab Content Switcher -->
+    <ul class="uk-switcher">
+        <!-- Tab 1 Content -->
+        <li>
+            <div>
+                <div class="back-button-container">
+                    <a href="${pageContext.request.contextPath}/session/" class="back-button">
+                        <span uk-icon="icon: arrow-left"></span>
+                    </a>
+                    <h1 class="uk-heading-medium uk-text-center text-primary-color">
+                        <spring:message code="events.title" />
+                    </h1>
+                </div>
+                <div class="events-content">
+                    <div class="events-grid">
+                        <c:forEach var="event" items="${events}">
+                            <t:eventCard event="${event}" sessionId="${sessionId}"/>
+                        </c:forEach>
+                    </div>
+
+                    <div class="group-sidebar">
+                        <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
+                                          isUserInSession="${isUserInSession}"/>
+                    </div>
+                </div>
+            </div>
+        </li>
+
+        <!-- Tab 2 Content -->
+        <li>
+            <div>
+                <h2>Details</h2>
+                <p>Details content goes here.</p>
+            </div>
+        </li>
+
+        <!-- Tab 3 Content -->
+        <li>
+            <div>
+                <h2>Stats</h2>
+                <p>Stats content goes here.</p>
+            </div>
+        </li>
+    </ul>
 </div>
 
 <!-- Botón circular para crear evento (solo visible para el creador de la sesión) -->
