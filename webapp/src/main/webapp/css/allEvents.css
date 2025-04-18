@@ -29,6 +29,34 @@ body {
     width: 100%;
     margin: 0 !important;
 }
+.create-match-btn{
+    align-self: flex-end;
+
+}
+
+/* Botón de unirse */
+.join-btn {
+    padding: 12px 28px !important;
+    background: #1b264f !important;
+    color: white !important;
+    font-size: 1rem !important;
+    border: none !important;
+    border-radius: 12px !important;
+    cursor: pointer !important;
+    font-weight: bold !important;
+    text-transform: uppercase !important;
+    z-index: 1 !important;
+    position: relative !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    min-width: 120px !important;
+    text-align: center !important;
+}
+
+.join-btn:hover {
+    background: #274690 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
+}
 
 .modal {
     display: none; /* Ensure the modal is hidden initially */
