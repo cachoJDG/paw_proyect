@@ -14,10 +14,10 @@ import java.time.LocalDate;
 public class UserDetailsForm {
 
 
-        @Size(min = 1, max = 50)
+        @Size( max = 50)
         private String firstName;
 
-        @Size(min = 1, max = 50)
+        @Size( max = 50)
         private String lastName;
 
         @DateTimeFormat(pattern = "dd/MM/yyyy")
