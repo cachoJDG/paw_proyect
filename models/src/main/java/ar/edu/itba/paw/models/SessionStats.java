@@ -103,4 +103,21 @@ public class SessionStats {
     public void setParticipations(int participations) {
         this.participations = participations;
     }
+
+    @Override
+    public String toString() {
+        return "SessionStats{" +
+                "s_id=" + s_id +
+                ", u_id=" + u_id +
+                ", goals=" + goals +
+                ", assists=" + assists +
+                ", minutes_played=" + minutes_played +
+                ", yellow_cards=" + yellow_cards +
+                ", red_cards=" + red_cards +
+                ", wins=" + wins +
+                ", defeats=" + defeats +
+                ", winrate=" + winrate +
+                ", participations=" + participations +
+                '}';
+    }
 }

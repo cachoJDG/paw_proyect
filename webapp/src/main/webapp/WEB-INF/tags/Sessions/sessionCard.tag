@@ -13,6 +13,7 @@
              width="600" height="300"
              onerror="this.onerror=null; this.src='<spring:url value='${pageContext.request.contextPath}/images/logo.png' />';"/>
     </div>
+    <br>
 
 
     <div class="uk-card-header uk-padding-small">

@@ -52,9 +52,8 @@ public class ImageDaoImpl implements ImageDao {
     @Override
     public byte[] getSessionImage(long sessionId) {
         try {
-            System.out.println("SESSION ID: " + sessionId);
+
             byte [] img= jdbcTemplate.query(GET_SESSION_IMAGE_SQL, new Object[]{sessionId}, IMAGE_MAPPER).stream().findFirst().get();
-            System.out.println("IMAGE SERVICE "+ Arrays.toString(img));
             return img;
         } catch (Exception e) {
             return null;
