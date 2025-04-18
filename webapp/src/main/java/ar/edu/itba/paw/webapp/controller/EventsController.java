@@ -75,6 +75,9 @@ public class EventsController {
             mav.addObject("s_description", session.getDescription());
             mav.addObject("s_players", session.getCurrent_players());
             mav.addObject("isSessionFull",session.getCurrent_players()==session.getMax_players());
+
+            mav.addObject("s_stats", sessionService.getSessionStats(sessionId));
+
         });
 
         // Agregar la fecha actual al modelo

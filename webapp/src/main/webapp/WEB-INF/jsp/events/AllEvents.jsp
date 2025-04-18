@@ -116,9 +116,67 @@
 
         </li>
 
+
+        <!-- TODO PROPER FORMAT AND DISPLAY -->
+
         <!-- Tab Stats Content -->
         <li>
-            <!-- Empty stats tab -->
+            <div class="uk-flex uk-flex-row uk-flex-between">
+                <div>
+                    <div>
+                        <div>
+                            <div class="container">
+                                <h2 class="stats-title">Stats for Session ID: ${sessionId}</h2>
+
+                                <c:choose>
+                                    <c:when test="${not empty s_stats}">
+                                        <div class="stats-table-wrapper">
+                                            <table class="stats-table">
+                                                <thead>
+                                                <tr>
+                                                    <th>Player</th>
+                                                    <th>Goals</th>
+                                                    <th>Assists</th>
+                                                    <th>Yellow Cards</th>
+                                                    <th>Red Cards</th>
+                                                    <th>Wins</th>
+                                                    <th>Defeats</th>
+                                                    <th>WinRate (%)</th>
+                                                    <th>Participations</th>
+                                                </tr>
+                                                </thead>
+                                                <tbody>
+                                                <c:forEach var="stat" items="${s_stats}">
+                                                    <tr>
+                                                        <td>${stat.u_id}</td>
+                                                        <td>${stat.goals}</td>
+                                                        <td>${stat.assists}</td>
+                                                        <td>${stat.yellow_cards}</td>
+                                                        <td>${stat.red_cards}</td>
+                                                        <td>${stat.wins}</td>
+                                                        <td>${stat.defeats}</td>
+                                                        <td>${stat.winrate}</td>
+                                                        <td>${stat.participations}</td>
+                                                    </tr>
+                                                </c:forEach>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <p>No stats found for this session.</p>
+                                    </c:otherwise>
+                                </c:choose>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Fixed group component -->
+                <div class="group-component-container">
+                    <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
+                                      isUserInSession="${isUserInSession}"/>
+                </div>
+            </div>
         </li>
     </ul>
 </div>
