@@ -87,4 +87,30 @@ public class UserDaoImpl implements UserDao {
 
     }
 
+    @Override
+    public boolean updateUserDetails(UUID id, String firstName, String lastName, String gender, LocalDate birthDate) {
+        String sql = "UPDATE user_accounts firstname = ?, lastname = ?, gender = ?, birthdate = ? WHERE u_id = ?";
+
+        try {
+            jdbcTemplate.update(sql, firstName,lastName,gender,birthDate,id);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+
+    }
+
+    @Override
+    public boolean updatePassword(UUID id, String password) {
+        String sql = "UPDATE user_accounts SET password = ? WHERE u_id = ?";
+
+        try {
+            jdbcTemplate.update(sql,password,id);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+
+    }
+
 }

@@ -44,5 +44,16 @@ public class UserServiceImpl implements UserService {
         return userDao.updateUserDetails(id,passwordEncoder.encode(password),firstName,lastName,gender,birthDate);
     }
 
+    @Override
+    public boolean updateUserDetails(UUID id, String firstName, String lastName, String gender, LocalDate birthDate) {
+        return userDao.updateUserDetails(id,firstName,lastName,gender,birthDate);
+    }
+
+    @Override
+    public boolean updatePassword(UUID id, String newPassword) {
+        return userDao.updatePassword(id, passwordEncoder.encode(newPassword));
+
+    }
+
 
 }
