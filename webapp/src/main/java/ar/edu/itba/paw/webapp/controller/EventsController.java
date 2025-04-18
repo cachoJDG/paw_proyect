@@ -4,8 +4,7 @@ import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserWithStats;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
 import ar.edu.itba.paw.webapp.form.FStatsForm;
@@ -19,12 +18,11 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import ar.edu.itba.paw.models.Football_Event;
-import ar.edu.itba.paw.models.Events;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/session/{sessionId}/events")
@@ -83,40 +81,35 @@ public class EventsController {
         return buildEventMatchView(sessionId, eventId, new FStatsForm());
     }
 
-    @RequestMapping(value = "/{eventId}/assignTeams", method = RequestMethod.GET)
-    public ModelAndView assignTeams(@PathVariable("sessionId") long sessionId,
-                                    @PathVariable("eventId") long eventId) {
+    @RequestMapping(value = "/{eventId}/details", method = RequestMethod.GET)
+    public ModelAndView getEventDetails(@PathVariable("sessionId") long sessionId,
+                                 @PathVariable("eventId") long eventId) {
+
+        return buildEventMatchView(sessionId, eventId, new FStatsForm());
+    }
+
+    @RequestMapping("/{eventId}/assignTeams")
+    public ModelAndView assignTeams(@PathVariable long sessionId,
+                                    @PathVariable long eventId) {
+
         ModelAndView mav = new ModelAndView("events/TeamAssignment");
-
-        // Se obtiene la información del evento (puedes adaptarlo según convenga)
-        Optional<Events> eventDetails = eventsService.getEventDetails(eventId);
-        mav.addObject("event", eventDetails.orElse(null));
-
-        // Se agregan los identificadores de sesión y evento para la vista
         mav.addObject("sessionId", sessionId);
-        mav.addObject("eventId", eventId);
+        mav.addObject("eventId",  eventId);
 
-        // Se obtiene el usuario logueado, similar a buildEventMatchView
-        mav.addObject("loggedUser", userService.findUserById(WebappUtils.getLoggedUser().getU_id()).orElse(null));
+        eventsService.getEventDetails(eventId)
+                .ifPresent(e -> mav.addObject("event", e));
 
-        Map<Integer, List<User>> peopleWithStats = eventsService.getTeams(eventId);
-        mav.addObject("team1", peopleWithStats.get(1));
-        mav.addObject("team2", peopleWithStats.get(2));
-        mav.addObject("unasigned", peopleWithStats.get(0));
+        TeamAssignment ta = eventsService.buildTeamAssignment(
+                eventId,
+                WebappUtils.getLoggedUser().getU_id());
 
-
-//        // Se obtienen los equipos, usando el método que retorna un mapa con UserWithStats
-//        Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId);
-//        mav.addObject("team1", peopleWithStats.get(1));
-//        mav.addObject("team2", peopleWithStats.get(2));
-//        mav.addObject("unasigned", peopleWithStats.get(0));
-//
-        System.out.println("team1: " + peopleWithStats.get(1));
-        System.out.println("team2: " + peopleWithStats.get(2));
-        System.out.println("unasigned: " + peopleWithStats.get(0));
+        mav.addObject("team1",     ta.getTeam1());
+        mav.addObject("team2",     ta.getTeam2());
+        mav.addObject("unasigned", ta.getUnassigned());
 
         return mav;
     }
+
 
     @RequestMapping(value = "/{eventId}", method = RequestMethod.POST)
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,

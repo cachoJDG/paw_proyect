@@ -3,14 +3,17 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ taglib prefix="l" tagdir="/WEB-INF/tags/layout" %>
+
 <html>
 <head>
     <title>Team Assignment</title>
-    <jsp:include page="/WEB-INF/fragments/head.jsp" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/teams.css?v=2"/>
-
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css"/>
 </head>
 <body>
+
 <div style="height: 50px;"></div>
 
 <div class="container">
@@ -48,17 +51,9 @@
                         </div>
                     </c:forEach>
                 </c:if>
-                <!-- Aquí podemos incluir el participante actual si aún no fue asignado -->
-<%--                <c:if test="${not empty loggedUser}">--%>
-<%--                    <!-- Se verifica que el usuario actual (loggedUser) no figure ya en alguno de los equipos -->--%>
-<%--                    <div class="participant" data-id="${loggedUser.u_id}">--%>
-<%--                        <span><c:out value="${loggedUser.mail}" /></span>--%>
-<%--                        <div class="actions">--%>
-<%--                            <button onclick="moveTo('team1', this)">1</button>--%>
-<%--                            <button onclick="moveTo('team2', this)">2</button>--%>
-<%--                        </div>--%>
-<%--                    </div>--%>
-<%--                </c:if>--%>
+
+                <%-- BLOQUE ELIMINADO: ya no necesitamos inyectar loggedUser aquí --%>
+                <%--<c:if test="${not empty loggedUser}">…</c:if>--%>
             </div>
         </div>
 
@@ -81,38 +76,35 @@
         </div>
     </div>
 
-    <!-- Save Form: se enviarán las asignaciones -->
-    <c:url value="/session/${sessionId}/events/${eventId}/saveTeams" var="savePath" />
+    <!-- Save Form -->
+    <c:url value="/session/${sessionId}/events/${eventId}/saveTeams" var="savePath"/>
     <form:form id="saveForm" method="post" action="${savePath}">
-        <!-- Se construyen inputs ocultos con la asignación en el script -->
         <button type="button" onclick="saveTeams()" class="details-btn">
             ✅ OK - Save Changes
         </button>
     </form:form>
 </div>
 
-<!-- Script para mover participantes y guardar la asignación -->
 <script>
     function moveTo(teamId, button) {
         const participantDiv = button.closest(".participant");
         const targetTeamDiv = document.getElementById(teamId);
-        if (participantDiv && targetTeamDiv) {
-            targetTeamDiv.appendChild(participantDiv);
-            // Actualizamos los botones de acción según el equipo destino
-            const actionsDiv = participantDiv.querySelector(".actions");
-            if (teamId === "team1") {
-                actionsDiv.innerHTML = `
-                        <button onclick="moveTo('team2', this)">2</button>
-                        <button onclick="moveTo('unassigned', this)">↩</button>`;
-            } else if (teamId === "team2") {
-                actionsDiv.innerHTML = `
-                        <button onclick="moveTo('team1', this)">1</button>
-                        <button onclick="moveTo('unassigned', this)">↩</button>`;
-            } else { // unassigned
-                actionsDiv.innerHTML = `
-                        <button onclick="moveTo('team1', this)">1</button>
-                        <button onclick="moveTo('team2', this)">2</button>`;
-            }
+        if (!participantDiv || !targetTeamDiv) return;
+
+        targetTeamDiv.appendChild(participantDiv);
+        const actionsDiv = participantDiv.querySelector(".actions");
+        if (teamId === "team1") {
+            actionsDiv.innerHTML = `
+                <button onclick="moveTo('team2', this)">2</button>
+                <button onclick="moveTo('unassigned', this)">↩</button>`;
+        } else if (teamId === "team2") {
+            actionsDiv.innerHTML = `
+                <button onclick="moveTo('team1', this)">1</button>
+                <button onclick="moveTo('unassigned', this)">↩</button>`;
+        } else {
+            actionsDiv.innerHTML = `
+                <button onclick="moveTo('team1', this)">1</button>
+                <button onclick="moveTo('team2', this)">2</button>`;
         }
     }
 
