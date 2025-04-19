@@ -1,7 +1,5 @@
 package ar.edu.itba.paw.webapp.form.user;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Past;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -26,7 +24,8 @@ public class UserDetailsForm {
         private String gender;
 
         /// TODO implement language
-        //private Enum language;
+        @Pattern(regexp = "es|en" )
+        private String language;
 
 
         public String getFirstName() {
@@ -53,5 +52,8 @@ public class UserDetailsForm {
         public void setGender(String gender){
             this.gender = gender;
         }
+        public String getLanguage(){ return language;}
+        public void setLanguage(String language){ this.language = language;}
+
 
 }

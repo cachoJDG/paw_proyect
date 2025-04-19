@@ -96,11 +96,11 @@ public class UserDaoImpl implements UserDao {
                                      String firstName,
                                      String lastName,
                                      String gender,
-                                     LocalDate birthDate) {
+                                     String u_language) {
 
         final String sql =
                 "UPDATE user_accounts " +
-                        "SET firstname = ?, lastname = ?, gender = ?, birthdate = ? " +
+                        "SET firstname = ?, lastname = ?, gender = ?, u_language = ? " +
                         "WHERE u_id = ?";
 
         LOGGER.info("Changing details for user {}", id);
@@ -108,7 +108,7 @@ public class UserDaoImpl implements UserDao {
                     firstName,
                     lastName,
                     gender,
-                    birthDate,    // Spring convierte LocalDate → java.sql.Date
+                    u_language,
                     id);
             return true;
 

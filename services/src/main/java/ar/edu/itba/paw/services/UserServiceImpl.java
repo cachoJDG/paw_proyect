@@ -45,9 +45,9 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String gender, LocalDate birthDate) {
+    public boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String gender, String language) {
         System.out.println("PROFILE SERVICE");
-        return userDao.updateUserDetailsWithoutPassword(id,firstName,lastName,gender,birthDate);
+        return userDao.updateUserDetailsWithoutPassword(id,firstName,lastName,gender,language);
     }
 
     @Override

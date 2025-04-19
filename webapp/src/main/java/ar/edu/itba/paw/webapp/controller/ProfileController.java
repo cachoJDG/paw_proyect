@@ -45,7 +45,7 @@ public class ProfileController {
         detailsForm.setFirstName(user.getFirstName());
         detailsForm.setLastName(user.getLastName());
         detailsForm.setGender(user.getGender());
-        detailsForm.setBirthDate(user.getBirthDate());
+        detailsForm.setLanguage(user.getU_language());
         mav.addObject("userDetailsForm", detailsForm);
 
         // Formulario de contraseña
@@ -91,13 +91,12 @@ public class ProfileController {
             mav.addObject("userDetailsForm", form);
             return mav;
         }
-        LOGGER.info("Changing details for user {}", id);
         userService.updateUserDetailsWithoutPassword(
                 id,
                 form.getFirstName(),
                 form.getLastName(),
                 form.getGender(),
-                form.getBirthDate()
+                form.getLanguage()
         );
         // En caso de éxito, redirigimos al GET del perfil
         return new ModelAndView("redirect:/profile/" + id);

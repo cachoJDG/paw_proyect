@@ -16,7 +16,7 @@ public interface UserService {
 
 
     /** Actualiza sólo los datos personales (sin contraseña). */
-    boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String gender, LocalDate birthDate);
+    boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String gender, String language);
 
     /** Cambia la contraseña. */
     boolean updatePassword(UUID id, String newPassword);
