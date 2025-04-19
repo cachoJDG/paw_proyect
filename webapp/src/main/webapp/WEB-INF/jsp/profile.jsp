@@ -5,9 +5,11 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <html>
 <head>
-    <title><spring:message code="profile.title"/></title>
-    <link rel="icon" type="image/x-icon" href="<c:url value='/images/logo.png'/>"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/profile.css"/>
+
+    <title>
+        <spring:message code="profile.title" />
+    </title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Profile/profile.css" />
     <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Orbitron:wght@500&display=swap" rel="stylesheet">
 </head>
 <body>

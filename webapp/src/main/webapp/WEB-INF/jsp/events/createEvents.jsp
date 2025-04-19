@@ -10,8 +10,8 @@
     <jsp:include page="/WEB-INF/fragments/head.jsp" />
 
     <!-- Estilos específicos -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/allEvents.css" />
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/createEvent.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/allEvents.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/createEvent.css" />
 
 </head>
 <body>
@@ -74,7 +74,6 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
-        const maxPlayersInput = document.querySelector('input[name="max_participants"]');
         const maxPlayersInput = document.querySelector('input[name="max_participants"]');
         const dateInput = document.querySelector('input[name="scheduledAt"]');
 

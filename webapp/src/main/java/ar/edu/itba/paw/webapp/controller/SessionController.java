@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
@@ -11,12 +12,15 @@ import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
@@ -30,13 +34,15 @@ public class SessionController {
     private final SessionService sessionService;
     private final UserService userService;
     private final MailService mailService;
+    private final ImageService imageService;
 
     @Autowired
     public SessionController(final SessionService sessionService, final UserService userService,
-            final MailService mailService) {
+            final MailService mailService, ImageService imageService) {
         this.sessionService = sessionService;
         this.userService = userService;
         this.mailService = mailService;
+        this.imageService = imageService;
     }
 
     @RequestMapping(method = RequestMethod.GET)
@@ -80,13 +86,14 @@ public class SessionController {
                 form.getDescription(),
                 form.getLocation(),
                 form.getSport(),
-                form.getMaxPlayers());
+                form.getMaxPlayers(),
+                form.getGroupName());
         if (s.isEmpty()) {
             throw new RuntimeException("Session creation failed");
         }
 
         sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), s.get().getS_id());
-        return s.map(value -> new ModelAndView("redirect:/session/" + value.getS_id()))
+        return s.map(value -> new ModelAndView("redirect:/session/" + value.getS_id() + "/events/"))
                 .orElseGet(() -> createForm(form));
     }
 
@@ -94,6 +101,7 @@ public class SessionController {
 
     @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
     public ModelAndView joinSession(@PathVariable("id") final long sessionId) {
+
 
         // Should work with exceptions!
         sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);

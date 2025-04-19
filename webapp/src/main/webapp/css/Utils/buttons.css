@@ -1,32 +1,3 @@
-/* Estilo para el botón flotante */
-.floating-button {
-    position: fixed;
-    bottom: 30px;
-    right: 30px;
-    width: 60px;
-    height: 60px;
-    background-color: #1b264f;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    transition: all 0.3s ease;
-    z-index: 999;
-    color: #f5f3f5;
-}
-
-.floating-button:hover {
-    background-color: #274690;
-    transform: scale(1.05);
-    box-shadow: 0 6px 16px rgba(0,0,0,0.4);
-    color: #f5f3f5;
-}
-
-.floating-button:active {
-    transform: scale(0.95);
-}
-
 /*Has to be put inside a container with position relative*/
 .back-button {
     padding: 8px 16px;
@@ -62,4 +33,37 @@
 .back-button span {
     display: flex;
     align-items: center;
+}
+
+/*Can be placed as a class in the button along uikit button*/
+/*Hover must be implemented depending color*/
+
+.create-button {
+    margin-top: auto;
+    font-weight: 600;
+    border-radius: 8px !important;
+    padding: 10px 20px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.create-button::after {
+    content: "→";
+    position: absolute;
+    right: 10px;
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
+    top: 50%;
+    transform: translateY(-50%) translateX(-10px);
+    font-size: 1.1em;
+}
+
+.create-button:hover::after {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0); /* Mantener el centrado vertical */
 }

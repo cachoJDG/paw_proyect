@@ -73,7 +73,7 @@
 <c:url value="/session/create" var="postPath"/>
 <!-- Contenedor interno para el formulario -->
 <div class="form-container-inner">
-    <form:form modelAttribute="${modelAttribute}" action="${postPath}" method="post" onsubmit="disableSubmitButton(this);">
+    <form:form modelAttribute="${modelAttribute}" action="${postPath}" method="post" onsubmit="disableSubmitButton(this);" accept-charset="UTF-8">
         <form:errors cssClass="form-error global-error" element="div"/>
 
         <div class="form-group">
@@ -82,8 +82,17 @@
             </form:label>
             <form:select path="sport" cssClass="form-select">
                 <form:option value="FOOTBALL" label="Football"/>
+                <form:option value="TENNIS" label="Tennis"/>
             </form:select>
             <form:errors path="sport" cssClass="form-error" element="div"/>
+        </div>
+
+        <div class="form-group">
+            <form:label path="groupName" cssClass="form-label">
+                <spring:message code="session.create.form.groupname"/>
+            </form:label>
+            <form:input path="groupName" cssClass="form-input"/>
+            <form:errors path="groupName" cssClass="form-error" element="div"/>
         </div>
 
         <div class="form-group">

@@ -1,17 +1,100 @@
 
-/* Container con fondo más suave */
-.container {
-    width: 90%;
-    margin: 30px auto;
-    padding: 30px;
-    border-radius: 20px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-    backdrop-filter: blur(8px);
-    display: flex;
-    flex-direction: column;
+html {
+    scroll-behavior: smooth;
 }
 
 .uk-heading-medium {
     font-weight: 600 !important;
     margin-top: 20px;
 }
+
+.hero-section {
+    background: linear-gradient(135deg, #1b264f 0%, #576ca8 100%);
+    color: #fff;
+    padding: 60px 0;
+    margin-bottom: 40px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.hero-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    text-align: center;
+}
+
+.hero-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+    color: white;
+}
+
+.hero-subtitle {
+    font-size: 1.2rem;
+    margin-bottom: 40px;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+    opacity: 0.9;
+}
+
+.hero-options {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    margin-top: 30px;
+}
+
+.option-card {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    width: 100%;
+    max-width: 400px;
+    padding: 30px;
+    transition: box-shadow 0.3s ease;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    /* Eliminamos la transformación en hover de la tarjeta */
+}
+
+.option-card:hover {
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+}
+
+.option-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    justify-content: space-between;
+}
+
+.option-content h3 {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    color: white;
+    position: relative;
+    padding-bottom: 8px;
+}
+
+.option-content p {
+    margin-bottom: 25px;
+}
+
+.create-button:hover {
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+    padding-right: 35px;
+}
+
+
+/* Container actualizado con centrado */
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 30px 15px;
+    display: flex;
+    flex-direction: column;
+}
+

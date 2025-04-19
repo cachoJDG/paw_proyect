@@ -19,7 +19,14 @@ public class SessionCreateForm {
     @Min(value = 1)
     @Max(value = 50)
     private int maxPlayers;
+    
+    @NotBlank
+    @Size (max = 50)
+    private String groupName;
 
+    public String getGroupName() {
+        return groupName;
+    }
     public String getSport() {
         return sport;
     }
@@ -29,8 +36,6 @@ public class SessionCreateForm {
     public String getDescription() {
         return description;
     }
-    
-
     
     public void setDescription(String description) {
         this.description = description;
@@ -47,6 +52,10 @@ public class SessionCreateForm {
     public void setMaxPlayers(int maxPlayers) {
         this.maxPlayers = maxPlayers;
     }
+    public void setGroupName(String groupName) {
+        this.groupName = groupName;
+    }
+    
 
 
 }

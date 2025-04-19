@@ -19,7 +19,7 @@ public interface EventsService {
 
     Integer getPlayersJoined(long sessionId);
 
-    void addUserToEvent(long eventId, UUID uId);
+    void addUserToEvent(long eventId, UUID uId, Sports sports);
 
     List<String> peopleInEvent(long eventId);
 

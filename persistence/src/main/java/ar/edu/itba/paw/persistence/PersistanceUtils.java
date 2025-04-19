@@ -23,7 +23,8 @@ public class PersistanceUtils {
                     rs.getLong("s_id"),
                     LocalDate.parse(rs.getDate("date_created").toString()),
                     rs.getShort("max_participants"),
-                    rs.getInt("current_participants"));
+                    rs.getInt("current_participants"),
+                    rs.getString("group_name"));
 
     public static final RowMapper<Events> EVENTS_MAPPER = (rs, rowNum) ->
             new Events(
@@ -51,7 +52,8 @@ public class PersistanceUtils {
                 rs.getLong("s_id"),
                 LocalDate.parse(rs.getDate("date_created").toString()),
                 rs.getShort("max_participants"),
-                rs.getInt("current_participants"));
+                rs.getInt("current_participants"),
+                rs.getString("group_name"));
     }
 
     public static Football_Event getFootballEventFromRs(ResultSet rs, int rowNum) throws SQLException {
@@ -62,6 +64,18 @@ public class PersistanceUtils {
                 rs.getInt("team"),
                 rs.getString("card_status"),
                 rs.getInt("minutes_played"));
+    }
+    public static Tennis_Match getTennisMatchFromRs(ResultSet rs, int rowNum) throws SQLException {
+        return new Tennis_Match(rs.getLong("ev_id"),
+                rs.getObject("u_id", UUID.class),
+                rs.getInt("set_1_games_won"),
+                rs.getInt("set_2_games_won"),
+                rs.getInt("set_3_games_won"),
+                rs.getInt("set_4_games_won"),
+                rs.getInt("set_5_games_won"),
+                rs.getInt("aces"),
+                rs.getInt("double_faults"),
+                rs.getInt("team"));
     }
     public static final RowMapper<SessionStats> SESSION_STATS_MAPPER = (rs, rowNum) -> {
         SessionStats stats = new SessionStats();
