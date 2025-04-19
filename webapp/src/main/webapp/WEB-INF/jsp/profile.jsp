@@ -5,26 +5,30 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <html>
 <head>
-
-    <title>
-        <spring:message code="profile.title" />
-    </title>
+    <title><spring:message code="profile.title"/></title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Profile/profile.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
     <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Orbitron:wght@500&display=swap" rel="stylesheet">
+    <!-- UIkit CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
 </head>
 <body>
+<!-- UIkit JS -->
+<script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
+
 <header>
     <div class="user-info">
         <a href="<c:url value='/session/'/>" class="back-to-sessions-button">
             <spring:message code="profile.backToSessions"/>
         </a>
     </div>
-    <h1><spring:message code="profile.title"/></h1>
+    <h1 class="on-secondary-color"><spring:message code="profile.title"/></h1>
 </header>
 
 <div class="profile-container">
-<%--    Todo hacer que ponga foto de perfil el usuario--%>
     <div class="profile-header">
+        <!-- Profile Avatar -->
         <div class="profile-avatar">
             <c:choose>
                 <c:when test="${empty user.firstName && empty user.lastName}">
@@ -41,55 +45,37 @@
                 </c:otherwise>
             </c:choose>
         </div>
-        <div>
+
+        <!-- User Info -->
+        <div class="user-details">
             <h1 class="profile-title"><spring:message code="profile.title"/></h1>
-            <p><c:out value="${user.mail}"/></p>
+            <p class="user-email"><c:out value="${user.mail}"/></p>
+        </div>
+
+        <!-- Password Change Button -->
+        <div class="password-change">
+            <a uk-toggle="target: #modal-password" class="change-password-btn">
+                <span uk-icon="icon: lock" class="uk-margin-small-right "></span>
+                <spring:message code="profile.password.change"/>
+            </a>
         </div>
     </div>
 
     <c:url value="/profile/${user.u_id}/password" var="passwordPath"/>
     <c:url value="/profile/${user.u_id}/details" var="detailsPath"/>
 
+    <!-- Single Column Form Container -->
     <div class="profile-edit-container">
-        <!-- Formulario 1: Cambiar contraseña -->
-        <form:form action="${passwordPath}" modelAttribute="userForm" method="post" cssClass="edit-column edit-column-left">
-            <h2><spring:message code="profile.password.change"/></h2>
-
-            <div class="profile-field">
-                <div class="profile-label">
-                    <form:label path="password"><spring:message code="profile.password.new"/></form:label>
-                </div>
-                <div class="profile-value">
-                    <form:password path="password" cssClass="input-field" placeholder="<spring:message code='placeholder.newPassword'/>"/>
-                </div>
-                <form:errors path="password" cssClass="error-message" element="div"/>
-            </div>
-
-            <div class="profile-field">
-                <div class="profile-label">
-                    <form:label path="repeatPassword"><spring:message code="profile.password.repeat"/></form:label>
-                </div>
-                <div class="profile-value">
-                    <form:password path="repeatPassword" cssClass="input-field" placeholder="<spring:message code='placeholder.repeatPassword'/>"/>
-                </div>
-                <form:errors path="repeatPassword" cssClass="error-message" element="div"/>
-            </div>
-
-            <div class="profile-actions">
-                <input type="submit" value="<spring:message code='profile.password.save'/>" class="btn-submit"/>
-            </div>
-        </form:form>
-
-        <!-- Formulario 2: Editar datos -->
-        <form:form action="${detailsPath}" modelAttribute="userDetailsForm" method="post" cssClass="edit-column edit-column-right">
-            <h2><spring:message code="profile.editProfile"/></h2>
+        <form:form action="${detailsPath}" modelAttribute="userDetailsForm" method="post" cssClass="edit-form">
+            <h2 class="form-title"><spring:message code="profile.editProfile"/></h2>
 
             <div class="profile-field">
                 <div class="profile-label">
                     <form:label path="firstName"><spring:message code="label.firstName"/></form:label>
                 </div>
                 <div class="profile-value">
-                    <form:input path="firstName" cssClass="input-field" placeholder="<spring:message code='placeholder.firstName'/>"/>
+                    <spring:message var="firsN" code="placeholder.firstName"/>
+                    <form:input path="firstName" cssClass="input-field" placeholder="${firsN}"/>
                 </div>
                 <form:errors path="firstName" cssClass="error-message" element="div"/>
             </div>
@@ -99,18 +85,19 @@
                     <form:label path="lastName"><spring:message code="label.lastName"/></form:label>
                 </div>
                 <div class="profile-value">
-                    <form:input path="lastName" cssClass="input-field" placeholder="<spring:message code='placeholder.lastName'/>"/>
+                    <spring:message var="lastN" code="placeholder.lastName"/>
+                    <form:input path="lastName" cssClass="input-field" placeholder="${lastN}"/>
                 </div>
                 <form:errors path="lastName" cssClass="error-message" element="div"/>
             </div>
-
 
             <div class="profile-field">
                 <div class="profile-label">
                     <form:label path="gender"><spring:message code="label.gender"/></form:label>
                 </div>
                 <div class="profile-value">
-                    <form:input path="gender" cssClass="input-field" placeholder="<spring:message code='placeholder.gender'/>"/>
+                    <spring:message var="genderPlaceH" code="placeholder.gender"/>
+                    <form:input path="gender" cssClass="input-field" placeholder="${genderPlaceH}"/>
                 </div>
                 <form:errors path="gender" cssClass="error-message" element="div"/>
             </div>
@@ -121,9 +108,10 @@
                 </div>
                 <div class="profile-value">
                     <form:select path="language" cssClass="form-select">
-                        <form:option value="" label="<spring:message code='select.default'/>"/>
-                        <form:option value="es" label="<spring:message code='language.option.es'/>"/>
-                        <form:option value="en" label="<spring:message code='language.option.en'/>"/>
+                        <spring:message var="esPh" code="language.option.es"/>
+                        <spring:message var="enPh" code="language.option.en"/>
+                        <form:option value="es" label="${esPh}"/>
+                        <form:option value="en" label="${enPh}"/>
                     </form:select>
                 </div>
                 <form:errors path="language" cssClass="error-message" element="div"/>
@@ -135,5 +123,31 @@
         </form:form>
     </div>
 </div>
+
+<!-- Modal para cambiar contraseña -->
+<div id="modal-password" uk-modal>
+    <div class="uk-modal-dialog uk-modal-body">
+        <button class="uk-modal-close-default" type="button" uk-close></button>
+        <h2 class="uk-modal-title"><spring:message code="profile.password.change"/></h2>
+        <form:form action="${passwordPath}" modelAttribute="userForm" method="post">
+            <div class="uk-margin">
+                <form:label path="password" cssClass="password-label"><spring:message code="profile.password.new"/></form:label>
+                <spring:message var="newPassword" code="placeholder.newPassword"/>
+                <form:password path="password" cssClass="uk-input" placeholder="${newPassword}"/>
+                <form:errors path="password" cssClass="uk-text-danger"/>
+            </div>
+            <div class="uk-margin">
+                <form:label path="repeatPassword" cssClass="password-label"><spring:message code="profile.password.repeat"/></form:label>
+                <spring:message var="repeatP" code="placeholder.repeatPassword"/>
+                <form:password path="repeatPassword" cssClass="uk-input" placeholder="${repeatP}"/>
+                <form:errors path="repeatPassword" cssClass="uk-text-danger"/>
+            </div>
+            <div class="uk-text-right">
+                <button type="submit" class="uk-button uk-button-primary"><spring:message code="profile.password.save"/></button>
+            </div>
+        </form:form>
+    </div>
+</div>
+
 </body>
 </html>

@@ -89,7 +89,7 @@
                     <spring:message code="login.form.register"/>
                 </a>
             </div>
-          <div>
+          <div class="uk-text-center uk-margin-top">
             <spring:message code="login.form.continue.browsing"/>
             <a href="${pageContext.request.contextPath}/" class="text-primary-color">
               <spring:message code="login.form.go.home"/>
