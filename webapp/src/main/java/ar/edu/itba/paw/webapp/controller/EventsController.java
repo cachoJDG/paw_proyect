@@ -305,7 +305,6 @@ public class EventsController {
         mav.addObject("event", eventDetails.orElse(null));
         mav.addObject("sessionId", sessionId);
 
-        /// todo add event Name
         mav.addObject("eventId", eventId);
         if(loggedUser.isPresent()){
             Optional<User> user = userService.findUserById(loggedUser.get().getU_id());

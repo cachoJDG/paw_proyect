@@ -1,44 +1,41 @@
 .group-component-container {
-    /*position: fixed;*/
-    /*right: 20px;*/
-    /*top: 100px;*/
-    width: 300px;
+    width: 320px;
     z-index: 1000;
 }
 
 .group-component {
-    background: #f5f3f5 !important;
-    border-radius: 8px !important;
-    padding: 20px !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
-    border: 1px solid #576ca8 !important;
+    background: #f5f3f5;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    border: 1px solid #576ca8;
     margin-top: 20px !important;
 }
 
 .group-emoji {
-    font-size: 4rem !important;
-    align-items: center !important;
-    margin-bottom: 10px !important;
+    font-size: 4rem;
+    align-items: center;
+    margin-bottom: 10px;
     display: flex !important;
     justify-content: center !important;
 }
 
 .group-creator {
-    color: #1b264f !important;
-    text-align: center !important;
+    color: #1b264f;
+    text-align: center;
     margin-top: 20px !important;
-    margin-bottom: 20px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 5px !important;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
 }
 
 .group-creator .creator-label {
-    font-size: 0.9rem !important;
-    color: #1b264f !important;
-    margin-top: 20px !important;
+    font-size: 0.9rem;
+    color: #1b264f;
+    margin-top: 20px;
     margin: 0 !important;
-    font-weight: 500 !important;
+    font-weight: 500;
 }
 
 .creator-email {
