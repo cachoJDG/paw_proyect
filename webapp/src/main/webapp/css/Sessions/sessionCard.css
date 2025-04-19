@@ -8,18 +8,22 @@
 
 /* Mejoras para las tarjetas de sesión */
 .session-card {
-    transition: transform 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
     height: 100%;
     display: flex;
     flex-direction: column;
     max-height: 420px;
-    border-radius: 8px;
+    border-radius: 12px;
     overflow: hidden;
-    border: 1px solid #576ca8 !important;
-
+    border: none !important;
+    box-shadow: 0 4px 12px rgba(87, 108, 168, 0.12);
+    background: linear-gradient(to bottom right, #ffffff, #f9fafc);
+    position: relative;
 }
+
 .uk-card-header {
     border-bottom: none;
+    padding-bottom: 5px;
 }
 
 /* Ajustes para el contenido de la tarjeta */
@@ -53,6 +57,7 @@
 .session-info {
     display: flex;
     flex-direction: column;
+    gap: 8px;
 }
 
 /* Clase para solucionar textos muy largos sin espacios */
@@ -61,10 +66,10 @@
 }
 
 .session-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    transform: translateY(-3px) scale(1.01);
+    box-shadow: 0 8px 20px rgba(87, 108, 168, 0.18);
     cursor: pointer;
-    position: relative;
+
 }
 
 /* Estilo para el mensaje de no sesiones */
@@ -85,18 +90,28 @@
 .uk-card-media-top {
     position: relative;
     overflow: hidden;
-    height: 140px;
+    height: 150px;
+}
+
+.uk-card-media-top::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 30%;
+    background: linear-gradient(to top, rgba(0,0,0,0.3), transparent);
 }
 
 .uk-card-media-top img {
     width: 100%;
     height: 100%;
-    object-fit: cover;  /* Mantiene la proporción y cubre todo el espacio */
+    object-fit: cover;
     transition: transform 0.5s ease;
 }
 
 .session-card:hover .uk-card-media-top img {
-    transform: scale(1.05);  /* Efecto de zoom al pasar el cursor */
+    transform: scale(1.05);
 }
 
 /* Ajustar el espacio en el cuerpo de la tarjeta */
@@ -106,14 +121,18 @@
 
 /* Ajuste de color y estilo para el badge */
 .uk-badge {
-    background: #1b264f !important;
-    padding: 12px !important;
+    background: linear-gradient(45deg, #1b264f, #576ca8) !important;
+    padding: 4px 12px !important;
+    border-radius: 20px;
+    box-shadow: 0 2px 5px rgba(27, 38, 79, 0.2);
+    font-weight: 500;
 }
 
 /* Asegurar que los textos largos no desborden */
 .uk-card-title {
-    color: #1b264f!important;
-
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    color: #1b264f !important;
 }
 
 .uk-text-meta {
@@ -131,21 +150,10 @@
     overflow-wrap: break-word;
 }
 
-/* Ajustar la flecha para usuarios no unidos */
-.uk-text-right .uk-icon {
-    vertical-align: middle;
-    margin-left: 2px;
-    transition: transform 0.2s ease;
-}
-
-.session-card:hover .uk-text-right .uk-icon {
-    transform: translateX(3px);
-}
-
 
 .session-card-footer {
-    padding: 10px 15px;
-    border-top: 1px solid rgba(27, 38, 79, 0.1);
+    padding: 12px 20px;
+    border-top: 1px solid rgba(87, 108, 168, 0.08);
     margin-top: auto;
     background-color: #f8f8f8;
     min-height: 42px;
@@ -157,6 +165,18 @@
     color: #32d296;
     width: 100%;
     text-align: center;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.joined-indicator span {
+    background: #e6f9f1;
+    padding: 4px;
+    border-radius: 50%;
+    color: #32d296;
 }
 
 .details-indicator {

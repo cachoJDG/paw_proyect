@@ -23,7 +23,8 @@ public class PersistanceUtils {
                     rs.getLong("s_id"),
                     LocalDate.parse(rs.getDate("date_created").toString()),
                     rs.getShort("max_participants"),
-                    rs.getInt("current_participants"));
+                    rs.getInt("current_participants"),
+                    rs.getString("group_name"));
 
     public static final RowMapper<Events> EVENTS_MAPPER = (rs, rowNum) ->
             new Events(
@@ -51,7 +52,8 @@ public class PersistanceUtils {
                 rs.getLong("s_id"),
                 LocalDate.parse(rs.getDate("date_created").toString()),
                 rs.getShort("max_participants"),
-                rs.getInt("current_participants"));
+                rs.getInt("current_participants"),
+                rs.getString("group_name"));
     }
 
     public static Football_Event getFootballEventFromRs(ResultSet rs, int rowNum) throws SQLException {

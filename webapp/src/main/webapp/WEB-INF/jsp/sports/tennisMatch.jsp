@@ -9,7 +9,7 @@
     <title><spring:message code="events.title" /></title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/tennisMatch.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css" />
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
