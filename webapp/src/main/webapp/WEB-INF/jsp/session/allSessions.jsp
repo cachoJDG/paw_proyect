@@ -14,7 +14,7 @@
     </title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/allSessions.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css" />
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/sessionCard.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/buttons.css" />
 

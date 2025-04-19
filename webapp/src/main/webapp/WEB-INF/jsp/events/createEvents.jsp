@@ -10,8 +10,8 @@
     <jsp:include page="/WEB-INF/fragments/head.jsp" />
 
     <!-- Estilos específicos -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/allEvents.css" />
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/createEvent.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/allEvents.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/createEvent.css" />
 
 </head>
 <body>

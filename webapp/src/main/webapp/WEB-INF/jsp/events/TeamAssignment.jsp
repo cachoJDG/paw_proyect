@@ -10,7 +10,7 @@
     <title>Team Assignment</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/teams.css?v=2"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css"/>
 
     <!-- UIkit CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />

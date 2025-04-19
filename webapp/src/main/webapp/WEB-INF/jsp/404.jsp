@@ -3,7 +3,7 @@
 <head>
   <title>404 - Page Not Found</title>
   <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Orbitron:wght@500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/404.css">
+  <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/ErrorPages/404.css">
 </head>
 <body>
 <div class="container">
