@@ -44,7 +44,7 @@
                 <div class="option-content">
                     <h3><spring:message code="landing.create.title" /></h3>
                     <p><spring:message code="landing.create.description" /></p>
-                    <button class="uk-button uk-button-primary" onclick="openModal('create-session-modal')">
+                    <button class="uk-button create-button primary-color on-primary-color myhover" onclick="openModal('create-session-modal')">
                         <spring:message code="landing.create.button" />
                     </button>
                 </div>
@@ -54,7 +54,7 @@
                 <div class="option-content">
                     <h3><spring:message code="landing.join.title" /></h3>
                     <p><spring:message code="landing.join.description" /></p>
-                    <a href="#available-sessions" class="uk-button uk-button-secondary text-primary-color background-color">
+                    <a href="#available-sessions" class="uk-button create-button text-primary-color background-color myhover">
                         <spring:message code="landing.join.button" />
                     </a>
                 </div>
