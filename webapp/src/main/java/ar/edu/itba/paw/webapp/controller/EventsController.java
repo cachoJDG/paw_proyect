@@ -62,6 +62,7 @@ public class EventsController {
         }
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
         mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId));
+        mav.addObject("playersList", sessionService.getSesionParticipants(sessionId));
         // Agregar el email del creador de la sesión
         User creator = sessionService.getSessionCreator(sessionId);
         mav.addObject("creatorEmail", creator.getMail());
@@ -71,7 +72,12 @@ public class EventsController {
             mav.addObject("s_location", session.getLocation());
             mav.addObject("s_date_created", session.getDate_created());
             mav.addObject("s_maxPlayers", session.getMax_players());
-            mav.addObject("maxPlayersInSession",session.getCurrent_players()==session.getMax_players());
+            mav.addObject("s_description", session.getDescription());
+            mav.addObject("s_players", session.getCurrent_players());
+            mav.addObject("isSessionFull",session.getCurrent_players()==session.getMax_players());
+
+            mav.addObject("s_stats", sessionService.getSessionStats(sessionId));
+
         });
 
         // Agregar la fecha actual al modelo
@@ -91,6 +97,13 @@ public class EventsController {
         return getModelAndView(sessionId, eventId, modelAndView, detailsOpt);
 
     }
+
+//    @RequestMapping(value = "/{eventId}/details", method = RequestMethod.GET)
+//    public ModelAndView getEventDetails(@PathVariable("sessionId") long sessionId,
+//                                 @PathVariable("eventId") long eventId) {
+//
+//        return buildEventMatchView(sessionId, eventId, new FStatsForm());
+//    }
 
     @RequestMapping("/{eventId}/assignTeams")
     public ModelAndView assignTeams(@PathVariable long sessionId,

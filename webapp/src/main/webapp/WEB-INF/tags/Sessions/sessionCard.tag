@@ -5,7 +5,7 @@
 <%@ attribute name="session" required="true" type="ar.edu.itba.paw.models.SessionDetails"%>
 <%@ attribute name="userSessions" required="true" type="java.util.List"%>
 
-<div class="uk-card uk-card-default uk-card-hover session-card"
+<div class="session-card"
      onclick="window.location.href='${pageContext.request.contextPath}/session/${session.session.s_id}/events/'">
     <div class="uk-card-media-top">
         <img src="<spring:url value='${pageContext.request.contextPath}/images/session/${session.session.s_id}'/>"
@@ -13,11 +13,13 @@
              width="600" height="300"
              onerror="this.onerror=null; this.src='<spring:url value='${pageContext.request.contextPath}/images/logo.png' />';"/>
     </div>
+    <br>
 
 
     <div class="uk-card-header uk-padding-small">
         <div class="uk-flex uk-flex-between uk-flex-middle">
             <h3 class="uk-card-title uk-margin-remove text-primary-color">
+                <c:out value="${session.session.groupName}"/>
                 <spring:message code="session.create.form.sport.${fn:toLowerCase(session.session.sport)}" />
             </h3>
             <span class="uk-badge"><c:out value ="${session.session.current_players}/${session.session.max_players}"/> <span uk-icon="icon: users; ratio: 0.7"></span></span>

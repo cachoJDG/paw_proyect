@@ -23,7 +23,6 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     public boolean uploadSessionImage(long sessionId, MultipartFile image) {
-        System.out.println("SERVICE");
         return imageDao.uploadSessionImage(sessionId,image);
     }
 

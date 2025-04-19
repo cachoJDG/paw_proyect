@@ -1,9 +1,8 @@
-package ar.edu.itba.paw.webapp.form;
+package ar.edu.itba.paw.webapp.form.user;
 
 import javax.validation.constraints.Email;
 
 
-import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
 //aca habria que poner una FieldMatch annotation

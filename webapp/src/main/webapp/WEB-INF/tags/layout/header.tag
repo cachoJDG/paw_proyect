@@ -41,7 +41,7 @@
                         <div uk-dropdown="mode: click">
                             <ul class="uk-nav uk-dropdown-nav">
                                 <li>
-                                    <a href="<c:url value='${pageContext.request.contextPath}/${user.u_id}'/>">
+                                    <a href="<c:url value='${pageContext.request.contextPath}/profile/${user.u_id}'/>">
                                         <span uk-icon="icon: user" class="uk-margin-small-right"></span>
                                         <spring:message code="profile.title"/>
                                     </a>

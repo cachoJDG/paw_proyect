@@ -1,47 +1,33 @@
-package ar.edu.itba.paw.webapp.form;
+package ar.edu.itba.paw.webapp.form.user;
 
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Past;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
+import org.springframework.format.annotation.DateTimeFormat;
+
 
 
 import java.time.LocalDate;
 
 
 public class UserDetailsForm {
-        @NotBlank
-        @Pattern(regexp = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).{8,}$")
-        private String password;
-        //@Size(min = 6, max = 100)
-        private String repeatPassword;
 
-        @NotBlank
-        @Size(min = 1, max = 50)
+
+        @Size( max = 50)
         private String firstName;
-        @NotBlank
-        @Size(min = 1, max = 50)
+
+        @Size( max = 50)
         private String lastName;
-        @Past
+
+        @DateTimeFormat(pattern = "dd/MM/yyyy")
         private LocalDate birthDate;
-        @NotBlank
+
         private String gender;
 
         /// TODO implement language
-        //private Enum language;
+        @Pattern(regexp = "es|en" )
+        private String language;
 
-        public String getPassword() {
-            return password;
-        }
-        public void setPassword(String password) {
-            this.password = password;
-        }
-        public String getRepeatPassword() {
-            return repeatPassword;
-        }
-        public void setRepeatPassword(String repeatPassword) {
-            this.repeatPassword = repeatPassword;
-        }
+
         public String getFirstName() {
             return firstName;
         }
@@ -66,5 +52,8 @@ public class UserDetailsForm {
         public void setGender(String gender){
             this.gender = gender;
         }
+        public String getLanguage(){ return language;}
+        public void setLanguage(String language){ this.language = language;}
+
 
 }

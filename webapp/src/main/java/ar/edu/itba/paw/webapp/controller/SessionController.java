@@ -24,7 +24,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
-import java.security.Security;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -87,7 +86,8 @@ public class SessionController {
                 form.getDescription(),
                 form.getLocation(),
                 form.getSport(),
-                form.getMaxPlayers());
+                form.getMaxPlayers(),
+                form.getGroupName());
         if (s.isEmpty()) {
             throw new RuntimeException("Session creation failed");
         }
