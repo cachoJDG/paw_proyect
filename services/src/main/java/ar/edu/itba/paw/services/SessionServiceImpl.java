@@ -24,13 +24,13 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public Optional<Session> createSession(UUID creator_ID, String description, String location, Sports sport, int max_players) {
-        return sessionDao.create(creator_ID, description, location, sport, max_players);
+    public Optional<Session> createSession(UUID creator_ID, String description, String location, Sports sport, int max_players, String groupName) {
+        return sessionDao.create(creator_ID, description, location, sport, max_players, groupName);
     }
 
     @Override
-    public Optional<Session> createSession(UUID creator_ID, String description, String location, String sport, int max_players) {
-        return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport), max_players);
+    public Optional<Session> createSession(UUID creator_ID, String description, String location, String sport, int max_players, String groupName) {
+        return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport), max_players,groupName);
     }
 
     @Override

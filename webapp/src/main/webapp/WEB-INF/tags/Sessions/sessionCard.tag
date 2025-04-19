@@ -19,6 +19,7 @@
     <div class="uk-card-header uk-padding-small">
         <div class="uk-flex uk-flex-between uk-flex-middle">
             <h3 class="uk-card-title uk-margin-remove text-primary-color">
+                <c:out value="${session.session.groupName}"/>
                 <spring:message code="session.create.form.sport.${fn:toLowerCase(session.session.sport)}" />
             </h3>
             <span class="uk-badge"><c:out value ="${session.session.current_players}/${session.session.max_players}"/> <span uk-icon="icon: users; ratio: 0.7"></span></span>
