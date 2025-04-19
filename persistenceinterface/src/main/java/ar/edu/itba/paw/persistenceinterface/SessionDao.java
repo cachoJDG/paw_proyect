@@ -26,4 +26,6 @@ public interface SessionDao {
     List<User> getSesionParticipants(long sessionId);
 
     List<SessionStats> getSessionStats(long sessionId);
+
+    List<UserWithSessionStats> getSessionStatsWithUser(long sessionId);
 }

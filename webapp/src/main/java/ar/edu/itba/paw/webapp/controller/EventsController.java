@@ -10,6 +10,8 @@ import ar.edu.itba.paw.webapp.form.EventsCreateForm;
 import ar.edu.itba.paw.webapp.form.FStatsForm;
 import ar.edu.itba.paw.webapp.form.TStatsForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -33,6 +35,7 @@ public class EventsController {
     private final SessionService sessionService;
     private final UserService userService;
     private static final int NO_WINNERS = 0;
+    private static final Logger LOGGER = LoggerFactory.getLogger(EventsController.class);
 
     @Autowired
     public EventsController(EventsService eventsService, SessionService sessionService, MailService mailService,
@@ -60,6 +63,8 @@ public class EventsController {
             mav.addObject("isUserInSession", false);
             mav.addObject("loggedUser", null);
         }
+        List<UserWithSessionStats> usersWithStats = sessionService.getSessionStatsWithUser(sessionId);
+
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
         mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId));
         mav.addObject("playersList", sessionService.getSesionParticipants(sessionId));
@@ -74,9 +79,15 @@ public class EventsController {
             mav.addObject("s_maxPlayers", session.getMax_players());
             mav.addObject("s_description", session.getDescription());
             mav.addObject("s_players", session.getCurrent_players());
+            mav.addObject("s_name",session.getGroupName());
             mav.addObject("isSessionFull",session.getCurrent_players()==session.getMax_players());
 
-            mav.addObject("s_stats", sessionService.getSessionStats(sessionId));
+
+            for (UserWithSessionStats userWithSessionStats : usersWithStats) {
+                LOGGER.info("UserName {} with stats {} ",userWithSessionStats.getUser().getMail(), userWithSessionStats.getSessionStats());
+            }
+            mav.addObject("s_userWithStats", usersWithStats);
+
 
         });
 

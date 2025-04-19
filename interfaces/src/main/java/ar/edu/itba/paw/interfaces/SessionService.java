@@ -41,4 +41,8 @@ public interface SessionService {
     User getSessionCreator(long sessionId);
 
     List<SessionStats> getSessionStats(long sessionId);
+
+    List<UserWithSessionStats> getSessionStatsWithUser(long sessionId);
+
+
 }

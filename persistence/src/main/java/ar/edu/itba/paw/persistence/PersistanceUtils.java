@@ -95,4 +95,7 @@ public class PersistanceUtils {
         return stats;
     };
 
+    public static UserWithSessionStats getSessionStatsWithUser(ResultSet rs, int rw) throws SQLException {
+        return new UserWithSessionStats(USER_MAPPER.mapRow(rs, rw),SESSION_STATS_MAPPER.mapRow(rs, rw));
+    }
 }
