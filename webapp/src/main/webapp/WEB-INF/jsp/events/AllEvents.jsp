@@ -89,8 +89,8 @@
                 <div>
                     <c:if test="${isCreator}">
                         <a href="<c:url value='/session/${sessionId}/events/create'/>"
-                           class="uk-button uk-button-primary join-btn create-match-btn">
-                            <spring:message code="event.update.session.details"/>
+                           class="pencil-button">
+                            <span uk-icon="icon: pencil"></span>
                         </a>
                     </c:if>
 

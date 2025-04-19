@@ -76,6 +76,22 @@ body {
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
 }
 
+.pencil-button {
+    background-color: transparent;
+    border: none;
+    color: #576ca8;
+    font-size: 1.5rem;
+    font-weight: bold !important;
+    margin-top: 15px;
+    margin-left: 10px;
+    padding: 0;
+    cursor: pointer;
+}
+
+.pencil-button:hover {
+    transform: translateY(-2px) !important;
+}
+
 .details-tab-group-info {
     font-size: 1.25rem !important;
     display: flex;
