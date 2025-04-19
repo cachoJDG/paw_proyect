@@ -12,12 +12,12 @@
         <spring:message code="events.title"/>
     </title>
 
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/global.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/allEvents.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/events.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/allEvents.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/events.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/buttons.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/groupComponent.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/groupComponent.css"/>
     <!-- UIkit CSS -->
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css"/>
