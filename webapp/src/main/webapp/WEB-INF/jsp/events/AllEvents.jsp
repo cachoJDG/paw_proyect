@@ -46,9 +46,12 @@
         <li><a href="#">Details</a></li>
         <li><a href="#">Stats</a></li>
     </ul>
+
     <!-- Tab Content Switcher -->
     <ul class="uk-switcher">
+
         <!-- Tab Matches Content -->
+
         <li>
             <div class="uk-flex uk-flex-row uk-flex-between">
                 <div>
@@ -80,6 +83,7 @@
         </li>
 
         <!-- Tab Details Content -->
+
         <li>
             <div class="uk-flex uk-flex-row uk-flex-between">
                 <div>
@@ -91,7 +95,7 @@
                     </c:if>
 
                     <div>
-                        <div>
+                        <div class="details-tab-group-info">
                             <c:out value="${s_description}"/> <br/>
                             <spring:message code="session.details.location" arguments="${s_location}"/><br/>
                             <spring:message code="session.details.date" arguments="${s_date_created}"/><br/>
@@ -112,6 +116,7 @@
                         </div>
                     </div>
                 </div>
+
                 <!-- Fixed group component -->
                 <div class="group-component-container">
                     <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
@@ -123,6 +128,7 @@
 
 
         <!-- Tab Stats Content -->
+
         <li>
             <div class="uk-overflow-auto">
                 <h2 class="stats-title"><spring:message code="session.stats.title"/></h2>

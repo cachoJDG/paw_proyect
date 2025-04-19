@@ -76,6 +76,15 @@ body {
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
 }
 
+.details-tab-group-info {
+    font-size: 1.25rem !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 20px;
+    gap: 12px;
+}
+
 .modal {
     display: none; /* Ensure the modal is hidden initially */
     position: fixed;
