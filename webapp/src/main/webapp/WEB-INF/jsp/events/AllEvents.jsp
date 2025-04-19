@@ -95,7 +95,7 @@
                             <c:out value="${s_description}"/> <br/>
                             <spring:message code="session.details.location" arguments="${s_location}"/><br/>
                             <spring:message code="session.details.date" arguments="${s_date_created}"/><br/>
-                            <spring:message code="session.details.players_joined" arguments="${s_players}, ${s_maxPlayers}"/><br/>
+                            <span class="uk-badge primary-color"><c:out value ="${s_players}/${s_maxPlayers}"/> <span uk-icon="icon: users; ratio: 1"></span></span>
                         </div>
                         <h1><spring:message code="session.details.members"/></h1>
                         <div>
