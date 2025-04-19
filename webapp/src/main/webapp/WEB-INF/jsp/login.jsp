@@ -1,6 +1,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 
 <html class="background-color">
@@ -27,7 +28,6 @@
 <div class="sport-emoji emoji-5">🏉</div>
 <div class="sport-emoji emoji-6">⚾</div>
 <div class="sport-emoji emoji-7">🏓</div>
-
 
 <div class="uk-container uk-height-1-1 uk-flex uk-flex-middle uk-flex-center">
     <div class="uk-card uk-card-body uk-width-large login-card">
@@ -89,7 +89,7 @@
                     <spring:message code="login.form.register"/>
                 </a>
             </div>
-          <div>
+          <div class="uk-text-center uk-margin-top">
             <spring:message code="login.form.continue.browsing"/>
             <a href="${pageContext.request.contextPath}/" class="text-primary-color">
               <spring:message code="login.form.go.home"/>

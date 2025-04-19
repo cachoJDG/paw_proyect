@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt"%>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+
 <html class="background-color">
 <head>
     <title><spring:message code="register.title"/></title>
@@ -24,6 +25,7 @@
 <div class="sport-emoji emoji-5">🏉</div>
 <div class="sport-emoji emoji-6">⚾</div>
 <div class="sport-emoji emoji-7">🏓</div>
+
 
 <div class="uk-container uk-height-1-1 uk-flex uk-flex-middle uk-flex-center">
     <div class="form-container">

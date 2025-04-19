@@ -7,6 +7,7 @@
 <head>
     <title><spring:message code="session.create.title"/></title>
     <jsp:include page="/WEB-INF/fragments/head.jsp" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/login.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/forms.css" />
 </head>
 <body>

@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models;
 
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.Objects;
 import java.util.UUID;
@@ -11,14 +12,14 @@ public class User {
     private final String password;
     private final String firstName;
     private final String lastName;
-    private final Date birthDate;
+    private final LocalDate birthDate;
     private final String gender;
     private final String u_language;
     private final long imageId;
 
 
     public User(String mail, UUID u_id, String password, String firstName,
-                String lastName, Date birthDate, String gender, String language,
+                String lastName, LocalDate birthDate, String gender, String language,
                 long imageId) {
         this.mail = mail;
         this.u_id = u_id;
@@ -43,7 +44,7 @@ public class User {
         return lastName;
     }
 
-    public Date getBirthDate() {
+    public LocalDate getBirthDate() {
         return birthDate;
     }
 
