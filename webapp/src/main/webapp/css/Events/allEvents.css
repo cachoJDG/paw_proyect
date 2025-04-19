@@ -46,6 +46,12 @@ body {
 
 }
 
+.players-badge{
+    width: 100px !important;
+    height: 50px !important;
+    font-size: 1.1rem !important;
+}
+
 /* Botón de unirse */
 .join-btn {
     padding: 12px 28px !important;
