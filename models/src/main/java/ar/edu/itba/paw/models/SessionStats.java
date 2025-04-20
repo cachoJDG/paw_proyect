@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models;
 
+import java.util.Objects;
 import java.util.UUID;
 
 public class SessionStats {
@@ -119,5 +120,19 @@ public class SessionStats {
                 ", winrate=" + winrate +
                 ", participations=" + participations +
                 '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof SessionStats that)) return false;
+
+        if(this.s_id != that.s_id) return false;
+        return this.u_id.equals(that.u_id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(u_id,s_id);
     }
 }
