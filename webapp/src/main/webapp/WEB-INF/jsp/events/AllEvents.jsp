@@ -101,14 +101,17 @@
                             <spring:message code="session.details.date" arguments="${s_date_created}"/><br/>
                             <span class="uk-badge players-badge primary-color"><c:out value ="${s_players}/${s_maxPlayers}"/> <span uk-icon="icon: users; ratio: 1"></span></span>
                         </div>
+
                         <h1><spring:message code="session.details.members"/></h1>
+
                         <div>
                             <c:forEach var="user" items="${playersList}">
                                 <div class="uk-margin-bottom uk-flex-row uk-flex-between">
 <%--                                    <t:userCard user="${user}" sessionId="${sessionId}"/>--%>
                                     <img src="<spring:url value='${pageContext.request.contextPath}/images/users/${user.u_id}'/>"
                                          alt="Fallback image"
-                                         width="100" height="100"
+                                         width="55" height="55"
+                                         style="border-radius: 50%; object-fit: cover; margin-right: 10px"
                                          onerror="this.onerror=null; this.src='<spring:url value='${pageContext.request.contextPath}/images/logo.png' />';"/>
                                     <c:out value="${user.mail}"/>
                                 </div>
@@ -123,9 +126,7 @@
                                       isUserInSession="${isUserInSession}"/>
                 </div>
             </div>
-
         </li>
-
 
         <!-- Tab Stats Content -->
 
@@ -148,6 +149,7 @@
                                 <th class="on-primary-color"><spring:message code="session.stats.participations"/></th>
                             </tr>
                             </thead>
+
                             <tbody>
                             <c:forEach var="stat" items="${s_userWithStats}">
                                 <tr>
@@ -183,4 +185,5 @@
 <script>
     const sessionId = "${sessionId}";
 </script>
+
 <script src="${pageContext.request.contextPath}/js/allEventHandler.js?v=1.0"></script>
