@@ -23,7 +23,6 @@
 
     <!-- UIkit CSS -->
 
-
 </head>
 
 <body class="background-color">

@@ -2,86 +2,106 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
-<html>
+<%@ taglib prefix="l" tagdir="/WEB-INF/tags/layout" %>
+<html class="background-color">
 <head>
     <title><spring:message code="event.create.title" /></title>
-
-    <!-- Favicon y configuraciones comunes -->
     <jsp:include page="/WEB-INF/fragments/head.jsp" />
-
-    <!-- Estilos específicos -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/allEvents.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/createEvent.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css"/>
+
+    <!-- UIkit JS -->
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 
 </head>
-<body>
-<div class="container">
-    <div class="form-card">
-        <h2><spring:message code="event.create.title" /></h2>
-        <h4><spring:message code="event.create.subtitle" /></h4>
 
-        <c:if test="${not empty errorMessage}">
-            <div class="error-message">${errorMessage}</div>
-        </c:if>
+<body>
+<%--<l:header user="${loggedUser}"/>--%>
+
+<div class="uk-container uk-margin-large-top">
+    <div class="uk-card uk-card-default uk-card-body uk-width-1-2@m uk-margin-auto uk-border-rounded uk-box-shadow-large event-card">
+        <div class="uk-flex uk-flex-between uk-flex-middle">
+            <h2 class="uk-card-title text-primary-color uk-text-bold"><spring:message code="event.create.title" /></h2>
+            <a href="${pageContext.request.contextPath}/session/${sessionId}/events/" class="uk-icon-button" uk-icon="close"></a>
+        </div>
+        <p class="uk-text-meta"><spring:message code="event.create.subtitle" /></p>
 
         <c:url value="/session/${sessionId}/events/create" var="postPath" />
-        <form:form modelAttribute="eventCreateForm" action="${postPath}" method="post"  onsubmit="disableSubmitButton(this);">
+        <form:form modelAttribute="eventCreateForm" action="${postPath}" method="post" onsubmit="disableSubmitButton(this);" class="uk-form-stacked">
 
             <!-- Location -->
-            <div class="form-group">
-                <form:label path="location">
+            <div class="uk-margin">
+                <form:label path="location" cssClass="uk-form-label">
                     <spring:message code="event.create.form.location" />
                 </form:label>
-                <form:input type="text" path="location" />
-                <form:errors path="location" cssClass="formError" element="p" />
+                <div class="uk-form-controls">
+                    <div class="uk-inline uk-width-1-1">
+                        <span class="uk-form-icon" uk-icon="icon: location"></span>
+                        <form:input type="text" path="location" cssClass="uk-input" />
+                    </div>
+                    <form:errors path="location" cssClass="uk-text-danger uk-text-small" element="p" />
+                </div>
             </div>
 
             <!-- Date and Time -->
-            <div class="form-group">
-                <form:label path="scheduledAt">
+            <div class="uk-margin">
+                <form:label path="scheduledAt" cssClass="uk-form-label">
                     <spring:message code="event.create.form.date" />
                 </form:label>
-                <form:input type="datetime-local" path="scheduledAt" step="600" />
-                <form:errors path="scheduledAt" cssClass="formError" element="p" />
+                <div class="uk-form-controls">
+                    <div class="uk-inline uk-width-1-1">
+                        <span class="uk-form-icon" uk-icon="icon: calendar"></span>
+                        <form:input type="datetime-local" path="scheduledAt" step="600" cssClass="uk-input" />
+                    </div>
+                    <form:errors path="scheduledAt" cssClass="uk-text-danger uk-text-small" element="p" />
+                </div>
             </div>
 
             <!-- Participants -->
-            <div class="form-group">
-                <form:label path="max_participants">
+            <div class="uk-margin">
+                <form:label path="max_participants" cssClass="uk-form-label">
                     <spring:message code="event.create.form.max_people" />
                 </form:label>
-                <form:input type="number" path="max_participants"/>
-                <form:errors path="max_participants" cssClass="formError" element="p" />
+                <div class="uk-form-controls">
+                    <div class="uk-inline uk-width-1-1">
+                        <span class="uk-form-icon" uk-icon="icon: users"></span>
+                        <form:input type="number" path="max_participants" cssClass="uk-input" min="2" />
+                    </div>
+                    <form:errors path="max_participants" cssClass="uk-text-danger uk-text-small" element="p" />
+                </div>
             </div>
 
             <!-- Submit -->
-            <div class="form-group center-submit">
-                <input type="submit" value="<spring:message code='event.create.form.submit' />" />
+            <div class="uk-margin uk-text-center">
+                <button type="submit" class="uk-button primary-color on-primary-color uk-button-large uk-border-pill">
+                    <span uk-icon="icon: plus-circle" class="uk-margin-small-right"></span>
+                    <spring:message code="event.create.form.submit" />
+                </button>
             </div>
         </form:form>
     </div>
 </div>
 
-<!-- Default value fallback for participants -->
 <script>
-
     function disableSubmitButton(form) {
-        const submitButton = form.querySelector('input[type="submit"]');
+        const submitButton = form.querySelector('button[type="submit"]');
         if (submitButton) {
             submitButton.disabled = true;
+            submitButton.classList.add('uk-disabled');
         }
-        return true; // Para continuar con el envío del formulario
+        return true;
     }
 
     document.addEventListener('DOMContentLoaded', function() {
         const maxPlayersInput = document.querySelector('input[name="max_participants"]');
         const dateInput = document.querySelector('input[name="scheduledAt"]');
 
-        document.querySelector('form').addEventListener('submit', function() {
-            if (!maxPlayersInput.value || maxPlayersInput.value.trim() === '') {
-                maxPlayersInput.value = '0';
-            }
-        });
+        if (!maxPlayersInput.value || maxPlayersInput.value.trim() === '') {
+            maxPlayersInput.value = '10'; // Valor predeterminado
+        }
 
         dateInput.addEventListener('change', () => {
             const date = new Date(dateInput.value);
@@ -91,7 +111,6 @@
                 let remainder = minutes % 10;
 
                 if (remainder !== 0) {
-                    // Redondear al múltiplo más cercano de 10
                     if (remainder < 5) {
                         minutes -= remainder;
                     } else {
@@ -103,17 +122,12 @@
                     date.setMilliseconds(0);
 
                     const offsetMinutes = date.getTimezoneOffset();
-
-                    // Restar el offset para pasar de UTC a hora local
                     date.setMinutes(date.getMinutes() - offsetMinutes);
-
-                    // Ahora sí podemos usar toISOString
                     const iso = date.toISOString().slice(0, 16);
                     dateInput.value = iso;
                 }
             }
         });
-
     });
 </script>
 </body>
