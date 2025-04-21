@@ -1,12 +1,13 @@
 package ar.edu.itba.paw.interfaces;
 
 import org.springframework.web.multipart.MultipartFile;
+import java.util.UUID;
 
 public interface ImageService {
 
-    boolean uploadProfileImage(long userId, MultipartFile image);
+    boolean uploadProfileImage(UUID userId, MultipartFile image);
 
-    byte[] getProfileImage(long userId);
+    byte[] getProfileImage(UUID userId);
 
     public boolean uploadSessionImage(long sessionId, MultipartFile image);
 
