@@ -185,19 +185,6 @@
 </html>
 
 <script>
-    const sessionId = "${sessionId}";
-    const canJoinMatch = "${isUserInSession}";
-
-    document.addEventListener('DOMContentLoaded', function() {
-        const joinBtnList = document.querySelectorAll('.join-match-btn');
-
-        if (canJoinMatch === 'false') {
-            joinBtnList.forEach(button => {
-                button.classList.add('uk-disabled');
-                button.disabled = true;
-            });
-        }
-    });
 
 </script>
 
