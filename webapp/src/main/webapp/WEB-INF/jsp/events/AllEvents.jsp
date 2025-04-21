@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/allEvents.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/events.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/buttons.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/Components/buttons.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/groupComponent.css"/>
     <!-- UIkit CSS -->
     <link rel="stylesheet"
