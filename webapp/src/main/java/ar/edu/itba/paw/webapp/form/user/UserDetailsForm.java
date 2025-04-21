@@ -12,16 +12,16 @@ import java.time.LocalDate;
 public class UserDetailsForm {
 
 
-        @Size( max = 50)
+        @Size(min = 2, max = 50)
         private String firstName;
 
-        @Size( max = 50)
+        @Size(min = 2, max = 50)
         private String lastName;
 
         @DateTimeFormat(pattern = "dd/MM/yyyy")
         private LocalDate birthDate;
 
-        @Size( max = 50)
+        @Size(min = 2, max = 50)
         private String gender;
 
         /// TODO implement language
