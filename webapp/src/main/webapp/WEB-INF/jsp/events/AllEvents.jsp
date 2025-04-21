@@ -113,8 +113,7 @@
 <%--                                    <t:userCard user="${user}" sessionId="${sessionId}"/>--%>
                                     <img src="<spring:url value='${pageContext.request.contextPath}/images/users/${user.u_id}'/>"
                                          alt="Fallback image"
-                                         width="55" height="55"
-                                         style="border-radius: 50%; object-fit: cover; margin-right: 10px"
+                                         style="width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin-right: 10px"
                                          onerror="this.onerror=null; this.src='<spring:url value='${pageContext.request.contextPath}/images/logo.png' />';"/>
                                     <c:out value="${user.mail}"/>
                                 </div>
