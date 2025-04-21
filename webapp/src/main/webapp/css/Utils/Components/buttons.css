@@ -83,3 +83,14 @@
     box-shadow: none !important;
     border-radius: 15px !important;
 }
+
+.already-joined-btn{
+    background-color: rgba(56, 206, 79, 0.69) !important;
+    color: rgb(255, 255, 255) !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+    box-shadow: none !important;
+    border-radius: 15px !important;
+    margin-top: 10px !important;
+
+}

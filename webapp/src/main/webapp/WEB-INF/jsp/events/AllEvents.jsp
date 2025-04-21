@@ -66,7 +66,8 @@
                         <div class="events-content">
                             <div class="events-grid">
                                 <c:forEach var="event" items="${events}">
-                                    <t:eventCard event="${event}" sessionId="${sessionId}" canJoin="${isUserInSession}"/>
+                                    <t:eventCard event="${event}" sessionId="${sessionId}" canJoin="${isUserInSession}" isAlreadyJoined="${events_joined_by_user.get(event.ev_id)}"
+                                    isCreator="${isCreator}" sport="FOOTBALL" />
                                 </c:forEach>
                             </div>
                         </div>
