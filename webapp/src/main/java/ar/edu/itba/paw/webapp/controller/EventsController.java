@@ -112,9 +112,14 @@ public class EventsController {
         ModelAndView mav = new ModelAndView("events/TeamAssignment");
         mav.addObject("sessionId", sessionId);
         mav.addObject("eventId",  eventId);
-        //todo Juanba arreglame el header q no me lo toma
-//        mav.addObject("loggedUser", userService.findUserById(WebappUtils.getLoggedUser().getU_id()).orElse(null));
+        Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
 
+        if(loggedUser.isPresent()){
+            Optional<User> user = userService.findUserById(loggedUser.get().getU_id());
+            user.ifPresent(u -> mav.addObject("loggedUser", u));}
+        else{
+            mav.addObject("loggedUser", null);
+        }
 
         eventsService.getEventDetails(eventId)
                 .ifPresent(e -> mav.addObject("event", e));
@@ -170,7 +175,12 @@ public class EventsController {
             @RequestParam("assignments") List<String> assignments) {
         // assignments llega con la pinta ["1:teamA", "2:unassigned", "3:teamB"]
 
-        eventsService.saveTeams(eventId, assignments, WebappUtils.getTeamsMapper());
+
+        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
+        if (detailsOpt.isPresent()) {
+            Session session = detailsOpt.get().getSession();
+            eventsService.saveTeams(eventId, assignments, WebappUtils.getTeamsMapper(), session.getSport());
+        }
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
@@ -180,7 +190,17 @@ public class EventsController {
             @PathVariable("sessionId") long sessionId) {
 
         ModelAndView mav = new ModelAndView("events/createEvents");
-        mav.addObject("sessionId", sessionId);
+        // Get the session to determine sport type
+        Optional<Session> sessionOpt = sessionService.findSessionById(sessionId);
+        if (sessionOpt.isPresent()) {
+            Session session = sessionOpt.get();
+            boolean isFootball = session.getSport() == Sports.FOOTBALL;
+            boolean isTennis = session.getSport() == Sports.TENNIS;
+
+            // Add sport flags to the model
+            mav.addObject("isFootball", isFootball);
+            mav.addObject("isTennis", isTennis);
+        }
         return mav;
     }
 
@@ -294,6 +314,50 @@ public class EventsController {
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
     }
+    @RequestMapping(value ="/{eventId}/submitTennisStats", method = RequestMethod.POST)
+    public ModelAndView submitTennisStats(@PathVariable("sessionId") long sessionId,
+                                          @PathVariable("eventId") long eventId,
+                                          @Valid @ModelAttribute("tStatsForm") TStatsForm form,
+                                          BindingResult bindingResult) {
+
+        if (bindingResult.hasErrors()) {
+            return buildTennismatch(sessionId, eventId, form);
+        }
+
+        // Get teams to determine if it's doubles or singles
+        Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId);
+        boolean isDoubles = peopleWithStats.get(1).size() > 1 || peopleWithStats.get(2).size() > 1;
+
+        // If it's doubles, copy stats for teammates
+        if (isDoubles) {
+            // Handle Team 1 doubles
+            if (peopleWithStats.get(1).size() > 1) {
+                // Copy player 0's stats to player 1 for team 1
+                // No need to modify as we're storing by team in the form
+            }
+
+            // Handle Team 2 doubles
+            if (peopleWithStats.get(2).size() > 1) {
+                // Copy player 2's stats to player 3 for team 2
+                // No need to modify as we're storing by team in the form
+            }
+        }
+
+        // Save the player statistics using the eventsService
+        eventsService.saveTennisPlayerStats(
+                eventId,
+                form.getUserId(),
+                form.getset1GamesWon(),
+                form.getset2GamesWon(),
+                form.getset3GamesWon(),
+                form.getset4GamesWon(),
+                form.getset5GamesWon(),
+                form.getAces(),
+                form.getDouble_faults(),
+                form.getTeam());
+
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
+    }
 
     private ModelAndView buildFootballMatch(long sessionId, long eventId, FStatsForm fStatsForm) {
         Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
@@ -327,9 +391,10 @@ public class EventsController {
         ModelAndView mav = new ModelAndView("sports/tennisMatch");
         mav.addObject("event", eventId);
         mav.addObject("sessionId", sessionId);
-        mav.addObject("tStats", tStatsForm != null ? tStatsForm : new TStatsForm());
-        List<UserWithStats> peopleWithStats = eventsService.getAlldata(eventId);
-        mav.addObject("peopleWithStats", peopleWithStats.getFirst());
+        mav.addObject("tStatsForm", tStatsForm != null ? tStatsForm : new TStatsForm());
+        Map<Integer,List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId);
+        mav.addObject("team1", peopleWithStats.get(1));
+        mav.addObject("team2", peopleWithStats.get(2));
         if(loggedUser.isPresent()){
             Optional<User> user = userService.findUserById(loggedUser.get().getU_id());
             user.ifPresent(u -> mav.addObject("loggedUser", u));}

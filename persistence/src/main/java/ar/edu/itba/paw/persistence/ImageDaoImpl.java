@@ -13,6 +13,7 @@ import javax.sql.DataSource;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.UUID;
 
 @Repository
 public class ImageDaoImpl implements ImageDao {
@@ -26,7 +27,8 @@ public class ImageDaoImpl implements ImageDao {
 
     private final String UPDATE_SESSION_IMAGE_SQL = "UPDATE sport_session SET image_id = ? WHERE s_id = ?";
     private final String GET_SESSION_IMAGE_SQL = "SELECT content FROM images as i join sport_session as s on i.image_id = s.image_id WHERE s.s_id = ?;";
-
+    private final String UPDATE_USER_IMAGE_SQL = "UPDATE user_accounts SET image_id = ? WHERE u_id = ?";
+    private final String GET_USER_IMAGE_SQL = "SELECT content FROM images as i join user_accounts as u on i.image_id = u.image_id WHERE u.u_id = ?;";
     @Autowired
     public ImageDaoImpl(final DataSource dataSource) {
         jdbcTemplate = new JdbcTemplate(dataSource);
@@ -47,7 +49,6 @@ public class ImageDaoImpl implements ImageDao {
         return rowsAffected > 0;
     }
 
-
     //no se si esta bien usar try catch xq en muchos casos una sesion no tendria imagen pero bueno
     @Override
     public byte[] getSessionImage(long sessionId) {
@@ -59,6 +60,22 @@ public class ImageDaoImpl implements ImageDao {
             return null;
         }
 
+    }
+
+    @Override
+    public boolean uploadUserImage(UUID userId, MultipartFile image) {
+        Number key = insertImage(image);
+        int rowsAffected = jdbcTemplate.update(UPDATE_USER_IMAGE_SQL, key, userId);
+        return rowsAffected > 0;
+    }
+
+    public byte[] getUserImage(UUID userId) {
+        try {
+            byte[] img = jdbcTemplate.query(GET_USER_IMAGE_SQL, new Object[]{userId}, IMAGE_MAPPER).stream().findFirst().get();
+            return img;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private Number insertImage(MultipartFile image) {

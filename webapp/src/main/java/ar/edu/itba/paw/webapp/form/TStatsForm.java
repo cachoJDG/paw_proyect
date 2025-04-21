@@ -3,195 +3,124 @@ package ar.edu.itba.paw.webapp.form;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 import java.util.UUID;
+import java.util.List;
+import java.util.ArrayList;
 
 public class TStatsForm {
-    private UUID userId;
-    @Min(value=0)
-    @Max(value=7)
-    private int set_1_games_won;
-    @Min(value=0)
-    @Max(value=7)
-    private int set_2_games_won;
-    @Min(value=0)
-    @Max(value=7)
-    private int set_3_games_won;
-    @Min(value=0)
-    @Max(value=7)
-    private int set_4_games_won;
-    @Min(value=0)
-    @Max(value=7)
-    private int set_5_games_won;
-    @Max(value=35)
-    private int aces;
-    @Max(value=35)
-    private int double_faults;
-    @Min(value=0)
-    private int team;
-    private UUID userId2;
-    @Min(value=0)
-    @Max(value=7)
-    private int set_1_games_won2;
-    @Min(value=0)
-    @Max(value=7)
-    private int set_2_games_won2;
-    @Min(value=0)
-    @Max(value=7)
-    private int set_3_games_won2;
-    @Min(value=0)
-    @Max(value=7)
-    private int set_4_games_won2;
-    @Min(value=0)
-    @Max(value=7)
-    private int set_5_games_won2;
-    @Max(value=35)
-    private int aces2;
-    @Max(value=35)
-    private int double_faults2;
-    @Min(value=0)
-    private int team2;
+    private List<UUID> userId;
 
+    @Min(value=0)
+    @Max(value=7)
+    private List<Integer> set1GamesWon=new ArrayList<>();
 
+    @Min(value=0)
+    @Max(value=7)
+    private List<Integer> set2GamesWon=new ArrayList<>();
 
-    public UUID getUserId() {
+    @Min(value=0)
+    @Max(value=7)
+    private List<Integer> set3GamesWon=new ArrayList<>();
+
+    @Min(value=0)
+    @Max(value=7)
+    private List<Integer> set4GamesWon=new ArrayList<>();
+
+    @Min(value=0)
+    @Max(value=7)
+    private List<Integer> set5GamesWon=new ArrayList<>();
+
+    @Max(value=35)
+    private List<Integer> aces=new ArrayList<>();
+
+    @Max(value=35)
+    private List<Integer> double_faults=new ArrayList<>();
+
+    @Min(value=0)
+    private List<Integer> team=new ArrayList<>();
+
+    public TStatsForm() {
+
+        this.set1GamesWon.add(null);
+        this.set2GamesWon.add(null);
+        this.set3GamesWon.add(null);
+        this.set4GamesWon.add(null);
+        this.set5GamesWon.add(null);
+        this.aces.add(null);
+        this.double_faults.add(null);
+        this.team.add(null);
+
+    }
+
+    public List<UUID> getUserId() {
         return userId;
     }
 
-    public void setUserId(UUID userId) {
+    public void setUserId(List<UUID> userId) {
         this.userId = userId;
     }
 
-    public int getSet_1_games_won() {
-        return set_1_games_won;
+    public List<Integer> getset1GamesWon() {
+        return set1GamesWon;
     }
 
-    public void setSet_1_games_won(int set_1_games_won) {
-        this.set_1_games_won = set_1_games_won;
+    public void setSet1GamesWon(List<Integer> set_1_games_won) {
+        this.set1GamesWon = set_1_games_won;
     }
 
-    public int getSet_2_games_won() {
-        return set_2_games_won;
+    public List<Integer> getset2GamesWon() {
+        return set2GamesWon;
     }
 
-    public void setSet_2_games_won(int set_2_games_won) {
-        this.set_2_games_won = set_2_games_won;
+    public void setSet2GamesWon(List<Integer> set_2_games_won) {
+        this.set2GamesWon = set_2_games_won;
     }
 
-    public int getSet_3_games_won() {
-        return set_3_games_won;
+    public List<Integer> getset3GamesWon() {
+        return set3GamesWon;
     }
 
-    public void setSet_3_games_won(int set_3_games_won) {
-        this.set_3_games_won = set_3_games_won;
+    public void setSet3GamesWon(List<Integer> set_3_games_won) {
+        this.set3GamesWon = set_3_games_won;
     }
 
-    public int getSet_4_games_won() {
-        return set_4_games_won;
+    public List<Integer> getset4GamesWon() {
+        return set4GamesWon;
     }
 
-    public void setSet_4_games_won(int set_4_games_won) {
-        this.set_4_games_won = set_4_games_won;
+    public void setSet4GamesWon(List<Integer> set_4_games_won) {
+        this.set4GamesWon = set_4_games_won;
     }
 
-    public int getSet_5_games_won() {
-        return set_5_games_won;
+    public List<Integer> getset5GamesWon() {
+        return set5GamesWon;
     }
 
-    public void setSet_5_games_won(int set_5_games_won) {
-        this.set_5_games_won = set_5_games_won;
+    public void setSet5GamesWon(List<Integer> set_5_games_won) {
+        this.set5GamesWon = set_5_games_won;
     }
 
-    public int getAces() {
+    public List<Integer> getAces() {
         return aces;
     }
 
-    public void setAces(int aces) {
+    public void setAces(List<Integer> aces) {
         this.aces = aces;
     }
 
-    public int getDouble_faults() {
+    public List<Integer> getDouble_faults() {
         return double_faults;
     }
 
-    public void setDouble_faults(int double_faults) {
+    public void setDouble_faults(List<Integer> double_faults) {
         this.double_faults = double_faults;
     }
 
-    public int getTeam() {
+    public List<Integer> getTeam() {
         return team;
     }
 
-    public void setTeam(int team) {
+    public void setTeam(List<Integer> team) {
         this.team = team;
-    }
-    public UUID getUserId2() {
-        return userId2;
-    }
-
-    public void setUserId2(UUID userId) {
-        this.userId2 = userId;
-    }
-
-    public int getSet_1_games_won2() {
-        return set_1_games_won2;
-    }
-
-    public void setSet_1_games_won2(int set_1_games_won) {
-        this.set_1_games_won2 = set_1_games_won;
-    }
-
-    public int getSet_2_games_won2() {
-        return set_2_games_won2;
-    }
-
-    public void setSet_2_games_won2(int set_2_games_won) {
-        this.set_2_games_won2 = set_2_games_won;
-    }
-
-    public int getSet_3_games_won2() {
-        return set_3_games_won2;
-    }
-
-    public void setSet_3_games_won2(int set_3_games_won) {
-        this.set_3_games_won2 = set_3_games_won;
-    }
-
-    public int getSet_4_games_won2() {
-        return set_4_games_won2;
-    }
-
-    public void setSet_4_games_won2(int set_4_games_won) {
-        this.set_4_games_won2 = set_4_games_won;
-    }
-
-    public int getSet_5_games_won2() {
-        return set_5_games_won2;
-    }
-
-    public void setSet_5_games_won2(int set_5_games_won) {
-        this.set_5_games_won2 = set_5_games_won;
-    }
-
-    public int getAces2() {
-        return aces2;
-    }
-
-    public void setAces2(int aces) {
-        this.aces2 = aces;
-    }
-
-    public int getDouble_faults2() {
-        return double_faults2;
-    }
-
-    public void setDouble_faults2(int double_faults) {
-        this.double_faults2 = double_faults;
-    }
-    public int getTeam2() {
-        return team2;
-    }
-
-    public void setTeam2(int team) {
-        this.team2 = team;
     }
 
 }

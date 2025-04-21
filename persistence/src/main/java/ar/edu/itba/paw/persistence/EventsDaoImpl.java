@@ -195,6 +195,26 @@ public class EventsDaoImpl implements EventsDao {
     //jdcb update parece ser una version no deprecated de correr QUERY para insertar
     //o updatear algo
 
+    @Override
+    public boolean saveTennisTeams(long eventId, Map<Integer, List<UUID>> teams) {
+        String sql = """
+        INSERT INTO event_tennis_stats (ev_id, u_id, team) VALUES (?, ?, ?)
+        ON CONFLICT (ev_id, u_id) DO UPDATE SET team = EXCLUDED.team
+        """;
+
+        try{
+            for (Integer teamId : teams.keySet()) {
+                List<UUID> teamMembers = teams.get(teamId);
+                for (UUID userId : teamMembers) {
+                    jdbcTemplate.update(sql, eventId, userId, teamId);
+                }
+            }
+            return true;
+        }
+        catch (Exception e){
+            return false;
+        }
+    }
 
     @Override
     public boolean saveTeams(long eventId, Map<Integer, List<UUID>> teams) {
@@ -231,6 +251,40 @@ public class EventsDaoImpl implements EventsDao {
             return false;
         }
     }
+
+    @Override
+    public void saveTennisStats(
+            long eventId,
+            UUID userId,
+            Integer set1,
+            Integer set2,
+            Integer set3,
+            Integer set4,
+            Integer set5,
+            int aces,
+            int doubleFaults,
+            int team
+    ) {
+        jdbcTemplate.update("""
+        INSERT INTO event_tennis_stats (
+            ev_id, u_id,
+            set_1_games_won, set_2_games_won, set_3_games_won,
+            set_4_games_won, set_5_games_won,
+            aces, double_faults, team
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT (ev_id, u_id)
+        DO UPDATE SET
+            set_1_games_won = EXCLUDED.set_1_games_won,
+            set_2_games_won = EXCLUDED.set_2_games_won,
+            set_3_games_won = EXCLUDED.set_3_games_won,
+            set_4_games_won = EXCLUDED.set_4_games_won,
+            set_5_games_won = EXCLUDED.set_5_games_won,
+            aces = EXCLUDED.aces,
+            double_faults = EXCLUDED.double_faults,
+            team = EXCLUDED.team
+    """, eventId, userId, set1, set2, set3, set4, set5, aces, doubleFaults, team);
+    }
+
 
 
 

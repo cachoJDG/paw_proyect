@@ -2,7 +2,7 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="l" tagdir="/WEB-INF/tags/layout" %>
-
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
 <html>
 <head>
@@ -26,34 +26,43 @@
 <l:header user="${loggedUser}" />
 <a href="<c:url value='/session/${sessionId}/events/' />" class="floating-button">
     <span uk-icon="icon: arrow-left; ratio: 1.5"></span>
-</a><section class="players-section">
+</a>
+
+<section class="players-section">
     <h2>Players</h2>
     <div class="players-container">
-        <div class="player-card" id="player1">
-            <div class="player-image">
-                <img src="Foto de perfil" alt="Player 1">
+        <c:forEach items="${team1}" var="player1">
+            <div class="player-card" id="player1">
+                <div class="player-image">
+                    <img src="<spring:url value='${pageContext.request.contextPath}/images'/>" alt="Player 1">
+                </div>
+                <div class="player-info">
+                    <h3><c:out value="${player1.user.firstName} ${player1.user.lastName}"/></h3>
+                </div>
             </div>
-            <div class="player-info">
-                <h3><c:out value="${peopleWithStats.match.u_id} ${peopleWithStats.user.lastName}"/></h3>
-            </div>
-        </div>
+        </c:forEach>
 
         <div class="vs-indicator">VS</div>
 
-        <div class="player-card" id="player2">
-            <div class="player-image">
-                <img src="Foto del perfil" alt="Player 2">
+        <c:forEach items="${team2}" var="player2">
+            <div class="player-card" id="player2">
+                <div class="player-image">
+                    <img src="<spring:url value='${pageContext.request.contextPath}/images'/>" alt="Player 2">
+                </div>
+                <div class="player-info">
+                    <h3><c:out value="${player2.user.firstName} ${player2.user.lastName}"/></h3>
+                </div>
             </div>
-            <div class="player-info">
-                <h3>Nombre del jugador 2</h3>
-            </div>
-        </div>
+        </c:forEach>
     </div>
 </section>
 
-<section class="match-form-section">
-    <h2>Record Match Result</h2>
-    <form id="matchForm">
+<c:url value="/session/${sessionId}/events/${eventId}/submitTennisStats" var="postPath"/>
+<form:form modelAttribute="tStatsForm" action="${postPath}" method="post" onsubmit="disableSubmitButton(this);">
+    <section class="match-form-section">
+        <h2>Record Match Result</h2>
+        <input type="hidden" id="isDoubles" value="${team1.size() > 1}" />
+
         <div class="sets-container">
             <h3>Sets</h3>
             <div class="set">
@@ -62,12 +71,34 @@
                 </div>
                 <div class="set-scores">
                     <div class="player-score">
-                        <label for="p1-score">Games nombre 1</label>
-                        <input type="number" id="p1-score" min="0" max="7" class="p1-score" required>
+                        <label>Team 1</label>
+                        <c:forEach items="${team1}" var="player" varStatus="status">
+                            <form:input path="userId[${status.index}]" type="hidden" value="${player.user.u_id}"/>
+                        </c:forEach>
+                        <form:input path="set1GamesWon[0]" type="number" min="0" max="7" class="p1-score"/>
                     </div>
                     <div class="player-score">
-                        <label for="p2-score">Games nombre 2</label>
-                        <input type="number" id="p2-score" min="0" max="7" class="p2-score" required>
+                        <label>Team 2</label>
+                        <c:forEach items="${team2}" var="player" varStatus="status">
+                            <form:input path="userId[${team1.size() + status.index}]" type="hidden" value="${player.user.u_id}"/>
+                        </c:forEach>
+                        <form:input path="set1GamesWon[1]" type="number" min="0" max="7" class="p2-score"/>
+                    </div>
+                </div>
+            </div>
+
+            <div class="set">
+                <div class="set-header">
+                    <span>Set 2</span>
+                </div>
+                <div class="set-scores">
+                    <div class="player-score">
+                        <label>Team 1</label>
+                        <form:input path="set2GamesWon[0]" type="number" min="0" max="7" class="p1-score"/>
+                    </div>
+                    <div class="player-score">
+                        <label>Team 2</label>
+                        <form:input path="set2GamesWon[1]" type="number" min="0" max="7" class="p2-score"/>
                     </div>
                 </div>
             </div>
@@ -77,11 +108,95 @@
             </div>
 
             <button type="button" id="addSetBtn">+ Add Set</button>
+
+            <div class="stats-container">
+                <h3>Additional Stats</h3>
+                <div class="stat-group">
+                    <div class="stat">
+                        <label>Aces - Team 1</label>
+                        <form:input path="aces[0]" type="number" min="0" max="35"/>
+                    </div>
+                    <div class="stat">
+                        <label>Aces - Team 2</label>
+                        <form:input path="aces[1]" type="number" min="0" max="35"/>
+                    </div>
+                </div>
+                <div class="stat-group">
+                    <div class="stat">
+                        <label>Double Faults - Team 1</label>
+                        <form:input path="double_faults[0]" type="number" min="0" max="35"/>
+                    </div>
+                    <div class="stat">
+                        <label>Double Faults - Team 2</label>
+                        <form:input path="double_faults[1]" type="number" min="0" max="35"/>
+                    </div>
+                </div>
+            </div>
         </div>
+
         <div class="form-buttons">
             <button type="button" id="cancelFormBtn" class="cancel-btn">Cancel</button>
             <button type="submit" class="submit-btn">Save Match Result</button>
         </div>
-    </form>
-</section>
+    </section>
+</form:form>
+
+<script>
+    // Track current set number (starting with 3 since Sets 1-2 are already displayed)
+    let currentSet = 3;
+    const maxSets = 5;
+
+    // Add more sets dynamically
+    document.getElementById('addSetBtn').addEventListener('click', function() {
+        if (currentSet <= maxSets) {
+            const setsContainer = document.getElementById('sets-container');
+
+            const setDiv = document.createElement('div');
+            setDiv.className = 'set';
+
+            setDiv.innerHTML = `
+            <div class="set-header">
+                <span>Set \${currentSet}</span>
+            </div>
+            <div class="set-scores">
+                <div class="player-score">
+                    <label>Team 1</label>
+                    <input type="number" name="set\${currentSet}GamesWon[0]" min="0" max="7" class="p1-score"/>
+                </div>
+                <div class="player-score">
+                    <label>Team 2</label>
+                    <input type="number" name="set\${currentSet}GamesWon[1]" min="0" max="7" class="p2-score"/>
+                </div>
+            </div>
+        `;
+
+            setsContainer.appendChild(setDiv);
+            currentSet++;
+
+            // Hide the button if we've reached the maximum number of sets
+            if (currentSet > maxSets) {
+                this.style.display = 'none';
+            }
+        }
+    });
+
+    // For doubles matches, automatically add team member data
+    document.addEventListener('DOMContentLoaded', function() {
+        const isDoubles = document.getElementById('isDoubles').value === 'true';
+
+        if (isDoubles) {
+            // The controller will handle team stats assignment
+            console.log("Doubles match detected - same stats will be applied to teammates");
+        }
+    });
+
+    function disableSubmitButton(form) {
+        const submitButton = form.querySelector('.submit-btn');
+        if (submitButton) {
+            submitButton.disabled = true;
+        }
+        return true;
+    }
+</script>
 </body>
+</html>

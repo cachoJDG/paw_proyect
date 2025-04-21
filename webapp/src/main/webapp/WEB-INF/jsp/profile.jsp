@@ -31,6 +31,18 @@
         <!-- Profile Avatar -->
         <div class="profile-avatar">
             <c:choose>
+                <c:when test="${ not empty user.imageId}">
+                <img src="{pageContext.request.contextPath}/images/profile/{user.u_id}}"
+                         alt="Group Image">
+                <div class="image-upload-overlay" onclick="document.getElementById('imageUpload').click();">
+                    <i class="fas fa-pencil-alt"></i>
+                </div>
+                <form method="POST" action="{pageContext.request.contextPath}/images/profile/{user.u_id}"
+                          enctype="multipart/form-data" class="image-upload-form">
+                <input type="file" name="image" id="imageUpload" onchange="this.form.submit();" accept="image/*"/>
+                <input type="submit" value="Submit"/>
+                </form>
+            </c:when>
                 <c:when test="${empty user.firstName && empty user.lastName}">
                     <c:out value="${fn:substring(user.mail,0,1)}"/>
                 </c:when>

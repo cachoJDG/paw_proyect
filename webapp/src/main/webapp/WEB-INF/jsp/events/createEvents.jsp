@@ -50,7 +50,18 @@
                 <form:label path="max_participants">
                     <spring:message code="event.create.form.max_people" />
                 </form:label>
-                <form:input type="number" path="max_participants"/>
+
+                <c:choose>
+                    <c:when test="${isFootball}">
+                        <form:input type="number" path="max_participants"/>
+                    </c:when>
+                    <c:otherwise>
+                        <form:select path="max_participants">
+                            <form:option value="2">Singles </form:option>
+                            <form:option value="4">Doubles</form:option>
+                        </form:select>
+                    </c:otherwise>
+                </c:choose>
                 <form:errors path="max_participants" cssClass="formError" element="p" />
             </div>
 

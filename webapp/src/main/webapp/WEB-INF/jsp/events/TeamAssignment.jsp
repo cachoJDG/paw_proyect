@@ -60,9 +60,6 @@
                         </div>
                     </c:forEach>
                 </c:if>
-
-                <%-- BLOQUE ELIMINADO: ya no necesitamos inyectar loggedUser aquí --%>
-                <%--<c:if test="${not empty loggedUser}">…</c:if>--%>
             </div>
         </div>
 
