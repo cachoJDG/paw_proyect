@@ -156,7 +156,8 @@ public class EventsDaoImpl implements EventsDao {
                 (rs, rowNum) -> new UserWithStats(
                         PersistanceUtils.getUserFromRs(rs, rowNum),
                         PersistanceUtils.getFootballEventFromRs(rs, rowNum),
-                        PersistanceUtils.getTennisMatchFromRs(rs, rowNum),rs.getInt("minutes_played") > 0)
+                        PersistanceUtils.getTennisMatchFromRs(rs, rowNum),
+                        rs.getInt("minutes_played") > 0)
         );
     }
 

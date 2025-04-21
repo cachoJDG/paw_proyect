@@ -18,10 +18,7 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
 import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
@@ -97,13 +94,6 @@ public class EventsController {
         return getModelAndView(sessionId, eventId, modelAndView, detailsOpt);
 
     }
-
-//    @RequestMapping(value = "/{eventId}/details", method = RequestMethod.GET)
-//    public ModelAndView getEventDetails(@PathVariable("sessionId") long sessionId,
-//                                 @PathVariable("eventId") long eventId) {
-//
-//        return buildEventMatchView(sessionId, eventId, new FStatsForm());
-//    }
 
     @RequestMapping("/{eventId}/assignTeams")
     public ModelAndView assignTeams(@PathVariable long sessionId,
@@ -347,13 +337,13 @@ public class EventsController {
         eventsService.saveTennisPlayerStats(
                 eventId,
                 form.getUserId(),
-                form.getset1GamesWon(),
-                form.getset2GamesWon(),
-                form.getset3GamesWon(),
-                form.getset4GamesWon(),
-                form.getset5GamesWon(),
+                form.getSet1GamesWon(),
+                form.getSet2GamesWon(),
+                form.getSet3GamesWon(),
+                form.getSet4GamesWon(),
+                form.getSet5GamesWon(),
                 form.getAces(),
-                form.getDouble_faults(),
+                form.getDoubleFaults(),
                 form.getTeam());
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
@@ -410,7 +400,16 @@ public class EventsController {
         detailsOpt.ifPresent(details -> {
             Session session = details.getSession();
             if (session.getSport() == Sports.TENNIS) {
-                modelAndView.set(buildTennismatch(sessionId, eventId, new TStatsForm()));
+                TStatsForm form = new TStatsForm();
+                form.setSet1GamesWon(Arrays.asList(null, null));
+                form.setSet2GamesWon(Arrays.asList(null, null));
+                form.setSet3GamesWon(Arrays.asList(null, null));
+                form.setSet4GamesWon(Arrays.asList(null, null));
+                form.setSet5GamesWon(Arrays.asList(null, null));
+                form.setAces(Arrays.asList(null, null));
+                form.setDoubleFaults(Arrays.asList(null, null));
+                form.setTeam(Arrays.asList(null, null));
+                modelAndView.set(buildTennismatch(sessionId, eventId, form));
             }
         });
         return modelAndView.get()!=null ? modelAndView.get() : buildFootballMatch(sessionId, eventId, new FStatsForm());

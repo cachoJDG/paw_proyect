@@ -124,11 +124,11 @@
                 <div class="stat-group">
                     <div class="stat">
                         <label>Double Faults - Team 1</label>
-                        <form:input path="double_faults[0]" type="number" min="0" max="35"/>
+                        <form:input path="doubleFaults[0]" type="number" min="0" max="35"/>
                     </div>
                     <div class="stat">
                         <label>Double Faults - Team 2</label>
-                        <form:input path="double_faults[1]" type="number" min="0" max="35"/>
+                        <form:input path="doubleFaults[1]" type="number" min="0" max="35"/>
                     </div>
                 </div>
             </div>

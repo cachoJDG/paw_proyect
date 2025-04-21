@@ -7,48 +7,44 @@ import java.util.List;
 import java.util.ArrayList;
 
 public class TStatsForm {
-    private List<UUID> userId;
 
-    @Min(value=0)
-    @Max(value=7)
-    private List<Integer> set1GamesWon=new ArrayList<>();
+    private List<UUID> userId = new ArrayList<>();
 
-    @Min(value=0)
-    @Max(value=7)
-    private List<Integer> set2GamesWon=new ArrayList<>();
+    @Min(0) @Max(7)
+    private List<Integer> set1GamesWon = new ArrayList<>();
 
-    @Min(value=0)
-    @Max(value=7)
-    private List<Integer> set3GamesWon=new ArrayList<>();
+    @Min(0) @Max(7)
+    private List<Integer> set2GamesWon = new ArrayList<>();
 
-    @Min(value=0)
-    @Max(value=7)
-    private List<Integer> set4GamesWon=new ArrayList<>();
+    @Min(0) @Max(7)
+    private List<Integer> set3GamesWon = new ArrayList<>();
 
-    @Min(value=0)
-    @Max(value=7)
-    private List<Integer> set5GamesWon=new ArrayList<>();
+    @Min(0) @Max(7)
+    private List<Integer> set4GamesWon = new ArrayList<>();
 
-    @Max(value=35)
-    private List<Integer> aces=new ArrayList<>();
+    @Min(0) @Max(7)
+    private List<Integer> set5GamesWon = new ArrayList<>();
 
-    @Max(value=35)
-    private List<Integer> double_faults=new ArrayList<>();
+    @Max(35)
+    private List<Integer> aces = new ArrayList<>();
 
-    @Min(value=0)
-    private List<Integer> team=new ArrayList<>();
+    @Max(35)
+    private List<Integer> doubleFaults = new ArrayList<>();
+
+    @Min(0)
+    private List<Integer> team = new ArrayList<>();
 
     public TStatsForm() {
-
-        this.set1GamesWon.add(null);
-        this.set2GamesWon.add(null);
-        this.set3GamesWon.add(null);
-        this.set4GamesWon.add(null);
-        this.set5GamesWon.add(null);
-        this.aces.add(null);
-        this.double_faults.add(null);
-        this.team.add(null);
-
+        for (int i = 0; i < 2; i++) { // 2 por defecto, podés cambiar
+            set1GamesWon.add(null);
+            set2GamesWon.add(null);
+            set3GamesWon.add(null);
+            set4GamesWon.add(null);
+            set5GamesWon.add(null);
+            aces.add(null);
+            doubleFaults.add(null);
+            team.add(null);
+        }
     }
 
     public List<UUID> getUserId() {
@@ -59,44 +55,44 @@ public class TStatsForm {
         this.userId = userId;
     }
 
-    public List<Integer> getset1GamesWon() {
+    public List<Integer> getSet1GamesWon() {
         return set1GamesWon;
     }
 
-    public void setSet1GamesWon(List<Integer> set_1_games_won) {
-        this.set1GamesWon = set_1_games_won;
+    public void setSet1GamesWon(List<Integer> set1GamesWon) {
+        this.set1GamesWon = set1GamesWon;
     }
 
-    public List<Integer> getset2GamesWon() {
+    public List<Integer> getSet2GamesWon() {
         return set2GamesWon;
     }
 
-    public void setSet2GamesWon(List<Integer> set_2_games_won) {
-        this.set2GamesWon = set_2_games_won;
+    public void setSet2GamesWon(List<Integer> set2GamesWon) {
+        this.set2GamesWon = set2GamesWon;
     }
 
-    public List<Integer> getset3GamesWon() {
+    public List<Integer> getSet3GamesWon() {
         return set3GamesWon;
     }
 
-    public void setSet3GamesWon(List<Integer> set_3_games_won) {
-        this.set3GamesWon = set_3_games_won;
+    public void setSet3GamesWon(List<Integer> set3GamesWon) {
+        this.set3GamesWon = set3GamesWon;
     }
 
-    public List<Integer> getset4GamesWon() {
+    public List<Integer> getSet4GamesWon() {
         return set4GamesWon;
     }
 
-    public void setSet4GamesWon(List<Integer> set_4_games_won) {
-        this.set4GamesWon = set_4_games_won;
+    public void setSet4GamesWon(List<Integer> set4GamesWon) {
+        this.set4GamesWon = set4GamesWon;
     }
 
-    public List<Integer> getset5GamesWon() {
+    public List<Integer> getSet5GamesWon() {
         return set5GamesWon;
     }
 
-    public void setSet5GamesWon(List<Integer> set_5_games_won) {
-        this.set5GamesWon = set_5_games_won;
+    public void setSet5GamesWon(List<Integer> set5GamesWon) {
+        this.set5GamesWon = set5GamesWon;
     }
 
     public List<Integer> getAces() {
@@ -107,12 +103,12 @@ public class TStatsForm {
         this.aces = aces;
     }
 
-    public List<Integer> getDouble_faults() {
-        return double_faults;
+    public List<Integer> getDoubleFaults() {
+        return doubleFaults;
     }
 
-    public void setDouble_faults(List<Integer> double_faults) {
-        this.double_faults = double_faults;
+    public void setDoubleFaults(List<Integer> doubleFaults) {
+        this.doubleFaults = doubleFaults;
     }
 
     public List<Integer> getTeam() {
@@ -122,5 +118,4 @@ public class TStatsForm {
     public void setTeam(List<Integer> team) {
         this.team = team;
     }
-
 }
