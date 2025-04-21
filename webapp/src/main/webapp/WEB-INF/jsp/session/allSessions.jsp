@@ -17,10 +17,7 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/sessionCard.css" />
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/buttons.css" />
-
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/Components/buttons.css" />
 
     <!-- UIkit CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />

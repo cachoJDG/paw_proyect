@@ -119,7 +119,7 @@ FROM (
              0 AS double_faults,
 
              COUNT(*) AS participations,
-             SUM(CASE WHEN eft.team = es.win_team THEN 1 ELSE 0 END) AS wins,
+             SUM(CASE WHEN eft.team = es.win_team  THEN 1 ELSE 0 END) AS wins,
              SUM(CASE WHEN eft.team <> es.win_team THEN 1 ELSE 0 END) AS defeats,
 
              ROUND(
@@ -130,8 +130,9 @@ FROM (
              ) AS winrate
 
          FROM event_futbol_stats eft
-                  JOIN event_sport es ON eft.ev_id = es.ev_id
+                  JOIN event_sport es ON eft.ev_id = es.ev_id where es.win_team != 0
          GROUP BY es.s_id, eft.u_id
+
 
          UNION ALL
 

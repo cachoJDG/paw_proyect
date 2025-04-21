@@ -38,4 +38,6 @@ public interface EventsDao {
     boolean isInTennisEvent(long eventId, UUID userId);
 
     void saveWinningTeam(long eventId, int winner);
+
+    Map<Long, Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
 }

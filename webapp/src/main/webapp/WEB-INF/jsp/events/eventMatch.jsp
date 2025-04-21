@@ -19,10 +19,9 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/eventMatch.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/buttons.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/Components/buttons.css"/>
 
     <!-- UIkit CSS -->
-
 
 </head>
 

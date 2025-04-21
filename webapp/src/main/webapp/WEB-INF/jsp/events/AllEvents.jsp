@@ -16,7 +16,7 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/allEvents.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/events.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/buttons.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/Components/buttons.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/groupComponent.css"/>
     <!-- UIkit CSS -->
     <link rel="stylesheet"
@@ -66,7 +66,8 @@
                         <div class="events-content">
                             <div class="events-grid">
                                 <c:forEach var="event" items="${events}">
-                                    <t:eventCard event="${event}" sessionId="${sessionId}"/>
+                                    <t:eventCard event="${event}" sessionId="${sessionId}" canJoin="${isUserInSession}" isAlreadyJoined="${events_joined_by_user.get(event.ev_id)}"
+                                    isCreator="${isCreator}" sport="FOOTBALL" />
                                 </c:forEach>
                             </div>
                         </div>
@@ -185,7 +186,7 @@
 </html>
 
 <script>
-    const sessionId = "${sessionId}";
+
 </script>
 
 <script src="${pageContext.request.contextPath}/js/allEventHandler.js?v=1.0"></script>

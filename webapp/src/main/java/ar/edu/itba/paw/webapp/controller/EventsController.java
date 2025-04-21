@@ -81,15 +81,9 @@ public class EventsController {
             mav.addObject("s_players", session.getCurrent_players());
             mav.addObject("s_name",session.getGroupName());
             mav.addObject("isSessionFull",session.getCurrent_players()==session.getMax_players());
-
-
-            for (UserWithSessionStats userWithSessionStats : usersWithStats) {
-                LOGGER.info("UserName {} with stats {} ",userWithSessionStats.getUser().getMail(), userWithSessionStats.getSessionStats());
-            }
             mav.addObject("s_userWithStats", usersWithStats);
-
-
         });
+        mav.addObject("events_joined_by_user", eventsService.getEventsJoinedByUser(sessionId, WebappUtils.getLoggedUser().getU_id()));
 
         // Agregar la fecha actual al modelo
         java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
@@ -141,40 +135,56 @@ public class EventsController {
         return mav;
     }
 
+    @RequestMapping(value = "/{eventId}/join", method = RequestMethod.POST)
+    public ModelAndView joinTeam(@PathVariable long eventId, @PathVariable String sessionId, @RequestParam Sports sport){
+        ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/events/");
 
-    @RequestMapping(value = "/{eventId}", method = RequestMethod.POST)
-    public ModelAndView getEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
-                                 @Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
-                                 BindingResult bindingResult) {
-        AtomicReference<ModelAndView> modelAndView = new AtomicReference<>(null);
-        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
-        Sports sport = detailsOpt
-                .map(SessionDetails::getSession)
-                .map(Session::getSport)
-                .orElse(null);
 
-//          NO SABEMOS PQ SE USA ESTO EL QUE SABE QUE LO CAMBIE Y AVISE AL RESTO
-//        // Primero verificar si el usuario está en la sesión
-//        if (!sessionService.isUserJoinedInSession(WebappUtils.getLoggedUser().getU_id(), sessionId)) {
-//            // Si no está en la sesión, lo agregamos
-//            sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);
-//            return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-//        }
-
-        // Si ya está en la sesión, verificar si está en el evento
-        if (eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) {
-//            return new ModelAndView("redirect:/session/" + sessionId +"/events/" + eventId + "/assignTeams" );
-            return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
-        } else {
-            eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id(),sport); //Agrego al usario a la tabla de eventos
+        /// todo logica en el controller
+        if (!eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) {
+            eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id(), sport);
         }
+        return mav;
 
-        if (bindingResult.hasErrors()) {
-            return getModelAndView(sessionId, eventId, modelAndView, detailsOpt);
-        }
-//        return new ModelAndView("redirect:/session/" + sessionId +"/events/" + eventId + "/assignTeams" ); // ACA
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
+
+
+//    @RequestMapping(value = "/{eventId}", method = RequestMethod.POST)
+//    public ModelAndView getEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
+//                                 @Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
+//                                 BindingResult bindingResult) {
+//        AtomicReference<ModelAndView> modelAndView = new AtomicReference<>(null);
+//        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
+//        Sports sport = detailsOpt
+//                .map(SessionDetails::getSession)
+//                .map(Session::getSport)
+//                .orElse(null);
+//
+////          NO SABEMOS PQ SE USA ESTO EL QUE SABE QUE LO CAMBIE Y AVISE AL RESTO
+////        // Primero verificar si el usuario está en la sesión
+////        if (!sessionService.isUserJoinedInSession(WebappUtils.getLoggedUser().getU_id(), sessionId)) {
+////            // Si no está en la sesión, lo agregamos
+////            sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);
+////            return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+////        }
+//
+//
+//        // Si ya está en la sesión, verificar si está en el evento
+//        if (eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) {
+////            return new ModelAndView("redirect:/session/" + sessionId +"/events/" + eventId + "/assignTeams" );
+//            LOGGER.info("/eventId POST IS IN EVENT");
+//            return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
+//        } else {
+//            LOGGER.info("/eventId POST IS NOT IN EVENT");
+//            eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id(),sport); //Agrego al usario a la tabla de eventos
+//        }
+//
+//        if (bindingResult.hasErrors()) {
+//            return getModelAndView(sessionId, eventId, modelAndView, detailsOpt);
+//        }
+////        return new ModelAndView("redirect:/session/" + sessionId +"/events/" + eventId + "/assignTeams" ); // ACA
+//        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+//    }
 
     @RequestMapping(value = "/{eventId}/saveTeams", method = RequestMethod.POST)
     public ModelAndView saveTeams(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
@@ -222,7 +232,7 @@ public class EventsController {
                 return mav;
             }
 
-            eventsService.createEvents(sessionId, eventTimestamp, form.getLocation(), form.getMax_participants(),
+            Optional<Events> e = eventsService.createEvents(sessionId, eventTimestamp, form.getLocation(), form.getMax_participants(),
                     NO_WINNERS);
 
             List<User> competitors = sessionService.getSesionParticipants(sessionId);
@@ -230,7 +240,8 @@ public class EventsController {
                 mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
                         form.getScheduledAt(), form.getMax_participants(), sessionId);
             }
-
+            LOGGER.info("Created event for session {} with id {}", sessionId, e.get().getEv_id());
+            eventsService.addUserToEvent(e.get().getEv_id(), WebappUtils.getLoggedUser().getU_id());
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");
         }
         catch (Exception e) {

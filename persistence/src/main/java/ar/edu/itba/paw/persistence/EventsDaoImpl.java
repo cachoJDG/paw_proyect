@@ -14,6 +14,8 @@ import javax.sql.DataSource;
 import java.sql.Timestamp;
 import java.util.*;
 
+import static java.util.Arrays.stream;
+
 @Repository
 public class EventsDaoImpl implements EventsDao {
     private final JdbcTemplate jdbcTemplate;
@@ -178,6 +180,31 @@ public class EventsDaoImpl implements EventsDao {
     public void saveWinningTeam(long eventId, int winner) {
         final String query = "UPDATE event_sport SET win_team = ? WHERE ev_id = ?";
         jdbcTemplate.update(query, winner, eventId);
+    }
+
+    @Override
+    public Map<Long, Boolean> getEventsJoinedByUser(long sessionId, UUID uId) {
+        final String query = """
+        SELECT es.ev_id, CASE WHEN (efs.u_id IS NOT NULL OR ets.u_id IS NOT NULL) THEN true ELSE false END as has_joined
+        FROM event_sport es
+        LEFT JOIN event_futbol_stats efs ON es.ev_id = efs.ev_id AND efs.u_id = ?
+        LEFT JOIN event_tennis_stats ets ON es.ev_id = ets.ev_id AND ets.u_id = ?
+        WHERE es.s_id = ?
+    """;
+        Map<Long, Boolean> eventsJoined = new HashMap<>();
+        jdbcTemplate.query(
+                query,
+                ps -> {
+                    ps.setObject(1, uId);
+                    ps.setObject(2, uId);
+                    ps.setLong(3, sessionId);
+                },
+                rs -> {
+                    eventsJoined.put(rs.getLong("ev_id"), rs.getBoolean("has_joined"));
+                }
+        );
+
+        return eventsJoined;
     }
 
     @Override
