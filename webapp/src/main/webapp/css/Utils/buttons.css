@@ -21,6 +21,15 @@
     width: 100%;
 }
 
+.uk-disabled {
+    opacity: 0.6 !important;
+    cursor: none !important;
+}
+.uk-disabled:hover {
+
+
+}
+
 
 .back-button:hover {
     background-color: #274690;

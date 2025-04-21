@@ -1,4 +1,5 @@
 <%@ attribute name="sessionId" %>
+<%@ attribute name="canJoin" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ tag language="java" pageEncoding="UTF-8" %>
@@ -32,7 +33,8 @@
                     <c:url var="joinUrl"
                            value="/session/${sessionId}/events/${event.ev_id}/assignTeams"/>
                     <form:form action="${joinUrl}" method="get" class="join-form">
-                        <button type="submit" class="join-btn">
+                        <button type="submit" class="join-btn join-match-btn"
+                                data-can-join="${canJoin}">
                             <spring:message code="event.join.match"/>
                         </button>
                     </form:form>
@@ -66,4 +68,6 @@
         </c:if>
     </div>
 </div>
+
+
 

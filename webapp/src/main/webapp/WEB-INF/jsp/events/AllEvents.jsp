@@ -66,7 +66,7 @@
                         <div class="events-content">
                             <div class="events-grid">
                                 <c:forEach var="event" items="${events}">
-                                    <t:eventCard event="${event}" sessionId="${sessionId}"/>
+                                    <t:eventCard event="${event}" sessionId="${sessionId}" canJoin="${isUserInSession}"/>
                                 </c:forEach>
                             </div>
                         </div>
@@ -186,6 +186,19 @@
 
 <script>
     const sessionId = "${sessionId}";
+    const canJoinMatch = "${isUserInSession}";
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const joinBtnList = document.querySelectorAll('.join-match-btn');
+
+        if (canJoinMatch === 'false') {
+            joinBtnList.forEach(button => {
+                button.classList.add('uk-disabled');
+                button.disabled = true;
+            });
+        }
+    });
+
 </script>
 
 <script src="${pageContext.request.contextPath}/js/allEventHandler.js?v=1.0"></script>
