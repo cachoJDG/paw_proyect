@@ -64,7 +64,7 @@
         <p><strong>👥</strong> <c:out value = "${event.max_participants}"/></p>
         <c:if test="${event.win_team != 0}">
 
-            <p><strong><spring:message code="event.winning.team" />: </strong><c:out value ="${event.win_team}"/></p>
+            <p class="on-background"><strong class="on-background"><spring:message code="event.winning.team" />: </strong><c:out value ="${event.win_team}"/></p>
         </c:if>
     </div>
 </div>
