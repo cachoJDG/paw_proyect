@@ -2,7 +2,6 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.persistenceinterface.ImageDao;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.Resource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
@@ -17,7 +16,6 @@ import java.util.Map;
 @Repository
 public class ImageDaoImpl implements ImageDao {
 
-
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert insertImage;
 
@@ -27,13 +25,34 @@ public class ImageDaoImpl implements ImageDao {
     private final String UPDATE_SESSION_IMAGE_SQL = "UPDATE sport_session SET image_id = ? WHERE s_id = ?";
     private final String GET_SESSION_IMAGE_SQL = "SELECT content FROM images as i join sport_session as s on i.image_id = s.image_id WHERE s.s_id = ?;";
 
+    private final String UPDATE_PROFILE_IMAGE_SQL = "UPDATE user_accounts SET image_id = ? WHERE u_id = ?";
+    private final String GET_PROFILE_IMAGE_SQL = "SELECT content FROM images as i join user_accounts as u on i.image_id = u.image_id WHERE u.u_id = ?;";
+
+
     @Autowired
     public ImageDaoImpl(final DataSource dataSource) {
         jdbcTemplate = new JdbcTemplate(dataSource);
         insertImage = new SimpleJdbcInsert(jdbcTemplate)
                 .withTableName("images")
                 .usingGeneratedKeyColumns("image_id");
+    }
 
+    @Override
+    public boolean uploadProfileImage(long userId, MultipartFile image) {
+        Number key = insertImage(image);
+        int rowsAffected = jdbcTemplate.update(UPDATE_PROFILE_IMAGE_SQL, key, userId);
+        return rowsAffected > 0;
+    }
+
+    @Override
+    public byte[] getProfileImage(long userId) {
+        try {
+            byte [] user_img = jdbcTemplate.query(GET_PROFILE_IMAGE_SQL, new Object[]{userId}, IMAGE_MAPPER).stream().findFirst().get();
+            return user_img;
+        }
+        catch (Exception e) {
+            return null;
+        }
     }
 
     @Override

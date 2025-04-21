@@ -61,8 +61,8 @@ header {
 }
 
 .profile-avatar {
-    width: 80px;
-    height: 80px;
+    width: 95px;
+    height: 95px;
     background: rgba(39, 70, 144, 0.95);
     border-radius: 50%;
     display: flex;
@@ -70,7 +70,7 @@ header {
     justify-content: center;
     font-size: 2em;
     font-weight: bold;
-    margin-right: 20px;
+    margin-right: 23px;
     box-shadow: 0 4px 15px rgba(22, 38, 79, 0.4);
     flex-shrink: 0;
 }

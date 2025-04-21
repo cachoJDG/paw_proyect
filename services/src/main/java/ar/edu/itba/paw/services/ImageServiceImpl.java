@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-
 @Service
 public class ImageServiceImpl implements ImageService {
 
@@ -15,6 +14,17 @@ public class ImageServiceImpl implements ImageService {
     @Autowired
     public ImageServiceImpl(ImageDao imageDao) {
         this.imageDao = imageDao;
+    }
+
+    @Override
+    public boolean uploadProfileImage(long userId, MultipartFile image) {
+        return imageDao.uploadProfileImage(userId, image);
+    }
+
+    @Override
+    public byte[] getProfileImage(long userId) {
+        byte [] user_img = imageDao.getProfileImage(userId);
+        return user_img;
     }
 
     @Override
