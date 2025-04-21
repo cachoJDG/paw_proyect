@@ -21,13 +21,11 @@
     width: 100%;
 }
 
+/* Not working not-allowed */
 .uk-disabled {
-    opacity: 0.6 !important;
-    cursor: none !important;
-}
-.uk-disabled:hover {
-
-
+    opacity: 0.6;
+    pointer-events: none;
+    cursor: not-allowed !important;
 }
 
 
