@@ -6,6 +6,8 @@ import ar.edu.itba.paw.models.Tennis_Match;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserWithStats;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
@@ -18,6 +20,8 @@ import java.util.*;
 public class EventsDaoImpl implements EventsDao {
     private final JdbcTemplate jdbcTemplate;
     private final SimpleJdbcInsert insertEvent;
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(EventsDaoImpl.class);
 
     public Optional<Events> createEvents(long sessionId, String eventDate, String eventLocation, int maxAttendees, int winner) {
         Map<String, Object> value = Map.of("s_id", sessionId,
@@ -141,13 +145,45 @@ public class EventsDaoImpl implements EventsDao {
     @Override
     public List<UserWithStats> getAlldata(long eventId) {
         String sql = """
-            SELECT ua.*, efs.*, ets.*
-            FROM user_accounts ua
-            LEFT JOIN event_futbol_stats efs ON ua.u_id = efs.u_id AND efs.ev_id = ?
-            LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
+
+                SELECT
+    ua.u_id AS user_id,
+    ua.firstname,
+    ua.lastname,
+    ua.birthdate,
+    ua.mail,
+    ua.password,
+    ua.gender,
+    ua.u_language,
+    ua.image_id,
+
+    -- Football stats
+    efs.ev_id AS futbol_ev_id,
+    efs.u_id AS futbol_u_id,
+    efs.goals,
+    efs.assists,
+    efs.team AS futbol_team,
+    efs.card_status,
+    efs.minutes_played,
+
+    -- Tennis stats
+    ets.ev_id AS tennis_ev_id,
+    ets.u_id AS tennis_u_id,
+    ets.set_1_games_won,
+    ets.set_2_games_won,
+    ets.set_3_games_won,
+    ets.set_4_games_won,
+    ets.set_5_games_won,
+    ets.aces,
+    ets.double_faults,
+    ets.team AS tennis_team
+
+FROM user_accounts ua
+LEFT JOIN event_futbol_stats efs ON ua.u_id = efs.u_id AND efs.ev_id = ?
+LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
             """;
 
-        return jdbcTemplate.query(
+        List<UserWithStats> ola= jdbcTemplate.query(
                 sql,
                 (ps) -> {
                     ps.setLong(1, eventId);
@@ -158,7 +194,10 @@ public class EventsDaoImpl implements EventsDao {
                         PersistanceUtils.getFootballEventFromRs(rs, rowNum),
                         PersistanceUtils.getTennisMatchFromRs(rs, rowNum),
                         rs.getInt("minutes_played") > 0)
+
         );
+        LOGGER.info("ola: {}", ola);
+        return ola;
     }
 
     @Override
@@ -289,8 +328,21 @@ public class EventsDaoImpl implements EventsDao {
     @Override
     public Map<Integer, List<User>> getTeamsTennis(long eventId) {
         String sql = """
-                SELECT * from event_tennis_stats as ets join user_accounts as ua on ets.u_id = ua.u_id
-                WHERE ets.ev_id = ? ORDER BY ets.team
+                SELECT
+                    ua.u_id AS user_id,
+                    ua.firstname,
+                    ua.lastname,
+                    ua.birthdate,
+                    ua.mail,
+                    ua.password,
+                    ua.gender,
+                    ua.u_language,
+                    ua.image_id,
+                    ets.team
+                    FROM event_tennis_stats ets
+                    JOIN user_accounts ua ON ets.u_id = ua.u_id
+                    WHERE ets.ev_id = ?
+                    ORDER BY ets.team
                 """;
         List<UsersWithTeam> usersWithTeam = jdbcTemplate.query(
                 sql,new Object[]{eventId},(rs,rn) -> {
@@ -322,8 +374,21 @@ public class EventsDaoImpl implements EventsDao {
 
 
         String sql = """
-                SELECT * from event_futbol_stats as es join user_accounts as ua on es.u_id = ua.u_id
-                WHERE es.ev_id = ? ORDER BY es.team
+                SELECT
+                    ua.u_id AS user_id,
+                    ua.firstname,
+                    ua.lastname,
+                    ua.birthdate,
+                    ua.mail,
+                    ua.password,
+                    ua.gender,
+                    ua.u_language,
+                    ua.image_id,
+                    es.team
+                    FROM event_futbol_stats es
+                    JOIN user_accounts ua ON es.u_id = ua.u_id
+                    WHERE es.ev_id = ?
+                    ORDER BY es.team
                 """;
 
 

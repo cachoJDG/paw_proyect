@@ -130,18 +130,25 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public Map<Integer, List<UserWithStats>> getTeamsWithStats(long eventId) {
+    public Map<Integer, List<UserWithStats>> getTeamsWithStats(long eventId, Sports sports) {
         Map<Integer, List<UserWithStats>> map = new HashMap<>();
         List<UserWithStats> users = eventsDao.getAlldata(eventId);
+        if(Sports.FOOTBALL.equals(sports)) {
         for (UserWithStats u : users){
             int teamId = u.getEvent().getTeam();
             map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
+        }
+        }else {
+            for (UserWithStats u : users) {
+                int teamId = u.getMatch().getTeam();
+                map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
+            }
         }
         return map;
     }
     public void saveTennisPlayerStats(
             long eventId,
-            List<UUID> userIds,
+            List<String> userIds,
             List<Integer> set1GamesWon,
             List<Integer> set2GamesWon,
             List<Integer> set3GamesWon,
@@ -152,11 +159,11 @@ public class EventsServiceImpl implements EventsService {
             List<Integer> teams) {
 
         // For doubles matches, duplicate the stats for teammates
-        Map<Integer, List<UserWithStats>> peopleWithStats = getTeamsWithStats(eventId);
+        Map<Integer, List<UserWithStats>> peopleWithStats = getTeamsWithStats(eventId, Sports.TENNIS);
         boolean isDoubles = peopleWithStats.get(1).size() > 1 || peopleWithStats.get(2).size() > 1;
 
         for (int i = 0; i < userIds.size(); i++) {
-            UUID userId = userIds.get(i);
+            UUID userId = UUID.fromString(userIds.get(i));
             int teamIndex = i < peopleWithStats.get(1).size() ? 0 : 1;
 
             // Save stats for each player
@@ -165,9 +172,9 @@ public class EventsServiceImpl implements EventsService {
                     userId,
                     teamIndex == 0 ? set1GamesWon.get(0) : set1GamesWon.get(1),  // Team 1 or Team 2 stats
                     teamIndex == 0 ? set2GamesWon.get(0) : set2GamesWon.get(1),
-                    teamIndex == 0 ? (set3GamesWon.size() > 0 ? set3GamesWon.get(0) : null) : (set3GamesWon.size() > 1 ? set3GamesWon.get(1) : null),
-                    teamIndex == 0 ? (set4GamesWon.size() > 0 ? set4GamesWon.get(0) : null) : (set4GamesWon.size() > 1 ? set4GamesWon.get(1) : null),
-                    teamIndex == 0 ? (set5GamesWon.size() > 0 ? set5GamesWon.get(0) : null) : (set5GamesWon.size() > 1 ? set5GamesWon.get(1) : null),
+                    teamIndex == 0 ? (!set3GamesWon.isEmpty() ? set3GamesWon.get(0) : null) : (set3GamesWon.size() > 1 ? set3GamesWon.get(1) : null),
+                    teamIndex == 0 ? (!set4GamesWon.isEmpty() ? set4GamesWon.get(0) : null) : (set4GamesWon.size() > 1 ? set4GamesWon.get(1) : null),
+                    teamIndex == 0 ? (!set5GamesWon.isEmpty() ? set5GamesWon.get(0) : null) : (set5GamesWon.size() > 1 ? set5GamesWon.get(1) : null),
                     teamIndex == 0 ? aces.get(0) : aces.get(1),
                     teamIndex == 0 ? doubleFaults.get(0) : doubleFaults.get(1),
                     teamIndex == 0 ? 1 : 2  // Team number

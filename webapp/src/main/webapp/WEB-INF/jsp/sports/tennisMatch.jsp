@@ -37,7 +37,14 @@
                     <img src="<spring:url value='${pageContext.request.contextPath}/images'/>" alt="Player 1">
                 </div>
                 <div class="player-info">
-                    <h3><c:out value="${player1.user.firstName} ${player1.user.lastName}"/></h3>
+                    <c:choose>
+                        <c:when test="${ empty player1.user.firstName}">
+                            <h3><c:out value="${player1.user.mail}"/></h3>
+                        </c:when>
+                        <c:otherwise>
+                            <h3><c:out value="${player1.user.firstName} ${player1.user.lastName}"/></h3>
+                        </c:otherwise>
+                    </c:choose>
                 </div>
             </div>
         </c:forEach>
@@ -50,7 +57,14 @@
                     <img src="<spring:url value='${pageContext.request.contextPath}/images'/>" alt="Player 2">
                 </div>
                 <div class="player-info">
-                    <h3><c:out value="${player2.user.firstName} ${player2.user.lastName}"/></h3>
+                    <c:choose>
+                        <c:when test="${ empty player2.user.firstName}">
+                            <h3><c:out value="${player2.user.mail}"/></h3>
+                        </c:when>
+                        <c:otherwise>
+                            <h3><c:out value="${player2.user.firstName} ${player2.user.lastName}"/></h3>
+                        </c:otherwise>
+                    </c:choose>
                 </div>
             </div>
         </c:forEach>
@@ -76,6 +90,8 @@
                             <form:input path="userId[${status.index}]" type="hidden" value="${player.user.u_id}"/>
                         </c:forEach>
                         <form:input path="set1GamesWon[0]" type="number" min="0" max="7" class="p1-score"/>
+                        <form:errors path="set1GamesWon[0]" cssClass="formError" element="p" />
+
                     </div>
                     <div class="player-score">
                         <label>Team 2</label>
@@ -83,6 +99,7 @@
                             <form:input path="userId[${team1.size() + status.index}]" type="hidden" value="${player.user.u_id}"/>
                         </c:forEach>
                         <form:input path="set1GamesWon[1]" type="number" min="0" max="7" class="p2-score"/>
+                        <form:errors path="set1GamesWon[1]" cssClass="formError" element="p" />
                     </div>
                 </div>
             </div>
@@ -95,10 +112,13 @@
                     <div class="player-score">
                         <label>Team 1</label>
                         <form:input path="set2GamesWon[0]" type="number" min="0" max="7" class="p1-score"/>
+                        <form:errors path="set2GamesWon[0]" cssClass="formError" element="p" />
                     </div>
                     <div class="player-score">
                         <label>Team 2</label>
                         <form:input path="set2GamesWon[1]" type="number" min="0" max="7" class="p2-score"/>
+                        <form:errors path="set2GamesWon[1]" cssClass="formError" element="p" />
+
                     </div>
                 </div>
             </div>
@@ -115,20 +135,25 @@
                     <div class="stat">
                         <label>Aces - Team 1</label>
                         <form:input path="aces[0]" type="number" min="0" max="35"/>
+                        <form:errors path="aces[0]" cssClass="formError" element="p" />
+
                     </div>
                     <div class="stat">
                         <label>Aces - Team 2</label>
                         <form:input path="aces[1]" type="number" min="0" max="35"/>
+                        <form:errors path="aces[1]" cssClass="formError" element="p" />
                     </div>
                 </div>
                 <div class="stat-group">
                     <div class="stat">
                         <label>Double Faults - Team 1</label>
                         <form:input path="doubleFaults[0]" type="number" min="0" max="35"/>
+                        <form:errors path="doubleFaults[0]" cssClass="formError" element="p" />
                     </div>
                     <div class="stat">
                         <label>Double Faults - Team 2</label>
                         <form:input path="doubleFaults[1]" type="number" min="0" max="35"/>
+                        <form:errors path="doubleFaults[1]" cssClass="formError" element="p" />
                     </div>
                 </div>
             </div>
@@ -142,12 +167,11 @@
 </form:form>
 
 <script>
-    // Track current set number (starting with 3 since Sets 1-2 are already displayed)
     let currentSet = 3;
     const maxSets = 5;
 
     // Add more sets dynamically
-    document.getElementById('addSetBtn').addEventListener('click', function() {
+    document.getElementById('addSetBtn').addEventListener('click', function () {
         if (currentSet <= maxSets) {
             const setsContainer = document.getElementById('sets-container');
 
@@ -155,19 +179,21 @@
             setDiv.className = 'set';
 
             setDiv.innerHTML = `
-            <div class="set-header">
-                <span>Set \${currentSet}</span>
+        <div class="set-header">
+            <span>Set \${currentSet}</span>
+        </div>
+        <div class="set-scores">
+            <div class="player-score">
+                <label>Team 1</label>
+                <input type="number" name="set\${currentSet}GamesWon[0]" min="0" max="7" class="p1-score" value="0"/>
+                <p class="formError" id="error-set\${currentSet}-t1"></p>
             </div>
-            <div class="set-scores">
-                <div class="player-score">
-                    <label>Team 1</label>
-                    <input type="number" name="set\${currentSet}GamesWon[0]" min="0" max="7" class="p1-score"/>
-                </div>
-                <div class="player-score">
-                    <label>Team 2</label>
-                    <input type="number" name="set\${currentSet}GamesWon[1]" min="0" max="7" class="p2-score"/>
-                </div>
+            <div class="player-score">
+                <label>Team 2</label>
+                <input type="number" name="set\${currentSet}GamesWon[1]" min="0" max="7" class="p2-score" value="0"/>
+                <p class="formError" id="error-set\${currentSet}-t2"></p>
             </div>
+        </div>
         `;
 
             setsContainer.appendChild(setDiv);
@@ -181,7 +207,7 @@
     });
 
     // For doubles matches, automatically add team member data
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         const isDoubles = document.getElementById('isDoubles').value === 'true';
 
         if (isDoubles) {
@@ -191,12 +217,16 @@
     });
 
     function disableSubmitButton(form) {
+        console.log("funciona el boton");
         const submitButton = form.querySelector('.submit-btn');
         if (submitButton) {
             submitButton.disabled = true;
         }
         return true;
     }
+    document.getElementById('cancelFormBtn').addEventListener('click', function() {
+        window.history.back();
+    });
 </script>
 </body>
 </html>

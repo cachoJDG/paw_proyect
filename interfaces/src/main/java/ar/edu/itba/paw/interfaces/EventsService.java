@@ -30,12 +30,12 @@ public interface EventsService {
 
     List<UserWithStats> getAlldata(long eventId);
 
-    Map<Integer, List<UserWithStats>> getTeamsWithStats(long eventId);
+    Map<Integer, List<UserWithStats>> getTeamsWithStats(long eventId, Sports sports);
 
     void savePlayerStats(long eventId,UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 
     void saveTennisPlayerStats(long eventId,
-                               List<UUID> userIds,
+                               List<String> userIds,
                                List<Integer> set1GamesWon,
                                List<Integer> set2GamesWon,
                                List<Integer> set3GamesWon,

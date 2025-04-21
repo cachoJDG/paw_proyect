@@ -38,9 +38,17 @@ public class PersistanceUtils {
 
 
     public static User getUserFromRs(ResultSet rs, int rowNum) throws SQLException {
-        return new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),
-                rs.getString("firstname"), rs.getString("lastname"), rs.getObject("birthdate", java.time.LocalDate.class), rs.getString("gender"),
-                rs.getString("u_language"), rs.getLong("image_id"));
+        return new User(
+                rs.getString("mail"),
+                rs.getObject("user_id", UUID.class),
+                rs.getString("password"),
+                rs.getString("firstname"),
+                rs.getString("lastname"),
+                rs.getObject("birthdate", LocalDate.class),
+                rs.getString("gender"),
+                rs.getString("u_language"),
+                rs.getLong("image_id")
+        );
     }
 
 
@@ -57,25 +65,31 @@ public class PersistanceUtils {
     }
 
     public static Football_Event getFootballEventFromRs(ResultSet rs, int rowNum) throws SQLException {
-        return new Football_Event(rs.getLong("ev_id"),
-                rs.getObject("u_id", UUID.class),
+        return new Football_Event(
+                rs.getLong("futbol_ev_id"),
+                rs.getObject("futbol_u_id", UUID.class),
                 rs.getInt("goals"),
                 rs.getInt("assists"),
-                rs.getInt("team"),
+                rs.getInt("futbol_team"),
                 rs.getString("card_status"),
-                rs.getInt("minutes_played"));
+                rs.getInt("minutes_played")
+        );
+
     }
     public static Tennis_Match getTennisMatchFromRs(ResultSet rs, int rowNum) throws SQLException {
-        return new Tennis_Match(rs.getLong("ev_id"),
-                rs.getObject("u_id", UUID.class),
-                rs.getInt("set_1_games_won"),
-                rs.getInt("set_2_games_won"),
-                rs.getInt("set_3_games_won"),
-                rs.getInt("set_4_games_won"),
-                rs.getInt("set_5_games_won"),
+        return new Tennis_Match(
+                rs.getLong("tennis_ev_id"),
+                rs.getObject("tennis_u_id", UUID.class),
+                rs.getObject("set_1_games_won", Integer.class),
+                rs.getObject("set_2_games_won", Integer.class),
+                rs.getObject("set_3_games_won", Integer.class),
+                rs.getObject("set_4_games_won", Integer.class),
+                rs.getObject("set_5_games_won", Integer.class),
                 rs.getInt("aces"),
                 rs.getInt("double_faults"),
-                rs.getInt("team"));
+                rs.getInt("tennis_team")
+        );
+
     }
     public static final RowMapper<SessionStats> SESSION_STATS_MAPPER = (rs, rowNum) -> {
         SessionStats stats = new SessionStats();
@@ -91,6 +105,24 @@ public class PersistanceUtils {
         stats.setWins(rs.getInt("wins"));
         stats.setDefeats(rs.getInt("defeats"));
         stats.setWinrate(rs.getDouble("winrate"));
+
+        return stats;
+    };
+
+    public static final RowMapper<SessionTennisStats> SESSION_TENNIS_STATS_MAPPER = (rs, rowNum) -> {
+        SessionTennisStats stats = new SessionTennisStats();
+        stats.setU_id(rs.getObject("u_id", UUID.class));
+        stats.setSet1GamesWon(rs.getInt("set_1_games_won"));
+        stats.setSet2GamesWon(rs.getInt("set_2_games_won"));
+        stats.setSet3GamesWon(rs.getInt("set_3_games_won"));
+        stats.setSet4GamesWon(rs.getInt("set_4_games_won"));
+        stats.setSet5GamesWon(rs.getInt("set_5_games_won"));
+        stats.setAces(rs.getInt("aces"));
+//        stats.setDouble_faults(rs.getInt("double_faults"));
+//        stats.setParticipations(rs.getInt("participations"));
+//        stats.setWins(rs.getInt("wins"));
+//        stats.setDefeats(rs.getInt("defeats"));
+//        stats.setWinrate(rs.getDouble("winrate"));
 
         return stats;
     };

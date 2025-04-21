@@ -10,6 +10,8 @@ import ar.edu.itba.paw.webapp.form.EventsCreateForm;
 import ar.edu.itba.paw.webapp.form.FStatsForm;
 import ar.edu.itba.paw.webapp.form.TStatsForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -30,6 +32,8 @@ public class EventsController {
     private final SessionService sessionService;
     private final UserService userService;
     private static final int NO_WINNERS = 0;
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(EventsController.class);
 
     @Autowired
     public EventsController(EventsService eventsService, SessionService sessionService, MailService mailService,
@@ -320,7 +324,7 @@ public class EventsController {
         }
 
         // Get teams to determine if it's doubles or singles
-        Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId);
+        Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
         boolean isDoubles = peopleWithStats.get(1).size() > 1 || peopleWithStats.get(2).size() > 1;
 
         // If it's doubles, copy stats for teammates
@@ -372,7 +376,7 @@ public class EventsController {
         else{
             mav.addObject("loggedUser", null);
         }
-        Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId);
+        Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.FOOTBALL);
 
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
@@ -387,7 +391,8 @@ public class EventsController {
         mav.addObject("event", eventId);
         mav.addObject("sessionId", sessionId);
         mav.addObject("tStatsForm", tStatsForm != null ? tStatsForm : new TStatsForm());
-        Map<Integer,List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId);
+        Map<Integer,List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
+        LOGGER.info("peopleWithStats: {}", peopleWithStats);
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
         if(loggedUser.isPresent()){
