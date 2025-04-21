@@ -19,9 +19,13 @@ public class EventsServiceImpl implements EventsService {
 
 
     @Override
-    public TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId) {
-
-        Map<Integer,List<User>> teams = eventsDao.getTeams(eventId);
+    public TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId, Sports sports) {
+        Map<Integer,List<User>> teams;
+        if(Sports.TENNIS.equals(sports)){
+            teams = eventsDao.getTeamsTennis(eventId);
+        }else {
+            teams = eventsDao.getTeams(eventId);
+        }
         List<User> team1      = new ArrayList<>(teams.getOrDefault(1, List.of()));
         List<User> team2      = new ArrayList<>(teams.getOrDefault(2, List.of()));
         List<User> unassigned = new ArrayList<>(teams.getOrDefault(0, List.of()));

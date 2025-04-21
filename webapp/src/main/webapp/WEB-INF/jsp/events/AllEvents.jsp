@@ -67,7 +67,7 @@
                 <!-- Fixed group component -->
                 <div class="group-component-container">
                     <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
-                                      isUserInSession="${isUserInSession}"/>
+                                      isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}"/>
                 </div>
             </div>
 
@@ -110,7 +110,7 @@
                 <!-- Fixed group component -->
                 <div class="group-component-container">
                     <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
-                                      isUserInSession="${isUserInSession}"/>
+                                      isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}"/>
                 </div>
             </div>
 
@@ -129,6 +129,9 @@
                                 <h2 class="stats-title">Stats for Session ID: ${sessionId}</h2>
 
                                 <c:choose>
+                                    <c:when test="${not empty t_stats}">
+
+                                    </c:when>
                                     <c:when test="${not empty s_stats}">
                                         <div class="stats-table-wrapper">
                                             <table class="stats-table">
@@ -174,7 +177,7 @@
                 <!-- Fixed group component -->
                 <div class="group-component-container">
                     <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
-                                      isUserInSession="${isUserInSession}"/>
+                                      isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}"/>
                 </div>
             </div>
         </li>

@@ -49,7 +49,7 @@ public interface EventsService {
 
     Optional<Events> getEventDetails(long eventId);
 
-    TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId);
+    TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId, Sports sports);
 
 }
 

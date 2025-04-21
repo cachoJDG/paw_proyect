@@ -18,9 +18,9 @@ import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
 import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/session/{sessionId}/events")
@@ -74,12 +74,13 @@ public class EventsController {
             mav.addObject("isSessionFull",session.getCurrent_players()==session.getMax_players());
 
             mav.addObject("s_stats", sessionService.getSessionStats(sessionId));
+//            mav.addObject("t_stats", sessionService.getTennisSessionStats(sessionId));
 
         });
 
         // Agregar la fecha actual al modelo
-        java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        String currentTimeStr = sdf.format(new java.util.Date());
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        String currentTimeStr = sdf.format(new Date());
         mav.addObject("currentTimeStr", currentTimeStr);
 
         return mav;
@@ -102,28 +103,39 @@ public class EventsController {
         ModelAndView mav = new ModelAndView("events/TeamAssignment");
         mav.addObject("sessionId", sessionId);
         mav.addObject("eventId",  eventId);
-        Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
 
-        if(loggedUser.isPresent()){
-            Optional<User> user = userService.findUserById(loggedUser.get().getU_id());
-            user.ifPresent(u -> mav.addObject("loggedUser", u));}
-        else{
-            mav.addObject("loggedUser", null);
+        Optional<PawAuthUser> loggedUserOpt = WebappUtils.getOptionalLoggedUser();
+        TeamAssignment ta = null;
+
+        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
+        if (detailsOpt.isPresent() && loggedUserOpt.isPresent()) {
+            Session session = detailsOpt.get().getSession();
+            UUID userId = loggedUserOpt.get().getU_id();
+            if (session.getSport() == Sports.TENNIS) {
+                ta = eventsService.buildTeamAssignment(eventId, userId, Sports.TENNIS);
+            } else {
+                ta = eventsService.buildTeamAssignment(eventId, userId, Sports.FOOTBALL);
+            }
         }
+
+        loggedUserOpt.flatMap(user -> userService.findUserById(user.getU_id()))
+                .ifPresentOrElse(
+                        user -> mav.addObject("loggedUser", user),
+                        ()   -> mav.addObject("loggedUser", null)
+                );
 
         eventsService.getEventDetails(eventId)
                 .ifPresent(e -> mav.addObject("event", e));
 
-        TeamAssignment ta = eventsService.buildTeamAssignment(
-                eventId,
-                WebappUtils.getLoggedUser().getU_id());
-
-        mav.addObject("team1",     ta.getTeam1());
-        mav.addObject("team2",     ta.getTeam2());
-        mav.addObject("unasigned", ta.getUnassigned());
+        if (ta != null) {
+            mav.addObject("team1", ta.getTeam1());
+            mav.addObject("team2", ta.getTeam2());
+            mav.addObject("unasigned", ta.getUnassigned());
+        }
 
         return mav;
     }
+
 
 
     @RequestMapping(value = "/{eventId}", method = RequestMethod.POST)
@@ -137,13 +149,6 @@ public class EventsController {
                 .map(Session::getSport)
                 .orElse(null);
 
-//          NO SABEMOS PQ SE USA ESTO EL QUE SABE QUE LO CAMBIE Y AVISE AL RESTO
-//        // Primero verificar si el usuario está en la sesión
-//        if (!sessionService.isUserJoinedInSession(WebappUtils.getLoggedUser().getU_id(), sessionId)) {
-//            // Si no está en la sesión, lo agregamos
-//            sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);
-//            return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-//        }
 
         // Si ya está en la sesión, verificar si está en el evento
         if (eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) {

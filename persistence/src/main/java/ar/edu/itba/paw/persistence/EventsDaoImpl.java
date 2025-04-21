@@ -286,7 +286,35 @@ public class EventsDaoImpl implements EventsDao {
     """, eventId, userId, set1, set2, set3, set4, set5, aces, doubleFaults, team);
     }
 
+    @Override
+    public Map<Integer, List<User>> getTeamsTennis(long eventId) {
+        String sql = """
+                SELECT * from event_tennis_stats as ets join user_accounts as ua on ets.u_id = ua.u_id
+                WHERE ets.ev_id = ? ORDER BY ets.team
+                """;
+        List<UsersWithTeam> usersWithTeam = jdbcTemplate.query(
+                sql,new Object[]{eventId},(rs,rn) -> {
+                    return new UsersWithTeam(
+                            rs.getInt("team"),
+                            PersistanceUtils.getUserFromRs(rs,rn)
+                    );
+                }
+        );
 
+        Map<Integer, List<User>> teams = new HashMap<>();
+        for (UsersWithTeam pair : usersWithTeam) {
+            int team = pair.getTeam();
+            User user = pair.getUser();
+            List<User> teamList = teams.get(team);
+            if (teamList == null) {
+                teamList = new ArrayList<>();
+            }
+            teamList.add(user);
+            teams.put(team, teamList);
+        }
+
+        return teams;
+    }
 
 
     @Override
@@ -326,6 +354,10 @@ public class EventsDaoImpl implements EventsDao {
 
 
     }
+
+    //TENGO Q CREAR UNO PARA TENNIS SIN Q SE ROMPA
+
+
 //    //esto capaz puede ser estatico a cada deporte pero por las dudas cada evento guarda
 //    //cuantos equipos tiene
 //    private int getNTeams(UUID eventId) {
