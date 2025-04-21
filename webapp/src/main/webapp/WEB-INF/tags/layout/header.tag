@@ -27,11 +27,13 @@
                     <c:choose>
                         <c:when test="${!empty user.firstName}">
                             <span class="user-email on-primary-color">
-                                <spring:message code="user.greeting" arguments="${user.firstName}" />
+                                <c:set var="safeFirstName"><c:out value="${user.firstName}"/></c:set>
+                                <spring:message code="user.greeting" arguments="${safeFirstName}" />
                             </span>
                         </c:when>
                         <c:otherwise>
                             <span class="user-email on-primary-color">
+
                             <spring:message code="user.greeting" arguments="${user.mail}" />
                              </span>
                         </c:otherwise>

@@ -97,8 +97,10 @@
                     <div>
                         <div class="details-tab-group-info">
                             <c:out value="${s_description}"/> <br/>
-                            <spring:message code="session.details.location" arguments="${s_location}"/><br/>
-                            <spring:message code="session.details.date" arguments="${s_date_created}"/><br/>
+                            <c:set var="safeLocation"><c:out value="${s_location}"/></c:set>
+                            <c:set var="safeDateCreated"><c:out value="${s_date_created}"/></c:set>
+                            <spring:message code="session.details.location" arguments="${safeLocation}"/><br/>
+                            <spring:message code="session.details.date" arguments="${safeDateCreated}"/><br/>
                             <span class="uk-badge players-badge primary-color"><c:out value ="${s_players}/${s_maxPlayers}"/> <span uk-icon="icon: users; ratio: 1"></span></span>
                         </div>
 
