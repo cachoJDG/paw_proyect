@@ -62,12 +62,12 @@ public class ImageController {
         try {
             UUID userUUID = UUID.fromString(userId);
             if (image.isEmpty()) {
-                return new ModelAndView("redirect:/profile/");
+                return new ModelAndView("redirect:/profile/" + userId);
             }
             imageService.uploadProfileImage(userUUID, image);
-            return new ModelAndView("redirect:/profile/");
+            return new ModelAndView("redirect:/profile/" + userId);
         } catch (IllegalArgumentException e) {
-            return new ModelAndView("redirect:/profile/");
+            return new ModelAndView("redirect:/profile/" + userId);
         }
     }
 
