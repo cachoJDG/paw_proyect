@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.services;
 
-
 import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.persistenceinterface.ImageDao;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +12,6 @@ import java.util.UUID;
 
 @Service
 public class ImageServiceImpl implements ImageService {
-
 
     ImageDao imageDao;
 
@@ -29,8 +27,7 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     public byte[] getSessionImage(long sessionId) {
-       byte [] img = imageDao.getSessionImage(sessionId);
-       return img;
+        return imageDao.getSessionImage(sessionId);
     }
 
     @Override
@@ -40,7 +37,6 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     public byte[] getUserImage(UUID userId) {
-        byte [] img = imageDao.getUserImage(userId);
-        return img;
+        return imageDao.getUserImage(userId);
     }
 }

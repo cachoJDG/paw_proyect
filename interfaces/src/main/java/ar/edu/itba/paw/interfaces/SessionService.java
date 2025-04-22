@@ -42,5 +42,7 @@ public interface SessionService {
 
     List<SessionStats> getSessionStats(long sessionId);
 
-//    List<SessionTennisStats> getTennisSessionStats(long sessionId);
+    List<UserWithSessionStats> getSessionStatsWithUser(long sessionId);
+
+
 }

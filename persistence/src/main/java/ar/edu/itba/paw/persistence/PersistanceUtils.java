@@ -96,11 +96,11 @@ public class PersistanceUtils {
 
         stats.setS_id(rs.getLong("s_id"));
         stats.setU_id(rs.getObject("u_id", UUID.class));
-        stats.setGoals(rs.getInt("goals"));
-        stats.setAssists(rs.getInt("assists"));
-        stats.setMinutes_played(rs.getInt("minutes_played"));
-        stats.setYellow_cards(rs.getInt("yellow_cards"));
-        stats.setRed_cards(rs.getInt("red_cards"));
+//        stats.setGoals(rs.getInt("goals"));
+//        stats.setAssists(rs.getInt("assists"));
+//        stats.setMinutes_played(rs.getInt("minutes_played"));
+//        stats.setYellow_cards(rs.getInt("yellow_cards"));
+//        stats.setRed_cards(rs.getInt("red_cards"));
         stats.setParticipations(rs.getInt("participations"));
         stats.setWins(rs.getInt("wins"));
         stats.setDefeats(rs.getInt("defeats"));
@@ -127,4 +127,7 @@ public class PersistanceUtils {
         return stats;
     };
 
+    public static UserWithSessionStats getSessionStatsWithUser(ResultSet rs, int rw) throws SQLException {
+        return new UserWithSessionStats(USER_MAPPER.mapRow(rs, rw),SESSION_STATS_MAPPER.mapRow(rs, rw));
+    }
 }

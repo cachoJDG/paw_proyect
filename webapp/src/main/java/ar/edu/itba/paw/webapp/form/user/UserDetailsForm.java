@@ -21,6 +21,7 @@ public class UserDetailsForm {
         @DateTimeFormat(pattern = "dd/MM/yyyy")
         private LocalDate birthDate;
 
+        @Size( max = 50)
         private String gender;
 
         /// TODO implement language

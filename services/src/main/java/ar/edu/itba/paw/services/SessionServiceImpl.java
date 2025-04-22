@@ -97,8 +97,9 @@ public class SessionServiceImpl implements SessionService {
     public List<SessionStats> getSessionStats(long sessionId) {
         return sessionDao.getSessionStats(sessionId);
     }
-//    @Override
-//    public List<SessionTennisStats> getTennisSessionStats(long sessionId) {
-//        return sessionDao.getTennisSessionStats(sessionId);
-//    }
+
+    @Override
+    public List<UserWithSessionStats> getSessionStatsWithUser(long sessionId) {
+        return sessionDao.getSessionStatsWithUser(sessionId);
+    }
 }

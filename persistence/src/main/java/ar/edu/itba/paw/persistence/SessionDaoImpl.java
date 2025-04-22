@@ -109,11 +109,10 @@ public class SessionDaoImpl implements SessionDao {
         return jdbcTemplate.query("SELECT * FROM session_user_stats WHERE s_id = ?", new Object[]{sessionId}, PersistanceUtils.SESSION_STATS_MAPPER);
     }
 
-    //VER DE CAMBIAR ESTO Y HACER EL ANALISIS EN JAVA SI NO PUEDO LA VISTA
-//    @Override
-//    public List<SessionTennisStats> getTennisSessionStats(long sessionId) {
-//        return jdbcTemplate.query("SELECT * FROM event_tennis_stats WHERE s_id = ?", new Object[]{sessionId}, PersistanceUtils.SESSION_TENNIS_STATS_MAPPER);
-//    }
+    @Override
+    public List<UserWithSessionStats> getSessionStatsWithUser(long sessionId) {
+        return jdbcTemplate.query("SELECT * FROM session_user_stats as s join user_accounts as u on s.u_id = u.u_id WHERE s_id = ?", new Object[]{sessionId}, PersistanceUtils::getSessionStatsWithUser);
+    }
 
     @Autowired
     public SessionDaoImpl(final DataSource dataSource) {

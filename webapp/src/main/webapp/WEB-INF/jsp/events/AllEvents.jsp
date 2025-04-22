@@ -36,14 +36,22 @@
             <span uk-icon="icon: arrow-left"></span>
         </a>
     </div>
+    <div>
+        <h1 class="session-title">
+            <c:out value="${s_name}"/>
+        </h1>
+    </div>
     <ul uk-tab>
         <li class="uk-active"><a href="#">Matches</a></li>
         <li><a href="#">Details</a></li>
         <li><a href="#">Stats</a></li>
     </ul>
+
     <!-- Tab Content Switcher -->
     <ul class="uk-switcher">
+
         <!-- Tab Matches Content -->
+
         <li>
             <div class="uk-flex uk-flex-row uk-flex-between">
                 <div>
@@ -75,31 +83,37 @@
         </li>
 
         <!-- Tab Details Content -->
+
         <li>
             <div class="uk-flex uk-flex-row uk-flex-between">
                 <div>
                     <c:if test="${isCreator}">
                         <a href="<c:url value='/session/${sessionId}/events/create'/>"
-                           class="uk-button uk-button-primary join-btn create-match-btn">
-                            <spring:message code="event.create"/>
+                           class="pencil-button">
+                            <span uk-icon="icon: pencil"></span>
                         </a>
                     </c:if>
 
                     <div>
-                        <div>
+                        <div class="details-tab-group-info">
                             <c:out value="${s_description}"/> <br/>
-                            <spring:message code="session.details.location" arguments="${s_location}"/><br/>
-                            <spring:message code="session.details.date" arguments="${s_date_created}"/><br/>
-                            <spring:message code="session.details.players_joined" arguments="${s_players}, ${s_maxPlayers}"/><br/>
+                            <c:set var="safeLocation"><c:out value="${s_location}"/></c:set>
+                            <c:set var="safeDateCreated"><c:out value="${s_date_created}"/></c:set>
+                            <spring:message code="session.details.location" arguments="${safeLocation}"/><br/>
+                            <spring:message code="session.details.date" arguments="${safeDateCreated}"/><br/>
+                            <span class="uk-badge players-badge primary-color"><c:out value ="${s_players}/${s_maxPlayers}"/> <span uk-icon="icon: users; ratio: 1"></span></span>
                         </div>
+
                         <h1><spring:message code="session.details.members"/></h1>
+
                         <div>
                             <c:forEach var="user" items="${playersList}">
                                 <div class="uk-margin-bottom uk-flex-row uk-flex-between">
 <%--                                    <t:userCard user="${user}" sessionId="${sessionId}"/>--%>
                                     <img src="<spring:url value='${pageContext.request.contextPath}/images/users/${user.u_id}'/>"
                                          alt="Fallback image"
-                                         width="100" height="100"
+                                         width="55" height="55"
+                                         style="border-radius: 50%; object-fit: cover; margin-right: 10px"
                                          onerror="this.onerror=null; this.src='<spring:url value='${pageContext.request.contextPath}/images/logo.png' />';"/>
                                     <c:out value="${user.mail}"/>
                                 </div>
@@ -107,78 +121,60 @@
                         </div>
                     </div>
                 </div>
+
                 <!-- Fixed group component -->
                 <div class="group-component-container">
                     <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
                                       isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}"/>
                 </div>
             </div>
-
         </li>
 
-
-        <!-- TODO PROPER FORMAT AND DISPLAY -->
-
         <!-- Tab Stats Content -->
+
         <li>
-            <div class="uk-flex uk-flex-row uk-flex-between">
-                <div>
-                    <div>
-                        <div>
-                            <div class="container">
-                                <h2 class="stats-title">Stats for Session ID: ${sessionId}</h2>
+            <div class="uk-overflow-auto">
+                <h2 class="stats-title"><spring:message code="session.stats.title"/></h2>
+                <c:choose>
+                    <c:when test="${not empty s_userWithStats}">
+                        <table class="uk-table uk-table-divider uk-table-striped">
+                            <thead>
+                            <tr class="primary-color ">
+                                <th class="on-primary-color"><spring:message code="session.stats.userMail"/></th>
+                                <th class="on-primary-color"><spring:message code="session.stats.goals"/></th>
+                                <th class="on-primary-color"><spring:message code="session.stats.assists"/></th>
+                                <th class="on-primary-color"><spring:message code="session.stats.yellow_cards"/></th>
+                                <th class="on-primary-color"><spring:message code="session.stats.red_cards"/></th>
+                                <th class="on-primary-color"><spring:message code="session.stats.wins"/></th>
+                                <th class="on-primary-color"><spring:message code="session.stats.defeats"/></th>
+                                <th class="on-primary-color"><spring:message code="session.stats.winrate"/></th>
+                                <th class="on-primary-color"><spring:message code="session.stats.participations"/></th>
+                            </tr>
+                            </thead>
 
-                                <c:choose>
-                                    <c:when test="${not empty t_stats}">
-
-                                    </c:when>
-                                    <c:when test="${not empty s_stats}">
-                                        <div class="stats-table-wrapper">
-                                            <table class="stats-table">
-                                                <thead>
-                                                <tr>
-                                                    <th>Player</th>
-                                                    <th>Goals</th>
-                                                    <th>Assists</th>
-                                                    <th>Yellow Cards</th>
-                                                    <th>Red Cards</th>
-                                                    <th>Wins</th>
-                                                    <th>Defeats</th>
-                                                    <th>WinRate (%)</th>
-                                                    <th>Participations</th>
-                                                </tr>
-                                                </thead>
-                                                <tbody>
-                                                <c:forEach var="stat" items="${s_stats}">
-                                                    <tr>
-                                                        <td>${stat.u_id}</td>
-                                                        <td>${stat.goals}</td>
-                                                        <td>${stat.assists}</td>
-                                                        <td>${stat.yellow_cards}</td>
-                                                        <td>${stat.red_cards}</td>
-                                                        <td>${stat.wins}</td>
-                                                        <td>${stat.defeats}</td>
-                                                        <td>${stat.winrate}</td>
-                                                        <td>${stat.participations}</td>
-                                                    </tr>
-                                                </c:forEach>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </c:when>
-                                    <c:otherwise>
-                                        <p>No stats found for this session.</p>
-                                    </c:otherwise>
-                                </c:choose>
-                            </div>
+                            <tbody>
+                            <c:forEach var="stat" items="${s_userWithStats}">
+                                <tr>
+                                    <td class="uk-text-bold uk-text-primary"><c:out value="${stat.user.mail}"/></td>
+                                    <td><c:out value="${stat.sessionStats.goals}"/></td>
+                                    <td><c:out value="${stat.sessionStats.assists}"/></td>
+                                    <td><c:out value="${stat.sessionStats.yellow_cards}"/></td>
+                                    <td><c:out value="${stat.sessionStats.red_cards}"/></td>
+                                    <td><c:out value="${stat.sessionStats.wins}"/></td>
+                                    <td><c:out value="${stat.sessionStats.defeats}"/></td>
+                                    <td><c:out value="${stat.sessionStats.winrate}"/>%</td>
+                                    <td><c:out value="${stat.sessionStats.participations}"/></td>
+                                </tr>
+                            </c:forEach>
+                            </tbody>
+                        </table>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="uk-alert-primary uk-padding" uk-alert>
+                            <p><spring:message code="session.stats.noStats"/></p>
                         </div>
-                    </div>
-                </div>
-                <!-- Fixed group component -->
-                <div class="group-component-container">
-                    <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
-                                      isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}"/>
-                </div>
+                    </c:otherwise>
+                </c:choose>
             </div>
         </li>
     </ul>

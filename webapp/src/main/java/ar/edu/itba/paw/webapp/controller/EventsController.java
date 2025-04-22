@@ -31,7 +31,6 @@ public class EventsController {
     private final SessionService sessionService;
     private final UserService userService;
     private static final int NO_WINNERS = 0;
-
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsController.class);
 
     @Autowired
@@ -60,6 +59,8 @@ public class EventsController {
             mav.addObject("isUserInSession", false);
             mav.addObject("loggedUser", null);
         }
+        List<UserWithSessionStats> usersWithStats = sessionService.getSessionStatsWithUser(sessionId);
+
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
         mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId));
         mav.addObject("playersList", sessionService.getSesionParticipants(sessionId));
@@ -74,10 +75,15 @@ public class EventsController {
             mav.addObject("s_maxPlayers", session.getMax_players());
             mav.addObject("s_description", session.getDescription());
             mav.addObject("s_players", session.getCurrent_players());
+            mav.addObject("s_name",session.getGroupName());
             mav.addObject("isSessionFull",session.getCurrent_players()==session.getMax_players());
 
-            mav.addObject("s_stats", sessionService.getSessionStats(sessionId));
-//            mav.addObject("t_stats", sessionService.getTennisSessionStats(sessionId));
+
+            for (UserWithSessionStats userWithSessionStats : usersWithStats) {
+                LOGGER.info("UserName {} with stats {} ",userWithSessionStats.getUser().getMail(), userWithSessionStats.getSessionStats());
+            }
+            mav.addObject("s_userWithStats", usersWithStats);
+
 
         });
 
@@ -336,7 +342,6 @@ public class EventsController {
         mav.addObject("event", eventDetails.orElse(null));
         mav.addObject("sessionId", sessionId);
 
-        /// todo add event Name
         mav.addObject("eventId", eventId);
         if(loggedUser.isPresent()){
             Optional<User> user = userService.findUserById(loggedUser.get().getU_id());

@@ -2,8 +2,8 @@ package ar.edu.itba.paw.models;
 
 import java.util.UUID;
 
-public class SessionTennisStats {
-    private UUID u_id;
+public class SessionTennisStats extends SessionStats {
+
     private int set1GamesWon;
     private int set2GamesWon;
     private int set3GamesWon;
@@ -11,18 +11,7 @@ public class SessionTennisStats {
     private int set5GamesWon;
     private int aces;
     private int doubleFaults;
-    private int win;
-    private int defeats;
-    private int winRate;
-    private int participations;
 
-    public UUID getU_id() {
-        return u_id;
-    }
-
-    public void setU_id(UUID u_id) {
-        this.u_id = u_id;
-    }
 
     public int getSet1GamesWon() {
         return set1GamesWon;
@@ -80,35 +69,5 @@ public class SessionTennisStats {
         this.doubleFaults = doubleFaults;
     }
 
-    public int getWin() {
-        return win;
-    }
 
-    public void setWin(int win) {
-        this.win = win;
-    }
-
-    public int getDefeats() {
-        return defeats;
-    }
-
-    public void setDefeats(int defeats) {
-        this.defeats = defeats;
-    }
-
-    public int getWinRate() {
-        return winRate;
-    }
-
-    public void setWinRate(int winRate) {
-        this.winRate = winRate;
-    }
-
-    public int getParticipations() {
-        return participations;
-    }
-
-    public void setParticipations(int participations) {
-        this.participations = participations;
-    }
 }

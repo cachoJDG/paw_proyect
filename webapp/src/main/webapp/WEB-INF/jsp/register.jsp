@@ -77,7 +77,7 @@
                 <spring:message code="register.back.login" />
             </a>
         </div>
-        <div>
+        <div class="form-back-links uk-text-center uk-margin-top">
             <spring:message code="register.continue.browsing"/>
             <a href="${pageContext.request.contextPath}/" class="text-primary-color">
                 <spring:message code="register.go.home"/>
