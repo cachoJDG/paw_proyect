@@ -95,27 +95,16 @@ FROM event_futbol_stats eft
          JOIN event_sport es ON eft.ev_id = es.ev_id
 GROUP BY eft.u_id;
 
-CREATE OR REPLACE VIEW session_user_stats AS
-SELECT *
-FROM (
+CREATE OR REPLACE VIEW sessionFootball_user_stats AS
          -- === FÚTBOL STATS ===
          SELECT
              es.s_id,
              eft.u_id,
-             'futbol'::TEXT AS sport,
-
              SUM(eft.goals) AS goals,
              SUM(eft.assists) AS assists,
              SUM(eft.minutes_played) AS minutes_played,
              SUM(CASE WHEN eft.card_status = 'yellow' THEN 1 ELSE 0 END) AS yellow_cards,
              SUM(CASE WHEN eft.card_status = 'red' THEN 1 ELSE 0 END) AS red_cards,
-
-             0 AS games_won,
-             0 AS games_lost,
-             0 AS sets_won,
-             0 AS sets_lost,
-             0 AS aces,
-             0 AS double_faults,
 
              COUNT(*) AS participations,
              SUM(CASE WHEN eft.team = es.win_team THEN 1 ELSE 0 END) AS wins,
@@ -130,22 +119,13 @@ FROM (
 
          FROM event_futbol_stats eft
                   JOIN event_sport es ON eft.ev_id = es.ev_id
-         GROUP BY es.s_id, eft.u_id
+         GROUP BY es.s_id, eft.u_id;
 
-         UNION ALL
-
+CREATE OR REPLACE VIEW sessionTennis_user_stats AS
          -- === TENNIS STATS ===
          SELECT
              es.s_id,
              ets.u_id,
-             'tenis'::TEXT AS sport,
-
-             0 AS goals,
-             0 AS assists,
-             0 AS minutes_played,
-             0 AS yellow_cards,
-             0 AS red_cards,
-
              -- Tennis-specific
              SUM(
                      COALESCE(ets.set_1_games_won, 0) +
@@ -196,6 +176,4 @@ FROM (
          FROM event_tennis_stats ets
                   JOIN event_sport es ON ets.ev_id = es.ev_id
                   JOIN event_tennis_stats opp ON ets.ev_id = opp.ev_id AND ets.u_id <> opp.u_id
-         GROUP BY es.s_id, ets.u_id
-     ) AS sub
-ORDER BY s_id, u_id;
+         GROUP BY es.s_id, ets.u_id;
