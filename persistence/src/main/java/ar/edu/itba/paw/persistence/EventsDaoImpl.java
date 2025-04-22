@@ -373,12 +373,14 @@ LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
                 """;
         List<UsersWithTeam> usersWithTeam = jdbcTemplate.query(
                 sql,new Object[]{eventId},(rs,rn) -> {
+                    LOGGER.debug("TENNIS TEAM RESULTSET: {}", rs);
                     return new UsersWithTeam(
                             rs.getInt("team"),
                             PersistanceUtils.getUserFromRs(rs,rn)
                     );
                 }
         );
+        LOGGER.debug("TENNIS TEAM LIST: {}", usersWithTeam);
 
         Map<Integer, List<User>> teams = new HashMap<>();
         for (UsersWithTeam pair : usersWithTeam) {

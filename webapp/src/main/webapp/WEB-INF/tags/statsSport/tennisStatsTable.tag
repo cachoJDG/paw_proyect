@@ -9,13 +9,14 @@
             <thead>
             <tr class="primary-color">
                 <th class="on-primary-color"><spring:message code="session.stats.userMail"/></th>
-<%--                <th class="on-primary-color"><spring:message code="session.stats.set1"/></th>--%>
-<%--                <th class="on-primary-color"><spring:message code="session.stats.set2"/></th>--%>
-<%--                <th class="on-primary-color"><spring:message code="session.stats.set3"/></th>--%>
-<%--                <th class="on-primary-color"><spring:message code="session.stats.set4"/></th>--%>
+                <th class="on-primary-color"><spring:message code="session.stats.gamesWon"/></th>
+                <th class="on-primary-color"><spring:message code="session.stats.gamesLost"/></th>
+                <th class="on-primary-color"><spring:message code="session.stats.setsWon"/></th>
+                <th class="on-primary-color"><spring:message code="session.stats.setsLost"/></th>
 <%--                <th class="on-primary-color"><spring:message code="session.stats.set5"/></th>--%>
-<%--                <th class="on-primary-color"><spring:message code="session.stats.aces"/></th>--%>
-<%--                <th class="on-primary-color"><spring:message code="session.stats.doubleFaults"/></th>--%>
+                <th class="on-primary-color"><spring:message code="session.stats.aces"/></th>
+                <th class="on-primary-color"><spring:message code="session.stats.doubleFaults"/></th>
+<%--                Son como los de futbol los de aca abajo--%>
                 <th class="on-primary-color"><spring:message code="session.stats.wins"/></th>
                 <th class="on-primary-color"><spring:message code="session.stats.defeats"/></th>
                 <th class="on-primary-color"><spring:message code="session.stats.winrate"/></th>
@@ -26,11 +27,11 @@
             <c:forEach var="stat" items="${statsList}">
                 <tr>
                     <td class="uk-text-bold uk-text-primary"><c:out value="${stat.user.mail}"/></td>
-                    <td><c:out value="${stat.sessionStats.set1GamesWon}"/></td>
-                    <td><c:out value="${stat.sessionStats.set2GamesWon}"/></td>
-                    <td><c:out value="${stat.sessionStats.set3GamesWon}"/></td>
-                    <td><c:out value="${stat.sessionStats.set4GamesWon}"/></td>
-                    <td><c:out value="${stat.sessionStats.set5GamesWon}"/></td>
+                    <td><c:out value="${stat.sessionStats.gamesWon}"/></td>
+                    <td><c:out value="${stat.sessionStats.gamesLost}"/></td>
+                    <td><c:out value="${stat.sessionStats.setsWon}"/></td>
+                    <td><c:out value="${stat.sessionStats.setsLost}"/></td>
+<%--                    <td><c:out value="${stat}"/></td>--%>
                     <td><c:out value="${stat.sessionStats.aces}"/></td>
                     <td><c:out value="${stat.sessionStats.doubleFaults}"/></td>
                     <td><c:out value="${stat.sessionStats.wins}"/></td>

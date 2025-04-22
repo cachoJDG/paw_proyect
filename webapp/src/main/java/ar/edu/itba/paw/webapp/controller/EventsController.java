@@ -62,6 +62,7 @@ public class EventsController {
         }
 
         List<UserWithSessionStats<SessionStats>> usersWithStats = sessionService.getSessionStatsWithUser(sessionId);
+        LOGGER.debug("USERS WITH STATS FOOTBALL OR TENNIS: {}", usersWithStats);
 
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
         mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId));

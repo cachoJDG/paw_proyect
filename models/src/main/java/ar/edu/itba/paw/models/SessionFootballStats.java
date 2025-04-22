@@ -19,6 +19,17 @@ public class SessionFootballStats extends SessionStats{
         this.red_cards = red_cards;
     }
 
+    @Override
+    public String toString() {
+        return super.toString() +"SessionFootballStats{" +
+                "goals=" + goals +
+                ", assists=" + assists +
+                ", minutes_played=" + minutes_played +
+                ", yellow_cards=" + yellow_cards +
+                ", red_cards=" + red_cards +
+                '}';
+    }
+
     public long getGoals() {
         return goals;
     }

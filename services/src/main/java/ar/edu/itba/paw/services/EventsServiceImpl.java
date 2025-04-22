@@ -5,6 +5,8 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -12,20 +14,24 @@ import java.sql.Timestamp;
 import java.util.*;
 import java.util.function.Function;
 
+
 @Service
 public class EventsServiceImpl implements EventsService {
     private final EventsDao eventsDao;
     private final SessionService sessionService;
     private final UserService userService;
-
+    private static final Logger LOGGER = LoggerFactory.getLogger(EventsServiceImpl.class);
 
     @Override
     public TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId, Sports sports) {
         Map<Integer,List<User>> teams;
         if(Sports.TENNIS.equals(sports)){
             teams = eventsDao.getTeamsTennis(eventId);
+            LOGGER.debug("TENNIS TEAMS : {}", teams);
+
         }else {
             teams = eventsDao.getTeams(eventId);
+            LOGGER.debug("FOOTBALL TEAMS : {}", teams);
         }
         List<User> team1      = new ArrayList<>(teams.getOrDefault(1, List.of()));
         List<User> team2      = new ArrayList<>(teams.getOrDefault(2, List.of()));

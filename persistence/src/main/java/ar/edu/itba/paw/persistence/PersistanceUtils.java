@@ -147,15 +147,14 @@ public class PersistanceUtils {
 //        stats.setWinrate(rs.getDouble("winrate"));
 
         return new SessionTennisStats(
-                rs.getInt("set_1_games_won"),
-                rs.getInt("set_2_games_won"),
-                rs.getInt("set_3_games_won"),
-                rs.getInt("set_4_games_won"),
-                rs.getInt("set_5_games_won"),
+                rs.getInt("games_won"),
+                rs.getInt("games_lost"),
+                rs.getInt("sets_won"),
+                rs.getInt("sets_lost"),
                 rs.getInt("aces"),
                 rs.getInt("double_faults"),
                 rs.getLong("s_id"),
-                rs.getObject("tennis_u_id", UUID.class),
+                rs.getObject("u_id", UUID.class),
                 rs.getInt("wins"),
                 rs.getInt("defeats"),
                 rs.getDouble("winrate"),

@@ -68,7 +68,7 @@
                             <div class="events-grid">
                                 <c:forEach var="event" items="${events}">
                                     <t:eventCard event="${event}" sessionId="${sessionId}" canJoin="${isUserInSession}" isAlreadyJoined="${events_joined_by_user.get(event.ev_id)}"
-                                    isCreator="${isCreator}" sport="FOOTBALL" />
+                                    isCreator="${isCreator}" sport="${s_sport}" />
                                 </c:forEach>
                             </div>
                         </div>
@@ -141,7 +141,7 @@
                         <s:futbolStatsTable statsList="${s_userWithStats}"/>
                     </c:when>
                     <c:otherwise>
-                        TENNIS
+                        <s:tennisStatsTable statsList="${s_userWithStats}"/>
                     </c:otherwise>
                 </c:choose>
             </div>
