@@ -47,7 +47,8 @@ CREATE TABLE IF NOT EXISTS event_sport(
     scheduled_at TIMESTAMP NOT NULL,
     location VARCHAR(100),
     max_participants INT DEFAULT 10,
-    win_team INT -- 1 = Win team 1, 2 = Win team 2
+    win_team INT, -- 1 = Win team 1, 2 = Win team 2
+    finished BOOLEAN DEFAULT FALSE
     );
 -- Estadisticas por evento en una sesion de tenis
 CREATE TABLE IF NOT EXISTS event_tennis_stats (
@@ -118,7 +119,7 @@ CREATE OR REPLACE VIEW sessionFootball_user_stats AS
              ) AS winrate
 
          FROM event_futbol_stats eft
-                  JOIN event_sport es ON eft.ev_id = es.ev_id
+                  JOIN event_sport es ON eft.ev_id = es.ev_id WHERE es.finished = true and eft.team != 0
          GROUP BY es.s_id, eft.u_id;
 
 CREATE OR REPLACE VIEW sessionTennis_user_stats AS

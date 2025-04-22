@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.EventsService;
+import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
@@ -14,7 +15,7 @@ import java.util.function.Function;
 @Service
 public class EventsServiceImpl implements EventsService {
     private final EventsDao eventsDao;
-
+    private final SessionService sessionService;
     private final UserService userService;
 
 
@@ -30,26 +31,43 @@ public class EventsServiceImpl implements EventsService {
         List<User> team2      = new ArrayList<>(teams.getOrDefault(2, List.of()));
         List<User> unassigned = new ArrayList<>(teams.getOrDefault(0, List.of()));
 
-        User current = userService.findUserById(currentUserId).orElse(null);
+        return new TeamAssignment(teams.get(1), teams.get(2), teams.get(0));
 
-        unassigned.removeAll(team1);
-        unassigned.removeAll(team2);
+//        List<User> team1      = new ArrayList<>(teams.getOrDefault(1, List.of()));
+//        List<User> team2      = new ArrayList<>(teams.getOrDefault(2, List.of()));
+//        List<User> unassigned = new ArrayList<>(teams.getOrDefault(0, List.of()));
+//
+//        User current = userService.findUserById(currentUserId).orElse(null);
+//
+//        unassigned.removeAll(team1);
+//        unassigned.removeAll(team2);
+//
+//        if (current != null &&
+//                !team1.contains(current) &&
+//                !team2.contains(current) &&
+//                !unassigned.contains(current)) {
+//            unassigned.add(current);
+//        }
+//
+//        return new TeamAssignment(team1, team2, unassigned);
+    }
 
-        if (current != null &&
-                !team1.contains(current) &&
-                !team2.contains(current) &&
-                !unassigned.contains(current)) {
-            unassigned.add(current);
+    @Override
+    public Map<Long, Boolean> getEventsJoinedByUser(long sessionId, UUID uId) {
+        if(sessionService.isUserJoinedInSession(uId, sessionId)) {
+            return eventsDao.getEventsJoinedByUser(sessionId, uId);
         }
-
-        return new TeamAssignment(team1, team2, unassigned);
+        else{
+            return Collections.emptyMap();
+        }
     }
 
 
     @Autowired
-    public EventsServiceImpl(final EventsDao eventsDao, UserService userService) {
+    public EventsServiceImpl(final EventsDao eventsDao, UserService userService, SessionService sessionService) {
         this.eventsDao = eventsDao;
         this.userService = userService;
+        this.sessionService = sessionService;
     }
         @Override
         public List<Events> findEventsBySessionId(long sessionId) {
@@ -75,10 +93,23 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public void addUserToEvent(long eventId, UUID uId, Sports sports) {
+
+
         if (sports == Sports.TENNIS) {
             eventsDao.addUserToTennisEvent(eventId, uId);
         }
         eventsDao.addUserToEvent(eventId, uId);
+    }
+
+    @Override
+    public void addUserToEvent(long eventId, UUID uId) {
+        getEventDetails(eventId).ifPresent(eventDetails -> addUserToEvent(eventId, eventDetails.getS_id(),uId));
+    }
+
+    @Override
+    public void addUserToEvent(long eventId, long sessionId, UUID uId) {
+        Optional<Session> s = sessionService.findSessionById(sessionId);
+        s.ifPresent(session -> addUserToEvent(eventId, uId, session.getSport()));
     }
 
     @Override

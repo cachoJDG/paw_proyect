@@ -1,4 +1,9 @@
 <%@ attribute name="sessionId" %>
+<%@ attribute name="canJoin" type="java.lang.Boolean" %>
+<%@ attribute name="isCreator" type="java.lang.Boolean" %>
+<%@ attribute name="sport" type="ar.edu.itba.paw.models.Sports" %>
+<%@ attribute name="isAlreadyJoined" type="java.lang.Boolean" %>
+
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ tag language="java" pageEncoding="UTF-8" %>
@@ -29,13 +34,45 @@
                 </c:when>
 
                 <c:otherwise>
-                    <c:url var="joinUrl"
-                           value="/session/${sessionId}/events/${event.ev_id}/assignTeams"/>
-                    <form:form action="${joinUrl}" method="get" class="join-form">
-                        <button type="submit" class="join-btn">
-                            <spring:message code="event.join.match"/>
-                        </button>
-                    </form:form>
+
+                        <c:choose>
+                            <c:when test="${isCreator}">
+                                <a href="<c:url value="/session/${sessionId}/events/${event.ev_id}/assignTeams"/>" class="join-btn join-match-btn">
+                                    <spring:message code="event.assign.teams"/>
+                                </a>
+                            </c:when>
+                            <c:otherwise>
+                                <c:choose>
+                                    <c:when test="${isAlreadyJoined}">
+                                        <button type="submit" class="uk-button already-joined-btn" disabled>
+                                            <spring:message code="event.already.joined"/>
+                                        </button>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <c:choose>
+                                            <c:when test="${canJoin}">
+                                                <c:url var="joinUrl"
+                                                       value="/session/${sessionId}/events/${event.ev_id}/join"/>
+                                                <form:form action="${joinUrl}" method="post" class="join-form">
+                                                <label>
+                                                    <input  type="hidden" name="sport" value="${sport}"/>
+                                                </label>
+                                                <button type="submit" class="join-btn join-match-btn">
+                                                    <spring:message code="event.join.match"/>
+                                                </button>
+                                                </form:form>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <button type="submit" class="uk-button disabled-button" disabled>
+                                                    <spring:message code="event.join.match"/>
+                                                </button>
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </c:otherwise>
+                                </c:choose>
+                            </c:otherwise>
+                        </c:choose>
+<%--                    </form:form>--%>
                 </c:otherwise>
 
             </c:choose>
@@ -57,13 +94,16 @@
     </div>
 
     <div class="event-details">
-        <p><strong>🕒</strong> <c:out value ="${event.scheduled_at}"/></p>
-        <p><strong>📍</strong> <c:out value ="${event.location}"/></p>
-        <p><strong>👥</strong> <c:out value = "${event.max_participants}"/></p>
+        <p><strong>🕒</strong> <c:out value="${event.scheduled_at}"/></p>
+        <p><strong>📍</strong> <c:out value="${event.location}"/></p>
+        <p><strong>👥</strong> <c:out value="${event.max_participants}"/></p>
         <c:if test="${event.win_team != 0}">
 
-            <p><strong><spring:message code="event.winning.team" />: </strong><c:out value ="${event.win_team}"/></p>
+            <p class="on-background"><strong class="on-background"><spring:message
+                    code="event.winning.team"/>: </strong><c:out value="${event.win_team}"/></p>
         </c:if>
     </div>
 </div>
+
+
 

@@ -123,7 +123,7 @@ public class PersistanceUtils {
                 rs.getInt("yellow_cards"),
                 rs.getInt("red_cards"),
                 rs.getLong("s_id"),
-                rs.getObject("futbol_u_id", UUID.class),
+                rs.getObject("u_id", UUID.class),
                 rs.getInt("wins"),
                 rs.getInt("defeats"),
                 rs.getDouble("winrate"),

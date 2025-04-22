@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/allEvents.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/events.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/buttons.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/Components/buttons.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/groupComponent.css"/>
     <!-- UIkit CSS -->
     <link rel="stylesheet"
@@ -67,7 +67,8 @@
                         <div class="events-content">
                             <div class="events-grid">
                                 <c:forEach var="event" items="${events}">
-                                    <t:eventCard event="${event}" sessionId="${sessionId}"/>
+                                    <t:eventCard event="${event}" sessionId="${sessionId}" canJoin="${isUserInSession}" isAlreadyJoined="${events_joined_by_user.get(event.ev_id)}"
+                                    isCreator="${isCreator}" sport="FOOTBALL" />
                                 </c:forEach>
                             </div>
                         </div>
@@ -113,8 +114,7 @@
 <%--                                    <t:userCard user="${user}" sessionId="${sessionId}"/>--%>
                                     <img src="<spring:url value='${pageContext.request.contextPath}/images/users/${user.u_id}'/>"
                                          alt="Fallback image"
-                                         width="55" height="55"
-                                         style="border-radius: 50%; object-fit: cover; margin-right: 10px"
+                                         style="width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin-right: 10px"
                                          onerror="this.onerror=null; this.src='<spring:url value='${pageContext.request.contextPath}/images/logo.png' />';"/>
                                     <c:out value="${user.mail}"/>
                                 </div>
@@ -154,6 +154,6 @@
 </html>
 
 <script>
-    const sessionId = "${sessionId}";
+
 </script>
 <script src="${pageContext.request.contextPath}/js/allEventHandler.js?v=1.0"></script>

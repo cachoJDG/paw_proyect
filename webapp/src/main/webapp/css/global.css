@@ -1,0 +1,36 @@
+/* Global Styles */
+
+/*Background Color*/
+.background-color {
+    background: #f5f3f5 !important;
+}
+.on-background{
+    color: #302b27 !important;
+}
+
+/*Secondary Color*/
+.secondary-color{
+    background: #274690 !important;
+}
+.text-primary-color{
+    color: #274690 !important;
+}
+.on-secondary-color{
+    color: #f5f3f5 !important;
+}
+
+/*Primary Color*/
+.primary-color{
+    background: #1b264f !important;
+}
+.text-primary-color{
+    color: #1b264f !important;
+}
+
+.on-primary-color{
+    color: #f5f3f5 !important;
+}
+
+.accent-color{
+    color: #576ca8 !important;
+}

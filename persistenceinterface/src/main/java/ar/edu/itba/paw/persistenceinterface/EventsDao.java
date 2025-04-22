@@ -45,5 +45,7 @@ public interface EventsDao {
 
     void saveWinningTeam(long eventId, int winner);
 
+    Map<Long, Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
+
     List<Tennis_Match> getTennisInfo(long eventId);
 }

@@ -1,119 +1,89 @@
-/* Create Event Form Styles */
-.form-card {
-    max-width: 600px;
-    margin: 60px auto;
-    padding: 40px;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(12px);
-    border-radius: 20px;
-    box-shadow: 0 0 40px rgba(0, 0, 50, 0.5);
-    color: white;
+/* Fondo y tarjeta principal */
+.event-card {
+    background-color: white;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+/* Estilos para los campos de formulario */
+.uk-form-icon {
+    color: #274690 !important; /* Color primario del login */
+}
+
+.uk-form-label {
+    font-weight: 600;
+    color: #333;
+}
+
+.uk-input,
+.uk-select,
+.uk-textarea {
+    border-radius: 4px;
+    padding: 10px 40px;
+    border: 1px solid #e5e5e5;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.uk-input:focus,
+.uk-select:focus,
+.uk-textarea:focus {
+    border-color: #576ca8!important;
+    box-shadow: 0 0 0 1px rgba(39, 70, 144, 0.2);
+    outline: none;
+}
+
+.uk-button:hover {
+    background-color: #274690 !important;
+    color: white!important;
+}
+
+/*Not so sure if pretty*/
+/*.uk-icon-button:hover {*/
+/*    background-color: #274690 !important;*/
+/*    color: white!important;*/
+/*}*/
+
+/* Estilo para el input datetime-local */
+input[type="datetime-local"] {
+    color: #333;
     font-family: 'Poppins', sans-serif;
 }
 
-.form-card h2 {
-    font-size: 2rem;
-    margin-bottom: 10px;
-    color: #1b264f !important;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+/* Estilo para el título */
+.uk-card-title {
+    color: #333;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.5px;
 }
 
-.form-card h4 {
-    font-size: 1.2rem;
-    margin-bottom: 30px;
-    color: #1b264f !important;
-    font-weight: 400;
+
+/* Personalización del elemento número para que sea más elegante */
+input[type="number"] {
+    -moz-appearance: textfield;
 }
 
-.form-group {
-    margin-bottom: 25px;
-    display: flex;
-    flex-direction: column;
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }
 
-.form-group label {
-    margin-bottom: 8px;
-    font-weight: 600;
-    color: #1b264f !important;
+/* Animación de aparición suave */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
-.form-group select,
-.form-group input[type="text"],
-.form-group input[type="datetime-local"],
-.form-group input[type="number"] {
-    padding: 12px 16px;
-    border: none;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.08);
-    color: #1b264f !important;
-    font-size: 1rem;
-    outline: none;
-    transition: background 0.2s ease;
-}
-
-.form-group input:focus {
-    background: rgba(255, 255, 255, 0.15);
-}
-
-small {
-    color: #aaa;
-    margin-top: 6px;
-    font-size: 0.85rem;
-}
-
-/* Submit button */
-.center-submit {
-    text-align: center;
-}
-
-.center-submit input[type="submit"] {
-    background: linear-gradient(135deg, #00c6ff, #0072ff);
-    color: white;
-    padding: 14px 36px;
-    border: none;
-    border-radius: 30px;
-    font-size: 1.1em;
-    font-weight: 600;
-    cursor: pointer;
-    text-transform: uppercase;
-    box-shadow: 0 8px 20px rgba(0, 114, 255, 0.4);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.center-submit input[type="submit"]:hover {
-    transform: scale(1.05);
-    box-shadow: 0 10px 25px rgba(0, 114, 255, 0.6);
-}
-
-/* Error Message */
-.error-message {
-    color: #ff6b6b;
-    background: rgba(255, 0, 0, 0.1);
-    border: 1px solid rgba(255, 0, 0, 0.2);
-    padding: 12px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    text-align: center;
-}
-
-.formError {
-    color: #ff8080;
-    font-size: 0.9rem;
-    margin-top: 6px;
-}
-
-/* Date Picker personalizado para el campo datetime-local */
-.form-group input[type="datetime-local"] {
-    color: white;
-    border: none;
-    padding: 12px 16px;
-    border-radius: 12px;
-    outline: none;
-    font-size: 1rem;
-}
-
-.form-group input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-    filter: invert(1);
-    cursor: pointer;
+/* Mejoras para botones con iconos */
+.uk-button-large.uk-border-pill {
+    padding: 0 30px;
 }

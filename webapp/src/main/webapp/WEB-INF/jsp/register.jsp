@@ -13,7 +13,7 @@
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.19/dist/js/uikit.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.19/dist/js/uikit-icons.min.js"></script>
     <!-- Estilos personalizados -->
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Login&Register/register.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Login&Register/login.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
 </head>
 <body>

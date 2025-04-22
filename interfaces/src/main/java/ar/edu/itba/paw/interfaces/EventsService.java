@@ -22,6 +22,10 @@ public interface EventsService {
 
     void addUserToEvent(long eventId, UUID uId, Sports sports);
 
+    void addUserToEvent(long eventId, UUID uId);
+
+    void addUserToEvent(long eventId, long sessionId, UUID uId);
+
     List<String> peopleInEvent(long eventId);
 
     <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer,List<UUID>>> mapper,Sports sports);
@@ -52,6 +56,7 @@ public interface EventsService {
 
     TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId, Sports sports);
 
+    Map<Long,Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
     List<Tennis_Match> getTennisData(long eventId);
 }
 

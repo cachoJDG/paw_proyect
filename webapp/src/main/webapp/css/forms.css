@@ -1,0 +1,190 @@
+/* ---------- Reset Básico ---------- */
+* {
+    box-sizing: border-box;
+    font-family: 'Oswald', sans-serif;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #1e2a3a, #2c3e50, #34495e);
+    color: white;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+}
+
+/* ---------- Contenedor General ---------- */
+.form-container {
+    max-width: 500px;
+    margin: 100px auto;
+    background: #1a1a1a;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(255, 204, 0, 0.15);
+    color: #fff;
+}
+
+.form-title {
+    font-size: 2rem;
+    margin-bottom: 30px;
+    text-align: center;
+    color: #3498db;
+}
+
+/* ---------- Estilos del Formulario ---------- */
+form .form-group {
+    margin-bottom: 25px;
+    text-align: left;
+}
+
+.form-label {
+    display: block;
+    margin-top: 10px !important;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #fff;
+}
+
+.form-input,
+.form-textarea,
+.form-select {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 12px 15px;
+    font-size: 1rem;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    background: #2c2c2c;
+    color: #fff;
+    transition: background 0.3s ease;
+}
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+    background: #3a3a3a;
+}
+
+
+.form-back-links {
+    display: flex;
+    justify-content: center;
+    /* Centra los enlaces en el contenedor */
+    gap: 20px;
+    /* Espacio entre los botones */
+    margin-top: 20px;
+}
+
+.form-btn-back {
+    display: inline-block;
+    padding: 10px 20px;
+    border: 2px solid #66d9ef;
+    /* borde celeste */
+    border-radius: 30px;
+    color: #66d9ef;
+    /* texto celeste */
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.95rem;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.form-btn-back:hover {
+    background-color: #66d9ef;
+    /* fondo celeste en hover */
+    color: #ffffff;
+    /* texto blanco en hover */
+}
+
+/* ---------- Textarea específico ---------- */
+.form-textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+/* ---------- Select ---------- */
+.form-select option {
+    background-color: #2c2c2c;
+    color: #fff;
+}
+
+/* ---------- Errores ---------- */
+.form-error {
+    color: #ff4d4d;
+    font-size: 0.9rem;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.global-error {
+    color: #ff4d4d;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* ---------- Botones ---------- */
+.btn-submit {
+    margin-top: 10px !important;
+    width: 100%;
+    padding: 15px;
+    background-color: #3498db;
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    font-weight: bold;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.btn-submit:hover {
+    background-color: #2980b9;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 600px) {
+    .form-container {
+        padding: 30px 20px;
+    }
+}
+
+.form-submit-highlight {
+    margin-top: 10px !important;
+    background-color: #1a1a1a;
+    padding: 30px 0;
+    border-top: 2px solid #3498db;
+    text-align: center;
+}
+
+.form-submit-highlight .btn-submit {
+    background-color: #3498db;
+    color: #fff;
+}
+
+.form-submit-highlight .btn-submit:hover {
+    background-color: #2980b9;
+}
+
+
+.form-container-inner {
+    background: #000 !important;
+    /* Fondo negro puro */
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(255, 204, 0, 0.15);
+    color: #fff;
+}
+
+/* ---------- Registro Link ---------- */
+.form-register-link {
+    text-align: center;
+    margin-top: 30px !important;
+    margin-left: 10px !important;
+    margin-bottom: 10px !important;
+}
+
+.form-register-link span {
+    margin-right: 10px;
+}
