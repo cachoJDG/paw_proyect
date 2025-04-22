@@ -65,13 +65,19 @@
                 <form:label path="max_participants" cssClass="uk-form-label">
                     <spring:message code="event.create.form.max_people" />
                 </form:label>
-                <div class="uk-form-controls">
-                    <div class="uk-inline uk-width-1-1">
-                        <span class="uk-form-icon" uk-icon="icon: users"></span>
-                        <form:input type="number" path="max_participants" cssClass="uk-input" min="2" />
-                    </div>
-                    <form:errors path="max_participants" cssClass="uk-text-danger uk-text-small" element="p" />
-                </div>
+
+                <c:choose>
+                    <c:when test="${isFootball}">
+                        <form:input type="number" path="max_participants"/>
+                    </c:when>
+                    <c:otherwise>
+                        <form:select path="max_participants">
+                            <form:option value="2">Singles </form:option>
+                            <form:option value="4">Doubles</form:option>
+                        </form:select>
+                    </c:otherwise>
+                </c:choose>
+                <form:errors path="max_participants" cssClass="formError" element="p" />
             </div>
 
             <!-- Submit -->

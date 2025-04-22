@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 
+
 public interface EventsService {
 
     List<Events> findEventsBySessionId(long sessionId);
@@ -27,23 +28,35 @@ public interface EventsService {
 
     List<String> peopleInEvent(long eventId);
 
-    <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer,List<UUID>>> mapper);
+    <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer,List<UUID>>> mapper,Sports sports);
 
     //<T> boolean saveTeams(long eventId, List<T> teams, Function<T,Integer> mapper);
     Map<Integer, List<User>> getTeams(long eventId);
 
     List<UserWithStats> getAlldata(long eventId);
 
-    Map<Integer, List<UserWithStats>> getTeamsWithStats(long eventId);
+    Map<Integer, List<UserWithStats>> getTeamsWithStats(long eventId, Sports sports);
 
     void savePlayerStats(long eventId,UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
+
+    void saveTennisPlayerStats(long eventId,
+                               List<String> userIds,
+                               List<Integer> set1GamesWon,
+                               List<Integer> set2GamesWon,
+                               List<Integer> set3GamesWon,
+                               List<Integer> set4GamesWon,
+                               List<Integer> set5GamesWon,
+                               List<Integer> aces,
+                               List<Integer> doubleFaults,
+                               List<Integer> teams);
 
     void saveWinningTeam(long eventId, int winner);
 
     Optional<Events> getEventDetails(long eventId);
 
-    TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId);
+    TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId, Sports sports);
 
     Map<Long,Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
+    List<Tennis_Match> getTennisData(long eventId);
 }
 

@@ -1,6 +1,7 @@
 <%@ attribute name="creatorEmail" required="true" type="java.lang.String" %>
 <%@ attribute name="sessionId" required="true" type="java.lang.Long" %>
 <%@ attribute name="isUserInSession" required="true" type="java.lang.Boolean" %>
+<%@ attribute name="isSessionFull" required="true" type="java.lang.Boolean" %>
 <%@ tag language="java" pageEncoding="UTF-8" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
@@ -34,6 +35,11 @@
 
     <c:choose>
         <c:when test="${isUserInSession}">
+        </c:when>
+        <c:when test="${isSessionFull}">
+            <button class="group-btn" disabled>
+                <spring:message code="event.join.maxPlayers" />
+            </button>
         </c:when>
         <c:otherwise>
             <c:url value='/session/join/${sessionId}' var="joinSessionPath"/>

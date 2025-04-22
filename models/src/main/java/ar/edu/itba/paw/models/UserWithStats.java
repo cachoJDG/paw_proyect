@@ -6,9 +6,6 @@ public class UserWithStats {
     private boolean alreadyAdded;
     private Tennis_Match match;
 
-    public UserWithStats(User user, Football_Event event,Tennis_Match match) {
-        new UserWithStats(user, event, match, false);
-    }
 
     public UserWithStats(User user, Football_Event event, Tennis_Match match, boolean alreadyAdded) {
         this.alreadyAdded = alreadyAdded;
@@ -43,6 +40,7 @@ public class UserWithStats {
         return "UserWithStats{" +
                 "user=" + user +
                 ", event=" + event +
+                ", match=" + match +
                 ", alreadyAdded=" + alreadyAdded +
                 '}';
     }

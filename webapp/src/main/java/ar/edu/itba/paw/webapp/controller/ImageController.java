@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
+
 import ar.edu.itba.paw.interfaces.ImageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -48,6 +49,24 @@ public class ImageController {
     public ResponseEntity<byte[]> getSessionImage(@PathVariable("sessionId") final long sessionId) {
 
         final byte[] imageBytes = imageService.getSessionImage(sessionId);
+        if (imageBytes == null) {
+            return ResponseEntity.notFound().build();
+        }
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.IMAGE_JPEG);
+        return new ResponseEntity<>(imageBytes, headers, HttpStatus.OK);
+    }
+
+    @RequestMapping(path = "/profile/{userId}", method = RequestMethod.POST)
+    public ModelAndView addUserImage(@PathVariable("userId") final UUID userId,
+                                     @RequestParam("image") final MultipartFile image) {
+        imageService.uploadUserImage(userId,image);
+        return new ModelAndView("redirect:/profile/" + userId);
+    }
+
+    @RequestMapping(path = "/profile/{userId}", method = RequestMethod.GET)
+    public ResponseEntity<byte[]> getUserImage(@PathVariable("userId") final UUID userId) {
+        final byte[] imageBytes = imageService.getUserImage(userId);
         if (imageBytes == null) {
             return ResponseEntity.notFound().build();
         }
