@@ -11,6 +11,19 @@ public class SessionStats {
     private double winrate;
     private int participations;
 
+    public SessionStats(long s_id, UUID u_id, int wins, int defeats, double winrate, int participations) {
+        this.s_id = s_id;
+        this.u_id = u_id;
+        this.wins = wins;
+        this.defeats = defeats;
+        this.winrate = winrate;
+        this.participations = participations;
+    }
+
+    public SessionStats() {
+
+    }
+
     public long getS_id() {
         return s_id;
     }

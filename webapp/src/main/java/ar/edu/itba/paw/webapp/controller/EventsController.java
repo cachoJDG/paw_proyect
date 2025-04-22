@@ -59,7 +59,8 @@ public class EventsController {
             mav.addObject("isUserInSession", false);
             mav.addObject("loggedUser", null);
         }
-        List<UserWithSessionStats> usersWithStats = sessionService.getSessionStatsWithUser(sessionId);
+
+        List<UserWithSessionStats<SessionStats>> usersWithStats = sessionService.getSessionStatsWithUser(sessionId);
 
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
         mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId));
@@ -77,11 +78,12 @@ public class EventsController {
             mav.addObject("s_players", session.getCurrent_players());
             mav.addObject("s_name",session.getGroupName());
             mav.addObject("isSessionFull",session.getCurrent_players()==session.getMax_players());
+            mav.addObject("s_sport",session.getSport().toString());
 
 
-            for (UserWithSessionStats userWithSessionStats : usersWithStats) {
-                LOGGER.info("UserName {} with stats {} ",userWithSessionStats.getUser().getMail(), userWithSessionStats.getSessionStats());
-            }
+//            for (UserWithSessionStats<SessionFootballStats> userWithSessionStats : usersWithStats) {
+//                LOGGER.info("UserName {} with stats {} ",userWithSessionStats.getUser().getMail(), userWithSessionStats.getSessionStats());
+//            }
             mav.addObject("s_userWithStats", usersWithStats);
 
 

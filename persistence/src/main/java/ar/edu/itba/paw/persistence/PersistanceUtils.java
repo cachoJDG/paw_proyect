@@ -92,42 +92,85 @@ public class PersistanceUtils {
 
     }
     public static final RowMapper<SessionStats> SESSION_STATS_MAPPER = (rs, rowNum) -> {
-        SessionStats stats = new SessionStats();
 
-        stats.setS_id(rs.getLong("s_id"));
-        stats.setU_id(rs.getObject("u_id", UUID.class));
-//        stats.setGoals(rs.getInt("goals"));
-//        stats.setAssists(rs.getInt("assists"));
-//        stats.setMinutes_played(rs.getInt("minutes_played"));
-//        stats.setYellow_cards(rs.getInt("yellow_cards"));
-//        stats.setRed_cards(rs.getInt("red_cards"));
-        stats.setParticipations(rs.getInt("participations"));
-        stats.setWins(rs.getInt("wins"));
-        stats.setDefeats(rs.getInt("defeats"));
-        stats.setWinrate(rs.getDouble("winrate"));
+//        stats.setS_id(rs.getLong("s_id"));
+//        stats.setU_id(rs.getObject("u_id", UUID.class));
+////        stats.setGoals(rs.getInt("goals"));
+////        stats.setAssists(rs.getInt("assists"));
+////        stats.setMinutes_played(rs.getInt("minutes_played"));
+////        stats.setYellow_cards(rs.getInt("yellow_cards"));
+////        stats.setRed_cards(rs.getInt("red_cards"));
+//        stats.setParticipations(rs.getInt("participations"));
+//        stats.setWins(rs.getInt("wins"));
+//        stats.setDefeats(rs.getInt("defeats"));
+//        stats.setWinrate(rs.getDouble("winrate"));
 
-        return stats;
+        return new SessionStats(
+                rs.getLong("s_id"),
+                rs.getObject("u_id", UUID.class),
+                rs.getInt("participations"),
+                rs.getInt("wins"),
+                rs.getInt("defeats"),
+                rs.getInt("winrate")
+        );
+    };
+
+    public static final RowMapper<SessionFootballStats> SESSION_FOOTBALL_STATS_ROW_MAPPER = (rs,rowNum) -> {
+        return new SessionFootballStats(
+                rs.getInt("goals"),
+                rs.getInt("assists"),
+                rs.getInt("minutes_played"),
+                rs.getInt("yellow_cards"),
+                rs.getInt("red_cards"),
+                rs.getLong("s_id"),
+                rs.getObject("futbol_u_id", UUID.class),
+                rs.getInt("wins"),
+                rs.getInt("defeats"),
+                rs.getDouble("winrate"),
+                rs.getInt("participations")
+        );
     };
 
     public static final RowMapper<SessionTennisStats> SESSION_TENNIS_STATS_MAPPER = (rs, rowNum) -> {
-        SessionTennisStats stats = new SessionTennisStats();
-        stats.setU_id(rs.getObject("u_id", UUID.class));
-        stats.setSet1GamesWon(rs.getInt("set_1_games_won"));
-        stats.setSet2GamesWon(rs.getInt("set_2_games_won"));
-        stats.setSet3GamesWon(rs.getInt("set_3_games_won"));
-        stats.setSet4GamesWon(rs.getInt("set_4_games_won"));
-        stats.setSet5GamesWon(rs.getInt("set_5_games_won"));
-        stats.setAces(rs.getInt("aces"));
+        //        rs.getLong("tennis_ev_id"),
+//                rs.getObject("tennis_u_id", UUID.class),
+//        stats.setSet1GamesWon(rs.getInt("set_1_games_won"));
+//        stats.setSet2GamesWon(rs.getInt("set_2_games_won"));
+//        stats.setSet3GamesWon(rs.getInt("set_3_games_won"));
+//        stats.setSet4GamesWon(rs.getInt("set_4_games_won"));
+//        stats.setSet5GamesWon(rs.getInt("set_5_games_won"));
+//        stats.setAces(rs.getInt("aces"));
 //        stats.setDouble_faults(rs.getInt("double_faults"));
 //        stats.setParticipations(rs.getInt("participations"));
 //        stats.setWins(rs.getInt("wins"));
 //        stats.setDefeats(rs.getInt("defeats"));
 //        stats.setWinrate(rs.getDouble("winrate"));
 
-        return stats;
+        return new SessionTennisStats(
+                rs.getInt("set_1_games_won"),
+                rs.getInt("set_2_games_won"),
+                rs.getInt("set_3_games_won"),
+                rs.getInt("set_4_games_won"),
+                rs.getInt("set_5_games_won"),
+                rs.getInt("aces"),
+                rs.getInt("double_faults"),
+                rs.getLong("s_id"),
+                rs.getObject("tennis_u_id", UUID.class),
+                rs.getInt("wins"),
+                rs.getInt("defeats"),
+                rs.getDouble("winrate"),
+                rs.getInt("participations")
+        );
     };
 
-    public static UserWithSessionStats getSessionStatsWithUser(ResultSet rs, int rw) throws SQLException {
-        return new UserWithSessionStats(USER_MAPPER.mapRow(rs, rw),SESSION_STATS_MAPPER.mapRow(rs, rw));
+    public static UserWithSessionStats<SessionFootballStats> getSessionFootballStatsWithUser(ResultSet rs, int rw) throws SQLException {
+        return new UserWithSessionStats<SessionFootballStats>(USER_MAPPER.mapRow(rs, rw), SESSION_FOOTBALL_STATS_ROW_MAPPER.mapRow(rs, rw));
+    }
+    public static UserWithSessionStats<SessionTennisStats> getSessionTennisStatsWithUser(ResultSet rs, int rw) throws SQLException {
+        return new UserWithSessionStats<SessionTennisStats>(USER_MAPPER.mapRow(rs, rw), SESSION_TENNIS_STATS_MAPPER.mapRow(rs, rw));
+    }
+
+    public static UserWithSessionStats<SessionStats> getSessionStatsWithUser(ResultSet rs, int rw) throws SQLException {
+        return new UserWithSessionStats<SessionStats>(USER_MAPPER.mapRow(rs, rw),SESSION_STATS_MAPPER.mapRow(rs, rw));
     }
 }

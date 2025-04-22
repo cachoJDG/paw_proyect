@@ -1,11 +1,23 @@
 package ar.edu.itba.paw.models;
 
+import java.util.UUID;
+
 public class SessionFootballStats extends SessionStats{
     private long goals;
     private long assists;
     private long minutes_played;
     private int yellow_cards;
     private int red_cards;
+
+    public SessionFootballStats(long goals, long assists, long minutes_played, int yellow_cards, int red_cards,
+                                long s_id, UUID u_id, int wins, int defeats, double winrate, int participations) {
+        super(s_id, u_id, wins, defeats, winrate, participations);
+        this.goals = goals;
+        this.assists = assists;
+        this.minutes_played = minutes_played;
+        this.yellow_cards = yellow_cards;
+        this.red_cards = red_cards;
+    }
 
     public long getGoals() {
         return goals;

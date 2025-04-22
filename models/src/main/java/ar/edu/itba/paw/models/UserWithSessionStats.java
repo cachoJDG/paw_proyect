@@ -1,10 +1,10 @@
 package ar.edu.itba.paw.models;
 
-public class UserWithSessionStats {
+public class UserWithSessionStats<T extends SessionStats> {
     private User user;
-    private SessionStats sessionStats;
+    private T sessionStats;
 
-    public UserWithSessionStats(User user, SessionStats sessionStats) {
+    public UserWithSessionStats(User user, T sessionStats) {
         this.user = user;
         this.sessionStats = sessionStats;
     }
@@ -17,7 +17,7 @@ public class UserWithSessionStats {
     public SessionStats getSessionStats() {
         return sessionStats;
     }
-    public void setSessionStats(SessionStats sessionStats) {
+    public void setSessionStats(T sessionStats) {
         this.sessionStats = sessionStats;
     }
     @Override
@@ -26,6 +26,7 @@ public class UserWithSessionStats {
                 "user=" + user +
                 ", sessionStats=" + sessionStats +
                 '}';
+
     }
 
     @Override

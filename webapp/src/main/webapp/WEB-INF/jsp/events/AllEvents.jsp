@@ -4,6 +4,7 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="l" tagdir="/WEB-INF/tags/layout" %>
+<%@ taglib prefix="s" tagdir="/WEB-INF/tags/statsSport" %>
 
 <html>
 
@@ -136,43 +137,11 @@
             <div class="uk-overflow-auto">
                 <h2 class="stats-title"><spring:message code="session.stats.title"/></h2>
                 <c:choose>
-                    <c:when test="${not empty s_userWithStats}">
-                        <table class="uk-table uk-table-divider uk-table-striped">
-                            <thead>
-                            <tr class="primary-color ">
-                                <th class="on-primary-color"><spring:message code="session.stats.userMail"/></th>
-                                <th class="on-primary-color"><spring:message code="session.stats.goals"/></th>
-                                <th class="on-primary-color"><spring:message code="session.stats.assists"/></th>
-                                <th class="on-primary-color"><spring:message code="session.stats.yellow_cards"/></th>
-                                <th class="on-primary-color"><spring:message code="session.stats.red_cards"/></th>
-                                <th class="on-primary-color"><spring:message code="session.stats.wins"/></th>
-                                <th class="on-primary-color"><spring:message code="session.stats.defeats"/></th>
-                                <th class="on-primary-color"><spring:message code="session.stats.winrate"/></th>
-                                <th class="on-primary-color"><spring:message code="session.stats.participations"/></th>
-                            </tr>
-                            </thead>
-
-                            <tbody>
-                            <c:forEach var="stat" items="${s_userWithStats}">
-                                <tr>
-                                    <td class="uk-text-bold uk-text-primary"><c:out value="${stat.user.mail}"/></td>
-                                    <td><c:out value="${stat.sessionStats.goals}"/></td>
-                                    <td><c:out value="${stat.sessionStats.assists}"/></td>
-                                    <td><c:out value="${stat.sessionStats.yellow_cards}"/></td>
-                                    <td><c:out value="${stat.sessionStats.red_cards}"/></td>
-                                    <td><c:out value="${stat.sessionStats.wins}"/></td>
-                                    <td><c:out value="${stat.sessionStats.defeats}"/></td>
-                                    <td><c:out value="${stat.sessionStats.winrate}"/>%</td>
-                                    <td><c:out value="${stat.sessionStats.participations}"/></td>
-                                </tr>
-                            </c:forEach>
-                            </tbody>
-                        </table>
+                    <c:when test="${s_sport == 'FOOTBALL'}">
+                        <s:futbolStatsTable statsList="${s_userWithStats}"/>
                     </c:when>
                     <c:otherwise>
-                        <div class="uk-alert-primary uk-padding" uk-alert>
-                            <p><spring:message code="session.stats.noStats"/></p>
-                        </div>
+                        TENNIS
                     </c:otherwise>
                 </c:choose>
             </div>

@@ -99,7 +99,22 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public List<UserWithSessionStats> getSessionStatsWithUser(long sessionId) {
-        return sessionDao.getSessionStatsWithUser(sessionId);
+    @SuppressWarnings("unchecked")
+    public <T extends SessionStats> List<UserWithSessionStats<T>> getSessionStatsWithUser(long sessionId) {
+        Sports sport = sessionDao.findSessionById(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("Sesión no encontrada"))
+                .getSport();
+
+        if (sport == Sports.FOOTBALL) {
+            return (List) sessionDao.getSessionFootballStatsWithUser(sessionId);
+        } else {
+            return (List) sessionDao.getSessionTennisStatsWithUser(sessionId);
+        }
     }
+
+//    @Override
+//    public List<UserWithSessionFootballStats> getSessionFootballStatsWithUser(long sessionId) {
+////        return sessionDao.getSessionFootballStatsWithUser(sessionId);
+//        return null;
+//    }
 }

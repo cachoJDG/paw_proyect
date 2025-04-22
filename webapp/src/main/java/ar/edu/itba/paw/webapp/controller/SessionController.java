@@ -7,6 +7,7 @@ import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Session;
 import ar.edu.itba.paw.models.SessionStats;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserWithSessionStats;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
@@ -125,12 +126,17 @@ public class SessionController {
 
         final ModelAndView mav = new ModelAndView("stats/SessionStats");
 
+        /// todo usa get sessionWithUserStats en vez de hacer el mapa aca
+//        List<UserWithSessionStats> s = sessionService.getSessionStatsWithUser(sessionId);
+
+
         mav.addObject("sessionDetails", sessionService.findSessionDetailsById(sessionId)
                 .orElseThrow(UserNotfoundException::new));
 
         List<SessionStats> stats = sessionService.getSessionStats(sessionId);
         List<User> participants = sessionService.getSesionParticipants(sessionId);
         Map<String, SessionStats> emailStatsMap = mapEmailToStats(stats, participants);
+
 
         mav.addObject("emailStatsMap", emailStatsMap);
 

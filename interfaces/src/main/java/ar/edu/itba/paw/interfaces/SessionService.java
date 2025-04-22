@@ -42,7 +42,7 @@ public interface SessionService {
 
     List<SessionStats> getSessionStats(long sessionId);
 
-    List<UserWithSessionStats> getSessionStatsWithUser(long sessionId);
+    <T extends SessionStats> List<UserWithSessionStats<T>> getSessionStatsWithUser(long sessionId);
 
 
 }

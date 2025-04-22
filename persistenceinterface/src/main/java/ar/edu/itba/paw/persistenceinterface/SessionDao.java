@@ -34,4 +34,12 @@ public interface SessionDao {
     List<SessionStats> getSessionStats(long sessionId);
 
     List<UserWithSessionStats> getSessionStatsWithUser(long sessionId);
+
+    List<SessionStats> getSessionFootballStats(long sessionId);
+
+    List<UserWithSessionStats<SessionFootballStats>> getSessionFootballStatsWithUser(long sessionId);
+
+    List<SessionStats> getSessionTennisStats(long sessionId);
+
+    List<UserWithSessionStats<SessionTennisStats>> getSessionTennisStatsWithUser(long sessionId);
 }
