@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import ar.edu.itba.paw.models.Events;
+import ar.edu.itba.paw.models.Tennis_Match;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserWithStats;
 
@@ -43,4 +44,6 @@ public interface EventsDao {
     boolean isInTennisEvent(long eventId, UUID userId);
 
     void saveWinningTeam(long eventId, int winner);
+
+    List<Tennis_Match> getTennisInfo(long eventId);
 }

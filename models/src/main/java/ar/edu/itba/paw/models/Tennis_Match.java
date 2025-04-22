@@ -5,16 +5,16 @@ import java.util.UUID;
 public class Tennis_Match {
     private long ev_id;
     private UUID u_id;
-    private int set_1_games_won;
-    private int set_2_games_won;
-    private int set_3_games_won;
-    private int set_4_games_won;
-    private int set_5_games_won;
+    private Integer set_1_games_won;
+    private Integer set_2_games_won;
+    private Integer set_3_games_won;
+    private Integer set_4_games_won;
+    private Integer set_5_games_won;
     private int aces;
     private int double_faults;
     private int team;
 
-    public Tennis_Match(long ev_id, UUID u_id, int set_1_games_won, int set_2_games_won, int set_3_games_won, int set_4_games_won, int set_5_games_won, int aces, int double_faults, int team) {
+    public Tennis_Match(long ev_id, UUID u_id, Integer set_1_games_won, Integer set_2_games_won, Integer set_3_games_won, Integer set_4_games_won, Integer set_5_games_won, int aces, int double_faults, int team) {
         this.ev_id = ev_id;
         this.u_id = u_id;
         this.set_1_games_won = set_1_games_won;
@@ -42,7 +42,7 @@ public class Tennis_Match {
         this.u_id = u_id;
     }
 
-    public int getSet_1_games_won() {
+    public Integer getSet_1_games_won() {
         return set_1_games_won;
     }
 
@@ -50,7 +50,7 @@ public class Tennis_Match {
         this.set_1_games_won = set_1_games_won;
     }
 
-    public int getSet_2_games_won() {
+    public Integer getSet_2_games_won() {
         return set_2_games_won;
     }
 
@@ -58,7 +58,7 @@ public class Tennis_Match {
         this.set_2_games_won = set_2_games_won;
     }
 
-    public int getSet_3_games_won() {
+    public Integer getSet_3_games_won() {
         return set_3_games_won;
     }
 
@@ -66,7 +66,7 @@ public class Tennis_Match {
         this.set_3_games_won = set_3_games_won;
     }
 
-    public int getSet_4_games_won() {
+    public Integer getSet_4_games_won() {
         return set_4_games_won;
     }
 
@@ -74,7 +74,7 @@ public class Tennis_Match {
         this.set_4_games_won = set_4_games_won;
     }
 
-    public int getSet_5_games_won() {
+    public Integer getSet_5_games_won() {
         return set_5_games_won;
     }
 

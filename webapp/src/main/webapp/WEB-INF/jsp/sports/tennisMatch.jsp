@@ -169,7 +169,13 @@
 <script>
     let currentSet = 3;
     const maxSets = 5;
-
+    const tStatsForm = {
+        set1GamesWon: ${tStatsForm.set1GamesWon},
+        set2GamesWon: ${tStatsForm.set2GamesWon},
+        set3GamesWon: ${tStatsForm.set3GamesWon},
+        set4GamesWon: ${tStatsForm.set4GamesWon},
+        set5GamesWon: ${tStatsForm.set5GamesWon}
+    };
     // Add more sets dynamically
     document.getElementById('addSetBtn').addEventListener('click', function () {
         if (currentSet <= maxSets) {
@@ -178,28 +184,31 @@
             const setDiv = document.createElement('div');
             setDiv.className = 'set';
 
+            const set1Value = tStatsForm[`set\${currentSet}GamesWon`] ? tStatsForm[`set\${currentSet}GamesWon`][0] : '';
+            const set2Value = tStatsForm[`set\${currentSet}GamesWon`] ? tStatsForm[`set\${currentSet}GamesWon`][1] : '';
+            console.log(set1Value);
+            console.log(set2Value);
             setDiv.innerHTML = `
-        <div class="set-header">
-            <span>Set \${currentSet}</span>
-        </div>
-        <div class="set-scores">
-            <div class="player-score">
-                <label>Team 1</label>
-                <input type="number" name="set\${currentSet}GamesWon[0]" min="0" max="7" class="p1-score" value="0"/>
-                <p class="formError" id="error-set\${currentSet}-t1"></p>
+            <div class="set-header">
+                <span>Set \${currentSet}</span>
             </div>
-            <div class="player-score">
-                <label>Team 2</label>
-                <input type="number" name="set\${currentSet}GamesWon[1]" min="0" max="7" class="p2-score" value="0"/>
-                <p class="formError" id="error-set\${currentSet}-t2"></p>
+            <div class="set-scores">
+                <div class="player-score">
+                    <label>Team 1</label>
+                    <input type="number" name="set\${currentSet}GamesWon[0]" min="0" max="7" class="p1-score" value="\${set1Value}" />
+                    <p class="formError" id="error-set\${currentSet}-t1"></p>
+                </div>
+                <div class="player-score">
+                    <label>Team 2</label>
+                    <input type="number" name="set\${currentSet}GamesWon[1]" min="0" max="7" class="p2-score" value="\${set2Value}" />
+                    <p class="formError" id="error-set\${currentSet}-t2"></p>
+                </div>
             </div>
-        </div>
         `;
 
             setsContainer.appendChild(setDiv);
             currentSet++;
 
-            // Hide the button if we've reached the maximum number of sets
             if (currentSet > maxSets) {
                 this.style.display = 'none';
             }

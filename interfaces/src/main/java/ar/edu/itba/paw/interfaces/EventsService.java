@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 
+
 public interface EventsService {
 
     List<Events> findEventsBySessionId(long sessionId);
@@ -51,5 +52,6 @@ public interface EventsService {
 
     TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId, Sports sports);
 
+    List<Tennis_Match> getTennisData(long eventId);
 }
 

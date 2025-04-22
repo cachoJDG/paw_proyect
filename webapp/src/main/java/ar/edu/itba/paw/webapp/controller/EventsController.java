@@ -22,7 +22,6 @@ import javax.validation.Valid;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicReference;
 
 @Controller
 @RequestMapping("/session/{sessionId}/events")
@@ -93,10 +92,9 @@ public class EventsController {
     @RequestMapping(value = "/{eventId}", method = RequestMethod.GET)
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId,
                                  @PathVariable("eventId") long eventId) {
-        AtomicReference<ModelAndView> modelAndView = new AtomicReference<>(null);
 
         Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
-        return getModelAndView(sessionId, eventId, modelAndView, detailsOpt);
+        return getModelAndView(sessionId, eventId, detailsOpt);
 
     }
 
@@ -139,36 +137,6 @@ public class EventsController {
 
         return mav;
     }
-
-
-
-    @RequestMapping(value = "/{eventId}", method = RequestMethod.POST)
-    public ModelAndView getEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
-                                 @Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
-                                 BindingResult bindingResult) {
-        AtomicReference<ModelAndView> modelAndView = new AtomicReference<>(null);
-        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
-        Sports sport = detailsOpt
-                .map(SessionDetails::getSession)
-                .map(Session::getSport)
-                .orElse(null);
-
-
-        // Si ya está en la sesión, verificar si está en el evento
-        if (eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) {
-//            return new ModelAndView("redirect:/session/" + sessionId +"/events/" + eventId + "/assignTeams" );
-            return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
-        } else {
-            eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id(),sport); //Agrego al usario a la tabla de eventos
-        }
-
-        if (bindingResult.hasErrors()) {
-            return getModelAndView(sessionId, eventId, modelAndView, detailsOpt);
-        }
-//        return new ModelAndView("redirect:/session/" + sessionId +"/events/" + eventId + "/assignTeams" ); // ACA
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-    }
-
     @RequestMapping(value = "/{eventId}/saveTeams", method = RequestMethod.POST)
     public ModelAndView saveTeams(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
             @RequestParam("assignments") List<String> assignments) {
@@ -355,7 +323,7 @@ public class EventsController {
                 form.getDoubleFaults(),
                 form.getTeam());
 
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
     private ModelAndView buildFootballMatch(long sessionId, long eventId, FStatsForm fStatsForm) {
@@ -384,15 +352,23 @@ public class EventsController {
         return mav;
     }
 
-    private ModelAndView buildTennismatch(long sessionId, long eventId,TStatsForm tStatsForm){
+    private ModelAndView buildTennismatch(long sessionId, long eventId, TStatsForm tStatsForm){
         Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
 
         ModelAndView mav = new ModelAndView("sports/tennisMatch");
         mav.addObject("event", eventId);
         mav.addObject("sessionId", sessionId);
-        mav.addObject("tStatsForm", tStatsForm != null ? tStatsForm : new TStatsForm());
+
+        // Fetch Tennis_Match data and populate the form
+        List<Tennis_Match> tennisMatches = eventsService.getTennisData(eventId);
+        if (tennisMatches != null && !tennisMatches.isEmpty()) {
+            tStatsForm = mapTennisMatchesToForm(tennisMatches);
+        } else {
+            tStatsForm = new TStatsForm(); // Default empty form
+        }
+        mav.addObject("tStatsForm", tStatsForm);
+
         Map<Integer,List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
-        LOGGER.info("peopleWithStats: {}", peopleWithStats);
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
         if(loggedUser.isPresent()){
@@ -406,8 +382,8 @@ public class EventsController {
     }
 
 
-    private ModelAndView getModelAndView(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId, AtomicReference<ModelAndView> modelAndView, Optional<SessionDetails> detailsOpt) {
-        detailsOpt.ifPresent(details -> {
+    private ModelAndView getModelAndView(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,  Optional<SessionDetails> detailsOpt) {
+        return detailsOpt.map(details -> {
             Session session = details.getSession();
             if (session.getSport() == Sports.TENNIS) {
                 TStatsForm form = new TStatsForm();
@@ -419,10 +395,39 @@ public class EventsController {
                 form.setAces(Arrays.asList(null, null));
                 form.setDoubleFaults(Arrays.asList(null, null));
                 form.setTeam(Arrays.asList(null, null));
-                modelAndView.set(buildTennismatch(sessionId, eventId, form));
+                return buildTennismatch(sessionId, eventId, form);
+            } else {
+                return buildFootballMatch(sessionId, eventId, new FStatsForm());
             }
-        });
-        return modelAndView.get()!=null ? modelAndView.get() : buildFootballMatch(sessionId, eventId, new FStatsForm());
+        }).get();
     }
+    private TStatsForm mapTennisMatchesToForm(List<Tennis_Match> tennisMatches) {
+        TStatsForm form = new TStatsForm();
 
+        // Clear all lists to avoid appending duplicate data
+        form.getUserId().clear();
+        form.getSet1GamesWon().clear();
+        form.getSet2GamesWon().clear();
+        form.getSet3GamesWon().clear();
+        form.getSet4GamesWon().clear();
+        form.getSet5GamesWon().clear();
+        form.getAces().clear();
+        form.getDoubleFaults().clear();
+        form.getTeam().clear();
+
+        // Populate the form with data from Tennis_Match objects
+        for (Tennis_Match match : tennisMatches) {
+            form.getUserId().add(match.getU_id().toString());
+            form.getSet1GamesWon().add(match.getSet_1_games_won());
+            form.getSet2GamesWon().add(match.getSet_2_games_won());
+            form.getSet3GamesWon().add(match.getSet_3_games_won());
+            form.getSet4GamesWon().add(match.getSet_4_games_won());
+            form.getSet5GamesWon().add(match.getSet_5_games_won());
+            form.getAces().add(match.getAces());
+            form.getDoubleFaults().add(match.getDouble_faults());
+            form.getTeam().add(match.getTeam());
+        }
+
+        return form;
+    }
 }

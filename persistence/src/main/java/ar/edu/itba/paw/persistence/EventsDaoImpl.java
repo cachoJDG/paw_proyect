@@ -368,6 +368,26 @@ LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
         return teams;
     }
 
+    @Override
+    public List<Tennis_Match> getTennisInfo(long eventId) {
+        final String query = "SELECT ev_id, u_id, set_1_games_won, set_2_games_won, set_3_games_won, " +
+                "set_4_games_won, set_5_games_won, aces, double_faults, team " +
+                "FROM event_tennis_stats WHERE ev_id = ?";
+
+        return jdbcTemplate.query(query, new Object[]{eventId}, (rs, rowNum) -> new Tennis_Match(
+                rs.getLong("ev_id"),
+                UUID.fromString(rs.getString("u_id")),
+                rs.getInt("set_1_games_won"),
+                rs.getInt("set_2_games_won"),
+                rs.getInt("set_3_games_won"),
+                rs.getInt("set_4_games_won"),
+                rs.getInt("set_5_games_won"),
+                rs.getInt("aces"),
+                rs.getInt("double_faults"),
+                rs.getInt("team")
+        ));
+    }
+
 
     @Override
     public Map<Integer, List<User>> getTeams(long eventId) {
