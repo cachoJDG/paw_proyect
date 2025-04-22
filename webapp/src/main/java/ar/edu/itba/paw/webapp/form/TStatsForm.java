@@ -1,38 +1,31 @@
 package ar.edu.itba.paw.webapp.form;
 
+import javax.validation.Valid;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
-import java.util.UUID;
+
 import java.util.List;
 import java.util.ArrayList;
 
 public class TStatsForm {
 
-    private List<UUID> userId = new ArrayList<>();
+    private List<String> userId = new ArrayList<>();
 
-    @Min(0) @Max(7)
-    private List<Integer> set1GamesWon = new ArrayList<>();
+    private List<@Min(0) @Max(7) Integer> set1GamesWon = new ArrayList<>();
 
-    @Min(0) @Max(7)
-    private List<Integer> set2GamesWon = new ArrayList<>();
+    private List<@Min(0) @Max(7) Integer> set2GamesWon = new ArrayList<>();
 
-    @Min(0) @Max(7)
-    private List<Integer> set3GamesWon = new ArrayList<>();
+    private List<@Min(0) @Max(7) Integer> set3GamesWon = new ArrayList<>();
 
-    @Min(0) @Max(7)
-    private List<Integer> set4GamesWon = new ArrayList<>();
+    private List<@Min(0) @Max(7) Integer> set4GamesWon = new ArrayList<>();
 
-    @Min(0) @Max(7)
-    private List<Integer> set5GamesWon = new ArrayList<>();
+    private List<@Min(0) @Max(7) Integer> set5GamesWon = new ArrayList<>();
 
-    @Max(35)
-    private List<Integer> aces = new ArrayList<>();
+    private List<@Max(35) Integer> aces = new ArrayList<>();
 
-    @Max(35)
-    private List<Integer> doubleFaults = new ArrayList<>();
+    private List<@Max(35) Integer> doubleFaults = new ArrayList<>();
 
-    @Min(0)
-    private List<Integer> team = new ArrayList<>();
+    private List<@Min(0) @Max(2) Integer> team = new ArrayList<>();
 
     public TStatsForm() {
         for (int i = 0; i < 2; i++) { // 2 por defecto, podés cambiar
@@ -47,11 +40,11 @@ public class TStatsForm {
         }
     }
 
-    public List<UUID> getUserId() {
+    public List<String> getUserId() {
         return userId;
     }
 
-    public void setUserId(List<UUID> userId) {
+    public void setUserId(List<String> userId) {
         this.userId = userId;
     }
 
