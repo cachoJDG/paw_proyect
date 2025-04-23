@@ -7,7 +7,6 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <spring:message code="event.stats.title"/>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.7.6/dist/css/uikit.min.css" />
     <link rel="stylesheet" href="css/styles.css" />
@@ -26,7 +25,6 @@
     <div class="uk-card uk-card-default uk-card-body fade-in">
         <ul class="uk-tab" uk-tab>
             <li class="uk-active"><a href="#"><spring:message code="event.tab.stats"/></a></li>
-            <li><a href="#"><spring:message code="event.tab.info"/></a></li>
             <li><a href="#"><spring:message code="event.tab.participants"/></a></li>
         </ul>
 
@@ -34,7 +32,6 @@
             <!-- Tab Estadísticas Content -->
             <li>
                 <div class="uk-overflow-auto">
-                    <h2 class="stats-title"><spring:message code="event.stats.title"/></h2>
                     <c:choose>
                         <c:when test="${not empty team1 or not empty team2}">
                             <table class="uk-table uk-table-divider uk-table-striped">
@@ -107,47 +104,56 @@
             </li>
 
 
-<%--            <li>--%>
-<%--                <div class="uk-overflow-auto">--%>
-<%--                    <h2 class="stats-title"><spring:message code="event.tab.participants"/></h2>--%>
-<%--                    <c:choose>--%>
-<%--                        <c:when test="${not empty participants}">--%>
-<%--                            <table class="uk-table uk-table-divider uk-table-striped">--%>
-<%--                                <thead>--%>
-<%--                                <tr class="primary-color">--%>
-<%--                                    <th class="on-primary-color">#</th>--%>
-<%--                                    <th class="on-primary-color"><spring:message code="event.stats.userMail"/></th>--%>
-<%--                                    <th class="on-primary-color"><spring:message code="profile.firstName" /></th>--%>
-<%--                                    <th class="on-primary-color"><spring:message code="profile.lastName" /></th>--%>
-<%--                                </tr>--%>
-<%--                                </thead>--%>
-<%--                                <tbody>--%>
-<%--                                <c:forEach var="user" items="${participants}" varStatus="status">--%>
-<%--                                    <tr>--%>
-<%--                                        <td>${status.index + 1}</td>--%>
-<%--                                        <td><c:out value="${user.user.mail}"/></td>--%>
-<%--                                        <td><c:out value="${user.user.firstName}"/></td>--%>
-<%--                                        <td><c:out value="${user.user.lastName}"/></td>--%>
-<%--                                    </tr>--%>
-<%--                                </c:forEach>--%>
-<%--                                </tbody>--%>
-<%--                            </table>--%>
-<%--                        </c:when>--%>
-<%--                        <c:otherwise>--%>
-<%--                            <div class="uk-alert-warning uk-padding" uk-alert>--%>
-<%--                                <p><spring:message code="event.form.stats.cards.options.none"/></p>--%>
-<%--                            </div>--%>
-<%--                        </c:otherwise>--%>
-<%--                    </c:choose>--%>
-<%--                </div>--%>
-<%--            </li>--%>
+            <li>
+                <div class="uk-overflow-auto">
+                    <h2 class="stats-title"><spring:message code="event.tab.participants"/></h2>
+                    <c:choose>
+                        <c:when test="${not empty team1 or not empty team2}">
+                            <table class="uk-table uk-table-divider uk-table-striped">
+                                <thead>
+                                <tr class="primary-color">
+                                    <th class="on-primary-color">#</th>
+                                    <th class="on-primary-color"><spring:message code="event.stats.userMail"/></th>
+                                    <th class="on-primary-color"><spring:message code="profile.firstName"/></th>
+                                    <th class="on-primary-color"><spring:message code="profile.lastName"/></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <c:forEach var="userStat" items="${team1}" varStatus="status1">
+                                    <tr>
+                                        <td>${status1.index + 1}</td>
+                                        <td><c:out value="${userStat.user.mail}"/></td>
+                                        <td><c:out value="${userStat.user.firstName}"/></td>
+                                        <td><c:out value="${userStat.user.lastName}"/></td>
+                                    </tr>
+                                </c:forEach>
+                                <c:forEach var="userStat" items="${team2}" varStatus="status2">
+                                    <tr>
+                                        <td>${team1.size() + status2.index + 1}</td>
+                                        <td><c:out value="${userStat.user.mail}"/></td>
+                                        <td><c:out value="${userStat.user.firstName}"/></td>
+                                        <td><c:out value="${userStat.user.lastName}"/></td>
+                                    </tr>
+                                </c:forEach>
+                                </tbody>
+                            </table>
+                        </c:when>
+                        <c:otherwise>
+                            <div class="uk-alert-warning uk-padding" uk-alert>
+                                <p><spring:message code="event.form.stats.cards.options.none" text="No hay participantes registrados."/></p>
+                            </div>
+                        </c:otherwise>
+                    </c:choose>
+                </div>
+            </li>
 
-<%--        </ul>--%>
+
+        </ul>
 
         <!-- Botones de acción -->
         <div class="uk-margin-top uk-flex uk-flex-right">
-            <button class="uk-button uk-button-default uk-margin-right">Volver</button>
-            <button class="uk-button primary-color on-primary-color primary-color-hover">Editar Estadísticas</button>
+            <button class="uk-button uk-button-default uk-margin-right"><spring:message code="event.details.back"/></button>
+            <button class="uk-button primary-color on-primary-color primary-color-hover"><spring:message code="event.edit.stats"/></button>
         </div>
     </div>
 </div>

@@ -477,42 +477,37 @@ public class EventsController {
         return form;
     }
 
-    private ModelAndView seeTennisDetails (long sessionId, long eventId){
-        ModelAndView mav = new ModelAndView("events/finishedDetails/tennisDetails");
-        mav.addObject("event", eventId);
-        mav.addObject("sessionId", sessionId);
-
-        Map<Integer,List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
-        mav.addObject("team1", peopleWithStats.get(1));
-        mav.addObject("team2", peopleWithStats.get(2));
-
-        return mav;
+    private ModelAndView seeFootballDetails(long sessionId, long eventId) {
+        return buildFinishedEventDetails(sessionId, eventId, Sports.FOOTBALL, "events/finishedDetails/footballDetails");
     }
-    private ModelAndView seeFootballDetails (long sessionId, long eventId){
-        ModelAndView mav = new ModelAndView("events/finishedDetails/footballDetails");
+
+    private ModelAndView seeTennisDetails(long sessionId, long eventId) {
+        return buildFinishedEventDetails(sessionId, eventId, Sports.TENNIS, "events/finishedDetails/tennisDetails");
+    }
+
+    private ModelAndView buildFinishedEventDetails(long sessionId, long eventId, Sports sport, String viewName) {
+        ModelAndView mav = new ModelAndView(viewName);
 
 
         Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
-        if(loggedUser.isPresent()){
-            Optional<User> user = userService.findUserById(loggedUser.get().getU_id());
-            user.ifPresent(u -> mav.addObject("loggedUser", u));}
-        else{
+        if (loggedUser.isPresent()) {
+            userService.findUserById(loggedUser.get().getU_id())
+                    .ifPresent(u -> mav.addObject("loggedUser", u));
+        } else {
             mav.addObject("loggedUser", null);
         }
 
-
-        Map<Integer,List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.FOOTBALL);
+        // Cargar stats por equipo
+        Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId, sport);
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
-        mav.addObject("participants", peopleWithStats.get(1).addAll(peopleWithStats.get(2)));
 
-        LOGGER.info("TRY 1fff", peopleWithStats.get(1).addAll(peopleWithStats.get(2)));
-        LOGGER.info("Team 1", peopleWithStats.get(1));
-        LOGGER.info("Team 2", peopleWithStats.get(1));
-
+        LOGGER.info("TEAM 1: {}", peopleWithStats.get(1));
+        LOGGER.info("TEAM 2: {}", peopleWithStats.get(2));
 
         return mav;
     }
+
 
 
 
