@@ -107,7 +107,7 @@ public class HelloWorldController {
 
 
     @RequestMapping(value = "/register", method = RequestMethod.GET)
-    public ModelAndView registerForm(@Valid @ModelAttribute("registerForm") final UserForm form) {
+    public ModelAndView registerForm(@ModelAttribute("registerForm") final UserForm form) {
         return new ModelAndView("register");
     }
 
