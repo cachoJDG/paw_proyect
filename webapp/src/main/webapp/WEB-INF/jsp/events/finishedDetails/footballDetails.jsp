@@ -4,7 +4,7 @@
 <%@ taglib prefix="l" tagdir="/WEB-INF/tags/layout" %>
 
 <!DOCTYPE html>
-<html>
+<html class="background-color">
 <head>
     <meta charset="UTF-8">
 
@@ -19,7 +19,7 @@
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.7.6/dist/js/uikit-icons.min.js"></script>
 
 </head>
-<body class="background-color">
+<body>
 <l:header user="${loggedUser}"/>
 
 <div class="uk-container uk-margin-top uk-margin-bottom">
@@ -161,10 +161,10 @@
 
         </ul>
 
-        <!-- Botones de acción -->
-        <div class="uk-margin-top uk-flex uk-flex-right">
-            <button class="uk-button primary-color on-primary-color primary-color-hover"><spring:message code="event.edit.stats"/></button>
-        </div>
+<%--              <!-- Botones  TODO GAGO INPLEMENT-->
+    <%--        <div class="uk-margin-top uk-flex uk-flex-right">--%>
+<%--            <button class="uk-button primary-color on-primary-color primary-color-hover"><spring:message code="event.edit.stats"/></button>--%>
+<%--        </div>--%>
     </div>
 </div>
 </body>

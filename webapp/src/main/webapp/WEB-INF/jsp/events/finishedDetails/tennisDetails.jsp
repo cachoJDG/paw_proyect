@@ -144,10 +144,10 @@
             </li>
         </ul>
 
-        <!-- Botones -->
-        <div class="uk-margin-top uk-flex uk-flex-right">
-            <button class="uk-button primary-color on-primary-color primary-color-hover"><spring:message code="event.edit.stats"/></button>
-        </div>
+        <!-- Botones  TODO GAGO INPLEMENT-->
+<%--        <div class="uk-margin-top uk-flex uk-flex-right">--%>
+<%--            <button class="uk-button primary-color on-primary-color primary-color-hover"><spring:message code="event.edit.stats"/></button>--%>
+<%--        </div>--%>
     </div>
 </div>
 </body>
