@@ -17,4 +17,7 @@ public interface UserDao {
     boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String gender, String language);
 
     boolean updatePassword(UUID id, String encode);
+
+    Optional<User> createAnonymous(String firstName, String lastName);
+
 }

@@ -13,7 +13,7 @@ public class PersistanceUtils {
     public static final RowMapper<User> USER_MAPPER = (rs, rowNum) ->
             new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),
                     rs.getString("firstname"), rs.getString("lastname"), rs.getObject("birthdate", java.time.LocalDate.class), rs.getString("gender"),
-                    rs.getString("u_language"), rs.getLong("image_id"));
+                    rs.getString("u_language"), rs.getLong("image_id"), rs.getBoolean("is_anonymous"));
 
     public static final RowMapper<Session> SESSION_MAPPER = (rs, rowNum) ->
             new Session(rs.getObject("creator_id", UUID.class),
@@ -40,7 +40,7 @@ public class PersistanceUtils {
     public static User getUserFromRs(ResultSet rs, int rowNum) throws SQLException {
         return new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),
                 rs.getString("firstname"), rs.getString("lastname"), rs.getObject("birthdate", java.time.LocalDate.class), rs.getString("gender"),
-                rs.getString("u_language"), rs.getLong("image_id"));
+                rs.getString("u_language"), rs.getLong("image_id"), rs.getBoolean("is_anonymous"));
     }
 
 

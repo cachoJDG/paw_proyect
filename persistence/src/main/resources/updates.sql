@@ -1,3 +1,4 @@
 -- Sprint 2
 ALTER TABLE sport_session ADD COLUMN IF NOT EXISTS group_name VARCHAR(50);
 ALTER TABLE user_accounts ALTER COLUMN gender TYPE VARCHAR(100);
+ALTER TABLE user_accounts ADD COLUMN IF NOT EXISTS is_anonymous VARCHAR(10);

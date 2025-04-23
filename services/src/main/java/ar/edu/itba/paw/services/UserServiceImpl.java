@@ -46,7 +46,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String gender, String language) {
-        System.out.println("PROFILE SERVICE");
         return userDao.updateUserDetailsWithoutPassword(id,firstName,lastName,gender,language);
     }
 
@@ -54,6 +53,11 @@ public class UserServiceImpl implements UserService {
     public boolean updatePassword(UUID id, String newPassword) {
         return userDao.updatePassword(id, passwordEncoder.encode(newPassword));
 
+    }
+
+    @Override
+    public Optional<User> createAnonymousUser(String firstName, String lastName) {
+        return userDao.createAnonymous(firstName, lastName);
     }
 
 

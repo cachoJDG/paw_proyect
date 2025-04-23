@@ -47,18 +47,12 @@ public class UserDaoImpl implements UserDao {
             return Optional.empty();
         }
 
-
-
         KeyHolder keyHolder = insertUser.executeAndReturnKeyHolder(values);
-
-
 
         // Extraemos la clave generada desde el mapa de claves
         UUID uuidKey = (UUID) keyHolder.getKeys().get("u_id");
 
-
-
-        return Optional.of(new User(username, uuidKey, password, null, null, null, null, null, 0));
+        return Optional.of(new User(username, uuidKey, password, null, null, null, null, null, 0, false));
     }
 
 
@@ -126,5 +120,34 @@ public class UserDaoImpl implements UserDao {
         }
 
     }
+
+    @Override
+    public Optional<User> createAnonymous(String firstName, String lastName) {
+        // Se me estarian duplicando todos los juanes por ejemplo
+
+        Map<String, Object> values = Map.of(
+                "firstname", firstName,
+                "lastname", lastName,
+                "is_anonymous", "true"
+        );
+
+        KeyHolder keyHolder = insertUser.executeAndReturnKeyHolder(values);
+
+        UUID uuidKey = (UUID) keyHolder.getKeys().get("u_id");
+
+        return Optional.of(new User(
+                null,             // mail
+                uuidKey,          // u_id
+                null,             // password
+                firstName,
+                lastName,
+                null,             // gender
+                null,             // language
+                null,             // birthdate
+                0,             // image_id TODO Preguntar que deberia pasarle
+                true              // is_anonymous
+        ));
+    }
+
 
 }

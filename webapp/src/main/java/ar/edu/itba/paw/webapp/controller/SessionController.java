@@ -150,6 +150,20 @@ public class SessionController {
         return mav;
     }
 
+    @PostMapping("/{sessionId}/add-anonymous-user")
+    public ModelAndView createAnonymousUser(
+            @PathVariable("sessionId") long sessionId,
+            @RequestParam("firstname") String firstname,
+            @RequestParam("lastname") String lastname) {
+
+        Optional<User> newAnonymous = userService.createAnonymousUser(firstname, lastname);
+        if (newAnonymous.isPresent()) {
+            sessionService.joinSession(newAnonymous.get().getU_id(), sessionId);
+        }
+
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+    }
+
     private Map<String, SessionStats> mapEmailToStats(List<SessionStats> statsList, List<User> userList) {
         Map<UUID, String> uuidToEmail = userList.stream()
                 .collect(Collectors.toMap(User::getU_id, User::getMail));

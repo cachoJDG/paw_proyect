@@ -20,4 +20,7 @@ public interface UserService {
 
     /** Cambia la contraseña. */
     boolean updatePassword(UUID id, String newPassword);
+
+    Optional<User> createAnonymousUser(String firstName, String lastName);
+
 }

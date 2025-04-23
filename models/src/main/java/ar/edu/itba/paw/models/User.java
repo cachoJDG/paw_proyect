@@ -16,11 +16,12 @@ public class User {
     private final String gender;
     private final String u_language;
     private final long imageId;
+    private final Boolean isAnonymous;
 
 
     public User(String mail, UUID u_id, String password, String firstName,
                 String lastName, LocalDate birthDate, String gender, String language,
-                long imageId) {
+                long imageId, Boolean isAnonymous) {
         this.mail = mail;
         this.u_id = u_id;
         this.password = password;
@@ -30,6 +31,7 @@ public class User {
         this.gender = gender;
         this.u_language = language;
         this.imageId = imageId;
+        this.isAnonymous = isAnonymous;
     }
 
     public String getPassword() {
@@ -60,8 +62,9 @@ public class User {
         return imageId;
     }
 
-
-
+    public Boolean getAnonymous() {
+        return isAnonymous;
+    }
 
     public UUID getU_id() {
         return u_id;
