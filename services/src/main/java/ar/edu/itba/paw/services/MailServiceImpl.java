@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.MailService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
@@ -43,6 +45,8 @@ public class MailServiceImpl implements MailService {
 
     private String emailCss;
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(MailServiceImpl.class);
+
     @Autowired
     private void loadEmailCss() {
         try {
@@ -50,7 +54,7 @@ public class MailServiceImpl implements MailService {
             Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
             emailCss = FileCopyUtils.copyToString(reader);
         } catch (IOException e) {
-            System.err.println("Error loading email CSS: " + e.getMessage());
+            LOGGER.error("Error loading email CSS: {}", e.getMessage());
             emailCss = "";
         }
     }
@@ -106,11 +110,9 @@ public class MailServiceImpl implements MailService {
             mailSender.send(mimeMessage);
 
         } catch (MessagingException e) {
-            System.err.println("Error sending registration email: " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Error sending registration mail: {}", e.getMessage());
         } catch (Exception e) {
-            System.err.println("Unexpected error (registration mail): " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Unexpected error (registration mail): {}", e.getMessage());
         }
     }
 
@@ -158,11 +160,9 @@ public class MailServiceImpl implements MailService {
             mailSender.send(mimeMessage);
 
         } catch (MessagingException e) {
-            System.err.println("Error sending new member email: " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Error sending new member mail: {}", e.getMessage());
         } catch (Exception e) {
-            System.err.println("Unexpected error (new member mail): " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Unexpected error (new member mail): {}", e.getMessage());
         }
     }
 
@@ -219,11 +219,9 @@ public class MailServiceImpl implements MailService {
             mailSender.send(mimeMessage);
 
         } catch (MessagingException e) {
-            System.err.println("Error sending new event email: " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Error sending new event mail: {}", e.getMessage());
         } catch (Exception e) {
-            System.err.println("Unexpected error (new event email): " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Unexpected error (new event mail): {}", e.getMessage());
         }
     }
 
@@ -279,11 +277,9 @@ public class MailServiceImpl implements MailService {
             mailSender.send(mimeMessage);
 
         } catch (MessagingException e) {
-            System.err.println("Error sending event statistics email: " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Error sending event statistics mail: {}", e.getMessage());
         } catch (Exception e) {
-            System.err.println("Unexpected error (event statistics email): " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Unexpected error (event statistics mail): {}", e.getMessage());
         }
     }
 }
