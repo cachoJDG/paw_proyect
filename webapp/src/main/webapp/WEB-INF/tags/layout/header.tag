@@ -4,7 +4,7 @@
 <%@ taglib prefix="components" tagdir="/WEB-INF/tags/Utils" %>
 <%@ attribute name="user" required="true" type="ar.edu.itba.paw.models.User"%>
 
-<link rel="icon" type="image/x-icon" href='${pageContext.request.contextPath}/images/logo.png'/>
+<link rel="icon" type="image/x-icon" href="<c:url value='/images/logo.png' />">
 
 <header class="site-header primary-color">
     <div class="header-content">

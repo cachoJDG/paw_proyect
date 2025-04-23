@@ -111,10 +111,10 @@
                             <c:forEach var="user" items="${playersList}">
                                 <div class="uk-margin-bottom uk-flex-row uk-flex-between">
 <%--                                    <t:userCard user="${user}" sessionId="${sessionId}"/>--%>
-                                    <img src="<spring:url value='${pageContext.request.contextPath}/images/users/${user.u_id}'/>"
+                                    <img src="<c:url value='/images/users/${user.u_id}'/>"
                                          alt="Fallback image"
                                          style="width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin-right: 10px"
-                                         onerror="this.onerror=null; this.src='<spring:url value='${pageContext.request.contextPath}/images/logo.png' />';"/>
+                                         onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
                                     <c:out value="${user.mail}"/>
                                 </div>
                             </c:forEach>

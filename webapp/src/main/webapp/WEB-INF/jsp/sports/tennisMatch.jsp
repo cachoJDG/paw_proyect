@@ -34,10 +34,10 @@
         <c:forEach items="${team1}" var="player1">
             <div class="player-card" id="player1">
                 <div class="player-image">
-                    <img src="<spring:url value='${pageContext.request.contextPath}/images/users/${player1.user.u_id}'/>"
+                    <img src="<c:url value='/images/users/${player1.user.u_id}'/>"
                          alt="Fallback image"
                          style="width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin-right: 10px"
-                         onerror="this.onerror=null; this.src='<spring:url value='${pageContext.request.contextPath}/images/logo.png' />';"/>
+                         onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
                 </div>
                 <div class="player-info">
                     <c:choose>
@@ -57,10 +57,10 @@
         <c:forEach items="${team2}" var="player2">
             <div class="player-card" id="player2">
                 <div class="player-image">
-                    <img src="<spring:url value='${pageContext.request.contextPath}/images/users/${player2.user.u_id}'/>"
+                    <img src="<c:url value='/images/users/${player2.user.u_id}'/>"
                          alt="Fallback image"
                          style="width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin-right: 10px"
-                         onerror="this.onerror=null; this.src='<spring:url value='${pageContext.request.contextPath}/images/logo.png' />';"/>
+                         onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
                 </div>
                 <div class="player-info">
                     <c:choose>
