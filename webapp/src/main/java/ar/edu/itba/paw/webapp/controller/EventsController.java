@@ -58,12 +58,14 @@ public class EventsController {
                     sessionService.getSessionCreator(sessionId).getU_id().equals(loggedUser.get().getU_id()));
             boolean isUserInSession = sessionService.isUserJoinedInSession(loggedUser.get().getU_id(), sessionId);
             mav.addObject("isUserInSession", isUserInSession);
+            mav.addObject("events_joined_by_user", eventsService.getEventsJoinedByUser(sessionId,loggedUser.get().getU_id()));
             Optional<User> user = userService.findUserById(loggedUser.get().getU_id());
             user.ifPresent(u -> mav.addObject("loggedUser", u));
         } else {
             mav.addObject("isCreator", false);
             mav.addObject("isUserInSession", false);
             mav.addObject("loggedUser", null);
+            mav.addObject("events_joined_by_user", null);
         }
 
         List<UserWithSessionStats<SessionStats>> usersWithStats = sessionService.getSessionStatsWithUser(sessionId);
@@ -93,7 +95,7 @@ public class EventsController {
 //            }
             mav.addObject("s_userWithStats", usersWithStats);
         });
-        mav.addObject("events_joined_by_user", eventsService.getEventsJoinedByUser(sessionId, WebappUtils.getLoggedUser().getU_id()));
+
 
         // Agregar la fecha actual al modelo
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
