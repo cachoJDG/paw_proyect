@@ -40,7 +40,8 @@
                 <div class="uk-form-controls">
                     <div class="uk-inline uk-width-1-1">
                         <span class="uk-form-icon" uk-icon="icon: location"></span>
-                        <form:input type="text" path="location" cssClass="uk-input" />
+                        <spring:message var="locationHint" code="event.create.form.hint.location"/>
+                        <form:input type="text" path="location" cssClass="uk-input" placeholder="${locationHint}" />
                     </div>
                     <form:errors path="location" cssClass="uk-text-danger uk-text-small" element="p" />
                 </div>
