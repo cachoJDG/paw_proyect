@@ -98,7 +98,7 @@ public class EventsController {
         return mav;
     }
 
-    @RequestMapping(value = "/{eventId}", method = RequestMethod.GET)
+    @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.GET)
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId,
                                  @PathVariable("eventId") long eventId) {
 
@@ -284,7 +284,7 @@ public class EventsController {
             @RequestParam("winner") int winner) {
 
         eventsService.saveWinningTeam(Long.parseLong(eventId), winner);
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId+ "/submitStats");
     }
 
     @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.POST)
@@ -294,7 +294,7 @@ public class EventsController {
             BindingResult bindingResult) {
 
         if (bindingResult.hasErrors()) {
-            return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
+            return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/submitStats");
         }
 
         // Save the player statistics
@@ -341,7 +341,7 @@ public class EventsController {
                     topPerformer);
         }
 
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/submitStats");
     }
     @RequestMapping(value ="/{eventId}/submitTennisStats", method = RequestMethod.POST)
     public ModelAndView submitTennisStats(@PathVariable("sessionId") long sessionId,

@@ -27,7 +27,7 @@
 
                 <c:when test="${event.win_team == 0 and event.scheduled_at lt currentTimeStr}">
                     <c:url var="uploadUrl"
-                           value="/session/${sessionId}/events/${event.ev_id}"/>
+                           value="/session/${sessionId}/events/${event.ev_id}/submitStats"/>
                     <a href="${uploadUrl}" class="join-btn">
                         <spring:message code="event.upload.stats"/>
                     </a>
