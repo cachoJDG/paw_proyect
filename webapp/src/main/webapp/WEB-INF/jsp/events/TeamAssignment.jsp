@@ -7,7 +7,7 @@
 
 <html>
 <head>
-    <title><spring:message code="event.assign.title"></title>
+    <title><spring:message code="event.assign.title"/></title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/teams.css?v=2"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css"/>
@@ -29,7 +29,7 @@
     <div class="team-columns">
         <!-- Team 1 -->
         <div class="team team-a">
-            <h2><spring:message code="event.form.stats.team.option.1"></h2>
+            <h2><spring:message code="event.form.stats.team.option.1"/></h2>
             <div id="team1" class="team-box">
                 <c:if test="${not empty team1}">
                     <c:forEach var="user" items="${team1}">
@@ -47,7 +47,7 @@
 
         <!-- Unassigned -->
         <div class="team unassigned">
-            <h2><spring:message code="event.unassigned"></h2>
+            <h2><spring:message code="event.unassigned"/></h2>
             <div id="unassigned" class="team-box">
                 <c:if test="${not empty unasigned}">
                     <c:forEach var="user" items="${unasigned}">
@@ -65,7 +65,7 @@
 
         <!-- Team 2 -->
         <div class="team team-b">
-            <h2><spring:message code="event.form.stats.team.option.2"></h2>
+            <h2><spring:message code="event.form.stats.team.option.2"/></h2>
             <div id="team2" class="team-box">
                 <c:if test="${not empty team2}">
                     <c:forEach var="user" items="${team2}">

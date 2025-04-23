@@ -12,7 +12,7 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserWithStats;
 
 public interface EventsDao {
-    Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
+    Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner, int participants);
 
     List<Events> findEventsBySessionId(long sessionId);
 

@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS event_sport(
     scheduled_at TIMESTAMP NOT NULL,
     location VARCHAR(100),
     max_participants INT DEFAULT 10,
+    participants INT DEFAULT 0,
     win_team INT, -- 1 = Win team 1, 2 = Win team 2
     finished BOOLEAN DEFAULT FALSE
     );

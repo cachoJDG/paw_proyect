@@ -64,16 +64,26 @@
                                     <c:otherwise>
                                         <c:choose>
                                             <c:when test="${canJoin}">
-                                                <c:url var="joinUrl"
-                                                       value="/session/${sessionId}/events/${event.ev_id}/join"/>
-                                                <form:form action="${joinUrl}" method="post" class="join-form">
-                                                <label>
-                                                    <input  type="hidden" name="sport" value="${sport}"/>
-                                                </label>
-                                                <button type="submit" class="join-btn join-match-btn">
-                                                    <spring:message code="event.join.match"/>
-                                                </button>
-                                                </form:form>
+                                                <c:choose>
+                                                    <c:when test="${event.participants < event.max_participants}">
+                                                        <c:url var="joinUrl"
+                                                               value="/session/${sessionId}/events/${event.ev_id}/join"/>
+                                                        <form:form action="${joinUrl}" method="post" class="join-form">
+                                                            <label>
+                                                                <input type="hidden" name="sport" value="${sport}"/>
+                                                            </label>
+                                                            <button type="submit" class="join-btn join-match-btn">
+                                                                <spring:message code="event.join.match"/>
+                                                            </button>
+                                                        </form:form>
+                                                    </c:when>
+                                                    <c:otherwise>
+                                                        <button type="submit" class="uk-button disabled-button"
+                                                                disabled>
+                                                            <spring:message code="event.join.match.isFull"/>
+                                                        </button>
+                                                    </c:otherwise>
+                                                </c:choose>
                                             </c:when>
                                             <c:otherwise>
                                                 <button type="submit" class="uk-button disabled-button" disabled>
@@ -112,7 +122,7 @@
             <fmt:formatDate value="${parsedDate}" pattern="d 'de' MMMM 'a las' HH:mm "/>
         </p>
         <p><strong>📍</strong> <c:out value="${event.location}"/></p>
-        <p><strong>👥</strong> <c:out value="${event.max_participants}"/></p>
+        <p><strong>👥</strong> <c:out value="${event.participants}"/>/<c:out value="${event.max_participants}"/></p>
         <c:if test="${event.win_team != 0}">
             <p class="on-background"><strong class="on-background"><spring:message
                     code="event.winning.team"/>: </strong><c:out value="${event.win_team}"/></p>

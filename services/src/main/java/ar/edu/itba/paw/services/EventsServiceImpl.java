@@ -82,7 +82,7 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
-        return eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner);
+        return eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner,0);
     }
 
     @Override

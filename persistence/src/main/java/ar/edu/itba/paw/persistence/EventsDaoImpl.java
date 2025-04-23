@@ -25,28 +25,20 @@ public class EventsDaoImpl implements EventsDao {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsDaoImpl.class);
 
-    public Optional<Events> createEvents(long sessionId, String eventDate, String eventLocation, int maxAttendees, int winner) {
-        Map<String, Object> value = Map.of("s_id", sessionId,
-                "scheduled_at", eventDate,
-                "location", eventLocation,
-                "max_participants", maxAttendees,
-                "win_team", winner);
-        Number key= insertEvent.executeAndReturnKey(value);
-        return Optional.of(new Events(key.longValue(), sessionId, eventDate, eventLocation, maxAttendees, winner));
-    }
 
 
     @Override
-    public Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
+    public Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner, int participants) {
         Map<String,Object> values= Map.of(
                 "s_id", sessionId,
                 "scheduled_at", eventDate,
                 "location", eventLocation,
                 "max_participants", maxAttendees,
-                "win_team", winner
+                "win_team", winner,
+                "participants", participants
         );
         Number key= insertEvent.executeAndReturnKey(values);
-        return Optional.of(new Events(key.longValue(), sessionId, eventDate.toString(), eventLocation, maxAttendees, winner));
+        return Optional.of(new Events(key.longValue(), sessionId, eventDate.toString(), eventLocation, maxAttendees, winner, participants));
     }
 
     public List<Events> findEventsBySessionId(long s_id) {
@@ -61,7 +53,8 @@ public class EventsDaoImpl implements EventsDao {
                         rs.getString("scheduled_at"),
                         rs.getString("location"),
                         rs.getInt("max_participants"),
-                        rs.getInt("win_team")
+                        rs.getInt("win_team"),
+                        rs.getInt("participants")
                 )
         );
 
@@ -126,12 +119,18 @@ public class EventsDaoImpl implements EventsDao {
     public void addUserToEvent(long eventId, UUID userId) {
         String sql = "INSERT INTO event_futbol_stats (ev_id, u_id) VALUES (?, ?)";
         jdbcTemplate.update(sql, eventId, userId);
+        incrementUserCountInEvent(eventId);
     }
 
     @Override
     public void addUserToTennisEvent(long eventId, UUID userId) {
         String sql = "INSERT INTO event_tennis_stats (ev_id, u_id) VALUES (?, ?)";
         jdbcTemplate.update(sql, eventId, userId);
+        incrementUserCountInEvent(eventId);
+    }
+    private void incrementUserCountInEvent(long eventId) {
+        String sql = "UPDATE event_sport SET participants = participants + 1 WHERE ev_id = ?";
+        jdbcTemplate.update(sql, eventId);
     }
 
     @Override

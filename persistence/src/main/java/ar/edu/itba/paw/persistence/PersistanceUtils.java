@@ -33,7 +33,8 @@ public class PersistanceUtils {
                     rs.getString("scheduled_at"),
                     rs.getString("location"),
                     rs.getInt("max_participants"),
-                    rs.getInt("win_team")
+                    rs.getInt("win_team"),
+                    rs.getInt("participants")
             );
 
 

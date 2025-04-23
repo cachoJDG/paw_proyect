@@ -6,6 +6,7 @@ public class Events {
     private String scheduled_at;
     private String location;
     private int max_participants;
+    private int participants;
     private int win_team; // 1 = Win team 1, 2 = Win team 2
 
     public long getEv_id() {
@@ -41,13 +42,21 @@ public class Events {
     public void setWin_team(int win_team) {
         this.win_team = win_team;
     }
-    public Events(long ev_id, long s_id, String scheduled_at, String location, int max_participants, int win_team) {
+    public int getParticipants() {
+        return participants;
+    }
+    public void setParticipants(int participants) {
+        this.participants = participants;
+    }
+    public Events(long ev_id, long s_id, String scheduled_at, String location, int max_participants, int win_team, int participants) {
         this.ev_id = ev_id;
         this.s_id = s_id;
         this.scheduled_at = scheduled_at;
         this.location = location;
         this.max_participants = max_participants;
         this.win_team = win_team;
+        this.participants = participants;
+
     }
 
     @Override
@@ -59,6 +68,7 @@ public class Events {
                 ", location='" + location + '\'' +
                 ", max_participants=" + max_participants +
                 ", win_team=" + win_team +
+                ", participants=" + participants +
                 '}';
     }
 }
