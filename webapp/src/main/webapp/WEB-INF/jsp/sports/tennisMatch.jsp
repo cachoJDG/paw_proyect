@@ -29,12 +29,15 @@
 </a>
 
 <section class="players-section">
-    <h2>Players</h2>
+    <h2><spring:message code="label.players"/></h2>
     <div class="players-container">
         <c:forEach items="${team1}" var="player1">
             <div class="player-card" id="player1">
                 <div class="player-image">
-                    <img src="<spring:url value='${pageContext.request.contextPath}/images'/>" alt="Player 1">
+                    <img src="<spring:url value='${pageContext.request.contextPath}/images/users/${player1.user.u_id}'/>"
+                         alt="Fallback image"
+                         style="width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin-right: 10px"
+                         onerror="this.onerror=null; this.src='<spring:url value='${pageContext.request.contextPath}/images/logo.png' />';"/>
                 </div>
                 <div class="player-info">
                     <c:choose>
@@ -49,12 +52,15 @@
             </div>
         </c:forEach>
 
-        <div class="vs-indicator">VS</div>
+        <div class="vs-indicator"><spring:message code="label.vs"/></div>
 
         <c:forEach items="${team2}" var="player2">
             <div class="player-card" id="player2">
                 <div class="player-image">
-                    <img src="<spring:url value='${pageContext.request.contextPath}/images'/>" alt="Player 2">
+                    <img src="<spring:url value='${pageContext.request.contextPath}/images/users/${player2.user.u_id}'/>"
+                         alt="Fallback image"
+                         style="width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin-right: 10px"
+                         onerror="this.onerror=null; this.src='<spring:url value='${pageContext.request.contextPath}/images/logo.png' />';"/>
                 </div>
                 <div class="player-info">
                     <c:choose>
@@ -74,18 +80,18 @@
 <c:url value="/session/${sessionId}/events/${eventId}/submitTennisStats" var="postPath"/>
 <form:form modelAttribute="tStatsForm" action="${postPath}" method="post" onsubmit="disableSubmitButton(this);">
     <section class="match-form-section">
-        <h2>Record Match Result</h2>
+        <h2><spring:message code="label.match.result"/></h2>
         <input type="hidden" id="isDoubles" value="${team1.size() > 1}" />
 
         <div class="sets-container">
-            <h3>Sets</h3>
+            <h3><spring:message code="label.sets"/></h3>
             <div class="set">
                 <div class="set-header">
-                    <span>Set 1</span>
+                    <span><spring:message code="label.set1"/></span>
                 </div>
                 <div class="set-scores">
                     <div class="player-score">
-                        <label>Team 1</label>
+                        <label><spring:message code="label.team1"/></label>
                         <c:forEach items="${team1}" var="player" varStatus="status">
                             <form:input path="userId[${status.index}]" type="hidden" value="${player.user.u_id}"/>
                         </c:forEach>
@@ -94,7 +100,7 @@
 
                     </div>
                     <div class="player-score">
-                        <label>Team 2</label>
+                        <label><spring:message code="label.team2"/></label>
                         <c:forEach items="${team2}" var="player" varStatus="status">
                             <form:input path="userId[${team1.size() + status.index}]" type="hidden" value="${player.user.u_id}"/>
                         </c:forEach>
@@ -106,16 +112,16 @@
 
             <div class="set">
                 <div class="set-header">
-                    <span>Set 2</span>
+                    <span><spring:message code="label.set2"/></span>
                 </div>
                 <div class="set-scores">
                     <div class="player-score">
-                        <label>Team 1</label>
+                        <label><spring:message code="label.team1"/></label>
                         <form:input path="set2GamesWon[0]" type="number" min="0" max="7" class="p1-score"/>
                         <form:errors path="set2GamesWon[0]" cssClass="formError" element="p" />
                     </div>
                     <div class="player-score">
-                        <label>Team 2</label>
+                        <label><spring:message code="label.team2"/></label>
                         <form:input path="set2GamesWon[1]" type="number" min="0" max="7" class="p2-score"/>
                         <form:errors path="set2GamesWon[1]" cssClass="formError" element="p" />
 
@@ -130,28 +136,28 @@
             <button type="button" id="addSetBtn">+ Add Set</button>
 
             <div class="stats-container">
-                <h3>Additional Stats</h3>
+                <h3><spring:message code="label.addstats"/></h3>
                 <div class="stat-group">
                     <div class="stat">
-                        <label>Aces - Team 1</label>
+                        <label><spring:message code="label.aces"/><spring:message code="label.team1"/></label>
                         <form:input path="aces[0]" type="number" min="0" max="35"/>
                         <form:errors path="aces[0]" cssClass="formError" element="p" />
 
                     </div>
                     <div class="stat">
-                        <label>Aces - Team 2</label>
+                        <label><spring:message code="label.aces"/><spring:message code="label.team2"/></label>
                         <form:input path="aces[1]" type="number" min="0" max="35"/>
                         <form:errors path="aces[1]" cssClass="formError" element="p" />
                     </div>
                 </div>
                 <div class="stat-group">
                     <div class="stat">
-                        <label>Double Faults - Team 1</label>
+                        <label><spring:message code="label.doblefaults"/><spring:message code="label.team1"/></label>
                         <form:input path="doubleFaults[0]" type="number" min="0" max="35"/>
                         <form:errors path="doubleFaults[0]" cssClass="formError" element="p" />
                     </div>
                     <div class="stat">
-                        <label>Double Faults - Team 2</label>
+                        <label><spring:message code="label.doblefaults"/><spring:message code="label.team2"/></label>
                         <form:input path="doubleFaults[1]" type="number" min="0" max="35"/>
                         <form:errors path="doubleFaults[1]" cssClass="formError" element="p" />
                     </div>
@@ -160,8 +166,8 @@
         </div>
 
         <div class="form-buttons">
-            <button type="button" id="cancelFormBtn" class="cancel-btn">Cancel</button>
-            <button type="submit" class="submit-btn">Save Match Result</button>
+            <button type="button" id="cancelFormBtn" class="cancel-btn"><spring:message code="event.cancel"/></button>
+            <button type="submit" class="submit-btn"><spring:message code="event.stats.saveMatch"/></button>
         </div>
     </section>
 </form:form>
