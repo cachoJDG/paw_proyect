@@ -2,6 +2,7 @@
 <%@ attribute name="sessionId" required="true" type="java.lang.Long" %>
 <%@ attribute name="isUserInSession" required="true" type="java.lang.Boolean" %>
 <%@ attribute name="isSessionFull" required="true" type="java.lang.Boolean" %>
+<%@ attribute name="sport" required="true" type="java.lang.String" %>
 <%@ tag language="java" pageEncoding="UTF-8" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
@@ -11,7 +12,12 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
 <div class="group-component">
-    <div class="group-emoji">⚽</div>
+    <c:if test="${sport eq 'FOOTBALL'}">
+        <div class="group-emoji">⚽</div>
+    </c:if>
+    <c:if test="${sport eq 'TENNIS'}">
+        <div class="group-emoji">🎾</div>
+    </c:if>
 
     <div class="group-image-container">
         <img src="${pageContext.request.contextPath}/images/session/${sessionId}"

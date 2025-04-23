@@ -36,9 +36,7 @@
            class="back-button">
             <span uk-icon="icon: arrow-left"></span>
         </a>
-    </div>
-    <div>
-        <h1 class="session-title">
+        <h1 class="session-title uk-margin-auto">
             <c:out value="${s_name}"/>
         </h1>
     </div>
@@ -77,7 +75,7 @@
                 <!-- Fixed group component -->
                 <div class="group-component-container">
                     <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
-                                      isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}"/>
+                                      isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}" sport="${s_sport}"/>
                 </div>
             </div>
 
@@ -126,7 +124,7 @@
                 <!-- Fixed group component -->
                 <div class="group-component-container">
                     <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
-                                      isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}"/>
+                                      isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}" sport="${s_sport}"/>
                 </div>
             </div>
         </li>
