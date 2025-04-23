@@ -87,7 +87,7 @@ public class ProfileController {
 
             LOGGER.error("Error while updating details for user {}", errors);
             ModelAndView mav = showProfile(id);
-           // mav.addObject("org.springframework.validation.BindingResult.userDetailsForm", errors);
+            mav.addObject("org.springframework.validation.BindingResult.userDetailsForm", errors);
             mav.addObject("userDetailsForm", form);
             return mav;
         }
