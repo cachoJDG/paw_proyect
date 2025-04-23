@@ -6,17 +6,16 @@ import javax.validation.constraints.*;
 
 public class SessionCreateForm {
 
-
     //private Sports sport;
     private String sport;
 
-    @Size(min = 1, max = 100)
+    @Size(min = 4, max = 100)
     private String description;
 
-    @Size(min = 1, max = 50)
+    @Size(min = 3, max = 50)
     private String location;
 
-    @Min(value = 1)
+    @Min(value = 2)
     @Max(value = 50)
     private int maxPlayers;
     

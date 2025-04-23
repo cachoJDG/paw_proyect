@@ -9,14 +9,14 @@ import java.time.LocalDateTime;
 import java.sql.Timestamp;
 
 public class EventsCreateForm {
-    @Size(min = 1, max = 50)
+    @Size(min = 3, max = 50)
     private String location;
 
     @NotNull
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime scheduledAt;
 
-    @Min(value = 1)
+    @Min(value = 2)
     @Max(value = 22)
     private int max_participants;
 

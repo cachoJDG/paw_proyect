@@ -98,6 +98,24 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
+    public boolean isValidEvent(long eventId, long sessionId) {
+        Sports s = sessionService.findSessionById(sessionId)
+                .map(Session::getSport)
+                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+
+        Map<Integer,List<User>> t;
+        if (s == Sports.TENNIS) {
+            t = eventsDao.getTeamsTennis(eventId);
+        }
+        else{
+            t = eventsDao.getTeams(eventId);
+        }
+
+
+        return (t.containsKey(1) && !t.get(1).isEmpty()) && (t.containsKey(2) && !t.get(2).isEmpty());
+    }
+
+    @Override
     public void addUserToEvent(long eventId, UUID uId, Sports sports) {
 
 
@@ -216,6 +234,53 @@ public class EventsServiceImpl implements EventsService {
                     teamIndex == 0 ? doubleFaults.get(0) : doubleFaults.get(1),
                     teamIndex == 0 ? 1 : 2  // Team number
             );
+        }
+
+        // Determine winner based on sets won
+        int team1SetsWon = 0;
+        int team2SetsWon = 0;
+
+        // Compare set 1
+        if (set1GamesWon.size() >= 2 && set1GamesWon.get(0) != null && set1GamesWon.get(1) != null) {
+            if (set1GamesWon.get(0) > set1GamesWon.get(1)) team1SetsWon++;
+            else if (set1GamesWon.get(1) > set1GamesWon.get(0)) team2SetsWon++;
+        }
+
+        // Compare set 2
+        if (set2GamesWon.size() >= 2 && set2GamesWon.get(0) != null && set2GamesWon.get(1) != null) {
+            if (set2GamesWon.get(0) > set2GamesWon.get(1)) team1SetsWon++;
+            else if (set2GamesWon.get(1) > set2GamesWon.get(0)) team2SetsWon++;
+        }
+
+        // Compare set 3
+        if (set3GamesWon.size() >= 2 && set3GamesWon.get(0) != null && set3GamesWon.get(1) != null) {
+            if (set3GamesWon.get(0) > set3GamesWon.get(1)) team1SetsWon++;
+            else if (set3GamesWon.get(1) > set3GamesWon.get(0)) team2SetsWon++;
+        }
+
+        // Compare set 4
+        if (set4GamesWon.size() >= 2 && set4GamesWon.get(0) != null && set4GamesWon.get(1) != null) {
+            if (set4GamesWon.get(0) > set4GamesWon.get(1)) team1SetsWon++;
+            else if (set4GamesWon.get(1) > set4GamesWon.get(0)) team2SetsWon++;
+        }
+
+        // Compare set 5
+        if (set5GamesWon.size() >= 2 && set5GamesWon.get(0) != null && set5GamesWon.get(1) != null) {
+            if (set5GamesWon.get(0) > set5GamesWon.get(1)) team1SetsWon++;
+            else if (set5GamesWon.get(1) > set5GamesWon.get(0)) team2SetsWon++;
+        }
+
+        // Determine winning team (1 or 2)
+        int winningTeam = 0;
+        if (team1SetsWon > team2SetsWon) {
+            winningTeam = 1;
+        } else if (team2SetsWon > team1SetsWon) {
+            winningTeam = 2;
+        }
+
+        // Save the winning team
+        if (winningTeam > 0) {
+            eventsDao.saveWinningTeam(eventId, winningTeam);
         }
     }
     @Override
