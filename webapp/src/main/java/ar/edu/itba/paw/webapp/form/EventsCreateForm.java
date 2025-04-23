@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 import java.sql.Timestamp;
 
 public class EventsCreateForm {
+
     @Size(min = 3, max = 50)
     private String location;
 
