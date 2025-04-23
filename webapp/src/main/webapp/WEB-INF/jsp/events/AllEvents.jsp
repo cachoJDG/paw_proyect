@@ -81,7 +81,7 @@
                 <!-- Fixed group component -->
                 <div class="group-component-container">
                     <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
-                                      isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}" sport="${s_sport}"/>
+                                      isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}" sport="${s_sport}" isCreator="${isCreator}"/>
                 </div>
             </div>
 
@@ -125,7 +125,7 @@
                 <!-- Fixed group component -->
                 <div class="group-component-container">
                     <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
-                                      isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}" sport="${s_sport}"/>
+                                      isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}" sport="${s_sport}" isCreator="${isCreator}"/>
                 </div>
             </div>
         </li>

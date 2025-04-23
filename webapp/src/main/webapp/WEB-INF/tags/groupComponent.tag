@@ -3,10 +3,12 @@
 <%@ attribute name="isUserInSession" required="true" type="java.lang.Boolean" %>
 <%@ attribute name="isSessionFull" required="true" type="java.lang.Boolean" %>
 <%@ attribute name="sport" required="true" type="java.lang.String" %>
+<%@ attribute name="isCreator" required="true" type="java.lang.Boolean" %>
 <%@ tag language="java" pageEncoding="UTF-8" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+
 
 <!-- Font Awesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
@@ -24,6 +26,9 @@
              alt="Group Image"
              class="group-image"
              onerror="this.src='${pageContext.request.contextPath}/images/logo.png'">
+
+
+        <c:if test="${isCreator}">
         <div class="image-upload-overlay" onclick="document.getElementById('imageUpload').click();">
             <i class="fas fa-pencil-alt"></i>
         </div>
@@ -32,6 +37,7 @@
             <input type="file" name="image" id="imageUpload" onchange="this.form.submit();" accept="image/*"/>
             <input type="submit" value="Submit"/>
         </form>
+        </c:if>
     </div>
 
     <div class="group-creator">
