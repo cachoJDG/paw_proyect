@@ -38,7 +38,12 @@
                         </c:otherwise>
                     </c:choose>
                     <div>
-                        <a href="" class="uk-icon-button" uk-icon="icon: user"></a>
+                        <a href="" class="uk-icon-button">
+                            <img src="<c:url value='${pageContext.request.contextPath}/images/users/${user.u_id}'/>" 
+                                 alt="Profile" 
+                                 style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;"
+                                 onerror="this.style.display='none'; this.parentElement.setAttribute('uk-icon', 'icon: user');">
+                        </a>
                         <div uk-dropdown="mode: click">
                             <ul class="uk-nav uk-dropdown-nav">
                                 <li>
