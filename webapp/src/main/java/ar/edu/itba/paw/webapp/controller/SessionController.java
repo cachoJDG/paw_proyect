@@ -7,21 +7,14 @@ import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Session;
 import ar.edu.itba.paw.models.SessionStats;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserWithSessionStats;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
@@ -66,7 +59,7 @@ public class SessionController {
 
     @RequestMapping(value = "/create", method = RequestMethod.GET)
     public ModelAndView createForm(@ModelAttribute("sessionCreateForm") final SessionCreateForm form) {
-        return new ModelAndView("session/create");
+        return new ModelAndView("createSession");
     }
 
     @RequestMapping(value = "/create", method = RequestMethod.POST)

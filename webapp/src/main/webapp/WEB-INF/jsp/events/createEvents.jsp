@@ -19,8 +19,6 @@
 </head>
 
 <body>
-<%--<l:header user="${loggedUser}"/>--%>
-
 <div class="uk-container uk-margin-large-top">
     <div class="uk-card uk-card-default uk-card-body uk-width-1-2@m uk-margin-auto uk-border-rounded uk-box-shadow-large event-card">
         <div class="uk-flex uk-flex-between uk-flex-middle">
