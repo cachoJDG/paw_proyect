@@ -72,7 +72,8 @@ public class PersistanceUtils {
                 rs.getInt("assists"),
                 rs.getInt("futbol_team"),
                 rs.getString("card_status"),
-                rs.getInt("minutes_played")
+                rs.getInt("minutes_played"),
+                rs.getBoolean("futbol_already_uploaded")
         );
 
     }
@@ -87,7 +88,8 @@ public class PersistanceUtils {
                 rs.getObject("set_5_games_won", Integer.class),
                 rs.getInt("aces"),
                 rs.getInt("double_faults"),
-                rs.getInt("tennis_team")
+                rs.getInt("tennis_team"),
+                rs.getBoolean("tennis_already_uploaded")
         );
 
     }

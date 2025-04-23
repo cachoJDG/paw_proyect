@@ -83,7 +83,8 @@ public class EventsDaoImpl implements EventsDao {
                         rs.getInt("assists"),
                         rs.getInt("team"),
                         rs.getString("card_status"),
-                        rs.getInt("minutes_played")
+                        rs.getInt("minutes_played"),
+                        rs.getBoolean("already_uploaded")
                 )
         );
 
@@ -108,7 +109,8 @@ public class EventsDaoImpl implements EventsDao {
                         rs.getInt("set_5_games_won"),
                         rs.getInt("aces"),
                         rs.getInt("double_faults"),
-                        rs.getInt("team")
+                        rs.getInt("team"),
+                        rs.getBoolean("already_uploaded")
                 )
         );
         return !match.isEmpty();
@@ -167,6 +169,7 @@ public class EventsDaoImpl implements EventsDao {
     efs.team AS futbol_team,
     efs.card_status,
     efs.minutes_played,
+    efs.already_uploaded as futbol_already_uploaded,
 
     -- Tennis stats
     ets.ev_id AS tennis_ev_id,
@@ -178,7 +181,9 @@ public class EventsDaoImpl implements EventsDao {
     ets.set_5_games_won,
     ets.aces,
     ets.double_faults,
-    ets.team AS tennis_team
+    ets.team AS tennis_team,
+    ets.already_uploaded AS tennis_already_uploaded
+   
 
 FROM user_accounts ua
 LEFT JOIN event_futbol_stats efs ON ua.u_id = efs.u_id AND efs.ev_id = ?
@@ -195,7 +200,7 @@ LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
                         PersistanceUtils.getUserFromRs(rs, rowNum),
                         PersistanceUtils.getFootballEventFromRs(rs, rowNum),
                         PersistanceUtils.getTennisMatchFromRs(rs, rowNum),
-                        rs.getInt("minutes_played") > 0)
+                        rs.getBoolean("futbol_already_uploaded"))
 
         );
         LOGGER.info("ola: {}", ola);
@@ -204,14 +209,15 @@ LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
 
     @Override
     public void savePlayerStats(long eventId, UUID userId, int goals, int assists, int team, String card_status, int minutes_played) {
-        final String query = "INSERT INTO event_futbol_stats (ev_id, u_id, goals, assists, team, card_status, minutes_played) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?) " +
+        final String query = "INSERT INTO event_futbol_stats (ev_id, u_id, goals, assists, team, card_status, minutes_played, already_uploaded) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, true) " +
                 "ON CONFLICT (ev_id, u_id) DO UPDATE SET " +
                 "goals = EXCLUDED.goals, " +
                 "assists = EXCLUDED.assists, " +
                 "team = EXCLUDED.team, " +
                 "card_status = EXCLUDED.card_status, " +
-                "minutes_played = EXCLUDED.minutes_played";
+                "minutes_played = EXCLUDED.minutes_played," +
+                "already_uploaded = true";
 
         jdbcTemplate.update(query, eventId, userId, goals, assists, team, card_status, minutes_played);
     }
@@ -265,8 +271,8 @@ LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
     @Override
     public boolean saveTennisTeams(long eventId, Map<Integer, List<UUID>> teams) {
         String sql = """
-        INSERT INTO event_tennis_stats (ev_id, u_id, team) VALUES (?, ?, ?)
-        ON CONFLICT (ev_id, u_id) DO UPDATE SET team = EXCLUDED.team
+        INSERT INTO event_tennis_stats (ev_id, u_id, team, already_uploaded) VALUES (?, ?, ?, ?)
+        ON CONFLICT (ev_id, u_id) DO UPDATE SET team = EXCLUDED.team, already_uploaded = false
         """;
 
         try{
@@ -286,7 +292,7 @@ LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
     @Override
     public boolean saveTeams(long eventId, Map<Integer, List<UUID>> teams) {
         String sql = """
-        INSERT INTO event_futbol_stats (ev_id, u_id, team) VALUES (?, ?, ?)
+        INSERT INTO event_futbol_stats (ev_id, u_id, team, already_uploaded) VALUES (?, ?, ?, false)
         ON CONFLICT (ev_id, u_id) DO UPDATE SET team = EXCLUDED.team
         """;
 
@@ -337,8 +343,8 @@ LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
             ev_id, u_id,
             set_1_games_won, set_2_games_won, set_3_games_won,
             set_4_games_won, set_5_games_won,
-            aces, double_faults, team
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            aces, double_faults, team, already_uploaded
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, true)
         ON CONFLICT (ev_id, u_id)
         DO UPDATE SET
             set_1_games_won = EXCLUDED.set_1_games_won,
@@ -348,7 +354,8 @@ LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
             set_5_games_won = EXCLUDED.set_5_games_won,
             aces = EXCLUDED.aces,
             double_faults = EXCLUDED.double_faults,
-            team = EXCLUDED.team
+            team = EXCLUDED.team,
+            already_uploaded = true
     """, eventId, userId, set1, set2, set3, set4, set5, aces, doubleFaults, team);
     }
 
@@ -400,7 +407,7 @@ LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
     @Override
     public List<Tennis_Match> getTennisInfo(long eventId) {
         final String query = "SELECT ev_id, u_id, set_1_games_won, set_2_games_won, set_3_games_won, " +
-                "set_4_games_won, set_5_games_won, aces, double_faults, team " +
+                "set_4_games_won, set_5_games_won, aces, double_faults, team,already_uploaded " +
                 "FROM event_tennis_stats WHERE ev_id = ?";
 
         return jdbcTemplate.query(query, new Object[]{eventId}, (rs, rowNum) -> new Tennis_Match(
@@ -413,7 +420,8 @@ LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
                 rs.getInt("set_5_games_won"),
                 rs.getInt("aces"),
                 rs.getInt("double_faults"),
-                rs.getInt("team")
+                rs.getInt("team"),
+                rs.getBoolean("already_uploaded")
         ));
     }
 

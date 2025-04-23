@@ -62,6 +62,7 @@ CREATE TABLE IF NOT EXISTS event_tennis_stats (
     aces INT DEFAULT 0,
     double_faults INT DEFAULT 0,
     team INT DEFAULT 0,
+    already_uploaded BOOLEAN DEFAULT FALSE,
     PRIMARY KEY (ev_id, u_id)
     );
 
@@ -75,6 +76,7 @@ CREATE TABLE IF NOT EXISTS event_futbol_stats (
     team  INT DEFAULT 0,
     card_status VARCHAR(10), -- 'none', 'yellow', 'red'
     minutes_played INT DEFAULT 0, -- minutos en cancha
+    already_uploaded BOOLEAN DEFAULT FALSE, -- si ya subió la estadística
     PRIMARY KEY (ev_id, u_id)
 );
 
