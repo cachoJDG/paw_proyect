@@ -36,7 +36,7 @@
 
     <div class="group-creator">
         <p class="creator-label"><spring:message code="group.creator" /></p>
-        <p class="creator-email">${creatorEmail}</p>
+        <p class="creator-email">$<c:out value="${creatorEmail}"/></p>
     </div>
 
     <c:choose>

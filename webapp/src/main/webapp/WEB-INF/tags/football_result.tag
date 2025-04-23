@@ -27,38 +27,38 @@
             </div>
 
             <div class="stats-field">
-                <label for="assists-${name}">Assists</label>
+                <label for="assists-${name}"><spring:message code="event.form.stats.assists"/></label>
                 <form:input type="number" id="assists-${name}" path="assists" min="0" value="${assists}"/>
             </div>
         </div>
 
         <div class="stats-row">
             <div class="stats-field">
-                <label for="team-${name}">Team</label>
+                <label for="team-${name}"><spring:message code="event.form.stats.team"/></label>
                 <form:select id="team-${name}" path="team" value="${team}">
-                    <form:option value="1">Team 1</form:option>
-                    <form:option value="2">Team 2</form:option>
+                    <form:option value="1"><spring:message code="event.form.stats.team.option.1"/> </form:option>
+                    <form:option value="2"><spring:message code="event.form.stats.team.option.2"/> </form:option>
                 </form:select>
             </div>
 
             <div class="stats-field">
                 <label for="card-${name}">Card Status</label>
                 <form:select id="card-${name}" path="card_status" value="${cards}">
-                    <form:option value="none">None</form:option>
-                    <form:option value="yellow">Yellow Card</form:option>
-                    <form:option value="red">Red Card</form:option>
+                    <form:option value="none"><spring:message code="event.form.stats.cards.options.none"/></form:option>
+                    <form:option value="yellow"><spring:message code="session.stats.yellow_card"/></form:option>
+                    <form:option value="red"><spring:message code="session.stats.red_card"/></form:option>
                 </form:select>
             </div>
         </div>
 
         <div class="stats-row">
             <div class="stats-field">
-                <label for="minutes-${name}">Minutes Played</label>
+                <label for="minutes-${name}"><spring:message code="event.form.stats.minutesPlayed"/></label>
                 <form:input type="number" id="minutes-${name}" path="minutes_played" min="0" max="90" value="${minutes}"/>
             </div>
         </div>
 
-        <button type="submit" class="save-stats-btn">Save Stats</button>
+        <button type="submit" class="save-stats-btn"><spring:message code="event.form.stats.saveStats"/></button>
     </form:form>
 </div>
 
