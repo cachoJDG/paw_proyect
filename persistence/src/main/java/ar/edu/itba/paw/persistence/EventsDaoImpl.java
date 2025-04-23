@@ -270,7 +270,7 @@ LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
     @Override
     public boolean saveTennisTeams(long eventId, Map<Integer, List<UUID>> teams) {
         String sql = """
-        INSERT INTO event_tennis_stats (ev_id, u_id, team, already_uploaded) VALUES (?, ?, ?, ?)
+        INSERT INTO event_tennis_stats (ev_id, u_id, team, already_uploaded) VALUES (?, ?, ?,false)
         ON CONFLICT (ev_id, u_id) DO UPDATE SET team = EXCLUDED.team, already_uploaded = false
         """;
 
