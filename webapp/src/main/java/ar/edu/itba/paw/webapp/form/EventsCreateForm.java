@@ -1,10 +1,8 @@
 package ar.edu.itba.paw.webapp.form;
 
 import org.springframework.format.annotation.DateTimeFormat;
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
+
+import javax.validation.constraints.*;
 import java.time.LocalDateTime;
 import java.sql.Timestamp;
 
@@ -15,6 +13,7 @@ public class EventsCreateForm {
 
     @NotNull
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
+    @FutureOrPresent
     private LocalDateTime scheduledAt;
 
     @Min(value = 2)
