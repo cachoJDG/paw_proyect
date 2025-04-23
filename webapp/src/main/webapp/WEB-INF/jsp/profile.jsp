@@ -10,6 +10,7 @@
                         <title>
                             <spring:message code="profile.title" />
                         </title>
+                        <jsp:include page="/WEB-INF/fragments/head.jsp"/>
                         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Profile/profile.css" />
                         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
                         <link
