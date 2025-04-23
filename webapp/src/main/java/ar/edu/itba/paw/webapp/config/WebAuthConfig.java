@@ -79,6 +79,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/login", "/register").anonymous()
                 .antMatchers("/session/{id}/events/create")
                 .access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
+                .antMatchers("/session/{id}/events/{eventId}").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
                 .antMatchers("/session/{id}/events/").permitAll()
                 .antMatchers("/session/create", "/session/*/join/**", "/session/*/stats/**").authenticated()
                 .antMatchers("/session/").permitAll()// por ahora esto esta para que los invitados puedan ver las
