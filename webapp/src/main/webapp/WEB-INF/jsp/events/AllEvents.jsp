@@ -62,7 +62,7 @@
                         </a>
                     </c:if>
                     <c:if test="${not empty error}">
-                        <div class="uk-alert uk-alert-danger" uk-alert>
+                        <div id="error-alert" class="uk-alert uk-alert-danger" uk-alert>
                             <p><spring:message code="event.invalid"/></p>
                         </div>
                     </c:if>
@@ -160,7 +160,7 @@
 <script>
     // Función para cerrar automáticamente la alerta después de unos segundos
     document.addEventListener('DOMContentLoaded', function() {
-        const alertElement = document.querySelector('.uk-alert');
+        const alertElement = document.getElementById('error-alert');
         if (alertElement) {
             setTimeout(function() {
                 UIkit.alert(alertElement).close();
