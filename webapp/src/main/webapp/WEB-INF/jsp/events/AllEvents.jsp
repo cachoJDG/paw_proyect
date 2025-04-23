@@ -93,12 +93,7 @@
         <li>
             <div class="uk-flex uk-flex-row uk-flex-between">
                 <div>
-                    <c:if test="${isCreator}">
-                        <a href="<c:url value='/session/${sessionId}/events/create'/>"
-                           class="pencil-button">
-                            <span uk-icon="icon: pencil"></span>
-                        </a>
-                    </c:if>
+<%--                    --%>
 
                     <div>
                         <div class="details-tab-group-info">

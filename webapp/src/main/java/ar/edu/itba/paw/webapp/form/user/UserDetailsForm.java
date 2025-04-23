@@ -17,12 +17,14 @@ public class UserDetailsForm {
         @Size(min = 2, max = 50)
         private String firstName;
 
+        @NotBlank
         @Size(min = 2, max = 50)
         private String lastName;
 
         @DateTimeFormat(pattern = "dd/MM/yyyy")
         private LocalDate birthDate;
 
+        @NotBlank
         @Size(min = 2, max = 50)
         private String gender;
 
