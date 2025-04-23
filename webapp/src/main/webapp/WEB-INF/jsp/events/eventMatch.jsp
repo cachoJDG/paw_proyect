@@ -7,7 +7,7 @@
 
 <html>
 <head>
-    <title><spring:message code="event.assign.title"></title>
+    <title><spring:message code="event.assign.title"/></title>
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css"/>
 

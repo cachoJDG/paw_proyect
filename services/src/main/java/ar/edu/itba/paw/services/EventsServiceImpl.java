@@ -121,8 +121,9 @@ public class EventsServiceImpl implements EventsService {
 
         if (sports == Sports.TENNIS) {
             eventsDao.addUserToTennisEvent(eventId, uId);
+        }else {
+            eventsDao.addUserToEvent(eventId, uId);
         }
-        eventsDao.addUserToEvent(eventId, uId);
     }
 
     @Override

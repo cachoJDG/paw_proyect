@@ -38,7 +38,7 @@
                         </c:when>
                         <c:otherwise>
                         <button type="submit" class="uk-button disabled-button" disabled>
-                            <spring:message code="event.see.details"/>
+                            <spring:message code="event.no.stats"/>
                         </button>
                         </c:otherwise>
                     </c:choose>

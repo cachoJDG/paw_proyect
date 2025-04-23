@@ -91,6 +91,7 @@
     </form:form>
 </div>
 
+
 <script>
     function moveTo(teamId, button) {
         const participantDiv = button.closest(".participant");
