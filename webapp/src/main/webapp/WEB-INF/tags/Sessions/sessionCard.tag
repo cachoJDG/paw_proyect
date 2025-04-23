@@ -8,7 +8,7 @@
 <div class="session-card"
      onclick="window.location.href='${pageContext.request.contextPath}/session/${session.session.s_id}/events/'">
     <div class="uk-card-media-top">
-        <img src="<spring:url value='${pageContext.request.contextPath}/images/session/${session.session.s_id}'/>"
+        <img src="<c:url value='/images/session/${session.session.s_id}'/>"
              alt="Fallback image"
              width="600" height="300"
              onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
