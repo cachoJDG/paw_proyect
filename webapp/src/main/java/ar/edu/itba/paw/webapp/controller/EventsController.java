@@ -102,6 +102,12 @@ public class EventsController {
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId,
                                  @PathVariable("eventId") long eventId) {
 
+        if(!eventsService.isValidEvent(eventId, sessionId)) {
+            LOGGER.info("EVENTO NO ES VALIDO CON ID {}", eventId);
+            return new ModelAndView("redirect:/session/{sessionId}/events/");
+        }
+        LOGGER.info("NO ANDA BIEN, EVENTO VALIDO CON ID {}",eventId);
+
         Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
         return getModelAndView(sessionId, eventId, detailsOpt);
 

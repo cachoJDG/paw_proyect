@@ -98,9 +98,21 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public boolean isValidEvent(long eventId) {
-        Map<Integer,List<User>> t = eventsDao.getTeams(eventId);
-        return !t.get(1).isEmpty() || !t.get(2).isEmpty();
+    public boolean isValidEvent(long eventId, long sessionId) {
+        Sports s = sessionService.findSessionById(sessionId)
+                .map(Session::getSport)
+                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+
+        Map<Integer,List<User>> t;
+        if (s == Sports.TENNIS) {
+            t = eventsDao.getTeamsTennis(eventId);
+        }
+        else{
+            t = eventsDao.getTeams(eventId);
+        }
+
+
+        return (t.containsKey(1) && !t.get(1).isEmpty()) && (t.containsKey(2) && !t.get(2).isEmpty());
     }
 
     @Override
