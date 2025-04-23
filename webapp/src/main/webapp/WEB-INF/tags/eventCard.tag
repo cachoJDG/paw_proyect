@@ -26,11 +26,22 @@
                 </c:when>
 
                 <c:when test="${event.win_team == 0 and event.scheduled_at lt currentTimeStr}">
-                    <c:url var="uploadUrl"
-                           value="/session/${sessionId}/events/${event.ev_id}/submitStats"/>
-                    <a href="${uploadUrl}" class="join-btn">
-                        <spring:message code="event.upload.stats"/>
-                    </a>
+                    <c:choose>
+                        <c:when test="${isCreator}">
+                            <c:url var="uploadUrl"
+                                   value="/session/${sessionId}/events/${event.ev_id}/submitStats"/>
+                            <a href="${uploadUrl}" class="join-btn">
+                                <spring:message code="event.upload.stats"/>
+                            </a>
+                        </c:when>
+                        <c:otherwise>
+                        <button type="submit" class="uk-button disabled-button" disabled>
+                            <spring:message code="event.see.details"/>
+                        </button>
+                        </c:otherwise>
+                    </c:choose>
+
+
                 </c:when>
 
                 <c:otherwise>
