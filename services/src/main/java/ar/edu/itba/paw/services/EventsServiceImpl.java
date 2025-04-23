@@ -98,6 +98,12 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
+    public boolean isValidEvent(long eventId) {
+        Map<Integer,List<User>> t = eventsDao.getTeams(eventId);
+        return !t.get(1).isEmpty() || !t.get(2).isEmpty();
+    }
+
+    @Override
     public void addUserToEvent(long eventId, UUID uId, Sports sports) {
 
 
