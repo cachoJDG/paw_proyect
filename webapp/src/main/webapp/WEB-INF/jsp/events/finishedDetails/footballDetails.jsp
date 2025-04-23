@@ -66,14 +66,14 @@
                                         <td>
                                             <c:choose>
                                                 <c:when test="${stat.event.card_status == 'yellow'}">
-                                                    <span class="uk-label" style="background-color: #FFD700;"></span>
+                                                    <span class="uk-label" style="background-color: #FFD700;">T</span>
                                                 </c:when>
                                                 <c:when test="${stat.event.card_status == 'red'}">
-                                                    <span class="uk-label" style="background-color: #FF0000;"></span>
+                                                    <span class="uk-label" style="background-color: #FF0000;">T</span>
                                                 </c:when>
-                                                <c:otherwise>
-                                                    <span class="uk-label"><spring:message code="event.form.stats.cards.options.none"/></span>
-                                                </c:otherwise>
+<%--                                                <c:otherwise>--%>
+<%--                                                    <span class="uk-label"><spring:message code="event.form.stats.cards.options.none"/></span>--%>
+<%--                                                </c:otherwise>--%>
                                             </c:choose>
                                         </td>
                                         <td><c:out value="${stat.event.minutes_played}"/></td>
@@ -89,14 +89,14 @@
                                         <td>
                                             <c:choose>
                                                 <c:when test="${stat.event.card_status == 'yellow'}">
-                                                    <span class="uk-label" style="background-color: #FFD700;"></span>
+                                                    <span class="uk-label" style="background-color: #FFD700;">T</span>
                                                 </c:when>
                                                 <c:when test="${stat.event.card_status == 'red'}">
-                                                    <span class="uk-label" style="background-color: #FF0000;"></span>
+                                                    <span class="uk-label" style="background-color: #FF0000;">T</span>
                                                 </c:when>
-                                                <c:otherwise>
-                                                    <span class="uk-label" ><spring:message code="event.form.stats.cards.options.none"/></span>
-                                                </c:otherwise>
+<%--                                                <c:otherwise>--%>
+<%--                                                    <span class="uk-label" ><spring:message code="event.form.stats.cards.options.none"/></span>--%>
+<%--                                                </c:otherwise>--%>
                                             </c:choose>
                                         </td>
                                         <td><c:out value="${stat.event.minutes_played}"/></td>
@@ -117,7 +117,6 @@
 
             <li>
                 <div class="uk-overflow-auto">
-                    <h2 class="stats-title"><spring:message code="event.tab.participants"/></h2>
                     <c:choose>
                         <c:when test="${not empty team1 or not empty team2}">
                             <table class="uk-table uk-table-divider uk-table-striped">
