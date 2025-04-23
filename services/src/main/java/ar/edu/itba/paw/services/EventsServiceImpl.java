@@ -223,6 +223,53 @@ public class EventsServiceImpl implements EventsService {
                     teamIndex == 0 ? 1 : 2  // Team number
             );
         }
+
+        // Determine winner based on sets won
+        int team1SetsWon = 0;
+        int team2SetsWon = 0;
+
+        // Compare set 1
+        if (set1GamesWon.size() >= 2 && set1GamesWon.get(0) != null && set1GamesWon.get(1) != null) {
+            if (set1GamesWon.get(0) > set1GamesWon.get(1)) team1SetsWon++;
+            else if (set1GamesWon.get(1) > set1GamesWon.get(0)) team2SetsWon++;
+        }
+
+        // Compare set 2
+        if (set2GamesWon.size() >= 2 && set2GamesWon.get(0) != null && set2GamesWon.get(1) != null) {
+            if (set2GamesWon.get(0) > set2GamesWon.get(1)) team1SetsWon++;
+            else if (set2GamesWon.get(1) > set2GamesWon.get(0)) team2SetsWon++;
+        }
+
+        // Compare set 3
+        if (set3GamesWon.size() >= 2 && set3GamesWon.get(0) != null && set3GamesWon.get(1) != null) {
+            if (set3GamesWon.get(0) > set3GamesWon.get(1)) team1SetsWon++;
+            else if (set3GamesWon.get(1) > set3GamesWon.get(0)) team2SetsWon++;
+        }
+
+        // Compare set 4
+        if (set4GamesWon.size() >= 2 && set4GamesWon.get(0) != null && set4GamesWon.get(1) != null) {
+            if (set4GamesWon.get(0) > set4GamesWon.get(1)) team1SetsWon++;
+            else if (set4GamesWon.get(1) > set4GamesWon.get(0)) team2SetsWon++;
+        }
+
+        // Compare set 5
+        if (set5GamesWon.size() >= 2 && set5GamesWon.get(0) != null && set5GamesWon.get(1) != null) {
+            if (set5GamesWon.get(0) > set5GamesWon.get(1)) team1SetsWon++;
+            else if (set5GamesWon.get(1) > set5GamesWon.get(0)) team2SetsWon++;
+        }
+
+        // Determine winning team (1 or 2)
+        int winningTeam = 0;
+        if (team1SetsWon > team2SetsWon) {
+            winningTeam = 1;
+        } else if (team2SetsWon > team1SetsWon) {
+            winningTeam = 2;
+        }
+
+        // Save the winning team
+        if (winningTeam > 0) {
+            eventsDao.saveWinningTeam(eventId, winningTeam);
+        }
     }
     @Override
     public List<Tennis_Match> getTennisData(long eventId){
