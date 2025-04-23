@@ -30,6 +30,7 @@
 <body class="background-color">
 <l:header user="${loggedUser}"/>
 
+
 <div class="container events-page">
     <div class="back-button-container">
         <a href="${pageContext.request.contextPath}/session/"
@@ -59,6 +60,11 @@
                            class="uk-button uk-button-primary join-btn create-match-btn">
                             <spring:message code="event.create"/>
                         </a>
+                    </c:if>
+                    <c:if test="${not empty error}">
+                        <div class="uk-alert uk-alert-danger" uk-alert>
+                            <p><spring:message code="event.invalid"/></p>
+                        </div>
                     </c:if>
 
                     <div>
@@ -152,6 +158,14 @@
 </html>
 
 <script>
-
+    // Función para cerrar automáticamente la alerta después de unos segundos
+    document.addEventListener('DOMContentLoaded', function() {
+        const alertElement = document.querySelector('.uk-alert');
+        if (alertElement) {
+            setTimeout(function() {
+                UIkit.alert(alertElement).close();
+            }, 2000); // La alerta se cerrará después de 3 segundos (3000ms)
+        }
+    });
 </script>
 <script src="${pageContext.request.contextPath}/js/allEventHandler.js?v=1.0"></script>

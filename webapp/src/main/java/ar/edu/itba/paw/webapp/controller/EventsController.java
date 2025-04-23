@@ -44,8 +44,13 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/", method = RequestMethod.GET)
-    public ModelAndView listEvents(@PathVariable("sessionId") long sessionId) {
+    public ModelAndView listEvents(@PathVariable("sessionId") long sessionId, @RequestParam(value = "error", required = false) String error) {
         ModelAndView mav = new ModelAndView("events/AllEvents");
+
+        if(error != null) {
+            mav.addObject("error", error);
+        }
+
 
         Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
         if (loggedUser.isPresent()) {
@@ -104,7 +109,7 @@ public class EventsController {
 
         if(!eventsService.isValidEvent(eventId, sessionId)) {
             LOGGER.info("EVENTO NO ES VALIDO CON ID {}", eventId);
-            return new ModelAndView("redirect:/session/{sessionId}/events/");
+            return new ModelAndView("redirect:/session/{sessionId}/events/?error=invalidEvent");
         }
         LOGGER.info("NO ANDA BIEN, EVENTO VALIDO CON ID {}",eventId);
 
