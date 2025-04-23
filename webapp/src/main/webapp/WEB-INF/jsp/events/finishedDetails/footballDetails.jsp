@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/finishedEventsDetails.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/Components/buttons.css"/>
 
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.7.6/dist/js/uikit.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.7.6/dist/js/uikit-icons.min.js"></script>
@@ -23,6 +24,16 @@
 
 <div class="uk-container uk-margin-top uk-margin-bottom">
     <div class="uk-card uk-card-default uk-card-body fade-in">
+        <div class="back-button-container">
+            <a href="${pageContext.request.contextPath}/session/${sessionId}/events/"
+               class="back-button">
+                <span uk-icon="icon: arrow-left"></span>
+            </a>
+            <h1 class="session-title uk-margin-auto">
+                <c:out value="${s_name}"/>
+            </h1>
+        </div>
+
         <ul class="uk-tab" uk-tab>
             <li class="uk-active"><a href="#"><spring:message code="event.tab.stats"/></a></li>
             <li><a href="#"><spring:message code="event.tab.participants"/></a></li>
@@ -55,13 +66,13 @@
                                         <td>
                                             <c:choose>
                                                 <c:when test="${stat.event.card_status == 'yellow'}">
-                                                    <span class="uk-label" style="background-color: #FFD700;"><spring:message code="event.form.stats.cards.options.yellow"/></span>
+                                                    <span class="uk-label" style="background-color: #FFD700;"></span>
                                                 </c:when>
                                                 <c:when test="${stat.event.card_status == 'red'}">
-                                                    <span class="uk-label" style="background-color: #FF0000;"><spring:message code="event.form.stats.cards.options.red"/></span>
+                                                    <span class="uk-label" style="background-color: #FF0000;"></span>
                                                 </c:when>
                                                 <c:otherwise>
-                                                    <span class="uk-label" style="background-color: #32d296;"><spring:message code="event.form.stats.cards.options.none"/></span>
+                                                    <span class="uk-label"><spring:message code="event.form.stats.cards.options.none"/></span>
                                                 </c:otherwise>
                                             </c:choose>
                                         </td>
@@ -78,13 +89,13 @@
                                         <td>
                                             <c:choose>
                                                 <c:when test="${stat.event.card_status == 'yellow'}">
-                                                    <span class="uk-label" style="background-color: #FFD700;"><spring:message code="event.form.stats.cards.options.yellow"/></span>
+                                                    <span class="uk-label" style="background-color: #FFD700;"></span>
                                                 </c:when>
                                                 <c:when test="${stat.event.card_status == 'red'}">
-                                                    <span class="uk-label" style="background-color: #FF0000;"><spring:message code="event.form.stats.cards.options.red"/></span>
+                                                    <span class="uk-label" style="background-color: #FF0000;"></span>
                                                 </c:when>
                                                 <c:otherwise>
-                                                    <span class="uk-label" style="background-color: #32d296;"><spring:message code="event.form.stats.cards.options.none"/></span>
+                                                    <span class="uk-label" ><spring:message code="event.form.stats.cards.options.none"/></span>
                                                 </c:otherwise>
                                             </c:choose>
                                         </td>
@@ -152,7 +163,6 @@
 
         <!-- Botones de acción -->
         <div class="uk-margin-top uk-flex uk-flex-right">
-            <button class="uk-button uk-button-default uk-margin-right"><spring:message code="event.details.back"/></button>
             <button class="uk-button primary-color on-primary-color primary-color-hover"><spring:message code="event.edit.stats"/></button>
         </div>
     </div>

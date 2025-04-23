@@ -487,7 +487,7 @@ public class EventsController {
 
     private ModelAndView buildFinishedEventDetails(long sessionId, long eventId, Sports sport, String viewName) {
         ModelAndView mav = new ModelAndView(viewName);
-
+        mav.addObject("sessionId",sessionId);
 
         Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
         if (loggedUser.isPresent()) {
