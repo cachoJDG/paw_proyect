@@ -160,43 +160,22 @@ public class EventsController {
 
     }
 
+    @GetMapping("/{eventId}/details")
+    public ModelAndView submitStats(@PathVariable("sessionId") long sessionId,
+                                    @PathVariable("eventId") long eventId) {
+        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
 
-//    @RequestMapping(value = "/{eventId}", method = RequestMethod.POST)
-//    public ModelAndView getEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
-//                                 @Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
-//                                 BindingResult bindingResult) {
-//        AtomicReference<ModelAndView> modelAndView = new AtomicReference<>(null);
-//        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
-//        Sports sport = detailsOpt
-//                .map(SessionDetails::getSession)
-//                .map(Session::getSport)
-//                .orElse(null);
-//
-////          NO SABEMOS PQ SE USA ESTO EL QUE SABE QUE LO CAMBIE Y AVISE AL RESTO
-////        // Primero verificar si el usuario está en la sesión
-////        if (!sessionService.isUserJoinedInSession(WebappUtils.getLoggedUser().getU_id(), sessionId)) {
-////            // Si no está en la sesión, lo agregamos
-////            sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);
-////            return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-////        }
-//
-//
-//        // Si ya está en la sesión, verificar si está en el evento
-//        if (eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) {
-////            return new ModelAndView("redirect:/session/" + sessionId +"/events/" + eventId + "/assignTeams" );
-//            LOGGER.info("/eventId POST IS IN EVENT");
-//            return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId);
-//        } else {
-//            LOGGER.info("/eventId POST IS NOT IN EVENT");
-//            eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id(),sport); //Agrego al usario a la tabla de eventos
-//        }
-//
-//        if (bindingResult.hasErrors()) {
-//            return getModelAndView(sessionId, eventId, modelAndView, detailsOpt);
-//        }
-////        return new ModelAndView("redirect:/session/" + sessionId +"/events/" + eventId + "/assignTeams" ); // ACA
-//        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-//    }
+        return detailsOpt.map(details -> {
+            Session session = details.getSession();
+            if (session.getSport() == Sports.TENNIS){
+                return seeTennisDetails(sessionId, eventId);
+            }else { // es futbol
+                return seeFootballDetails(sessionId, eventId);
+            }
+        }).get();
+
+    }
+
 
     @RequestMapping(value = "/{eventId}/saveTeams", method = RequestMethod.POST)
     public ModelAndView saveTeams(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
@@ -491,4 +470,44 @@ public class EventsController {
 
         return form;
     }
+
+    private ModelAndView seeTennisDetails (long sessionId, long eventId){
+        ModelAndView mav = new ModelAndView("events/finishedDetails/tennisDetails");
+        mav.addObject("event", eventId);
+        mav.addObject("sessionId", sessionId);
+
+        Map<Integer,List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
+        mav.addObject("team1", peopleWithStats.get(1));
+        mav.addObject("team2", peopleWithStats.get(2));
+
+        return mav;
+    }
+    private ModelAndView seeFootballDetails (long sessionId, long eventId){
+        ModelAndView mav = new ModelAndView("events/finishedDetails/footballDetails");
+
+
+        Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
+        if(loggedUser.isPresent()){
+            Optional<User> user = userService.findUserById(loggedUser.get().getU_id());
+            user.ifPresent(u -> mav.addObject("loggedUser", u));}
+        else{
+            mav.addObject("loggedUser", null);
+        }
+
+
+        Map<Integer,List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.FOOTBALL);
+        mav.addObject("team1", peopleWithStats.get(1));
+        mav.addObject("team2", peopleWithStats.get(2));
+        mav.addObject("participants", peopleWithStats.get(1).addAll(peopleWithStats.get(2)));
+
+        LOGGER.info("TRY 1fff", peopleWithStats.get(1).addAll(peopleWithStats.get(2)));
+        LOGGER.info("Team 1", peopleWithStats.get(1));
+        LOGGER.info("Team 2", peopleWithStats.get(1));
+
+
+        return mav;
+    }
+
+
+
 }

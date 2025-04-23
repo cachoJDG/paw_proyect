@@ -35,6 +35,7 @@ public interface EventsService {
 
     List<UserWithStats> getAlldata(long eventId);
 
+    // TODO que sea generic
     Map<Integer, List<UserWithStats>> getTeamsWithStats(long eventId, Sports sports);
 
     void savePlayerStats(long eventId,UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);

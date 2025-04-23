@@ -1,0 +1,155 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="l" tagdir="/WEB-INF/tags/layout" %>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <spring:message code="event.stats.title"/>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.7.6/dist/css/uikit.min.css" />
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/finishedEventsDetails.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
+
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.7.6/dist/js/uikit.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/uikit@3.7.6/dist/js/uikit-icons.min.js"></script>
+
+</head>
+<body class="background-color">
+<l:header user="${loggedUser}"/>
+
+<div class="uk-container uk-margin-top uk-margin-bottom">
+    <div class="uk-card uk-card-default uk-card-body fade-in">
+        <ul class="uk-tab" uk-tab>
+            <li class="uk-active"><a href="#"><spring:message code="event.tab.stats"/></a></li>
+            <li><a href="#"><spring:message code="event.tab.info"/></a></li>
+            <li><a href="#"><spring:message code="event.tab.participants"/></a></li>
+        </ul>
+
+        <ul class="uk-switcher uk-margin">
+            <!-- Tab Estadísticas Content -->
+            <li>
+                <div class="uk-overflow-auto">
+                    <h2 class="stats-title"><spring:message code="event.stats.title"/></h2>
+                    <c:choose>
+                        <c:when test="${not empty team1 or not empty team2}">
+                            <table class="uk-table uk-table-divider uk-table-striped">
+                                <thead>
+                                <tr class="primary-color">
+                                    <th class="on-primary-color"><spring:message code="event.stats.userMail" /></th>
+                                    <th class="on-primary-color"><spring:message code="event.stats.team" /></th>
+                                    <th class="on-primary-color"><spring:message code="event.stats.goals" /></th>
+                                    <th class="on-primary-color"><spring:message code="event.stats.assists" /></th>
+                                    <th class="on-primary-color"><spring:message code="event.stats.card_status" /></th>
+                                    <th class="on-primary-color"><spring:message code="event.stats.minutes_played" /></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <c:forEach var="stat" items="${team1}">
+                                    <tr>
+                                        <td class="uk-text-bold uk-text-primary"><c:out value="${stat.user.mail}"/></td>
+                                        <td>Equipo 1</td>
+                                        <td><c:out value="${stat.event.goals}"/></td>
+                                        <td><c:out value="${stat.event.assists}"/></td>
+                                        <td>
+                                            <c:choose>
+                                                <c:when test="${stat.event.card_status == 'yellow'}">
+                                                    <span class="uk-label" style="background-color: #FFD700;"><spring:message code="event.form.stats.cards.options.yellow"/></span>
+                                                </c:when>
+                                                <c:when test="${stat.event.card_status == 'red'}">
+                                                    <span class="uk-label" style="background-color: #FF0000;"><spring:message code="event.form.stats.cards.options.red"/></span>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="uk-label" style="background-color: #32d296;"><spring:message code="event.form.stats.cards.options.none"/></span>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </td>
+                                        <td><c:out value="${stat.event.minutes_played}"/></td>
+                                    </tr>
+                                </c:forEach>
+
+                                <c:forEach var="stat" items="${team2}">
+                                    <tr>
+                                        <td class="uk-text-bold uk-text-primary"><c:out value="${stat.user.mail}"/></td>
+                                        <td>Equipo 2</td>
+                                        <td><c:out value="${stat.event.goals}"/></td>
+                                        <td><c:out value="${stat.event.assists}"/></td>
+                                        <td>
+                                            <c:choose>
+                                                <c:when test="${stat.event.card_status == 'yellow'}">
+                                                    <span class="uk-label" style="background-color: #FFD700;"><spring:message code="event.form.stats.cards.options.yellow"/></span>
+                                                </c:when>
+                                                <c:when test="${stat.event.card_status == 'red'}">
+                                                    <span class="uk-label" style="background-color: #FF0000;"><spring:message code="event.form.stats.cards.options.red"/></span>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <span class="uk-label" style="background-color: #32d296;"><spring:message code="event.form.stats.cards.options.none"/></span>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </td>
+                                        <td><c:out value="${stat.event.minutes_played}"/></td>
+                                    </tr>
+                                </c:forEach>
+                                </tbody>
+                            </table>
+                        </c:when>
+                        <c:otherwise>
+                            <div class="uk-alert-primary uk-padding" uk-alert>
+                                <p><spring:message code="event.stats.noStats" /></p>
+                            </div>
+                        </c:otherwise>
+                    </c:choose>
+                </div>
+            </li>
+
+
+<%--            <li>--%>
+<%--                <div class="uk-overflow-auto">--%>
+<%--                    <h2 class="stats-title"><spring:message code="event.tab.participants"/></h2>--%>
+<%--                    <c:choose>--%>
+<%--                        <c:when test="${not empty participants}">--%>
+<%--                            <table class="uk-table uk-table-divider uk-table-striped">--%>
+<%--                                <thead>--%>
+<%--                                <tr class="primary-color">--%>
+<%--                                    <th class="on-primary-color">#</th>--%>
+<%--                                    <th class="on-primary-color"><spring:message code="event.stats.userMail"/></th>--%>
+<%--                                    <th class="on-primary-color"><spring:message code="profile.firstName" /></th>--%>
+<%--                                    <th class="on-primary-color"><spring:message code="profile.lastName" /></th>--%>
+<%--                                </tr>--%>
+<%--                                </thead>--%>
+<%--                                <tbody>--%>
+<%--                                <c:forEach var="user" items="${participants}" varStatus="status">--%>
+<%--                                    <tr>--%>
+<%--                                        <td>${status.index + 1}</td>--%>
+<%--                                        <td><c:out value="${user.user.mail}"/></td>--%>
+<%--                                        <td><c:out value="${user.user.firstName}"/></td>--%>
+<%--                                        <td><c:out value="${user.user.lastName}"/></td>--%>
+<%--                                    </tr>--%>
+<%--                                </c:forEach>--%>
+<%--                                </tbody>--%>
+<%--                            </table>--%>
+<%--                        </c:when>--%>
+<%--                        <c:otherwise>--%>
+<%--                            <div class="uk-alert-warning uk-padding" uk-alert>--%>
+<%--                                <p><spring:message code="event.form.stats.cards.options.none"/></p>--%>
+<%--                            </div>--%>
+<%--                        </c:otherwise>--%>
+<%--                    </c:choose>--%>
+<%--                </div>--%>
+<%--            </li>--%>
+
+<%--        </ul>--%>
+
+        <!-- Botones de acción -->
+        <div class="uk-margin-top uk-flex uk-flex-right">
+            <button class="uk-button uk-button-default uk-margin-right">Volver</button>
+            <button class="uk-button primary-color on-primary-color primary-color-hover">Editar Estadísticas</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>
