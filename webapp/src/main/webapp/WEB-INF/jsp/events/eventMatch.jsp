@@ -7,7 +7,7 @@
 
 <html>
 <head>
-    <title>Team Assignment</title>
+    <title><spring:message code="event.assign.title"></title>
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css"/>
 
@@ -93,11 +93,11 @@
 
             <div class="uk-child-width-expand@s uk-text-center uk-flex uk-flex-center gap">
                 <div class="uk-card uk-card-default uk-card-body ">
-                    <h3 class="uk-card-title"> TEAM 1</h3>
+                    <h3 class="uk-card-title"><spring:message code="event.form.stats.team.option.1"/> </h3>
                     <t:TeamAddOrModifyStats modalTarget="#modify-player-stats-modal" teamWithStats="${team1}"/>
                 </div>
                 <div class="uk-card uk-card-default uk-card-body">
-                    <h3 class="uk-card-title"> TEAM 2</h3>
+                    <h3 class="uk-card-title"> <spring:message code="event.form.stats.team.option.2"/></h3>
                     <t:TeamAddOrModifyStats modalTarget="#modify-player-stats-modal" teamWithStats="${team2}"/>
                 </div>
             </div>

@@ -42,9 +42,9 @@
         </h1>
     </div>
     <ul uk-tab>
-        <li class="uk-active"><a href="#">Matches</a></li>
-        <li><a href="#">Details</a></li>
-        <li><a href="#">Stats</a></li>
+        <li class="uk-active"><a href="#"><spring:message code="session.details.match"></a></li>
+        <li><a href="#"><spring:message code="session.details.details"></a></li>
+        <li><a href="#"><spring:message code="session.details.stats"></a></li>
     </ul>
 
     <!-- Tab Content Switcher -->

@@ -14,7 +14,7 @@
 
 
 <div class="player-stats-card">
-    <h3>Player Statistics: ${name}</h3>
+    <h3><spring:message code="stats.football.title"> ${name}</h3>
     <c:url value="/session/${sessionId}/events/${event}/submitStats" var="postPath" />
     <form:form modelAttribute="fStats" action="${postPath}" method="post" class="player-stats-form" data-player="${name}" data-event="${event}">
         <form:hidden path="userId" value="${userId}" />

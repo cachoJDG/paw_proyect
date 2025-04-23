@@ -64,7 +64,7 @@
                                 <c:forEach var="stat" items="${team1}">
                                     <tr>
                                         <td class="uk-text-bold uk-text-primary"><c:out value="${stat.user.mail}"/></td>
-                                        <td>Equipo 1</td>
+                                        <td><spring:message code="event.form.stats.team.option.1"/></td>
                                         <td><c:out value="${stat.match.set_1_games_won}"/></td>
                                         <td><c:out value="${stat.match.set_2_games_won}"/></td>
                                         <td><c:out value="${stat.match.set_3_games_won}"/></td>
@@ -78,7 +78,7 @@
                                 <c:forEach var="stat" items="${team2}">
                                     <tr>
                                         <td class="uk-text-bold uk-text-primary"><c:out value="${stat.user.mail}"/></td>
-                                        <td>Equipo 2</td>
+                                        <td><spring:message code="event.form.stats.team.option.2"/></td>
                                         <td><c:out value="${stat.match.set_1_games_won}"/></td>
                                         <td><c:out value="${stat.match.set_2_games_won}"/></td>
                                         <td><c:out value="${stat.match.set_3_games_won}"/></td>
