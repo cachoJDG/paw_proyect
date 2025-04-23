@@ -13,7 +13,9 @@
 
 <div class="event-card">
     <div class="event-card-header">
-        <h2>Event #<u>${event.ev_id}</u></h2>
+        <h2>
+            <fmt:parseDate value="${event.scheduled_at}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
+            <fmt:formatDate value="${parsedDate}" type="date" dateStyle="long"/></h2>
         <div class="event-card-actions">
             <c:choose>
 
@@ -105,11 +107,13 @@
     </div>
 
     <div class="event-details">
-        <p><strong>🕒</strong> <c:out value="${event.scheduled_at}"/></p>
+        <p><strong>🕒</strong>
+            <fmt:parseDate value="${event.scheduled_at}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
+            <fmt:formatDate value="${parsedDate}" pattern="d 'de' MMMM 'a las' HH:mm "/>
+        </p>
         <p><strong>📍</strong> <c:out value="${event.location}"/></p>
         <p><strong>👥</strong> <c:out value="${event.max_participants}"/></p>
         <c:if test="${event.win_team != 0}">
-
             <p class="on-background"><strong class="on-background"><spring:message
                     code="event.winning.team"/>: </strong><c:out value="${event.win_team}"/></p>
         </c:if>
