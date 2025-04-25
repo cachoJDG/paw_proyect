@@ -61,6 +61,14 @@
                 </div>
                 <form:errors path="password" cssClass="form-error" element="div"/>
             </div>
+            <div class="form-group">
+                <spring:message var="passwordHint" code="login.form.hint.repeat.password" />
+                <div class="uk-inline uk-width-1-1">
+                    <span class="uk-form-icon" uk-icon="icon: lock"></span>
+                    <form:password path="repeatPassword" cssClass="form-input uk-input" placeholder="${passwordHint}"/>
+                </div>
+                <form:errors path="password" cssClass="form-error" element="div"/>
+            </div>
 
             <div class="form-submit-highlight">
                 <button type="submit" class="uk-button primary-color on-primary-color uk-width-1-1">

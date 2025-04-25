@@ -53,9 +53,11 @@
 </form:form>
 
 <script>
-    function disableSubmitButton(form){
-        const btn=form.querySelector('input[type="submit"]');
-        if(btn){btn.disabled=true;}
+    function disableSubmitButton(form) {
+        const createEventButton = form.querySelector('input[type="submit"]');
+        if (createEventButton) {
+            createEventButton.disabled=true;
+        }
         return true;
     }
 </script>

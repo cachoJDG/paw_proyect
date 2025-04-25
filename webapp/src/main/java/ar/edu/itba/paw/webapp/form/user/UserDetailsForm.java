@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.form.user;
 
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -12,15 +13,18 @@ import java.time.LocalDate;
 public class UserDetailsForm {
 
 
+        @NotBlank
         @Size(min = 2, max = 50)
         private String firstName;
 
+        @NotBlank
         @Size(min = 2, max = 50)
         private String lastName;
 
         @DateTimeFormat(pattern = "dd/MM/yyyy")
         private LocalDate birthDate;
 
+        @NotBlank
         @Size(min = 2, max = 50)
         private String gender;
 

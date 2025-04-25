@@ -4,8 +4,7 @@
 <%@ taglib prefix="components" tagdir="/WEB-INF/tags/Utils" %>
 <%@ attribute name="user" required="true" type="ar.edu.itba.paw.models.User"%>
 
-<link rel="icon" type="image/x-icon" href='${pageContext.request.contextPath}/images/logo.png'/>
-
+<jsp:include page="/WEB-INF/fragments/head.jsp"/>
 <header class="site-header primary-color">
     <div class="header-content">
         <c:url value="/" var="homeUrl"/>
@@ -18,8 +17,8 @@
         <c:choose>
             <c:when test="${user == null}">
                 <div class="container-button">
-                    <button class="uk-button button-secondary text-primary-color " onclick="window.location.href='<c:url value='${pageContext.request.contextPath}/login'/>'"><spring:message code="login.title"/>
-                        <button class="uk-button button-secondary text-primary-color " onclick="window.location.href='<c:url value='${pageContext.request.contextPath}/register'/>'"><spring:message code="register.form.submit"/></button>
+                    <button class="uk-button button-secondary text-primary-color " onclick="window.location.href='<c:url value='/login'/>'"><spring:message code="login.title"/>
+                        <button class="uk-button button-secondary text-primary-color " onclick="window.location.href='<c:url value='/register'/>'"><spring:message code="register.form.submit"/></button>
                 </div>
             </c:when>
             <c:otherwise>
@@ -38,11 +37,16 @@
                         </c:otherwise>
                     </c:choose>
                     <div>
-                        <a href="" class="uk-icon-button" uk-icon="icon: user"></a>
+                        <a href="" class="uk-icon-button">
+                            <img src="<c:url value='/images/users/${user.u_id}'/>"
+                                 alt="Profile" 
+                                 style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;"
+                                 onerror="this.style.display='none'; this.parentElement.setAttribute('uk-icon', 'icon: user');">
+                        </a>
                         <div uk-dropdown="mode: click">
                             <ul class="uk-nav uk-dropdown-nav">
                                 <li>
-                                    <a href="<c:url value='${pageContext.request.contextPath}/profile/${user.u_id}'/>">
+                                    <a href="<c:url value='/profile/${user.u_id}'/>">
                                         <span uk-icon="icon: user" class="uk-margin-small-right"></span>
                                         <spring:message code="profile.title"/>
                                     </a>
@@ -64,7 +68,7 @@
                         id="logout-modal"
                         titleKey="user.logout.confirm.title"
                         messageKey="user.logout.confirm.message"
-                        confirmUrl="${pageContext.request.contextPath}/logout"
+                        confirmUrl="/logout"
                 />
 
             </c:otherwise>

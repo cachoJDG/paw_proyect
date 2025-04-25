@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.webapp.form.user;
 
+import ar.edu.itba.paw.webapp.form.annotations.PasswordMatches;
+
 import javax.validation.constraints.Email;
 
 
@@ -10,6 +12,7 @@ import javax.validation.constraints.Size;
 //pero hay que crearla a mano.
 
 
+@PasswordMatches(message = "Passwords don't match")
 public class UserForm {
     @Size(min = 1)
     @Email
@@ -17,7 +20,6 @@ public class UserForm {
     @Size(min = 6, max = 100)
     private String password;
     @Size(min = 6, max = 100)
-
     private String repeatPassword;
     public String getUsername() {
         return username;

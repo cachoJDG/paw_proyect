@@ -114,6 +114,26 @@ public class SessionDaoImpl implements SessionDao {
         return jdbcTemplate.query("SELECT * FROM session_user_stats as s join user_accounts as u on s.u_id = u.u_id WHERE s_id = ?", new Object[]{sessionId}, PersistanceUtils::getSessionStatsWithUser);
     }
 
+    @Override
+    public List<SessionStats> getSessionFootballStats(long sessionId) {
+        return jdbcTemplate.query("SELECT * FROM sessionfootball_user_stats WHERE s_id = ?", new Object[]{sessionId}, PersistanceUtils.SESSION_STATS_MAPPER);
+    }
+
+    @Override
+    public List<UserWithSessionStats<SessionFootballStats>> getSessionFootballStatsWithUser(long sessionId) {
+        return jdbcTemplate.query("SELECT * FROM sessionfootball_user_stats as s join user_accounts as u on s.u_id = u.u_id WHERE s_id = ?", new Object[]{sessionId}, PersistanceUtils::getSessionFootballStatsWithUser);
+    }
+
+    @Override
+    public List<SessionStats> getSessionTennisStats(long sessionId) {
+        return jdbcTemplate.query("SELECT * FROM sessiontennis_user_stats WHERE s_id = ?", new Object[]{sessionId}, PersistanceUtils.SESSION_STATS_MAPPER);
+    }
+
+    @Override
+    public List<UserWithSessionStats<SessionTennisStats>> getSessionTennisStatsWithUser(long sessionId) {
+        return jdbcTemplate.query("SELECT * FROM sessiontennis_user_stats as s join user_accounts as u on s.u_id = u.u_id WHERE s_id = ?", new Object[]{sessionId}, PersistanceUtils::getSessionTennisStatsWithUser);
+    }
+
     @Autowired
     public SessionDaoImpl(final DataSource dataSource) {
         jdbcTemplate = new JdbcTemplate(dataSource);

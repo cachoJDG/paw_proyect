@@ -4,6 +4,8 @@ import ar.edu.itba.paw.interfaces.SessionService;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +18,7 @@ public class SessionServiceImpl implements SessionService {
 
     private final SessionDao sessionDao;
     private final UserServiceImpl userService;
+    private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
     public SessionServiceImpl(final SessionDao sessionDao, final UserServiceImpl userService) {
@@ -99,7 +102,26 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public List<UserWithSessionStats> getSessionStatsWithUser(long sessionId) {
-        return sessionDao.getSessionStatsWithUser(sessionId);
+    @SuppressWarnings("unchecked")
+    public <T extends SessionStats> List<UserWithSessionStats<T>> getSessionStatsWithUser(long sessionId) {
+        Sports sport = sessionDao.findSessionById(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("Sesión no encontrada"))
+                .getSport();
+
+        if (sport == Sports.FOOTBALL) {
+            List<UserWithSessionStats<T>> l = (List) sessionDao.getSessionFootballStatsWithUser(sessionId);
+            LOGGER.debug("FUTBOL STATS: {}", l);
+            return l;
+        } else {
+            List<UserWithSessionStats<T>> l =(List) sessionDao.getSessionTennisStatsWithUser(sessionId);
+            LOGGER.debug("TENNIS STATS: {}", l);
+            return l;
+        }
     }
+
+//    @Override
+//    public List<UserWithSessionFootballStats> getSessionFootballStatsWithUser(long sessionId) {
+////        return sessionDao.getSessionFootballStatsWithUser(sessionId);
+//        return null;
+//    }
 }

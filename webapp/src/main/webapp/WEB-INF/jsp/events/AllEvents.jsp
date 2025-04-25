@@ -4,6 +4,7 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="l" tagdir="/WEB-INF/tags/layout" %>
+<%@ taglib prefix="s" tagdir="/WEB-INF/tags/statsSport" %>
 
 <html>
 
@@ -29,22 +30,21 @@
 <body class="background-color">
 <l:header user="${loggedUser}"/>
 
+
 <div class="container events-page">
     <div class="back-button-container">
         <a href="${pageContext.request.contextPath}/session/"
            class="back-button">
             <span uk-icon="icon: arrow-left"></span>
         </a>
-    </div>
-    <div>
-        <h1 class="session-title">
+        <h1 class="session-title uk-margin-auto">
             <c:out value="${s_name}"/>
         </h1>
     </div>
     <ul uk-tab>
-        <li class="uk-active"><a href="#">Matches</a></li>
-        <li><a href="#">Details</a></li>
-        <li><a href="#">Stats</a></li>
+        <li class="uk-active"><a href="#"><spring:message code="session.details.match"/></a></li>
+        <li><a href="#"><spring:message code="session.details.details"/></a></li>
+        <li><a href="#"><spring:message code="session.details.stats"/></a></li>
     </ul>
 
     <!-- Tab Content Switcher -->
@@ -61,13 +61,18 @@
                             <spring:message code="event.create"/>
                         </a>
                     </c:if>
+                    <c:if test="${not empty error}">
+                        <div id="error-alert" class="uk-alert uk-alert-danger" uk-alert>
+                            <p><spring:message code="event.invalid"/></p>
+                        </div>
+                    </c:if>
 
                     <div>
                         <div class="events-content">
                             <div class="events-grid">
                                 <c:forEach var="event" items="${events}">
                                     <t:eventCard event="${event}" sessionId="${sessionId}" canJoin="${isUserInSession}" isAlreadyJoined="${events_joined_by_user.get(event.ev_id)}"
-                                    isCreator="${isCreator}" sport="FOOTBALL" />
+                                    isCreator="${isCreator}" sport="${s_sport}" />
                                 </c:forEach>
                             </div>
                         </div>
@@ -76,7 +81,7 @@
                 <!-- Fixed group component -->
                 <div class="group-component-container">
                     <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
-                                      isUserInSession="${isUserInSession}"/>
+                                      isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}" sport="${s_sport}" isCreator="${isCreator}"/>
                 </div>
             </div>
 
@@ -88,12 +93,7 @@
         <li>
             <div class="uk-flex uk-flex-row uk-flex-between">
                 <div>
-                    <c:if test="${isCreator}">
-                        <a href="<c:url value='/session/${sessionId}/events/create'/>"
-                           class="pencil-button">
-                            <span uk-icon="icon: pencil"></span>
-                        </a>
-                    </c:if>
+<%--                    --%>
 
                     <div>
                         <div class="details-tab-group-info">
@@ -111,10 +111,10 @@
                             <c:forEach var="user" items="${playersList}">
                                 <div class="uk-margin-bottom uk-flex-row uk-flex-between">
 <%--                                    <t:userCard user="${user}" sessionId="${sessionId}"/>--%>
-                                    <img src="<spring:url value='${pageContext.request.contextPath}/images/users/${user.u_id}'/>"
+                                    <img src="<c:url value='/images/users/${user.u_id}'/>"
                                          alt="Fallback image"
                                          style="width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin-right: 10px"
-                                         onerror="this.onerror=null; this.src='<spring:url value='${pageContext.request.contextPath}/images/logo.png' />';"/>
+                                         onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
                                     <c:out value="${user.mail}"/>
                                 </div>
                             </c:forEach>
@@ -125,7 +125,7 @@
                 <!-- Fixed group component -->
                 <div class="group-component-container">
                     <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
-                                      isUserInSession="${isUserInSession}"/>
+                                      isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}" sport="${s_sport}" isCreator="${isCreator}"/>
                 </div>
             </div>
         </li>
@@ -136,43 +136,11 @@
             <div class="uk-overflow-auto">
                 <h2 class="stats-title"><spring:message code="session.stats.title"/></h2>
                 <c:choose>
-                    <c:when test="${not empty s_userWithStats}">
-                        <table class="uk-table uk-table-divider uk-table-striped">
-                            <thead>
-                            <tr class="primary-color ">
-                                <th class="on-primary-color"><spring:message code="session.stats.userMail"/></th>
-                                <th class="on-primary-color"><spring:message code="session.stats.goals"/></th>
-                                <th class="on-primary-color"><spring:message code="session.stats.assists"/></th>
-                                <th class="on-primary-color"><spring:message code="session.stats.yellow_cards"/></th>
-                                <th class="on-primary-color"><spring:message code="session.stats.red_cards"/></th>
-                                <th class="on-primary-color"><spring:message code="session.stats.wins"/></th>
-                                <th class="on-primary-color"><spring:message code="session.stats.defeats"/></th>
-                                <th class="on-primary-color"><spring:message code="session.stats.winrate"/></th>
-                                <th class="on-primary-color"><spring:message code="session.stats.participations"/></th>
-                            </tr>
-                            </thead>
-
-                            <tbody>
-                            <c:forEach var="stat" items="${s_userWithStats}">
-                                <tr>
-                                    <td class="uk-text-bold uk-text-primary"><c:out value="${stat.user.mail}"/></td>
-                                    <td><c:out value="${stat.sessionStats.goals}"/></td>
-                                    <td><c:out value="${stat.sessionStats.assists}"/></td>
-                                    <td><c:out value="${stat.sessionStats.yellow_cards}"/></td>
-                                    <td><c:out value="${stat.sessionStats.red_cards}"/></td>
-                                    <td><c:out value="${stat.sessionStats.wins}"/></td>
-                                    <td><c:out value="${stat.sessionStats.defeats}"/></td>
-                                    <td><c:out value="${stat.sessionStats.winrate}"/>%</td>
-                                    <td><c:out value="${stat.sessionStats.participations}"/></td>
-                                </tr>
-                            </c:forEach>
-                            </tbody>
-                        </table>
+                    <c:when test="${s_sport == 'FOOTBALL'}">
+                        <s:futbolStatsTable statsList="${s_userWithStats}"/>
                     </c:when>
                     <c:otherwise>
-                        <div class="uk-alert-primary uk-padding" uk-alert>
-                            <p><spring:message code="session.stats.noStats"/></p>
-                        </div>
+                        <s:tennisStatsTable statsList="${s_userWithStats}"/>
                     </c:otherwise>
                 </c:choose>
             </div>
@@ -185,7 +153,14 @@
 </html>
 
 <script>
-
+    // Función para cerrar automáticamente la alerta después de unos segundos
+    document.addEventListener('DOMContentLoaded', function() {
+        const alertElement = document.getElementById('error-alert');
+        if (alertElement) {
+            setTimeout(function() {
+                UIkit.alert(alertElement).close();
+            }, 2000); // La alerta se cerrará después de 3 segundos (3000ms)
+        }
+    });
 </script>
-
 <script src="${pageContext.request.contextPath}/js/allEventHandler.js?v=1.0"></script>

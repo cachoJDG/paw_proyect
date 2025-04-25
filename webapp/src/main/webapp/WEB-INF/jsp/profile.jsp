@@ -1,3 +1,4 @@
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
     <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
         <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
@@ -9,6 +10,7 @@
                         <title>
                             <spring:message code="profile.title" />
                         </title>
+                        <jsp:include page="/WEB-INF/fragments/head.jsp"/>
                         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Profile/profile.css" />
                         <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
                         <link

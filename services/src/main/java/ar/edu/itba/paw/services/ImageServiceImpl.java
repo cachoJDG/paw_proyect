@@ -7,6 +7,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.UUID;
 
+import java.util.Arrays;
+
+
+
 @Service
 public class ImageServiceImpl implements ImageService {
 
@@ -35,7 +39,17 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     public byte[] getSessionImage(long sessionId) {
-        byte[] img = imageDao.getSessionImage(sessionId);
-        return img;
+
+        return imageDao.getSessionImage(sessionId);
+    }
+
+    @Override
+    public boolean uploadUserImage(UUID userId, MultipartFile image) {
+        return imageDao.uploadUserImage(userId,image);
+    }
+
+    @Override
+    public byte[] getUserImage(UUID userId) {
+        return imageDao.getUserImage(userId);
     }
 }

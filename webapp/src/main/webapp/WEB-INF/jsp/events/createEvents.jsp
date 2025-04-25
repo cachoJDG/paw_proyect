@@ -19,8 +19,6 @@
 </head>
 
 <body>
-<%--<l:header user="${loggedUser}"/>--%>
-
 <div class="uk-container uk-margin-large-top">
     <div class="uk-card uk-card-default uk-card-body uk-width-1-2@m uk-margin-auto uk-border-rounded uk-box-shadow-large event-card">
         <div class="uk-flex uk-flex-between uk-flex-middle">
@@ -40,7 +38,8 @@
                 <div class="uk-form-controls">
                     <div class="uk-inline uk-width-1-1">
                         <span class="uk-form-icon" uk-icon="icon: location"></span>
-                        <form:input type="text" path="location" cssClass="uk-input" />
+                        <spring:message var="locationHint" code="event.create.form.hint.location"/>
+                        <form:input type="text" path="location" cssClass="uk-input" placeholder="${locationHint}" />
                     </div>
                     <form:errors path="location" cssClass="uk-text-danger uk-text-small" element="p" />
                 </div>
@@ -62,6 +61,8 @@
 
             <!-- Participants -->
             <div class="uk-margin">
+                <c:choose>
+                <c:when test="${isFootball}">
                 <form:label path="max_participants" cssClass="uk-form-label">
                     <spring:message code="event.create.form.max_people" />
                 </form:label>
@@ -72,6 +73,18 @@
                     </div>
                     <form:errors path="max_participants" cssClass="uk-text-danger uk-text-small" element="p" />
                 </div>
+                </c:when>
+                    <c:otherwise>
+                        <form:label path="max_participants" cssClass="uk-form-label">
+                            <spring:message code="event.create.form.tennis_max_people" />
+                        </form:label>
+                        <form:select path="max_participants" cssClass="uk-select">
+                            <form:option value="2"><spring:message code="event.create.form.tennis_singles" /></form:option>
+                            <!--form:option value="4">spring:message code="event.create.form.tennis_doubles" />/form:option> -->
+                        </form:select>
+                        <form:errors path="max_participants" cssClass="uk-text-danger uk-text-small" element="p" />
+                    </c:otherwise>
+                </c:choose>
             </div>
 
             <!-- Submit -->
@@ -96,13 +109,14 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
-        const maxPlayersInput = document.querySelector('input[name="max_participants"]');
         const dateInput = document.querySelector('input[name="scheduledAt"]');
 
-        if (!maxPlayersInput.value || maxPlayersInput.value.trim() === '') {
-            maxPlayersInput.value = '10'; // Valor predeterminado
-        }
-
+            const maxPlayersInput = document.querySelector('input[name="max_participants"]');
+            document.querySelector('form').addEventListener('submit', function() {
+                if (!maxPlayersInput.value || maxPlayersInput.value.trim() === '') {
+                    maxPlayersInput.value = '0';
+                }
+            })
         dateInput.addEventListener('change', () => {
             const date = new Date(dateInput.value);
 
