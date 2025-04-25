@@ -1,11 +1,12 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.EventsService;
-import ar.edu.itba.paw.models.Events;
-import ar.edu.itba.paw.models.Football_Event;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserWithStats;
+import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -13,13 +14,66 @@ import java.sql.Timestamp;
 import java.util.*;
 import java.util.function.Function;
 
+
 @Service
 public class EventsServiceImpl implements EventsService {
     private final EventsDao eventsDao;
+    private final SessionService sessionService;
+    private final UserService userService;
+    private static final Logger LOGGER = LoggerFactory.getLogger(EventsServiceImpl.class);
+
+    @Override
+    public TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId, Sports sports) {
+        Map<Integer,List<User>> teams;
+        if(Sports.TENNIS.equals(sports)){
+            teams = eventsDao.getTeamsTennis(eventId);
+            LOGGER.debug("TENNIS TEAMS : {}", teams);
+
+        }else {
+            teams = eventsDao.getTeams(eventId);
+            LOGGER.debug("FOOTBALL TEAMS : {}", teams);
+        }
+        List<User> team1      = new ArrayList<>(teams.getOrDefault(1, List.of()));
+        List<User> team2      = new ArrayList<>(teams.getOrDefault(2, List.of()));
+        List<User> unassigned = new ArrayList<>(teams.getOrDefault(0, List.of()));
+
+        return new TeamAssignment(teams.get(1), teams.get(2), teams.get(0));
+
+//        List<User> team1      = new ArrayList<>(teams.getOrDefault(1, List.of()));
+//        List<User> team2      = new ArrayList<>(teams.getOrDefault(2, List.of()));
+//        List<User> unassigned = new ArrayList<>(teams.getOrDefault(0, List.of()));
+//
+//        User current = userService.findUserById(currentUserId).orElse(null);
+//
+//        unassigned.removeAll(team1);
+//        unassigned.removeAll(team2);
+//
+//        if (current != null &&
+//                !team1.contains(current) &&
+//                !team2.contains(current) &&
+//                !unassigned.contains(current)) {
+//            unassigned.add(current);
+//        }
+//
+//        return new TeamAssignment(team1, team2, unassigned);
+    }
+
+    @Override
+    public Map<Long, Boolean> getEventsJoinedByUser(long sessionId, UUID uId) {
+        if(sessionService.isUserJoinedInSession(uId, sessionId)) {
+            return eventsDao.getEventsJoinedByUser(sessionId, uId);
+        }
+        else{
+            return Collections.emptyMap();
+        }
+    }
+
 
     @Autowired
-    public EventsServiceImpl(final EventsDao eventsDao) {
+    public EventsServiceImpl(final EventsDao eventsDao, UserService userService, SessionService sessionService) {
         this.eventsDao = eventsDao;
+        this.userService = userService;
+        this.sessionService = sessionService;
     }
         @Override
         public List<Events> findEventsBySessionId(long sessionId) {
@@ -28,12 +82,14 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
-        return eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner);
+        return eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner,0);
     }
 
     @Override
     public boolean isInEvent(long eventId, UUID userId) {
-        return eventsDao.isInEvent(eventId, userId);
+        boolean football= eventsDao.isInEvent(eventId, userId);
+        boolean tennis= eventsDao.isInTennisEvent(eventId, userId);
+        return football || tennis;
     }
 
     @Override
@@ -42,8 +98,43 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
+    public boolean isValidEvent(long eventId, long sessionId) {
+        Sports s = sessionService.findSessionById(sessionId)
+                .map(Session::getSport)
+                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+
+        Map<Integer,List<User>> t;
+        if (s == Sports.TENNIS) {
+            t = eventsDao.getTeamsTennis(eventId);
+        }
+        else{
+            t = eventsDao.getTeams(eventId);
+        }
+
+
+        return (t.containsKey(1) && !t.get(1).isEmpty()) && (t.containsKey(2) && !t.get(2).isEmpty());
+    }
+
+    @Override
+    public void addUserToEvent(long eventId, UUID uId, Sports sports) {
+
+
+        if (sports == Sports.TENNIS) {
+            eventsDao.addUserToTennisEvent(eventId, uId);
+        }else {
+            eventsDao.addUserToEvent(eventId, uId);
+        }
+    }
+
+    @Override
     public void addUserToEvent(long eventId, UUID uId) {
-        eventsDao.addUserToEvent(eventId, uId);
+        getEventDetails(eventId).ifPresent(eventDetails -> addUserToEvent(eventId, eventDetails.getS_id(),uId));
+    }
+
+    @Override
+    public void addUserToEvent(long eventId, long sessionId, UUID uId) {
+        Optional<Session> s = sessionService.findSessionById(sessionId);
+        s.ifPresent(session -> addUserToEvent(eventId, uId, session.getSport()));
     }
 
     @Override
@@ -66,8 +157,22 @@ public class EventsServiceImpl implements EventsService {
     public void savePlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played) {
         eventsDao.savePlayerStats(eventId, userId, goals, assists, teams, card_status, minutes_played);
     }
+
     @Override
-    public <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer, List<UUID>>> mapper) {
+    public void saveWinningTeam(long eventId, int winner) {
+        eventsDao.saveWinningTeam(eventId, winner);
+    }
+
+    @Override
+    public Optional<Events> getEventDetails(long eventId) {
+        return eventsDao.getEvent(eventId);
+    }
+
+    @Override
+    public <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer, List<UUID>>> mapper,Sports sports) {
+        if(sports == Sports.TENNIS) {
+            return eventsDao.saveTennisTeams(eventId, mapper.apply(teams));
+        }
         return eventsDao.saveTeams(eventId, mapper.apply(teams));
     }
 
@@ -79,5 +184,110 @@ public class EventsServiceImpl implements EventsService {
     public List<UserWithStats> getAlldata(long eventId) {
         return eventsDao.getAlldata(eventId);
     }
+
+    @Override
+    public Map<Integer, List<UserWithStats>> getTeamsWithStats(long eventId, Sports sports) {
+        Map<Integer, List<UserWithStats>> map = new HashMap<>();
+        List<UserWithStats> users = eventsDao.getAlldata(eventId);
+        if(Sports.FOOTBALL.equals(sports)) {
+        for (UserWithStats u : users){
+            int teamId = u.getEvent().getTeam();
+            map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
+        }
+        }else {
+            for (UserWithStats u : users) {
+                int teamId = u.getMatch().getTeam();
+                map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
+            }
+        }
+        return map;
+    }
+    public void saveTennisPlayerStats(
+            long eventId,
+            List<String> userIds,
+            List<Integer> set1GamesWon,
+            List<Integer> set2GamesWon,
+            List<Integer> set3GamesWon,
+            List<Integer> set4GamesWon,
+            List<Integer> set5GamesWon,
+            List<Integer> aces,
+            List<Integer> doubleFaults,
+            List<Integer> teams) {
+
+        // For doubles matches, duplicate the stats for teammates
+        Map<Integer, List<UserWithStats>> peopleWithStats = getTeamsWithStats(eventId, Sports.TENNIS);
+        boolean isDoubles = peopleWithStats.get(1).size() > 1 || peopleWithStats.get(2).size() > 1;
+
+        for (int i = 0; i < userIds.size(); i++) {
+            UUID userId = UUID.fromString(userIds.get(i));
+            int teamIndex = i < peopleWithStats.get(1).size() ? 0 : 1;
+
+            // Save stats for each player
+            eventsDao.saveTennisStats(
+                    eventId,
+                    userId,
+                    teamIndex == 0 ? set1GamesWon.get(0) : set1GamesWon.get(1),  // Team 1 or Team 2 stats
+                    teamIndex == 0 ? set2GamesWon.get(0) : set2GamesWon.get(1),
+                    teamIndex == 0 ? (!set3GamesWon.isEmpty() ? set3GamesWon.get(0) : null) : (set3GamesWon.size() > 1 ? set3GamesWon.get(1) : null),
+                    teamIndex == 0 ? (!set4GamesWon.isEmpty() ? set4GamesWon.get(0) : null) : (set4GamesWon.size() > 1 ? set4GamesWon.get(1) : null),
+                    teamIndex == 0 ? (!set5GamesWon.isEmpty() ? set5GamesWon.get(0) : null) : (set5GamesWon.size() > 1 ? set5GamesWon.get(1) : null),
+                    teamIndex == 0 ? aces.get(0) : aces.get(1),
+                    teamIndex == 0 ? doubleFaults.get(0) : doubleFaults.get(1),
+                    teamIndex == 0 ? 1 : 2  // Team number
+            );
+        }
+
+        // Determine winner based on sets won
+        int team1SetsWon = 0;
+        int team2SetsWon = 0;
+
+        // Compare set 1
+        if (set1GamesWon.size() >= 2 && set1GamesWon.get(0) != null && set1GamesWon.get(1) != null) {
+            if (set1GamesWon.get(0) > set1GamesWon.get(1)) team1SetsWon++;
+            else if (set1GamesWon.get(1) > set1GamesWon.get(0)) team2SetsWon++;
+        }
+
+        // Compare set 2
+        if (set2GamesWon.size() >= 2 && set2GamesWon.get(0) != null && set2GamesWon.get(1) != null) {
+            if (set2GamesWon.get(0) > set2GamesWon.get(1)) team1SetsWon++;
+            else if (set2GamesWon.get(1) > set2GamesWon.get(0)) team2SetsWon++;
+        }
+
+        // Compare set 3
+        if (set3GamesWon.size() >= 2 && set3GamesWon.get(0) != null && set3GamesWon.get(1) != null) {
+            if (set3GamesWon.get(0) > set3GamesWon.get(1)) team1SetsWon++;
+            else if (set3GamesWon.get(1) > set3GamesWon.get(0)) team2SetsWon++;
+        }
+
+        // Compare set 4
+        if (set4GamesWon.size() >= 2 && set4GamesWon.get(0) != null && set4GamesWon.get(1) != null) {
+            if (set4GamesWon.get(0) > set4GamesWon.get(1)) team1SetsWon++;
+            else if (set4GamesWon.get(1) > set4GamesWon.get(0)) team2SetsWon++;
+        }
+
+        // Compare set 5
+        if (set5GamesWon.size() >= 2 && set5GamesWon.get(0) != null && set5GamesWon.get(1) != null) {
+            if (set5GamesWon.get(0) > set5GamesWon.get(1)) team1SetsWon++;
+            else if (set5GamesWon.get(1) > set5GamesWon.get(0)) team2SetsWon++;
+        }
+
+        // Determine winning team (1 or 2)
+        int winningTeam = 0;
+        if (team1SetsWon > team2SetsWon) {
+            winningTeam = 1;
+        } else if (team2SetsWon > team1SetsWon) {
+            winningTeam = 2;
+        }
+
+        // Save the winning team
+        if (winningTeam > 0) {
+            eventsDao.saveWinningTeam(eventId, winningTeam);
+        }
+    }
+    @Override
+    public List<Tennis_Match> getTennisData(long eventId){
+        return eventsDao.getTennisInfo(eventId);
+    }
+
 
 }

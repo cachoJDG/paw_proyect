@@ -11,7 +11,7 @@ public interface SessionDao {
 
     Optional<Session> findSessionById(long id);
 
-    Optional<Session> create(UUID creatorId, String description, String location, Sports sport, int maxPlayers);
+    Optional<Session> create(UUID creatorId, String description, String location, Sports sport, int maxPlayers, String groupName);
 
     List<SessionDetails> getAllSession();
 
@@ -25,5 +25,21 @@ public interface SessionDao {
 
     List<User> getSesionParticipants(long sessionId);
 
+
+
+//    List<SessionStats> getFootballSessionStats(long sessionId);
+//
+//    List<UserWithSessionStats> getFootballSessionStatsWithUser(long sessionId);
+
     List<SessionStats> getSessionStats(long sessionId);
+
+    List<UserWithSessionStats> getSessionStatsWithUser(long sessionId);
+
+    List<SessionStats> getSessionFootballStats(long sessionId);
+
+    List<UserWithSessionStats<SessionFootballStats>> getSessionFootballStatsWithUser(long sessionId);
+
+    List<SessionStats> getSessionTennisStats(long sessionId);
+
+    List<UserWithSessionStats<SessionTennisStats>> getSessionTennisStatsWithUser(long sessionId);
 }

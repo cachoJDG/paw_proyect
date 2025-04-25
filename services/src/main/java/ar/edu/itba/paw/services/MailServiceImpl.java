@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.MailService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
@@ -43,6 +45,8 @@ public class MailServiceImpl implements MailService {
 
     private String emailCss;
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(MailServiceImpl.class);
+
     @Autowired
     private void loadEmailCss() {
         try {
@@ -50,36 +54,8 @@ public class MailServiceImpl implements MailService {
             Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8);
             emailCss = FileCopyUtils.copyToString(reader);
         } catch (IOException e) {
-            System.err.println("Error loading email CSS: " + e.getMessage());
+            LOGGER.error("Error loading email CSS: {}", e.getMessage());
             emailCss = "";
-        }
-    }
-
-    @Override
-    @Async
-    public void sendSimpleMail(String to) {
-        try {
-            final Context context = new Context(Locale.getDefault());
-            context.setVariable("user", to);
-
-            final String htmlContent = templateEngine.process("simple-mail", context);
-            final MimeMessage mimeMessage = mailSender.createMimeMessage();
-            final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
-
-            message.setFrom(senderEmail);
-            message.setTo(to);
-            message.setSubject("Welcome to SportsTrack&Meet!"); // Asunto del correo
-
-            message.setText(htmlContent, true);
-
-            mailSender.send(mimeMessage);
-
-        } catch (MessagingException e) {
-            System.err.println("Error sending registration email: " + e.getMessage());
-            e.printStackTrace();
-        } catch (Exception e) {
-            System.err.println("Unexpected error (registration mail): " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
@@ -134,11 +110,9 @@ public class MailServiceImpl implements MailService {
             mailSender.send(mimeMessage);
 
         } catch (MessagingException e) {
-            System.err.println("Error sending registration email: " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Error sending registration mail: {}", e.getMessage());
         } catch (Exception e) {
-            System.err.println("Unexpected error (registration mail): " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Unexpected error (registration mail): {}", e.getMessage());
         }
     }
 
@@ -157,19 +131,19 @@ public class MailServiceImpl implements MailService {
             context.setVariable("emailCss", emailCss);
             context.setVariable("baseUrl", baseUrl);
 
-            context.setVariable("newMemberTitle", messageSource.getMessage("newmember.email.title", null, locale));
+            context.setVariable("newMemberTitle", messageSource.getMessage("member.email.title", null, locale));
             context.setVariable("newMemberGreeting",
-                    messageSource.getMessage("newmember.email.greeting", new Object[] { to }, locale));
+                    messageSource.getMessage("member.email.greeting", new Object[] { to }, locale));
             context.setVariable("newMemberGoodnews",
-                    messageSource.getMessage("newmember.email.goodnews", null, locale));
+                    messageSource.getMessage("member.email.goodnews", null, locale));
             context.setVariable("newMemberNewmember",
-                    messageSource.getMessage("newmember.email.newmember", new Object[] { newMember }, locale));
+                    messageSource.getMessage("member.email.newmember", new Object[] { newMember }, locale));
             context.setVariable("newMemberViewSessions",
-                    messageSource.getMessage("newmember.email.view.sessions", null, locale));
+                    messageSource.getMessage("member.email.view.sessions", null, locale));
             context.setVariable("newMemberViewSessionsButton",
-                    messageSource.getMessage("newmember.email.view.sessions.button", null, locale));
-            context.setVariable("newMemberTeam", messageSource.getMessage("newmember.email.team", null, locale));
-            context.setVariable("newMemberFooter", messageSource.getMessage("newmember.email.footer", null, locale));
+                    messageSource.getMessage("member.email.view.sessions.button", null, locale));
+            context.setVariable("newMemberTeam", messageSource.getMessage("member.email.team", null, locale));
+            context.setVariable("newMemberFooter", messageSource.getMessage("member.email.footer", null, locale));
 
             final String htmlContent = templateEngine.process("joined-session-email", context);
             final MimeMessage mimeMessage = mailSender.createMimeMessage();
@@ -177,7 +151,7 @@ public class MailServiceImpl implements MailService {
 
             message.setFrom(senderEmail);
             message.setTo(to);
-            message.setSubject(messageSource.getMessage("newmember.email.title", null, locale));
+            message.setSubject(messageSource.getMessage("member.email.title", null, locale));
             message.setText(htmlContent, true);
 
             ClassPathResource logoResource = new ClassPathResource("images/logo.png");
@@ -186,11 +160,9 @@ public class MailServiceImpl implements MailService {
             mailSender.send(mimeMessage);
 
         } catch (MessagingException e) {
-            System.err.println("Error sending new member email: " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Error sending new member mail: {}", e.getMessage());
         } catch (Exception e) {
-            System.err.println("Unexpected error (new member mail): " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Unexpected error (new member mail): {}", e.getMessage());
         }
     }
 
@@ -247,11 +219,9 @@ public class MailServiceImpl implements MailService {
             mailSender.send(mimeMessage);
 
         } catch (MessagingException e) {
-            System.err.println("Error sending new event email: " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Error sending new event mail: {}", e.getMessage());
         } catch (Exception e) {
-            System.err.println("Unexpected error (new event email): " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Unexpected error (new event mail): {}", e.getMessage());
         }
     }
 
@@ -266,6 +236,7 @@ public class MailServiceImpl implements MailService {
             }
 
             final Context context = new Context(locale);
+            context.setVariable("competitor", to);
             context.setVariable("eventName", eventName);
             context.setVariable("totalParticipants", totalParticipants);
             context.setVariable("averageScore", averageScore);
@@ -274,12 +245,14 @@ public class MailServiceImpl implements MailService {
             context.setVariable("baseUrl", baseUrl);
 
             context.setVariable("statsTitle", messageSource.getMessage("stats.email.title", null, locale));
-            context.setVariable("statsGreeting", messageSource.getMessage("stats.email.greeting", null, locale));
+            context.setVariable("statsGreeting",
+                    messageSource.getMessage("stats.email.greeting", new Object[] { to }, locale));
             context.setVariable("statsIntro", messageSource.getMessage("stats.email.stats.intro", null, locale));
             context.setVariable("statsEventName",
                     messageSource.getMessage("stats.email.event.name", new Object[] { eventName }, locale));
-            context.setVariable("statsTotalParticipants", messageSource.getMessage("stats.email.total.participants",
-                    new Object[] { totalParticipants }, locale));
+            context.setVariable("statsTotalParticipants",
+                    messageSource.getMessage("stats.email.total.participants", new Object[] { totalParticipants },
+                            locale));
             context.setVariable("statsAverageScore",
                     messageSource.getMessage("stats.email.average.score", new Object[] { averageScore }, locale));
             context.setVariable("statsTopPerformer",
@@ -304,11 +277,9 @@ public class MailServiceImpl implements MailService {
             mailSender.send(mimeMessage);
 
         } catch (MessagingException e) {
-            System.err.println("Error sending event statistics email: " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Error sending event statistics mail: {}", e.getMessage());
         } catch (Exception e) {
-            System.err.println("Unexpected error (event statistics email): " + e.getMessage());
-            e.printStackTrace();
+            LOGGER.error("Unexpected error (event statistics mail): {}", e.getMessage());
         }
     }
 }

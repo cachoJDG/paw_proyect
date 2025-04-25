@@ -3,8 +3,6 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; img-src 'self' cid:; style-src 'self' 'unsafe-inline';">
     <title th:text="${newMemberTitle}">New Member Joined</title>
     <style th:utext="${emailCss}">
     </style>
@@ -23,10 +21,9 @@
                     session.</span></p>
 
             <p th:text="${newMemberViewSessions}">Go and take a look at your sessions:</p>
+
             <div class="button-container">
-                <a th:href="@{${#strings.escapeJavaScript(baseUrl)} + '/session'}" class="action-button"
-                    th:text="${newMemberViewSessionsButton}">View
-                    Sessions</a>
+                <a th:href="${baseUrl + '/session'}" class="action-button">View Sessions</a>
             </div>
 
             <p th:text="${newMemberTeam}">The ST&M Team</p>

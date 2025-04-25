@@ -1,18 +1,16 @@
-<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <html>
 <head>
-  <title><spring:message code="404.title"/></title>
-  <jsp:include page="/WEB-INF/fragments/head.jsp" />
+  <title>404 - Page Not Found</title>
   <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Orbitron:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/404.css">
 </head>
 <body>
 <div class="container">
-  <h1 class="floating"><spring:message code="404.header"/></h1>
-  <h2><spring:message code="404.message"/></h2>
-  <p><spring:message code="404.posmessage"/></p>
-  <a href="/" class="back-home"><spring:message code="404.goback"/></a>
+  <h1 class="floating">404</h1>
+  <h2>YOU'VE GONE TOO FAR!</h2>
+  <p>Don't give up, go back to the homepage and keep competing.</p>
+  <a href="/" class="back-home">🏆 GO BACK TO HOMEPAGE</a>
 </div>
 </body>
 </html>

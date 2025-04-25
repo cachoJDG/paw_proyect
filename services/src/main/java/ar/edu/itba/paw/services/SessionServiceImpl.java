@@ -4,6 +4,8 @@ import ar.edu.itba.paw.interfaces.SessionService;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,6 +18,7 @@ public class SessionServiceImpl implements SessionService {
 
     private final SessionDao sessionDao;
     private final UserServiceImpl userService;
+    private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
     public SessionServiceImpl(final SessionDao sessionDao, final UserServiceImpl userService) {
@@ -24,13 +27,13 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public Optional<Session> createSession(UUID creator_ID, String description, String location, Sports sport, int max_players) {
-        return sessionDao.create(creator_ID, description, location, sport, max_players);
+    public Optional<Session> createSession(UUID creator_ID, String description, String location, Sports sport, int max_players, String groupName) {
+        return sessionDao.create(creator_ID, description, location, sport, max_players, groupName);
     }
 
     @Override
-    public Optional<Session> createSession(UUID creator_ID, String description, String location, String sport, int max_players) {
-        return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport), max_players);
+    public Optional<Session> createSession(UUID creator_ID, String description, String location, String sport, int max_players, String groupName) {
+        return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport), max_players,groupName);
     }
 
     @Override
@@ -97,4 +100,28 @@ public class SessionServiceImpl implements SessionService {
     public List<SessionStats> getSessionStats(long sessionId) {
         return sessionDao.getSessionStats(sessionId);
     }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T extends SessionStats> List<UserWithSessionStats<T>> getSessionStatsWithUser(long sessionId) {
+        Sports sport = sessionDao.findSessionById(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("Sesión no encontrada"))
+                .getSport();
+
+        if (sport == Sports.FOOTBALL) {
+            List<UserWithSessionStats<T>> l = (List) sessionDao.getSessionFootballStatsWithUser(sessionId);
+            LOGGER.debug("FUTBOL STATS: {}", l);
+            return l;
+        } else {
+            List<UserWithSessionStats<T>> l =(List) sessionDao.getSessionTennisStatsWithUser(sessionId);
+            LOGGER.debug("TENNIS STATS: {}", l);
+            return l;
+        }
+    }
+
+//    @Override
+//    public List<UserWithSessionFootballStats> getSessionFootballStatsWithUser(long sessionId) {
+////        return sessionDao.getSessionFootballStatsWithUser(sessionId);
+//        return null;
+//    }
 }

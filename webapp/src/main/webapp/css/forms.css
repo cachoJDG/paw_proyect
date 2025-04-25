@@ -39,6 +39,7 @@ form .form-group {
 
 .form-label {
     display: block;
+    margin-top: 10px !important;
     margin-bottom: 8px;
     font-weight: bold;
     color: #fff;
@@ -48,6 +49,7 @@ form .form-group {
 .form-textarea,
 .form-select {
     width: 100%;
+    margin-bottom: 10px;
     padding: 12px 15px;
     font-size: 1rem;
     border-radius: 8px;
@@ -67,17 +69,21 @@ form .form-group {
 
 .form-back-links {
     display: flex;
-    justify-content: center; /* Centra los enlaces en el contenedor */
-    gap: 20px;               /* Espacio entre los botones */
+    justify-content: center;
+    /* Centra los enlaces en el contenedor */
+    gap: 20px;
+    /* Espacio entre los botones */
     margin-top: 20px;
 }
 
 .form-btn-back {
     display: inline-block;
     padding: 10px 20px;
-    border: 2px solid #66d9ef;  /* borde celeste */
+    border: 2px solid #66d9ef;
+    /* borde celeste */
     border-radius: 30px;
-    color: #66d9ef;             /* texto celeste */
+    color: #66d9ef;
+    /* texto celeste */
     text-decoration: none;
     font-weight: bold;
     font-size: 0.95rem;
@@ -85,8 +91,10 @@ form .form-group {
 }
 
 .form-btn-back:hover {
-    background-color: #66d9ef;  /* fondo celeste en hover */
-    color: #ffffff;             /* texto blanco en hover */
+    background-color: #66d9ef;
+    /* fondo celeste en hover */
+    color: #ffffff;
+    /* texto blanco en hover */
 }
 
 /* ---------- Textarea específico ---------- */
@@ -105,7 +113,8 @@ form .form-group {
 .form-error {
     color: #ff4d4d;
     font-size: 0.9rem;
-    margin-top: 5px;
+    margin-top: 10px;
+    margin-bottom: 10px;
 }
 
 .global-error {
@@ -117,6 +126,7 @@ form .form-group {
 
 /* ---------- Botones ---------- */
 .btn-submit {
+    margin-top: 10px !important;
     width: 100%;
     padding: 15px;
     background-color: #3498db;
@@ -141,6 +151,7 @@ form .form-group {
 }
 
 .form-submit-highlight {
+    margin-top: 10px !important;
     background-color: #1a1a1a;
     padding: 30px 0;
     border-top: 2px solid #3498db;
@@ -158,9 +169,22 @@ form .form-group {
 
 
 .form-container-inner {
-    background: #000 !important;         /* Fondo negro puro */
+    background: #000 !important;
+    /* Fondo negro puro */
     padding: 40px;
     border-radius: 15px;
     box-shadow: 0 0 20px rgba(255, 204, 0, 0.15);
     color: #fff;
+}
+
+/* ---------- Registro Link ---------- */
+.form-register-link {
+    text-align: center;
+    margin-top: 30px !important;
+    margin-left: 10px !important;
+    margin-bottom: 10px !important;
+}
+
+.form-register-link span {
+    margin-right: 10px;
 }

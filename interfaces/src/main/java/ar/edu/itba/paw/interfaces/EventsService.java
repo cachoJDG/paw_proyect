@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.interfaces;
 
-import ar.edu.itba.paw.models.Events;
-import ar.edu.itba.paw.models.Football_Event;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserWithStats;
+import ar.edu.itba.paw.models.*;
 
 import java.sql.Timestamp;
 import java.util.List;
@@ -11,6 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
+
 
 public interface EventsService {
 
@@ -22,17 +20,46 @@ public interface EventsService {
 
     Integer getPlayersJoined(long sessionId);
 
+    boolean isValidEvent(long eventId, long sessionId);
+
+    void addUserToEvent(long eventId, UUID uId, Sports sports);
+
     void addUserToEvent(long eventId, UUID uId);
+
+    void addUserToEvent(long eventId, long sessionId, UUID uId);
 
     List<String> peopleInEvent(long eventId);
 
-    <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer,List<UUID>>> mapper);
+    <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer,List<UUID>>> mapper,Sports sports);
 
     //<T> boolean saveTeams(long eventId, List<T> teams, Function<T,Integer> mapper);
     Map<Integer, List<User>> getTeams(long eventId);
 
     List<UserWithStats> getAlldata(long eventId);
 
+    // TODO que sea generic
+    Map<Integer, List<UserWithStats>> getTeamsWithStats(long eventId, Sports sports);
+
     void savePlayerStats(long eventId,UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
+
+    void saveTennisPlayerStats(long eventId,
+                               List<String> userIds,
+                               List<Integer> set1GamesWon,
+                               List<Integer> set2GamesWon,
+                               List<Integer> set3GamesWon,
+                               List<Integer> set4GamesWon,
+                               List<Integer> set5GamesWon,
+                               List<Integer> aces,
+                               List<Integer> doubleFaults,
+                               List<Integer> teams);
+
+    void saveWinningTeam(long eventId, int winner);
+
+    Optional<Events> getEventDetails(long eventId);
+
+    TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId, Sports sports);
+
+    Map<Long,Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
+    List<Tennis_Match> getTennisData(long eventId);
 }
 

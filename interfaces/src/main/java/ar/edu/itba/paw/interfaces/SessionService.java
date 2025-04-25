@@ -10,12 +10,12 @@ import java.util.UUID;
 public interface SessionService {
      Optional<Session> createSession(
             UUID creator_ID, String description,
-            String location, Sports sport, int max_players
+            String location, Sports sport, int max_players, String groupName
     );
 
     Optional<Session> createSession(
             UUID creator_ID, String description,
-            String location, String sport, int max_players
+            String location, String sport, int max_players, String groupName
     );
 
      Optional<Session> createSession(
@@ -35,9 +35,14 @@ public interface SessionService {
 
     List<Long> getUserSessionsIDs(UUID userId);
 
+
     List<User> getSesionParticipants(long sessionId);
 
     User getSessionCreator(long sessionId);
 
     List<SessionStats> getSessionStats(long sessionId);
+
+    <T extends SessionStats> List<UserWithSessionStats<T>> getSessionStatsWithUser(long sessionId);
+
+
 }

@@ -1,0 +1,406 @@
+body {
+    font-family: 'Oswald', sans-serif;
+    background: #f5f3f5;
+    color: #f5f3f5;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+}
+
+header {
+    background-color: #1b264f;
+    padding: 20px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #eee;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.back-to-sessions-button {
+    background: linear-gradient(90deg, #1b264f, #274690);
+    color: #f5f3f5;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 12px rgba(39, 70, 144, 0.3);
+    transition: all 0.3s ease;
+}
+
+.back-to-sessions-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(39, 70, 144, 0.4);
+}
+
+/* Profile Container */
+.profile-container {
+    width: 80%;
+    max-width: 600px;
+    /* Reduced for single column */
+    margin: 40px auto;
+    padding: 30px;
+    background: #111e42;
+    /* Darker blue background */
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(8px);
+}
+
+/* Profile Header Section */
+.profile-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(245, 243, 245, 0.2);
+    position: relative;
+}
+
+/* Profile Avatar Container */
+.profile-avatar-container {
+    position: relative;
+    width: 95px;
+    height: 95px;
+    margin-right: 23px;
+    flex-shrink: 0;
+    background: rgba(39, 70, 144, 0.95);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 15px rgba(22, 38, 79, 0.4);
+    overflow: hidden;
+}
+
+.profile-image-container {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: hidden;
+    background-color: #2d3e6f;
+}
+
+.profile-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.profile-initial {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2em;
+    font-weight: bold;
+    color: #f5f3f5;
+}
+
+/* Image Upload Overlay */
+.image-upload-overlay {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 8px;
+    border-radius: 50%;
+    cursor: pointer;
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 10;
+}
+
+.profile-avatar-container:hover .image-upload-overlay {
+    opacity: 1;
+}
+
+.image-upload-overlay i {
+    color: white;
+    font-size: 16px;
+}
+
+.image-upload-form {
+    display: none;
+}
+
+.image-upload-form input[type="file"] {
+    display: none;
+}
+
+.image-upload-form input[type="submit"] {
+    display: none;
+}
+
+.user-details {
+    flex-grow: 1;
+}
+
+.profile-title {
+    font-size: 2em;
+    margin: 0;
+    color: #f5f3f5;
+}
+
+.user-email {
+    color: #a0b0d0;
+    margin: 5px 0 0 0;
+    font-size: 0.9em;
+}
+
+/* Password Change Button */
+.password-change {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+.change-password-btn {
+    display: flex;
+    align-items: center;
+    background: #2d3e6f;
+    color: #f5f3f5;
+    padding: 8px 15px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.9em;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.change-password-btn:hover {
+    background: #3a4c7a;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    /*color: #ffffff;*/
+    text-decoration: none;
+}
+
+/* Form Container - Single Column */
+.profile-edit-container {
+    margin-top: 20px;
+}
+
+.edit-form {
+    background: #2d3e6f;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4),
+        inset 0 1px 1px rgba(245, 243, 245, 0.1);
+    border: 1px solid rgba(39, 70, 144, 0.4);
+    transition: all 0.3s ease;
+    color: #f5f3f5;
+}
+
+.form-title {
+    color: #ffffff;
+    font-size: 1.5em;
+    margin: 0 0 20px 0;
+    text-align: center;
+    font-weight: 600;
+}
+
+/* Form Fields */
+.profile-field {
+    background: #3a4c7a;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2),
+        inset 0 1px 1px rgba(245, 243, 245, 0.1);
+    border: 1px solid rgba(39, 70, 144, 0.4);
+    transition: all 0.3s ease;
+    margin-bottom: 15px;
+}
+
+.profile-field:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3),
+        0 0 10px rgba(39, 70, 144, 0.2);
+    border: 1px solid rgba(39, 70, 144, 0.6);
+}
+
+.profile-label {
+    font-size: 0.85em;
+    color: #ffffff;
+    /* Brighter color for better readability */
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 500;
+}
+
+.profile-value {
+    font-size: 1.2em;
+    color: #f5f3f5;
+    font-weight: 500;
+}
+
+/* Form Inputs */
+.input-field,
+.form-select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 5px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #333;
+    box-sizing: border-box;
+    font-size: 1em;
+    transition: all 0.3s ease;
+}
+
+.input-field:focus,
+.form-select:focus {
+    outline: none;
+    border-color: #576ca8;
+    box-shadow: 0 0 0 2px rgba(87, 108, 168, 0.3);
+}
+
+/* Select Dropdown */
+.form-select {
+    appearance: none;
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 30px;
+}
+
+/* Submit Button */
+.profile-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.btn-submit {
+    background-color: #f5f3f5;
+    color: #1b264f;
+    border: none;
+    padding: 12px 25px;
+    cursor: pointer;
+    border-radius: 5px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    font-size: 1em;
+    letter-spacing: 0.5px;
+}
+
+.btn-submit:hover {
+    background-color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Error Messages */
+.error-message {
+    color: #ff6b6b;
+    font-size: 0.85em;
+    margin-top: 8px;
+    font-weight: 500;
+}
+
+/* Modal Styling */
+.uk-modal-dialog {
+    background: #2d3e6f;
+    /*color: #f5f3f5;*/
+    border-radius: 10px;
+}
+
+.uk-modal-title {
+    color: #000000;
+    /* Título negro */
+    font-size: 1.5em;
+    font-weight: 600;
+}
+
+.password-label {
+    color: #000000;
+    font-weight: 500;
+}
+
+.uk-input {
+    /*background-color: rgba(255, 255, 255, 0.9);*/
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #333;
+}
+
+.uk-button-primary {
+    /*background-color: #f5f3f5;*/
+    color: #1b264f;
+    font-weight: bold;
+}
+
+.uk-button-primary:hover {
+    /*background-color: #ffffff;*/
+}
+
+.uk-text-danger {
+    color: #ff6b6b !important;
+}
+.group-image-container:hover .image-upload-overlay {
+    opacity: 1;
+}
+
+.image-upload-overlay {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 8px;
+    border-radius: 50%;
+    cursor: pointer;
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+.image-upload-overlay i {
+    color: white;
+    font-size: 20px;
+}
+
+.image-upload-form {
+    display: none;
+}
+
+.image-upload-form input[type="file"] {
+    display: none;
+}
+
+.image-upload-form input[type="submit"] {
+    display: none;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .profile-container {
+        width: 90%;
+        padding: 20px;
+    }
+
+    .profile-header {
+        flex-direction: column;
+        text-align: center;
+        padding-top: 40px;
+        /* Space for the password button */
+    }
+
+    .profile-avatar {
+        margin-right: 0;
+        margin-bottom: 15px;
+    }
+
+    .password-change {
+        top: 0;
+        right: 50%;
+        transform: translateX(50%);
+    }
+
+    .change-password-btn {
+        margin-bottom: 15px;
+    }
+}

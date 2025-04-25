@@ -1,16 +1,79 @@
-<%@ tag description="Formulario de creación de sesión" pageEncoding="UTF-8" %>
+<%@ tag description="Formulario de creación de sesión con estilos internos" pageEncoding="UTF-8" %>
 <%@ attribute name="modelAttribute" required="true" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
-<!-- Se incluye la hoja de estilos si es necesario -->
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/forms.css" />
+<!-- Estilos internos que usan la paleta global -->
+<style>
+    /* Colores globales:
+       Background: #f5f3f5
+       on-background: #302b27
+       Secondary: #274690 y on-secondary: #f5f3f5
+       Primary: #1b264f y on-primary: #f5f3f5
+       Accent: #576ca8
+    */
+
+    /* Contenedor del formulario */
+    .form-container-inner {
+        background: #f5f3f5;
+        color: #302b27;
+        padding: 20px;
+        border: 1px solid #1b264f;
+        border-radius: 8px;
+        max-width: 600px;
+        margin: auto;
+    }
+
+    /* Grupo del formulario */
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    /* Etiquetas del formulario */
+    .form-label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #1b264f; /* primary-color */
+    }
+
+    /* Inputs y selects */
+    .form-input, .form-select {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #274690; /* secondary-color */
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+
+    /* Errores del formulario */
+    .form-error {
+        color: RED; /* accent-color */
+        font-size: 0.9em;
+        margin-top: 5px;
+    }
+
+    /* Botón de submit */
+    .btn-submit {
+        background: #274690; /* secondary-color */
+        color: #f5f3f5;    /* on-secondary-color */
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 1em;
+    }
+
+    .btn-submit:hover {
+        background: #1b264f; /* primary-color */
+    }
+</style>
 
 <c:url value="/session/create" var="postPath"/>
-<!-- Contenedor interno para aplicar un fondo negro al formulario -->
+<!-- Contenedor interno para el formulario -->
 <div class="form-container-inner">
-    <form:form modelAttribute="${modelAttribute}" action="${postPath}" method="post" onsubmit="disableSubmitButton(this);">
+    <form:form modelAttribute="${modelAttribute}" action="${postPath}" method="post" onsubmit="disableSubmitButton(this);" accept-charset="UTF-8">
         <form:errors cssClass="form-error global-error" element="div"/>
 
         <div class="form-group">
@@ -19,8 +82,17 @@
             </form:label>
             <form:select path="sport" cssClass="form-select">
                 <form:option value="FOOTBALL" label="Football"/>
+                <form:option value="TENNIS" label="Tennis"/>
             </form:select>
             <form:errors path="sport" cssClass="form-error" element="div"/>
+        </div>
+
+        <div class="form-group">
+            <form:label path="groupName" cssClass="form-label">
+                <spring:message code="session.create.form.groupname"/>
+            </form:label>
+            <form:input path="groupName" cssClass="form-input"/>
+            <form:errors path="groupName" cssClass="form-error" element="div"/>
         </div>
 
         <div class="form-group">

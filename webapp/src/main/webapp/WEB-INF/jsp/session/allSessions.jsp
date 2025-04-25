@@ -1,14 +1,23 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<%@ taglib prefix="l" tagdir="/WEB-INF/tags/layout" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
-<html>
+<%@ taglib prefix="s" tagdir="/WEB-INF/tags/Sessions" %>
+<html class="background-color">
+
 <head>
-    <title><spring:message code="session.all.wTitle"/></title>
-    <jsp:include page="/WEB-INF/fragments/head.jsp" />
+    <title>
+        <spring:message code="session.all.wTitle" />
+    </title>
+    <meta charset="UTF-8">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/allSessions.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/sessionCard.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/Components/buttons.css" />
 
     <!-- UIkit CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
@@ -17,113 +26,80 @@
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 </head>
-<body>
+
+<body class="fade-in">
+<l:header user="${loggedUser}" />
 
 
-<style>
-    /* Apunta específicamente a tu modal y su diálogo */
-    #create-session-modal .uk-modal-dialog.uk-modal-body {
-        background-color: #2c2c2c !important; /* gris oscuro */
-        color: #ffffff !important;           /* texto blanco */
-        border-radius: 20px;                 /* opcional, para bordes redondeados */
-    }
+<!-- Sección de bienvenida -->
+<div class="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title"><spring:message code="landing.welcome.title" /></h1>
+        <p class="hero-subtitle"><spring:message code="landing.welcome.subtitle" /></p>
 
-    #create-session-modal .uk-modal-title {
-        color: #ffffff !important; /* Título en blanco */
-    }
-</style>
-
-<header>
-    <h1>🏆 <spring:message code="session.all.title"/> 🏆</h1>
-</header>
-
-<div class="container">
-    <!-- Botón Create modificado para abrir el modal -->
-    <button class="uk-button uk-button-default" uk-toggle="target: #create-session-modal">
-        <spring:message code="session.all.createSession"/>
-    </button>
-
-    <c:if test="${empty sessions}">
-        <spring:message code="session.all.noSessions" var="noSessionsMessage" />
-        <p class="no-sessions-message"><c:out value="${noSessionsMessage}" /></p>
-    </c:if>
-
-    <c:if test="${not empty sessions}">
-        <div class="sessions-grid">
-            <c:forEach var="session" items="${sessions}">
-                <div class="session-card">
-                    <h2 class="uk-heading-bullet uk-text-bold uk-text-primary">
-                        <c:out value="${session.session.sport}" />
-                    </h2>
-                    <c:choose>
-                        <c:when test="${fn:length(session.session.description) > 40}">
-                            <c:out value="${fn:substring(session.session.description, 0, 40)}..." />
-                        </c:when>
-                        <c:otherwise>
-                            <c:out value="${session.session.description}" />
-                        </c:otherwise>
-                    </c:choose>
-                    <div class="session-details">
-                        <c:choose>
-                            <c:when test="${fn:length(session.session.location) > 40}">
-                                <c:out value="📍 ${fn:substring(session.session.location, 0, 40)}..." />
-                            </c:when>
-                            <c:otherwise>
-                                <c:out value="📍 ${session.session.location}" />
-                            </c:otherwise>
-                        </c:choose>
-                        <p><strong> 👥 </strong><c:out value="${session.session.max_players}" /></p>
-                        <p><strong> 🕒 </strong><c:out value="${session.session.date_created}" /></p>
-                    </div>
-                    <p class="creator"><spring:message code="session.all.createdBy"/>
-                        <span><c:out value="${session.creator.mail}" /> </span>
-                    </p>
-                    <c:choose>
-                        <c:when test="${userSessions.contains(session.session.s_id)}">
-                            <div class="already-joined">
-                                <span>✔ <spring:message code="session.all.alreadyjoined"/></span>
-                                <a href="<c:url value='/session/${session.session.s_id}/events/' />" class="details-link">➔</a>
-                            </div>
-                        </c:when>
-                        <c:otherwise>
-                            <form action="<c:url value='/session/join/${session.session.s_id}' />" method="post">
-                                <button type="submit" class="join-btn">
-                                    <spring:message code="session.all.join"/>
-                                </button>
-                            </form>
-                        </c:otherwise>
-                    </c:choose>
-                    <form action="<c:url value='${session.session.s_id}'/>" method="post">
-                        <button type="submit" class="details-btn">
-                            <spring:message code="session.all.details"/>
-                        </button>
-                    </form>
-                    <form action="<c:url value='/session/${session.session.s_id}/stats/' />" method="post">
-                        <button type="submit" class="details-stats">
-                            <spring:message code="session.all.stats"/>
-                        </button>
-                    </form>
+        <div class="hero-options">
+            <div class="option-card">
+                <div class="option-content">
+                    <h3><spring:message code="landing.create.title" /></h3>
+                    <p><spring:message code="landing.create.description" /></p>
+                    <button class="uk-button create-button primary-color on-primary-color myhover" onclick="openModal('create-session-modal')">
+                        <spring:message code="landing.create.button" />
+                    </button>
                 </div>
-            </c:forEach>
+            </div>
+
+            <div class="option-card">
+                <div class="option-content">
+                    <h3><spring:message code="landing.join.title" /></h3>
+                    <p><spring:message code="landing.join.description" /></p>
+                    <a href="#available-sessions" class="uk-button create-button text-primary-color background-color myhover">
+                        <spring:message code="landing.join.button" />
+                    </a>
+                </div>
+            </div>
         </div>
-    </c:if>
-</div>
-
-<!-- Modal UIkit para el formulario de creación de sesión -->
-<div id="create-session-modal" uk-modal>
-    <div class="uk-modal-dialog uk-modal-body">
-        <button class="uk-modal-close-default" type="button" uk-close></button>
-        <h2 class="uk-modal-title"><spring:message code="session.create.title"/></h2>
-
-        <!-- Aquí tu formulario (tag file) -->
-        <t:createSessionForm modelAttribute="sessionCreateForm" />
     </div>
 </div>
 
-<footer>
-    <p>&copy; 2025 SportsTrack&Meet</p>
-</footer>
+<!-- Lista de sesiones con ID para scroll -->
+<div id="available-sessions">
+    <div class="container">
+        <h1 class="uk-heading-medium uk-margin-medium-bottom uk-text-center text-primary-color">
+            <spring:message code="session.all.availableGroups" />
+        </h1>
+        <c:if test="${empty sessions}">
+            <spring:message code="session.all.noSessions" var="noSessionsMessage" />
+            <p class="no-sessions-message">
+                <c:out value="${noSessionsMessage}" />
+            </p>
+        </c:if>
+
+        <c:if test="${not empty sessions}">
+            <div class="sessions-grid">
+                <c:forEach var="session" items="${sessions}">
+                    <s:sessionCard session="${session}" userSessions="${userSessions}"/>
+                </c:forEach>
+            </div>
+        </c:if>
+    </div>
+
+    <!-- Invocación del modal: asigna el id y el título deseado -->
+    <t:modal modalId="create-session-modal" title="Crear Grupo">
+        <!-- Aquí puedes incluir tu formulario u otro contenido -->
+        <t:createSessionForm modelAttribute="sessionCreateForm" />
+    </t:modal>
+
+    <c:if test="${openModal == true}">
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                openModal('create-session-modal');
+            });
+        </script>
+    </c:if>
+</div>
+
 
 
 </body>
+
 </html>

@@ -1,6 +1,12 @@
 package ar.edu.itba.paw.webapp.utils;
 
 import javax.servlet.http.HttpSession;
+
+import ar.edu.itba.paw.webapp.auth.PawAuthUser;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.*;
@@ -8,11 +14,20 @@ import java.util.function.Function;
 
 public class WebappUtils {
 
-    public static ModelAndView checkUserLoggedIn(HttpSession session) {
-        if (session.getAttribute("user") == null) {
-            return new ModelAndView("redirect:/login");
+    public static PawAuthUser getLoggedUser() {
+
+        return (PawAuthUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    }
+
+
+    public static Optional<PawAuthUser> getOptionalLoggedUser() {
+        Object o = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        if(o instanceof PawAuthUser) {
+            return Optional.of((PawAuthUser) o);
         }
-        return null;
+        else {
+            return Optional.empty();
+        }
     }
 
     public static Function<List<String>, Map<Integer,List<UUID>>> getTeamsMapper() {
@@ -26,5 +41,17 @@ public class WebappUtils {
             }
             return map;
         };
+    }
+
+
+    public static void customLogin(String username, String password, AuthenticationManager authManager) {
+        UsernamePasswordAuthenticationToken authToken =
+                new UsernamePasswordAuthenticationToken(username, password);
+
+        // Authenticate the token (this will verify the credentials using your configured AuthenticationProvider)
+        Authentication authentication = authManager.authenticate(authToken);
+
+        // Set the authenticated user into the security context
+        SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 }
