@@ -560,14 +560,16 @@ public class EventsDaoImpl implements EventsDao {
 
 
     @Override
-    public List<UserWithStats<EventStat>> getEventUsersWithStats(long eventId, Sports sports){
+    public <T extends EventStat>List<UserWithStats<T>> getEventUsersWithStats(long eventId, Sports sports){
+
         SportsDatabaseHelper helper = sportsHelperMap.get(sports);
         String sql = "SELECT * FROM ? as es JOIN user_accounts ON es.u_id = user_accounts.u_id WHERE ev_id = ?";
         return jdbcTemplate.query(sql,new Object[]{helper.getEventStatTableName(),eventId},(rs, rowNum) -> {
             User user = PersistanceUtils.getUserFromRs(rs, rowNum);
-            EventStat stat = helper.getEventStat().apply(rs,rowNum);
+            T stat = (T) helper.getEventStat().apply(rs,rowNum);
             return new UserWithStats<>(user, stat, rs.getBoolean("already_uploaded"));
         });
+
     }
 
     @Deprecated

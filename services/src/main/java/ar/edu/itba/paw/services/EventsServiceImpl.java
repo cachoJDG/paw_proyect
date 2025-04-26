@@ -105,26 +105,13 @@ public class EventsServiceImpl implements EventsService {
                 .orElseThrow(() -> new IllegalArgumentException("Session not found"));
 
         Map<Integer,List<User>> t;
-        if (s == Sports.TENNIS) {
-            t = eventsDao.getTeamsTennis(eventId);
-        }
-        else{
-            t = eventsDao.getTeams(eventId);
-        }
-
-
+        t = eventsDao.getTeams(eventId, s);
         return (t.containsKey(1) && !t.get(1).isEmpty()) && (t.containsKey(2) && !t.get(2).isEmpty());
     }
 
     @Override
     public void addUserToEvent(long eventId, UUID uId, Sports sports) {
-
-
-        if (sports == Sports.TENNIS) {
-            eventsDao.addUserToTennisEvent(eventId, uId);
-        }else {
-            eventsDao.addUserToEvent(eventId, uId);
-        }
+        eventsDao.addUserToEvent(eventId, uId, sports);
     }
 
     @Override
@@ -172,11 +159,8 @@ public class EventsServiceImpl implements EventsService {
 
     @Transactional
     @Override
-    public <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer, List<UUID>>> mapper,Sports sports) {
-        if(sports == Sports.TENNIS) {
-            return eventsDao.saveTennisTeams(eventId, mapper.apply(teams));
-        }
-        return eventsDao.saveTeams(eventId, mapper.apply(teams));
+    public <T> void saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer, List<UUID>>> mapper, Sports sports) {
+        eventsDao.saveTeams(eventId,mapper.apply(teams),sports);
     }
 
     @Override
@@ -184,8 +168,9 @@ public class EventsServiceImpl implements EventsService {
         return eventsDao.getTeams(eventId);
     }
     @Override
-    public <T extends EventStat> List<UserWithStats<T>> getAlldata(long eventId) {
-        return eventsDao.getFootballEventUsersWithStats(eventId);
+    public <T extends EventStat> List<UserWithStats<T>> getAlldata(long eventId, long sessionId) {
+        Sports s = sessionService.findSessionById(sessionId).orElseThrow().getSport();
+        return eventsDao.getEventUsersWithStats(eventId,s);
     }
 
     @Override

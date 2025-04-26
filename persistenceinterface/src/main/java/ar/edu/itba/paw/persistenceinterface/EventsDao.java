@@ -43,7 +43,7 @@ public interface EventsDao {
 
     Map<Integer,List<User>> getTeamsTennis(long eventId);
 
-    List<UserWithStats<EventStat>> getEventUsersWithStats(long eventId, Sports sports);
+    <T extends EventStat>List<UserWithStats<T>> getEventUsersWithStats(long eventId, Sports sports);
 
     List<UserWithStats<FootballEventStat>> getFootballEventUsersWithStats(long eventId);
 

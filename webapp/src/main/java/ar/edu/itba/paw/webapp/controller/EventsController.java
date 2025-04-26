@@ -279,6 +279,7 @@ public class EventsController {
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId+ "/submitStats");
     }
 
+    /// TODO no puede ser que se llame uno submitStats y uno submitTENNISStats. tiene que ser consistente
     @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.POST)
     public ModelAndView submitStats(@PathVariable("sessionId") long sessionId,
             @PathVariable("eventId") long eventId,
@@ -300,7 +301,7 @@ public class EventsController {
                 form.getMinutes_played());
 
         // Get all players with stats for this event
-        List<UserWithStats> allStats = eventsService.getAlldata(eventId);
+        List<UserWithStats<FootballEventStat>> allStats = eventsService.getAlldata(eventId,sessionId);
 
         // Calculate total participants and average score
         int totalParticipants = allStats.size();
