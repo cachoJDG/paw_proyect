@@ -135,11 +135,7 @@ public class EventsController {
         if (detailsOpt.isPresent() && loggedUserOpt.isPresent()) {
             Session session = detailsOpt.get().getSession();
             UUID userId = loggedUserOpt.get().getU_id();
-            if (session.getSport() == Sports.TENNIS) {
-                ta = eventsService.buildTeamAssignment(eventId, userId, Sports.TENNIS);
-            } else {
-                ta = eventsService.buildTeamAssignment(eventId, userId, Sports.FOOTBALL);
-            }
+            ta = eventsService.buildTeamAssignment(eventId,userId, session.getSport());
         }
 
         loggedUserOpt.flatMap(user -> userService.findUserById(user.getU_id()))
@@ -163,14 +159,8 @@ public class EventsController {
     @RequestMapping(value = "/{eventId}/join", method = RequestMethod.POST)
     public ModelAndView joinTeam(@PathVariable long eventId, @PathVariable String sessionId, @RequestParam Sports sport){
         ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/events/");
-
-
-        /// todo logica en el controller
-        if (!eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) {
-            eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id(), sport);
-        }
+        eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id(), sport);
         return mav;
-
     }
 
     @GetMapping("/{eventId}/details")
@@ -178,6 +168,9 @@ public class EventsController {
                                     @PathVariable("eventId") long eventId) {
         Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
 
+
+        /// TODO esto me huele a logica en el controller, pero no lo voy a tocar xq
+        /// le tenes que pasar la url de la view entonces capaz esta bien
         return detailsOpt.map(details -> {
             Session session = details.getSession();
             if (session.getSport() == Sports.TENNIS){
@@ -210,9 +203,12 @@ public class EventsController {
             @PathVariable("sessionId") long sessionId) {
 
         ModelAndView mav = new ModelAndView("events/createEvents");
+
+
         // Get the session to determine sport type
         Optional<Session> sessionOpt = sessionService.findSessionById(sessionId);
         if (sessionOpt.isPresent()) {
+            /// TODO, yo le pasaria directamente el sport al jsp y testearia desde adentro
             Session session = sessionOpt.get();
             boolean isFootball = session.getSport() == Sports.FOOTBALL;
             boolean isTennis = session.getSport() == Sports.TENNIS;
@@ -255,6 +251,7 @@ public class EventsController {
                     NO_WINNERS);
 
             List<User> competitors = sessionService.getSesionParticipants(sessionId);
+            /// TODO esto de iterar aca me da un poco de miedo
             for (User competitor : competitors) {
                 mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
                         form.getScheduledAt(), form.getMax_participants(), sessionId);
@@ -301,7 +298,7 @@ public class EventsController {
                 form.getMinutes_played());
 
         // Get all players with stats for this event
-        List<UserWithStats<FootballEventStat>> allStats = eventsService.getAlldata(eventId,sessionId);
+        List<UserWithStats<FootballEventStat>> allStats = eventsService.getEventStatsWithUser(eventId,sessionId);
 
         // Calculate total participants and average score
         int totalParticipants = allStats.size();
@@ -327,7 +324,7 @@ public class EventsController {
         String eventName = eventOpt.map(e -> "Event at " + e.getLocation()).orElse("Event " + eventId);
 
         // Send email to the event players
-        for (UserWithStats stats : allStats) {
+        for (UserWithStats<FootballEventStat> stats : allStats) {
             User competitor = userService.findUserById(stats.getUser().getU_id())
                     .orElseThrow(() -> new IllegalArgumentException("User not found"));
             mailService.sendEventStatsEmail(competitor.getMail(), eventName, totalParticipants, averageScore,
@@ -505,7 +502,6 @@ public class EventsController {
             mav.addObject("loggedUser", null);
         }
 
-        // Cargar stats por equipo
         Map<Integer, List<UserWithStats<EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, sport);
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));

@@ -26,37 +26,8 @@ public class EventsServiceImpl implements EventsService {
     @Override
     public TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId, Sports sports) {
         Map<Integer,List<User>> teams;
-        if(Sports.TENNIS.equals(sports)){
-            teams = eventsDao.getTeamsTennis(eventId);
-            LOGGER.debug("TENNIS TEAMS : {}", teams);
-
-        }else {
-            teams = eventsDao.getTeams(eventId);
-            LOGGER.debug("FOOTBALL TEAMS : {}", teams);
-        }
-        List<User> team1      = new ArrayList<>(teams.getOrDefault(1, List.of()));
-        List<User> team2      = new ArrayList<>(teams.getOrDefault(2, List.of()));
-        List<User> unassigned = new ArrayList<>(teams.getOrDefault(0, List.of()));
-
+        teams = eventsDao.getTeams(eventId,sports);
         return new TeamAssignment(teams.get(1), teams.get(2), teams.get(0));
-
-//        List<User> team1      = new ArrayList<>(teams.getOrDefault(1, List.of()));
-//        List<User> team2      = new ArrayList<>(teams.getOrDefault(2, List.of()));
-//        List<User> unassigned = new ArrayList<>(teams.getOrDefault(0, List.of()));
-//
-//        User current = userService.findUserById(currentUserId).orElse(null);
-//
-//        unassigned.removeAll(team1);
-//        unassigned.removeAll(team2);
-//
-//        if (current != null &&
-//                !team1.contains(current) &&
-//                !team2.contains(current) &&
-//                !unassigned.contains(current)) {
-//            unassigned.add(current);
-//        }
-//
-//        return new TeamAssignment(team1, team2, unassigned);
     }
 
     @Override
@@ -111,6 +82,9 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public void addUserToEvent(long eventId, UUID uId, Sports sports) {
+        if(isInEvent(eventId, uId)) {
+            return;
+        }
         eventsDao.addUserToEvent(eventId, uId, sports);
     }
 
@@ -168,7 +142,7 @@ public class EventsServiceImpl implements EventsService {
         return eventsDao.getTeams(eventId);
     }
     @Override
-    public <T extends EventStat> List<UserWithStats<T>> getAlldata(long eventId, long sessionId) {
+    public <T extends EventStat> List<UserWithStats<T>> getEventStatsWithUser(long eventId, long sessionId) {
         Sports s = sessionService.findSessionById(sessionId).orElseThrow().getSport();
         return eventsDao.getEventUsersWithStats(eventId,s);
     }

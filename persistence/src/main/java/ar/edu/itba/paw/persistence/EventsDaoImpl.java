@@ -62,12 +62,11 @@ public class EventsDaoImpl implements EventsDao {
     @Override
     public boolean isInEvent(long eventId, UUID userId, Sports sports) {
         SportsDatabaseHelper helper = sportsHelperMap.get(sports);
-        String sql = "SELECT * FROM ? WHERE ev_id = ? AND u_id = ?";
+        String sql =String.format("SELECT * FROM %s WHERE ev_id = ? AND u_id = ?",helper.getEventStatTableName());
         List<EventStat> events = jdbcTemplate.query(sql,
                 (ps) -> {
-                    ps.setString(1, helper.getEventStatTableName());
-                    ps.setLong(2, eventId);
-                    ps.setObject(3, userId);
+                    ps.setLong(1, eventId);
+                    ps.setObject(2, userId);
                 },
                 (rs, rowNum) -> helper.getEventStat().apply(rs,rowNum)
         );
@@ -135,8 +134,8 @@ public class EventsDaoImpl implements EventsDao {
     @Override
     public void addUserToEvent(long eventId, UUID userId, Sports sports) {
         SportsDatabaseHelper helper = sportsHelperMap.get(sports);
-        String sql = "INSERT INTO ? (ev_id, u_id) VALUES (?, ?)";
-        jdbcTemplate.update(sql,helper.getEventStatTableName(), eventId, userId);
+        String sql =String.format("INSERT INTO %s (ev_id, u_id) VALUES (?, ?)",helper.getEventStatTableName());
+        jdbcTemplate.update(sql, eventId, userId);
         incrementUserCountInEvent(eventId);
     }
 
@@ -176,7 +175,7 @@ public class EventsDaoImpl implements EventsDao {
     @Override
     public List<UserWithStats<EventStat>> getEventStatsWithUsers(long eventId, Sports sports) {
         SportsDatabaseHelper helper = sportsHelperMap.get(sports);
-        String sql = "SELECT * FROM ? JOIN user_accounts ON ?.u_id = user_accounts.u_id WHERE ev_id = ?";
+        String sql = String.format("SELECT * FROM %s as es JOIN user_accounts ON es.u_id = user_accounts.u_id WHERE ev_id = ?",helper.getEventStatTableName());
                 return jdbcTemplate.query(
                 sql,
                 (ps) -> {
@@ -349,14 +348,14 @@ public class EventsDaoImpl implements EventsDao {
     @Override
     public void saveTeams(long eventId, Map<Integer, List<UUID>> teams, Sports sports) {
         SportsDatabaseHelper helper = sportsHelperMap.get(sports);
-        String sql = """
-        INSERT INTO ? (ev_id, u_id, team, already_uploaded) VALUES (?, ?, ?, false)
+        String sql = String.format("""
+        INSERT INTO %s (ev_id, u_id, team, already_uploaded) VALUES (?, ?, ?, false)
         ON CONFLICT (ev_id, u_id) DO UPDATE SET team = EXCLUDED.team
-        """;
+        """,helper.getEventStatTableName());
             for (Integer teamId : teams.keySet()) {
                 List<UUID> teamMembers = teams.get(teamId);
                 for (UUID userId : teamMembers) {
-                    jdbcTemplate.update(sql, helper.getEventStatTableName(), eventId, userId, teamId);
+                    jdbcTemplate.update(sql, eventId, userId, teamId);
                 }
             }
     }
@@ -415,7 +414,7 @@ public class EventsDaoImpl implements EventsDao {
     @Override
     public Map<Integer, List<User>> getTeams(long eventId, Sports sports) {
         SportsDatabaseHelper helper = sportsHelperMap.get(sports);
-        String sql = """
+        String sql = String.format("""
                 SELECT
                     ua.u_id,
                     ua.firstname,
@@ -424,10 +423,10 @@ public class EventsDaoImpl implements EventsDao {
                     ua.mail,
                     ua.password,
                     es.team
-                    FROM ? es JOIN user_accounts ua ON es.u_id = ua.u_id
+                    FROM %s es JOIN user_accounts ua ON es.u_id = ua.u_id
                     WHERE es.ev_id = ?
                     ORDER BY es.team
-                """;
+                """, helper.getEventStatTableName());
         List<UsersWithTeam> usersWithTeam = jdbcTemplate.query(
                 sql, new Object[]{eventId}, (rs, rn) -> {
                     return new UsersWithTeam(
@@ -563,8 +562,8 @@ public class EventsDaoImpl implements EventsDao {
     public <T extends EventStat>List<UserWithStats<T>> getEventUsersWithStats(long eventId, Sports sports){
 
         SportsDatabaseHelper helper = sportsHelperMap.get(sports);
-        String sql = "SELECT * FROM ? as es JOIN user_accounts ON es.u_id = user_accounts.u_id WHERE ev_id = ?";
-        return jdbcTemplate.query(sql,new Object[]{helper.getEventStatTableName(),eventId},(rs, rowNum) -> {
+        String sql = String.format("SELECT * FROM %s as es JOIN user_accounts ON es.u_id = user_accounts.u_id WHERE ev_id = ?",helper.getEventStatTableName());
+        return jdbcTemplate.query(sql,new Object[]{eventId},(rs, rowNum) -> {
             User user = PersistanceUtils.getUserFromRs(rs, rowNum);
             T stat = (T) helper.getEventStat().apply(rs,rowNum);
             return new UserWithStats<>(user, stat, rs.getBoolean("already_uploaded"));
