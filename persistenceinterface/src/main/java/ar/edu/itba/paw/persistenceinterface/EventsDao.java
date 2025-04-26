@@ -13,9 +13,13 @@ public interface EventsDao {
 
     List<Events> findEventsBySessionId(long sessionId);
 
+    boolean isInEvent(long eventId, UUID userId, Sports sports);
+
     boolean isInEvent(long eventId, UUID userId);
 
     Integer getPlayersJoined(long sessionId);
+
+    void addUserToEvent(long eventId, UUID userId, Sports sports);
 
     void addUserToEvent(long eventId, UUID uId);
 
@@ -27,19 +31,27 @@ public interface EventsDao {
 
     boolean saveTeams(long eventId, Map<Integer,List<UUID>> teams);
 
+    void saveTeams(long eventId, Map<Integer, List<UUID>> teams, Sports sports);
+
     boolean saveTennisTeams(long eventId, Map<Integer,List<UUID>> teams);
 
     void saveTennisStats(long eventId, UUID userId, Integer set1, Integer set2, Integer set3, Integer set4, Integer set5, int aces, int doubleFaults, int team);
 
     Map<Integer, List<User>> getTeams(long eventId);
 
+    Map<Integer, List<User>> getTeams(long eventId, Sports sports);
+
     Map<Integer,List<User>> getTeamsTennis(long eventId);
+
+    List<UserWithStats<EventStat>> getEventUsersWithStats(long eventId, Sports sports);
 
     List<UserWithStats<FootballEventStat>> getFootballEventUsersWithStats(long eventId);
 
     List<UserWithStats<TennisEventStat>> getTennisEventUsersWithStats(long eventId);
 
-    void savePlayerStats(long eventId,UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
+    List<UserWithStats<EventStat>> getEventStatsWithUsers(long eventId, Sports sports);
+
+    void savePlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 
     boolean isInTennisEvent(long eventId, UUID userId);
 

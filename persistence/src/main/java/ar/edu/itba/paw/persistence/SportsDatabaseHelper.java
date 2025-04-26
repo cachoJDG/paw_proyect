@@ -8,18 +8,16 @@ import java.util.function.BiFunction;
 public class SportsDatabaseHelper {
     private final String eventStatTableName;
     private final String sessionStatTableName;
-    private final BiFunction<ResultSet, Integer, UserWithSessionStats<SessionStats>> sessionStatsWithUser;
-    private final BiFunction<ResultSet,Integer , UserWithStats<EventStat>> eventStatWithUser;
+    private final BiFunction<ResultSet, Integer, SessionStats> sessionStats;
+//    private final BiFunction<ResultSet,Integer , UserWithStats<EventStat>> eventStatWithUser;
     private final BiFunction<ResultSet,Integer , EventStat> eventStat;
 
     SportsDatabaseHelper(String sessionStatTablename, String eventStatTableName,
-                         BiFunction<ResultSet, Integer, UserWithSessionStats<SessionStats>> sessionStatsWithUser,
-                         BiFunction<ResultSet,Integer ,UserWithStats<EventStat>> eventStatWithUser,
+                         BiFunction<ResultSet, Integer, SessionStats> sessionStats,
                          BiFunction<ResultSet, Integer, EventStat> eventStat) {
         this.sessionStatTableName = sessionStatTablename;
         this.eventStatTableName = eventStatTableName;
-        this.sessionStatsWithUser = sessionStatsWithUser;
-        this.eventStatWithUser = eventStatWithUser;
+        this.sessionStats = sessionStats;
         this.eventStat = eventStat;
     }
 
@@ -35,11 +33,9 @@ public class SportsDatabaseHelper {
         return sessionStatTableName;
     }
 
-    public BiFunction<ResultSet, Integer, UserWithSessionStats<SessionStats>> getSessionStatsWithUser() {
-        return sessionStatsWithUser;
+    public BiFunction<ResultSet, Integer, SessionStats> getSessionStats() {
+        return sessionStats;
     }
 
-    public BiFunction<ResultSet, Integer, UserWithStats<EventStat>> getEventStatWithUser() {
-        return eventStatWithUser;
-    }
+
 }

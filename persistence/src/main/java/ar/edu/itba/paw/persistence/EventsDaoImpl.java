@@ -21,7 +21,7 @@ public class EventsDaoImpl implements EventsDao {
     private final SimpleJdbcInsert insertEvent;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsDaoImpl.class);
-    private EnumMap<Sports, SportsDatabaseHelper> sportsHelperMap;
+    private final EnumMap<Sports, SportsDatabaseHelper> sportsHelperMap;
 
 
 
@@ -59,6 +59,7 @@ public class EventsDaoImpl implements EventsDao {
         return events;
     }
 
+    @Override
     public boolean isInEvent(long eventId, UUID userId, Sports sports) {
         SportsDatabaseHelper helper = sportsHelperMap.get(sports);
         String sql = "SELECT * FROM ? WHERE ev_id = ? AND u_id = ?";
@@ -74,6 +75,7 @@ public class EventsDaoImpl implements EventsDao {
 
     }
 
+    @Deprecated
     @Override
     public boolean isInEvent(long eventId, UUID userId) {
         String sql = "SELECT * FROM event_futbol_stats WHERE ev_id = ? AND u_id = ?";
@@ -97,6 +99,7 @@ public class EventsDaoImpl implements EventsDao {
 
         return !events.isEmpty();
     }
+    @Deprecated
     @Override
     public boolean isInTennisEvent(long eventId, UUID userId) {
         String sql = "SELECT * FROM event_tennis_stats WHERE ev_id = ? AND u_id = ?";
@@ -130,12 +133,22 @@ public class EventsDaoImpl implements EventsDao {
     }
 
     @Override
+    public void addUserToEvent(long eventId, UUID userId, Sports sports) {
+        SportsDatabaseHelper helper = sportsHelperMap.get(sports);
+        String sql = "INSERT INTO ? (ev_id, u_id) VALUES (?, ?)";
+        jdbcTemplate.update(sql,helper.getEventStatTableName(), eventId, userId);
+        incrementUserCountInEvent(eventId);
+    }
+
+    @Deprecated
+    @Override
     public void addUserToEvent(long eventId, UUID userId) {
         String sql = "INSERT INTO event_futbol_stats (ev_id, u_id) VALUES (?, ?)";
         jdbcTemplate.update(sql, eventId, userId);
         incrementUserCountInEvent(eventId);
     }
 
+    @Deprecated
     @Override
     public void addUserToTennisEvent(long eventId, UUID userId) {
         String sql = "INSERT INTO event_tennis_stats (ev_id, u_id) VALUES (?, ?)";
@@ -147,6 +160,8 @@ public class EventsDaoImpl implements EventsDao {
         jdbcTemplate.update(sql, eventId);
     }
 
+
+
     @Override
     public List<String> peopleInEvent(long eventId) { //Esto ahora es el mail pero con usarios tiene que ser el nombre y apellido
         String sql = """
@@ -156,6 +171,24 @@ public class EventsDaoImpl implements EventsDao {
         WHERE efs.ev_id = ?
     """;
         return jdbcTemplate.queryForList(sql, String.class, eventId);
+    }
+
+    @Override
+    public List<UserWithStats<EventStat>> getEventStatsWithUsers(long eventId, Sports sports) {
+        SportsDatabaseHelper helper = sportsHelperMap.get(sports);
+        String sql = "SELECT * FROM ? JOIN user_accounts ON ?.u_id = user_accounts.u_id WHERE ev_id = ?";
+                return jdbcTemplate.query(
+                sql,
+                (ps) -> {
+                    ps.setLong(1, eventId);
+                    ps.setLong(2, eventId);
+                },
+                (rs, rowNum) -> new UserWithStats<EventStat>(
+                        PersistanceUtils.getUserFromRs(rs, rowNum),
+                        helper.getEventStat().apply(rs,rowNum),
+                        rs.getBoolean("already_uploaded"))
+
+        );
     }
 
 //    /// TODO cambiar rs.getInt(minutesPlayed) por alguna mejor forma de ver si ya se agregaron las stats
@@ -220,6 +253,10 @@ public class EventsDaoImpl implements EventsDao {
 //        return ola;
 //    }
 
+
+    /// TODO capaz se puede hacer generico pero me parece que es mas trabajo de lo que vale en este caso
+    /// y de todas maneras vos en el front esto le pegas desde distintos endpoints con formularios distintos
+    /// asi que por ahora lo voy a dejar asi
     @Override
     public void savePlayerStats(long eventId, UUID userId, int goals, int assists, int team, String card_status, int minutes_played) {
         final String query = "INSERT INTO event_futbol_stats (ev_id, u_id, goals, assists, team, card_status, minutes_played, already_uploaded) " +
@@ -233,6 +270,40 @@ public class EventsDaoImpl implements EventsDao {
                 "already_uploaded = true";
 
         jdbcTemplate.update(query, eventId, userId, goals, assists, team, card_status, minutes_played);
+    }
+
+    @Override
+    public void saveTennisStats(
+            long eventId,
+            UUID userId,
+            Integer set1,
+            Integer set2,
+            Integer set3,
+            Integer set4,
+            Integer set5,
+            int aces,
+            int doubleFaults,
+            int team
+    ) {
+        jdbcTemplate.update("""
+        INSERT INTO event_tennis_stats (
+            ev_id, u_id,
+            set_1_games_won, set_2_games_won, set_3_games_won,
+            set_4_games_won, set_5_games_won,
+            aces, double_faults, team, already_uploaded
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, true)
+        ON CONFLICT (ev_id, u_id)
+        DO UPDATE SET
+            set_1_games_won = EXCLUDED.set_1_games_won,
+            set_2_games_won = EXCLUDED.set_2_games_won,
+            set_3_games_won = EXCLUDED.set_3_games_won,
+            set_4_games_won = EXCLUDED.set_4_games_won,
+            set_5_games_won = EXCLUDED.set_5_games_won,
+            aces = EXCLUDED.aces,
+            double_faults = EXCLUDED.double_faults,
+            team = EXCLUDED.team,
+            already_uploaded = true
+    """, eventId, userId, set1, set2, set3, set4, set5, aces, doubleFaults, team);
     }
 
     @Override
@@ -273,14 +344,24 @@ public class EventsDaoImpl implements EventsDao {
     }
 
 
-    //On conflict es lo que se corre si el insert me tira un error de que la key (ev_id, u_id) ya existe
-    //DO es lo que hace
-    //corro un UPDATE y seteo la columna team a EXCLUDED.team
-    //EXCLUDED seria la row que intente insertar pero no me dejo xq ya existia la key
 
-    //jdcb update parece ser una version no deprecated de correr QUERY para insertar
-    //o updatear algo
 
+    @Override
+    public void saveTeams(long eventId, Map<Integer, List<UUID>> teams, Sports sports) {
+        SportsDatabaseHelper helper = sportsHelperMap.get(sports);
+        String sql = """
+        INSERT INTO ? (ev_id, u_id, team, already_uploaded) VALUES (?, ?, ?, false)
+        ON CONFLICT (ev_id, u_id) DO UPDATE SET team = EXCLUDED.team
+        """;
+            for (Integer teamId : teams.keySet()) {
+                List<UUID> teamMembers = teams.get(teamId);
+                for (UUID userId : teamMembers) {
+                    jdbcTemplate.update(sql, helper.getEventStatTableName(), eventId, userId, teamId);
+                }
+            }
+    }
+
+    @Deprecated
     @Override
     public boolean saveTennisTeams(long eventId, Map<Integer, List<UUID>> teams) {
         String sql = """
@@ -302,6 +383,7 @@ public class EventsDaoImpl implements EventsDao {
         }
     }
 
+    @Deprecated
     @Override
     public boolean saveTeams(long eventId, Map<Integer, List<UUID>> teams) {
         String sql = """
@@ -316,62 +398,67 @@ public class EventsDaoImpl implements EventsDao {
                     jdbcTemplate.update(sql, eventId, userId, teamId);
                 }
             }
-
-//            int teamNumber = 1;
-//            for (List<User> team : teams) {
-//                for (User user : team) {
-//                jdbcTemplate.update(sql, eventId, user.getU_id(), teamNumber);
-//                }
-//                teamNumber++;
-//            }
-
-//            for (User user : teamA) {
-//                jdbcTemplate.update(sql, eventId, user.getU_id(), 1);
-//            }
-//            for (User user : teamB) {
-//                jdbcTemplate.update(sql, eventId, user.getU_id(), 2);
-//            }
             return true;
         }
         catch (Exception e){
             return false;
         }
     }
+    //On conflict es lo que se corre si el insert me tira un error de que la key (ev_id, u_id) ya existe
+    //DO es lo que hace
+    //corro un UPDATE y seteo la columna team a EXCLUDED.team
+    //EXCLUDED seria la row que intente insertar pero no me dejo xq ya existia la key
+
+    //jdcb update parece ser una version no deprecated de correr QUERY para insertar
+    //o updatear algo
 
     @Override
-    public void saveTennisStats(
-            long eventId,
-            UUID userId,
-            Integer set1,
-            Integer set2,
-            Integer set3,
-            Integer set4,
-            Integer set5,
-            int aces,
-            int doubleFaults,
-            int team
-    ) {
-        jdbcTemplate.update("""
-        INSERT INTO event_tennis_stats (
-            ev_id, u_id,
-            set_1_games_won, set_2_games_won, set_3_games_won,
-            set_4_games_won, set_5_games_won,
-            aces, double_faults, team, already_uploaded
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, true)
-        ON CONFLICT (ev_id, u_id)
-        DO UPDATE SET
-            set_1_games_won = EXCLUDED.set_1_games_won,
-            set_2_games_won = EXCLUDED.set_2_games_won,
-            set_3_games_won = EXCLUDED.set_3_games_won,
-            set_4_games_won = EXCLUDED.set_4_games_won,
-            set_5_games_won = EXCLUDED.set_5_games_won,
-            aces = EXCLUDED.aces,
-            double_faults = EXCLUDED.double_faults,
-            team = EXCLUDED.team,
-            already_uploaded = true
-    """, eventId, userId, set1, set2, set3, set4, set5, aces, doubleFaults, team);
+    public Map<Integer, List<User>> getTeams(long eventId, Sports sports) {
+        SportsDatabaseHelper helper = sportsHelperMap.get(sports);
+        String sql = """
+                SELECT
+                    ua.u_id,
+                    ua.firstname,
+                    ua.lastname,
+                    ua.birthdate,
+                    ua.mail,
+                    ua.password,
+                    es.team
+                    FROM ? es JOIN user_accounts ua ON es.u_id = ua.u_id
+                    WHERE es.ev_id = ?
+                    ORDER BY es.team
+                """;
+        List<UsersWithTeam> usersWithTeam = jdbcTemplate.query(
+                sql, new Object[]{eventId}, (rs, rn) -> {
+                    return new UsersWithTeam(
+                            rs.getInt("team"),
+                            PersistanceUtils.getUserFromRs(rs, rn)
+                    );
+                }
+        );
+
+        return createTeamMap(usersWithTeam);
     }
 
+
+    private Map<Integer, List<User>> createTeamMap(List<UsersWithTeam> usersWithTeam) {
+        Map<Integer, List<User>> teams = new HashMap<>();
+        for (UsersWithTeam pair : usersWithTeam) {
+            int team = pair.getTeam();
+            User user = pair.getUser();
+            List<User> teamList = teams.get(team);
+            if (teamList == null) {
+                teamList = new ArrayList<>();
+            }
+            teamList.add(user);
+            teams.put(team, teamList);
+        }
+        return teams;
+    }
+
+
+
+    @Deprecated
     @Override
     public Map<Integer, List<User>> getTeamsTennis(long eventId) {
         String sql = """
@@ -417,57 +504,7 @@ public class EventsDaoImpl implements EventsDao {
         return teams;
     }
 
-    public List<UserWithStats<EventStat>> getEventUsersWithStats(long eventId,Sports sports){
-//        SportsDatabaseHelper helper =
-//        String sql = "Select * from ? join user_accounts on  ?.u_id = user_accounts.u_id where ev_id = ?";
-//        return jdbcTemplate.query(sql, new Object[]);
-    }
-
-    @Override
-    public List<UserWithStats<FootballEventStat>> getFootballEventUsersWithStats(long eventId) {
-        String sql = "Select * from event_futbol_stats join user_accounts on  event_futbol_stats.u_id = user_accounts.u_id where ev_id = ?";
-        return jdbcTemplate.query(sql, new Object[]{eventId}, (rs, rowNum) -> {
-            FootballEventStat stat = PersistanceUtils.getFootballEventFromRs(rs, rowNum);
-            User user = PersistanceUtils.getUserFromRs(rs, rowNum);
-            return new UserWithStats<>(user, stat,false);
-        });
-    }
-
-    @Override
-    public List<UserWithStats<TennisEventStat>> getTennisEventUsersWithStats(long eventId) {
-        String sql = "Select * from event_futbol_stats join user_accounts on  event_futbol_stats.u_id = user_accounts.u_id where ev_id = ?";
-        return jdbcTemplate.query(sql, new Object[]{eventId}, (rs, rowNum) -> {
-            TennisEventStat stat = PersistanceUtils.getTennisMatchFromRs(rs, rowNum);
-            User user = PersistanceUtils.getUserFromRs(rs, rowNum);
-            return new UserWithStats<>(user, stat,false);
-        });
-    }
-
-
-
-
-    @Override
-    public List<TennisEventStat> getTennisInfo(long eventId) {
-        final String query = "SELECT ev_id, u_id, set_1_games_won, set_2_games_won, set_3_games_won, " +
-                "set_4_games_won, set_5_games_won, aces, double_faults, team,already_uploaded " +
-                "FROM event_tennis_stats WHERE ev_id = ?";
-
-        return jdbcTemplate.query(query, new Object[]{eventId}, (rs, rowNum) -> new TennisEventStat(
-                rs.getLong("ev_id"),
-                UUID.fromString(rs.getString("u_id")),
-                rs.getInt("set_1_games_won"),
-                rs.getInt("set_2_games_won"),
-                rs.getInt("set_3_games_won"),
-                rs.getInt("set_4_games_won"),
-                rs.getInt("set_5_games_won"),
-                rs.getInt("aces"),
-                rs.getInt("double_faults"),
-                rs.getInt("team"),
-                rs.getBoolean("already_uploaded")
-        ));
-    }
-
-
+    @Deprecated
     @Override
     public Map<Integer, List<User>> getTeams(long eventId) {
 
@@ -522,6 +559,67 @@ public class EventsDaoImpl implements EventsDao {
     //TENGO Q CREAR UNO PARA TENNIS SIN Q SE ROMPA
 
 
+    @Override
+    public List<UserWithStats<EventStat>> getEventUsersWithStats(long eventId, Sports sports){
+        SportsDatabaseHelper helper = sportsHelperMap.get(sports);
+        String sql = "SELECT * FROM ? as es JOIN user_accounts ON es.u_id = user_accounts.u_id WHERE ev_id = ?";
+        return jdbcTemplate.query(sql,new Object[]{helper.getEventStatTableName(),eventId},(rs, rowNum) -> {
+            User user = PersistanceUtils.getUserFromRs(rs, rowNum);
+            EventStat stat = helper.getEventStat().apply(rs,rowNum);
+            return new UserWithStats<>(user, stat, rs.getBoolean("already_uploaded"));
+        });
+    }
+
+    @Deprecated
+    @Override
+    public List<UserWithStats<FootballEventStat>> getFootballEventUsersWithStats(long eventId) {
+        String sql = "Select * from event_futbol_stats join user_accounts on  event_futbol_stats.u_id = user_accounts.u_id where ev_id = ?";
+        return jdbcTemplate.query(sql, new Object[]{eventId}, (rs, rowNum) -> {
+            FootballEventStat stat = PersistanceUtils.getFootballEventFromRs(rs, rowNum);
+            User user = PersistanceUtils.getUserFromRs(rs, rowNum);
+            return new UserWithStats<>(user, stat,false);
+        });
+    }
+
+    @Deprecated
+    @Override
+    public List<UserWithStats<TennisEventStat>> getTennisEventUsersWithStats(long eventId) {
+        String sql = "Select * from event_futbol_stats join user_accounts on  event_futbol_stats.u_id = user_accounts.u_id where ev_id = ?";
+        return jdbcTemplate.query(sql, new Object[]{eventId}, (rs, rowNum) -> {
+            TennisEventStat stat = PersistanceUtils.getTennisMatchFromRs(rs, rowNum);
+            User user = PersistanceUtils.getUserFromRs(rs, rowNum);
+            return new UserWithStats<>(user, stat,false);
+        });
+    }
+
+
+
+
+    /// TODO esto cuando se usa y xq no hay un equivlente para futbol?
+    @Override
+    public List<TennisEventStat> getTennisInfo(long eventId) {
+        final String query = "SELECT ev_id, u_id, set_1_games_won, set_2_games_won, set_3_games_won, " +
+                "set_4_games_won, set_5_games_won, aces, double_faults, team,already_uploaded " +
+                "FROM event_tennis_stats WHERE ev_id = ?";
+
+        return jdbcTemplate.query(query, new Object[]{eventId}, (rs, rowNum) -> new TennisEventStat(
+                rs.getLong("ev_id"),
+                UUID.fromString(rs.getString("u_id")),
+                rs.getInt("set_1_games_won"),
+                rs.getInt("set_2_games_won"),
+                rs.getInt("set_3_games_won"),
+                rs.getInt("set_4_games_won"),
+                rs.getInt("set_5_games_won"),
+                rs.getInt("aces"),
+                rs.getInt("double_faults"),
+                rs.getInt("team"),
+                rs.getBoolean("already_uploaded")
+        ));
+    }
+
+
+
+
 //    //esto capaz puede ser estatico a cada deporte pero por las dudas cada evento guarda
 //    //cuantos equipos tiene
 //    private int getNTeams(UUID eventId) {
@@ -542,16 +640,9 @@ public class EventsDaoImpl implements EventsDao {
                 "event_futbol_stats",
                 (rs, rowNum) -> {
                     try {
-                        return (UserWithSessionStats) PersistanceUtils.getSessionFootballStatsWithUser(rs, rowNum);
+                        return PersistanceUtils.getSessionFootballStatsFromRs(rs, rowNum);
                     } catch (SQLException e) {
                         throw new RuntimeException("Error processing football session stats", e);
-                    }
-                },
-                (rs, rowNum) -> {
-                    try {
-                        return (UserWithStats)PersistanceUtils.getFootballEventStatWithUser(rs, rowNum);
-                    } catch (SQLException e) {
-                        throw new RuntimeException("Error processing football event stats", e);
                     }
                 },
                 (rs, rowNum) -> {
@@ -568,16 +659,9 @@ public class EventsDaoImpl implements EventsDao {
                 "event_tennis_stats",
                 (rs, rowNum) -> {
                     try {
-                        return (UserWithSessionStats) PersistanceUtils.getSessionTennisStatsWithUser(rs, rowNum);
+                        return  PersistanceUtils.getSessionTennisStatsFromRs(rs, rowNum);
                     } catch (SQLException e) {
                         throw new RuntimeException("Error processing tennis session stats", e);
-                    }
-                },
-                (rs, rowNum) -> {
-                    try {
-                        return (UserWithStats)PersistanceUtils.getTennisEventStatWithUser(rs, rowNum);
-                    } catch (SQLException e) {
-                        throw new RuntimeException("Error processing tennis event stats", e);
                     }
                 },
                 (rs, rowNum) -> {

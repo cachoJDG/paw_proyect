@@ -165,6 +165,8 @@ public class PersistanceUtils {
         );
     };
 
+
+
     public static UserWithSessionStats<SessionFootballStats> getSessionFootballStatsWithUser(ResultSet rs, int rw) throws SQLException {
         return new UserWithSessionStats<SessionFootballStats>(USER_MAPPER.mapRow(rs, rw), SESSION_FOOTBALL_STATS_ROW_MAPPER.mapRow(rs, rw));
     }
@@ -180,6 +182,15 @@ public class PersistanceUtils {
     }
     public static UserWithStats<TennisEventStat> getTennisEventStatWithUser(ResultSet rs, int rw) throws SQLException {
         return new UserWithStats<TennisEventStat>(USER_MAPPER.mapRow(rs, rw), getTennisMatchFromRs(rs,rw),rs.getBoolean("already_uploaded"));
+    }
+    public static SessionFootballStats getSessionFootballStatsFromRs(ResultSet rs, int rw) throws SQLException {
+        return SESSION_FOOTBALL_STATS_ROW_MAPPER.mapRow(rs, rw);
+    }
+    public static SessionTennisStats getSessionTennisStatsFromRs(ResultSet rs, int rw) throws SQLException {
+        return SESSION_TENNIS_STATS_MAPPER.mapRow(rs, rw);
+    }
+    public static SessionStats getSessionStatsFromRs(ResultSet rs, int rw) throws SQLException {
+        return SESSION_STATS_MAPPER.mapRow(rs, rw);
     }
 
 
