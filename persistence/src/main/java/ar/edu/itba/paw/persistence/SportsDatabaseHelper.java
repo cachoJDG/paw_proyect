@@ -12,6 +12,7 @@ public class SportsDatabaseHelper {
 //    private final BiFunction<ResultSet,Integer , UserWithStats<EventStat>> eventStatWithUser;
     private final BiFunction<ResultSet,Integer , EventStat> eventStat;
 
+
     SportsDatabaseHelper(String sessionStatTablename, String eventStatTableName,
                          BiFunction<ResultSet, Integer, SessionStats> sessionStats,
                          BiFunction<ResultSet, Integer, EventStat> eventStat) {

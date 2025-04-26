@@ -98,25 +98,29 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     public List<SessionStats> getSessionStats(long sessionId) {
-        return sessionDao.getSessionStats(sessionId);
+        Sports s = sessionDao.findSessionById(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("Sesión no encontrada"))
+                .getSport();
+        return sessionDao.getSessionStats(sessionId,s);
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public <T extends SessionStats> List<UserWithSessionStats<T>> getSessionStatsWithUser(long sessionId) {
+    public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId) {
         Sports sport = sessionDao.findSessionById(sessionId)
                 .orElseThrow(() -> new IllegalArgumentException("Sesión no encontrada"))
                 .getSport();
+        List<UserWithSessionStats<SessionStats>> l =  sessionDao.getSessionStatsWithUser(sessionId);
 
-        if (sport == Sports.FOOTBALL) {
-            List<UserWithSessionStats<T>> l = (List) sessionDao.getSessionFootballStatsWithUser(sessionId);
-            LOGGER.debug("FUTBOL STATS: {}", l);
-            return l;
-        } else {
-            List<UserWithSessionStats<T>> l =(List) sessionDao.getSessionTennisStatsWithUser(sessionId);
-            LOGGER.debug("TENNIS STATS: {}", l);
-            return l;
-        }
+//        if (sport == Sports.FOOTBALL) {
+//            List<UserWithSessionStats<T>> l = (List) sessionDao.getSessionFootballStatsWithUser(sessionId);
+//            LOGGER.debug("FUTBOL STATS: {}", l);
+//            return l;
+//        } else {
+//            List<UserWithSessionStats<T>> l =(List) sessionDao.getSessionTennisStatsWithUser(sessionId);
+//            LOGGER.debug("TENNIS STATS: {}", l);
+//            return l;
+//        }
     }
 
 //    @Override

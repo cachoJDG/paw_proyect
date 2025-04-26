@@ -6,9 +6,57 @@ import org.springframework.jdbc.core.RowMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.EnumMap;
 import java.util.UUID;
 
 public class PersistanceUtils {
+
+    private static final EnumMap<Sports, SportsDatabaseHelper> sportsDatabaseHelperMap = new EnumMap<>(Sports.class){
+        {
+            put(Sports.FOOTBALL, new SportsDatabaseHelper(
+                    "sessionFootball_user_stats",
+                    "event_futbol_stats",
+                    (rs, rowNum) -> {
+                        try {
+                            return PersistanceUtils.getSessionFootballStatsFromRs(rs, rowNum);
+                        } catch (SQLException e) {
+                            throw new RuntimeException("Error processing football session stats", e);
+                        }
+                    },
+                    (rs, rowNum) -> {
+                        try {
+                            return  PersistanceUtils.getFootballEventFromRs(rs, rowNum);
+                        } catch (SQLException e) {
+                            throw new RuntimeException("Error processing football event stats", e);
+                        }
+                    }
+            ));
+
+            put(Sports.TENNIS, new SportsDatabaseHelper(
+                    "sessionTennis_user_stats",
+                    "event_tennis_stats",
+                    (rs, rowNum) -> {
+                        try {
+                            return  PersistanceUtils.getSessionTennisStatsFromRs(rs, rowNum);
+                        } catch (SQLException e) {
+                            throw new RuntimeException("Error processing tennis session stats", e);
+                        }
+                    },
+                    (rs, rowNum) -> {
+                        try {
+                            return  PersistanceUtils.getTennisMatchFromRs(rs, rowNum);
+                        } catch (SQLException e) {
+                            throw new RuntimeException("Error processing football event stats", e);
+                        }
+                    }
+            ));
+        }
+    };
+
+    public static EnumMap<Sports,SportsDatabaseHelper> getHelperMap(){
+        return sportsDatabaseHelperMap;
+    }
+
 
     public static final RowMapper<User> USER_MAPPER = (rs, rowNum) ->
             new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),

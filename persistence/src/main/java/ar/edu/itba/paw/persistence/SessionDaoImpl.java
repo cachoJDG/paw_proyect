@@ -18,6 +18,7 @@ public class SessionDaoImpl implements SessionDao {
     private final SimpleJdbcInsert insertSession;
     private final SimpleJdbcInsert joinSession;
     private final JdbcTemplate jdbcTemplate;
+    private final EnumMap<Sports, SportsDatabaseHelper> sportsHelperMap;
 
 
     private static final RowMapper<SessionDetails> SESSION_DETAILS_MAPPER
@@ -105,13 +106,15 @@ public class SessionDaoImpl implements SessionDao {
     }
 
     @Override
-    public List<SessionStats> getSessionStats(long sessionId) {
-        return jdbcTemplate.query("SELECT * FROM session_user_stats WHERE s_id = ?", new Object[]{sessionId}, PersistanceUtils.SESSION_STATS_MAPPER);
+    public List<SessionStats> getSessionStats(long sessionId,Sports sport) {
+        SportsDatabaseHelper helper = sportsHelperMap.get(sport);
+        return jdbcTemplate.query("SELECT * FROM ? WHERE s_id = ?", new Object[]{helper.getSessionStatTableName(),sessionId}, PersistanceUtils.SESSION_STATS_MAPPER);
     }
 
     @Override
-    public List<UserWithSessionStats> getSessionStatsWithUser(long sessionId) {
-        return jdbcTemplate.query("SELECT * FROM session_user_stats as s join user_accounts as u on s.u_id = u.u_id WHERE s_id = ?", new Object[]{sessionId}, PersistanceUtils::getSessionStatsWithUser);
+    public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport) {
+        SportsDatabaseHelper helper = sportsHelperMap.get(sport);
+        return jdbcTemplate.query("SELECT * FROM ? as s join user_accounts as u on s.u_id = u.u_id WHERE s_id = ?", new Object[]{helper.getSessionStatTableName(),sessionId}, PersistanceUtils::getSessionStatsWithUser);
     }
 
     @Override
@@ -144,6 +147,7 @@ public class SessionDaoImpl implements SessionDao {
         joinSession = new SimpleJdbcInsert(jdbcTemplate);
         joinSession.withTableName("users_per_session")
                 .usingColumns("u_id", "s_id");
+        sportsHelperMap = PersistanceUtils.getHelperMap();
 
     }
 

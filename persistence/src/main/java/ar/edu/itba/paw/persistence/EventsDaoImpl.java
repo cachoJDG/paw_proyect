@@ -633,48 +633,9 @@ public class EventsDaoImpl implements EventsDao {
     public EventsDaoImpl(final DataSource dataSource) {
         jdbcTemplate = new JdbcTemplate(dataSource);
         insertEvent = new SimpleJdbcInsert(dataSource).withTableName("event_sport").usingGeneratedKeyColumns("ev_id");
-        sportsHelperMap = new EnumMap<>(Sports.class);
-        populateMap();
+        sportsHelperMap = PersistanceUtils.getHelperMap();
     }
-    private void populateMap(){
-        sportsHelperMap.put(Sports.FOOTBALL, new SportsDatabaseHelper(
-                "sessionFootball_user_stats",
-                "event_futbol_stats",
-                (rs, rowNum) -> {
-                    try {
-                        return PersistanceUtils.getSessionFootballStatsFromRs(rs, rowNum);
-                    } catch (SQLException e) {
-                        throw new RuntimeException("Error processing football session stats", e);
-                    }
-                },
-                (rs, rowNum) -> {
-                    try {
-                        return  PersistanceUtils.getFootballEventFromRs(rs, rowNum);
-                    } catch (SQLException e) {
-                        throw new RuntimeException("Error processing football event stats", e);
-                    }
-                }
-        ));
 
-        sportsHelperMap.put(Sports.TENNIS, new SportsDatabaseHelper(
-                "sessionTennis_user_stats",
-                "event_tennis_stats",
-                (rs, rowNum) -> {
-                    try {
-                        return  PersistanceUtils.getSessionTennisStatsFromRs(rs, rowNum);
-                    } catch (SQLException e) {
-                        throw new RuntimeException("Error processing tennis session stats", e);
-                    }
-                },
-                (rs, rowNum) -> {
-                    try {
-                        return  PersistanceUtils.getTennisMatchFromRs(rs, rowNum);
-                    } catch (SQLException e) {
-                        throw new RuntimeException("Error processing football event stats", e);
-                    }
-                }
-        ));
-    }
 
     private static class UsersWithTeam{
         int team;

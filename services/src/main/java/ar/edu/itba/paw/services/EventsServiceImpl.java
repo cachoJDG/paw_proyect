@@ -174,21 +174,14 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public<T extends EventStat> Map<Integer, List<UserWithStats<T>>> getTeamsWithStats(long eventId, Sports sports) {
-        Map<Integer, List<UserWithStats<EventStat>>> map = new HashMap<>();
-        List<UserWithStats> users = eventsDao.getFootballEventUsersWithStats(eventId);
+    public <T extends EventStat> Map<Integer, List<UserWithStats<T>>> getTeamsWithStats(long eventId, Sports sports) {
 
-//        if(Sports.FOOTBALL.equals(sports)) {
-//        for (UserWithStats u : users){
-//            int teamId = u.getEvent().getTeam();
-//            map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
-//        }
-//        }else {
-//            for (UserWithStats u : users) {
-//                int teamId = u.getMatch().getTeam();
-//                map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
-//            }
-//        }
+        Map<Integer, List<UserWithStats<T>>> map = new HashMap<>();
+        List<UserWithStats<T>> users = eventsDao.getEventUsersWithStats(eventId, sports);
+        for (UserWithStats<T> u : users) {
+            int teamId = u.getEvent().getTeam();
+            map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
+        }
         return map;
     }
 
@@ -207,7 +200,7 @@ public class EventsServiceImpl implements EventsService {
             List<Integer> teams) {
 
         // For doubles matches, duplicate the stats for teammates
-        Map<Integer, List<UserWithStats>> peopleWithStats = getTeamsWithStats(eventId, Sports.TENNIS);
+        Map<Integer, List<UserWithStats<TennisEventStat>>> peopleWithStats = getTeamsWithStats(eventId, Sports.TENNIS);
         boolean isDoubles = peopleWithStats.get(1).size() > 1 || peopleWithStats.get(2).size() > 1;
 
         for (int i = 0; i < userIds.size(); i++) {
@@ -228,6 +221,8 @@ public class EventsServiceImpl implements EventsService {
                     teamIndex == 0 ? 1 : 2  // Team number
             );
         }
+
+        /// TODO MOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOODULARIZAR
 
         // Determine winner based on sets won
         int team1SetsWon = 0;
@@ -276,6 +271,8 @@ public class EventsServiceImpl implements EventsService {
             eventsDao.saveWinningTeam(eventId, winningTeam);
         }
     }
+
+
     @Override
     public List<TennisEventStat> getTennisData(long eventId){
         return eventsDao.getTennisInfo(eventId);

@@ -69,7 +69,7 @@ public class EventsController {
         }
 
         List<UserWithSessionStats<SessionStats>> usersWithStats = sessionService.getSessionStatsWithUser(sessionId);
-        LOGGER.debug("USERS WITH STATS FOOTBALL OR TENNIS: {}", usersWithStats);
+
 
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
         mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId));
@@ -347,7 +347,7 @@ public class EventsController {
         }
 
         // Get teams to determine if it's doubles or singles
-        Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
+        Map<Integer, List<UserWithStats<TennisEventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
         boolean isDoubles = peopleWithStats.get(1).size() > 1 || peopleWithStats.get(2).size() > 1;
 
         // If it's doubles, copy stats for teammates
@@ -506,7 +506,7 @@ public class EventsController {
         }
 
         // Cargar stats por equipo
-        Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId, sport);
+        Map<Integer, List<UserWithStats<EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, sport);
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
 
