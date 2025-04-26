@@ -412,8 +412,8 @@ public class EventsController {
         mav.addObject("event", eventId);
         mav.addObject("sessionId", sessionId);
 
-        // Fetch Tennis_Match data and populate the form
-        List<Tennis_Match> tennisMatches = eventsService.getTennisData(eventId);
+        // Fetch TennisEventStat data and populate the form
+        List<TennisEventStat> tennisMatches = eventsService.getTennisData(eventId);
         if (tennisMatches != null && !tennisMatches.isEmpty()) {
             tStatsForm = mapTennisMatchesToForm(tennisMatches);
         } else {
@@ -454,7 +454,7 @@ public class EventsController {
             }
         }).get();
     }
-    private TStatsForm mapTennisMatchesToForm(List<Tennis_Match> tennisMatches) {
+    private TStatsForm mapTennisMatchesToForm(List<TennisEventStat> tennisMatches) {
         TStatsForm form = new TStatsForm();
 
         // Clear all lists to avoid appending duplicate data
@@ -468,8 +468,8 @@ public class EventsController {
         form.getDoubleFaults().clear();
         form.getTeam().clear();
 
-        // Populate the form with data from Tennis_Match objects
-        for (Tennis_Match match : tennisMatches) {
+        // Populate the form with data from TennisEventStat objects
+        for (TennisEventStat match : tennisMatches) {
             form.getUserId().add(match.getU_id().toString());
             form.getSet1GamesWon().add(match.getSet_1_games_won());
             form.getSet2GamesWon().add(match.getSet_2_games_won());

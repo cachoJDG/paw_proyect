@@ -291,7 +291,7 @@ public class EventsServiceImpl implements EventsService {
         }
     }
     @Override
-    public List<Tennis_Match> getTennisData(long eventId){
+    public List<TennisEventStat> getTennisData(long eventId){
         return eventsDao.getTennisInfo(eventId);
     }
 

@@ -65,8 +65,8 @@ public class PersistanceUtils {
                 rs.getString("group_name"));
     }
 
-    public static Football_Event getFootballEventFromRs(ResultSet rs, int rowNum) throws SQLException {
-        return new Football_Event(
+    public static FootballEventStat getFootballEventFromRs(ResultSet rs, int rowNum) throws SQLException {
+        return new FootballEventStat(
                 rs.getLong("futbol_ev_id"),
                 rs.getObject("futbol_u_id", UUID.class),
                 rs.getInt("goals"),
@@ -78,8 +78,8 @@ public class PersistanceUtils {
         );
 
     }
-    public static Tennis_Match getTennisMatchFromRs(ResultSet rs, int rowNum) throws SQLException {
-        return new Tennis_Match(
+    public static TennisEventStat getTennisMatchFromRs(ResultSet rs, int rowNum) throws SQLException {
+        return new TennisEventStat(
                 rs.getLong("tennis_ev_id"),
                 rs.getObject("tennis_u_id", UUID.class),
                 rs.getObject("set_1_games_won", Integer.class),

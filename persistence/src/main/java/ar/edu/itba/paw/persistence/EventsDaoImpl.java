@@ -1,8 +1,8 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.Events;
-import ar.edu.itba.paw.models.Football_Event;
-import ar.edu.itba.paw.models.Tennis_Match;
+import ar.edu.itba.paw.models.FootballEventStat;
+import ar.edu.itba.paw.models.TennisEventStat;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserWithStats;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
@@ -63,13 +63,13 @@ public class EventsDaoImpl implements EventsDao {
     @Override
     public boolean isInEvent(long eventId, UUID userId) {
         String sql = "SELECT * FROM event_futbol_stats WHERE ev_id = ? AND u_id = ?";
-        List<Football_Event> events = jdbcTemplate.query(
+        List<FootballEventStat> events = jdbcTemplate.query(
                 sql,
                 (ps) -> {
                     ps.setLong(1, eventId);
                     ps.setObject(2, userId);
                 },
-                (rs, rowNum) -> new Football_Event(
+                (rs, rowNum) -> new FootballEventStat(
                         rs.getLong("ev_id"),
                         rs.getObject("u_id",UUID.class),
                         rs.getInt("goals"),
@@ -86,13 +86,13 @@ public class EventsDaoImpl implements EventsDao {
     @Override
     public boolean isInTennisEvent(long eventId, UUID userId) {
         String sql = "SELECT * FROM event_tennis_stats WHERE ev_id = ? AND u_id = ?";
-        List<Tennis_Match> match= jdbcTemplate.query(
+        List<TennisEventStat> match= jdbcTemplate.query(
                 sql,
                 (ps) -> {
                     ps.setLong(1, eventId);
                     ps.setObject(2, userId);
                 },
-                (rs, rowNum) -> new Tennis_Match(
+                (rs, rowNum) -> new TennisEventStat(
                         rs.getLong("ev_id"),
                         rs.getObject("u_id",UUID.class),
                         rs.getInt("set_1_games_won"),
@@ -404,12 +404,12 @@ LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
     }
 
     @Override
-    public List<Tennis_Match> getTennisInfo(long eventId) {
+    public List<TennisEventStat> getTennisInfo(long eventId) {
         final String query = "SELECT ev_id, u_id, set_1_games_won, set_2_games_won, set_3_games_won, " +
                 "set_4_games_won, set_5_games_won, aces, double_faults, team,already_uploaded " +
                 "FROM event_tennis_stats WHERE ev_id = ?";
 
-        return jdbcTemplate.query(query, new Object[]{eventId}, (rs, rowNum) -> new Tennis_Match(
+        return jdbcTemplate.query(query, new Object[]{eventId}, (rs, rowNum) -> new TennisEventStat(
                 rs.getLong("ev_id"),
                 UUID.fromString(rs.getString("u_id")),
                 rs.getInt("set_1_games_won"),

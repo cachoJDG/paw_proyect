@@ -7,7 +7,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import ar.edu.itba.paw.models.Events;
-import ar.edu.itba.paw.models.Tennis_Match;
+import ar.edu.itba.paw.models.TennisEventStat;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserWithStats;
 
@@ -48,5 +48,5 @@ public interface EventsDao {
 
     Map<Long, Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
 
-    List<Tennis_Match> getTennisInfo(long eventId);
+    List<TennisEventStat> getTennisInfo(long eventId);
 }
