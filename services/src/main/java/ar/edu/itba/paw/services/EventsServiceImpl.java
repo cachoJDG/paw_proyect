@@ -184,25 +184,26 @@ public class EventsServiceImpl implements EventsService {
         return eventsDao.getTeams(eventId);
     }
     @Override
-    public List<UserWithStats> getAlldata(long eventId) {
-        return eventsDao.getAlldata(eventId);
+    public <T extends EventStat> List<UserWithStats<T>> getAlldata(long eventId) {
+        return eventsDao.getFootballEventUsersWithStats(eventId);
     }
 
     @Override
-    public Map<Integer, List<UserWithStats>> getTeamsWithStats(long eventId, Sports sports) {
-        Map<Integer, List<UserWithStats>> map = new HashMap<>();
-        List<UserWithStats> users = eventsDao.getAlldata(eventId);
-        if(Sports.FOOTBALL.equals(sports)) {
-        for (UserWithStats u : users){
-            int teamId = u.getEvent().getTeam();
-            map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
-        }
-        }else {
-            for (UserWithStats u : users) {
-                int teamId = u.getMatch().getTeam();
-                map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
-            }
-        }
+    public<T extends EventStat> Map<Integer, List<UserWithStats<T>>> getTeamsWithStats(long eventId, Sports sports) {
+        Map<Integer, List<UserWithStats<EventStat>>> map = new HashMap<>();
+        List<UserWithStats> users = eventsDao.getFootballEventUsersWithStats(eventId);
+
+//        if(Sports.FOOTBALL.equals(sports)) {
+//        for (UserWithStats u : users){
+//            int teamId = u.getEvent().getTeam();
+//            map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
+//        }
+//        }else {
+//            for (UserWithStats u : users) {
+//                int teamId = u.getMatch().getTeam();
+//                map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
+//            }
+//        }
         return map;
     }
 

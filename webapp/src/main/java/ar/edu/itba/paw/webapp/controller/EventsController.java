@@ -397,7 +397,7 @@ public class EventsController {
         else{
             mav.addObject("loggedUser", null);
         }
-        Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.FOOTBALL);
+        Map<Integer, List<UserWithStats<FootballEventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.FOOTBALL);
 
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
@@ -421,7 +421,7 @@ public class EventsController {
         }
         mav.addObject("tStatsForm", tStatsForm);
 
-        Map<Integer,List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
+        Map<Integer,List<UserWithStats<TennisEventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
         if(loggedUser.isPresent()){

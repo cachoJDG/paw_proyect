@@ -1,10 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.Events;
-import ar.edu.itba.paw.models.FootballEventStat;
-import ar.edu.itba.paw.models.TennisEventStat;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserWithStats;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,6 +9,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 import javax.sql.DataSource;
+import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.*;
 
@@ -24,6 +21,7 @@ public class EventsDaoImpl implements EventsDao {
     private final SimpleJdbcInsert insertEvent;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsDaoImpl.class);
+    private EnumMap<Sports, SportsDatabaseHelper> sportsHelperMap;
 
 
 
@@ -60,6 +58,22 @@ public class EventsDaoImpl implements EventsDao {
 
         return events;
     }
+
+    public boolean isInEvent(long eventId, UUID userId, Sports sports) {
+        SportsDatabaseHelper helper = sportsHelperMap.get(sports);
+        String sql = "SELECT * FROM ? WHERE ev_id = ? AND u_id = ?";
+        List<EventStat> events = jdbcTemplate.query(sql,
+                (ps) -> {
+                    ps.setString(1, helper.getEventStatTableName());
+                    ps.setLong(2, eventId);
+                    ps.setObject(3, userId);
+                },
+                (rs, rowNum) -> helper.getEventStat().apply(rs,rowNum)
+        );
+        return !events.isEmpty();
+
+    }
+
     @Override
     public boolean isInEvent(long eventId, UUID userId) {
         String sql = "SELECT * FROM event_futbol_stats WHERE ev_id = ? AND u_id = ?";
@@ -144,67 +158,67 @@ public class EventsDaoImpl implements EventsDao {
         return jdbcTemplate.queryForList(sql, String.class, eventId);
     }
 
-    /// TODO cambiar rs.getInt(minutesPlayed) por alguna mejor forma de ver si ya se agregaron las stats
-    @Override
-    public List<UserWithStats> getAlldata(long eventId) {
-        String sql = """
-
-                SELECT
-    ua.u_id AS user_id,
-    ua.firstname,
-    ua.lastname,
-    ua.birthdate,
-    ua.mail,
-    ua.password,
-    ua.gender,
-    ua.u_language,
-    ua.image_id,
-
-    -- Football stats
-    efs.ev_id AS futbol_ev_id,
-    efs.u_id AS futbol_u_id,
-    efs.goals,
-    efs.assists,
-    efs.team AS futbol_team,
-    efs.card_status,
-    efs.minutes_played,
-    efs.already_uploaded as futbol_already_uploaded,
-
-    -- Tennis stats
-    ets.ev_id AS tennis_ev_id,
-    ets.u_id AS tennis_u_id,
-    ets.set_1_games_won,
-    ets.set_2_games_won,
-    ets.set_3_games_won,
-    ets.set_4_games_won,
-    ets.set_5_games_won,
-    ets.aces,
-    ets.double_faults,
-    ets.team AS tennis_team,
-    ets.already_uploaded AS tennis_already_uploaded
-   
-
-FROM user_accounts ua
-LEFT JOIN event_futbol_stats efs ON ua.u_id = efs.u_id AND efs.ev_id = ?
-LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
-            """;
-
-        List<UserWithStats> ola= jdbcTemplate.query(
-                sql,
-                (ps) -> {
-                    ps.setLong(1, eventId);
-                    ps.setLong(2, eventId);
-                },
-                (rs, rowNum) -> new UserWithStats(
-                        PersistanceUtils.getUserFromRs(rs, rowNum),
-                        PersistanceUtils.getFootballEventFromRs(rs, rowNum),
-                        PersistanceUtils.getTennisMatchFromRs(rs, rowNum),
-                        rs.getBoolean("futbol_already_uploaded"))
-
-        );
-        LOGGER.info("ola: {}", ola);
-        return ola;
-    }
+//    /// TODO cambiar rs.getInt(minutesPlayed) por alguna mejor forma de ver si ya se agregaron las stats
+//    @Override
+//    public List<UserWithStats> getAlldata(long eventId) {
+//        String sql = """
+//
+//                SELECT
+//    ua.u_id AS user_id,
+//    ua.firstname,
+//    ua.lastname,
+//    ua.birthdate,
+//    ua.mail,
+//    ua.password,
+//    ua.gender,
+//    ua.u_language,
+//    ua.image_id,
+//
+//    -- Football stats
+//    efs.ev_id AS futbol_ev_id,
+//    efs.u_id AS futbol_u_id,
+//    efs.goals,
+//    efs.assists,
+//    efs.team AS futbol_team,
+//    efs.card_status,
+//    efs.minutes_played,
+//    efs.already_uploaded as futbol_already_uploaded,
+//
+//    -- Tennis stats
+//    ets.ev_id AS tennis_ev_id,
+//    ets.u_id AS tennis_u_id,
+//    ets.set_1_games_won,
+//    ets.set_2_games_won,
+//    ets.set_3_games_won,
+//    ets.set_4_games_won,
+//    ets.set_5_games_won,
+//    ets.aces,
+//    ets.double_faults,
+//    ets.team AS tennis_team,
+//    ets.already_uploaded AS tennis_already_uploaded
+//
+//
+//FROM user_accounts ua
+//LEFT JOIN event_futbol_stats efs ON ua.u_id = efs.u_id AND efs.ev_id = ?
+//LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
+//            """;
+//
+//        List<UserWithStats> ola= jdbcTemplate.query(
+//                sql,
+//                (ps) -> {
+//                    ps.setLong(1, eventId);
+//                    ps.setLong(2, eventId);
+//                },
+//                (rs, rowNum) -> new UserWithStats(
+//                        PersistanceUtils.getUserFromRs(rs, rowNum),
+//                        PersistanceUtils.getFootballEventFromRs(rs, rowNum),
+//                        PersistanceUtils.getTennisMatchFromRs(rs, rowNum),
+//                        rs.getBoolean("futbol_already_uploaded"))
+//
+//        );
+//        LOGGER.info("ola: {}", ola);
+//        return ola;
+//    }
 
     @Override
     public void savePlayerStats(long eventId, UUID userId, int goals, int assists, int team, String card_status, int minutes_played) {
@@ -403,6 +417,35 @@ LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
         return teams;
     }
 
+    public List<UserWithStats<EventStat>> getEventUsersWithStats(long eventId,Sports sports){
+//        SportsDatabaseHelper helper =
+//        String sql = "Select * from ? join user_accounts on  ?.u_id = user_accounts.u_id where ev_id = ?";
+//        return jdbcTemplate.query(sql, new Object[]);
+    }
+
+    @Override
+    public List<UserWithStats<FootballEventStat>> getFootballEventUsersWithStats(long eventId) {
+        String sql = "Select * from event_futbol_stats join user_accounts on  event_futbol_stats.u_id = user_accounts.u_id where ev_id = ?";
+        return jdbcTemplate.query(sql, new Object[]{eventId}, (rs, rowNum) -> {
+            FootballEventStat stat = PersistanceUtils.getFootballEventFromRs(rs, rowNum);
+            User user = PersistanceUtils.getUserFromRs(rs, rowNum);
+            return new UserWithStats<>(user, stat,false);
+        });
+    }
+
+    @Override
+    public List<UserWithStats<TennisEventStat>> getTennisEventUsersWithStats(long eventId) {
+        String sql = "Select * from event_futbol_stats join user_accounts on  event_futbol_stats.u_id = user_accounts.u_id where ev_id = ?";
+        return jdbcTemplate.query(sql, new Object[]{eventId}, (rs, rowNum) -> {
+            TennisEventStat stat = PersistanceUtils.getTennisMatchFromRs(rs, rowNum);
+            User user = PersistanceUtils.getUserFromRs(rs, rowNum);
+            return new UserWithStats<>(user, stat,false);
+        });
+    }
+
+
+
+
     @Override
     public List<TennisEventStat> getTennisInfo(long eventId) {
         final String query = "SELECT ev_id, u_id, set_1_games_won, set_2_games_won, set_3_games_won, " +
@@ -490,7 +533,61 @@ LEFT JOIN event_tennis_stats ets ON ua.u_id = ets.u_id AND ets.ev_id = ?
     public EventsDaoImpl(final DataSource dataSource) {
         jdbcTemplate = new JdbcTemplate(dataSource);
         insertEvent = new SimpleJdbcInsert(dataSource).withTableName("event_sport").usingGeneratedKeyColumns("ev_id");
+        sportsHelperMap = new EnumMap<>(Sports.class);
+        populateMap();
+    }
+    private void populateMap(){
+        sportsHelperMap.put(Sports.FOOTBALL, new SportsDatabaseHelper(
+                "sessionFootball_user_stats",
+                "event_futbol_stats",
+                (rs, rowNum) -> {
+                    try {
+                        return (UserWithSessionStats) PersistanceUtils.getSessionFootballStatsWithUser(rs, rowNum);
+                    } catch (SQLException e) {
+                        throw new RuntimeException("Error processing football session stats", e);
+                    }
+                },
+                (rs, rowNum) -> {
+                    try {
+                        return (UserWithStats)PersistanceUtils.getFootballEventStatWithUser(rs, rowNum);
+                    } catch (SQLException e) {
+                        throw new RuntimeException("Error processing football event stats", e);
+                    }
+                },
+                (rs, rowNum) -> {
+                    try {
+                        return  PersistanceUtils.getFootballEventFromRs(rs, rowNum);
+                    } catch (SQLException e) {
+                        throw new RuntimeException("Error processing football event stats", e);
+                    }
+                }
+        ));
 
+        sportsHelperMap.put(Sports.TENNIS, new SportsDatabaseHelper(
+                "sessionTennis_user_stats",
+                "event_tennis_stats",
+                (rs, rowNum) -> {
+                    try {
+                        return (UserWithSessionStats) PersistanceUtils.getSessionTennisStatsWithUser(rs, rowNum);
+                    } catch (SQLException e) {
+                        throw new RuntimeException("Error processing tennis session stats", e);
+                    }
+                },
+                (rs, rowNum) -> {
+                    try {
+                        return (UserWithStats)PersistanceUtils.getTennisEventStatWithUser(rs, rowNum);
+                    } catch (SQLException e) {
+                        throw new RuntimeException("Error processing tennis event stats", e);
+                    }
+                },
+                (rs, rowNum) -> {
+                    try {
+                        return  PersistanceUtils.getTennisMatchFromRs(rs, rowNum);
+                    } catch (SQLException e) {
+                        throw new RuntimeException("Error processing football event stats", e);
+                    }
+                }
+        ));
     }
 
     private static class UsersWithTeam{

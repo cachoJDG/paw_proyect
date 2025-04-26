@@ -1,17 +1,17 @@
 package ar.edu.itba.paw.models;
 
-public class UserWithStats {
+public class UserWithStats<T extends EventStat> {
     private User user;
-    private FootballEventStat event;
+    private T event;
     private boolean alreadyAdded;
-    private TennisEventStat match;
 
 
-    public UserWithStats(User user, FootballEventStat event, TennisEventStat match, boolean alreadyAdded) {
+
+    public UserWithStats(User user,T event, boolean alreadyAdded) {
         this.alreadyAdded = alreadyAdded;
         this.user = user;
         this.event = event;
-        this.match = match;
+
     }
 
     public User getUser() {
@@ -20,18 +20,13 @@ public class UserWithStats {
     public void setUser(User user) {
         this.user = user;
     }
-    public FootballEventStat getEvent() {
+    public T getEvent() {
         return event;
     }
-    public void setEvent(FootballEventStat event) {
+    public void setEvent(T event) {
         this.event = event;
     }
-    public TennisEventStat getMatch() {
-        return match;
-    }
-    public void setMatch(TennisEventStat match) {
-        this.match = match;
-    }
+
     public boolean isAlreadyAdded() {return alreadyAdded;}
     public void setAlreadyAdded(boolean alreadyAdded) {this.alreadyAdded = alreadyAdded;}
 
@@ -40,7 +35,6 @@ public class UserWithStats {
         return "UserWithStats{" +
                 "user=" + user +
                 ", event=" + event +
-                ", match=" + match +
                 ", alreadyAdded=" + alreadyAdded +
                 '}';
     }

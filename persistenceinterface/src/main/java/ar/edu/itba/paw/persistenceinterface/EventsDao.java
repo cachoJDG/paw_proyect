@@ -6,10 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-import ar.edu.itba.paw.models.Events;
-import ar.edu.itba.paw.models.TennisEventStat;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserWithStats;
+import ar.edu.itba.paw.models.*;
 
 public interface EventsDao {
     Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner, int participants);
@@ -38,7 +35,9 @@ public interface EventsDao {
 
     Map<Integer,List<User>> getTeamsTennis(long eventId);
 
-    List<UserWithStats> getAlldata(long eventId);
+    List<UserWithStats<FootballEventStat>> getFootballEventUsersWithStats(long eventId);
+
+    List<UserWithStats<TennisEventStat>> getTennisEventUsersWithStats(long eventId);
 
     void savePlayerStats(long eventId,UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 

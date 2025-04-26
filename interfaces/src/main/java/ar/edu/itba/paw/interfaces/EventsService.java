@@ -35,10 +35,10 @@ public interface EventsService {
     //<T> boolean saveTeams(long eventId, List<T> teams, Function<T,Integer> mapper);
     Map<Integer, List<User>> getTeams(long eventId);
 
-    List<UserWithStats> getAlldata(long eventId);
+    <T extends EventStat> List<UserWithStats<T>> getAlldata(long eventId);
 
     // TODO que sea generic
-    Map<Integer, List<UserWithStats>> getTeamsWithStats(long eventId, Sports sports);
+    <T extends EventStat> Map<Integer, List<UserWithStats<T>>> getTeamsWithStats(long eventId, Sports sports);
 
     void savePlayerStats(long eventId,UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 
