@@ -157,8 +157,14 @@ public class SessionDaoImpl implements SessionDao {
         }
 
         if (groupName != null && !groupName.isEmpty()) {
+            // Escapar caracteres especiales en la búsqueda LIKE
+            String escapedGroupName = groupName
+                    .replace("\\", "\\\\")
+                    .replace("%", "\\%")
+                    .replace("_", "\\_");
+
             query.append(" AND LOWER(group_name) LIKE LOWER(?)");
-            params.add("%" + groupName + "%");
+            params.add("%" + escapedGroupName + "%");
         }
 
         return jdbcTemplate.query(query.toString(), params.toArray(), SESSION_DETAILS_MAPPER);

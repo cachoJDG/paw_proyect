@@ -69,8 +69,56 @@
                     <spring:message code="session.filters.location" />
                 </label>
                 <div class="uk-form-controls">
-                    <input class="uk-input" id="location" type="text" name="location"
-                           value="${param.location}" placeholder="<spring:message code="session.filters.location" />">
+                    <select class="uk-select" id="location" name="location">
+                        <option value=""><spring:message code="session.filters.locationSelect" /></option>
+                        <option value="Almagro" ${param.location == 'Almagro' ? 'selected' : ''}>Almagro</option>
+                        <option value="Balvanera" ${param.location == 'Balvanera' ? 'selected' : ''}>Balvanera</option>
+                        <option value="Barracas" ${param.location == 'Barracas' ? 'selected' : ''}>Barracas</option>
+                        <option value="Belgrano" ${param.location == 'Belgrano' ? 'selected' : ''}>Belgrano</option>
+                        <option value="Boedo" ${param.location == 'Boedo' ? 'selected' : ''}>Boedo</option>
+                        <option value="Caballito" ${param.location == 'Caballito' ? 'selected' : ''}>Caballito</option>
+                        <option value="Chacarita" ${param.location == 'Chacarita' ? 'selected' : ''}>Chacarita</option>
+                        <option value="Coghlan" ${param.location == 'Coghlan' ? 'selected' : ''}>Coghlan</option>
+                        <option value="Colegiales" ${param.location == 'Colegiales' ? 'selected' : ''}>Colegiales</option>
+                        <option value="Constitución" ${param.location == 'Constitución' ? 'selected' : ''}>Constitución</option>
+                        <option value="Flores" ${param.location == 'Flores' ? 'selected' : ''}>Flores</option>
+                        <option value="Floresta" ${param.location == 'Floresta' ? 'selected' : ''}>Floresta</option>
+                        <option value="La Boca" ${param.location == 'La Boca' ? 'selected' : ''}>La Boca</option>
+                        <option value="La Paternal" ${param.location == 'La Paternal' ? 'selected' : ''}>La Paternal</option>
+                        <option value="Liniers" ${param.location == 'Liniers' ? 'selected' : ''}>Liniers</option>
+                        <option value="Mataderos" ${param.location == 'Mataderos' ? 'selected' : ''}>Mataderos</option>
+                        <option value="Monte Castro" ${param.location == 'Monte Castro' ? 'selected' : ''}>Monte Castro</option>
+                        <option value="Montserrat" ${param.location == 'Montserrat' ? 'selected' : ''}>Montserrat</option>
+                        <option value="Nueva Pompeya" ${param.location == 'Nueva Pompeya' ? 'selected' : ''}>Nueva Pompeya</option>
+                        <option value="Núñez" ${param.location == 'Núñez' ? 'selected' : ''}>Núñez</option>
+                        <option value="Palermo" ${param.location == 'Palermo' ? 'selected' : ''}>Palermo</option>
+                        <option value="Parque Avellaneda" ${param.location == 'Parque Avellaneda' ? 'selected' : ''}>Parque Avellaneda</option>
+                        <option value="Parque Chacabuco" ${param.location == 'Parque Chacabuco' ? 'selected' : ''}>Parque Chacabuco</option>
+                        <option value="Parque Chas" ${param.location == 'Parque Chas' ? 'selected' : ''}>Parque Chas</option>
+                        <option value="Parque Patricios" ${param.location == 'Parque Patricios' ? 'selected' : ''}>Parque Patricios</option>
+                        <option value="Puerto Madero" ${param.location == 'Puerto Madero' ? 'selected' : ''}>Puerto Madero</option>
+                        <option value="Recoleta" ${param.location == 'Recoleta' ? 'selected' : ''}>Recoleta</option>
+                        <option value="Retiro" ${param.location == 'Retiro' ? 'selected' : ''}>Retiro</option>
+                        <option value="Saavedra" ${param.location == 'Saavedra' ? 'selected' : ''}>Saavedra</option>
+                        <option value="San Cristóbal" ${param.location == 'San Cristóbal' ? 'selected' : ''}>San Cristóbal</option>
+                        <option value="San Nicolás" ${param.location == 'San Nicolás' ? 'selected' : ''}>San Nicolás</option>
+                        <option value="San Telmo" ${param.location == 'San Telmo' ? 'selected' : ''}>San Telmo</option>
+                        <option value="Vélez Sarsfield" ${param.location == 'Vélez Sarsfield' ? 'selected' : ''}>Vélez Sarsfield</option>
+                        <option value="Versalles" ${param.location == 'Versalles' ? 'selected' : ''}>Versalles</option>
+                        <option value="Villa Crespo" ${param.location == 'Villa Crespo' ? 'selected' : ''}>Villa Crespo</option>
+                        <option value="Villa del Parque" ${param.location == 'Villa del Parque' ? 'selected' : ''}>Villa del Parque</option>
+                        <option value="Villa Devoto" ${param.location == 'Villa Devoto' ? 'selected' : ''}>Villa Devoto</option>
+                        <option value="Villa General Mitre" ${param.location == 'Villa General Mitre' ? 'selected' : ''}>Villa General Mitre</option>
+                        <option value="Villa Lugano" ${param.location == 'Villa Lugano' ? 'selected' : ''}>Villa Lugano</option>
+                        <option value="Villa Luro" ${param.location == 'Villa Luro' ? 'selected' : ''}>Villa Luro</option>
+                        <option value="Villa Ortúzar" ${param.location == 'Villa Ortúzar' ? 'selected' : ''}>Villa Ortúzar</option>
+                        <option value="Villa Pueyrredón" ${param.location == 'Villa Pueyrredón' ? 'selected' : ''}>Villa Pueyrredón</option>
+                        <option value="Villa Real" ${param.location == 'Villa Real' ? 'selected' : ''}>Villa Real</option>
+                        <option value="Villa Riachuelo" ${param.location == 'Villa Riachuelo' ? 'selected' : ''}>Villa Riachuelo</option>
+                        <option value="Villa Santa Rita" ${param.location == 'Villa Santa Rita' ? 'selected' : ''}>Villa Santa Rita</option>
+                        <option value="Villa Soldati" ${param.location == 'Villa Soldati' ? 'selected' : ''}>Villa Soldati</option>
+                        <option value="Villa Urquiza" ${param.location == 'Villa Urquiza' ? 'selected' : ''}>Villa Urquiza</option>
+                    </select>
                 </div>
             </div>
 
