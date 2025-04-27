@@ -25,12 +25,6 @@
     margin-bottom: 20px !important;
 }
 
-/* Override hover effect from allEvents.css */
-.events-page .event-card:hover {
-    transform: none !important;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2) !important;
-}
-
 /* Encabezado de la tarjeta de evento */
 .events-page .event-card-header {
     display: flex !important;
