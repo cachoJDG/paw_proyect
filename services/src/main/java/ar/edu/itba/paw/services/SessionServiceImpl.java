@@ -120,8 +120,8 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public List<SessionDetails> getFilteredSessions(String location, String groupName) {
-        return sessionDao.getFilteredSessions(location, groupName);
+    public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate) {
+        return sessionDao.getFilteredSessions(location, groupName, startDate, endDate);
     }
 
 //    @Override

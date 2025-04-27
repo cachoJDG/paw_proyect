@@ -33,6 +33,28 @@ public class SessionDaoImpl implements SessionDao {
             rs.getString("group_name")),
             new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"), rs.getString("firstname"), rs.getString("lastname"), rs.getObject("birthdate", java.time.LocalDate.class), rs.getString("gender"), rs.getString("u_language"), rs.getLong("image_id"))));
 
+//    private static final RowMapper<SessionWithEvents> SESSION_EVENTS_MAPPER = (rs, rowNum) -> {
+//        // Primero mapeamos la sesión básica usando el mapper existente
+//        SessionDetails sessionDetails = SESSION_DETAILS_MAPPER.mapRow(rs, rowNum);
+//
+//        // Ahora necesitamos los eventos asociados
+//        Events event = new Events(
+//                rs.getLong("ev_id"),
+//                rs.getLong("s_id"),
+//                rs.getTimestamp("scheduled_at").toString(),
+//                rs.getString("location"),
+//                rs.getInt("max_participants"),
+//                rs.getInt("participants"),
+//                rs.getInt("win_team")
+//        );
+//
+//        // Crear una lista y agregar el evento
+//        List<Events> eventsList = new ArrayList<>();
+//        eventsList.add(event);
+//
+//        return new SessionWithEvents(sessionDetails, eventsList);
+//    };
+
 
     private static final RowMapper<UUID> USER_SESSION_MAPPER =
             (rs, rowNum) -> rs.getObject("u_id", UUID.class);
@@ -147,12 +169,20 @@ public class SessionDaoImpl implements SessionDao {
 
     }
     @Override
-    public List<SessionDetails> getFilteredSessions(String location, String groupName) {
-        StringBuilder query = new StringBuilder("SELECT * FROM sport_session JOIN user_accounts ON sport_session.creator_id = user_accounts.u_id WHERE 1=1");
+    public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate) {
+        StringBuilder query = new StringBuilder("SELECT DISTINCT ss.*, ua.* FROM sport_session ss " +
+                "JOIN user_accounts ua ON ss.creator_id = ua.u_id ");
+
+        // Si hay filtros de fecha, necesitamos incluir un join con event_sport
+        if (startDate != null || endDate != null) {
+            query.append("LEFT JOIN event_sport es ON ss.s_id = es.s_id ");
+        }
+
+        query.append("WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
 
         if (location != null && !location.isEmpty()) {
-            query.append(" AND location = ?");
+            query.append("AND ss.location = ? ");
             params.add(location);
         }
 
@@ -163,9 +193,21 @@ public class SessionDaoImpl implements SessionDao {
                     .replace("%", "\\%")
                     .replace("_", "\\_");
 
-            query.append(" AND LOWER(group_name) LIKE LOWER(?)");
+            query.append("AND LOWER(ss.group_name) LIKE LOWER(?) ");
             params.add("%" + escapedGroupName + "%");
         }
+
+        if (startDate != null && !startDate.trim().isEmpty()) {
+            query.append("AND es.scheduled_at::date >= ?::date ");
+            params.add(startDate.trim());
+        }
+
+        if (endDate != null && !endDate.trim().isEmpty()) {
+            query.append("AND es.scheduled_at::date <= ?::date ");
+            params.add(endDate.trim());
+        }
+
+        query.append("ORDER BY ss.date_created DESC LIMIT 20");
 
         return jdbcTemplate.query(query.toString(), params.toArray(), SESSION_DETAILS_MAPPER);
     }

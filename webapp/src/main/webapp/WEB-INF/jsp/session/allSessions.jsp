@@ -63,7 +63,8 @@
 <!-- Sección de filtros -->
 <div class="filter-section uk-margin-medium-bottom">
     <div class="uk-container">
-        <form action="${pageContext.request.contextPath}/session" method="GET" class="uk-grid-small" uk-grid>
+        <form:form action="${pageContext.request.contextPath}/session" method="GET" >
+            <div class="uk-grid-small" uk-grid>
             <div class="uk-width-1-3@s">
                 <label class="uk-form-label" for="location">
                     <spring:message code="session.filters.location" />
@@ -132,6 +133,26 @@
                 </div>
             </div>
 
+            <!-- Nuevo filtro para fecha de inicio -->
+            <div class="uk-width-1-3@s">
+                <label class="uk-form-label" for="startDate">
+                    <spring:message code="session.filters.startdate" />
+                </label>
+                <div class="uk-form-controls">
+                    <input class="uk-input" type="date" id="startDate" name="startDate" value="${param.startDate}" />
+                </div>
+            </div>
+
+            <!-- Nuevo filtro para fecha de fin -->
+            <div class="uk-width-1-3@s">
+                <label class="uk-form-label" for="endDate">
+                    <spring:message code="session.filters.enddate" />
+                </label>
+                <div class="uk-form-controls">
+                    <input class="uk-input" type="date" id="endDate" name="endDate" value="${param.endDate}" />
+                </div>
+            </div>
+
             <div class="uk-width-1-3@s uk-flex uk-flex-bottom">
                 <button class="uk-button uk-button-primary uk-width-1-1" type="submit">
                     <span uk-icon="search"></span> <spring:message code="session.filters.apply" />
@@ -142,7 +163,8 @@
                     <spring:message code="session.filters.clear" />
                 </a>
             </div>
-        </form>
+            </div>
+        </form:form>
     </div>
 </div>
 <!-- Lista de sesiones con ID para scroll -->
