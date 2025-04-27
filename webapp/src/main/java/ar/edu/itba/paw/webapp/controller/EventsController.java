@@ -304,20 +304,23 @@ public class EventsController {
 
         // Calculate total participants and average score
         int totalParticipants = allStats.size();
-        double averageScore = allStats.stream()
-                .mapToDouble(stats -> stats.getEvent().getGoals() + stats.getEvent().getAssists())
-                .average()
-                .orElse(0.0);
 
-        // Find top performer
-        String topPerformer = allStats.stream()
-                .max((a, b) -> {
-                    int scoreA = a.getEvent().getGoals() + a.getEvent().getAssists();
-                    int scoreB = b.getEvent().getGoals() + b.getEvent().getAssists();
-                    return Integer.compare(scoreA, scoreB);
-                })
-                .map(stats -> stats.getUser().getMail())
-                .orElse("No players");
+        // Esto tiene mucha pinta de LOGICA DE NEGOCIO
+        // PARA MI LO BORRAMOS
+//        double averageScore = allStats.stream()
+//                .mapToDouble(stats -> stats.getEvent().getGoals() + stats.getEvent().getAssists())
+//                .average()
+//                .orElse(0.0);
+//
+//        // Find top performer
+//        String topPerformer = allStats.stream()
+//                .max((a, b) -> {
+//                    int scoreA = a.getEvent().getGoals() + a.getEvent().getAssists();
+//                    int scoreB = b.getEvent().getGoals() + b.getEvent().getAssists();
+//                    return Integer.compare(scoreA, scoreB);
+//                })
+//                .map(stats -> stats.getUser().getMail())
+//                .orElse("No players");
 
         // Get event details
         Optional<Events> eventOpt = eventsService.findEventsBySessionId(sessionId).stream()
@@ -329,8 +332,7 @@ public class EventsController {
         for (UserWithStats stats : allStats) {
             User competitor = userService.findUserById(stats.getUser().getU_id())
                     .orElseThrow(() -> new IllegalArgumentException("User not found"));
-            mailService.sendEventStatsEmail(competitor.getMail(), eventName, totalParticipants, averageScore,
-                    topPerformer);
+            mailService.sendEventStatsEmail(competitor.getMail(), eventName, totalParticipants, sessionId);
         }
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/submitStats");
