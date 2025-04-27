@@ -227,8 +227,7 @@ public class MailServiceImpl implements MailService {
 
     @Override
     @Async
-    public void sendEventStatsEmail(String to, String eventName, int totalParticipants, double averageScore,
-            String topPerformer) {
+    public void sendEventStatsEmail(String to, String eventName, int totalParticipants, Long sessionId) {
         try {
             Locale locale = LocaleContextHolder.getLocale();
             if (locale == null) {
@@ -239,8 +238,7 @@ public class MailServiceImpl implements MailService {
             context.setVariable("competitor", to);
             context.setVariable("eventName", eventName);
             context.setVariable("totalParticipants", totalParticipants);
-            context.setVariable("averageScore", averageScore);
-            context.setVariable("topPerformer", topPerformer);
+            context.setVariable("sessionId", sessionId);
             context.setVariable("emailCss", emailCss);
             context.setVariable("baseUrl", baseUrl);
 
@@ -253,10 +251,6 @@ public class MailServiceImpl implements MailService {
             context.setVariable("statsTotalParticipants",
                     messageSource.getMessage("stats.email.total.participants", new Object[] { totalParticipants },
                             locale));
-            context.setVariable("statsAverageScore",
-                    messageSource.getMessage("stats.email.average.score", new Object[] { averageScore }, locale));
-            context.setVariable("statsTopPerformer",
-                    messageSource.getMessage("stats.email.top.performer", new Object[] { topPerformer }, locale));
             context.setVariable("statsViewDashboard",
                     messageSource.getMessage("stats.email.view.dashboard", null, locale));
             context.setVariable("statsTeam", messageSource.getMessage("stats.email.team", null, locale));
