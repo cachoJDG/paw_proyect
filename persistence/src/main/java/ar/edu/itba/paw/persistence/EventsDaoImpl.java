@@ -422,6 +422,9 @@ public class EventsDaoImpl implements EventsDao {
                     ua.birthdate,
                     ua.mail,
                     ua.password,
+                    ua.gender,
+                    ua.u_language,
+                    ua.image_id,
                     es.team
                     FROM %s es JOIN user_accounts ua ON es.u_id = ua.u_id
                     WHERE es.ev_id = ?
@@ -564,9 +567,14 @@ public class EventsDaoImpl implements EventsDao {
         SportsDatabaseHelper helper = sportsHelperMap.get(sports);
         String sql = String.format("SELECT * FROM %s as es JOIN user_accounts ON es.u_id = user_accounts.u_id WHERE ev_id = ?",helper.getEventStatTableName());
         return jdbcTemplate.query(sql,new Object[]{eventId},(rs, rowNum) -> {
+            LOGGER.info("TRYING TO GET USER USER FROM RS");
             User user = PersistanceUtils.getUserFromRs(rs, rowNum);
-            T stat = (T) helper.getEventStat().apply(rs,rowNum);
-            return new UserWithStats<>(user, stat, rs.getBoolean("already_uploaded"));
+            LOGGER.info("TRYING TO GET STAT FROM RS");
+            EventStat stat = helper.getEventStat().apply(rs,rowNum);
+            LOGGER.info("CASTING TO T, STAT: {}", stat);
+            T e = (T) stat;
+            LOGGER.info("SUCCESSFULLY CASTED TO T {}",e);
+            return new UserWithStats<>(user, e, rs.getBoolean("already_uploaded"));
         });
 
     }
