@@ -119,6 +119,11 @@ public class SessionServiceImpl implements SessionService {
         }
     }
 
+    @Override
+    public List<SessionDetails> getFilteredSessions(String location, String groupName) {
+        return sessionDao.getFilteredSessions(location, groupName);
+    }
+
 //    @Override
 //    public List<UserWithSessionFootballStats> getSessionFootballStatsWithUser(long sessionId) {
 ////        return sessionDao.getSessionFootballStatsWithUser(sessionId);

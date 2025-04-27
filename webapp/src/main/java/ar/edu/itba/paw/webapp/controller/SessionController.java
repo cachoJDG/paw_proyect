@@ -5,6 +5,7 @@ import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Session;
+import ar.edu.itba.paw.models.SessionDetails;
 import ar.edu.itba.paw.models.SessionStats;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
@@ -40,10 +41,14 @@ public class SessionController {
     }
 
     @RequestMapping(method = RequestMethod.GET)
-    public ModelAndView allSessions() {
+    public ModelAndView allSessions(@RequestParam(required = false) String location,
+                                    @RequestParam(required = false) String groupName) {
         final ModelAndView mav = new ModelAndView("session/allSessions");
+
+        List<SessionDetails> sessions = sessionService.getFilteredSessions(location, groupName);
+
         mav.addObject("sessionCreateForm", new SessionCreateForm());
-        mav.addObject("sessions", sessionService.getAllSession());
+        mav.addObject("sessions", sessions);
         Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
         if (loggedUser.isPresent()) {
             mav.addObject("userSessions", sessionService.getUserSessionsIDs(loggedUser.get().getU_id()));
@@ -68,7 +73,7 @@ public class SessionController {
 
         if (errors.hasErrors()) {
             // Obtiene la vista principal con la lista de sesiones y demás datos necesarios
-            ModelAndView mav = allSessions();
+            ModelAndView mav = allSessions(null, null);
             // Reemplaza el formulario con el enviado (que contiene los errores)
             mav.addObject("sessionCreateForm", form);
             // Agrega un flag para que la vista abra automáticamente el modal

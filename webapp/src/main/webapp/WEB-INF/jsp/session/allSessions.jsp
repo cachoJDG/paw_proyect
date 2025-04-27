@@ -60,7 +60,43 @@
         </div>
     </div>
 </div>
+<!-- Sección de filtros -->
+<div class="filter-section uk-margin-medium-bottom">
+    <div class="uk-container">
+        <form action="${pageContext.request.contextPath}/session" method="GET" class="uk-grid-small" uk-grid>
+            <div class="uk-width-1-3@s">
+                <label class="uk-form-label" for="location">
+                    <spring:message code="session.filters.location" />
+                </label>
+                <div class="uk-form-controls">
+                    <input class="uk-input" id="location" type="text" name="location"
+                           value="${param.location}" placeholder="<spring:message code="session.filters.location" />">
+                </div>
+            </div>
 
+            <div class="uk-width-1-3@s">
+                <label class="uk-form-label" for="groupName">
+                    <spring:message code="session.filters.groupName" />
+                </label>
+                <div class="uk-form-controls">
+                    <input class="uk-input" id="groupName" type="text" name="groupName"
+                           value="${param.groupName}" placeholder="<spring:message code="session.filters.groupNamePlaceholder" />">
+                </div>
+            </div>
+
+            <div class="uk-width-1-3@s uk-flex uk-flex-bottom">
+                <button class="uk-button uk-button-primary uk-width-1-1" type="submit">
+                    <span uk-icon="search"></span> <spring:message code="session.filters.apply" />
+                </button>
+            </div>
+            <div class="uk-width-1-1 uk-margin-small-top">
+                <a href="${pageContext.request.contextPath}/session" class="uk-button uk-button-default uk-width-1-1">
+                    <spring:message code="session.filters.clear" />
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
 <!-- Lista de sesiones con ID para scroll -->
 <div id="available-sessions">
     <div class="container">

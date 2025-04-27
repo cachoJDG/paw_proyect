@@ -143,3 +143,20 @@ footer {
     bottom: 0;
     width: 100%;
 }
+
+.filter-section {
+    margin: 20px auto 30px;
+    max-width: 1200px;
+    padding: 0 20px;
+}
+
+.filter-section .uk-card {
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.filter-section .uk-card-title {
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+    color: var(--primary-color);
+}

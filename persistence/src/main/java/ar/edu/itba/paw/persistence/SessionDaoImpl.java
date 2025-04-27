@@ -146,5 +146,21 @@ public class SessionDaoImpl implements SessionDao {
                 .usingColumns("u_id", "s_id");
 
     }
+    @Override
+    public List<SessionDetails> getFilteredSessions(String location, String groupName) {
+        StringBuilder query = new StringBuilder("SELECT * FROM sport_session JOIN user_accounts ON sport_session.creator_id = user_accounts.u_id WHERE 1=1");
+        List<Object> params = new ArrayList<>();
 
+        if (location != null && !location.isEmpty()) {
+            query.append(" AND location = ?");
+            params.add(location);
+        }
+
+        if (groupName != null && !groupName.isEmpty()) {
+            query.append(" AND LOWER(group_name) LIKE LOWER(?)");
+            params.add("%" + groupName + "%");
+        }
+
+        return jdbcTemplate.query(query.toString(), params.toArray(), SESSION_DETAILS_MAPPER);
+    }
 }
