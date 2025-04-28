@@ -145,4 +145,14 @@ public class WebConfig implements WebMvcConfigurer {
         //exceptionResolver.setDefaultErrorView("500");
         return exceptionResolver;
     }
+
+
+    @Configuration
+    public class CacheConfig {
+
+        @Bean
+        public CacheManager cacheManager() {
+            return new ConcurrentMapCacheManager("default");
+        }
+    }
 }

@@ -42,4 +42,7 @@ public interface SessionDao {
     List<SessionStats> getSessionTennisStats(long sessionId);
 
     List<UserWithSessionStats<SessionTennisStats>> getSessionTennisStatsWithUser(long sessionId);
+
+    List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup);
+
 }

@@ -168,5 +168,69 @@ public class SessionDaoImpl implements SessionDao {
         sportsHelperMap = PersistanceUtils.getHelperMap();
 
     }
+    @Override
+    public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup) {
+        StringBuilder query = new StringBuilder("SELECT DISTINCT ss.*, ua.* FROM sport_session ss " +
+                "JOIN user_accounts ua ON ss.creator_id = ua.u_id ");
 
+        // Si hay filtros de fecha, necesitamos incluir un join con event_sport
+        if (startDate != null || endDate != null) {
+            query.append("LEFT JOIN event_sport es ON ss.s_id = es.s_id ");
+        }
+
+        if (Boolean.TRUE.equals(joinedGroup)) {
+            query.append("JOIN users_per_session ups ON ss.s_id = ups.s_id ");
+        }
+
+        query.append("WHERE 1=1 ");
+        List<Object> params = new ArrayList<>();
+
+        if (location != null && !location.isEmpty()) {
+            query.append("AND ss.location = ? ");
+            params.add(location);
+        }
+
+        if (groupName != null && !groupName.isEmpty()) {
+            // Escapar caracteres especiales en la búsqueda LIKE
+            String escapedGroupName = groupName
+                    .replace("\\", "\\\\")
+                    .replace("%", "\\%")
+                    .replace("_", "\\_");
+
+            query.append("AND LOWER(ss.group_name) LIKE LOWER(?) ");
+            params.add("%" + escapedGroupName + "%");
+        }
+
+        //TODO chequear formato fecha (para zafar de CURL)
+        if (startDate != null && !startDate.trim().isEmpty()) {
+            query.append("AND es.scheduled_at::date >= ?::date ");
+            params.add(startDate.trim());
+        }
+
+        //TODO chequear formato fecha (para zafar de CURL)
+        if (endDate != null && !endDate.trim().isEmpty()) {
+            query.append("AND es.scheduled_at::date <= ?::date ");
+            params.add(endDate.trim());
+        }
+
+        // Filtros para grupos propios o unidos
+        if (loggedUserId != null) {
+            if (Boolean.TRUE.equals(myGroup)) {
+                query.append("AND ss.creator_id = ? ");
+                params.add(loggedUserId);
+            }
+
+            if (Boolean.TRUE.equals(joinedGroup)) {
+                query.append("AND ups.u_id = ? ");
+                params.add(loggedUserId);
+            }
+        }
+
+        query.append("ORDER BY ss.date_created DESC LIMIT 20");
+
+        try {
+            return jdbcTemplate.query(query.toString(), params.toArray(), SESSION_DETAILS_MAPPER);
+        } catch (Exception e) {
+            return new ArrayList<>();
+        }    }
 }
