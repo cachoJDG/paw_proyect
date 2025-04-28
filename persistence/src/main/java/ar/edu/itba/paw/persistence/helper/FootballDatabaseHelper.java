@@ -6,7 +6,7 @@ import java.sql.SQLException;
 
 public class FootballDatabaseHelper extends SportsDatabaseHelper{
     public FootballDatabaseHelper() {
-        super("sessionFootball_user_stats", "event_futbol_stats",
+        super("event_futbol_stats","sessionFootball_user_stats",
                 (rs, rowNum) -> {
                     try {
                         return PersistanceUtils.getSessionFootballStatsFromRs(rs, rowNum);

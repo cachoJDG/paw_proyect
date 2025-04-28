@@ -7,8 +7,8 @@ import java.sql.SQLException;
 public class TennisDatabaseHelper extends SportsDatabaseHelper{
     public TennisDatabaseHelper(){
         super(
-                "sessionTennis_user_stats",
                 "event_tennis_stats",
+                "sessionTennis_user_stats",
                 (rs, rowNum) -> {
                     try {
                         return  PersistanceUtils.getSessionTennisStatsFromRs(rs, rowNum);
