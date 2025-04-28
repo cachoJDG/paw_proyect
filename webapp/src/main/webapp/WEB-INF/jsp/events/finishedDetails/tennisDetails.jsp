@@ -65,13 +65,14 @@
                                     <tr>
                                         <td class="uk-text-bold uk-text-primary"><c:out value="${stat.user.mail}"/></td>
                                         <td><spring:message code="event.form.stats.team.option.1"/></td>
-                                        <td><c:out value="${stat.match.set_1_games_won}"/></td>
-                                        <td><c:out value="${stat.match.set_2_games_won}"/></td>
-                                        <td><c:out value="${stat.match.set_3_games_won}"/></td>
-                                        <td><c:out value="${stat.match.set_4_games_won}"/></td>
-                                        <td><c:out value="${stat.match.set_5_games_won}"/></td>
-                                        <td><c:out value="${stat.match.aces}"/></td>
-                                        <td><c:out value="${stat.match.double_faults}"/></td>
+
+                                        <td><c:out value="${stat.event.set_1_games_won}"/></td>
+                                        <td><c:out value="${stat.event.set_2_games_won}"/></td>
+                                        <td><c:out value="${stat.event.set_3_games_won}"/></td>
+                                        <td><c:out value="${stat.event.set_4_games_won}"/></td>
+                                        <td><c:out value="${stat.event.set_5_games_won}"/></td>
+                                        <td><c:out value="${stat.event.aces}"/></td>
+                                        <td><c:out value="${stat.event.double_faults}"/></td>
                                     </tr>
                                 </c:forEach>
 
@@ -79,13 +80,13 @@
                                     <tr>
                                         <td class="uk-text-bold uk-text-primary"><c:out value="${stat.user.mail}"/></td>
                                         <td><spring:message code="event.form.stats.team.option.2"/></td>
-                                        <td><c:out value="${stat.match.set_1_games_won}"/></td>
-                                        <td><c:out value="${stat.match.set_2_games_won}"/></td>
-                                        <td><c:out value="${stat.match.set_3_games_won}"/></td>
-                                        <td><c:out value="${stat.match.set_4_games_won}"/></td>
-                                        <td><c:out value="${stat.match.set_5_games_won}"/></td>
-                                        <td><c:out value="${stat.match.aces}"/></td>
-                                        <td><c:out value="${stat.match.double_faults}"/></td>
+                                        <td><c:out value="${stat.event.set_1_games_won}"/></td>
+                                        <td><c:out value="${stat.event.set_2_games_won}"/></td>
+                                        <td><c:out value="${stat.event.set_3_games_won}"/></td>
+                                        <td><c:out value="${stat.event.set_4_games_won}"/></td>
+                                        <td><c:out value="${stat.event.set_5_games_won}"/></td>
+                                        <td><c:out value="${stat.event.aces}"/></td>
+                                        <td><c:out value="${stat.event.double_faults}"/></td>
                                     </tr>
                                 </c:forEach>
                                 </tbody>

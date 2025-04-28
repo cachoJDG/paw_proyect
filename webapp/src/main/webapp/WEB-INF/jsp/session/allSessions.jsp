@@ -60,16 +60,138 @@
         </div>
     </div>
 </div>
-
 <!-- Lista de sesiones con ID para scroll -->
 <div id="available-sessions">
     <div class="container">
         <h1 class="uk-heading-medium uk-margin-medium-bottom uk-text-center text-primary-color">
             <spring:message code="session.all.availableGroups" />
         </h1>
+        <!-- Sección de filtros -->
+        <div class="filter-section">
+            <div class="uk-container">
+                <form:form action="${pageContext.request.contextPath}/session" method="GET" modelAttribute="filterForm" cssClass="filter-form">
+                    <div class="uk-grid-medium" uk-grid>
+                        <div class="uk-width-1-2@s uk-width-1-4@m">
+                            <form:label path="location" cssClass="uk-form-label">
+                                <spring:message code="session.filters.location" />
+                            </form:label>
+                            <div class="uk-form-controls">
+                                <form:select path="location" cssClass="uk-select">
+                                    <form:option value=""><spring:message code="session.filters.locationSelect" /></form:option>
+                                    <form:option value="Almagro">Almagro</form:option>
+                                    <form:option value="Balvanera">Balvanera</form:option>
+                                    <form:option value="Barracas">Barracas</form:option>
+                                    <form:option value="Belgrano">Belgrano</form:option>
+                                    <form:option value="Boedo">Boedo</form:option>
+                                    <form:option value="Caballito">Caballito</form:option>
+                                    <form:option value="Chacarita">Chacarita</form:option>
+                                    <form:option value="Coghlan">Coghlan</form:option>
+                                    <form:option value="Colegiales">Colegiales</form:option>
+                                    <form:option value="Constitución">Constitución</form:option>
+                                    <form:option value="Flores">Flores</form:option>
+                                    <form:option value="Floresta">Floresta</form:option>
+                                    <form:option value="La Boca">La Boca</form:option>
+                                    <form:option value="La Paternal">La Paternal</form:option>
+                                    <form:option value="Liniers">Liniers</form:option>
+                                    <form:option value="Mataderos">Mataderos</form:option>
+                                    <form:option value="Monte Castro">Monte Castro</form:option>
+                                    <form:option value="Montserrat">Montserrat</form:option>
+                                    <form:option value="Nueva Pompeya">Nueva Pompeya</form:option>
+                                    <form:option value="Núñez">Núñez</form:option>
+                                    <form:option value="Palermo">Palermo</form:option>
+                                    <form:option value="Parque Avellaneda">Parque Avellaneda</form:option>
+                                    <form:option value="Parque Chacabuco">Parque Chacabuco</form:option>
+                                    <form:option value="Parque Chas">Parque Chas</form:option>
+                                    <form:option value="Parque Patricios">Parque Patricios</form:option>
+                                    <form:option value="Puerto Madero">Puerto Madero</form:option>
+                                    <form:option value="Recoleta">Recoleta</form:option>
+                                    <form:option value="Retiro">Retiro</form:option>
+                                    <form:option value="Saavedra">Saavedra</form:option>
+                                    <form:option value="San Cristóbal">San Cristóbal</form:option>
+                                    <form:option value="San Nicolás">San Nicolás</form:option>
+                                    <form:option value="San Telmo">San Telmo</form:option>
+                                    <form:option value="Vélez Sarsfield">Vélez Sarsfield</form:option>
+                                    <form:option value="Versalles">Versalles</form:option>
+                                    <form:option value="Villa Crespo">Villa Crespo</form:option>
+                                    <form:option value="Villa del Parque">Villa del Parque</form:option>
+                                    <form:option value="Villa Devoto">Villa Devoto</form:option>
+                                    <form:option value="Villa General Mitre">Villa General Mitre</form:option>
+                                    <form:option value="Villa Lugano">Villa Lugano</form:option>
+                                    <form:option value="Villa Luro">Villa Luro</form:option>
+                                    <form:option value="Villa Ortúzar">Villa Ortúzar</form:option>
+                                    <form:option value="Villa Pueyrredón">Villa Pueyrredón</form:option>
+                                    <form:option value="Villa Real">Villa Real</form:option>
+                                    <form:option value="Villa Riachuelo">Villa Riachuelo</form:option>
+                                    <form:option value="Villa Santa Rita">Villa Santa Rita</form:option>
+                                    <form:option value="Villa Soldati">Villa Soldati</form:option>
+                                    <form:option value="Villa Urquiza">Villa Urquiza</form:option>
+                                </form:select>
+                            </div>
+                        </div>
+
+                        <div class="uk-width-1-2@s uk-width-1-4@m">
+                            <form:label path="groupName" cssClass="uk-form-label">
+                                <spring:message code="session.filters.groupName" />
+                            </form:label>
+                            <div class="uk-form-controls">
+                                <spring:message var="groupNamePlaceholder" code="session.filters.groupNamePlaceholder" />
+                                <form:input path="groupName" cssClass="uk-input" placeholder="${groupNamePlaceholder}" />
+                            </div>
+                        </div>
+
+                        <div class="uk-width-1-2@s uk-width-1-4@m">
+                            <form:label path="startDate" cssClass="uk-form-label">
+                                <spring:message code="session.filters.startdate" />
+                            </form:label>
+                            <div class="uk-form-controls">
+                                <form:input path="startDate" cssClass="uk-input" type="date" onkeydown="return false;"/>
+                            </div>
+                        </div>
+
+                        <div class="uk-width-1-2@s uk-width-1-4@m">
+                            <form:label path="endDate" cssClass="uk-form-label">
+                                <spring:message code="session.filters.enddate" />
+                            </form:label>
+                            <div class="uk-form-controls">
+                                <form:input path="endDate" cssClass="uk-input" type="date" onkeydown="return false;"/>
+                            </div>
+                        </div>
+
+                        <!-- Checkboxes para usuarios logueados -->
+                        <c:if test="${not empty loggedUser}">
+                            <div class="uk-width-1-1 uk-margin-small-top filter-checkbox-container">
+                                <div class="uk-grid-small uk-child-width-auto" uk-grid>
+                                    <label class="filter-checkbox-label">
+                                        <form:checkbox path="myGroups" cssClass="uk-checkbox" />
+                                        <span class="filter-checkbox-text"><spring:message code="session.filters.myGroups" /></span>
+                                    </label>
+                                    <label class="filter-checkbox-label">
+                                        <form:checkbox path="joinedGroups" cssClass="uk-checkbox" />
+                                        <span class="filter-checkbox-text"><spring:message code="session.filters.joinedGroups" /></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </c:if>
+
+                        <div class="uk-width-1-1 uk-margin-small-top">
+                            <div class="filter-button-group uk-flex uk-flex-right">
+                                <a href="${pageContext.request.contextPath}/session" class="uk-button filter-button filter-button-secondary accent-color uk-width-auto">
+                                    <span uk-icon="refresh"></span> <spring:message code="session.filters.clear" />
+                                </a>
+                                <button class="uk-button on-primary-color filter-button filter-button-primary uk-width-auto" type="submit">
+                                    <span uk-icon="search"></span> <spring:message code="session.filters.apply" />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form:form>
+            </div>
+        </div>
+
         <c:if test="${empty sessions}">
             <spring:message code="session.all.noSessions" var="noSessionsMessage" />
             <p class="no-sessions-message">
+                <span uk-icon="icon: search; ratio: 2"></span>
                 <c:out value="${noSessionsMessage}" />
             </p>
         </c:if>
@@ -97,8 +219,6 @@
         </script>
     </c:if>
 </div>
-
-
 
 </body>
 

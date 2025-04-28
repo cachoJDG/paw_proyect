@@ -4,11 +4,10 @@ import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.models.Session;
-import ar.edu.itba.paw.models.SessionStats;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
+import ar.edu.itba.paw.webapp.form.FilterForm;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -41,11 +41,33 @@ public class SessionController {
     }
 
     @RequestMapping(method = RequestMethod.GET)
-    public ModelAndView allSessions() {
+    public ModelAndView allSessions(@ModelAttribute("filterForm") final FilterForm filterForm) {
         final ModelAndView mav = new ModelAndView("session/allSessions");
-        mav.addObject("sessionCreateForm", new SessionCreateForm());
-        mav.addObject("sessions", sessionService.getAllSession());
+        mav.addObject("filterForm", filterForm);
+
         Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
+        List<SessionDetails> sessions;
+
+        String location = filterForm.getLocation();
+        String groupName = filterForm.getGroupName();
+        String startDate = filterForm.getStartDate();
+        String endDate = filterForm.getEndDate();
+        Boolean myGroups = filterForm.getMyGroups();
+        Boolean joinedGroups = filterForm.getJoinedGroups();
+
+        boolean filterByJoinedGroups = joinedGroups != null && joinedGroups;
+        boolean filterByMyGroups = myGroups != null && myGroups;
+
+
+        if(loggedUser.isPresent()) {
+            sessions = sessionService.getFilteredSessions(location, groupName, startDate, endDate, loggedUser.get().getU_id(), filterByJoinedGroups, filterByMyGroups);
+        }
+        else {
+            sessions = sessionService.getFilteredSessions(location, groupName, startDate, endDate, null, false, false);
+        }
+
+        mav.addObject("sessionCreateForm", new SessionCreateForm());
+        mav.addObject("sessions", sessions);
         if (loggedUser.isPresent()) {
             mav.addObject("userSessions", sessionService.getUserSessionsIDs(loggedUser.get().getU_id()));
             Optional<User> user = userService.findUserById(loggedUser.get().getU_id());
@@ -69,7 +91,7 @@ public class SessionController {
 
         if (errors.hasErrors()) {
             // Obtiene la vista principal con la lista de sesiones y demás datos necesarios
-            ModelAndView mav = allSessions();
+            ModelAndView mav = allSessions(new FilterForm());
             // Reemplaza el formulario con el enviado (que contiene los errores)
             mav.addObject("sessionCreateForm", form);
             // Agrega un flag para que la vista abra automáticamente el modal
