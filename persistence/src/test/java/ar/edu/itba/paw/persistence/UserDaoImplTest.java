@@ -76,7 +76,7 @@ public class UserDaoImplTest {
         // Insert directly with SQL using string representation
         jdbcTemplate.update(
                 "INSERT INTO user_accounts (u_id, mail) VALUES (?, ?)",
-                testUuid.toString(), USERNAME);
+                testUuid, USERNAME);
         System.out.println(testUuid);
 
         // Find the user
