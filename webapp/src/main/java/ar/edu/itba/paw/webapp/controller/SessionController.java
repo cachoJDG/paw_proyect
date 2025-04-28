@@ -40,7 +40,7 @@ public class SessionController {
     }
 
     @RequestMapping(method = RequestMethod.GET)
-    public ModelAndView allSessions(@ModelAttribute("filterForm") FilterForm filterForm) {
+    public ModelAndView allSessions(@ModelAttribute("filterForm") final FilterForm filterForm) {
         final ModelAndView mav = new ModelAndView("session/allSessions");
         mav.addObject("filterForm", filterForm);
 
