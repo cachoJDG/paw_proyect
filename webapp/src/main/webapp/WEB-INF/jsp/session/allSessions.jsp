@@ -144,7 +144,7 @@
                                 <spring:message code="session.filters.startdate" />
                             </form:label>
                             <div class="uk-form-controls">
-                                <form:input path="startDate" cssClass="uk-input" type="date" />
+                                <form:input path="startDate" cssClass="uk-input" type="date" onkeydown="return false;"/>
                             </div>
                         </div>
 
@@ -153,7 +153,7 @@
                                 <spring:message code="session.filters.enddate" />
                             </form:label>
                             <div class="uk-form-controls">
-                                <form:input path="endDate" cssClass="uk-input" type="date" />
+                                <form:input path="endDate" cssClass="uk-input" type="date" onkeydown="return false;"/>
                             </div>
                         </div>
 
@@ -219,8 +219,6 @@
         </script>
     </c:if>
 </div>
-
-
 
 </body>
 
