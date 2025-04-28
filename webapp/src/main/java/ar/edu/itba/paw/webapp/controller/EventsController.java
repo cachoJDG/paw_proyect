@@ -13,6 +13,7 @@ import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -255,9 +256,15 @@ public class EventsController {
                     NO_WINNERS);
 
             List<User> competitors = sessionService.getSesionParticipants(sessionId);
+
+            Locale locale = LocaleContextHolder.getLocale();
+            if (locale == null) {
+                locale = Locale.getDefault();
+            }
+
             for (User competitor : competitors) {
                 mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
-                        form.getScheduledAt(), form.getMax_participants(), sessionId);
+                        form.getScheduledAt(), form.getMax_participants(), sessionId, locale);
             }
             LOGGER.info("Created event for session {} with id {}", sessionId, e.get().getEv_id());
             eventsService.addUserToEvent(e.get().getEv_id(), WebappUtils.getLoggedUser().getU_id());
@@ -328,11 +335,16 @@ public class EventsController {
                 .findFirst();
         String eventName = eventOpt.map(e -> "Event at " + e.getLocation()).orElse("Event " + eventId);
 
+        Locale locale = LocaleContextHolder.getLocale();
+        if (locale == null) {
+            locale = Locale.getDefault();
+        }
+
         // Send email to the event players
         for (UserWithStats stats : allStats) {
             User competitor = userService.findUserById(stats.getUser().getU_id())
                     .orElseThrow(() -> new IllegalArgumentException("User not found"));
-            mailService.sendEventStatsEmail(competitor.getMail(), eventName, totalParticipants, sessionId);
+            mailService.sendEventStatsEmail(competitor.getMail(), eventName, totalParticipants, sessionId, locale);
         }
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/submitStats");
