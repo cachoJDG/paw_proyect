@@ -562,7 +562,7 @@ public class EventsDaoImpl implements EventsDao {
 
 
     @Override
-    public <T extends EventStat>List<UserWithStats<T>> getEventUsersWithStats(long eventId, Sports sports){
+    public List<UserWithStats<? extends EventStat>> getEventUsersWithStats(long eventId, Sports sports){
 
         SportsDatabaseHelper helper = sportsHelperMap.get(sports);
         String sql = String.format("SELECT * FROM %s as es JOIN user_accounts ON es.u_id = user_accounts.u_id WHERE ev_id = ?",helper.getEventStatTableName());
@@ -572,9 +572,9 @@ public class EventsDaoImpl implements EventsDao {
             LOGGER.info("TRYING TO GET STAT FROM RS");
             EventStat stat = helper.getEventStat().apply(rs,rowNum);
             LOGGER.info("CASTING TO T, STAT: {}", stat);
-            T e = (T) stat;
-            LOGGER.info("SUCCESSFULLY CASTED TO T {}",e);
-            return new UserWithStats<>(user, e, rs.getBoolean("already_uploaded"));
+
+
+            return new UserWithStats<>(user,stat, rs.getBoolean("already_uploaded"));
         });
 
     }

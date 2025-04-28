@@ -68,6 +68,7 @@ public class EventsController {
             mav.addObject("events_joined_by_user", null);
         }
 
+
         List<UserWithSessionStats<SessionStats>> usersWithStats = sessionService.getSessionStatsWithUser(sessionId);
 
 
@@ -298,7 +299,11 @@ public class EventsController {
                 form.getMinutes_played());
 
         // Get all players with stats for this event
-        List<UserWithStats<FootballEventStat>> allStats = eventsService.getEventStatsWithUser(eventId,sessionId);
+        List<UserWithStats<FootballEventStat>> allStats = eventsService.getFootballEventStatsWithUser(eventId,sessionId);
+        // Cast to the specific type using a new list
+
+
+
 
         // Calculate total participants and average score
         int totalParticipants = allStats.size();
@@ -344,7 +349,7 @@ public class EventsController {
         }
 
         // Get teams to determine if it's doubles or singles
-        Map<Integer, List<UserWithStats<TennisEventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
+        Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
         boolean isDoubles = peopleWithStats.get(1).size() > 1 || peopleWithStats.get(2).size() > 1;
 
         // If it's doubles, copy stats for teammates
@@ -395,7 +400,7 @@ public class EventsController {
         else{
             mav.addObject("loggedUser", null);
         }
-        Map<Integer, List<UserWithStats<FootballEventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.FOOTBALL);
+        Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.FOOTBALL);
 
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
@@ -419,7 +424,7 @@ public class EventsController {
         }
         mav.addObject("tStatsForm", tStatsForm);
 
-        Map<Integer,List<UserWithStats<TennisEventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
+        Map<Integer,List<UserWithStats<? extends EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
         if(loggedUser.isPresent()){
@@ -502,7 +507,7 @@ public class EventsController {
             mav.addObject("loggedUser", null);
         }
 
-        Map<Integer, List<UserWithStats<EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, sport);
+        Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, sport);
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
 

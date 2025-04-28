@@ -142,17 +142,41 @@ public class EventsServiceImpl implements EventsService {
         return eventsDao.getTeams(eventId);
     }
     @Override
-    public <T extends EventStat> List<UserWithStats<T>> getEventStatsWithUser(long eventId, long sessionId) {
+    public List<UserWithStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId) {
         Sports s = sessionService.findSessionById(sessionId).orElseThrow().getSport();
         return eventsDao.getEventUsersWithStats(eventId,s);
     }
 
     @Override
-    public <T extends EventStat> Map<Integer, List<UserWithStats<T>>> getTeamsWithStats(long eventId, Sports sports) {
+    public List<UserWithStats<FootballEventStat>> getFootballEventStatsWithUser(long eventId, long sessionId) {
+        List<UserWithStats<? extends EventStat>> allStats = eventsDao.getEventUsersWithStats(eventId, Sports.FOOTBALL);
+        List<UserWithStats<FootballEventStat>> footballStats = new ArrayList<>();
+        for (UserWithStats<? extends EventStat> stat : allStats) {
+            @SuppressWarnings("unchecked")
+            UserWithStats<FootballEventStat> footballStat = (UserWithStats<FootballEventStat>) stat;
+            footballStats.add(footballStat);
+        }
+        return footballStats;
+    }
 
-        Map<Integer, List<UserWithStats<T>>> map = new HashMap<>();
-        List<UserWithStats<T>> users = eventsDao.getEventUsersWithStats(eventId, sports);
-        for (UserWithStats<T> u : users) {
+    @Override
+    public List<UserWithStats<TennisEventStat>> getTennisEventStatsWithUser(long eventId, long sessionId) {
+        List<UserWithStats<? extends EventStat>> allStats = eventsDao.getEventUsersWithStats(eventId, Sports.TENNIS);
+        List<UserWithStats<TennisEventStat>> tennisStats = new ArrayList<>();
+        for (UserWithStats<? extends EventStat> stat : allStats) {
+            @SuppressWarnings("unchecked")
+            UserWithStats<TennisEventStat> tennisStat = (UserWithStats<TennisEventStat>) stat;
+            tennisStats.add(tennisStat);
+        }
+        return tennisStats;
+    }
+
+    @Override
+    public  Map<Integer, List<UserWithStats<? extends EventStat>>> getTeamsWithStats(long eventId, Sports sports) {
+
+        Map<Integer, List<UserWithStats<? extends EventStat>>> map = new HashMap<>();
+        List<UserWithStats<? extends EventStat>> users = eventsDao.getEventUsersWithStats(eventId, sports);
+        for (UserWithStats<? extends EventStat> u : users) {
             int teamId = u.getEvent().getTeam();
             map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
         }
@@ -174,7 +198,7 @@ public class EventsServiceImpl implements EventsService {
             List<Integer> teams) {
 
         // For doubles matches, duplicate the stats for teammates
-        Map<Integer, List<UserWithStats<TennisEventStat>>> peopleWithStats = getTeamsWithStats(eventId, Sports.TENNIS);
+        Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = getTeamsWithStats(eventId, Sports.TENNIS);
         boolean isDoubles = peopleWithStats.get(1).size() > 1 || peopleWithStats.get(2).size() > 1;
 
         for (int i = 0; i < userIds.size(); i++) {
