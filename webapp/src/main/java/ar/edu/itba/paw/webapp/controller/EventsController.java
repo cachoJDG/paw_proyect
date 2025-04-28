@@ -299,7 +299,7 @@ public class EventsController {
                 form.getMinutes_played());
 
         // Get all players with stats for this event
-        List<UserWithStats<FootballEventStat>> allStats = eventsService.getFootballEventStatsWithUser(eventId,sessionId);
+        List<UserWithStats<FootballEventStat>> allStats = eventsService.getSportEventStatsWithUser(eventId,sessionId);
         // Cast to the specific type using a new list
 
 

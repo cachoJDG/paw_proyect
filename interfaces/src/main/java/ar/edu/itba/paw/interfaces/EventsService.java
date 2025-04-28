@@ -37,9 +37,13 @@ public interface EventsService {
 
     List<UserWithStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId);
 
+    <T extends EventStat> List<UserWithStats<T>> getSportEventStatsWithUser(long eventId, long sessionId, Sports sports);
+
     List<UserWithStats<FootballEventStat>> getFootballEventStatsWithUser(long eventId, long sessionId);
 
     List<UserWithStats<TennisEventStat>> getTennisEventStatsWithUser(long eventId, long sessionId);
+
+    <T extends EventStat> List<UserWithStats<T>> getSportEventStatsWithUser(long eventId, long sessionId);
 
     Map<Integer, List<UserWithStats<? extends EventStat>>> getTeamsWithStats(long eventId, Sports sports);
 

@@ -147,28 +147,33 @@ public class EventsServiceImpl implements EventsService {
         return eventsDao.getEventUsersWithStats(eventId,s);
     }
 
+
     @Override
-    public List<UserWithStats<FootballEventStat>> getFootballEventStatsWithUser(long eventId, long sessionId) {
-        List<UserWithStats<? extends EventStat>> allStats = eventsDao.getEventUsersWithStats(eventId, Sports.FOOTBALL);
-        List<UserWithStats<FootballEventStat>> footballStats = new ArrayList<>();
+    public <T extends EventStat> List<UserWithStats<T>> getSportEventStatsWithUser(long eventId, long sessionId, Sports sports) {
+        List<UserWithStats<? extends EventStat>> allStats = eventsDao.getEventUsersWithStats(eventId, sports);
+        List<UserWithStats<T>> stats = new ArrayList<>();
         for (UserWithStats<? extends EventStat> stat : allStats) {
             @SuppressWarnings("unchecked")
-            UserWithStats<FootballEventStat> footballStat = (UserWithStats<FootballEventStat>) stat;
-            footballStats.add(footballStat);
+            UserWithStats<T> eventStat = (UserWithStats<T>) stat;
+            stats.add(eventStat);
         }
-        return footballStats;
+        return stats;
+    }
+
+    @Override
+    public List<UserWithStats<FootballEventStat>> getFootballEventStatsWithUser(long eventId, long sessionId) {
+        return getSportEventStatsWithUser(eventId,sessionId,Sports.FOOTBALL);
     }
 
     @Override
     public List<UserWithStats<TennisEventStat>> getTennisEventStatsWithUser(long eventId, long sessionId) {
-        List<UserWithStats<? extends EventStat>> allStats = eventsDao.getEventUsersWithStats(eventId, Sports.TENNIS);
-        List<UserWithStats<TennisEventStat>> tennisStats = new ArrayList<>();
-        for (UserWithStats<? extends EventStat> stat : allStats) {
-            @SuppressWarnings("unchecked")
-            UserWithStats<TennisEventStat> tennisStat = (UserWithStats<TennisEventStat>) stat;
-            tennisStats.add(tennisStat);
-        }
-        return tennisStats;
+        return getSportEventStatsWithUser(eventId,sessionId,Sports.TENNIS);
+    }
+    @Override
+    public <T extends EventStat> List<UserWithStats<T>> getSportEventStatsWithUser(long eventId, long sessionId) {
+        Sports s = sessionService.findSessionById(sessionId).orElseThrow().getSport();
+        return getSportEventStatsWithUser(eventId,sessionId,s);
+
     }
 
     @Override
