@@ -1,16 +1,16 @@
 package ar.edu.itba.paw.interfaces;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 public interface MailService {
-        void sendWelcomeEmail(String to, String username);
+        void sendWelcomeEmail(String to, String username, Locale locale);
 
-        void sendNewMemberEmail(String to, String newMember);
+        void sendNewMemberEmail(String to, String newMember, Locale locale);
 
         void sendNewEventEmail(String to, String eventLocation, LocalDateTime eventDate, int maxPlayers,
-                        Long sessionId);
+                        Long sessionId, Locale locale);
 
-        void sendEventStatsEmail(String to, String eventName, int totalParticipants, double averageScore,
-                        String topPerformer);
+        void sendEventStatsEmail(String to, String eventName, int totalParticipants, Long sessionId, Locale locale);
 
 }

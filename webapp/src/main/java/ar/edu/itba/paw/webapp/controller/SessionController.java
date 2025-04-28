@@ -12,6 +12,7 @@ import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -101,11 +102,16 @@ public class SessionController {
         sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);
 
         Optional<Session> sessionOptional = sessionService.findSessionById(sessionId);
+        Locale locale = LocaleContextHolder.getLocale();
+        if (locale == null) {
+            locale = Locale.getDefault();
+        }
+
         if (sessionOptional.isPresent()) {
             User sessionCreator = sessionService.getSessionCreator(sessionId);
             User newMember = userService.findUserById(WebappUtils.getLoggedUser().getU_id())
                     .orElseThrow(UserNotfoundException::new);
-            mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail());
+            mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail(), locale);
         }
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");

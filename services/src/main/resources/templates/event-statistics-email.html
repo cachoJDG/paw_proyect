@@ -20,15 +20,13 @@
             <div class="highlight">
                 <p><strong th:text="${statsEventName}">Event: Event Name</strong></p>
                 <p><strong th:text="${statsTotalParticipants}">Total Participants: 0</strong></p>
-                <p><strong th:text="${statsAverageScore}">Average Score: 0.0</strong></p>
-                <p><strong th:text="${statsTopPerformer}">Top Performer: Player Name</strong></p>
             </div>
 
             <p th:text="${statsViewDashboard}">You can view more detailed statistics through your dashboard.</p>
 
             <div class="button-container">
-                <a th:href="${baseUrl + '/session'}" class="action-button"
-                    th:text="${statsViewDashboard}">View Dashboard</a>
+                <a th:href="${baseUrl + 'session/' + sessionId + '/events/'}" class="action-button"
+                   th:text="${newEventViewEventsButton}">View Events</a>
             </div>
 
             <p th:text="${statsTeam}">The ST&M Team</p>

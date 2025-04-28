@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.util.*;
@@ -168,6 +169,8 @@ public class EventsServiceImpl implements EventsService {
         return eventsDao.getEvent(eventId);
     }
 
+
+    @Transactional
     @Override
     public <T> boolean saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer, List<UUID>>> mapper,Sports sports) {
         if(sports == Sports.TENNIS) {
@@ -202,6 +205,9 @@ public class EventsServiceImpl implements EventsService {
         }
         return map;
     }
+
+    @Transactional
+    @Override
     public void saveTennisPlayerStats(
             long eventId,
             List<String> userIds,

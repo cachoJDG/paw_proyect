@@ -70,6 +70,14 @@
                     <div>
                         <div class="events-content">
                             <div class="events-grid">
+                                <c:if test="${empty events}">
+                                    <div class="uk-alert-primary uk-width-1-1 uk-margin-medium-top uk-margin-medium-bottom" uk-alert>
+                                        <p class="uk-text-center">
+                                            <span uk-icon="icon: info"></span>
+                                            <spring:message code="events.noEvents"/>
+                                        </p>
+                                    </div>
+                                </c:if>
                                 <c:forEach var="event" items="${events}">
                                     <t:eventCard event="${event}" sessionId="${sessionId}" canJoin="${isUserInSession}" isAlreadyJoined="${events_joined_by_user.get(event.ev_id)}"
                                     isCreator="${isCreator}" sport="${s_sport}" />
