@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

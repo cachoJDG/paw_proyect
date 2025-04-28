@@ -1,6 +1,9 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.persistence.helper.FootballDatabaseHelper;
+import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
+import ar.edu.itba.paw.persistence.helper.TennisDatabaseHelper;
 import org.springframework.jdbc.core.RowMapper;
 
 import java.sql.ResultSet;
@@ -13,63 +16,8 @@ public class PersistanceUtils {
 
     private static final EnumMap<Sports, SportsDatabaseHelper> sportsDatabaseHelperMap = new EnumMap<>(Sports.class){
         {
-
-            put(Sports.FOOTBALL, new SportsDatabaseHelper(
-                    "sessionFootball_user_stats",
-                    "event_futbol_stats",
-                    (rs, rowNum) -> {
-                        try {
-                            return PersistanceUtils.getSessionFootballStatsFromRs(rs, rowNum);
-                        } catch (SQLException e) {
-                            try {
-                                throw e;
-                            } catch (SQLException ex) {
-                                throw new RuntimeException(ex);
-                            }
-                        }
-                    },
-                    (rs, rowNum) -> {
-                        /// TODO, esto es medio horrible el try catch, pero no encontre
-                    /// otra manera de poder mandar la excepcion base de SQL, xq sino tengo que tirar
-                    /// una runntime exception que no me da buena info de cual es el error
-                        try {
-                            return  PersistanceUtils.getFootballEventFromRs(rs, rowNum);
-                        } catch (SQLException e) {
-                            try {
-                                throw e;
-                            } catch (SQLException ex) {
-                                throw new RuntimeException(ex);
-                            }
-                        }
-                    }
-            ));
-
-            put(Sports.TENNIS, new SportsDatabaseHelper(
-                    "sessionTennis_user_stats",
-                    "event_tennis_stats",
-                    (rs, rowNum) -> {
-                        try {
-                            return  PersistanceUtils.getSessionTennisStatsFromRs(rs, rowNum);
-                        } catch (SQLException e) {
-                            try {
-                                throw e;
-                            } catch (SQLException ex) {
-                                throw new RuntimeException(ex);
-                            }
-                        }
-                    },
-                    (rs, rowNum) -> {
-                        try {
-                            return  PersistanceUtils.getTennisMatchFromRs(rs, rowNum);
-                        } catch (SQLException e) {
-                            try {
-                                throw e;
-                            } catch (SQLException ex) {
-                                throw new RuntimeException(ex);
-                            }
-                        }
-                    }
-            ));
+            put(Sports.FOOTBALL,new FootballDatabaseHelper());
+            put(Sports.TENNIS, new TennisDatabaseHelper());
         }
     };
 

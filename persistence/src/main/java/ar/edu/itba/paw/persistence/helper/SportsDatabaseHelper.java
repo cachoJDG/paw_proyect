@@ -1,26 +1,23 @@
-package ar.edu.itba.paw.persistence;
+package ar.edu.itba.paw.persistence.helper;
 
 import ar.edu.itba.paw.models.*;
 
 import java.sql.ResultSet;
 import java.util.function.BiFunction;
 
-public class SportsDatabaseHelper {
+public abstract class SportsDatabaseHelper {
     private final String eventStatTableName;
     private final String sessionStatTableName;
     private final BiFunction<ResultSet, Integer, SessionStats> sessionStats;
-//    private final BiFunction<ResultSet,Integer , UserWithStats<EventStat>> eventStatWithUser;
     private final BiFunction<ResultSet,Integer , EventStat> eventStat;
 
-
-    SportsDatabaseHelper(String sessionStatTablename, String eventStatTableName,
-                         BiFunction<ResultSet, Integer, SessionStats> sessionStats,
-                         BiFunction<ResultSet, Integer, EventStat> eventStat) {
-        this.sessionStatTableName = sessionStatTablename;
+    protected SportsDatabaseHelper(String eventStatTableName, String sessionStatTableName, BiFunction<ResultSet, Integer, SessionStats> sessionStats, BiFunction<ResultSet, Integer, EventStat> eventStat) {
         this.eventStatTableName = eventStatTableName;
+        this.sessionStatTableName = sessionStatTableName;
         this.sessionStats = sessionStats;
         this.eventStat = eventStat;
     }
+
 
     public BiFunction<ResultSet, Integer, EventStat> getEventStat() {
         return eventStat;
