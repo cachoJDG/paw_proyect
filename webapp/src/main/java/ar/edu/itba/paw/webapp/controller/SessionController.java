@@ -7,6 +7,7 @@ import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
+import ar.edu.itba.paw.webapp.form.FilterForm;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,16 +40,19 @@ public class SessionController {
     }
 
     @RequestMapping(method = RequestMethod.GET)
-    public ModelAndView allSessions(@RequestParam(required = false) String location,
-                                    @RequestParam(required = false) String groupName,
-                                    @RequestParam(required = false) String startDate,
-                                    @RequestParam(required = false) String endDate,
-                                    @RequestParam(required = false) Boolean myGroups,
-                                    @RequestParam(required = false) Boolean joinedGroups) {
+    public ModelAndView allSessions(@ModelAttribute("filterForm") FilterForm filterForm) {
         final ModelAndView mav = new ModelAndView("session/allSessions");
+        mav.addObject("filterForm", filterForm);
 
         Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
         List<SessionDetails> sessions;
+
+        String location = filterForm.getLocation();
+        String groupName = filterForm.getGroupName();
+        String startDate = filterForm.getStartDate();
+        String endDate = filterForm.getEndDate();
+        Boolean myGroups = filterForm.getMyGroups();
+        Boolean joinedGroups = filterForm.getJoinedGroups();
 
         boolean filterByJoinedGroups = joinedGroups != null && joinedGroups;
         boolean filterByMyGroups = myGroups != null && myGroups;
@@ -81,12 +85,12 @@ public class SessionController {
     }
 
     @RequestMapping(value = "/create", method = RequestMethod.POST)
-    public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") final SessionCreateForm form,
+    public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") final SessionCreateForm form, @ModelAttribute("filterForm") FilterForm filterForm,
             final BindingResult errors) {
 
         if (errors.hasErrors()) {
             // Obtiene la vista principal con la lista de sesiones y demás datos necesarios
-            ModelAndView mav = allSessions(null, null, null, null, false, false);
+            ModelAndView mav = allSessions(filterForm);
             // Reemplaza el formulario con el enviado (que contiene los errores)
             mav.addObject("sessionCreateForm", form);
             // Agrega un flag para que la vista abra automáticamente el modal

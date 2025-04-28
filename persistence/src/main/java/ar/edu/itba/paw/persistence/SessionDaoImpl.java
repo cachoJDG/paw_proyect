@@ -206,6 +206,9 @@ public class SessionDaoImpl implements SessionDao {
 
         query.append("ORDER BY ss.date_created DESC LIMIT 20");
 
-        return jdbcTemplate.query(query.toString(), params.toArray(), SESSION_DETAILS_MAPPER);
-    }
+        try {
+            return jdbcTemplate.query(query.toString(), params.toArray(), SESSION_DETAILS_MAPPER);
+        } catch (Exception e) {
+            return new ArrayList<>();
+        }    }
 }

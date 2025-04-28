@@ -69,103 +69,104 @@
         <!-- Sección de filtros -->
         <div class="filter-section">
             <div class="uk-container">
-                <form:form action="${pageContext.request.contextPath}/session" method="GET" cssClass="filter-form" >
+                <form:form action="${pageContext.request.contextPath}/session" method="GET" modelAttribute="filterForm" cssClass="filter-form">
                     <div class="uk-grid-medium" uk-grid>
                         <div class="uk-width-1-2@s uk-width-1-4@m">
-                            <label class="uk-form-label" for="location">
+                            <form:label path="location" cssClass="uk-form-label">
                                 <spring:message code="session.filters.location" />
-                            </label>
+                            </form:label>
                             <div class="uk-form-controls">
-                                <select class="uk-select" id="location" name="location">
-                                    <option value=""><spring:message code="session.filters.locationSelect" /></option>
-                                    <option value="Almagro" ${param.location == 'Almagro' ? 'selected' : ''}>Almagro</option>
-                                    <option value="Balvanera" ${param.location == 'Balvanera' ? 'selected' : ''}>Balvanera</option>
-                                    <option value="Barracas" ${param.location == 'Barracas' ? 'selected' : ''}>Barracas</option>
-                                    <option value="Belgrano" ${param.location == 'Belgrano' ? 'selected' : ''}>Belgrano</option>
-                                    <option value="Boedo" ${param.location == 'Boedo' ? 'selected' : ''}>Boedo</option>
-                                    <option value="Caballito" ${param.location == 'Caballito' ? 'selected' : ''}>Caballito</option>
-                                    <option value="Chacarita" ${param.location == 'Chacarita' ? 'selected' : ''}>Chacarita</option>
-                                    <option value="Coghlan" ${param.location == 'Coghlan' ? 'selected' : ''}>Coghlan</option>
-                                    <option value="Colegiales" ${param.location == 'Colegiales' ? 'selected' : ''}>Colegiales</option>
-                                    <option value="Constitución" ${param.location == 'Constitución' ? 'selected' : ''}>Constitución</option>
-                                    <option value="Flores" ${param.location == 'Flores' ? 'selected' : ''}>Flores</option>
-                                    <option value="Floresta" ${param.location == 'Floresta' ? 'selected' : ''}>Floresta</option>
-                                    <option value="La Boca" ${param.location == 'La Boca' ? 'selected' : ''}>La Boca</option>
-                                    <option value="La Paternal" ${param.location == 'La Paternal' ? 'selected' : ''}>La Paternal</option>
-                                    <option value="Liniers" ${param.location == 'Liniers' ? 'selected' : ''}>Liniers</option>
-                                    <option value="Mataderos" ${param.location == 'Mataderos' ? 'selected' : ''}>Mataderos</option>
-                                    <option value="Monte Castro" ${param.location == 'Monte Castro' ? 'selected' : ''}>Monte Castro</option>
-                                    <option value="Montserrat" ${param.location == 'Montserrat' ? 'selected' : ''}>Montserrat</option>
-                                    <option value="Nueva Pompeya" ${param.location == 'Nueva Pompeya' ? 'selected' : ''}>Nueva Pompeya</option>
-                                    <option value="Núñez" ${param.location == 'Núñez' ? 'selected' : ''}>Núñez</option>
-                                    <option value="Palermo" ${param.location == 'Palermo' ? 'selected' : ''}>Palermo</option>
-                                    <option value="Parque Avellaneda" ${param.location == 'Parque Avellaneda' ? 'selected' : ''}>Parque Avellaneda</option>
-                                    <option value="Parque Chacabuco" ${param.location == 'Parque Chacabuco' ? 'selected' : ''}>Parque Chacabuco</option>
-                                    <option value="Parque Chas" ${param.location == 'Parque Chas' ? 'selected' : ''}>Parque Chas</option>
-                                    <option value="Parque Patricios" ${param.location == 'Parque Patricios' ? 'selected' : ''}>Parque Patricios</option>
-                                    <option value="Puerto Madero" ${param.location == 'Puerto Madero' ? 'selected' : ''}>Puerto Madero</option>
-                                    <option value="Recoleta" ${param.location == 'Recoleta' ? 'selected' : ''}>Recoleta</option>
-                                    <option value="Retiro" ${param.location == 'Retiro' ? 'selected' : ''}>Retiro</option>
-                                    <option value="Saavedra" ${param.location == 'Saavedra' ? 'selected' : ''}>Saavedra</option>
-                                    <option value="San Cristóbal" ${param.location == 'San Cristóbal' ? 'selected' : ''}>San Cristóbal</option>
-                                    <option value="San Nicolás" ${param.location == 'San Nicolás' ? 'selected' : ''}>San Nicolás</option>
-                                    <option value="San Telmo" ${param.location == 'San Telmo' ? 'selected' : ''}>San Telmo</option>
-                                    <option value="Vélez Sarsfield" ${param.location == 'Vélez Sarsfield' ? 'selected' : ''}>Vélez Sarsfield</option>
-                                    <option value="Versalles" ${param.location == 'Versalles' ? 'selected' : ''}>Versalles</option>
-                                    <option value="Villa Crespo" ${param.location == 'Villa Crespo' ? 'selected' : ''}>Villa Crespo</option>
-                                    <option value="Villa del Parque" ${param.location == 'Villa del Parque' ? 'selected' : ''}>Villa del Parque</option>
-                                    <option value="Villa Devoto" ${param.location == 'Villa Devoto' ? 'selected' : ''}>Villa Devoto</option>
-                                    <option value="Villa General Mitre" ${param.location == 'Villa General Mitre' ? 'selected' : ''}>Villa General Mitre</option>
-                                    <option value="Villa Lugano" ${param.location == 'Villa Lugano' ? 'selected' : ''}>Villa Lugano</option>
-                                    <option value="Villa Luro" ${param.location == 'Villa Luro' ? 'selected' : ''}>Villa Luro</option>
-                                    <option value="Villa Ortúzar" ${param.location == 'Villa Ortúzar' ? 'selected' : ''}>Villa Ortúzar</option>
-                                    <option value="Villa Pueyrredón" ${param.location == 'Villa Pueyrredón' ? 'selected' : ''}>Villa Pueyrredón</option>
-                                    <option value="Villa Real" ${param.location == 'Villa Real' ? 'selected' : ''}>Villa Real</option>
-                                    <option value="Villa Riachuelo" ${param.location == 'Villa Riachuelo' ? 'selected' : ''}>Villa Riachuelo</option>
-                                    <option value="Villa Santa Rita" ${param.location == 'Villa Santa Rita' ? 'selected' : ''}>Villa Santa Rita</option>
-                                    <option value="Villa Soldati" ${param.location == 'Villa Soldati' ? 'selected' : ''}>Villa Soldati</option>
-                                    <option value="Villa Urquiza" ${param.location == 'Villa Urquiza' ? 'selected' : ''}>Villa Urquiza</option>
-                                </select>
+                                <form:select path="location" cssClass="uk-select">
+                                    <form:option value=""><spring:message code="session.filters.locationSelect" /></form:option>
+                                    <form:option value="Almagro">Almagro</form:option>
+                                    <form:option value="Balvanera">Balvanera</form:option>
+                                    <form:option value="Barracas">Barracas</form:option>
+                                    <form:option value="Belgrano">Belgrano</form:option>
+                                    <form:option value="Boedo">Boedo</form:option>
+                                    <form:option value="Caballito">Caballito</form:option>
+                                    <form:option value="Chacarita">Chacarita</form:option>
+                                    <form:option value="Coghlan">Coghlan</form:option>
+                                    <form:option value="Colegiales">Colegiales</form:option>
+                                    <form:option value="Constitución">Constitución</form:option>
+                                    <form:option value="Flores">Flores</form:option>
+                                    <form:option value="Floresta">Floresta</form:option>
+                                    <form:option value="La Boca">La Boca</form:option>
+                                    <form:option value="La Paternal">La Paternal</form:option>
+                                    <form:option value="Liniers">Liniers</form:option>
+                                    <form:option value="Mataderos">Mataderos</form:option>
+                                    <form:option value="Monte Castro">Monte Castro</form:option>
+                                    <form:option value="Montserrat">Montserrat</form:option>
+                                    <form:option value="Nueva Pompeya">Nueva Pompeya</form:option>
+                                    <form:option value="Núñez">Núñez</form:option>
+                                    <form:option value="Palermo">Palermo</form:option>
+                                    <form:option value="Parque Avellaneda">Parque Avellaneda</form:option>
+                                    <form:option value="Parque Chacabuco">Parque Chacabuco</form:option>
+                                    <form:option value="Parque Chas">Parque Chas</form:option>
+                                    <form:option value="Parque Patricios">Parque Patricios</form:option>
+                                    <form:option value="Puerto Madero">Puerto Madero</form:option>
+                                    <form:option value="Recoleta">Recoleta</form:option>
+                                    <form:option value="Retiro">Retiro</form:option>
+                                    <form:option value="Saavedra">Saavedra</form:option>
+                                    <form:option value="San Cristóbal">San Cristóbal</form:option>
+                                    <form:option value="San Nicolás">San Nicolás</form:option>
+                                    <form:option value="San Telmo">San Telmo</form:option>
+                                    <form:option value="Vélez Sarsfield">Vélez Sarsfield</form:option>
+                                    <form:option value="Versalles">Versalles</form:option>
+                                    <form:option value="Villa Crespo">Villa Crespo</form:option>
+                                    <form:option value="Villa del Parque">Villa del Parque</form:option>
+                                    <form:option value="Villa Devoto">Villa Devoto</form:option>
+                                    <form:option value="Villa General Mitre">Villa General Mitre</form:option>
+                                    <form:option value="Villa Lugano">Villa Lugano</form:option>
+                                    <form:option value="Villa Luro">Villa Luro</form:option>
+                                    <form:option value="Villa Ortúzar">Villa Ortúzar</form:option>
+                                    <form:option value="Villa Pueyrredón">Villa Pueyrredón</form:option>
+                                    <form:option value="Villa Real">Villa Real</form:option>
+                                    <form:option value="Villa Riachuelo">Villa Riachuelo</form:option>
+                                    <form:option value="Villa Santa Rita">Villa Santa Rita</form:option>
+                                    <form:option value="Villa Soldati">Villa Soldati</form:option>
+                                    <form:option value="Villa Urquiza">Villa Urquiza</form:option>
+                                </form:select>
                             </div>
                         </div>
 
                         <div class="uk-width-1-2@s uk-width-1-4@m">
-                            <label class="uk-form-label" for="groupName">
+                            <form:label path="groupName" cssClass="uk-form-label">
                                 <spring:message code="session.filters.groupName" />
-                            </label>
+                            </form:label>
                             <div class="uk-form-controls">
-                                <input class="uk-input" id="groupName" type="text" name="groupName"
-                                       value="${param.groupName}" placeholder="<spring:message code="session.filters.groupNamePlaceholder" />">
+                                <spring:message var="groupNamePlaceholder" code="session.filters.groupNamePlaceholder" />
+                                <form:input path="groupName" cssClass="uk-input" placeholder="${groupNamePlaceholder}" />
                             </div>
                         </div>
 
                         <div class="uk-width-1-2@s uk-width-1-4@m">
-                            <label class="uk-form-label" for="startDate">
+                            <form:label path="startDate" cssClass="uk-form-label">
                                 <spring:message code="session.filters.startdate" />
-                            </label>
+                            </form:label>
                             <div class="uk-form-controls">
-                                <input class="uk-input" type="date" id="startDate" name="startDate" value="${param.startDate}" />
+                                <form:input path="startDate" cssClass="uk-input" type="date" />
                             </div>
                         </div>
 
                         <div class="uk-width-1-2@s uk-width-1-4@m">
-                            <label class="uk-form-label" for="endDate">
+                            <form:label path="endDate" cssClass="uk-form-label">
                                 <spring:message code="session.filters.enddate" />
-                            </label>
+                            </form:label>
                             <div class="uk-form-controls">
-                                <input class="uk-input" type="date" id="endDate" name="endDate" value="${param.endDate}" />
+                                <form:input path="endDate" cssClass="uk-input" type="date" />
                             </div>
                         </div>
+
                         <!-- Checkboxes para usuarios logueados -->
                         <c:if test="${not empty loggedUser}">
                             <div class="uk-width-1-1 uk-margin-small-top filter-checkbox-container">
                                 <div class="uk-grid-small uk-child-width-auto" uk-grid>
                                     <label class="filter-checkbox-label">
-                                        <input class="uk-checkbox" type="checkbox" name="myGroups" value="true" ${param.myGroups == 'true' ? 'checked' : ''}>
+                                        <form:checkbox path="myGroups" cssClass="uk-checkbox" />
                                         <span class="filter-checkbox-text"><spring:message code="session.filters.myGroups" /></span>
                                     </label>
                                     <label class="filter-checkbox-label">
-                                        <input class="uk-checkbox" type="checkbox" name="joinedGroups" value="true" ${param.joinedGroups == 'true' ? 'checked' : ''}>
+                                        <form:checkbox path="joinedGroups" cssClass="uk-checkbox" />
                                         <span class="filter-checkbox-text"><spring:message code="session.filters.joinedGroups" /></span>
                                     </label>
                                 </div>
@@ -190,6 +191,7 @@
         <c:if test="${empty sessions}">
             <spring:message code="session.all.noSessions" var="noSessionsMessage" />
             <p class="no-sessions-message">
+                <span uk-icon="icon: search; ratio: 2"></span>
                 <c:out value="${noSessionsMessage}" />
             </p>
         </c:if>
