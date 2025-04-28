@@ -86,12 +86,12 @@ public class SessionController {
     }
 
     @RequestMapping(value = "/create", method = RequestMethod.POST)
-    public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") final SessionCreateForm form, @ModelAttribute("filterForm") FilterForm filterForm,
+    public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") final SessionCreateForm form,
             final BindingResult errors) {
 
         if (errors.hasErrors()) {
             // Obtiene la vista principal con la lista de sesiones y demás datos necesarios
-            ModelAndView mav = allSessions(filterForm);
+            ModelAndView mav = allSessions(new FilterForm());
             // Reemplaza el formulario con el enviado (que contiene los errores)
             mav.addObject("sessionCreateForm", form);
             // Agrega un flag para que la vista abra automáticamente el modal
