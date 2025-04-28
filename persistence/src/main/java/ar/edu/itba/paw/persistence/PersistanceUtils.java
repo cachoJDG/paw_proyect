@@ -6,9 +6,77 @@ import org.springframework.jdbc.core.RowMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.EnumMap;
 import java.util.UUID;
 
 public class PersistanceUtils {
+
+    private static final EnumMap<Sports, SportsDatabaseHelper> sportsDatabaseHelperMap = new EnumMap<>(Sports.class){
+        {
+
+            put(Sports.FOOTBALL, new SportsDatabaseHelper(
+                    "sessionFootball_user_stats",
+                    "event_futbol_stats",
+                    (rs, rowNum) -> {
+                        try {
+                            return PersistanceUtils.getSessionFootballStatsFromRs(rs, rowNum);
+                        } catch (SQLException e) {
+                            try {
+                                throw e;
+                            } catch (SQLException ex) {
+                                throw new RuntimeException(ex);
+                            }
+                        }
+                    },
+                    (rs, rowNum) -> {
+                        /// TODO, esto es medio horrible el try catch, pero no encontre
+                    /// otra manera de poder mandar la excepcion base de SQL, xq sino tengo que tirar
+                    /// una runntime exception que no me da buena info de cual es el error
+                        try {
+                            return  PersistanceUtils.getFootballEventFromRs(rs, rowNum);
+                        } catch (SQLException e) {
+                            try {
+                                throw e;
+                            } catch (SQLException ex) {
+                                throw new RuntimeException(ex);
+                            }
+                        }
+                    }
+            ));
+
+            put(Sports.TENNIS, new SportsDatabaseHelper(
+                    "sessionTennis_user_stats",
+                    "event_tennis_stats",
+                    (rs, rowNum) -> {
+                        try {
+                            return  PersistanceUtils.getSessionTennisStatsFromRs(rs, rowNum);
+                        } catch (SQLException e) {
+                            try {
+                                throw e;
+                            } catch (SQLException ex) {
+                                throw new RuntimeException(ex);
+                            }
+                        }
+                    },
+                    (rs, rowNum) -> {
+                        try {
+                            return  PersistanceUtils.getTennisMatchFromRs(rs, rowNum);
+                        } catch (SQLException e) {
+                            try {
+                                throw e;
+                            } catch (SQLException ex) {
+                                throw new RuntimeException(ex);
+                            }
+                        }
+                    }
+            ));
+        }
+    };
+
+    public static EnumMap<Sports,SportsDatabaseHelper> getHelperMap(){
+        return sportsDatabaseHelperMap;
+    }
+
 
     public static final RowMapper<User> USER_MAPPER = (rs, rowNum) ->
             new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),
@@ -41,7 +109,7 @@ public class PersistanceUtils {
     public static User getUserFromRs(ResultSet rs, int rowNum) throws SQLException {
         return new User(
                 rs.getString("mail"),
-                rs.getObject("user_id", UUID.class),
+                rs.getObject("u_id", UUID.class),
                 rs.getString("password"),
                 rs.getString("firstname"),
                 rs.getString("lastname"),
@@ -65,23 +133,23 @@ public class PersistanceUtils {
                 rs.getString("group_name"));
     }
 
-    public static Football_Event getFootballEventFromRs(ResultSet rs, int rowNum) throws SQLException {
-        return new Football_Event(
-                rs.getLong("futbol_ev_id"),
-                rs.getObject("futbol_u_id", UUID.class),
+    public static FootballEventStat getFootballEventFromRs(ResultSet rs, int rowNum) throws SQLException {
+        return new FootballEventStat(
+                rs.getLong("ev_id"),
+                rs.getObject("u_id", UUID.class),
                 rs.getInt("goals"),
                 rs.getInt("assists"),
-                rs.getInt("futbol_team"),
+                rs.getInt("team"),
                 rs.getString("card_status"),
                 rs.getInt("minutes_played"),
-                rs.getBoolean("futbol_already_uploaded")
+                rs.getBoolean("already_uploaded")
         );
 
     }
-    public static Tennis_Match getTennisMatchFromRs(ResultSet rs, int rowNum) throws SQLException {
-        return new Tennis_Match(
-                rs.getLong("tennis_ev_id"),
-                rs.getObject("tennis_u_id", UUID.class),
+    public static TennisEventStat getTennisMatchFromRs(ResultSet rs, int rowNum) throws SQLException {
+        return new TennisEventStat(
+                rs.getLong("ev_id"),
+                rs.getObject("u_id", UUID.class),
                 rs.getObject("set_1_games_won", Integer.class),
                 rs.getObject("set_2_games_won", Integer.class),
                 rs.getObject("set_3_games_won", Integer.class),
@@ -89,8 +157,8 @@ public class PersistanceUtils {
                 rs.getObject("set_5_games_won", Integer.class),
                 rs.getInt("aces"),
                 rs.getInt("double_faults"),
-                rs.getInt("tennis_team"),
-                rs.getBoolean("tennis_already_uploaded")
+                rs.getInt("team"),
+                rs.getBoolean("already_uploaded")
         );
 
     }
@@ -165,6 +233,8 @@ public class PersistanceUtils {
         );
     };
 
+
+
     public static UserWithSessionStats<SessionFootballStats> getSessionFootballStatsWithUser(ResultSet rs, int rw) throws SQLException {
         return new UserWithSessionStats<SessionFootballStats>(USER_MAPPER.mapRow(rs, rw), SESSION_FOOTBALL_STATS_ROW_MAPPER.mapRow(rs, rw));
     }
@@ -175,4 +245,22 @@ public class PersistanceUtils {
     public static UserWithSessionStats<SessionStats> getSessionStatsWithUser(ResultSet rs, int rw) throws SQLException {
         return new UserWithSessionStats<SessionStats>(USER_MAPPER.mapRow(rs, rw),SESSION_STATS_MAPPER.mapRow(rs, rw));
     }
+    public static UserWithStats<FootballEventStat> getFootballEventStatWithUser(ResultSet rs, int rw) throws SQLException {
+        return new UserWithStats<FootballEventStat>(USER_MAPPER.mapRow(rs, rw), getFootballEventFromRs(rs,rw),rs.getBoolean("already_uploaded"));
+    }
+    public static UserWithStats<TennisEventStat> getTennisEventStatWithUser(ResultSet rs, int rw) throws SQLException {
+        return new UserWithStats<TennisEventStat>(USER_MAPPER.mapRow(rs, rw), getTennisMatchFromRs(rs,rw),rs.getBoolean("already_uploaded"));
+    }
+    public static SessionFootballStats getSessionFootballStatsFromRs(ResultSet rs, int rw) throws SQLException {
+        return SESSION_FOOTBALL_STATS_ROW_MAPPER.mapRow(rs, rw);
+    }
+    public static SessionTennisStats getSessionTennisStatsFromRs(ResultSet rs, int rw) throws SQLException {
+        return SESSION_TENNIS_STATS_MAPPER.mapRow(rs, rw);
+    }
+    public static SessionStats getSessionStatsFromRs(ResultSet rs, int rw) throws SQLException {
+        return SESSION_STATS_MAPPER.mapRow(rs, rw);
+    }
+
+
+
 }

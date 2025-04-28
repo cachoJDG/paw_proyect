@@ -2,9 +2,8 @@ package ar.edu.itba.paw.models;
 
 import java.util.UUID;
 
-public class Tennis_Match {
-    private long ev_id;
-    private UUID u_id;
+public class TennisEventStat extends EventStat {
+
     private Integer set_1_games_won;
     private Integer set_2_games_won;
     private Integer set_3_games_won;
@@ -12,12 +11,11 @@ public class Tennis_Match {
     private Integer set_5_games_won;
     private int aces;
     private int double_faults;
-    private int team;
-    private boolean already_uploaded;
 
-    public Tennis_Match(long ev_id, UUID u_id, Integer set_1_games_won, Integer set_2_games_won, Integer set_3_games_won, Integer set_4_games_won, Integer set_5_games_won, int aces, int double_faults, int team, boolean already_uploaded) {
-        this.ev_id = ev_id;
-        this.u_id = u_id;
+
+    public TennisEventStat(long ev_id, UUID u_id, Integer set_1_games_won, Integer set_2_games_won, Integer set_3_games_won, Integer set_4_games_won, Integer set_5_games_won, int aces, int double_faults, int team, boolean already_uploaded) {
+
+        super(ev_id, u_id, team, already_uploaded);
         this.set_1_games_won = set_1_games_won;
         this.set_2_games_won = set_2_games_won;
         this.set_3_games_won = set_3_games_won;
@@ -25,24 +23,9 @@ public class Tennis_Match {
         this.set_5_games_won = set_5_games_won;
         this.aces = aces;
         this.double_faults = double_faults;
-        this.team = team;
-        this.already_uploaded = already_uploaded;
-    }
-    public long getEv_id() {
-        return ev_id;
+
     }
 
-    public void setEv_id(long ev_id) {
-        this.ev_id = ev_id;
-    }
-
-    public UUID getU_id() {
-        return u_id;
-    }
-
-    public void setU_id(UUID u_id) {
-        this.u_id = u_id;
-    }
 
     public Integer getSet_1_games_won() {
         return set_1_games_won;
@@ -100,15 +83,16 @@ public class Tennis_Match {
         this.double_faults = double_faults;
     }
 
-    public int getTeam() {
-        return team;
+    @Override
+    public String toString() {
+        return "TennisEventStat{" +
+                "set_1_games_won=" + set_1_games_won +
+                ", set_2_games_won=" + set_2_games_won +
+                ", set_3_games_won=" + set_3_games_won +
+                ", set_4_games_won=" + set_4_games_won +
+                ", set_5_games_won=" + set_5_games_won +
+                ", aces=" + aces +
+                ", double_faults=" + double_faults +
+                '}';
     }
-
-    public void setTeam(int team) {
-        this.team = team;
-    }
-
-    public boolean isAlready_uploaded() {return already_uploaded;}
-
-    public void setAlready_uploaded(boolean already_uploaded) {this.already_uploaded = already_uploaded;}
 }

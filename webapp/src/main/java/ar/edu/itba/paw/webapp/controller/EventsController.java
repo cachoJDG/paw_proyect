@@ -136,11 +136,7 @@ public class EventsController {
         if (detailsOpt.isPresent() && loggedUserOpt.isPresent()) {
             Session session = detailsOpt.get().getSession();
             UUID userId = loggedUserOpt.get().getU_id();
-            if (session.getSport() == Sports.TENNIS) {
-                ta = eventsService.buildTeamAssignment(eventId, userId, Sports.TENNIS);
-            } else {
-                ta = eventsService.buildTeamAssignment(eventId, userId, Sports.FOOTBALL);
-            }
+            ta = eventsService.buildTeamAssignment(eventId,userId, session.getSport());
         }
 
         loggedUserOpt.flatMap(user -> userService.findUserById(user.getU_id()))
@@ -164,12 +160,7 @@ public class EventsController {
     @RequestMapping(value = "/{eventId}/join", method = RequestMethod.POST)
     public ModelAndView joinTeam(@PathVariable long eventId, @PathVariable String sessionId, @RequestParam Sports sport){
         ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/events/");
-
-
-        /// todo logica en el controller
-        if (!eventsService.isInEvent(eventId, WebappUtils.getLoggedUser().getU_id())) {
-            eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id(), sport);
-        }
+        eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id(), sport);
         return mav;
 
     }
@@ -179,6 +170,9 @@ public class EventsController {
                                     @PathVariable("eventId") long eventId) {
         Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
 
+
+        /// TODO esto me huele a logica en el controller, pero no lo voy a tocar xq
+        /// le tenes que pasar la url de la view entonces capaz esta bien
         return detailsOpt.map(details -> {
             Session session = details.getSession();
             if (session.getSport() == Sports.TENNIS){
@@ -211,9 +205,12 @@ public class EventsController {
             @PathVariable("sessionId") long sessionId) {
 
         ModelAndView mav = new ModelAndView("events/createEvents");
+
+
         // Get the session to determine sport type
         Optional<Session> sessionOpt = sessionService.findSessionById(sessionId);
         if (sessionOpt.isPresent()) {
+            /// TODO, yo le pasaria directamente el sport al jsp y testearia desde adentro
             Session session = sessionOpt.get();
             boolean isFootball = session.getSport() == Sports.FOOTBALL;
             boolean isTennis = session.getSport() == Sports.TENNIS;
@@ -256,6 +253,7 @@ public class EventsController {
                     NO_WINNERS);
 
             List<User> competitors = sessionService.getSesionParticipants(sessionId);
+            /// TODO esto de iterar aca me da un poco de miedo
 
             Locale locale = LocaleContextHolder.getLocale();
             if (locale == null) {
@@ -286,6 +284,7 @@ public class EventsController {
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId+ "/submitStats");
     }
 
+    /// TODO no puede ser que se llame uno submitStats y uno submitTENNISStats. tiene que ser consistente
     @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.POST)
     public ModelAndView submitStats(@PathVariable("sessionId") long sessionId,
             @PathVariable("eventId") long eventId,
@@ -307,7 +306,11 @@ public class EventsController {
                 form.getMinutes_played());
 
         // Get all players with stats for this event
-        List<UserWithStats> allStats = eventsService.getAlldata(eventId);
+        List<UserWithStats<FootballEventStat>> allStats = eventsService.getSportEventStatsWithUser(eventId,sessionId);
+        // Cast to the specific type using a new list
+
+
+
 
         // Calculate total participants and average score
         int totalParticipants = allStats.size();
@@ -341,7 +344,7 @@ public class EventsController {
         }
 
         // Send email to the event players
-        for (UserWithStats stats : allStats) {
+        for (UserWithStats<FootballEventStat> stats : allStats) {
             User competitor = userService.findUserById(stats.getUser().getU_id())
                     .orElseThrow(() -> new IllegalArgumentException("User not found"));
             mailService.sendEventStatsEmail(competitor.getMail(), eventName, totalParticipants, sessionId, locale);
@@ -360,7 +363,7 @@ public class EventsController {
         }
 
         // Get teams to determine if it's doubles or singles
-        Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
+        Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
         boolean isDoubles = peopleWithStats.get(1).size() > 1 || peopleWithStats.get(2).size() > 1;
 
         // If it's doubles, copy stats for teammates
@@ -411,7 +414,7 @@ public class EventsController {
         else{
             mav.addObject("loggedUser", null);
         }
-        Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.FOOTBALL);
+        Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.FOOTBALL);
 
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
@@ -426,8 +429,8 @@ public class EventsController {
         mav.addObject("event", eventId);
         mav.addObject("sessionId", sessionId);
 
-        // Fetch Tennis_Match data and populate the form
-        List<Tennis_Match> tennisMatches = eventsService.getTennisData(eventId);
+        // Fetch TennisEventStat data and populate the form
+        List<TennisEventStat> tennisMatches = eventsService.getTennisData(eventId);
         if (tennisMatches != null && !tennisMatches.isEmpty()) {
             tStatsForm = mapTennisMatchesToForm(tennisMatches);
         } else {
@@ -435,7 +438,7 @@ public class EventsController {
         }
         mav.addObject("tStatsForm", tStatsForm);
 
-        Map<Integer,List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
+        Map<Integer,List<UserWithStats<? extends EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
         if(loggedUser.isPresent()){
@@ -468,7 +471,7 @@ public class EventsController {
             }
         }).get();
     }
-    private TStatsForm mapTennisMatchesToForm(List<Tennis_Match> tennisMatches) {
+    private TStatsForm mapTennisMatchesToForm(List<TennisEventStat> tennisMatches) {
         TStatsForm form = new TStatsForm();
 
         // Clear all lists to avoid appending duplicate data
@@ -482,8 +485,8 @@ public class EventsController {
         form.getDoubleFaults().clear();
         form.getTeam().clear();
 
-        // Populate the form with data from Tennis_Match objects
-        for (Tennis_Match match : tennisMatches) {
+        // Populate the form with data from TennisEventStat objects
+        for (TennisEventStat match : tennisMatches) {
             form.getUserId().add(match.getU_id().toString());
             form.getSet1GamesWon().add(match.getSet_1_games_won());
             form.getSet2GamesWon().add(match.getSet_2_games_won());
@@ -518,8 +521,7 @@ public class EventsController {
             mav.addObject("loggedUser", null);
         }
 
-        // Cargar stats por equipo
-        Map<Integer, List<UserWithStats>> peopleWithStats = eventsService.getTeamsWithStats(eventId, sport);
+        Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, sport);
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
 

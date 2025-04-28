@@ -2,6 +2,8 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -18,6 +20,8 @@ public class SessionDaoImpl implements SessionDao {
     private final SimpleJdbcInsert insertSession;
     private final SimpleJdbcInsert joinSession;
     private final JdbcTemplate jdbcTemplate;
+    private final EnumMap<Sports, SportsDatabaseHelper> sportsHelperMap;
+    private static final Logger LOGGER = LoggerFactory.getLogger(SessionDaoImpl.class);
 
 
     private static final RowMapper<SessionDetails> SESSION_DETAILS_MAPPER
@@ -105,30 +109,47 @@ public class SessionDaoImpl implements SessionDao {
     }
 
     @Override
-    public List<SessionStats> getSessionStats(long sessionId) {
-        return jdbcTemplate.query("SELECT * FROM session_user_stats WHERE s_id = ?", new Object[]{sessionId}, PersistanceUtils.SESSION_STATS_MAPPER);
+    public List<SessionStats> getSessionStats(long sessionId,Sports sport) {
+        SportsDatabaseHelper helper = sportsHelperMap.get(sport);
+        String tableName = helper.getSessionStatTableName();
+        String sql = String.format("SELECT * FROM %s WHERE s_id = ?", tableName);
+
+        return jdbcTemplate.query(sql, new Object[]{sessionId},
+                (rs, rowNum) -> helper.getSessionStats().apply(rs, rowNum));
     }
 
     @Override
-    public List<UserWithSessionStats> getSessionStatsWithUser(long sessionId) {
-        return jdbcTemplate.query("SELECT * FROM session_user_stats as s join user_accounts as u on s.u_id = u.u_id WHERE s_id = ?", new Object[]{sessionId}, PersistanceUtils::getSessionStatsWithUser);
+    public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport) {
+        SportsDatabaseHelper helper = sportsHelperMap.get(sport);
+        String tableName = helper.getSessionStatTableName();
+
+        String sql = String.format("SELECT * FROM %s as s join user_accounts as u on s.u_id = u.u_id WHERE s.s_id = ?", tableName);
+
+        return jdbcTemplate.query(sql, new Object[]{sessionId},
+                (rs, rowNum) -> new UserWithSessionStats<SessionStats>(
+                        PersistanceUtils.getUserFromRs(rs, rowNum),
+                        helper.getSessionStats().apply(rs, rowNum)));
     }
 
+    @Deprecated
     @Override
     public List<SessionStats> getSessionFootballStats(long sessionId) {
         return jdbcTemplate.query("SELECT * FROM sessionfootball_user_stats WHERE s_id = ?", new Object[]{sessionId}, PersistanceUtils.SESSION_STATS_MAPPER);
     }
 
+    @Deprecated
     @Override
     public List<UserWithSessionStats<SessionFootballStats>> getSessionFootballStatsWithUser(long sessionId) {
         return jdbcTemplate.query("SELECT * FROM sessionfootball_user_stats as s join user_accounts as u on s.u_id = u.u_id WHERE s_id = ?", new Object[]{sessionId}, PersistanceUtils::getSessionFootballStatsWithUser);
     }
 
+    @Deprecated
     @Override
     public List<SessionStats> getSessionTennisStats(long sessionId) {
         return jdbcTemplate.query("SELECT * FROM sessiontennis_user_stats WHERE s_id = ?", new Object[]{sessionId}, PersistanceUtils.SESSION_STATS_MAPPER);
     }
 
+    @Deprecated
     @Override
     public List<UserWithSessionStats<SessionTennisStats>> getSessionTennisStatsWithUser(long sessionId) {
         return jdbcTemplate.query("SELECT * FROM sessiontennis_user_stats as s join user_accounts as u on s.u_id = u.u_id WHERE s_id = ?", new Object[]{sessionId}, PersistanceUtils::getSessionTennisStatsWithUser);
@@ -144,6 +165,7 @@ public class SessionDaoImpl implements SessionDao {
         joinSession = new SimpleJdbcInsert(jdbcTemplate);
         joinSession.withTableName("users_per_session")
                 .usingColumns("u_id", "s_id");
+        sportsHelperMap = PersistanceUtils.getHelperMap();
 
     }
 
