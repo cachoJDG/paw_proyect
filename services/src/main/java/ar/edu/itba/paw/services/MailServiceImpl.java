@@ -5,6 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cglib.core.Local;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.core.io.ClassPathResource;
@@ -61,13 +62,8 @@ public class MailServiceImpl implements MailService {
 
     @Override
     @Async
-    public void sendWelcomeEmail(String to, String username) {
+    public void sendWelcomeEmail(String to, String username, Locale locale) {
         try {
-            // Internalizacion de los mails (si no lo obtiene, usa el default)
-            Locale locale = LocaleContextHolder.getLocale();
-            if (locale == null) {
-                locale = Locale.getDefault();
-            }
 
             final Context context = new Context(locale);
             context.setVariable("username", username);
@@ -118,13 +114,8 @@ public class MailServiceImpl implements MailService {
 
     @Override
     @Async
-    public void sendNewMemberEmail(String to, String newMember) {
+    public void sendNewMemberEmail(String to, String newMember, Locale locale) {
         try {
-            Locale locale = LocaleContextHolder.getLocale();
-            if (locale == null) {
-                locale = Locale.getDefault();
-            }
-
             final Context context = new Context(locale);
             context.setVariable("creatorMail", to);
             context.setVariable("competitorMail", newMember);
@@ -169,13 +160,8 @@ public class MailServiceImpl implements MailService {
     @Override
     @Async
     public void sendNewEventEmail(String to, String eventLocation, LocalDateTime eventDate, int maxPlayers,
-            Long sessionId) {
+            Long sessionId, Locale locale) {
         try {
-            Locale locale = LocaleContextHolder.getLocale();
-            if (locale == null) {
-                locale = Locale.getDefault();
-            }
-
             final Context context = new Context(locale);
             context.setVariable("competitor", to);
             context.setVariable("eventLocation", eventLocation);
@@ -227,20 +213,13 @@ public class MailServiceImpl implements MailService {
 
     @Override
     @Async
-    public void sendEventStatsEmail(String to, String eventName, int totalParticipants, double averageScore,
-            String topPerformer) {
+    public void sendEventStatsEmail(String to, String eventName, int totalParticipants, Long sessionId, Locale locale) {
         try {
-            Locale locale = LocaleContextHolder.getLocale();
-            if (locale == null) {
-                locale = Locale.getDefault();
-            }
-
             final Context context = new Context(locale);
             context.setVariable("competitor", to);
             context.setVariable("eventName", eventName);
             context.setVariable("totalParticipants", totalParticipants);
-            context.setVariable("averageScore", averageScore);
-            context.setVariable("topPerformer", topPerformer);
+            context.setVariable("sessionId", sessionId);
             context.setVariable("emailCss", emailCss);
             context.setVariable("baseUrl", baseUrl);
 
@@ -253,10 +232,6 @@ public class MailServiceImpl implements MailService {
             context.setVariable("statsTotalParticipants",
                     messageSource.getMessage("stats.email.total.participants", new Object[] { totalParticipants },
                             locale));
-            context.setVariable("statsAverageScore",
-                    messageSource.getMessage("stats.email.average.score", new Object[] { averageScore }, locale));
-            context.setVariable("statsTopPerformer",
-                    messageSource.getMessage("stats.email.top.performer", new Object[] { topPerformer }, locale));
             context.setVariable("statsViewDashboard",
                     messageSource.getMessage("stats.email.view.dashboard", null, locale));
             context.setVariable("statsTeam", messageSource.getMessage("stats.email.team", null, locale));
