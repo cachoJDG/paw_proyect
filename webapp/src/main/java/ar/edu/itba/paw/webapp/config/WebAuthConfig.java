@@ -84,8 +84,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/session/{id}/events/{eventId}/submitTennisStats").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
                 .antMatchers("/session/{id}/events/").permitAll()
                 .antMatchers("/session/create", "/session/*/join/**", "/session/*/stats/**").authenticated()
-                .antMatchers("/session/").permitAll()// por ahora esto esta para que los invitados puedan ver las
-                                                     // sesiones
+                .antMatchers("/session/", "/session").permitAll()// por ahora esto esta para que los invitados puedan ver las
                 .antMatchers("/session/{id:[\\d+]}").permitAll() // y temporalmente unirse a ellas, este tendriamos que
                                                                  // chequear para las privadas como hacemos
                 .antMatchers("/").permitAll()

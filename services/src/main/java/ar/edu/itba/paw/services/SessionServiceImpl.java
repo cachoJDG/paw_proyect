@@ -120,8 +120,14 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate) {
-        return sessionDao.getFilteredSessions(location, groupName, startDate, endDate);
+    public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup) {
+
+        if (loggedUserId == null) {
+            joinedGroup = false;
+            myGroup = false;
+        }
+
+        return sessionDao.getFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup, myGroup);
     }
 
 //    @Override

@@ -42,15 +42,27 @@ public class SessionController {
     public ModelAndView allSessions(@RequestParam(required = false) String location,
                                     @RequestParam(required = false) String groupName,
                                     @RequestParam(required = false) String startDate,
-                                    @RequestParam(required = false) String endDate) {
+                                    @RequestParam(required = false) String endDate,
+                                    @RequestParam(required = false) Boolean myGroups,
+                                    @RequestParam(required = false) Boolean joinedGroups) {
         final ModelAndView mav = new ModelAndView("session/allSessions");
 
+        Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
+        List<SessionDetails> sessions;
 
-        List<SessionDetails> sessions = sessionService.getFilteredSessions(location, groupName, startDate, endDate);
+        boolean filterByJoinedGroups = joinedGroups != null && joinedGroups;
+        boolean filterByMyGroups = myGroups != null && myGroups;
+
+
+        if(loggedUser.isPresent()) {
+            sessions = sessionService.getFilteredSessions(location, groupName, startDate, endDate, loggedUser.get().getU_id(), filterByJoinedGroups, filterByMyGroups);
+        }
+        else {
+            sessions = sessionService.getFilteredSessions(location, groupName, startDate, endDate, null, false, false);
+        }
 
         mav.addObject("sessionCreateForm", new SessionCreateForm());
         mav.addObject("sessions", sessions);
-        Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
         if (loggedUser.isPresent()) {
             mav.addObject("userSessions", sessionService.getUserSessionsIDs(loggedUser.get().getU_id()));
             Optional<User> user = userService.findUserById(loggedUser.get().getU_id());
@@ -74,7 +86,7 @@ public class SessionController {
 
         if (errors.hasErrors()) {
             // Obtiene la vista principal con la lista de sesiones y demás datos necesarios
-            ModelAndView mav = allSessions(null, null, null, null);
+            ModelAndView mav = allSessions(null, null, null, null, false, false);
             // Reemplaza el formulario con el enviado (que contiene los errores)
             mav.addObject("sessionCreateForm", form);
             // Agrega un flag para que la vista abra automáticamente el modal

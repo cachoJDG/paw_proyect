@@ -156,6 +156,21 @@
                                 <input class="uk-input" type="date" id="endDate" name="endDate" value="${param.endDate}" />
                             </div>
                         </div>
+                        <!-- Checkboxes para usuarios logueados -->
+                        <c:if test="${not empty loggedUser}">
+                            <div class="uk-width-1-1 uk-margin-small-top filter-checkbox-container">
+                                <div class="uk-grid-small uk-child-width-auto" uk-grid>
+                                    <label class="filter-checkbox-label">
+                                        <input class="uk-checkbox" type="checkbox" name="myGroups" value="true" ${param.myGroups == 'true' ? 'checked' : ''}>
+                                        <span class="filter-checkbox-text"><spring:message code="session.filters.myGroups" /></span>
+                                    </label>
+                                    <label class="filter-checkbox-label">
+                                        <input class="uk-checkbox" type="checkbox" name="joinedGroups" value="true" ${param.joinedGroups == 'true' ? 'checked' : ''}>
+                                        <span class="filter-checkbox-text"><spring:message code="session.filters.joinedGroups" /></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </c:if>
 
                         <div class="uk-width-1-1 uk-margin-small-top">
                             <div class="filter-button-group uk-flex uk-flex-right">

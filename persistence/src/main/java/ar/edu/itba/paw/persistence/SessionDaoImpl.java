@@ -33,28 +33,6 @@ public class SessionDaoImpl implements SessionDao {
             rs.getString("group_name")),
             new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"), rs.getString("firstname"), rs.getString("lastname"), rs.getObject("birthdate", java.time.LocalDate.class), rs.getString("gender"), rs.getString("u_language"), rs.getLong("image_id"))));
 
-//    private static final RowMapper<SessionWithEvents> SESSION_EVENTS_MAPPER = (rs, rowNum) -> {
-//        // Primero mapeamos la sesión básica usando el mapper existente
-//        SessionDetails sessionDetails = SESSION_DETAILS_MAPPER.mapRow(rs, rowNum);
-//
-//        // Ahora necesitamos los eventos asociados
-//        Events event = new Events(
-//                rs.getLong("ev_id"),
-//                rs.getLong("s_id"),
-//                rs.getTimestamp("scheduled_at").toString(),
-//                rs.getString("location"),
-//                rs.getInt("max_participants"),
-//                rs.getInt("participants"),
-//                rs.getInt("win_team")
-//        );
-//
-//        // Crear una lista y agregar el evento
-//        List<Events> eventsList = new ArrayList<>();
-//        eventsList.add(event);
-//
-//        return new SessionWithEvents(sessionDetails, eventsList);
-//    };
-
 
     private static final RowMapper<UUID> USER_SESSION_MAPPER =
             (rs, rowNum) -> rs.getObject("u_id", UUID.class);
@@ -169,13 +147,17 @@ public class SessionDaoImpl implements SessionDao {
 
     }
     @Override
-    public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate) {
+    public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup) {
         StringBuilder query = new StringBuilder("SELECT DISTINCT ss.*, ua.* FROM sport_session ss " +
                 "JOIN user_accounts ua ON ss.creator_id = ua.u_id ");
 
         // Si hay filtros de fecha, necesitamos incluir un join con event_sport
         if (startDate != null || endDate != null) {
             query.append("LEFT JOIN event_sport es ON ss.s_id = es.s_id ");
+        }
+
+        if (Boolean.TRUE.equals(joinedGroup)) {
+            query.append("JOIN users_per_session ups ON ss.s_id = ups.s_id ");
         }
 
         query.append("WHERE 1=1 ");
@@ -197,14 +179,29 @@ public class SessionDaoImpl implements SessionDao {
             params.add("%" + escapedGroupName + "%");
         }
 
+        //TODO chequear formato fecha (para zafar de CURL)
         if (startDate != null && !startDate.trim().isEmpty()) {
             query.append("AND es.scheduled_at::date >= ?::date ");
             params.add(startDate.trim());
         }
 
+        //TODO chequear formato fecha (para zafar de CURL)
         if (endDate != null && !endDate.trim().isEmpty()) {
             query.append("AND es.scheduled_at::date <= ?::date ");
             params.add(endDate.trim());
+        }
+
+        // Filtros para grupos propios o unidos
+        if (loggedUserId != null) {
+            if (Boolean.TRUE.equals(myGroup)) {
+                query.append("AND ss.creator_id = ? ");
+                params.add(loggedUserId);
+            }
+
+            if (Boolean.TRUE.equals(joinedGroup)) {
+                query.append("AND ups.u_id = ? ");
+                params.add(loggedUserId);
+            }
         }
 
         query.append("ORDER BY ss.date_created DESC LIMIT 20");
