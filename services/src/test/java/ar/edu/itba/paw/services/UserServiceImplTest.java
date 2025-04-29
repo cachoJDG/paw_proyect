@@ -52,11 +52,17 @@ public class UserServiceImplTest {
         Optional<User> maybeUser = userService.createUser(USERNAME,PASSWORD);
 
 
+
+
         // 3. ASSERTS
         Assert.assertNotNull(maybeUser);
         Assert.assertTrue(maybeUser.isPresent());
         Assert.assertEquals(USERNAME, maybeUser.get().getMail());
         Assert.assertEquals(ENCODED_PASSWORD, maybeUser.get().getPassword());
+
+        /// Yo  aca puedo testear directamente los valores xq el metodo de devuelve el usuario
+        /// SI el metodo NO devuelve el usuario, no puedo testear los valores. Lo mas lejos que puedo
+        /// hacer es usar mockito.verify para testear que las funciones del DAO fueron llamadas correctamente.
 
     }
     @Test
