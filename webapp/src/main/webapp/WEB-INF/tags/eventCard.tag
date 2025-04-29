@@ -12,6 +12,43 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <div class="event-card">
+    <div>
+        <c:if test="${isCreator}">
+            <!-- Three-dot menu in top right corner -->
+            <a href="">
+                <span uk-icon="icon: more-vertical; ratio: 0.8"></span></a>
+
+            <div uk-dropdown="mode: click;
+                        offset: 0;
+                        boundary: !.event-card;
+                        pos: top-right;
+                        animation: uk-animation-slide-bottom-small">
+                <ul class="uk-nav uk-dropdown-nav">
+                    <li>
+                        <a href="<c:url value='/session/${sessionId}/events/${event.ev_id}/edit'/>">
+                            <span uk-icon="icon: pencil; ratio: 0.8"></span>
+                            <spring:message code="event.edit"/>
+                        </a>
+                    </li>
+                    <li class="uk-nav-divider"></li>
+                    <li>
+                        <a href="" data-event-id="${event.ev_id}">
+                            <span uk-icon="icon: trash; ratio: 0.8"></span>
+                            <spring:message code="event.cancel"/>
+                        </a>
+                    </li>
+                    <li class="uk-nav-divider"></li>
+                    <li>
+                        <a href="<c:url value='/session/${sessionId}/events/${event.ev_id}/details'/>">
+                            <span uk-icon="icon: copy; ratio: 0.8"></span>
+                            <spring:message code="event.duplicate"/>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+        </c:if>
+    </div>
     <div class="event-card-header">
         <h2>
             <fmt:parseDate value="${event.scheduled_at}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
@@ -100,18 +137,6 @@
 
             </c:choose>
 
-            <c:if test="${isCreator}">
-                <div class="dropdown">
-                    <details class="dropdown-details">
-                        <summary class="dropdown-toggle">⋮</summary>
-                        <div class="dropdown-menu">
-                            <button class="dropdown-item">
-                                <spring:message code="event.cancel"/>
-                            </button>
-                        </div>
-                    </details>
-                </div>
-            </c:if>
 
         </div>
     </div>
