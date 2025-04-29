@@ -60,31 +60,19 @@ public class UserDaoImplTest {
 
     @Test
     public void testFindUserByUserIdExists() {
-//        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
 //        Object keyObj = insert.executeAndReturnKey(Map.of("mail", USERNAME));
 //        UUID uuidKey = (UUID) keyObj;
-//        final Optional<User> user = userDao.findById(uuidKey);
-//        assertNotNull(user);
-//        Assert.assertTrue(user.isPresent());
-//        assertEquals(USERNAME, user.get().getMail());
-        // Clean up
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
-
-        // Generate a UUID for testing
-        UUID testUuid = UUID.randomUUID();
-
-        // Insert directly with SQL using string representation
+        UUID key = UUID.randomUUID();
         jdbcTemplate.update(
                 "INSERT INTO user_accounts (u_id, mail) VALUES (?, ?)",
-                testUuid, USERNAME);
-        System.out.println(testUuid);
-
-        // Find the user
-        final Optional<User> user = userDao.findById(testUuid);
-
+                key, USERNAME);
+        final Optional<User> user = userDao.findById(key);
         assertNotNull(user);
         Assert.assertTrue(user.isPresent());
         assertEquals(USERNAME, user.get().getMail());
+        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
+
     }
 
     @Test
@@ -101,7 +89,14 @@ public class UserDaoImplTest {
     @Test
     public void testFindUserByUsernameExists() {
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
-        Number key = insert.executeAndReturnKey(Map.of("mail", USERNAME));
+//        Number key = insert.executeAndReturnKey(Map.of("u_id",UUID.randomUUID(),"mail", USERNAME));
+
+        UUID testUuid = UUID.randomUUID();
+        jdbcTemplate.update(
+                "INSERT INTO user_accounts (u_id, mail) VALUES (?, ?)",
+                testUuid, USERNAME);
+
+
 
         final Optional<User> user = userDao.findByUsername(USERNAME);
         assertNotNull(user);

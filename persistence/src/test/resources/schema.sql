@@ -9,7 +9,7 @@ DROP TABLE IF EXISTS user_accounts;
 
 -- User accounts table
 CREATE TABLE user_accounts (
-                               u_id UUID PRIMARY KEY,
+                               u_id UUID DEFAULT UUID() PRIMARY KEY,
                                firstname VARCHAR(50),
                                lastname VARCHAR(50),
                                birthdate DATE,
@@ -31,7 +31,7 @@ CREATE TABLE images (
 CREATE TABLE sport_session (
                                s_id INTEGER IDENTITY PRIMARY KEY,
                                sport VARCHAR(50),
-                               creator_id VARCHAR(36),
+                               creator_id UUID,
                                description CLOB,
                                max_participants INTEGER DEFAULT 20,
                                current_participants INTEGER DEFAULT 1,
@@ -46,7 +46,7 @@ CREATE TABLE sport_session (
 -- Join table: users per session
 CREATE TABLE users_per_session (
                                    s_id INTEGER,
-                                   u_id VARCHAR(36),
+                                   u_id UUID,
                                    PRIMARY KEY (s_id, u_id),
                                    FOREIGN KEY (s_id) REFERENCES sport_session(s_id),
                                    FOREIGN KEY (u_id) REFERENCES user_accounts(u_id)
@@ -68,7 +68,7 @@ CREATE TABLE event_sport (
 -- Tennis statistics per event
 CREATE TABLE event_tennis_stats (
                                     ev_id INTEGER,
-                                    u_id VARCHAR(36),
+                                    u_id UUID,
                                     set_1_games_won INTEGER DEFAULT 0,
                                     set_2_games_won INTEGER DEFAULT 0,
                                     set_3_games_won INTEGER DEFAULT 0,
@@ -86,7 +86,7 @@ CREATE TABLE event_tennis_stats (
 -- Football statistics per event
 CREATE TABLE event_futbol_stats (
                                     ev_id INTEGER,
-                                    u_id VARCHAR(36),
+                                    u_id UUID,
                                     goals INTEGER DEFAULT 0,
                                     assists INTEGER DEFAULT 0,
                                     team INTEGER DEFAULT 0,
