@@ -111,19 +111,6 @@ public class PersistanceUtils {
 
     }
     public static final RowMapper<SessionStats> SESSION_STATS_MAPPER = (rs, rowNum) -> {
-
-//        stats.setS_id(rs.getLong("s_id"));
-//        stats.setU_id(rs.getObject("u_id", UUID.class));
-////        stats.setGoals(rs.getInt("goals"));
-////        stats.setAssists(rs.getInt("assists"));
-////        stats.setMinutes_played(rs.getInt("minutes_played"));
-////        stats.setYellow_cards(rs.getInt("yellow_cards"));
-////        stats.setRed_cards(rs.getInt("red_cards"));
-//        stats.setParticipations(rs.getInt("participations"));
-//        stats.setWins(rs.getInt("wins"));
-//        stats.setDefeats(rs.getInt("defeats"));
-//        stats.setWinrate(rs.getDouble("winrate"));
-
         return new SessionStats(
                 rs.getLong("s_id"),
                 rs.getObject("u_id", UUID.class),
@@ -151,20 +138,6 @@ public class PersistanceUtils {
     };
 
     public static final RowMapper<SessionTennisStats> SESSION_TENNIS_STATS_MAPPER = (rs, rowNum) -> {
-        //        rs.getLong("tennis_ev_id"),
-//                rs.getObject("tennis_u_id", UUID.class),
-//        stats.setSet1GamesWon(rs.getInt("set_1_games_won"));
-//        stats.setSet2GamesWon(rs.getInt("set_2_games_won"));
-//        stats.setSet3GamesWon(rs.getInt("set_3_games_won"));
-//        stats.setSet4GamesWon(rs.getInt("set_4_games_won"));
-//        stats.setSet5GamesWon(rs.getInt("set_5_games_won"));
-//        stats.setAces(rs.getInt("aces"));
-//        stats.setDouble_faults(rs.getInt("double_faults"));
-//        stats.setParticipations(rs.getInt("participations"));
-//        stats.setWins(rs.getInt("wins"));
-//        stats.setDefeats(rs.getInt("defeats"));
-//        stats.setWinrate(rs.getDouble("winrate"));
-
         return new SessionTennisStats(
                 rs.getInt("games_won"),
                 rs.getInt("games_lost"),

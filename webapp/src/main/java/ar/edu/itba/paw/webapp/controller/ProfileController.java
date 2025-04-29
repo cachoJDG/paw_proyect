@@ -28,8 +28,7 @@ public class ProfileController {
         this.userService = userService;
     }
 
-    /** GET /profile/{id} */
-    @GetMapping("/{id}")
+    @RequestMapping(value = "/{id}", method = RequestMethod.GET)
     public ModelAndView showProfile(@PathVariable UUID id) {
         Optional<User> maybeUser = userService.findUserById(id);
         if (!maybeUser.isPresent()) {
@@ -56,8 +55,7 @@ public class ProfileController {
         return mav;
     }
 
-    /** POST /profile/{id}/password */
-    @PostMapping("/{id}/password")
+    @RequestMapping(value = "/{id}/password", method = RequestMethod.POST)
     public ModelAndView changePassword(@PathVariable UUID id,
                                        @Valid @ModelAttribute("userForm") UserForm form,
                                        BindingResult errors) {
@@ -75,8 +73,7 @@ public class ProfileController {
         return new ModelAndView("redirect:/profile/" + id);
     }
 
-    /** POST /profile/{id}/details */
-    @PostMapping("/{id}/details")
+    @RequestMapping(value = "/{id}/details", method = RequestMethod.POST)
     public ModelAndView updateDetails(@PathVariable UUID id,
                                       @Valid @ModelAttribute("userDetailsForm") UserDetailsForm form,
                                       BindingResult errors) {

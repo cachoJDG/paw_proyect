@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.EventsService;
-import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.interfaces.MailService;
-import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
@@ -35,9 +32,11 @@ public class EventsController {
     private static final int NO_WINNERS = 0;
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsController.class);
 
+
+
     @Autowired
     public EventsController(EventsService eventsService, SessionService sessionService, MailService mailService,
-            UserService userService) {
+                            UserService userService) {
         this.eventsService = eventsService;
         this.sessionService = sessionService;
         this.mailService = mailService;
@@ -115,8 +114,6 @@ public class EventsController {
                 .orElseThrow();
     }
 
-
-
     @RequestMapping(value = "/{eventId}/assignTeams", method = RequestMethod.GET)
     public ModelAndView assignTeams(@PathVariable long sessionId,
                                     @PathVariable long eventId) {
@@ -125,14 +122,36 @@ public class EventsController {
                 .addObject("sessionId", sessionId)
                 .addObject("eventId",   eventId);
 
-        Optional<PawAuthUser> authOpt = WebappUtils.getOptionalLoggedUser();
-        authOpt.ifPresent(auth -> sessionService.findSessionDetailsById(sessionId).ifPresent(sd -> {
-            TeamAssignment ta = eventsService.buildTeamAssignment(
-                    eventId, auth.getU_id(), sd.getSession().getSport());
+
+        Optional<PawAuthUser> loggedUserOpt = WebappUtils.getOptionalLoggedUser();
+        TeamAssignment ta = null;
+        TeamAssignment taWithTeams = null;
+
+        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
+        if (detailsOpt.isPresent() && loggedUserOpt.isPresent()) {
+            Session session = detailsOpt.get().getSession();
+            UUID userId = loggedUserOpt.get().getU_id();
+            ta = eventsService.buildTeamAssignment(eventId,userId, session.getSport());
+            taWithTeams = eventsService.buildTeamAssignmentWithTeams(eventId,userId, session.getSport());
+        }
+
+        loggedUserOpt.flatMap(user -> userService.findUserById(user.getU_id()))
+                .ifPresentOrElse(
+                        user -> mav.addObject("loggedUser", user),
+                        ()   -> mav.addObject("loggedUser", null)
+                );
+
+        eventsService.getEventDetails(eventId)
+                .ifPresent(e -> mav.addObject("event", e));
+
+        if (ta != null) {
             mav.addObject("team1", ta.getTeam1());
             mav.addObject("team2", ta.getTeam2());
             mav.addObject("unasigned", ta.getUnassigned());
-        }));
+            mav.addObject("team1WithStats", taWithTeams.getTeam1());
+            mav.addObject("team2WithStats", taWithTeams.getTeam2());
+            mav.addObject("unasignedWithStats", taWithTeams.getUnassigned());
+        }
 
         eventsService.getEventDetails(eventId).ifPresent(e -> mav.addObject("event", e));
         return mav;
