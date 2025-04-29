@@ -41,24 +41,26 @@ public class UserDaoImpl implements UserDao {
     //Should receive all fields (password... y toda la bola)
     @Override
     public Optional<User> create(final String username, final String password) {
-        Map<String, Object> values = Map.of("mail", username,"password", password);
+
         Optional<User> u = findByUsername(username);
         if(u.isPresent()){
             return Optional.empty();
         }
+        // Generate UUID in Java code instead of relying on database
+        UUID userId = UUID.randomUUID();
+        // Include the UUID in the insert values
+        Map<String, Object> values = Map.of(
+                "mail", username,
+                "password", password,
+                "u_id", userId.toString()
+        );
+        // Execute insert with explicit UUID
+        insertUser.execute(values);
+
+        // Return the new user with the UUID we generated
+        return Optional.of(new User(username, userId, password, null, null, null, null, null, 0));
 
 
-
-        KeyHolder keyHolder = insertUser.executeAndReturnKeyHolder(values);
-
-
-
-        // Extraemos la clave generada desde el mapa de claves
-        UUID uuidKey = (UUID) keyHolder.getKeys().get("u_id");
-
-
-
-        return Optional.of(new User(username, uuidKey, password, null, null, null, null, null, 0));
     }
 
 

@@ -24,6 +24,8 @@ public class EventsServiceImpl implements EventsService {
     private final UserService userService;
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsServiceImpl.class);
 
+
+    /// TODO no se usa el currentUserId
     @Override
     public TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId, Sports sports) {
         Map<Integer,List<User>> teams;
