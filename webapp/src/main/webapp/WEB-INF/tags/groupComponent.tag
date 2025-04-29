@@ -46,7 +46,16 @@
     </div>
 
     <c:choose>
+        <c:when test="${isCreator}">
+            <c:url value='/session/${sessionId}/add-people' var="addPeoplePath"/>
+            <form:form action="${addPeoplePath}" method="get" class="group-form">
+                <button type="submit" class="group-btn">
+                    <spring:message code="event.add.people" />
+                </button>
+            </form:form>
+        </c:when>
         <c:when test="${isUserInSession}">
+            <!-- No mostrar nada o podrías mostrar "Estás en el grupo" -->
         </c:when>
         <c:when test="${isSessionFull}">
             <button class="group-btn" disabled>
@@ -64,7 +73,8 @@
     </c:choose>
 
 
-        <%-- esto lo dejo por si se necesitan los botones --%>
+
+<%-- esto lo dejo por si se necesitan los botones --%>
             <%--
             <c:choose>
                 <c:when test="${isUserInSession}">
