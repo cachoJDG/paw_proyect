@@ -579,6 +579,37 @@ public class EventsDaoImpl implements EventsDao {
 
     }
 
+    @Override
+    public List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId) {
+        final String query = """
+        SELECT sfus.s_id,
+               sfus.u_id,
+               sfus.goals,
+               sfus.assists,
+               sfus.minutes_played,
+               sfus.yellow_cards,
+               sfus.red_cards,
+               sfus.participations,
+               sfus.wins,
+               sfus.defeats,
+               sfus.winrate
+        FROM sessionFootball_user_stats sfus
+        WHERE sfus.s_id = (
+            SELECT s_id
+            FROM event_sport
+            WHERE ev_id = ?
+        )
+    """;
+
+        return jdbcTemplate.query(
+                query,
+                new Object[]{eventId},
+                PersistanceUtils.SESSION_FOOTBALL_STATS_ROW_MAPPER
+        );
+    }
+
+
+
     @Deprecated
     @Override
     public List<UserWithStats<FootballEventStat>> getFootballEventUsersWithStats(long eventId) {

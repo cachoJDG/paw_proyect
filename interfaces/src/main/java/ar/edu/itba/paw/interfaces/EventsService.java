@@ -66,6 +66,8 @@ public interface EventsService {
 
     TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId, Sports sports);
 
+    TeamAssignment buildTeamAssignmentWithTeams(long eventId, UUID currentUserId, Sports sports);
+
     Map<Long,Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
     List<TennisEventStat> getTennisData(long eventId);
 }
