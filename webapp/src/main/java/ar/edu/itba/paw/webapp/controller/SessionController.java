@@ -9,7 +9,10 @@ import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 import ar.edu.itba.paw.webapp.form.FilterForm;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
+import ar.edu.itba.paw.webapp.form.user.UserInvitationForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
@@ -30,6 +33,9 @@ public class SessionController {
     private final UserService userService;
     private final MailService mailService;
     private final ImageService imageService;
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
+
 
     @Autowired
     public SessionController(final SessionService sessionService, final UserService userService,
@@ -139,6 +145,67 @@ public class SessionController {
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
+    // GET para abrir pantalla de invitar personas
+    @RequestMapping(value = "/{sessionId}/add-people", method = RequestMethod.GET)
+    public ModelAndView addPeopleToSession(@PathVariable("sessionId") final long sessionId) {
+        final ModelAndView mav = new ModelAndView("session/addPeople");
+
+        Optional<Session> sessionOptional = sessionService.findSessionById(sessionId);
+        if (sessionOptional.isEmpty()) {
+            // Manejo de error si no existe la sesión (podrías redirigir o lanzar error)
+            return new ModelAndView("redirect:/session/");
+        }
+
+        Session session = sessionOptional.get();
+
+        mav.addObject("userInvitationForm", new UserInvitationForm());
+        mav.addObject("sessionId", sessionId);
+
+        return mav;
+    }
+
+    // POST para invitar un usuario existente todo Mandarle el mail
+    @RequestMapping(value = "/{sessionId}/invite/existing/", method = RequestMethod.POST)
+    public ModelAndView inviteExistingUser(@ModelAttribute("userInvitationForm") @Valid UserInvitationForm form,
+                                           BindingResult errors,
+                                           @PathVariable String sessionId) {
+
+        final ModelAndView mav = new ModelAndView();
+
+        //Todo lo que pasa es que el validationForm esta pensado para el otro tipo que no tiene datos
+        if (errors.hasErrors()) {
+        LOGGER.warn("Validation errors inviting existing user {} to session {}", form.getEmail(), sessionId);
+        }
+
+        try {
+            UUID userId = userService.findUserByUsername(form.getEmail())
+                    .orElseThrow(() -> {
+                        LOGGER.warn("User not found with email {}", form.getEmail());
+                        return new UserNotfoundException();
+                    }).getU_id();
+
+            sessionService.joinSession(userId, Long.parseLong(sessionId));
+
+            return new ModelAndView("redirect:/session/" + sessionId + "/add-people");
+
+        } catch (Exception e) {
+            LOGGER.error("Error while adding existing user {} to session {}: {}", form.getEmail(), sessionId, e.getMessage(), e);
+            mav.setViewName("session/addPeople");
+            mav.addObject("userInvitationForm", form);
+            mav.addObject("inviteError", true);
+            return mav;
+        }
+    }
+
+
+    // POST para invitar un nuevo usuario
+    @RequestMapping(value = "/{sessionId}/invite/new/", method = RequestMethod.POST)
+    public ModelAndView inviteNewUser(@ModelAttribute("userInvitationForm") @Valid UserInvitationForm form, BindingResult errors, @PathVariable String sessionId) {
+
+        LOGGER.info("Entró correctamente al endpoint de inviteExistingUser para sessionId={}", sessionId);
+        return new ModelAndView("redirect:/session/");
+
+    }
 
 
 
