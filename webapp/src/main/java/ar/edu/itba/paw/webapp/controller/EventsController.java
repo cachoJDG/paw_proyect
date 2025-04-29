@@ -332,6 +332,8 @@ public class EventsController {
             User competitor = userService.findUserById(stats.getUser().getU_id())
                     .orElseThrow(() -> new IllegalArgumentException("User not found"));
             mailService.sendEventStatsEmail(competitor.getMail(), eventName, totalParticipants, sessionId, locale);
+
+            LOGGER.info("Sent email to user {} with stats for event {}", competitor.getU_id(), eventId);
         }
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/submitStats");
@@ -378,6 +380,27 @@ public class EventsController {
                 form.getAces(),
                 form.getDoubleFaults(),
                 form.getTeam());
+
+        Locale locale = LocaleContextHolder.getLocale();
+        if (locale == null) {
+            locale = Locale.getDefault();
+        }
+
+        String eventName = eventsService.findEventsBySessionId(sessionId).stream()
+                .filter(e -> e.getEv_id() == eventId)
+                .findFirst()
+                .map(e -> "Event at " + e.getLocation())
+                .orElse("Event " + eventId);
+
+        for (List<UserWithStats<? extends EventStat>> teamPlayers : peopleWithStats.values()) {
+            for (UserWithStats<? extends EventStat> player : teamPlayers) {
+                User competitor = userService.findUserById(player.getUser().getU_id())
+                        .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                mailService.sendEventStatsEmail(competitor.getMail(), eventName, teamPlayers.size(), sessionId, locale);
+                LOGGER.info("Sent email to user {} with stats for event {}", competitor.getU_id(), eventId);
+            }
+        }
+
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }

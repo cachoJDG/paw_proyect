@@ -144,7 +144,7 @@
                                 <spring:message code="session.filters.startdate" />
                             </form:label>
                             <div class="uk-form-controls">
-                                <form:input path="startDate" cssClass="uk-input" type="date" onkeydown="return false;"/>
+                                <form:input path="startDate" cssClass="uk-input" type="date" />
                             </div>
                         </div>
 
