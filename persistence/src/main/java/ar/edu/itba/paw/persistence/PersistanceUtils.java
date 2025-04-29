@@ -27,7 +27,7 @@ public class PersistanceUtils {
 
 
     public static final RowMapper<User> USER_MAPPER = (rs, rowNum) ->
-            new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),
+            new User(rs.getString("mail"), UUID.fromString(rs.getString("u_id")), rs.getString("password"),
                     rs.getString("firstname"), rs.getString("lastname"), rs.getObject("birthdate", java.time.LocalDate.class), rs.getString("gender"),
                     rs.getString("u_language"), rs.getLong("image_id"));
 

@@ -1,8 +1,4 @@
--- -----------------------------------------------------------------------------
--- HyperSQL (HSQLDB) DDL schema generated from PostgreSQL design
--- -----------------------------------------------------------------------------
 
--- Drop tables (in dependency order)
 DROP TABLE IF EXISTS event_tennis_stats;
 DROP TABLE IF EXISTS event_futbol_stats;
 DROP TABLE IF EXISTS event_sport;
@@ -13,7 +9,7 @@ DROP TABLE IF EXISTS user_accounts;
 
 -- User accounts table
 CREATE TABLE user_accounts (
-                               u_id varchar(36) DEFAULT suUUID() PRIMARY KEY,
+                               u_id UUID DEFAULT UUID() PRIMARY KEY,
                                firstname VARCHAR(50),
                                lastname VARCHAR(50),
                                birthdate DATE,
