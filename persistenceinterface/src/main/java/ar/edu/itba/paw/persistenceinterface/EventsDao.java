@@ -45,6 +45,9 @@ public interface EventsDao {
 
     List<UserWithStats<? extends EventStat>> getEventUsersWithStats(long eventId, Sports sports);
 
+    List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId);
+
+
     List<UserWithStats<FootballEventStat>> getFootballEventUsersWithStats(long eventId);
 
     List<UserWithStats<TennisEventStat>> getTennisEventUsersWithStats(long eventId);

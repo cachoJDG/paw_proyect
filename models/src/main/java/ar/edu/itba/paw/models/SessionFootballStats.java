@@ -30,6 +30,15 @@ public class SessionFootballStats extends SessionStats{
                 '}';
     }
 
+    public double getSkillScore() {
+        return getWinrate() * 0.8 +
+                goals * 0.1 +
+                assists * 0.05 -
+                yellow_cards * 0.5 -
+                red_cards * 1.5;
+    }
+
+
     public long getGoals() {
         return goals;
     }
