@@ -3,7 +3,10 @@
 <%@ attribute name="isCreator" type="java.lang.Boolean" %>
 <%@ attribute name="sport" type="ar.edu.itba.paw.models.Sports" %>
 <%@ attribute name="isAlreadyJoined" type="java.lang.Boolean" %>
+<%@ attribute name="duplicateEventForm" type="ar.edu.itba.paw.webapp.form.DuplicateEventForm" %>
 
+
+<%@ taglib prefix="components" tagdir="/WEB-INF/tags/Utils" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ tag language="java" pageEncoding="UTF-8" %>
@@ -12,6 +15,43 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <div class="event-card">
+    <div>
+        <c:if test="${isCreator}">
+            <!-- Three-dot menu in top right corner -->
+            <a href="">
+                <span uk-icon="icon: more-vertical; ratio: 0.8"></span></a>
+
+            <div uk-dropdown="mode: click;
+                        offset: 0;
+                        boundary: !.event-card;
+                        pos: top-right;
+                        animation: uk-animation-slide-bottom-small">
+                <ul class="uk-nav uk-dropdown-nav">
+                    <li>
+                        <a href="<c:url value='/session/${sessionId}/events/${event.ev_id}/edit'/>">
+                            <span uk-icon="icon: pencil; ratio: 0.8"></span>
+                            <spring:message code="event.edit"/>
+                        </a>
+                    </li>
+                    <li class="uk-nav-divider"></li>
+                    <li>
+                        <a href="#cancel-modal-${event.ev_id}" uk-toggle>
+                            <span uk-icon="icon: trash; ratio: 0.8"></span>
+                            <spring:message code="event.cancel"/>
+                        </a>
+                    </li>
+                    <li class="uk-nav-divider"></li>
+                    <li>
+                        <a href="#duplicate-modal-${event.ev_id}" uk-toggle>
+                            <span uk-icon="icon: copy; ratio: 0.8"></span>
+                            <spring:message code="event.duplicate"/>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+        </c:if>
+    </div>
     <div class="event-card-header">
         <h2>
             <fmt:parseDate value="${event.scheduled_at}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
@@ -100,18 +140,6 @@
 
             </c:choose>
 
-            <c:if test="${isCreator}">
-                <div class="dropdown">
-                    <details class="dropdown-details">
-                        <summary class="dropdown-toggle">⋮</summary>
-                        <div class="dropdown-menu">
-                            <button class="dropdown-item">
-                                <spring:message code="event.cancel"/>
-                            </button>
-                        </div>
-                    </details>
-                </div>
-            </c:if>
 
         </div>
     </div>
@@ -128,7 +156,88 @@
                     code="event.winning.team"/>: </strong><c:out value="${event.win_team}"/></p>
         </c:if>
     </div>
+
+    <%-- Uso del tag de modal reutilizable --%>
+    <components:confirmationModal
+            id="cancel-modal-${event.ev_id}"
+            titleKey="event.cancel.confirm.title"
+            messageKey="event.cancel.confirm.message"
+            confirmKey="event.cancel.confirm.accept"
+            cancelKey="event.cancel.confirm.cancel"
+            confirmUrl="/session/${sessionId}/events/${event.ev_id}/cancel"/>
+
+
+
+
+    <div id="duplicate-modal-${event.ev_id}" uk-modal>
+        <div class="uk-modal-dialog uk-modal-body uk-border-rounded">
+            <h2 class="uk-modal-title text-primary-color"><spring:message code="event.duplicate.title"/></h2>
+            <p><spring:message code="event.duplicate.specify.date"/></p>
+            <c:url value="/session/${sessionId}/events/${event.ev_id}/duplicate" var="postPath"/>
+            <form:form modelAttribute="duplicateEventForm" method="post" action="${postPath}">
+
+
+                <!-- Date and Time -->
+                <div class="uk-margin">
+                    <form:label path="scheduledAt" cssClass="uk-form-label">
+                        <spring:message code="event.create.form.date" />
+                    </form:label>
+                    <div class="uk-form-controls">
+                        <div class="uk-inline uk-width-1-1">
+                            <form:input type="datetime-local" path="scheduledAt" step="600" cssClass="uk-input" />
+                        </div>
+                        <form:errors path="scheduledAt" cssClass="uk-text-danger uk-text-small" element="p" />
+                    </div>
+                </div>
+
+                <div class="uk-text-right">
+                    <button class="uk-button uk-button-default uk-modal-close" type="button">
+                        <spring:message code="event.duplicate.cancel"/>
+                    </button>
+                    <button type="submit"
+                            class="uk-button primary-color on-primary-color primary-color-hover">
+                        <spring:message code="event.duplicate.submit"/>
+                    </button>
+                </div>
+            </form:form>
+        </div>
+    </div>
+
 </div>
 
+<script>
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Attach to all duplicate modals
+        document.querySelectorAll('[id^="duplicate-modal-"]').forEach(function(modal) {
+            const dateInput = modal.querySelector('input[name="scheduledAt"]');
+        dateInput.addEventListener('change', () => {
+            const date = new Date(dateInput.value);
+
+            if (!isNaN(date.getTime())) {
+                let minutes = date.getMinutes();
+                let remainder = minutes % 10;
+
+                if (remainder !== 0) {
+                    if (remainder < 5) {
+                        minutes -= remainder;
+                    } else {
+                        minutes += (10 - remainder);
+                    }
+
+                    date.setMinutes(minutes);
+                    date.setSeconds(0);
+                    date.setMilliseconds(0);
+
+                    const offsetMinutes = date.getTimezoneOffset();
+                    date.setMinutes(date.getMinutes() - offsetMinutes);
+                    dateInput.value = date.toISOString().slice(0, 16);
+                }
+            }
+        });
+    });
+    });
+</script>
 
 
