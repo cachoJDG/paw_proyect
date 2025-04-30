@@ -42,7 +42,8 @@ public interface SessionService {
 
     List<SessionStats> getSessionStats(long sessionId);
 
-    <T extends SessionStats> List<UserWithSessionStats<T>> getSessionStatsWithUser(long sessionId);
+     List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId);
 
+    List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup);
 
 }

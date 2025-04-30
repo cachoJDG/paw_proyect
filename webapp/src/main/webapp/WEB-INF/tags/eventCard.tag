@@ -119,7 +119,7 @@
     <div class="event-details">
         <p><strong>🕒</strong>
             <fmt:parseDate value="${event.scheduled_at}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
-            <fmt:formatDate value="${parsedDate}" pattern="d 'de' MMMM 'a las' HH:mm "/>
+            <fmt:formatDate value="${parsedDate}" type="time" timeStyle="short"/>
         </p>
         <p><strong>📍</strong> <c:out value="${event.location}"/></p>
         <p><strong>👥</strong> <c:out value="${event.participants}"/>/<c:out value="${event.max_participants}"/></p>

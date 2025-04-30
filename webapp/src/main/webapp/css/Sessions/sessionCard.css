@@ -72,18 +72,39 @@
 
 }
 
-/* Estilo para el mensaje de no sesiones */
 .no-sessions-message {
-    font-size: 1.5em;
-    color: #ecf0f1;
+    font-size: 1.2em;
+    color: #1b264f;
     text-align: center;
-    margin: 30px auto;
-    padding: 25px;
-    background: linear-gradient(135deg, #2c3e50, #34495e);
-    border-radius: 10px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    max-width: 600px;
+    margin: 40px auto;
+    padding: 30px;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(87, 108, 168, 0.15);
+    border: 1px solid rgba(87, 108, 168, 0.08);
+    max-width: 700px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.no-sessions-message::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #1b264f, #576ca8);
+}
+
+.no-sessions-message span[uk-icon] {
+    font-size: 2.5rem;
+    color: #576ca8;
+    margin-bottom: 10px;
 }
 
 /* Mejorar la apariencia de las imágenes */

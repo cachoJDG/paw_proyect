@@ -21,14 +21,20 @@ public class WebappUtils {
 
 
     public static Optional<PawAuthUser> getOptionalLoggedUser() {
-        Object o = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        if(o instanceof PawAuthUser) {
-            return Optional.of((PawAuthUser) o);
-        }
-        else {
+        var context = SecurityContextHolder.getContext();
+        if (context == null) return Optional.empty();
+
+        var authentication = context.getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated()) return Optional.empty();
+
+        Object principal = authentication.getPrincipal();
+        if (principal instanceof PawAuthUser) {
+            return Optional.of((PawAuthUser) principal);
+        } else {
             return Optional.empty();
         }
     }
+
 
     public static Function<List<String>, Map<Integer,List<UUID>>> getTeamsMapper() {
         return teams -> {

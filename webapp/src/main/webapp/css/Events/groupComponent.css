@@ -100,10 +100,6 @@
     transition: all 0.3s ease;
 }
 
-.group-image-container:hover .image-upload-overlay {
-    opacity: 1;
-}
-
 .image-upload-overlay {
     position: absolute;
     bottom: 10px;
@@ -112,7 +108,7 @@
     padding: 8px;
     border-radius: 50%;
     cursor: pointer;
-    opacity: 0;
+    opacity: 1;  /* button always visible */
     transition: all 0.3s ease;
 }
 

@@ -52,7 +52,6 @@
                 </form:label>
                 <div class="uk-form-controls">
                     <div class="uk-inline uk-width-1-1">
-                        <span class="uk-form-icon" uk-icon="icon: calendar"></span>
                         <form:input type="datetime-local" path="scheduledAt" step="600" cssClass="uk-input" />
                     </div>
                     <form:errors path="scheduledAt" cssClass="uk-text-danger uk-text-small" element="p" />

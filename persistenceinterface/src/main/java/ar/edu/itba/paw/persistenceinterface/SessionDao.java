@@ -31,9 +31,9 @@ public interface SessionDao {
 //
 //    List<UserWithSessionStats> getFootballSessionStatsWithUser(long sessionId);
 
-    List<SessionStats> getSessionStats(long sessionId);
+    List<SessionStats> getSessionStats(long sessionId, Sports sport);
 
-    List<UserWithSessionStats> getSessionStatsWithUser(long sessionId);
+    List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport);
 
     List<SessionStats> getSessionFootballStats(long sessionId);
 
@@ -42,4 +42,7 @@ public interface SessionDao {
     List<SessionStats> getSessionTennisStats(long sessionId);
 
     List<UserWithSessionStats<SessionTennisStats>> getSessionTennisStatsWithUser(long sessionId);
+
+    List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup);
+
 }

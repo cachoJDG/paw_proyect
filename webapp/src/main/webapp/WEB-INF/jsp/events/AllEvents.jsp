@@ -13,12 +13,14 @@
         <spring:message code="events.title"/>
     </title>
 
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/allEvents.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/events.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/Components/buttons.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/groupComponent.css"/>
+
+    <link rel="stylesheet" href="<c:url value='/css/Events/allEvents.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/Events/events.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/Events/groupComponent.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/global.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/Layout/header.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/Utils/Components/buttons.css'/>"/>
+
     <!-- UIkit CSS -->
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css"/>
@@ -70,6 +72,14 @@
                     <div>
                         <div class="events-content">
                             <div class="events-grid">
+                                <c:if test="${empty events}">
+                                    <div class="uk-alert-primary uk-width-1-1 uk-margin-medium-top uk-margin-medium-bottom" uk-alert>
+                                        <p class="uk-text-center">
+                                            <span uk-icon="icon: info"></span>
+                                            <spring:message code="events.noEvents"/>
+                                        </p>
+                                    </div>
+                                </c:if>
                                 <c:forEach var="event" items="${events}">
                                     <t:eventCard event="${event}" sessionId="${sessionId}" canJoin="${isUserInSession}" isAlreadyJoined="${events_joined_by_user.get(event.ev_id)}"
                                     isCreator="${isCreator}" sport="${s_sport}" />

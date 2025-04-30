@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.form.user.UserDetailsForm;
@@ -7,12 +8,14 @@ import ar.edu.itba.paw.webapp.form.user.UserForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,15 +24,16 @@ import java.util.UUID;
 public class ProfileController {
 
     private final UserService userService;
+    private final MailService mailService;
     private static final Logger LOGGER = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
-    public ProfileController(final UserService userService) {
+    public ProfileController(final UserService userService, final MailService mailService) {
         this.userService = userService;
+        this.mailService = mailService;
     }
 
-    /** GET /profile/{id} */
-    @GetMapping("/{id}")
+    @RequestMapping(value = "/{id}", method = RequestMethod.GET)
     public ModelAndView showProfile(@PathVariable UUID id) {
         Optional<User> maybeUser = userService.findUserById(id);
         if (!maybeUser.isPresent()) {
@@ -56,8 +60,7 @@ public class ProfileController {
         return mav;
     }
 
-    /** POST /profile/{id}/password */
-    @PostMapping("/{id}/password")
+    @RequestMapping(value = "/{id}/password", method = RequestMethod.POST)
     public ModelAndView changePassword(@PathVariable UUID id,
                                        @Valid @ModelAttribute("userForm") UserForm form,
                                        BindingResult errors) {
@@ -71,12 +74,18 @@ public class ProfileController {
         LOGGER.error("Changing password for user {}", id);
 
         userService.updatePassword(id, form.getPassword());
+
+        Locale locale = LocaleContextHolder.getLocale();
+
+        User user = userService.findUserById(id).orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        mailService.sendPasswordChangeEmail(user.getMail(), locale);
+
         // En caso de éxito, redirigimos al GET del perfil
         return new ModelAndView("redirect:/profile/" + id);
     }
 
-    /** POST /profile/{id}/details */
-    @PostMapping("/{id}/details")
+    @RequestMapping(value = "/{id}/details", method = RequestMethod.POST)
     public ModelAndView updateDetails(@PathVariable UUID id,
                                       @Valid @ModelAttribute("userDetailsForm") UserDetailsForm form,
                                       BindingResult errors) {
