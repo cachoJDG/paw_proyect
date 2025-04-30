@@ -2,95 +2,145 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
-
+<%@ taglib prefix="l" tagdir="/WEB-INF/tags/layout" %>
 
 <!DOCTYPE html>
-<html>
+<html class="background-color">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8"/>
     <title><spring:message code="invite.users.title"/></title>
-    <link rel="stylesheet" href="<c:url value='/css/global.css'/>">
-    <link rel="stylesheet" href="<c:url value='/css/invite-users.css'/>">
-    <script src="https://cdn.jsdelivr.net/npm/uikit@3.7.6/dist/js/uikit.min.js"></script>
+
+    <link rel="stylesheet" href="<c:url value='/css/global.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/Layout/header.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/invite-users.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/Utils/Components/buttons.css'/>"/>
+
+
+    <!-- UIkit CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css"/>
 </head>
-<body class="background-color">
-<div class="container">
-    <h1 class="on-background"><spring:message code="invite.users.header"/></h1>
+<body>
+<l:header user="${loggedUser}"/>
 
-    <div class="tab-container">
-        <ul class="tab-list" uk-tab>
-            <li class="tab-item active"><a href="#" onclick="showTab('existing-user')"><spring:message code="invite.users.existing"/></a></li>
-            <li class="tab-item"><a href="#" onclick="showTab('new-user')"><spring:message code="invite.users.new"/></a></li>
-        </ul>
 
-        <div class="tab-content">
-            <!-- Tab para usuarios existentes -->
-            <div id="existing-user" class="tab-pane active">
-                <c:url var="inviteExistingUrl" value="/session/${sessionId}/invite/existing/" />
-                <form:form action="${inviteExistingUrl}" method="post" modelAttribute="userInvitationForm">
-                    <form:hidden path="name"/>
-                    <form:hidden path="message"/>
-                    <div class="form-group">
-                        <label for="email" class="on-background"><spring:message code="invite.users.email"/>:</label>
-                        <form:input path="email" id="email" type="email" required="true" cssClass="form-control"/>
-                    </div>
-                    <div class="form-group">
-                        <button type="submit" class="btn primary-color on-primary-color">
-                            <spring:message code="invite.users.send"/>
-                        </button>
-                    </div>
-                </form:form>
-            </div>
 
-            <!-- Tab para usuarios nuevos -->
-            <div id="new-user" class="tab-pane">
-                <c:url var="inviteNewUrl" value="/session/${sessionId}/invite/new/" />
-                <form:form action="${inviteNewUrl}" method="post" modelAttribute="userInvitationForm">
-                    <div class="form-group">
-                        <label for="name" class="on-background"><spring:message code="invite.users.name"/>:</label>
-                        <form:input path="name" id="name" required="true" cssClass="form-control"/>
-                    </div>
-                    <div class="form-group">
-                        <label for="newEmail" class="on-background"><spring:message code="invite.users.email"/>:</label>
-                        <form:input path="email" id="newEmail" type="email" required="true" cssClass="form-control"/>
-                    </div>
-                    <div class="form-group">
-                        <label for="message" class="on-background"><spring:message code="invite.users.message"/>:</label>
-                        <form:textarea path="message" id="message" rows="4" cssClass="form-control"/>
-                    </div>
-                    <div class="form-group">
-                        <button type="submit" class="btn primary-color on-primary-color">
-                            <spring:message code="invite.users.send"/>
-                        </button>
-                    </div>
-                </form:form>
-            </div>
-        </div>
+<div class="uk-container uk-margin-large-top">
+
+
+    <c:url var="sessionsUrl" value="/session/${sessionId}/events/" />
+
+    <div class="back-button-container">
+        <a href="${sessionsUrl}"
+           class="back-button">
+            <span uk-icon="icon: arrow-left"></span>
+        </a>
+        <h1 class="session-title uk-margin-auto">
+            <c:out value="${s_name}"/>
+        </h1>
     </div>
+
+    <h1 class="uk-heading-line uk-text-center"><span><spring:message code="invite.users.header"/></span></h1>
+
+    <!-- Pestañas UIkit -->
+    <ul class="uk-tab uk-tab-pill uk-flex-center" uk-tab>
+        <li class="uk-active"><a><spring:message code="invite.users.existing"/></a></li>
+        <li><a><spring:message code="invite.users.new"/></a></li>
+    </ul>
+
+    <!-- Contenido -->
+    <ul class="uk-switcher uk-margin">
+        <!-- EXISTING USER -->
+        <li>
+            <c:url var="inviteExistingUrl" value="/session/${sessionId}/invite/existing/"/>
+            <form:form action="${inviteExistingUrl}"
+                       method="post"
+                       modelAttribute="userInvitationForm"
+                       cssClass="uk-form-stacked uk-width-1-2@m uk-align-center">
+
+                <form:hidden path="name"/>
+                <form:hidden path="message"/>
+
+                <div class="uk-margin">
+                    <label class="uk-form-label" for="email">
+                        <spring:message code="invite.users.email"/>
+                    </label>
+                    <div class="uk-form-controls">
+                        <form:input path="email"
+                                    id="email"
+                                    type="email"
+                                    required="true"
+                                    cssClass="uk-input"/>
+                    </div>
+                </div>
+
+                <div class="uk-text-center uk-margin">
+                    <button type="submit"
+                            class="uk-button uk-button-primary uk-width-1-1@s uk-width-1-2@m">
+                        <spring:message code="invite.users.send"/>
+                    </button>
+                </div>
+            </form:form>
+        </li>
+
+        <!-- NEW USER -->
+        <li>
+            <c:url var="inviteNewUrl" value="/session/${sessionId}/invite/new/"/>
+            <form:form action="${inviteNewUrl}"
+                       method="post"
+                       modelAttribute="userInvitationForm"
+                       cssClass="uk-form-stacked uk-width-1-2@m uk-align-center">
+
+                <div class="uk-margin">
+                    <label class="uk-form-label" for="name">
+                        <spring:message code="invite.users.name"/>
+                    </label>
+                    <div class="uk-form-controls">
+                        <form:input path="name"
+                                    id="name"
+                                    required="true"
+                                    cssClass="uk-input"/>
+                    </div>
+                </div>
+
+                <div class="uk-margin">
+                    <label class="uk-form-label" for="newEmail">
+                        <spring:message code="invite.users.email"/>
+                    </label>
+                    <div class="uk-form-controls">
+                        <form:input path="email"
+                                    id="newEmail"
+                                    type="email"
+                                    required="true"
+                                    cssClass="uk-input"/>
+                    </div>
+                </div>
+
+                <div class="uk-margin">
+                    <label class="uk-form-label" for="message">
+                        <spring:message code="invite.users.message"/>
+                    </label>
+                    <div class="uk-form-controls">
+                        <form:textarea path="message"
+                                       id="message"
+                                       rows="4"
+                                       cssClass="uk-textarea"/>
+                    </div>
+                </div>
+
+                <div class="uk-text-center uk-margin">
+                    <button type="submit"
+                            class="uk-button uk-button-primary uk-width-1-1@s uk-width-1-2@m">
+                        <spring:message code="invite.users.send"/>
+                    </button>
+                </div>
+            </form:form>
+        </li>
+    </ul>
 </div>
 
-<script>
-    function showTab(tabId) {
-        var tabPanes = document.getElementsByClassName('tab-pane');
-        for (var i = 0; i < tabPanes.length; i++) {
-            tabPanes[i].classList.remove('active');
-        }
+<!-- UIkit JS -->
+<script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 
-        document.getElementById(tabId).classList.add('active');
-
-        var tabItems = document.getElementsByClassName('tab-item');
-        for (var i = 0; i < tabItems.length; i++) {
-            tabItems[i].classList.remove('active');
-        }
-
-        if (tabId === 'existing-user') {
-            tabItems[0].classList.add('active');
-        } else {
-            tabItems[1].classList.add('active');
-        }
-
-        return false;
-    }
-</script>
 </body>
 </html>
