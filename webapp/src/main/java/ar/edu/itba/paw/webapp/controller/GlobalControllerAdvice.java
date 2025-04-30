@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.slf4j.Logger;
@@ -41,10 +42,11 @@ public class GlobalControllerAdvice {
     /** Inyecta siempre el usuario logueado (o null) con la key 'loggedUser'.  */
     @ModelAttribute("loggedUser")
     public User injectLoggedUser() {
-        Optional<UUID> loggedUserId = WebappUtils.getOptionalLoggedUser()
-                .map(u -> u.getU_id());
-        return loggedUserId.flatMap(userService::findUserById)
-                .orElse(null);   //  disponible en todas las vistas
+        Optional<PawAuthUser> maybeAuth = WebappUtils.getOptionalLoggedUser();
+        if (maybeAuth.isEmpty()) {
+            return null;
+        }
+        return userService.findUserById(maybeAuth.get().getU_id()).orElse(null);
     }
 
     /** Útil en JSP para saber si hay sesión iniciada. */

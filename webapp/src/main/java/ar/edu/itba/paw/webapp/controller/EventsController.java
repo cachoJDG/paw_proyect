@@ -44,9 +44,7 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/", method = RequestMethod.GET)
-    public ModelAndView listEvents(@PathVariable("sessionId") long sessionId,
-                                   @RequestParam(value = "error", required = false) String error) {
-
+    public ModelAndView listEvents(@PathVariable("sessionId") long sessionId, @RequestParam(value = "error", required = false) String error) {
         ModelAndView mav = new ModelAndView("events/AllEvents");
         if (error != null) mav.addObject("error", error);
 
@@ -59,24 +57,23 @@ public class EventsController {
 
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
         mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId));
-        mav.addObject("playersList",  sessionService.getSesionParticipants(sessionId));
+        mav.addObject("playersList", sessionService.getSesionParticipants(sessionId));
 
         sessionService.findSessionDetailsById(sessionId).ifPresent(details -> {
             Session s = details.getSession();
-            mav.addObject("s_location",    s.getLocation());
-            mav.addObject("s_date_created",s.getDate_created());
-            mav.addObject("s_maxPlayers",  s.getMax_players());
+            mav.addObject("s_location", s.getLocation());
+            mav.addObject("s_date_created", s.getDate_created());
+            mav.addObject("s_maxPlayers", s.getMax_players());
             mav.addObject("s_description", s.getDescription());
-            mav.addObject("s_players",     s.getCurrent_players());
-            mav.addObject("s_name",        s.getGroupName());
+            mav.addObject("s_players", s.getCurrent_players());
+            mav.addObject("s_name", s.getGroupName());
             mav.addObject("isSessionFull", s.getCurrent_players() == s.getMax_players());
             mav.addObject("s_sport",       s.getSport().toString());
             mav.addObject("s_userWithStats",
                     sessionService.getSessionStatsWithUser(sessionId));
         });
 
-        mav.addObject("currentTimeStr",
-                new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        mav.addObject("currentTimeStr", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         return mav;
     }
 
