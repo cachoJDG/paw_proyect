@@ -75,7 +75,7 @@
 
                 <div class="uk-text-center uk-margin">
                     <button type="submit"
-                            class="uk-button uk-button-primary uk-width-1-1@s uk-width-1-2@m">
+                            class="uk-button primary-color on-primary-color primary-color-hover">
                         <spring:message code="invite.users.send"/>
                     </button>
                 </div>
@@ -129,7 +129,7 @@
 
                 <div class="uk-text-center uk-margin">
                     <button type="submit"
-                            class="uk-button uk-button-primary uk-width-1-1@s uk-width-1-2@m">
+                            class="uk-button primary-color on-primary-color primary-color-hover">
                         <spring:message code="invite.users.send"/>
                     </button>
                 </div>
