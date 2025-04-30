@@ -13,12 +13,14 @@
         <spring:message code="events.title"/>
     </title>
 
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/allEvents.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/events.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/Components/buttons.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/groupComponent.css"/>
+
+    <link rel="stylesheet" href="<c:url value='/css/Events/allEvents.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/Events/events.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/Events/groupComponent.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/global.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/Layout/header.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/Utils/Components/buttons.css'/>"/>
+
     <!-- UIkit CSS -->
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css"/>
