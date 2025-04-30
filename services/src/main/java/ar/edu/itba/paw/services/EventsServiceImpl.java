@@ -171,10 +171,7 @@ public class EventsServiceImpl implements EventsService {
         eventsDao.addUserToEvent(eventId, uId, sports);
     }
 
-    @Override
-    public void addUserToEvent(long eventId, UUID uId) {
-        getEventDetails(eventId).ifPresent(eventDetails -> addUserToEvent(eventId, eventDetails.getS_id(),uId));
-    }
+
 
     @Override
     public void addUserToEvent(long eventId, long sessionId, UUID uId) {
@@ -362,6 +359,17 @@ public class EventsServiceImpl implements EventsService {
     @Override
     public List<TennisEventStat> getTennisData(long eventId){
         return eventsDao.getTennisInfo(eventId);
+    }
+
+    @Override
+    public void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId,UUID userId) {
+        Events e = eventsDao.getEvent(eventId).orElseThrow();
+        Optional<Events> newEvent = createEvents(sessionId,scheduledAtAsTimestamp,e.getLocation(),e.getMax_participants(),0);
+        if(newEvent.isEmpty()){
+            LOGGER.error("Error creating new event");
+            throw new RuntimeException("Error creating new event");
+        }
+        addUserToEvent(newEvent.get().getEv_id(),sessionId,userId);
     }
 
 
