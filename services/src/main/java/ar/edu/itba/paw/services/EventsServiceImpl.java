@@ -146,6 +146,13 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
+    public String getEventLocation(long eventId) {
+        return getEventDetails(eventId)
+                .map(Events::getLocation)
+                .orElse("Unknown Location");
+    }
+
+    @Override
     public boolean isValidEvent(long eventId, long sessionId) {
         Sports s = sessionService.findSessionById(sessionId)
                 .map(Session::getSport)

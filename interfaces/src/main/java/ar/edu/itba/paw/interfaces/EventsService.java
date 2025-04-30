@@ -20,6 +20,8 @@ public interface EventsService {
 
     Integer getPlayersJoined(long sessionId);
 
+    String getEventLocation(long eventId);
+
     boolean isValidEvent(long eventId, long sessionId);
 
     void addUserToEvent(long eventId, UUID uId, Sports sports);

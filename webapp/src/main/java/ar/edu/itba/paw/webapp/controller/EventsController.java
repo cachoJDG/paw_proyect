@@ -313,10 +313,7 @@ public class EventsController {
         // Calculate total participants and average score
         int totalParticipants = allStats.size();
 
-        String eventLocation = eventsService.getEventDetails(eventId)
-                .map(Events::getLocation)
-                .orElse("Unknown Location");
-
+        String eventLocation = eventsService.getEventLocation(eventId);
 
         Locale locale = LocaleContextHolder.getLocale();
         if (locale == null) {
@@ -380,9 +377,7 @@ public class EventsController {
             locale = Locale.getDefault();
         }
 
-        String eventLocation = eventsService.getEventDetails(eventId)
-                .map(Events::getLocation)
-                .orElse("Unknown Location");
+        String eventLocation = eventsService.getEventLocation(eventId);
 
         for (List<UserWithStats<? extends EventStat>> teamPlayers : peopleWithStats.values()) {
             for (UserWithStats<? extends EventStat> player : teamPlayers) {
