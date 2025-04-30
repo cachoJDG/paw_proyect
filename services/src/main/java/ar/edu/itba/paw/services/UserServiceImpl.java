@@ -55,5 +55,9 @@ public class UserServiceImpl implements UserService {
 
     }
 
+    @Override
+    public String getLanguage(UUID id) {
+        return userDao.getLanguage(id);
+    }
 
 }

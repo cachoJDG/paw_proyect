@@ -17,4 +17,6 @@ public interface UserDao {
     boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String gender, String language);
 
     boolean updatePassword(UUID id, String encode);
+
+    String getLanguage(UUID id);
 }

@@ -252,15 +252,17 @@ public class EventsController {
             List<User> competitors = sessionService.getSesionParticipants(sessionId);
             /// TODO esto de iterar aca me da un poco de miedo
 
-            Locale locale = LocaleContextHolder.getLocale();
-            if (locale == null) {
-                locale = Locale.getDefault();
-            }
+            // Locale locale = LocaleContextHolder.getLocale();
 
             for (User competitor : competitors) {
+                // Obtenemos el idioma del usuario y lo formateamos a Locale
+                String userLanguage = userService.getLanguage(competitor.getU_id());
+                Locale locale = new Locale(userLanguage);
+
                 mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
                         form.getScheduledAt(), form.getMax_participants(), sessionId, locale);
             }
+
             LOGGER.info("Created event for session {} with id {}", sessionId, e.get().getEv_id());
             eventsService.addUserToEvent(e.get().getEv_id(), WebappUtils.getLoggedUser().getU_id());
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");
@@ -312,15 +314,17 @@ public class EventsController {
 
         String eventLocation = eventsService.getEventLocation(eventId);
 
-        Locale locale = LocaleContextHolder.getLocale();
-        if (locale == null) {
-            locale = Locale.getDefault();
-        }
+        //Locale locale = LocaleContextHolder.getLocale();
 
         // Send email to the event players
         for (UserWithStats<FootballEventStat> stats : allStats) {
             User competitor = userService.findUserById(stats.getUser().getU_id())
                     .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+            // Obtenemos el idioma del usuario y lo formateamos a Locale
+            String userLanguage = userService.getLanguage(competitor.getU_id());
+            Locale locale = new Locale(userLanguage);
+
             mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, totalParticipants, sessionId, locale);
         }
 
@@ -369,10 +373,7 @@ public class EventsController {
                 form.getDoubleFaults(),
                 form.getTeam());
 
-        Locale locale = LocaleContextHolder.getLocale();
-        if (locale == null) {
-            locale = Locale.getDefault();
-        }
+        //Locale locale = LocaleContextHolder.getLocale();
 
         String eventLocation = eventsService.getEventLocation(eventId);
 
@@ -380,10 +381,14 @@ public class EventsController {
             for (UserWithStats<? extends EventStat> player : teamPlayers) {
                 User competitor = userService.findUserById(player.getUser().getU_id())
                         .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+                // Obtenemos el idioma del usuario y lo formateamos a Locale
+                String userLanguage = userService.getLanguage(competitor.getU_id());
+                Locale locale = new Locale(userLanguage);
+
                 mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, teamPlayers.size(), sessionId, locale);
             }
         }
-
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }

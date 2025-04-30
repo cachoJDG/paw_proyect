@@ -20,4 +20,6 @@ public interface UserService {
 
     /** Cambia la contraseña. */
     boolean updatePassword(UUID id, String newPassword);
+
+    String getLanguage(UUID id);
 }

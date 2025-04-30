@@ -129,4 +129,10 @@ public class UserDaoImpl implements UserDao {
 
     }
 
+    public String getLanguage(UUID id) {
+        String sql = "SELECT u_language FROM user_accounts WHERE u_id = ?";
+        String userLanguage = jdbcTemplate.queryForObject(sql, new Object[]{id}, String.class);
+        return userLanguage;
+    }
+
 }
