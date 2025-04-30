@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
+import ar.edu.itba.paw.webapp.form.DuplicateEventForm;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
 import ar.edu.itba.paw.webapp.form.FStatsForm;
 import ar.edu.itba.paw.webapp.form.TStatsForm;
@@ -47,7 +48,7 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/", method = RequestMethod.GET)
-    public ModelAndView listEvents(@ModelAttribute("eventCreateForm") final EventsCreateForm form,
+    public ModelAndView listEvents(@ModelAttribute("duplicateEventForm") final DuplicateEventForm duplicateEventForm,
                                    @PathVariable("sessionId") long sessionId,
                                    @RequestParam(value = "error", required = false) String error) {
 
@@ -80,8 +81,24 @@ public class EventsController {
                     sessionService.getSessionStatsWithUser(sessionId));
         });
 
+
         mav.addObject("currentTimeStr", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         return mav;
+    }
+
+    @PostMapping("/{eventId}/duplicate")
+    public ModelAndView duplicateEvent(@PathVariable("sessionId") long sessionId,@PathVariable("eventId") long eventId,
+                                       @Valid @ModelAttribute("duplicateEventForm") DuplicateEventForm form,
+                                       BindingResult bindingResult) {
+        if (bindingResult.hasErrors()) {
+            return listEvents(form, sessionId,"event.duplicate.error");
+        }
+
+        /// TODO, Se que gago hizo el GlobalControllerAdvice que ya le inyecta el logged User, pero no se
+        /// Como agarrarlo desde aca para pasarselo a la funcion de service
+
+        eventsService.duplicateEvent(eventId, form.getScheduledAtAsTimestamp(), sessionId, WebappUtils.getLoggedUser().getU_id());
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
     @GetMapping("/{eventId}/edit")
@@ -112,6 +129,16 @@ public class EventsController {
         return mav;
     }
 
+    @PostMapping("/{eventId}/edit")
+    public ModelAndView editEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
+                                  @Valid @ModelAttribute("eventCreateForm") EventsCreateForm form,
+                                  BindingResult bindingResult){
+        if(bindingResult.hasErrors()){
+            return editEvent(sessionId, eventId);
+        }
+        return null;
+    }
+
     private Optional<PawAuthUser> getPawAuthUser(long sessionId, ModelAndView mav) {
         Optional<PawAuthUser> authOpt = WebappUtils.getOptionalLoggedUser();
         authOpt.ifPresent(auth -> {
@@ -131,7 +158,7 @@ public class EventsController {
                                  @PathVariable("eventId") long eventId) {
         if (!eventsService.isValidEvent(eventId, sessionId)) {
             LOGGER.info("EVENTO NO ES VALIDO CON ID {}", eventId);
-            return new ModelAndView("redirect:/session/{sessionId}/events/?error=invalidEvent");
+            return new ModelAndView("redirect:/session/{sessionId}/events/?error=event.error.invalid");
         }
         LOGGER.info("NO ANDA BIEN, EVENTO VALIDO CON ID {}",eventId);
 //        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
@@ -284,6 +311,9 @@ public class EventsController {
                 return mav;
             }
 
+            /// TODO crear evento y unirse DESDE EL CONTROLLER me parece
+        /// que es logica de negocios
+
             Optional<Events> e = eventsService.createEvents(sessionId, eventTimestamp, form.getLocation(), form.getMax_participants(),
                     NO_WINNERS);
 
@@ -300,7 +330,7 @@ public class EventsController {
                         form.getScheduledAt(), form.getMax_participants(), sessionId, locale);
             }
             LOGGER.info("Created event for session {} with id {}", sessionId, e.get().getEv_id());
-            eventsService.addUserToEvent(e.get().getEv_id(), WebappUtils.getLoggedUser().getU_id());
+            eventsService.addUserToEvent(e.get().getEv_id(),sessionId, WebappUtils.getLoggedUser().getU_id());
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");
         }
         catch (Exception e) {

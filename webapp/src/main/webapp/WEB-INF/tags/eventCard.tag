@@ -3,7 +3,8 @@
 <%@ attribute name="isCreator" type="java.lang.Boolean" %>
 <%@ attribute name="sport" type="ar.edu.itba.paw.models.Sports" %>
 <%@ attribute name="isAlreadyJoined" type="java.lang.Boolean" %>
-<%@attribute name="eventCreateForm" type="ar.edu.itba.paw.webapp.form.EventsCreateForm" %>
+<%@ attribute name="duplicateEventForm" type="ar.edu.itba.paw.webapp.form.DuplicateEventForm" %>
+
 
 <%@ taglib prefix="components" tagdir="/WEB-INF/tags/Utils" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
@@ -166,31 +167,28 @@
             confirmUrl="/session/${sessionId}/events/${event.ev_id}/cancel"/>
 
 
-    ///TODO te deja mandar vacio
+
 
     <div id="duplicate-modal-${event.ev_id}" uk-modal>
         <div class="uk-modal-dialog uk-modal-body uk-border-rounded">
             <h2 class="uk-modal-title text-primary-color"><spring:message code="event.duplicate.title"/></h2>
             <p><spring:message code="event.duplicate.specify.date"/></p>
-            <form method="post" action="<c:url value='/session/${sessionId}/events/${event.ev_id}/duplicate'/>">
-                <div class="uk-margin">
-                    <label title="event.create.form.date" class="uk-form-label">
-                        <input type="datetime-local" name="scheduledAt" step="600" class="uk-input" />
-                    </label>
-                </div>
+            <c:url value="/session/${sessionId}/events/${event.ev_id}/duplicate" var="postPath"/>
+            <form:form modelAttribute="duplicateEventForm" method="post" action="${postPath}">
 
-<%--                <!-- Date and Time -->--%>
-<%--                <div class="uk-margin">--%>
-<%--                    <form:label path="scheduledAt" cssClass="uk-form-label">--%>
-<%--                        <spring:message code="event.create.form.date" />--%>
-<%--                    </form:label>--%>
-<%--                    <div class="uk-form-controls">--%>
-<%--                        <div class="uk-inline uk-width-1-1">--%>
-<%--                            <form:input type="datetime-local" path="scheduledAt" step="600" cssClass="uk-input" />--%>
-<%--                        </div>--%>
-<%--                        <form:errors path="scheduledAt" cssClass="uk-text-danger uk-text-small" element="p" />--%>
-<%--                    </div>--%>
-<%--                </div>--%>
+
+                <!-- Date and Time -->
+                <div class="uk-margin">
+                    <form:label path="scheduledAt" cssClass="uk-form-label">
+                        <spring:message code="event.create.form.date" />
+                    </form:label>
+                    <div class="uk-form-controls">
+                        <div class="uk-inline uk-width-1-1">
+                            <form:input type="datetime-local" path="scheduledAt" step="600" cssClass="uk-input" />
+                        </div>
+                        <form:errors path="scheduledAt" cssClass="uk-text-danger uk-text-small" element="p" />
+                    </div>
+                </div>
 
                 <div class="uk-text-right">
                     <button class="uk-button uk-button-default uk-modal-close" type="button">
@@ -201,7 +199,7 @@
                         <spring:message code="event.duplicate.submit"/>
                     </button>
                 </div>
-            </form>
+            </form:form>
         </div>
     </div>
 
@@ -209,7 +207,7 @@
 
 <script>
 
-    /// TODO NO ANDA
+
     document.addEventListener('DOMContentLoaded', function() {
         // Attach to all duplicate modals
         document.querySelectorAll('[id^="duplicate-modal-"]').forEach(function(modal) {
@@ -238,6 +236,7 @@
                 }
             }
         });
+    });
     });
 </script>
 

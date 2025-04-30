@@ -63,7 +63,7 @@
                     </c:if>
                     <c:if test="${not empty error}">
                         <div id="error-alert" class="uk-alert uk-alert-danger" uk-alert>
-                            <p><spring:message code="event.invalid"/></p>
+                            <p><spring:message code="${error}"/></p>
                         </div>
                     </c:if>
 
@@ -80,7 +80,7 @@
                                 </c:if>
                                 <c:forEach var="event" items="${events}">
                                     <t:eventCard event="${event}" sessionId="${sessionId}" canJoin="${isUserInSession}" isAlreadyJoined="${events_joined_by_user.get(event.ev_id)}"
-                                    isCreator="${isCreator}" sport="${s_sport}" eventCreateForm="${eventCreateForm}" />
+                                    isCreator="${isCreator}" sport="${s_sport}" duplicateEventForm="${duplicateEventForm}" />
                                 </c:forEach>
                             </div>
                         </div>
