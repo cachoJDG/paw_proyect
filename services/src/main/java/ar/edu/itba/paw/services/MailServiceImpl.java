@@ -213,11 +213,11 @@ public class MailServiceImpl implements MailService {
 
     @Override
     @Async
-    public void sendEventStatsEmail(String to, String eventName, int totalParticipants, Long sessionId, Locale locale) {
+    public void sendEventStatsEmail(String to, String eventLocation, int totalParticipants, Long sessionId, Locale locale) {
         try {
             final Context context = new Context(locale);
             context.setVariable("competitor", to);
-            context.setVariable("eventName", eventName);
+            context.setVariable("eventName", eventLocation);
             context.setVariable("totalParticipants", totalParticipants);
             context.setVariable("sessionId", sessionId);
             context.setVariable("emailCss", emailCss);
@@ -227,13 +227,15 @@ public class MailServiceImpl implements MailService {
             context.setVariable("statsGreeting",
                     messageSource.getMessage("stats.email.greeting", new Object[] { to }, locale));
             context.setVariable("statsIntro", messageSource.getMessage("stats.email.stats.intro", null, locale));
-            context.setVariable("statsEventName",
-                    messageSource.getMessage("stats.email.event.name", new Object[] { eventName }, locale));
+            context.setVariable("statsEventLocation",
+                    messageSource.getMessage("stats.email.eventLocation", new Object[] { eventLocation }, locale));
             context.setVariable("statsTotalParticipants",
-                    messageSource.getMessage("stats.email.total.participants", new Object[] { totalParticipants },
+                    messageSource.getMessage("stats.email.totalParticipants", new Object[] { totalParticipants },
                             locale));
             context.setVariable("statsViewDashboard",
-                    messageSource.getMessage("stats.email.view.dashboard", null, locale));
+                    messageSource.getMessage("stats.email.viewDashboard", null, locale));
+            context.setVariable("newEventViewEventsButton",
+                    messageSource.getMessage("newevent.email.view.events.button", null, locale));
             context.setVariable("statsTeam", messageSource.getMessage("stats.email.team", null, locale));
             context.setVariable("statsFooter", messageSource.getMessage("stats.email.footer", null, locale));
 
@@ -255,6 +257,43 @@ public class MailServiceImpl implements MailService {
             LOGGER.error("Error sending event statistics mail: {}", e.getMessage());
         } catch (Exception e) {
             LOGGER.error("Unexpected error (event statistics mail): {}", e.getMessage());
+        }
+    }
+
+    public void sendPasswordChangeEmail(String to, Locale locale) {
+        try {
+            final Context context = new Context(locale);
+            context.setVariable("user", to);
+            context.setVariable("emailCss", emailCss);
+
+            context.setVariable("passwordChangeTitle", messageSource.getMessage("password.change.email.title", null, locale));
+            context.setVariable("mailGreeting",
+                    messageSource.getMessage("mail.greeting", new Object[] { to }, locale));
+            context.setVariable("passwordChangeIntro", messageSource.getMessage("password.change.email.intro", null, locale));
+            context.setVariable("passwordChangeLogin", messageSource.getMessage("password.change.email.login", null, locale));
+
+            context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
+            context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
+
+
+            final String htmlContent = templateEngine.process("password-change-email", context);
+            final MimeMessage mimeMessage = mailSender.createMimeMessage();
+            final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+            message.setFrom(senderEmail);
+            message.setTo(to);
+            message.setSubject(messageSource.getMessage("password.change.email.title", null, locale));
+            message.setText(htmlContent, true);
+
+            ClassPathResource logoResource = new ClassPathResource("images/logo.png");
+            message.addInline("logo", logoResource);
+
+            mailSender.send(mimeMessage);
+
+        } catch (MessagingException e) {
+            LOGGER.error("Error sending password change confirmation mail: {}", e.getMessage());
+        } catch (Exception e) {
+            LOGGER.error("Unexpected error (password change confirmation mail): {}", e.getMessage());
         }
     }
 }

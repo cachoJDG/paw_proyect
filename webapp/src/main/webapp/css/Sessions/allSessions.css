@@ -236,3 +236,45 @@ html {
     background-color: #576ca8 !important;
     border-color: transparent;
 }
+
+#toggle-filters-btn {
+    background: none;
+    border: none;
+    color: #1b264f;
+    font-weight: 500;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    box-shadow: none;
+}
+
+#toggle-filters-btn:hover {
+    background-color: rgba(87, 108, 168, 0.08);
+    transform: none;
+    border-radius: 8px ;
+}
+
+#toggle-filters-btn:active {
+    background-color: rgba(87, 108, 168, 0.12);
+}
+
+#toggle-filters-btn:focus {
+    outline: none;
+}
+
+#toggle-filters-btn::before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231b264f'%3E%3Cpath d='M10,18V16H14V18H10M3,6V8H21V6H3M6,13H18V11H6V13Z'/%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+    transition: transform 0.2s ease;
+}
