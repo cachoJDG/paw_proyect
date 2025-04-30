@@ -97,9 +97,6 @@ public class HelloWorldController {
         final Optional<User> u = userService.createUser(form.getUsername(), form.getPassword());
 
         Locale locale = LocaleContextHolder.getLocale();
-        if (locale == null) {
-            locale = Locale.getDefault();
-        }
 
         if (u.isPresent()) {
             mailService.sendWelcomeEmail(form.getUsername(), form.getUsername(), locale);

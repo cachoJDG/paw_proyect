@@ -130,6 +130,7 @@ public class SessionController {
         sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);
 
         Optional<Session> sessionOptional = sessionService.findSessionById(sessionId);
+
         Locale locale = LocaleContextHolder.getLocale();
         if (locale == null) {
             locale = Locale.getDefault();

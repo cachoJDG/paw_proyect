@@ -13,4 +13,5 @@ public interface MailService {
 
         void sendEventStatsEmail(String to, String eventLocation, int totalParticipants, Long sessionId, Locale locale);
 
+        void sendPasswordChangeEmail(String to, Locale locale);
 }
