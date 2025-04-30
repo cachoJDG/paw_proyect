@@ -310,17 +310,10 @@ public class EventsController {
         // Cast to the specific type using a new list
 
 
-
-
         // Calculate total participants and average score
         int totalParticipants = allStats.size();
 
-
-        // Get event details
-        Optional<Events> eventOpt = eventsService.findEventsBySessionId(sessionId).stream()
-                .filter(e -> e.getEv_id() == eventId)
-                .findFirst();
-        String eventName = eventOpt.map(e -> "Event at " + e.getLocation()).orElse("Event " + eventId);
+        String eventLocation = eventsService.getEventLocation(eventId);
 
         Locale locale = LocaleContextHolder.getLocale();
         if (locale == null) {
@@ -331,9 +324,7 @@ public class EventsController {
         for (UserWithStats<FootballEventStat> stats : allStats) {
             User competitor = userService.findUserById(stats.getUser().getU_id())
                     .orElseThrow(() -> new IllegalArgumentException("User not found"));
-            mailService.sendEventStatsEmail(competitor.getMail(), eventName, totalParticipants, sessionId, locale);
-
-            LOGGER.info("Sent email to user {} with stats for event {}", competitor.getU_id(), eventId);
+            mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, totalParticipants, sessionId, locale);
         }
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/submitStats");
@@ -386,18 +377,13 @@ public class EventsController {
             locale = Locale.getDefault();
         }
 
-        String eventName = eventsService.findEventsBySessionId(sessionId).stream()
-                .filter(e -> e.getEv_id() == eventId)
-                .findFirst()
-                .map(e -> "Event at " + e.getLocation())
-                .orElse("Event " + eventId);
+        String eventLocation = eventsService.getEventLocation(eventId);
 
         for (List<UserWithStats<? extends EventStat>> teamPlayers : peopleWithStats.values()) {
             for (UserWithStats<? extends EventStat> player : teamPlayers) {
                 User competitor = userService.findUserById(player.getUser().getU_id())
                         .orElseThrow(() -> new IllegalArgumentException("User not found"));
-                mailService.sendEventStatsEmail(competitor.getMail(), eventName, teamPlayers.size(), sessionId, locale);
-                LOGGER.info("Sent email to user {} with stats for event {}", competitor.getU_id(), eventId);
+                mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, teamPlayers.size(), sessionId, locale);
             }
         }
 
