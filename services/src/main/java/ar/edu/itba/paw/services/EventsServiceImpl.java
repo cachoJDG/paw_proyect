@@ -122,8 +122,9 @@ public class EventsServiceImpl implements EventsService {
         this.userService = userService;
         this.sessionService = sessionService;
     }
-        @Override
-        public List<Events> findEventsBySessionId(long sessionId) {
+
+    @Override
+    public List<Events> findEventsBySessionId(long sessionId) {
             return eventsDao.findEventsBySessionId(sessionId);
         }
 
