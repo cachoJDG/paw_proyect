@@ -66,8 +66,17 @@
         <h1 class="uk-heading-medium uk-margin-medium-bottom uk-text-center text-primary-color">
             <spring:message code="session.all.availableGroups" />
         </h1>
+
+        <!-- Antes de la filter-section -->
+        <div class="uk-text-center uk-margin-medium-bottom">
+            <button id="toggle-filters-btn" class="uk-button uk-button-default" type="button">
+                <span id="filters-icon" uk-icon="icon: chevron-down"></span>
+                <span id="filters-text"><spring:message code="session.filters.show" /></span>
+            </button>
+        </div>
+
         <!-- Sección de filtros -->
-        <div class="filter-section">
+        <div class="filter-section uk-animation-slide-top" id="filters-container" style="display: none;">
             <div class="uk-container">
                 <form:form action="${pageContext.request.contextPath}/session" method="GET" modelAttribute="filterForm" cssClass="filter-form">
                     <div class="uk-grid-medium" uk-grid>
@@ -219,6 +228,41 @@
         </script>
     </c:if>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleBtn = document.getElementById('toggle-filters-btn');
+        const filtersContainer = document.getElementById('filters-container');
+        const filtersIcon = document.getElementById('filters-icon');
+        const filtersText = document.getElementById('filters-text');
+        const showFiltersText = '<spring:message code="session.filters.show" />';
+        const hideFiltersText = '<spring:message code="session.filters.hide" />';
+
+        toggleBtn.addEventListener('click', function() {
+            if (filtersContainer.style.display === 'none') {
+                filtersContainer.style.display = 'block';
+                filtersIcon.setAttribute('uk-icon', 'icon: chevron-up');
+                filtersText.textContent = hideFiltersText;
+            } else {
+                filtersContainer.style.display = 'none';
+                filtersIcon.setAttribute('uk-icon', 'icon: chevron-down');
+                filtersText.textContent = showFiltersText;
+            }
+        });
+
+        // Si se ha enviado un filtro, mostrar la sección automáticamente
+        if (window.location.search.includes('location=') ||
+            window.location.search.includes('groupName=') ||
+            window.location.search.includes('startDate=') ||
+            window.location.search.includes('endDate=') ||
+            window.location.search.includes('myGroups=') ||
+            window.location.search.includes('joinedGroups=')) {
+            filtersContainer.style.display = 'block';
+            filtersIcon.setAttribute('uk-icon', 'icon: chevron-up');
+            filtersText.textContent = hideFiltersText;
+        }
+    });
+</script>
 
 </body>
 
