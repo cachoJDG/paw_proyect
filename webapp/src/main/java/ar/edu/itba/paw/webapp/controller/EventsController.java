@@ -6,6 +6,7 @@ import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.form.EventsCreateForm;
 import ar.edu.itba.paw.webapp.form.FStatsForm;
 import ar.edu.itba.paw.webapp.form.TStatsForm;
+import ar.edu.itba.paw.webapp.form.user.UserForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +20,7 @@ import org.springframework.web.servlet.ModelAndView;
 import javax.validation.Valid;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
+import java.time.LocalDateTime;
 import java.util.*;
 
 
@@ -44,7 +46,8 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/", method = RequestMethod.GET)
-    public ModelAndView listEvents(@PathVariable("sessionId") long sessionId,
+    public ModelAndView listEvents(@ModelAttribute("eventCreateForm") final EventsCreateForm form,
+                                   @PathVariable("sessionId") long sessionId,
                                    @RequestParam(value = "error", required = false) String error) {
 
         ModelAndView mav = new ModelAndView("events/AllEvents");
@@ -60,6 +63,7 @@ public class EventsController {
         mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
         mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId));
         mav.addObject("playersList",  sessionService.getSesionParticipants(sessionId));
+
 
         sessionService.findSessionDetailsById(sessionId).ifPresent(details -> {
             Session s = details.getSession();
@@ -77,6 +81,27 @@ public class EventsController {
 
         mav.addObject("currentTimeStr",
                 new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        return mav;
+    }
+
+    @GetMapping("/{eventId}/edit")
+    public ModelAndView editEvent(@PathVariable("sessionId") long sessionId,
+                                  @PathVariable("eventId") long eventId) {
+
+        System.out.println("PLS EDITTTT");
+        LOGGER.info("PLS EDITTTTT");
+        ModelAndView mav = new ModelAndView("events/editEvent");
+
+        eventsService.getEventDetails(eventId).ifPresent(event -> {
+            EventsCreateForm form = new EventsCreateForm();
+            form.setLocation(event.getLocation());
+            form.setScheduledAt(LocalDateTime.parse(event.getScheduled_at()));
+            form.setMax_participants(event.getMax_participants());
+            mav.addObject("eventCreateForm", form);
+        });
+
+        mav.addObject("sessionId", sessionId);
+        mav.addObject("eventId", eventId);
         return mav;
     }
 
@@ -105,6 +130,8 @@ public class EventsController {
 //        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
         return buildModelForSubmit(sessionId, eventId);
     }
+
+
 
     private ModelAndView buildModelForSubmit(long sessionId, long eventId) {
         return sessionService.findSessionDetailsById(sessionId)
@@ -168,6 +195,7 @@ public class EventsController {
     @GetMapping("/{eventId}/details")
     public ModelAndView submitStats(@PathVariable("sessionId") long sessionId,
                                     @PathVariable("eventId") long eventId) {
+
         Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
 
 

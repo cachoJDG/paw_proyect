@@ -80,7 +80,7 @@
                                 </c:if>
                                 <c:forEach var="event" items="${events}">
                                     <t:eventCard event="${event}" sessionId="${sessionId}" canJoin="${isUserInSession}" isAlreadyJoined="${events_joined_by_user.get(event.ev_id)}"
-                                    isCreator="${isCreator}" sport="${s_sport}" />
+                                    isCreator="${isCreator}" sport="${s_sport}" eventCreateForm="${eventCreateForm}" />
                                 </c:forEach>
                             </div>
                         </div>

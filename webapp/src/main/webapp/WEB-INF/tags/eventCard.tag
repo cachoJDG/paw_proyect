@@ -3,7 +3,9 @@
 <%@ attribute name="isCreator" type="java.lang.Boolean" %>
 <%@ attribute name="sport" type="ar.edu.itba.paw.models.Sports" %>
 <%@ attribute name="isAlreadyJoined" type="java.lang.Boolean" %>
+<%@attribute name="eventCreateForm" type="ar.edu.itba.paw.webapp.form.EventsCreateForm" %>
 
+<%@ taglib prefix="components" tagdir="/WEB-INF/tags/Utils" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ tag language="java" pageEncoding="UTF-8" %>
@@ -32,7 +34,7 @@
                     </li>
                     <li class="uk-nav-divider"></li>
                     <li>
-                        <a href="" data-event-id="${event.ev_id}">
+                        <a href="#cancel-modal-${event.ev_id}" uk-toggle>
                             <span uk-icon="icon: trash; ratio: 0.8"></span>
                             <spring:message code="event.cancel"/>
                         </a>
@@ -153,6 +155,16 @@
                     code="event.winning.team"/>: </strong><c:out value="${event.win_team}"/></p>
         </c:if>
     </div>
+
+    <%-- Uso del tag de modal reutilizable --%>
+    <components:confirmationModal
+            id="cancel-modal-${event.ev_id}"
+            titleKey="event.cancel.confirm.title"
+            messageKey="event.cancel.confirm.message"
+            confirmKey="event.cancel.confirm.accept"
+            cancelKey="event.cancel.confirm.cancel"
+            confirmUrl="/session/${sessionId}/events/${event.ev_id}/cancel"/>
+
 </div>
 
 
