@@ -96,6 +96,7 @@ public class HelloWorldController {
         }
         final Optional<User> u = userService.createUser(form.getUsername(), form.getPassword());
 
+        // Este lo dejo asi porque al registrarse no se elige el idioma✅
         Locale locale = LocaleContextHolder.getLocale();
 
         if (u.isPresent()) {
