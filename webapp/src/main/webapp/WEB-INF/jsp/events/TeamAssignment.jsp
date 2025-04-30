@@ -9,8 +9,11 @@
 <head>
     <title><spring:message code="event.assign.title"/></title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/teams.css?v=2"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css"/>
+
+
+    <link rel="stylesheet" href="<c:url value='/css/global.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/Layout/header.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/Utils/Components/buttons.css'/>"/>
 
     <!-- UIkit CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
@@ -142,7 +145,22 @@
 
 <div style="height: 50px;"></div>
 
+
+
 <div class="container">
+
+    <c:url var="sessionsUrl" value="/session/${sessionId}/events/" />
+
+    <div class="back-button-container">
+        <a href="${sessionsUrl}"
+           class="back-button">
+            <span uk-icon="icon: arrow-left"></span>
+        </a>
+        <h1 class="session-title uk-margin-auto">
+            <c:out value="${s_name}"/>
+        </h1>
+    </div>
+
     <div class="button-container">
         <button id="manualBtn" class="details-btn toggle-btn active" onclick="toggleView('manual')">
             <spring:message code="event.assign.teams.manual" />
