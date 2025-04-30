@@ -69,8 +69,8 @@
 
         <!-- Antes de la filter-section -->
         <div class="uk-text-center uk-margin-medium-bottom">
-            <button id="toggle-filters-btn" class="uk-button uk-button-default" type="button">
-                <span id="filters-icon" uk-icon="icon: chevron-down"></span>
+            <button id="toggle-filters-btn" class="uk-button" type="button">
+                <span id="filters-icon"></span>
                 <span id="filters-text"><spring:message code="session.filters.show" /></span>
             </button>
         </div>
@@ -233,7 +233,6 @@
     document.addEventListener('DOMContentLoaded', function() {
         const toggleBtn = document.getElementById('toggle-filters-btn');
         const filtersContainer = document.getElementById('filters-container');
-        const filtersIcon = document.getElementById('filters-icon');
         const filtersText = document.getElementById('filters-text');
         const showFiltersText = '<spring:message code="session.filters.show" />';
         const hideFiltersText = '<spring:message code="session.filters.hide" />';
@@ -241,11 +240,9 @@
         toggleBtn.addEventListener('click', function() {
             if (filtersContainer.style.display === 'none') {
                 filtersContainer.style.display = 'block';
-                filtersIcon.setAttribute('uk-icon', 'icon: chevron-up');
                 filtersText.textContent = hideFiltersText;
             } else {
                 filtersContainer.style.display = 'none';
-                filtersIcon.setAttribute('uk-icon', 'icon: chevron-down');
                 filtersText.textContent = showFiltersText;
             }
         });
