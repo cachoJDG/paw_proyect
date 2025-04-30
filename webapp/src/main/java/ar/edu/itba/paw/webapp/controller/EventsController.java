@@ -21,6 +21,7 @@ import javax.validation.Valid;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 
@@ -87,20 +88,27 @@ public class EventsController {
     public ModelAndView editEvent(@PathVariable("sessionId") long sessionId,
                                   @PathVariable("eventId") long eventId) {
 
-        System.out.println("PLS EDITTTT");
-        LOGGER.info("PLS EDITTTTT");
+
         ModelAndView mav = new ModelAndView("events/editEvent");
 
         eventsService.getEventDetails(eventId).ifPresent(event -> {
             EventsCreateForm form = new EventsCreateForm();
             form.setLocation(event.getLocation());
-            form.setScheduledAt(LocalDateTime.parse(event.getScheduled_at()));
+
+            String dateStr = event.getScheduled_at();
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            LocalDateTime dateTime = LocalDateTime.parse(dateStr, formatter);
+
+            form.setScheduledAt(dateTime);
             form.setMax_participants(event.getMax_participants());
             mav.addObject("eventCreateForm", form);
         });
 
+        LOGGER.info("SPORTS SSSSSSS {}",sessionService.findSessionById(sessionId).get().getSport().toString());
+
         mav.addObject("sessionId", sessionId);
         mav.addObject("eventId", eventId);
+        mav.addObject("sport", sessionService.findSessionById(sessionId).get().getSport().toString());
         return mav;
     }
 

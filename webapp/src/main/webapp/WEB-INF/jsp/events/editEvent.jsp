@@ -25,7 +25,7 @@
             <h2 class="uk-card-title text-primary-color uk-text-bold"><spring:message code="event.edit.title" /></h2>
             <a href="${pageContext.request.contextPath}/session/${sessionId}/events/" class="uk-icon-button" uk-icon="close"></a>
         </div>
-        <p class="uk-text-meta"><spring:message code="event.create.subtitle" /></p>
+        <p class="uk-text-meta"><spring:message code="event.edit.subtitle" /></p>
 
         <c:url value="/session/${sessionId}/events/${eventId}/edit" var="postPath" />
         <form:form modelAttribute="eventCreateForm" action="${postPath}" method="post" onsubmit="disableSubmitButton(this);" class="uk-form-stacked">
@@ -61,7 +61,7 @@
             <!-- Participants -->
             <div class="uk-margin">
                 <c:choose>
-                <c:when test="${isFootball}">
+                <c:when test="${sport == 'FOOTBALL'}">
                 <form:label path="max_participants" cssClass="uk-form-label">
                     <spring:message code="event.create.form.max_people" />
                 </form:label>
@@ -90,7 +90,7 @@
             <div class="uk-margin uk-text-center">
                 <button type="submit" class="uk-button primary-color on-primary-color uk-button-large uk-border-pill">
                     <span uk-icon="icon: plus-circle" class="uk-margin-small-right"></span>
-                    <spring:message code="event.create.form.submit" />
+                    <spring:message code="event.edit.form.submit" />
                 </button>
             </div>
         </form:form>
