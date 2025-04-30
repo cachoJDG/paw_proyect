@@ -77,7 +77,9 @@ public class ProfileController {
 
         Locale locale = LocaleContextHolder.getLocale();
 
-        mailService.sendPasswordChangeEmail(form.getUsername(), locale);
+        User user = userService.findUserById(id).orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        mailService.sendPasswordChangeEmail(user.getMail(), locale);
 
         // En caso de éxito, redirigimos al GET del perfil
         return new ModelAndView("redirect:/profile/" + id);
