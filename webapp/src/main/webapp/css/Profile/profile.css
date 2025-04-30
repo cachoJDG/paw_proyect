@@ -112,18 +112,14 @@ header {
     padding: 8px;
     border-radius: 50%;
     cursor: pointer;
-    opacity: 0;
+    opacity: 1;
     transition: all 0.3s ease;
     z-index: 10;
 }
 
-.profile-avatar-container:hover .image-upload-overlay {
-    opacity: 1;
-}
-
 .image-upload-overlay i {
     color: white;
-    font-size: 16px;
+    font-size: 17px;
 }
 
 .image-upload-form {
@@ -343,37 +339,7 @@ header {
 .uk-text-danger {
     color: #ff6b6b !important;
 }
-.group-image-container:hover .image-upload-overlay {
-    opacity: 1;
-}
 
-.image-upload-overlay {
-    position: absolute;
-    bottom: 10px;
-    right: 10px;
-    background: rgba(0, 0, 0, 0.7);
-    padding: 8px;
-    border-radius: 50%;
-    cursor: pointer;
-    opacity: 0;
-    transition: all 0.3s ease;
-}
-.image-upload-overlay i {
-    color: white;
-    font-size: 20px;
-}
-
-.image-upload-form {
-    display: none;
-}
-
-.image-upload-form input[type="file"] {
-    display: none;
-}
-
-.image-upload-form input[type="submit"] {
-    display: none;
-}
 
 /* Responsive Adjustments */
 @media (max-width: 768px) {
