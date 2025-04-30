@@ -185,6 +185,7 @@ public class SessionController {
                     }).getU_id();
 
             sessionService.joinSession(userId, Long.parseLong(sessionId));
+//            @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST) Todo nico mail
 
             return new ModelAndView("redirect:/session/" + sessionId + "/add-people");
 
