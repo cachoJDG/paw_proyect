@@ -73,7 +73,9 @@
                     </a>
                 </c:when>
 
-                <c:when test="${event.win_team == 0 and event.scheduled_at lt currentTimeStr}">
+
+<%--                TODO, hay que tener una forma piola de chequear si ya cargue las estadisticas, no comparar winTeam != 0--%>
+                <c:when test="${event.win_team == 0 and event.finished == true}">
                     <c:choose>
                         <c:when test="${isCreator}">
                             <c:url var="uploadUrl"

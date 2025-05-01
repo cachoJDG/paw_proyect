@@ -159,6 +159,12 @@ public class EventsController {
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
+    @PostMapping("/{eventId}/finish")
+    public ModelAndView finishEvent(@PathVariable("sessionId") long sessionId,@PathVariable long eventId) {
+        eventsService.finishEvent(sessionId,eventId);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+    }
+
 
     @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.GET)
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId,
