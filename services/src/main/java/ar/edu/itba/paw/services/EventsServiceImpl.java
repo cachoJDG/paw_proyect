@@ -372,5 +372,10 @@ public class EventsServiceImpl implements EventsService {
         addUserToEvent(newEvent.get().getEv_id(),sessionId,userId);
     }
 
+    @Override
+    public void editEvent(long eventId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants) {
+            eventsDao.editEvent(eventId, scheduledAtAsTimestamp, location, maxParticipants);
+    }
+
 
 }

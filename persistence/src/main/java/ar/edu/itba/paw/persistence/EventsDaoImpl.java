@@ -657,7 +657,11 @@ public class EventsDaoImpl implements EventsDao {
         ));
     }
 
-
+    @Override
+    public void editEvent(long eventId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants) {
+        final String sql = "UPDATE event_sport SET scheduled_at = ?, location = ?, max_participants = ? WHERE ev_id = ?";
+        jdbcTemplate.update(sql, scheduledAtAsTimestamp, location, maxParticipants, eventId);
+    }
 
 
 //    //esto capaz puede ser estatico a cada deporte pero por las dudas cada evento guarda
