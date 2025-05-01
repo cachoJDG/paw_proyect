@@ -41,8 +41,10 @@
 <%--                    Lo que hago es un POST y el filtro que meti en web.xml lo intercepta y hace que el controller--%>
 <%--                    lo trate como un DELETE--%>
 
-                    <form action="${confirmUrl}" method="POST">
-                        <input type="hidden" name="_method" value="${method}" />
+                    <form action="${confirmUrl}" method="POST" class="inline-form">
+                        <c:if test="${method != 'POST'}">
+                            <input type="hidden" name="_method" value="${method}" />
+                        </c:if>
                         <button class="uk-button primary-color on-primary-color primary-color-hover" type="submit">
                             <spring:message code="${confirmKey}"/>
                         </button>
