@@ -137,7 +137,7 @@ public class SessionController {
                     .orElseThrow(UserNotfoundException::new);
 
             // Obtengo el idioma del usuario y lo formateo a Locale
-            String userLanguage = userService.getLanguage(newMember.getU_id());
+            String userLanguage = userService.getLanguage(sessionCreator.getU_id());
             Locale locale = Locale.forLanguageTag(userLanguage);
 
             mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail(), locale);
