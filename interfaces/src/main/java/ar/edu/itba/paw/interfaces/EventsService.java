@@ -77,5 +77,9 @@ public interface EventsService {
     void editEvent(long eventId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants);
 
     void cancelEvent(long sessionId,long eventId);
+
+    void finishScheduledEvents();
+
+    void finishEvent(long sessionId, long eventId);
 }
 

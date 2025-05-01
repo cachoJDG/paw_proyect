@@ -383,5 +383,15 @@ public class EventsServiceImpl implements EventsService {
         eventsDao.cancelEvent(sessionId,eventId);
     }
 
+    @Override
+    public void finishScheduledEvents() {
+        eventsDao.finishScheduledEvents();
+    }
+
+    @Override
+    public void finishEvent(long sessionId, long eventId) {
+        eventsDao.finishEvent(sessionId,eventId);
+    }
+
 
 }

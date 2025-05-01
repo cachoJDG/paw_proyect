@@ -33,10 +33,11 @@ public class EventsDaoImpl implements EventsDao {
                 "location", eventLocation,
                 "max_participants", maxAttendees,
                 "win_team", winner,
-                "participants", participants
+                "participants", participants,
+                "finished", false
         );
         Number key= insertEvent.executeAndReturnKey(values);
-        return Optional.of(new Events(key.longValue(), sessionId, eventDate.toString(), eventLocation, maxAttendees, winner, participants));
+        return Optional.of(new Events(key.longValue(), sessionId, eventDate.toString(), eventLocation, maxAttendees, winner, participants,false));
     }
 
     public List<Events> findEventsBySessionId(long s_id) {
@@ -52,9 +53,11 @@ public class EventsDaoImpl implements EventsDao {
                         rs.getString("location"),
                         rs.getInt("max_participants"),
                         rs.getInt("win_team"),
-                        rs.getInt("participants")
+                        rs.getInt("participants"),
+                        rs.getBoolean("finished")
                 )
         );
+
 
         return events;
     }
@@ -669,13 +672,18 @@ public class EventsDaoImpl implements EventsDao {
         jdbcTemplate.update(sql, eventId);
     }
 
+    @Override
+    public void finishScheduledEvents() {
+        final String sql = "UPDATE event_sport SET finished = true WHERE scheduled_at < NOW() AND finished = false";
+        jdbcTemplate.update(sql);
+    }
 
-//    //esto capaz puede ser estatico a cada deporte pero por las dudas cada evento guarda
-//    //cuantos equipos tiene
-//    private int getNTeams(UUID eventId) {
-//        String sql = "SELECT n_teams FROM event_sport WHERE ev_id = ?";
-//        return jdbcTemplate.query(sql,new Object[] {eventId}, (rs, rowNum) -> rs.getInt("n_teams")).getFirst();
-//    }
+    @Override
+    public void finishEvent(long sessionId, long eventId) {
+        final String sql = "UPDATE event_sport SET finished = true WHERE ev_id = ?";
+        jdbcTemplate.update(sql,eventId);
+    }
+
 
     @Autowired
     public EventsDaoImpl(final DataSource dataSource) {
