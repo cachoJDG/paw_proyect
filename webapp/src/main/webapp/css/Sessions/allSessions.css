@@ -93,8 +93,6 @@ html {
     flex-direction: column;
 }
 
-.filter-section .uk-container {
-}
 
 .filter-section {
     max-width: 1200px;
@@ -151,9 +149,13 @@ html {
     border-bottom: 2px solid rgba(87, 108, 168, 0.2);
     border-radius: 0;
     background-color: transparent;
-    height: 45px;
     transition: all 0.3s ease;
-    padding: 0 5px;
+    height: 40px ;
+    box-sizing: border-box;
+    padding-top: 0;
+    padding-bottom: 0;
+    line-height: 40px;
+    margin-top: 3px;
 }
 
 .filter-form .uk-input:focus,
@@ -193,7 +195,6 @@ html {
 .filter-button-section {
     display: flex;
     justify-content: flex-end;
-    margin-bottom: 15px;
     padding-right: 10px;
 }
 
