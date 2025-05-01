@@ -140,7 +140,12 @@ public class SessionController {
 
             // Obtengo el idioma del usuario y lo formateo a Locale
             String userLanguage = userService.getLanguage(newMember.getU_id());
-            Locale locale = new Locale(userLanguage);
+
+            if (userLanguage == null) {
+                userLanguage = "en";
+            }
+
+            Locale locale = Locale.forLanguageTag(userLanguage);
 
             mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail(), locale);
         }
