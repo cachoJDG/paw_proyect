@@ -63,4 +63,6 @@ public interface EventsDao {
     Map<Long, Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
 
     List<TennisEventStat> getTennisInfo(long eventId);
+
+    void editEvent(long eventId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants);
 }

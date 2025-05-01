@@ -136,6 +136,7 @@ public class EventsController {
         if(bindingResult.hasErrors()){
             return editEvent(sessionId, eventId);
         }
+        eventsService.editEvent(eventId, form.getScheduledAtAsTimestamp(), form.getLocation(), form.getMax_participants());
         return null;
     }
 
@@ -320,22 +321,23 @@ public class EventsController {
             List<User> competitors = sessionService.getSesionParticipants(sessionId);
             /// TODO esto de iterar aca me da un poco de miedo
 
-            // Locale locale = LocaleContextHolder.getLocale();
+//             Locale locale = LocaleContextHolder.getLocale();
 
-            for (User competitor : competitors) {
-                // Obtenemos el idioma del usuario y lo formateamos a Locale
-                String userLanguage = userService.getLanguage(competitor.getU_id());
-                Locale locale = new Locale(userLanguage);
-
-                mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
-                        form.getScheduledAt(), form.getMax_participants(), sessionId, locale);
-            }
+//            for (User competitor : competitors) {
+//                // Obtenemos el idioma del usuario y lo formateamos a Locale
+//                String userLanguage = userService.getLanguage(competitor.getU_id());
+//                Locale locale = new Locale(userLanguage);
+//
+//                mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
+//                        form.getScheduledAt(), form.getMax_participants(), sessionId, locale);
+//            }
 
             LOGGER.info("Created event for session {} with id {}", sessionId, e.get().getEv_id());
             eventsService.addUserToEvent(e.get().getEv_id(),sessionId, WebappUtils.getLoggedUser().getU_id());
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");
         }
         catch (Exception e) {
+            LOGGER.error("ERROR WHILE CREATING EVENT: {} \n {}",e.getMessage(),e.toString());
             mav = new ModelAndView("events/createEvents");
             mav.addObject("sessionId", sessionId);
             mav.addObject("errorMessage", "Error creating event: " + e.getMessage());
