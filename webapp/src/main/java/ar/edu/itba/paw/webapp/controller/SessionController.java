@@ -58,30 +58,24 @@ public class SessionController {
         String groupName = filterForm.getGroupName();
         String startDate = filterForm.getStartDate();
         String endDate = filterForm.getEndDate();
-        Boolean myGroups = filterForm.getMyGroups();
         Boolean joinedGroups = filterForm.getJoinedGroups();
 
         boolean filterByJoinedGroups = joinedGroups != null && joinedGroups;
-        boolean filterByMyGroups = myGroups != null && myGroups;
-
-
-        if(loggedUser.isPresent()) {
-            sessions = sessionService.getFilteredSessions(location, groupName, startDate, endDate, loggedUser.get().getU_id(), filterByJoinedGroups, filterByMyGroups);
-        }
-        else {
-            sessions = sessionService.getFilteredSessions(location, groupName, startDate, endDate, null, false, false);
-        }
 
         mav.addObject("sessionCreateForm", new SessionCreateForm());
-        mav.addObject("sessions", sessions);
         if (loggedUser.isPresent()) {
             mav.addObject("userSessions", sessionService.getUserSessionsIDs(loggedUser.get().getU_id()));
             Optional<User> user = userService.findUserById(loggedUser.get().getU_id());
             user.ifPresent(u -> mav.addObject("loggedUser", u));
+            sessions = sessionService.getFilteredSessions(location, groupName, startDate, endDate, loggedUser.get().getU_id(), filterByJoinedGroups, false);
+            mav.addObject("myGroups", sessionService.getFilteredSessions(null, null, null, null, loggedUser.get().getU_id(), false, true));
         } else {
             mav.addObject("userSessions", Collections.emptyList());
             mav.addObject("loggedUser", null);
+            sessions = sessionService.getFilteredSessions(location, groupName, startDate, endDate, null, false, false);
         }
+
+        mav.addObject("sessions", sessions);
 
         return mav;
     }

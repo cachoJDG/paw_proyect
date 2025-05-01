@@ -278,3 +278,40 @@ html {
     background-repeat: no-repeat;
     transition: transform 0.2s ease;
 }
+
+.uk-tab {
+    border-bottom: 2px solid rgba(87, 108, 168, 0.2);
+}
+
+.uk-tab > li > a {
+    color: #576ca8;
+    font-weight: 600;
+    padding: 10px 20px;
+    font-size: 1.1rem;
+    transition: all 0.2s ease;
+    border-bottom: 3px solid transparent;
+}
+
+.uk-tab > li.uk-active > a {
+    border-color: #1b264f;
+    color: #1b264f;
+}
+
+.uk-tab > li > a:hover {
+    border-color: rgba(27, 38, 79, 0.5);
+    color: #1b264f;
+}
+
+/* Añade estilos para mensaje cuando no hay grupos */
+.no-sessions-message {
+    text-align: center;
+    padding: 40px;
+    background-color: rgba(87, 108, 168, 0.05);
+    border-radius: 10px;
+    font-size: 1.2rem;
+    color: #576ca8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
