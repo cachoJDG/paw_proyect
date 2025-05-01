@@ -377,5 +377,11 @@ public class EventsServiceImpl implements EventsService {
             eventsDao.editEvent(eventId, scheduledAtAsTimestamp, location, maxParticipants);
     }
 
+    @Override
+    public void cancelEvent(long sessionId,long eventId) {
+        LOGGER.info("DELETING EVENT WITH ID {}",eventId);
+        eventsDao.cancelEvent(sessionId,eventId);
+    }
+
 
 }

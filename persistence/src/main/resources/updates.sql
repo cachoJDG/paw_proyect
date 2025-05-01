@@ -21,6 +21,23 @@ SET participants = (
 ) where participants = 0;
 COMMIT;
 
-
-
 ----- Sprint 3 -----
+
+ALTER TABLE event_futbol_stats DROP CONSTRAINT IF EXISTS event_futbol_stats_u_id_fkey;
+ALTER TABLE event_futbol_stats DROP CONSTRAINT IF EXISTS event_futbol_stats_ev_id_fkey;
+
+ALTER TABLE event_tennis_stats DROP CONSTRAINT IF EXISTS event_tennis_stats_ev_id_fkey;
+ALTER TABLE event_tennis_stats DROP CONSTRAINT IF EXISTS event_tennis_stats_u_id_fkey;
+
+ALTER TABLE event_futbol_stats
+    ADD CONSTRAINT event_futbol_stats_ev_id_fkey FOREIGN KEY (ev_id) REFERENCES event_sport(ev_id) ON DELETE CASCADE;
+
+ALTER TABLE event_futbol_stats
+    ADD CONSTRAINT event_futbol_stats_u_id_fkey FOREIGN KEY (u_id) REFERENCES user_accounts(u_id) ON DELETE CASCADE;
+
+ALTER TABLE event_tennis_stats
+    ADD CONSTRAINT event_tennis_stats_ev_id_fkey FOREIGN KEY (ev_id) REFERENCES event_sport(ev_id) ON DELETE CASCADE;
+
+ALTER TABLE event_tennis_stats
+    ADD CONSTRAINT event_tennis_stats_u_id_fkey FOREIGN KEY (u_id) REFERENCES user_accounts(u_id) ON DELETE CASCADE;
+

@@ -75,5 +75,7 @@ public interface EventsService {
     void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId);
 
     void editEvent(long eventId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants);
+
+    void cancelEvent(long sessionId,long eventId);
 }
 

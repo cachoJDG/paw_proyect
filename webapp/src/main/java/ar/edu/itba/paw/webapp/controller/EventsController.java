@@ -153,6 +153,12 @@ public class EventsController {
         return authOpt;
     }
 
+    @DeleteMapping("/{eventId}/cancel")
+    public ModelAndView cancelEvent(@PathVariable("sessionId") long sessionId,@PathVariable long eventId) {
+        eventsService.cancelEvent(sessionId,eventId);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+    }
+
 
     @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.GET)
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId,

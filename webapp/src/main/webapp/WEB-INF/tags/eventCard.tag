@@ -33,18 +33,24 @@
                             <spring:message code="event.edit"/>
                         </a>
                     </li>
-                    <li class="uk-nav-divider"></li>
-                    <li>
-                        <a href="#cancel-modal-${event.ev_id}" uk-toggle>
-                            <span uk-icon="icon: trash; ratio: 0.8"></span>
-                            <spring:message code="event.cancel"/>
-                        </a>
-                    </li>
-                    <li class="uk-nav-divider"></li>
                     <li>
                         <a href="#duplicate-modal-${event.ev_id}" uk-toggle>
                             <span uk-icon="icon: copy; ratio: 0.8"></span>
                             <spring:message code="event.duplicate"/>
+                        </a>
+                    </li>
+                    <li class="uk-nav-divider"></li>
+                    <li>
+                        <a href="#finishEvent-modal-${event.ev_id}"  uk-toggle>
+                            <span uk-icon="icon: check; ratio: 0.8" ></span>
+                            <spring:message code="event.finish"/>
+                        </a>
+                    </li>
+                    <li class="uk-nav-divider"></li>
+                    <li>
+                        <a href="#cancel-modal-${event.ev_id}"  uk-toggle>
+                            <span uk-icon="icon: trash; ratio: 0.8"></span>
+                            <spring:message code="event.cancel"/>
                         </a>
                     </li>
                 </ul>
@@ -157,15 +163,25 @@
         </c:if>
     </div>
 
-    <%-- Uso del tag de modal reutilizable --%>
+    <%-- CANCELAR EVENTO --%>
     <components:confirmationModal
             id="cancel-modal-${event.ev_id}"
             titleKey="event.cancel.confirm.title"
             messageKey="event.cancel.confirm.message"
             confirmKey="event.cancel.confirm.accept"
             cancelKey="event.cancel.confirm.cancel"
+            method="DELETE"
             confirmUrl="/session/${sessionId}/events/${event.ev_id}/cancel"/>
 
+    <%-- FINALIZAR EVENTO --%>
+    <components:confirmationModal
+            id="finishEvent-modal-${event.ev_id}"
+            titleKey="event.finish.confirm.title"
+            messageKey="event.finish.confirm.message"
+            confirmKey="event.finish.confirm.accept"
+            cancelKey="event.finish.confirm.cancel"
+            method="POST"
+            confirmUrl="/session/${sessionId}/events/${event.ev_id}/finish"/>
 
 
 
