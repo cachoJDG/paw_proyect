@@ -79,7 +79,12 @@ public class ProfileController {
 
         // Obtengo el u_language del usuario y lo formateo a Locale
         String userLanguage = userService.getLanguage(id);
-        Locale locale = new Locale(userLanguage);
+
+        if (userLanguage == null) {
+            userLanguage = "en";
+        }
+
+        Locale locale = Locale.forLanguageTag(userLanguage);
 
         User user = userService.findUserById(id).orElseThrow(() -> new IllegalArgumentException("User not found"));
 

@@ -323,21 +323,27 @@ public class EventsController {
 
 //             Locale locale = LocaleContextHolder.getLocale();
 
-//            for (User competitor : competitors) {
-//                // Obtenemos el idioma del usuario y lo formateamos a Locale
-//                String userLanguage = userService.getLanguage(competitor.getU_id());
-//                Locale locale = new Locale(userLanguage);
-//
-//                mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
-//                        form.getScheduledAt(), form.getMax_participants(), sessionId, locale);
-//            }
+            for (User competitor : competitors) {
+                // Obtenemos el idioma del usuario y lo formateamos a Locale
+                String userLanguage = userService.getLanguage(competitor.getU_id());
+
+                if (userLanguage == null) {
+                    LOGGER.warn("User {} has null language, defaulting to en", competitor.getU_id());
+                    userLanguage = "en";
+                }
+
+                Locale locale = Locale.forLanguageTag(userLanguage);
+
+                mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
+                        form.getScheduledAt(), form.getMax_participants(), sessionId, locale);
+            }
 
             LOGGER.info("Created event for session {} with id {}", sessionId, e.get().getEv_id());
             eventsService.addUserToEvent(e.get().getEv_id(),sessionId, WebappUtils.getLoggedUser().getU_id());
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");
         }
         catch (Exception e) {
-            LOGGER.error("ERROR WHILE CREATING EVENT: {} \n {}",e.getMessage(),e.toString());
+            LOGGER.error("ERROR CREATING EVENT: ", e);
             mav = new ModelAndView("events/createEvents");
             mav.addObject("sessionId", sessionId);
             mav.addObject("errorMessage", "Error creating event: " + e.getMessage());
@@ -393,7 +399,12 @@ public class EventsController {
 
             // Obtenemos el idioma del usuario y lo formateamos a Locale
             String userLanguage = userService.getLanguage(competitor.getU_id());
-            Locale locale = new Locale(userLanguage);
+
+            if (userLanguage == null) {
+                userLanguage = "en";
+            }
+
+            Locale locale = Locale.forLanguageTag(userLanguage);
 
             mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, totalParticipants, sessionId, locale);
         }
@@ -454,8 +465,12 @@ public class EventsController {
 
                 // Obtenemos el idioma del usuario y lo formateamos a Locale
                 String userLanguage = userService.getLanguage(competitor.getU_id());
-                Locale locale = new Locale(userLanguage);
 
+                if (userLanguage == null) {
+                    userLanguage = "en";
+                }
+
+                Locale locale = Locale.forLanguageTag(userLanguage);
                 mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, teamPlayers.size(), sessionId, locale);
             }
         }
