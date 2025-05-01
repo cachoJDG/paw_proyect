@@ -69,6 +69,7 @@ public class SessionController {
             user.ifPresent(u -> mav.addObject("loggedUser", u));
             sessions = sessionService.getFilteredSessions(location, groupName, startDate, endDate, loggedUser.get().getU_id(), filterByJoinedGroups, false);
             mav.addObject("myGroups", sessionService.getFilteredSessions(null, null, null, null, loggedUser.get().getU_id(), false, true));
+            mav.addObject("myJoinedGroups", sessionService.getFilteredSessions(null, null, null, null, loggedUser.get().getU_id(), true, false));
         } else {
             mav.addObject("userSessions", Collections.emptyList());
             mav.addObject("loggedUser", null);

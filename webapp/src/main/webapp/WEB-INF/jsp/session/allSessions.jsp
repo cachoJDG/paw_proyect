@@ -68,11 +68,12 @@
         <ul class="uk-tab uk-flex-center uk-margin-medium-bottom" uk-tab="connect: #session-tabs">
             <li class="uk-active"><a href="#"><spring:message code="session.tabs.allGroups"/></a></li>
             <li><a href="#"><spring:message code="session.tabs.myGroups"/></a></li>
+            <li><a href="#"><spring:message code="session.tabs.joinedGroups"/></a></li>
         </ul>
         <ul id="session-tabs" class="uk-switcher">
             <li> <!-- Pestaña de todos los grupos -->
                 <div class="filter-button-section">
-                    <button id="toggle-filters-btn" class="uk-button filter-toggle-btn" type="button">
+                    <button id="toggle-filters-btn" class="uk-button" type="button">
                     </button>
                 </div>
                 <!-- Sección de filtros -->
@@ -170,20 +171,6 @@
                                                     onkeydown="return false;"/>
                                     </div>
                                 </div>
-
-                                <!-- Checkboxes para usuarios logueados -->
-                                <c:if test="${not empty loggedUser}">
-                                    <div class="uk-width-1-1 uk-margin-small-top filter-checkbox-container">
-                                        <div class="uk-grid-small uk-child-width-auto" uk-grid>
-                                            <label class="filter-checkbox-label">
-                                                <form:checkbox path="joinedGroups" cssClass="uk-checkbox"/>
-                                                <span class="filter-checkbox-text"><spring:message
-                                                        code="session.filters.joinedGroups"/></span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                </c:if>
-
                                 <div class="uk-width-1-1 uk-margin-small-top">
                                     <div class="filter-button-group uk-flex uk-flex-right">
                                         <a href="${pageContext.request.contextPath}/session"
@@ -230,6 +217,22 @@
                 <c:if test="${not empty myGroups}">
                     <div class="sessions-grid">
                         <c:forEach var="session" items="${myGroups}">
+                            <s:sessionCard session="${session}" userSessions="${userSessions}"/>
+                        </c:forEach>
+                    </div>
+                </c:if>
+            </li>
+            <li> <!-- Pestaña de grupos unidos -->
+                <c:if test="${empty myJoinedGroups}">
+                    <p class="no-sessions-message">
+                        <span uk-icon="icon: link; ratio: 2"></span>
+                        <spring:message code="session.all.noJoinedGroups"/>
+                    </p>
+                </c:if>
+
+                <c:if test="${not empty myJoinedGroups}">
+                    <div class="sessions-grid">
+                        <c:forEach var="session" items="${myJoinedGroups}">
                             <s:sessionCard session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>

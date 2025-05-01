@@ -12,7 +12,6 @@ html {
     background: linear-gradient(135deg, #1b264f 0%, #576ca8 100%);
     color: #fff;
     padding: 60px 0;
-    margin-bottom: 40px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
 }
 
@@ -191,6 +190,13 @@ html {
     color: #1b264f;
 }
 
+.filter-button-section {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 15px;
+    padding-right: 10px;
+}
+
 .filter-button-group {
     display: flex;
     gap: 15px;
@@ -237,29 +243,28 @@ html {
     border-color: transparent;
 }
 
+
 #toggle-filters-btn {
-    background: none;
-    border: none;
     color: #1b264f;
     font-weight: 500;
-    font-size: 1rem;
+    font-size: 0.9rem;
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 8px 16px;
-    border-radius: 4px;
+    border-radius: 6px;
     cursor: pointer;
     transition: all 0.2s ease;
-    position: relative;
     box-shadow: none;
+    background-color: transparent !important;
 }
 
 #toggle-filters-btn:hover {
-    background-color: rgba(87, 108, 168, 0.08);
-    transform: none;
-    border-radius: 8px ;
+    background-color: rgba(87, 108, 168, 0.2)!important;
+    border-color: rgba(87, 108, 168, 0.5) !important;
+    box-shadow: 0 2px 8px rgba(87, 108, 168, 0.3) !important;
+    border-radius: 20px;
 }
-
 #toggle-filters-btn:active {
     background-color: rgba(87, 108, 168, 0.12);
 }
@@ -289,6 +294,7 @@ html {
     font-size: 1.1rem;
     transition: all 0.2s ease;
     border-bottom: 3px solid transparent;
+    text-transform: none;
 }
 
 .uk-tab > li.uk-active > a {
