@@ -332,12 +332,6 @@ public class EventsController {
             for (User competitor : competitors) {
                 // Obtenemos el idioma del usuario y lo formateamos a Locale
                 String userLanguage = userService.getLanguage(competitor.getU_id());
-
-                if (userLanguage == null) {
-                    LOGGER.warn("User {} has null language, defaulting to en", competitor.getU_id());
-                    userLanguage = "en";
-                }
-
                 Locale locale = Locale.forLanguageTag(userLanguage);
 
                 mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
@@ -396,8 +390,6 @@ public class EventsController {
 
         String eventLocation = eventsService.getEventLocation(eventId);
 
-        //Locale locale = LocaleContextHolder.getLocale();
-
         // Send email to the event players
         for (UserWithStats<FootballEventStat> stats : allStats) {
             User competitor = userService.findUserById(stats.getUser().getU_id())
@@ -405,13 +397,7 @@ public class EventsController {
 
             // Obtenemos el idioma del usuario y lo formateamos a Locale
             String userLanguage = userService.getLanguage(competitor.getU_id());
-
-            if (userLanguage == null) {
-                userLanguage = "en";
-            }
-
             Locale locale = Locale.forLanguageTag(userLanguage);
-
             mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, totalParticipants, sessionId, locale);
         }
 
@@ -460,8 +446,6 @@ public class EventsController {
                 form.getDoubleFaults(),
                 form.getTeam());
 
-        //Locale locale = LocaleContextHolder.getLocale();
-
         String eventLocation = eventsService.getEventLocation(eventId);
 
         for (List<UserWithStats<? extends EventStat>> teamPlayers : peopleWithStats.values()) {
@@ -471,11 +455,6 @@ public class EventsController {
 
                 // Obtenemos el idioma del usuario y lo formateamos a Locale
                 String userLanguage = userService.getLanguage(competitor.getU_id());
-
-                if (userLanguage == null) {
-                    userLanguage = "en";
-                }
-
                 Locale locale = Locale.forLanguageTag(userLanguage);
                 mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, teamPlayers.size(), sessionId, locale);
             }
