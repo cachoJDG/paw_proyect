@@ -137,7 +137,7 @@ public class EventsController {
             return editEvent(sessionId, eventId);
         }
         eventsService.editEvent(eventId, form.getScheduledAtAsTimestamp(), form.getLocation(), form.getMax_participants());
-        return null;
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
     private Optional<PawAuthUser> getPawAuthUser(long sessionId, ModelAndView mav) {
