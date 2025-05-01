@@ -4,10 +4,12 @@ import ar.edu.itba.paw.persistenceinterface.UserDao;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -26,9 +28,17 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Optional<User> createUser(String username, String password) {
-        Optional<User> user = userDao.create(username, passwordEncoder.encode(password));
+        Locale requestLocale = LocaleContextHolder.getLocale();
+        String language = requestLocale.getLanguage(); // "en", "es"
+        // en caso de que no sea ni ingles ni español
+        if (!language.equals("en") && !language.equals("es")) {
+            language = "en";
+        }
+
+        Optional<User> user = userDao.create(username, passwordEncoder.encode(password), language);
         return user;
     }
+
     @Override
     public Optional<User> findUserById(UUID id) {
         return userDao.findById(id);
@@ -52,7 +62,6 @@ public class UserServiceImpl implements UserService {
     @Override
     public boolean updatePassword(UUID id, String newPassword) {
         return userDao.updatePassword(id, passwordEncoder.encode(newPassword));
-
     }
 
     @Override
