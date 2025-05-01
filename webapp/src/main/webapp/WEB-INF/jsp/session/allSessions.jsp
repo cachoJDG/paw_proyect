@@ -65,21 +65,16 @@
 <!-- Lista de sesiones con ID para scroll -->
 <div id="available-sessions">
     <div class="container">
-
         <ul class="uk-tab uk-flex-center uk-margin-medium-bottom" uk-tab="connect: #session-tabs">
             <li class="uk-active"><a href="#"><spring:message code="session.tabs.allGroups"/></a></li>
             <li><a href="#"><spring:message code="session.tabs.myGroups"/></a></li>
         </ul>
-
         <ul id="session-tabs" class="uk-switcher">
             <li> <!-- Pestaña de todos los grupos -->
-                <!-- Botón de filtros -->
-                <div class="uk-text-center uk-margin-medium-bottom">
-                    <button id="toggle-filters-btn" class="uk-button" type="button">
-                        <span id="filters-icon"></span>
+                <div class="filter-button-section">
+                    <button id="toggle-filters-btn" class="uk-button filter-toggle-btn" type="button">
                     </button>
                 </div>
-
                 <!-- Sección de filtros -->
                 <div class="filter-section uk-animation-slide-top" id="filters-container" style="display: none;">
                     <div class="uk-container">
