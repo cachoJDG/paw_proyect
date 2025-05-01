@@ -86,9 +86,16 @@ public class SessionController {
         return new ModelAndView("createSession");
     }
 
+    @ModelAttribute("locations")
+    public Location[] getLocations() {
+        return Location.values();
+    }
+
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") final SessionCreateForm form,
             final BindingResult errors) {
+
+
 
         if (errors.hasErrors()) {
             // Obtiene la vista principal con la lista de sesiones y demás datos necesarios

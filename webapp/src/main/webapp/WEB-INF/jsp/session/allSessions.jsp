@@ -88,55 +88,11 @@
                                     </form:label>
                                     <div class="uk-form-controls">
                                         <form:select path="location" cssClass="uk-select">
-                                            <form:option value=""><spring:message
-                                                    code="session.filters.locationSelect"/></form:option>
-                                            <form:option value="Almagro">Almagro</form:option>
-                                            <form:option value="Balvanera">Balvanera</form:option>
-                                            <form:option value="Barracas">Barracas</form:option>
-                                            <form:option value="Belgrano">Belgrano</form:option>
-                                            <form:option value="Boedo">Boedo</form:option>
-                                            <form:option value="Caballito">Caballito</form:option>
-                                            <form:option value="Chacarita">Chacarita</form:option>
-                                            <form:option value="Coghlan">Coghlan</form:option>
-                                            <form:option value="Colegiales">Colegiales</form:option>
-                                            <form:option value="Constitución">Constitución</form:option>
-                                            <form:option value="Flores">Flores</form:option>
-                                            <form:option value="Floresta">Floresta</form:option>
-                                            <form:option value="La Boca">La Boca</form:option>
-                                            <form:option value="La Paternal">La Paternal</form:option>
-                                            <form:option value="Liniers">Liniers</form:option>
-                                            <form:option value="Mataderos">Mataderos</form:option>
-                                            <form:option value="Monte Castro">Monte Castro</form:option>
-                                            <form:option value="Montserrat">Montserrat</form:option>
-                                            <form:option value="Nueva Pompeya">Nueva Pompeya</form:option>
-                                            <form:option value="Núñez">Núñez</form:option>
-                                            <form:option value="Palermo">Palermo</form:option>
-                                            <form:option value="Parque Avellaneda">Parque Avellaneda</form:option>
-                                            <form:option value="Parque Chacabuco">Parque Chacabuco</form:option>
-                                            <form:option value="Parque Chas">Parque Chas</form:option>
-                                            <form:option value="Parque Patricios">Parque Patricios</form:option>
-                                            <form:option value="Puerto Madero">Puerto Madero</form:option>
-                                            <form:option value="Recoleta">Recoleta</form:option>
-                                            <form:option value="Retiro">Retiro</form:option>
-                                            <form:option value="Saavedra">Saavedra</form:option>
-                                            <form:option value="San Cristóbal">San Cristóbal</form:option>
-                                            <form:option value="San Nicolás">San Nicolás</form:option>
-                                            <form:option value="San Telmo">San Telmo</form:option>
-                                            <form:option value="Vélez Sarsfield">Vélez Sarsfield</form:option>
-                                            <form:option value="Versalles">Versalles</form:option>
-                                            <form:option value="Villa Crespo">Villa Crespo</form:option>
-                                            <form:option value="Villa del Parque">Villa del Parque</form:option>
-                                            <form:option value="Villa Devoto">Villa Devoto</form:option>
-                                            <form:option value="Villa General Mitre">Villa General Mitre</form:option>
-                                            <form:option value="Villa Lugano">Villa Lugano</form:option>
-                                            <form:option value="Villa Luro">Villa Luro</form:option>
-                                            <form:option value="Villa Ortúzar">Villa Ortúzar</form:option>
-                                            <form:option value="Villa Pueyrredón">Villa Pueyrredón</form:option>
-                                            <form:option value="Villa Real">Villa Real</form:option>
-                                            <form:option value="Villa Riachuelo">Villa Riachuelo</form:option>
-                                            <form:option value="Villa Santa Rita">Villa Santa Rita</form:option>
-                                            <form:option value="Villa Soldati">Villa Soldati</form:option>
-                                            <form:option value="Villa Urquiza">Villa Urquiza</form:option>
+                                            <spring:message var="locationHint" code="session.filters.locationSelect"/>
+                                            <form:option value="" label="${locationHint}"/>
+                                            <c:forEach items="${locations}" var="loc">
+                                                <form:option value="${loc.displayName}" label="${loc.displayName}"/>
+                                            </c:forEach>
                                         </form:select>
                                     </div>
                                 </div>

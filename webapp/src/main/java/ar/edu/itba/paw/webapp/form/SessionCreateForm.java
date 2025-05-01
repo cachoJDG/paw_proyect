@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.webapp.form.annotations.LocationConstraint;
 
 import javax.validation.constraints.*;
 
@@ -12,7 +13,7 @@ public class SessionCreateForm {
     @Size(min = 4, max = 100)
     private String description;
 
-    @Size(min = 3, max = 50)
+    @LocationConstraint
     private String location;
 
     @Min(value = 2)

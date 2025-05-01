@@ -110,57 +110,12 @@
             <form:select path="location" cssClass="form-select">
                 <spring:message var="locationHint" code="session.create.form.location"/>
                 <form:option value="" label="${locationHint}"/>
-                <form:option value="Almagro" label="Almagro"/>
-                <form:option value="Balvanera" label="Balvanera"/>
-                <form:option value="Barracas" label="Barracas"/>
-                <form:option value="Belgrano" label="Belgrano"/>
-                <form:option value="Boedo" label="Boedo"/>
-                <form:option value="Caballito" label="Caballito"/>
-                <form:option value="Chacarita" label="Chacarita"/>
-                <form:option value="Coghlan" label="Coghlan"/>
-                <form:option value="Colegiales" label="Colegiales"/>
-                <form:option value="Constitución" label="Constitución"/>
-                <form:option value="Flores" label="Flores"/>
-                <form:option value="Floresta" label="Floresta"/>
-                <form:option value="La Boca" label="La Boca"/>
-                <form:option value="La Paternal" label="La Paternal"/>
-                <form:option value="Liniers" label="Liniers"/>
-                <form:option value="Mataderos" label="Mataderos"/>
-                <form:option value="Monte Castro" label="Monte Castro"/>
-                <form:option value="Montserrat" label="Montserrat"/>
-                <form:option value="Nueva Pompeya" label="Nueva Pompeya"/>
-                <form:option value="Núñez" label="Núñez"/>
-                <form:option value="Palermo" label="Palermo"/>
-                <form:option value="Parque Avellaneda" label="Parque Avellaneda"/>
-                <form:option value="Parque Chacabuco" label="Parque Chacabuco"/>
-                <form:option value="Parque Chas" label="Parque Chas"/>
-                <form:option value="Parque Patricios" label="Parque Patricios"/>
-                <form:option value="Puerto Madero" label="Puerto Madero"/>
-                <form:option value="Recoleta" label="Recoleta"/>
-                <form:option value="Retiro" label="Retiro"/>
-                <form:option value="Saavedra" label="Saavedra"/>
-                <form:option value="San Cristóbal" label="San Cristóbal"/>
-                <form:option value="San Nicolás" label="San Nicolás"/>
-                <form:option value="San Telmo" label="San Telmo"/>
-                <form:option value="Vélez Sarsfield" label="Vélez Sarsfield"/>
-                <form:option value="Versalles" label="Versalles"/>
-                <form:option value="Villa Crespo" label="Villa Crespo"/>
-                <form:option value="Villa del Parque" label="Villa del Parque"/>
-                <form:option value="Villa Devoto" label="Villa Devoto"/>
-                <form:option value="Villa General Mitre" label="Villa General Mitre"/>
-                <form:option value="Villa Lugano" label="Villa Lugano"/>
-                <form:option value="Villa Luro" label="Villa Luro"/>
-                <form:option value="Villa Ortúzar" label="Villa Ortúzar"/>
-                <form:option value="Villa Pueyrredón" label="Villa Pueyrredón"/>
-                <form:option value="Villa Real" label="Villa Real"/>
-                <form:option value="Villa Riachuelo" label="Villa Riachuelo"/>
-                <form:option value="Villa Santa Rita" label="Villa Santa Rita"/>
-                <form:option value="Villa Soldati" label="Villa Soldati"/>
-                <form:option value="Villa Urquiza" label="Villa Urquiza"/>
+                <c:forEach items="${locations}" var="loc">
+                    <form:option value="${loc.displayName}" label="${loc.displayName}"/>
+                </c:forEach>
             </form:select>
             <form:errors path="location" cssClass="form-error" element="div"/>
         </div>
-
         <div class="form-group">
             <form:label path="maxPlayers" cssClass="form-label">
                 <spring:message code="session.create.form.maxplayers"/>
