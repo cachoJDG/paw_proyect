@@ -663,6 +663,12 @@ public class EventsDaoImpl implements EventsDao {
         jdbcTemplate.update(sql, scheduledAtAsTimestamp, location, maxParticipants, eventId);
     }
 
+    @Override
+    public void cancelEvent(long sessionId,long eventId) {
+        final String sql = "DELETE from event_sport WHERE ev_id = ?";
+        jdbcTemplate.update(sql, eventId);
+    }
+
 
 //    //esto capaz puede ser estatico a cada deporte pero por las dudas cada evento guarda
 //    //cuantos equipos tiene

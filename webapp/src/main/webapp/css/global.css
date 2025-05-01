@@ -34,3 +34,9 @@
 .accent-color{
     color: #576ca8 !important;
 }
+.error-color{
+    background-color: #d63031 !important;
+}
+.on-error-color{
+    color: #f5f3f5 !important;
+}

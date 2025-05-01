@@ -65,4 +65,6 @@ public interface EventsDao {
     List<TennisEventStat> getTennisInfo(long eventId);
 
     void editEvent(long eventId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants);
+
+    void cancelEvent(long sessionId,long eventId);
 }

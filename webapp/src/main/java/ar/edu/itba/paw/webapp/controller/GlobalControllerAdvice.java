@@ -96,11 +96,11 @@ public class GlobalControllerAdvice {
         return body;
     }
 
-    /** 500 genérico: log y vista de error */
-    @ExceptionHandler(Exception.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public ModelAndView handleGeneric(Exception ex) {
-        LOGGER.error("Unexpected error", ex);
-        return new ModelAndView("error/500");
-    }
+//    /** 500 genérico: log y vista de error */
+//    @ExceptionHandler(Exception.class)
+//    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+//    public ModelAndView handleGeneric(Exception ex) {
+//        LOGGER.error("Unexpected error", ex);
+//        return new ModelAndView("error/500");
+//    }
 }
