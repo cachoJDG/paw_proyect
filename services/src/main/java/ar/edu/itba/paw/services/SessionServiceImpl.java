@@ -1,15 +1,18 @@
 package ar.edu.itba.paw.services;
 
+import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
+import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -17,13 +20,17 @@ import java.util.UUID;
 public class SessionServiceImpl implements SessionService {
 
     private final SessionDao sessionDao;
+    private final UserDao userDao;
     private final UserServiceImpl userService;
+    private final MailService mailService;
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
-    public SessionServiceImpl(final SessionDao sessionDao, final UserServiceImpl userService) {
+    public SessionServiceImpl(final SessionDao sessionDao, final UserDao userDao, final UserServiceImpl userService, final MailService mailService) {
         this.sessionDao = sessionDao;
+        this.userDao = userDao;
         this.userService = userService;
+        this.mailService = mailService;
     }
 
     @Override
@@ -68,6 +75,14 @@ public class SessionServiceImpl implements SessionService {
             return false;
         }
 
+        User sessionCreator = sessionDao.getSessionCreator(sessionId);
+        User newMember = userDao.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        String userLanguage = userDao.getLanguage(userId);
+        Locale locale = Locale.forLanguageTag(userLanguage);
+
+        mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail(), locale);
         return sessionDao.joinSession(userId, sessionId);
     }
 

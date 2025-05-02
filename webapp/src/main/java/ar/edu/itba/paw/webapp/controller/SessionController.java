@@ -148,29 +148,11 @@ public class SessionController {
                 .orElseGet(() -> createForm(form));
     }
 
-    // @RequestMapping(value = "/create-session", method = RequestMethod.GET)
-
     @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
     public ModelAndView joinSession(@PathVariable("id") final long sessionId) {
 
-
-        // Should work with exceptions!
+        // Should work with Exceptions!
         sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);
-
-        Optional<Session> sessionOptional = sessionService.findSessionById(sessionId);
-
-        if (sessionOptional.isPresent()) {
-            User sessionCreator = sessionService.getSessionCreator(sessionId);
-            User newMember = userService.findUserById(WebappUtils.getLoggedUser().getU_id())
-                    .orElseThrow(UserNotfoundException::new);
-
-            // Obtengo el idioma del usuario y lo formateo a Locale
-            String userLanguage = userService.getLanguage(sessionCreator.getU_id());
-            Locale locale = Locale.forLanguageTag(userLanguage);
-
-            mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail(), locale);
-        }
-
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 

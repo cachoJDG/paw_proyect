@@ -96,12 +96,7 @@ public class HelloWorldController {
         }
         final Optional<User> u = userService.createUser(form.getUsername(), form.getPassword());
 
-        // Este lo dejo asi porque al registrarse, se toma el idioma del browser ✅
-        Locale locale = LocaleContextHolder.getLocale();
-
         if (u.isPresent()) {
-            mailService.sendWelcomeEmail(form.getUsername(), form.getUsername(), locale);
-
             LOGGER.info("Registered new user with mail {}", u.get().getMail());
 
             WebappUtils.customLogin(form.getUsername(), form.getPassword(), authenticationManager);

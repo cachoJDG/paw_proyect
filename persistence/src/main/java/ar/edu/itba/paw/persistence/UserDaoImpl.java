@@ -124,7 +124,6 @@ public class UserDaoImpl implements UserDao {
         } catch (Exception e) {
             return false;
         }
-
     }
 
     public String getLanguage(UUID id) {

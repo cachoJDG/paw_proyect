@@ -75,15 +75,6 @@ public class ProfileController {
 
         userService.updatePassword(id, form.getPassword());
 
-        User user = userService.findUserById(id).orElseThrow(() -> new IllegalArgumentException("User not found"));
-
-        // Obtengo el u_language del usuario y lo formateo a Locale
-        String userLanguage = userService.getLanguage(id);
-        Locale locale = Locale.forLanguageTag(userLanguage);
-
-        mailService.sendPasswordChangeEmail(user.getMail(), locale);
-
-        // En caso de éxito, redirigimos al GET del perfil
         return new ModelAndView("redirect:/profile/" + id);
     }
 

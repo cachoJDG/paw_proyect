@@ -4,7 +4,7 @@ import java.time.LocalDateTime;
 import java.util.Locale;
 
 public interface MailService {
-        void sendWelcomeEmail(String to, String username, Locale locale);
+        void sendWelcomeEmail(String to, Locale locale);
 
         void sendNewMemberEmail(String to, String newMember, Locale locale);
 
