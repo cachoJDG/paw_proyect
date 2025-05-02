@@ -196,8 +196,24 @@ public class EventsServiceImpl implements EventsService {
 //    }
 
     @Override
-    public void savePlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played) {
-        eventsDao.savePlayerStats(eventId, userId, goals, assists, teams, card_status, minutes_played);
+    public void saveFootballPlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played) {
+        eventsDao.saveFootballPlayerStats(eventId, userId, goals, assists, teams, card_status, minutes_played);
+    }
+
+    @Override
+    @Transactional
+    public void saveTennisPlayerStats(long eventId, List<TennisEventStat> stats, int winTeam) {
+        for (TennisEventStat s : stats){
+            saveTennisPlayerStats(s.getEv_id(),s.getAces(),s.getSet_1_games_won(),s.getSet_2_games_won(),
+                    s.getSet_3_games_won(),s.getSet_4_games_won(),s.getSet_5_games_won(),s.getDouble_faults(),s.getTeam());
+        }
+        saveWinningTeam(eventId,winTeam);
+        setAlreadyUploaded(eventId);
+    }
+
+    @Override
+    public void saveTennisPlayerStats(long evId, UUID userId, int aces, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int doubleFaults, int team) {
+        eventsDao.saveTennisPlayerStats(evId,userId,aces,set1GamesWon,set2GamesWon,set3GamesWon,set4GamesWon,set5GamesWon,doubleFaults,team);
     }
 
     @Override
@@ -268,8 +284,10 @@ public class EventsServiceImpl implements EventsService {
         return map;
     }
 
+
+
+
     @Transactional
-    @Override
     public void saveTennisPlayerStats(
             long eventId,
             List<String> userIds,
@@ -291,7 +309,7 @@ public class EventsServiceImpl implements EventsService {
             int teamIndex = i < peopleWithStats.get(1).size() ? 0 : 1;
 
             // Save stats for each player
-            eventsDao.saveTennisStats(
+            eventsDao.saveTennisPlayerStats(
                     eventId,
                     userId,
                     teamIndex == 0 ? set1GamesWon.get(0) : set1GamesWon.get(1),  // Team 1 or Team 2 stats
@@ -362,7 +380,7 @@ public class EventsServiceImpl implements EventsService {
     @Transactional
     public void saveFootballPlayerStats(long eventId,List<FootballEventStat> stats, int winTeam){
         for (FootballEventStat stat : stats) {
-            savePlayerStats(stat.getEv_id(), stat.getU_id(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed());
+            saveFootballPlayerStats(stat.getEv_id(), stat.getU_id(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed());
         }
         saveWinningTeam(eventId, winTeam);
         setAlreadyUploaded(eventId);

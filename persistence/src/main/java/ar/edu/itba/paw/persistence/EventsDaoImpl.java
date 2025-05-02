@@ -198,7 +198,7 @@ public class EventsDaoImpl implements EventsDao {
     /// y de todas maneras vos en el front esto le pegas desde distintos endpoints con formularios distintos
     /// asi que por ahora lo voy a dejar asi
     @Override
-    public void savePlayerStats(long eventId, UUID userId, int goals, int assists, int team, String card_status, int minutes_played) {
+    public void saveFootballPlayerStats(long eventId, UUID userId, int goals, int assists, int team, String card_status, int minutes_played) {
         final String query = "INSERT INTO event_futbol_stats (ev_id, u_id, goals, assists, team, card_status, minutes_played) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?) " +
                 "ON CONFLICT (ev_id, u_id) DO UPDATE SET " +
@@ -214,7 +214,7 @@ public class EventsDaoImpl implements EventsDao {
     }
 
     @Override
-    public void saveTennisStats(
+    public void saveTennisPlayerStats(
             long eventId,
             UUID userId,
             Integer set1,
@@ -626,6 +626,8 @@ public class EventsDaoImpl implements EventsDao {
         final String sql = "UPDATE event_sport SET already_uploaded = true WHERE ev_id = ?";
         jdbcTemplate.update(sql,eventId);
     }
+
+
 
 
     @Autowired
