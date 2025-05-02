@@ -58,30 +58,25 @@ public class SessionController {
         String groupName = filterForm.getGroupName();
         String startDate = filterForm.getStartDate();
         String endDate = filterForm.getEndDate();
-        Boolean myGroups = filterForm.getMyGroups();
         Boolean joinedGroups = filterForm.getJoinedGroups();
 
         boolean filterByJoinedGroups = joinedGroups != null && joinedGroups;
-        boolean filterByMyGroups = myGroups != null && myGroups;
-
-
-        if(loggedUser.isPresent()) {
-            sessions = sessionService.getFilteredSessions(location, groupName, startDate, endDate, loggedUser.get().getU_id(), filterByJoinedGroups, filterByMyGroups);
-        }
-        else {
-            sessions = sessionService.getFilteredSessions(location, groupName, startDate, endDate, null, false, false);
-        }
 
         mav.addObject("sessionCreateForm", new SessionCreateForm());
-        mav.addObject("sessions", sessions);
         if (loggedUser.isPresent()) {
             mav.addObject("userSessions", sessionService.getUserSessionsIDs(loggedUser.get().getU_id()));
             Optional<User> user = userService.findUserById(loggedUser.get().getU_id());
             user.ifPresent(u -> mav.addObject("loggedUser", u));
+            sessions = sessionService.getFilteredSessions(location, groupName, startDate, endDate, loggedUser.get().getU_id(), filterByJoinedGroups, false);
+            mav.addObject("myGroups", sessionService.getFilteredSessions(null, null, null, null, loggedUser.get().getU_id(), false, true));
+            mav.addObject("myJoinedGroups", sessionService.getFilteredSessions(null, null, null, null, loggedUser.get().getU_id(), true, false));
         } else {
             mav.addObject("userSessions", Collections.emptyList());
             mav.addObject("loggedUser", null);
+            sessions = sessionService.getFilteredSessions(location, groupName, startDate, endDate, null, false, false);
         }
+
+        mav.addObject("sessions", sessions);
 
         return mav;
     }
@@ -91,9 +86,16 @@ public class SessionController {
         return new ModelAndView("createSession");
     }
 
+    @ModelAttribute("locations")
+    public Location[] getLocations() {
+        return Location.values();
+    }
+
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") final SessionCreateForm form,
             final BindingResult errors) {
+
+
 
         if (errors.hasErrors()) {
             // Obtiene la vista principal con la lista de sesiones y demás datos necesarios
