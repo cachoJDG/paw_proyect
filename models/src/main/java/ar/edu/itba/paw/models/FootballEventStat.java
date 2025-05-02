@@ -11,9 +11,9 @@ public class FootballEventStat extends EventStat {
     private int minutesPlayed;
 
 
-    public FootballEventStat(long ev_id, UUID u_id, int goals, int assists, int team, String cardStatus, int minutesPlayed, boolean already_uploaded) {
+    public FootballEventStat(long ev_id, UUID u_id, int goals, int assists, int team, String cardStatus, int minutesPlayed) {
 
-        super(ev_id, u_id, team, already_uploaded);
+        super(ev_id, u_id, team);
         this.goals = goals;
         this.assists = assists;
         this.cardStatus = cardStatus;
@@ -59,7 +59,6 @@ public class FootballEventStat extends EventStat {
                 ", team=" + super.getTeam() +
                 ", card_status='" + cardStatus + '\'' +
                 ", minutes_played=" + minutesPlayed +
-                ", already_uploaded=" + super.isAlready_uploaded() +
                 '}';
     }
 }

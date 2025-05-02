@@ -45,7 +45,7 @@
             <div class="uk-form-controls">
                 <form:select path="winTeam" id="winTeam"
                              cssClass="uk-select">
-                    <form:option value="" label="—"/>
+                    <form:option value="0" label="—"/>
                     <form:option value="1"
                                  label="<spring:message code='event.form.stats.team.option.1'/>"/>
                     <form:option value="2"
@@ -79,6 +79,7 @@
                         <form:hidden path="stats[${playerCounter}].userId" value="${userWithStat.user.u_id}"/>
                         <form:hidden path="stats[${playerCounter}].team" value="${userWithStat.event.team}"/>
 
+<%--                        TODO remove--%>
                         TEAM ${userWithStat.event.team}
 
                         <!-- Goals -->

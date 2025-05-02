@@ -67,7 +67,7 @@ public interface EventsService {
 //                               List<String> card_status,
 //                               List<Integer> minutes_played,
 //                               List<Integer> teams);
-    void saveFootballPlayerStats(List<FootballEventStat> stats);
+    void saveFootballPlayerStats(long eventId,List<FootballEventStat> stats, int i);
 
     void saveWinningTeam(long eventId, int winner);
 
@@ -87,6 +87,8 @@ public interface EventsService {
     void cancelEvent(long sessionId,long eventId);
 
     void finishScheduledEvents();
+
+    void setAlreadyUploaded(long eventId);
 
     void finishEvent(long sessionId, long eventId);
 }

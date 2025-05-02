@@ -74,8 +74,7 @@ public class EventsController {
             mav.addObject("s_name", s.getGroupName());
             mav.addObject("isSessionFull", s.getCurrent_players() == s.getMax_players());
             mav.addObject("s_sport",       s.getSport().toString());
-            mav.addObject("s_userWithStats",
-                    sessionService.getSessionStatsWithUser(sessionId));
+            mav.addObject("s_userWithStats", sessionService.getSessionStatsWithUser(sessionId));
         });
 
 
@@ -392,14 +391,13 @@ public class EventsController {
                     stat.getUserId(),
                     stat.getGoals(),
                     stat.getAssists(),
-                    form.getWinTeam(),
+                    stat.getTeam(),
                     stat.getCardStatus(),
-                    stat.getMinutesPlayed(),
-                    true
+                    stat.getMinutesPlayed()
             );
             statsModels.add(eventStat);
         }
-        eventsService.saveFootballPlayerStats(statsModels);
+        eventsService.saveFootballPlayerStats(eventId,statsModels, form.getWinTeam());
 
         // Get all players with stats for this event
         List<UserWithStats<FootballEventStat>> allStats = eventsService.getSportEventStatsWithUser(eventId,sessionId);
