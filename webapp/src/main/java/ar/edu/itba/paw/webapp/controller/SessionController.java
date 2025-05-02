@@ -19,6 +19,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.validation.BeanPropertyBindingResult;
+
 
 import javax.validation.Valid;
 import java.time.LocalDate;
@@ -47,37 +49,59 @@ public class SessionController {
     }
 
     @RequestMapping(method = RequestMethod.GET)
-    public ModelAndView allSessions(@ModelAttribute("filterForm") final FilterForm filterForm) {
+    public ModelAndView allSessions( @Valid @ModelAttribute("filterForm") final FilterForm filterForm) {
+
         final ModelAndView mav = new ModelAndView("session/allSessions");
         mav.addObject("filterForm", filterForm);
+
+        // 1-based → 0-based interno
+        int pageNumber = filterForm.getPageOrDefault();
+        int pageSize   = filterForm.getSizeOrDefault();
 
         Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
         List<SessionDetails> sessions;
 
-        String location = filterForm.getLocation();
-        String groupName = filterForm.getGroupName();
-        String startDate = filterForm.getStartDate();
-        String endDate = filterForm.getEndDate();
-        Boolean joinedGroups = filterForm.getJoinedGroups();
-
-        boolean filterByJoinedGroups = joinedGroups != null && joinedGroups;
+        String location      = filterForm.getLocation();
+        String groupName     = filterForm.getGroupName();
+        String startDate     = filterForm.getStartDate();
+        String endDate       = filterForm.getEndDate();
+        boolean joinedGroups = Boolean.TRUE.equals(filterForm.getJoinedGroups());
 
         mav.addObject("sessionCreateForm", new SessionCreateForm());
+
         if (loggedUser.isPresent()) {
-            mav.addObject("userSessions", sessionService.getUserSessionsIDs(loggedUser.get().getU_id()));
-            Optional<User> user = userService.findUserById(loggedUser.get().getU_id());
-            user.ifPresent(u -> mav.addObject("loggedUser", u));
-            sessions = sessionService.getFilteredSessions(location, groupName, startDate, endDate, loggedUser.get().getU_id(), filterByJoinedGroups, false);
-            mav.addObject("myGroups", sessionService.getFilteredSessions(null, null, null, null, loggedUser.get().getU_id(), false, true));
-            mav.addObject("myJoinedGroups", sessionService.getFilteredSessions(null, null, null, null, loggedUser.get().getU_id(), true, false));
+            UUID uId = loggedUser.get().getU_id();
+            mav.addObject("userSessions", sessionService.getUserSessionsIDs(uId));
+            userService.findUserById(uId).ifPresent(u -> mav.addObject("loggedUser", u));
+
+            sessions = sessionService.getFilteredSessions(
+                    location, groupName, startDate, endDate,
+                    uId, joinedGroups, false,
+                    pageNumber, pageSize
+            );
+
+            mav.addObject("myGroups", sessionService.getFilteredSessions(
+                    null, null, null, null,
+                    uId, false, true,
+                    pageNumber, pageSize
+            ));
+
+            mav.addObject("myJoinedGroups", sessionService.getFilteredSessions(
+                    null, null, null, null,
+                    uId, true, false,
+                    pageNumber, pageSize
+            ));
         } else {
             mav.addObject("userSessions", Collections.emptyList());
             mav.addObject("loggedUser", null);
-            sessions = sessionService.getFilteredSessions(location, groupName, startDate, endDate, null, false, false);
+            sessions = sessionService.getFilteredSessions(
+                    location, groupName, startDate, endDate,
+                    null, false, false,
+                    pageNumber, pageSize
+            );
         }
 
         mav.addObject("sessions", sessions);
-
         return mav;
     }
 
@@ -92,33 +116,35 @@ public class SessionController {
     }
 
     @RequestMapping(value = "/create", method = RequestMethod.POST)
-    public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") final SessionCreateForm form,
-            final BindingResult errors) {
-
-
+    public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") SessionCreateForm form,
+                               BindingResult errors) {
 
         if (errors.hasErrors()) {
-            // Obtiene la vista principal con la lista de sesiones y demás datos necesarios
-            ModelAndView mav = allSessions(new FilterForm());
-            // Reemplaza el formulario con el enviado (que contiene los errores)
+            // 1) Creamos un FilterForm con valores por defecto
+            FilterForm filterForm = new FilterForm();
+            ModelAndView mav = allSessions(filterForm);
+            // Reemplazamos el createForm con el form que vino
             mav.addObject("sessionCreateForm", form);
-            // Agrega un flag para que la vista abra automáticamente el modal
+            // Forzamos apertura de modal
             mav.addObject("openModal", true);
             return mav;
         }
-        final Optional<Session> s = sessionService.createSession(
+
+        Optional<Session> s = sessionService.createSession(
                 WebappUtils.getLoggedUser().getU_id(),
                 form.getDescription(),
                 form.getLocation(),
                 form.getSport(),
                 form.getMaxPlayers(),
                 form.getGroupName());
+
         if (s.isEmpty()) {
             throw new RuntimeException("Session creation failed");
         }
 
         sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), s.get().getS_id());
-        return s.map(value -> new ModelAndView("redirect:/session/" + value.getS_id() + "/events/"))
+        return s
+                .map(v -> new ModelAndView("redirect:/session/" + v.getS_id() + "/events/"))
                 .orElseGet(() -> createForm(form));
     }
 

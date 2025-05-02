@@ -170,7 +170,11 @@ public class SessionDaoImpl implements SessionDao {
 
     }
     @Override
-    public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup) {
+    public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup, int page, int pageSize) {
+
+        // Ajuste de página (1-based → 0-based)
+        page--;
+
         StringBuilder query = new StringBuilder("SELECT DISTINCT ss.*, ua.* FROM sport_session ss " +
                 "JOIN user_accounts ua ON ss.creator_id = ua.u_id ");
 
@@ -227,7 +231,13 @@ public class SessionDaoImpl implements SessionDao {
             }
         }
 
-        query.append("ORDER BY ss.date_created DESC LIMIT 20");
+        // Orden y paginación
+        query.append("ORDER BY ss.date_created DESC ");
+        query.append("LIMIT ? OFFSET ?");
+
+        // Añadimos pageSize y offset al final
+        params.add(pageSize);
+        params.add(page * pageSize);
 
         try {
             return jdbcTemplate.query(query.toString(), params.toArray(), SESSION_DETAILS_MAPPER);
