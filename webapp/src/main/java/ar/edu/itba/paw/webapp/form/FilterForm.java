@@ -1,6 +1,9 @@
 package ar.edu.itba.paw.webapp.form;
 
+import javax.validation.constraints.Min;
+
 public class FilterForm {
+
     private String location;
     private String groupName;
     private String startDate;
@@ -8,7 +11,13 @@ public class FilterForm {
     private Boolean myGroups;
     private Boolean joinedGroups;
 
-    // Getters y setters
+    @Min(1)
+    private Integer page;
+
+    @Min(1)
+    private Integer size;
+
+    // Getters y setters existentes...
     public String getLocation() { return location; }
     public void setLocation(String location) { this.location = location; }
 
@@ -26,4 +35,14 @@ public class FilterForm {
 
     public Boolean getJoinedGroups() { return joinedGroups; }
     public void setJoinedGroups(Boolean joinedGroups) { this.joinedGroups = joinedGroups; }
+
+    // Nuevo paginado
+    public Integer getPage() { return page; }
+    public void setPage(Integer page) { this.page = page; }
+
+    public Integer getSize() { return size; }
+    public void setSize(Integer size) { this.size = size; }
+
+    public int getPageOrDefault() { return page == null ? 1 : page; }
+    public int getSizeOrDefault() { return size == null ? 5 : size; }
 }

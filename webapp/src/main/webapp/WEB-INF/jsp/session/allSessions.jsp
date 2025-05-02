@@ -142,6 +142,8 @@
                                     </div>
                                 </div>
                             </div>
+                            <form:hidden path="page"/>
+                            <form:hidden path="size"/>
                         </form:form>
                     </div>
                 </div>
@@ -160,6 +162,44 @@
                             <s:sessionCard session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
+                </c:if>
+
+                <c:if test="${not empty sessions}">
+                    <div class="pagination">
+                        <!-- Enlace Anterior -->
+                        <c:url var="prevUrl" value="${pageContext.request.contextPath}/session">
+                            <c:param name="location"      value="${filterForm.location}"/>
+                            <c:param name="groupName"     value="${filterForm.groupName}"/>
+                            <c:param name="startDate"     value="${filterForm.startDate}"/>
+                            <c:param name="endDate"       value="${filterForm.endDate}"/>
+                            <c:param name="myGroups"      value="${filterForm.myGroups}"/>
+                            <c:param name="joinedGroups"  value="${filterForm.joinedGroups}"/>
+                            <c:param name="page"          value="${filterForm.pageOrDefault - 1}"/>
+                            <c:param name="size"          value="${filterForm.sizeOrDefault}"/>
+                        </c:url>
+                        <c:if test="${filterForm.pageOrDefault > 1}">
+                            <a href="${prevUrl}">&laquo; Anterior</a>
+                        </c:if>
+
+                        <!-- Indicador de página actual -->
+                        <span>Página ${filterForm.pageOrDefault}</span>
+
+                        <!-- Enlace Siguiente -->
+                        <c:url var="nextUrl" value="${pageContext.request.contextPath}/session">
+                            <c:param name="location"      value="${filterForm.location}"/>
+                            <c:param name="groupName"     value="${filterForm.groupName}"/>
+                            <c:param name="startDate"     value="${filterForm.startDate}"/>
+                            <c:param name="endDate"       value="${filterForm.endDate}"/>
+                            <c:param name="myGroups"      value="${filterForm.myGroups}"/>
+                            <c:param name="joinedGroups"  value="${filterForm.joinedGroups}"/>
+                            <c:param name="page"          value="${filterForm.pageOrDefault + 1}"/>
+                            <c:param name="size"          value="${filterForm.sizeOrDefault}"/>
+                        </c:url>
+                        <c:if test="${fn:length(sessions) >= filterForm.sizeOrDefault}">
+                            <a href="${nextUrl}">Siguiente &raquo;</a>
+                        </c:if>
+                    </div>
+
                 </c:if>
             </li>
             <li> <!-- Pestaña de mis grupos -->
