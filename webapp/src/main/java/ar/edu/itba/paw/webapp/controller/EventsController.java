@@ -167,10 +167,9 @@ public class EventsController {
     public ModelAndView getEvent(@PathVariable("sessionId") long sessionId,
                                  @PathVariable("eventId") long eventId) {
         if (!eventsService.isValidEvent(eventId, sessionId)) {
-            LOGGER.info("EVENTO NO ES VALIDO CON ID {}", eventId);
             return new ModelAndView("redirect:/session/{sessionId}/events/?error=event.error.invalid");
         }
-        LOGGER.info("NO ANDA BIEN, EVENTO VALIDO CON ID {}",eventId);
+
 //        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
         return buildModelForSubmit(sessionId, eventId);
     }
@@ -182,7 +181,7 @@ public class EventsController {
         return sessionService.findSessionDetailsById(sessionId)
                 .map(det -> det.getSession().getSport() == Sports.TENNIS
                         ? buildTennismatch(sessionId, eventId, new TStatsForm())
-                        : buildFootballMatch(sessionId, eventId, new FStatsFormList()))
+                        : buildFootballMatch(sessionId, eventId))
                 .orElseThrow();
     }
 
@@ -327,6 +326,7 @@ public class EventsController {
 
             Optional<Events> e = eventsService.createEvents(sessionId, eventTimestamp, form.getLocation(), form.getMax_participants(),
                     NO_WINNERS);
+            eventsService.addUserToEvent(e.get().getEv_id(),sessionId, WebappUtils.getLoggedUser().getU_id());
 
             List<User> competitors = sessionService.getSesionParticipants(sessionId);
             /// TODO esto de iterar aca me da un poco de miedo
@@ -343,7 +343,7 @@ public class EventsController {
             }
 
             LOGGER.info("Created event for session {} with id {}", sessionId, e.get().getEv_id());
-            eventsService.addUserToEvent(e.get().getEv_id(),sessionId, WebappUtils.getLoggedUser().getU_id());
+
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");
         }
         catch (Exception e) {
@@ -367,46 +367,63 @@ public class EventsController {
     @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.POST)
     public ModelAndView submitStats(@PathVariable("sessionId") long sessionId,
             @PathVariable("eventId") long eventId,
-            @Valid @ModelAttribute("fStats") FStatsForm form,
+            @Valid @ModelAttribute("fStatsFormList") FStatsFormList form,
             BindingResult bindingResult) {
 
+
+        LOGGER.info("CONTROLLER SUBMIT STATS");
         if (bindingResult.hasErrors()) {
             return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/submitStats");
         }
 
         // Save the player statistics
-        eventsService.savePlayerStats(
-                eventId,
-                form.getUserId(),
-                form.getGoals(),
-                form.getAssists(),
-                form.getTeam(),
-                form.getCardStatus(),
-                form.getMinutesPlayed());
+
+
+        /// TODO MOOOOODULARIZAR
+        /// y mas importante, hay que ver si es logica en el controller. yo al service no le puedo
+        /// pasar UN FORMULARIO ESO SEGURO. pero si tengo una lista, de alguna manera la tengo que iterar
+        /// para pasarle algo con sentido al service. pero no me gusta tener que iterar en el controller tampoco.
+        List<FootballEventStat> statsModels = new ArrayList<>();
+
+        for (FStatsForm stat : form.getStats()) {
+
+            FootballEventStat eventStat = new FootballEventStat(
+                    eventId,
+                    stat.getUserId(),
+                    stat.getGoals(),
+                    stat.getAssists(),
+                    form.getWinTeam(),
+                    stat.getCardStatus(),
+                    stat.getMinutesPlayed(),
+                    true
+            );
+            statsModels.add(eventStat);
+        }
+        eventsService.saveFootballPlayerStats(statsModels);
 
         // Get all players with stats for this event
         List<UserWithStats<FootballEventStat>> allStats = eventsService.getSportEventStatsWithUser(eventId,sessionId);
 
 
-        // Calculate total participants and average score
-        int totalParticipants = allStats.size();
+//        // Calculate total participants and average score
+//        int totalParticipants = allStats.size();
+//
+//        String eventLocation = eventsService.getEventLocation(eventId);
+//
+//        // Send email to the event players
+//
+//        /// TODO sacarlo de aca
+//        for (UserWithStats<FootballEventStat> stats : allStats) {
+//            User competitor = userService.findUserById(stats.getUser().getU_id())
+//                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+//
+//            // Obtenemos el idioma del usuario y lo formateamos a Locale
+//            String userLanguage = userService.getLanguage(competitor.getU_id());
+//            Locale locale = Locale.forLanguageTag(userLanguage);
+//            mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, totalParticipants, sessionId, locale);
+//        }
 
-        String eventLocation = eventsService.getEventLocation(eventId);
-
-        // Send email to the event players
-
-        /// TODO sacarlo de aca
-        for (UserWithStats<FootballEventStat> stats : allStats) {
-            User competitor = userService.findUserById(stats.getUser().getU_id())
-                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
-
-            // Obtenemos el idioma del usuario y lo formateamos a Locale
-            String userLanguage = userService.getLanguage(competitor.getU_id());
-            Locale locale = Locale.forLanguageTag(userLanguage);
-            mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, totalParticipants, sessionId, locale);
-        }
-
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/submitStats");
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
     @RequestMapping(value ="/{eventId}/submitTennisStats", method = RequestMethod.POST)
@@ -474,10 +491,17 @@ public class EventsController {
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
-    private ModelAndView buildFootballMatch(long sessionId, long eventId, FStatsFormList form) {
+    private ModelAndView buildFootballMatch(long sessionId, long eventId) {
+
+        Events e = eventsService.getEventDetails(eventId).orElse(null);
         ModelAndView mav = new ModelAndView("events/eventMatch");
-        mav.addObject("fStatsFormList", form);
-        mav.addObject("event", eventsService.getEventDetails(eventId).orElse(null));
+
+        /// TODO, esto no se si esta bien. yo estoy usando un valor que me devuelve el service, pero lo
+        /// estoy usando para armar el form. entonces no se si contaria como logica de negocio en el controller
+
+
+        mav.addObject("fStatsFormList", new FStatsFormList(e.getParticipants()));
+        mav.addObject("event", e);
         mav.addObject("sessionId", sessionId);
         mav.addObject("eventId",   eventId);
 
@@ -577,8 +601,7 @@ public class EventsController {
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
 
-        LOGGER.info("TEAM 1: {}", peopleWithStats.get(1));
-        LOGGER.info("TEAM 2: {}", peopleWithStats.get(2));
+
 
         return mav;
     }

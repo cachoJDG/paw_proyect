@@ -271,6 +271,8 @@ public class EventsDaoImpl implements EventsDao {
                 "minutes_played = EXCLUDED.minutes_played," +
                 "already_uploaded = true";
 
+        LOGGER.info("TRYING DAO TO SAVE DAO STAT {}  {}  {}  {}  {}  {}  {}", eventId, userId, goals, assists, team, card_status, minutes_played);
+
         jdbcTemplate.update(query, eventId, userId, goals, assists, team, card_status, minutes_played);
     }
 
@@ -570,11 +572,11 @@ public class EventsDaoImpl implements EventsDao {
         SportsDatabaseHelper helper = sportsHelperMap.get(sports);
         String sql = String.format("SELECT * FROM %s as es JOIN user_accounts ON es.u_id = user_accounts.u_id WHERE ev_id = ?",helper.getEventStatTableName());
         return jdbcTemplate.query(sql,new Object[]{eventId},(rs, rowNum) -> {
-            LOGGER.info("TRYING TO GET USER USER FROM RS");
+
             User user = PersistanceUtils.getUserFromRs(rs, rowNum);
-            LOGGER.info("TRYING TO GET STAT FROM RS");
+
             EventStat stat = helper.getEventStat().apply(rs,rowNum);
-            LOGGER.info("CASTING TO T, STAT: {}", stat);
+
 
 
             return new UserWithStats<>(user,stat, rs.getBoolean("already_uploaded"));

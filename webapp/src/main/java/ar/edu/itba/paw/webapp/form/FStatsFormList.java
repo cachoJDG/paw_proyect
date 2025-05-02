@@ -37,11 +37,10 @@ public class FStatsFormList {
     esto hay que hacerlo xq en el jsp yo estoy FELIZMENTE iterando por la lista stats, y de ahi agarrando cosas
     y esto no se puede hacer si la lista esta vacia.
      */
-    public FStatsFormList(){
-        stats.add(new FStatsForm());
-        stats.add(new FStatsForm());
-        stats.add(new FStatsForm());
-        stats.add(new FStatsForm());
+    public FStatsFormList(int n){
+        for (int i = 0; i < n; i++) {
+            stats.add(new FStatsForm());
+        }
 
         this.winTeam = 0;
     }
