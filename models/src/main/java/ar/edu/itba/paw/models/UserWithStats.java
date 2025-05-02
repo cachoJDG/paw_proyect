@@ -3,12 +3,12 @@ package ar.edu.itba.paw.models;
 public class UserWithStats<T extends EventStat> {
     private User user;
     private T event;
-    private boolean alreadyAdded;
 
 
 
-    public UserWithStats(User user,T event, boolean alreadyAdded) {
-        this.alreadyAdded = alreadyAdded;
+
+    public UserWithStats(User user,T event) {
+
         this.user = user;
         this.event = event;
 
@@ -27,15 +27,13 @@ public class UserWithStats<T extends EventStat> {
         this.event = event;
     }
 
-    public boolean isAlreadyAdded() {return alreadyAdded;}
-    public void setAlreadyAdded(boolean alreadyAdded) {this.alreadyAdded = alreadyAdded;}
+
 
     @Override
     public String toString() {
         return "UserWithStats{" +
                 "user=" + user +
                 ", event=" + event +
-                ", alreadyAdded=" + alreadyAdded +
                 '}';
     }
 }

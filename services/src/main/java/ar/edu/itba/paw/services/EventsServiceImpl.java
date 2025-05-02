@@ -356,6 +356,25 @@ public class EventsServiceImpl implements EventsService {
     }
 
 
+    /// TODO es altamente probable que esto se pueda hacer generico para tenis tambien, pero por ahora
+    /// quiero que esto ande
+    @Override
+    @Transactional
+    public void saveFootballPlayerStats(long eventId,List<FootballEventStat> stats, int winTeam){
+        for (FootballEventStat stat : stats) {
+            savePlayerStats(stat.getEv_id(), stat.getU_id(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed());
+        }
+        saveWinningTeam(eventId, winTeam);
+        setAlreadyUploaded(eventId);
+
+    }
+
+    @Override
+    public void setAlreadyUploaded(long eventId) {
+        eventsDao.setAlreadyUploaded(eventId);
+    }
+
+
     @Override
     public List<TennisEventStat> getTennisData(long eventId){
         return eventsDao.getTennisInfo(eventId);

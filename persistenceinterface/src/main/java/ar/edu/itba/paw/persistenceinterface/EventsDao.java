@@ -71,4 +71,6 @@ public interface EventsDao {
     void finishScheduledEvents();
 
     void finishEvent(long sessionId, long eventId);
+
+    void setAlreadyUploaded(long eventId);
 }

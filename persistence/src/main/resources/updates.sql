@@ -41,3 +41,21 @@ ALTER TABLE event_tennis_stats
 ALTER TABLE event_tennis_stats
     ADD CONSTRAINT event_tennis_stats_u_id_fkey FOREIGN KEY (u_id) REFERENCES user_accounts(u_id) ON DELETE CASCADE;
 
+
+
+ALTER TABLE event_sport
+    ADD COLUMN already_uploaded BOOLEAN DEFAULT FALSE;
+
+UPDATE event_sport es
+    SET already_uploaded = TRUE where (es.finished = true AND win_team != 0) or EXISTS(
+        SELECT 1 from event_futbol_stats eft
+        WHERE eft.ev_id = es.ev_id AND eft.already_uploaded = TRUE
+        UNION SELECT 1 from event_tennis_stats ets
+        WHERE ets.ev_id = es.ev_id AND ets.already_uploaded = TRUE
+);
+
+ALTER TABLE event_futbol_stats
+    DROP COLUMN IF EXISTS already_uploaded;
+
+ALTER TABLE event_tennis_stats
+    DROP COLUMN IF EXISTS already_uploaded;

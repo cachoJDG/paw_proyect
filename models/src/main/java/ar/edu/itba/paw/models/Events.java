@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.models;
 
 public class Events {
+
+    /// TODO CAMEL CASE
     private long ev_id;
     private long s_id;
     private String scheduled_at;
@@ -9,6 +11,20 @@ public class Events {
     private int participants;
     private int win_team; // 1 = Win team 1, 2 = Win team 2
     private boolean finished;
+
+    public boolean isAlreadyUploaded() {
+        return alreadyUploaded;
+    }
+
+    public void setAlreadyUploaded(boolean alreadyUploaded) {
+        this.alreadyUploaded = alreadyUploaded;
+    }
+
+    public void setS_id(long s_id) {
+        this.s_id = s_id;
+    }
+
+    private boolean alreadyUploaded;
 
     public long getEv_id() {
         return ev_id;
@@ -57,7 +73,7 @@ public class Events {
     }
 
 
-    public Events(long ev_id, long s_id, String scheduled_at, String location, int max_participants, int win_team, int participants, boolean finished) {
+    public Events(long ev_id, long s_id, String scheduled_at, String location, int max_participants, int win_team, int participants, boolean finished, boolean alreadyUploaded) {
         this.ev_id = ev_id;
         this.s_id = s_id;
         this.scheduled_at = scheduled_at;
@@ -66,7 +82,7 @@ public class Events {
         this.win_team = win_team;
         this.participants = participants;
         this.finished = finished;
-
+        this.alreadyUploaded = alreadyUploaded;
     }
 
     @Override

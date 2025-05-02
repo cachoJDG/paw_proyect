@@ -65,7 +65,7 @@
         <div class="event-card-actions">
             <c:choose>
 
-                <c:when test="${event.win_team != 0}">
+                <c:when test="${event.alreadyUploaded == true}">
                     <c:url var="detailsUrl"
                            value="/session/${sessionId}/events/${event.ev_id}/details"/>
                     <a href="${detailsUrl}" class="join-btn">
@@ -74,8 +74,8 @@
                 </c:when>
 
 
-<%--                TODO, hay que tener una forma piola de chequear si ya cargue las estadisticas, no comparar winTeam != 0--%>
-                <c:when test="${event.win_team == 0 and event.finished == true}">
+
+                <c:when test="${event.alreadyUploaded == false and event.finished == true}">
                     <c:choose>
                         <c:when test="${isCreator}">
                             <c:url var="uploadUrl"

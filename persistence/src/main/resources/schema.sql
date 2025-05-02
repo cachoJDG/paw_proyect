@@ -49,7 +49,8 @@ CREATE TABLE IF NOT EXISTS event_sport(
     max_participants INT DEFAULT 10,
     participants INT DEFAULT 0,
     win_team INT, -- 1 = Win team 1, 2 = Win team 2
-    finished BOOLEAN DEFAULT FALSE
+    finished BOOLEAN DEFAULT FALSE,
+    already_uploaded BOOLEAN DEFAULT FALSE
     );
 -- Estadisticas por evento en una sesion de tenis
 CREATE TABLE IF NOT EXISTS event_tennis_stats (
@@ -63,7 +64,7 @@ CREATE TABLE IF NOT EXISTS event_tennis_stats (
     aces INT DEFAULT 0,
     double_faults INT DEFAULT 0,
     team INT DEFAULT 0,
-    already_uploaded BOOLEAN DEFAULT FALSE,
+
     PRIMARY KEY (ev_id, u_id)
     );
 
@@ -77,7 +78,7 @@ CREATE TABLE IF NOT EXISTS event_futbol_stats (
     team  INT DEFAULT 0,
     card_status VARCHAR(10), -- 'none', 'yellow', 'red'
     minutes_played INT DEFAULT 0, -- minutos en cancha
-    already_uploaded BOOLEAN DEFAULT FALSE, -- si ya subió la estadística
+
     PRIMARY KEY (ev_id, u_id)
 );
 
