@@ -32,18 +32,7 @@ public class FStatsFormList {
         this.winTeam = winTeam;
     }
 
-    /// TODO SACAR ESTO, TENDRIA QUE SER DINAMICO O ALGO ASI DEPENDIENDO DE LOS JUGADORES
-    /*
-    esto hay que hacerlo xq en el jsp yo estoy FELIZMENTE iterando por la lista stats, y de ahi agarrando cosas
-    y esto no se puede hacer si la lista esta vacia.
-     */
-    public FStatsFormList(int n){
-        for (int i = 0; i < n; i++) {
-            stats.add(new FStatsForm());
-        }
 
-        this.winTeam = 0;
-    }
 
 
 }

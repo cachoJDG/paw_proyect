@@ -500,7 +500,7 @@ public class EventsController {
         /// estoy usando para armar el form. entonces no se si contaria como logica de negocio en el controller
 
 
-        mav.addObject("fStatsFormList", new FStatsFormList(e.getParticipants()));
+        mav.addObject("fStatsFormList", new FStatsFormList());
         mav.addObject("event", e);
         mav.addObject("sessionId", sessionId);
         mav.addObject("eventId",   eventId);
