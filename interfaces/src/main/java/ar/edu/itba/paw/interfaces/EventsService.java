@@ -60,6 +60,13 @@ public interface EventsService {
                                List<Integer> aces,
                                List<Integer> doubleFaults,
                                List<Integer> teams);
+    void saveFootballPlayerStats(long eventId,
+                               List<String> userIds,
+                               List<Integer> goals,
+                               List<Integer> assists,
+                               List<String> card_status,
+                               List<Integer> minutes_played,
+                               List<Integer> teams);
 
     void saveWinningTeam(long eventId, int winner);
 

@@ -355,6 +355,23 @@ public class EventsServiceImpl implements EventsService {
         }
     }
 
+    @Override
+    public void saveFootballPlayerStats(long eventId, List<String> userIds, List<Integer> goals, List<Integer> assists, List<String> card_status, List<Integer> minutes_played, List<Integer> teams) {
+            for (String userId : userIds) {
+                UUID uId = UUID.fromString(userId);
+                int index = userIds.indexOf(userId);
+                eventsDao.savePlayerStats(eventId, uId, goals.get(index), assists.get(index), teams.get(index), card_status.get(index), minutes_played.get(index));
+            }
+            Iterator<String> i = userIds.iterator();
+            int in = 0;
+            while (i.hasNext()) {
+                String userId = i.next();
+                UUID uId = UUID.fromString(userId);
+                eventsDao.savePlayerStats(eventId, uId, goals.get(in), assists.get(in), teams.get(in), card_status.get(in), minutes_played.get(in));
+                in++;
+            }
+    }
+
 
     @Override
     public List<TennisEventStat> getTennisData(long eventId){

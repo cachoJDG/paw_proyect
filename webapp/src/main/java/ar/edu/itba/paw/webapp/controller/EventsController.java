@@ -3,10 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
-import ar.edu.itba.paw.webapp.form.DuplicateEventForm;
-import ar.edu.itba.paw.webapp.form.EventsCreateForm;
-import ar.edu.itba.paw.webapp.form.FStatsForm;
-import ar.edu.itba.paw.webapp.form.TStatsForm;
+import ar.edu.itba.paw.webapp.form.*;
 import ar.edu.itba.paw.webapp.form.user.UserForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.slf4j.Logger;
@@ -180,11 +177,12 @@ public class EventsController {
 
 
 
+    /// TODO LOGICA AFUERA DEL CONTROLLER
     private ModelAndView buildModelForSubmit(long sessionId, long eventId) {
         return sessionService.findSessionDetailsById(sessionId)
                 .map(det -> det.getSession().getSport() == Sports.TENNIS
                         ? buildTennismatch(sessionId, eventId, new TStatsForm())
-                        : buildFootballMatch(sessionId, eventId, new FStatsForm()))
+                        : buildFootballMatch(sessionId, eventId, new FStatsFormList()))
                 .orElseThrow();
     }
 
@@ -383,12 +381,11 @@ public class EventsController {
                 form.getGoals(),
                 form.getAssists(),
                 form.getTeam(),
-                form.getCard_status(),
-                form.getMinutes_played());
+                form.getCardStatus(),
+                form.getMinutesPlayed());
 
         // Get all players with stats for this event
         List<UserWithStats<FootballEventStat>> allStats = eventsService.getSportEventStatsWithUser(eventId,sessionId);
-        // Cast to the specific type using a new list
 
 
         // Calculate total participants and average score
@@ -397,6 +394,8 @@ public class EventsController {
         String eventLocation = eventsService.getEventLocation(eventId);
 
         // Send email to the event players
+
+        /// TODO sacarlo de aca
         for (UserWithStats<FootballEventStat> stats : allStats) {
             User competitor = userService.findUserById(stats.getUser().getU_id())
                     .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -415,6 +414,9 @@ public class EventsController {
                                           @PathVariable("eventId") long eventId,
                                           @Valid @ModelAttribute("tStatsForm") TStatsForm form,
                                           BindingResult bindingResult) {
+
+
+
 
         if (bindingResult.hasErrors()) {
             return buildTennismatch(sessionId, eventId, form);
@@ -452,6 +454,9 @@ public class EventsController {
                 form.getDoubleFaults(),
                 form.getTeam());
 
+
+        /// TODO ESTO HAY QUE VOLARLO YA DE ACA Y MANDARLO AL SERVICE XQ NOS VAN A PONER UN -3
+
         String eventLocation = eventsService.getEventLocation(eventId);
 
         for (List<UserWithStats<? extends EventStat>> teamPlayers : peopleWithStats.values()) {
@@ -469,9 +474,9 @@ public class EventsController {
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
-    private ModelAndView buildFootballMatch(long sessionId, long eventId, FStatsForm form) {
+    private ModelAndView buildFootballMatch(long sessionId, long eventId, FStatsFormList form) {
         ModelAndView mav = new ModelAndView("events/eventMatch");
-        mav.addObject("fStats", form);
+        mav.addObject("fStatsFormList", form);
         mav.addObject("event", eventsService.getEventDetails(eventId).orElse(null));
         mav.addObject("sessionId", sessionId);
         mav.addObject("eventId",   eventId);
