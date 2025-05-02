@@ -67,7 +67,15 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public boolean updatePassword(UUID id, String newPassword) {
-        return userDao.updatePassword(id, passwordEncoder.encode(newPassword));
+        if (userDao.updatePassword(id, passwordEncoder.encode(newPassword))) {
+            User user = userDao.findById(id).orElseThrow(() -> new IllegalArgumentException("User not found"));
+            String userLanguage = user.getU_language();
+            Locale locale = Locale.forLanguageTag(userLanguage);
+
+            mailService.sendPasswordChangeEmail(user.getMail(), locale);
+            return true;
+        }
+        return false;
     }
 
     @Override

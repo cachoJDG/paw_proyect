@@ -20,13 +20,15 @@ import java.util.UUID;
 public class SessionServiceImpl implements SessionService {
 
     private final SessionDao sessionDao;
+    private final UserDao userDao;
     private final UserServiceImpl userService;
     private final MailService mailService;
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
-    public SessionServiceImpl(final SessionDao sessionDao, final UserServiceImpl userService, final MailService mailService) {
+    public SessionServiceImpl(final SessionDao sessionDao, final UserDao userDao, final UserServiceImpl userService, final MailService mailService) {
         this.sessionDao = sessionDao;
+        this.userDao = userDao;
         this.userService = userService;
         this.mailService = mailService;
     }
@@ -74,10 +76,10 @@ public class SessionServiceImpl implements SessionService {
         }
 
         User sessionCreator = sessionDao.getSessionCreator(sessionId);
-        User newMember = userService.findUserById(userId)
+        User newMember = userDao.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        String userLanguage = userService.getLanguage(userId);
+        String userLanguage = userDao.getLanguage(userId);
         Locale locale = Locale.forLanguageTag(userLanguage);
 
         mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail(), locale);
