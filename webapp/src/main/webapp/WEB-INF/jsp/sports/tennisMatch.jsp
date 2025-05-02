@@ -78,7 +78,7 @@
 </section>
 
 <c:url value="/session/${sessionId}/events/${eventId}/submitTennisStats" var="postPath"/>
-<form:form modelAttribute="tStatsForm" action="${postPath}" method="post" onsubmit="disableSubmitButton(this);">
+<form:form modelAttribute="tStatsFormList" action="${postPath}" method="post" onsubmit="disableSubmitButton(this);">
     <section class="match-form-section">
         <h2><spring:message code="label.match.result"/></h2>
         <input type="hidden" id="isDoubles" value="${team1.size() > 1}" />

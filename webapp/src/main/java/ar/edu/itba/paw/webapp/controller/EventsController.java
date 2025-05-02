@@ -423,7 +423,7 @@ public class EventsController {
     @RequestMapping(value ="/{eventId}/submitTennisStats", method = RequestMethod.POST)
     public ModelAndView submitTennisStats(@PathVariable("sessionId") long sessionId,
                                           @PathVariable("eventId") long eventId,
-                                          @Valid @ModelAttribute("tStatsForm") TStatsFormList form,
+                                          @Valid @ModelAttribute("tStatsFormList") TStatsFormList form,
                                           BindingResult bindingResult) {
 
 
@@ -537,7 +537,7 @@ public class EventsController {
         ModelAndView mav = new ModelAndView("sports/tennisMatch");
         mav.addObject("event",      eventId);
         mav.addObject("sessionId",  sessionId);
-        mav.addObject("tStatsForm", form);
+        mav.addObject("tStatsFormList", form);
 
         Map<Integer,List<UserWithStats<? extends EventStat>>> teams =
                 eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
