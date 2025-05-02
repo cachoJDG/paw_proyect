@@ -88,18 +88,20 @@
         </div>
 
         <div class="form-group">
+            <spring:message var="groupHint" code="session.create.form.hint.groupname"/>
             <form:label path="groupName" cssClass="form-label">
                 <spring:message code="session.create.form.groupname"/>
             </form:label>
-            <form:input path="groupName" cssClass="form-input"/>
+            <form:input path="groupName" cssClass="form-input" placeholder="${groupHint}"/>
             <form:errors path="groupName" cssClass="form-error" element="div"/>
         </div>
 
         <div class="form-group">
+            <spring:message var="descHint" code="session.create.form.hint.description"/>
             <form:label path="description" cssClass="form-label">
                 <spring:message code="session.create.form.description"/>
             </form:label>
-            <form:input path="description" cssClass="form-input"/>
+            <form:input path="description" cssClass="form-input" placeholder="${descHint}"/>
             <form:errors path="description" cssClass="form-error" element="div"/>
         </div>
 
