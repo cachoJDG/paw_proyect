@@ -75,13 +75,11 @@ public class ProfileController {
 
         userService.updatePassword(id, form.getPassword());
 
-        //Locale locale = LocaleContextHolder.getLocale();
+        User user = userService.findUserById(id).orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         // Obtengo el u_language del usuario y lo formateo a Locale
         String userLanguage = userService.getLanguage(id);
-        Locale locale = new Locale(userLanguage);
-
-        User user = userService.findUserById(id).orElseThrow(() -> new IllegalArgumentException("User not found"));
+        Locale locale = Locale.forLanguageTag(userLanguage);
 
         mailService.sendPasswordChangeEmail(user.getMail(), locale);
 

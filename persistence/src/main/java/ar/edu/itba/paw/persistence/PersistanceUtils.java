@@ -50,7 +50,8 @@ public class PersistanceUtils {
                     rs.getString("location"),
                     rs.getInt("max_participants"),
                     rs.getInt("win_team"),
-                    rs.getInt("participants")
+                    rs.getInt("participants"),
+                    rs.getBoolean("finished")
             );
 
 

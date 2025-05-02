@@ -73,5 +73,13 @@ public interface EventsService {
     List<TennisEventStat> getTennisData(long eventId);
 
     void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId);
+
+    void editEvent(long eventId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants);
+
+    void cancelEvent(long sessionId,long eventId);
+
+    void finishScheduledEvents();
+
+    void finishEvent(long sessionId, long eventId);
 }
 

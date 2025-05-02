@@ -133,16 +133,14 @@ public class SessionController {
 
         Optional<Session> sessionOptional = sessionService.findSessionById(sessionId);
 
-        //Locale locale = LocaleContextHolder.getLocale();
-
         if (sessionOptional.isPresent()) {
             User sessionCreator = sessionService.getSessionCreator(sessionId);
             User newMember = userService.findUserById(WebappUtils.getLoggedUser().getU_id())
                     .orElseThrow(UserNotfoundException::new);
 
             // Obtengo el idioma del usuario y lo formateo a Locale
-            String userLanguage = userService.getLanguage(newMember.getU_id());
-            Locale locale = new Locale(userLanguage);
+            String userLanguage = userService.getLanguage(sessionCreator.getU_id());
+            Locale locale = Locale.forLanguageTag(userLanguage);
 
             mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail(), locale);
         }

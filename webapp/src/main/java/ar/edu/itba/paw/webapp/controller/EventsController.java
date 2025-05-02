@@ -136,7 +136,8 @@ public class EventsController {
         if(bindingResult.hasErrors()){
             return editEvent(sessionId, eventId);
         }
-        return null;
+        eventsService.editEvent(eventId, form.getScheduledAtAsTimestamp(), form.getLocation(), form.getMax_participants());
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
     private Optional<PawAuthUser> getPawAuthUser(long sessionId, ModelAndView mav) {
@@ -150,6 +151,18 @@ public class EventsController {
             mav.addObject("creatorEmail", creator.getMail());
         });
         return authOpt;
+    }
+
+    @DeleteMapping("/{eventId}/cancel")
+    public ModelAndView cancelEvent(@PathVariable("sessionId") long sessionId,@PathVariable long eventId) {
+        eventsService.cancelEvent(sessionId,eventId);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+    }
+
+    @PostMapping("/{eventId}/finish")
+    public ModelAndView finishEvent(@PathVariable("sessionId") long sessionId,@PathVariable long eventId) {
+        eventsService.finishEvent(sessionId,eventId);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
 
@@ -320,12 +333,12 @@ public class EventsController {
             List<User> competitors = sessionService.getSesionParticipants(sessionId);
             /// TODO esto de iterar aca me da un poco de miedo
 
-            // Locale locale = LocaleContextHolder.getLocale();
+//             Locale locale = LocaleContextHolder.getLocale();
 
             for (User competitor : competitors) {
                 // Obtenemos el idioma del usuario y lo formateamos a Locale
                 String userLanguage = userService.getLanguage(competitor.getU_id());
-                Locale locale = new Locale(userLanguage);
+                Locale locale = Locale.forLanguageTag(userLanguage);
 
                 mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
                         form.getScheduledAt(), form.getMax_participants(), sessionId, locale);
@@ -336,6 +349,7 @@ public class EventsController {
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");
         }
         catch (Exception e) {
+            LOGGER.error("ERROR CREATING EVENT: ", e);
             mav = new ModelAndView("events/createEvents");
             mav.addObject("sessionId", sessionId);
             mav.addObject("errorMessage", "Error creating event: " + e.getMessage());
@@ -382,8 +396,6 @@ public class EventsController {
 
         String eventLocation = eventsService.getEventLocation(eventId);
 
-        //Locale locale = LocaleContextHolder.getLocale();
-
         // Send email to the event players
         for (UserWithStats<FootballEventStat> stats : allStats) {
             User competitor = userService.findUserById(stats.getUser().getU_id())
@@ -391,8 +403,7 @@ public class EventsController {
 
             // Obtenemos el idioma del usuario y lo formateamos a Locale
             String userLanguage = userService.getLanguage(competitor.getU_id());
-            Locale locale = new Locale(userLanguage);
-
+            Locale locale = Locale.forLanguageTag(userLanguage);
             mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, totalParticipants, sessionId, locale);
         }
 
@@ -441,8 +452,6 @@ public class EventsController {
                 form.getDoubleFaults(),
                 form.getTeam());
 
-        //Locale locale = LocaleContextHolder.getLocale();
-
         String eventLocation = eventsService.getEventLocation(eventId);
 
         for (List<UserWithStats<? extends EventStat>> teamPlayers : peopleWithStats.values()) {
@@ -452,8 +461,7 @@ public class EventsController {
 
                 // Obtenemos el idioma del usuario y lo formateamos a Locale
                 String userLanguage = userService.getLanguage(competitor.getU_id());
-                Locale locale = new Locale(userLanguage);
-
+                Locale locale = Locale.forLanguageTag(userLanguage);
                 mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, teamPlayers.size(), sessionId, locale);
             }
         }

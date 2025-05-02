@@ -33,18 +33,24 @@
                             <spring:message code="event.edit"/>
                         </a>
                     </li>
-                    <li class="uk-nav-divider"></li>
-                    <li>
-                        <a href="#cancel-modal-${event.ev_id}" uk-toggle>
-                            <span uk-icon="icon: trash; ratio: 0.8"></span>
-                            <spring:message code="event.cancel"/>
-                        </a>
-                    </li>
-                    <li class="uk-nav-divider"></li>
                     <li>
                         <a href="#duplicate-modal-${event.ev_id}" uk-toggle>
                             <span uk-icon="icon: copy; ratio: 0.8"></span>
                             <spring:message code="event.duplicate"/>
+                        </a>
+                    </li>
+                    <li class="uk-nav-divider"></li>
+                    <li>
+                        <a href="#finishEvent-modal-${event.ev_id}"  uk-toggle>
+                            <span uk-icon="icon: check; ratio: 0.8" ></span>
+                            <spring:message code="event.finish"/>
+                        </a>
+                    </li>
+                    <li class="uk-nav-divider"></li>
+                    <li>
+                        <a href="#cancel-modal-${event.ev_id}"  uk-toggle>
+                            <span uk-icon="icon: trash; ratio: 0.8"></span>
+                            <spring:message code="event.cancel"/>
                         </a>
                     </li>
                 </ul>
@@ -67,7 +73,9 @@
                     </a>
                 </c:when>
 
-                <c:when test="${event.win_team == 0 and event.scheduled_at lt currentTimeStr}">
+
+<%--                TODO, hay que tener una forma piola de chequear si ya cargue las estadisticas, no comparar winTeam != 0--%>
+                <c:when test="${event.win_team == 0 and event.finished == true}">
                     <c:choose>
                         <c:when test="${isCreator}">
                             <c:url var="uploadUrl"
@@ -157,15 +165,25 @@
         </c:if>
     </div>
 
-    <%-- Uso del tag de modal reutilizable --%>
+    <%-- CANCELAR EVENTO --%>
     <components:confirmationModal
             id="cancel-modal-${event.ev_id}"
             titleKey="event.cancel.confirm.title"
             messageKey="event.cancel.confirm.message"
             confirmKey="event.cancel.confirm.accept"
             cancelKey="event.cancel.confirm.cancel"
+            method="DELETE"
             confirmUrl="/session/${sessionId}/events/${event.ev_id}/cancel"/>
 
+    <%-- FINALIZAR EVENTO --%>
+    <components:confirmationModal
+            id="finishEvent-modal-${event.ev_id}"
+            titleKey="event.finish.confirm.title"
+            messageKey="event.finish.confirm.message"
+            confirmKey="event.finish.confirm.accept"
+            cancelKey="event.finish.confirm.cancel"
+            method="POST"
+            confirmUrl="/session/${sessionId}/events/${event.ev_id}/finish"/>
 
 
 
