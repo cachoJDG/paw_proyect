@@ -204,8 +204,10 @@ public class EventsServiceImpl implements EventsService {
     @Transactional
     public void saveTennisPlayerStats(long eventId, List<TennisEventStat> stats, int winTeam) {
         for (TennisEventStat s : stats){
-            saveTennisPlayerStats(s.getEv_id(),s.getAces(),s.getSet_1_games_won(),s.getSet_2_games_won(),
-                    s.getSet_3_games_won(),s.getSet_4_games_won(),s.getSet_5_games_won(),s.getDouble_faults(),s.getTeam());
+            saveTennisPlayerStats(
+                    s.getEv_id(),s.getU_id(),s.getAces(),s.getSet_1_games_won(),s.getSet_2_games_won(),
+                    s.getSet_3_games_won(),s.getSet_4_games_won(),s.getSet_5_games_won(),s.getDouble_faults(),s.getTeam()
+            );
         }
         saveWinningTeam(eventId,winTeam);
         setAlreadyUploaded(eventId);
