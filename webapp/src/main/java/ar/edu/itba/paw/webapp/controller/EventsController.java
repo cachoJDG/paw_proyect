@@ -375,8 +375,6 @@ public class EventsController {
             return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/submitStats");
         }
 
-        // Save the player statistics
-
 
         /// TODO MOOOOODULARIZAR
         /// y mas importante, hay que ver si es logica en el controller. yo al service no le puedo
@@ -402,24 +400,21 @@ public class EventsController {
         // Get all players with stats for this event
         List<UserWithStats<FootballEventStat>> allStats = eventsService.getSportEventStatsWithUser(eventId,sessionId);
 
+        int totalParticipants = allStats.size();
 
-//        // Calculate total participants and average score
-//        int totalParticipants = allStats.size();
-//
-//        String eventLocation = eventsService.getEventLocation(eventId);
-//
-//        // Send email to the event players
-//
-//        /// TODO sacarlo de aca
-//        for (UserWithStats<FootballEventStat> stats : allStats) {
-//            User competitor = userService.findUserById(stats.getUser().getU_id())
-//                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
-//
-//            // Obtenemos el idioma del usuario y lo formateamos a Locale
-//            String userLanguage = userService.getLanguage(competitor.getU_id());
-//            Locale locale = Locale.forLanguageTag(userLanguage);
-//            mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, totalParticipants, sessionId, locale);
-//        }
+        String eventLocation = eventsService.getEventLocation(eventId);
+
+        // Send email to the event players
+
+        for (UserWithStats<FootballEventStat> stats : allStats) {
+            User competitor = userService.findUserById(stats.getUser().getU_id())
+                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+            // Obtenemos el idioma del usuario y lo formateamos a Locale
+            String userLanguage = userService.getLanguage(competitor.getU_id());
+            Locale locale = Locale.forLanguageTag(userLanguage);
+            mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, totalParticipants, sessionId, locale);
+        }
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
@@ -429,8 +424,6 @@ public class EventsController {
                                           @PathVariable("eventId") long eventId,
                                           @Valid @ModelAttribute("tStatsForm") TStatsForm form,
                                           BindingResult bindingResult) {
-
-
 
 
         if (bindingResult.hasErrors()) {
@@ -469,8 +462,6 @@ public class EventsController {
                 form.getDoubleFaults(),
                 form.getTeam());
 
-
-        /// TODO ESTO HAY QUE VOLARLO YA DE ACA Y MANDARLO AL SERVICE XQ NOS VAN A PONER UN -3
 
         String eventLocation = eventsService.getEventLocation(eventId);
 
@@ -599,12 +590,8 @@ public class EventsController {
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
 
-
-
         return mav;
     }
-
-
 
 
 }
