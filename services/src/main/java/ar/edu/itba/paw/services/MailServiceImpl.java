@@ -62,18 +62,16 @@ public class MailServiceImpl implements MailService {
 
     @Override
     @Async
-    public void sendWelcomeEmail(String to, String username, Locale locale) {
+    public void sendWelcomeEmail(String to, Locale locale) {
         try {
-
             final Context context = new Context(locale);
-            context.setVariable("username", username);
             context.setVariable("email", to);
             context.setVariable("emailCss", emailCss);
             context.setVariable("baseUrl", baseUrl);
 
             context.setVariable("welcomeTitle", messageSource.getMessage("welcome.email.title", null, locale));
             context.setVariable("welcomeGreeting",
-                    messageSource.getMessage("welcome.email.greeting", new Object[] { username }, locale));
+                    messageSource.getMessage("welcome.email.greeting", new Object[] { to }, locale));
             context.setVariable("welcomeThankyou", messageSource.getMessage("welcome.email.thankyou", null, locale));
             context.setVariable("welcomeAccountCreated",
                     messageSource.getMessage("welcome.email.account.created", new Object[] { to }, locale));

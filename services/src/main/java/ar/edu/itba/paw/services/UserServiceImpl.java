@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.services;
 
+import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
@@ -19,11 +20,13 @@ public class UserServiceImpl implements UserService {
 
     private final UserDao userDao;
     private final PasswordEncoder passwordEncoder;
+    private final MailService mailService;
 
     @Autowired
-    public UserServiceImpl(final UserDao userDao, final PasswordEncoder passwordEncoder) {
+    public UserServiceImpl(final UserDao userDao, final PasswordEncoder passwordEncoder, final MailService mailService) {
         this.userDao = userDao;
         this.passwordEncoder = passwordEncoder;
+        this.mailService = mailService;
     }
 
     @Override
@@ -34,6 +37,9 @@ public class UserServiceImpl implements UserService {
         if (!language.equals("en") && !language.equals("es")) {
             language = "en";
         }
+
+        Locale locale = Locale.forLanguageTag(language);
+        mailService.sendWelcomeEmail(username, locale);
 
         Optional<User> user = userDao.create(username, passwordEncoder.encode(password), language);
         return user;
