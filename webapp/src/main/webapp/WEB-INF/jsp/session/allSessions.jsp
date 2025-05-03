@@ -12,6 +12,7 @@
     <title>
         <spring:message code="session.all.wTitle"/>
     </title>
+    <jsp:include page="/WEB-INF/fragments/head.jsp"/>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/allSessions.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>

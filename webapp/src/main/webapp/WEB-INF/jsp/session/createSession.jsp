@@ -9,6 +9,7 @@
     <jsp:include page="/WEB-INF/fragments/head.jsp" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/login.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/forms.css" />
+    <jsp:include page="/WEB-INF/fragments/head.jsp"/>
 </head>
 <body>
 

@@ -3,6 +3,7 @@
         <html>
 
         <head>
+            <jsp:include page="/WEB-INF/fragments/head.jsp"/>
             <title>
                 <spring:message code="500.title" />
             </title>

@@ -12,7 +12,7 @@
     <title>
         <spring:message code="events.title"/>
     </title>
-
+    <jsp:include page="/WEB-INF/fragments/head.jsp"/>
 
     <link rel="stylesheet" href="<c:url value='/css/Events/allEvents.css'/>"/>
     <link rel="stylesheet" href="<c:url value='/css/Events/events.css'/>"/>
