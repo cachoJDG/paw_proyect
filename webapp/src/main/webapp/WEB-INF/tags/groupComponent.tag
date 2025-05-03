@@ -14,6 +14,43 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
 <div class="group-component">
+    <div>
+        <c:if test="${isCreator}">
+            <a href="">
+                <span uk-icon="icon: more-vertical; ratio: 0.8"></span>
+            </a>
+            <div uk-dropdown="mode: click;
+                        offset: 0;
+                        boundary: !.group-component;
+                        pos: top-right;
+                        animation: uk-animation-slide-bottom-small">
+                <ul class="uk-nav uk-dropdown-nav">
+                    <li>
+                        <a href="#delete-group-modal-${sessionId}" uk-toggle>
+                            <span uk-icon="icon: trash; ratio: 0.8"></span>
+                            <spring:message code="group.delete"/>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Delete Group Modal -->
+            <div id="delete-group-modal-${sessionId}" uk-modal>
+                <div class="uk-modal-dialog uk-modal-body">
+                    <h2 class="uk-modal-title"><spring:message code="group.delete.confirm"/></h2>
+                    <p><spring:message code="group.delete.warning"/></p>
+                    <p class="uk-text-right">
+                        <button class="uk-button uk-button-default uk-modal-close" type="button"><spring:message code="group.delete.cancel"/></button>
+                        <c:url value='/session/${sessionId}/cancel' var="deleteGroupPath"/>
+                        <form:form action="${deleteGroupPath}" method="delete" class="uk-inline">
+                            <button class="uk-button uk-button-danger" type="submit"><spring:message code="group.delete"/></button>
+                        </form:form>
+                    </p>
+                </div>
+            </div>
+        </c:if>
+    </div>
+
     <c:if test="${sport eq 'FOOTBALL'}">
         <div class="group-emoji">⚽</div>
     </c:if>
