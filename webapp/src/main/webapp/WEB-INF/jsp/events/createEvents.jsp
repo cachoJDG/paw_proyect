@@ -79,7 +79,7 @@
                         </form:label>
                         <form:select path="max_participants" cssClass="uk-select">
                             <form:option value="2"><spring:message code="event.create.form.tennis_singles" /></form:option>
-                            <!--form:option value="4">spring:message code="event.create.form.tennis_doubles" />/form:option> -->
+                            <form:option value="4"><spring:message code="event.create.form.tennis_doubles" /></form:option>
                         </form:select>
                         <form:errors path="max_participants" cssClass="uk-text-danger uk-text-small" element="p" />
                     </c:otherwise>

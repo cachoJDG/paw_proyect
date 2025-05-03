@@ -203,6 +203,8 @@ public class EventsServiceImpl implements EventsService {
     @Override
     @Transactional
     public void saveTennisPlayerStats(long eventId, List<TennisEventStat> stats, int winTeam) {
+
+        LOGGER.info("SAVING TENNIS STATS {}",stats);
         for (TennisEventStat s : stats){
             saveTennisPlayerStats(
                     s.getEv_id(),s.getU_id(),s.getAces(),s.getSet_1_games_won(),s.getSet_2_games_won(),

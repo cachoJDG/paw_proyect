@@ -14,6 +14,15 @@ public abstract class EventStat {
 
     }
 
+    @Override
+    public String toString() {
+        return "EventStat{" +
+                "ev_id=" + ev_id +
+                ", u_id=" + u_id +
+                ", team=" + team +
+                '}';
+    }
+
     public long getEv_id() {
         return ev_id;
     }
