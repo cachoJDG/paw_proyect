@@ -129,3 +129,28 @@ body {
     }
 }
 
+/* Estilos para el componente lateral */
+.uk-progress {
+    height: 15px;
+    background-color: #f0f0f0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.uk-progress-bar {
+    height: 100%;
+    background-color: #576ca8;
+    border-radius: 10px;
+}
+
+.on-primary-color {
+    color: #f5f3f5 !important;
+}
+
+.accent-bg-color {
+    background-color: #576ca8 !important;
+}
+
+.text-primary-color {
+    color: #1b264f !important;
+}

@@ -216,12 +216,62 @@
                         </div>
                     </div>
                 </div>
+                <!-- Nuevo componente para el espacio lateral -->
+                <div class="uk-width-1-3">
+                    <div class="uk-card uk-card-default uk-border-rounded uk-box-shadow-small">
+                        <div class="uk-card-header uk-background-muted">
+                            <h3 class="uk-card-title uk-margin-remove text-primary-color">
+                                <span uk-icon="star" class="uk-margin-small-right"></span>
+                                <spring:message code="session.details.summary"/>
+                            </h3>
+                        </div>
+                        <div class="uk-card-body uk-text-center">
+                            <div class="group-image-container">
+                                <img src="${pageContext.request.contextPath}/images/session/${sessionId}"
+                                     alt="Group Image"
+                                     class="group-image"
+                                     onerror="this.src='${pageContext.request.contextPath}/images/logo.png'">
 
-                <!-- Componente fijo del grupo con más espacio -->
-                <div class="group-component-container uk-width-1-3">
-                    <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
-                                      isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}"
-                                      sport="${s_sport}" isCreator="${isCreator}"/>
+
+                                <c:if test="${isCreator}">
+                                    <div class="image-upload-overlay" onclick="document.getElementById('imageUpload').click();">
+                                        <i class="fas fa-pencil-alt"></i>
+                                    </div>
+                                    <form method="POST" action="${pageContext.request.contextPath}/images/session/${sessionId}"
+                                          enctype="multipart/form-data" class="image-upload-form">
+                                        <input type="file" name="image" id="imageUpload" onchange="this.form.submit();" accept="image/*"/>
+                                        <input type="submit" value="Submit"/>
+                                    </form>
+                                </c:if>
+                            </div>
+                            <!-- Estadísticas resumidas -->
+                            <div class="uk-margin-medium-top uk-grid-small uk-child-width-1-2" uk-grid>
+                                <div>
+                                    <div class="uk-card uk-card-body uk-card-small uk-box-shadow-small uk-border-rounded accent-bg-color">
+                                        <span uk-icon="icon: calendar; ratio: 1" class="on-primary-color"></span>
+                                        <h4 class="uk-text-bold uk-margin-remove on-primary-color"><spring:message code="session.stats.events"/></h4>
+                                        <p class="uk-text-large uk-margin-remove on-primary-color">${events.size()}</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="uk-card uk-card-body uk-card-small uk-box-shadow-small uk-border-rounded accent-bg-color">
+                                        <span uk-icon="icon: users; ratio: 1" class="on-primary-color"></span>
+                                        <h4 class="uk-text-bold uk-margin-remove on-primary-color"><spring:message code="session.stats.players"/></h4>
+                                        <p class="uk-text-large uk-margin-remove on-primary-color">${s_players}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Estado de ocupación -->
+                            <div class="uk-margin-medium-top">
+                                <h4 class="uk-text-bold"><spring:message code="session.details.occupation"/></h4>
+                                <div class="uk-progress uk-margin-small-top">
+                                    <div class="uk-progress-bar" style="width: ${(s_players / s_maxPlayers) * 100}%"></div>
+                                </div>
+                                <p class="uk-text-bold uk-margin-small-top">${s_players}/${s_maxPlayers}</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </li>
