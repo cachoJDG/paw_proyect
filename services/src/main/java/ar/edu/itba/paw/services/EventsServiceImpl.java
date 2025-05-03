@@ -217,7 +217,7 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public void saveTennisPlayerStats(long evId, UUID userId, int aces, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int doubleFaults, int team) {
-        eventsDao.saveTennisPlayerStats(evId,userId,aces,set1GamesWon,set2GamesWon,set3GamesWon,set4GamesWon,set5GamesWon,doubleFaults,team);
+        eventsDao.saveTennisPlayerStats(evId,userId,set1GamesWon,set2GamesWon,set3GamesWon,set4GamesWon,set5GamesWon,aces,doubleFaults,team);
     }
 
     @Override
