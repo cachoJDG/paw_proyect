@@ -59,3 +59,12 @@ ALTER TABLE event_futbol_stats
 
 ALTER TABLE event_tennis_stats
     DROP COLUMN IF EXISTS already_uploaded;
+
+
+--          Quiero que las personas que ya hicieron login antes y no estaba el tomar un idioma pasen a tomar ingles
+BEGIN;
+UPDATE user_accounts
+SET u_language = 'en'
+WHERE u_language IS NULL
+   OR TRIM(u_language) = '';
+COMMIT;
