@@ -1,0 +1,19 @@
+<configuration>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Silencia loggers que imprimen contenido codificado de los mails -->
+    <logger name="javax.mail" level="WARN" additivity="false"/>
+    <logger name="com.sun.mail" level="WARN" additivity="false"/>
+    <logger name="org.springframework.mail.javamail" level="INFO" additivity="false"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+</configuration>
+
