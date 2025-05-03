@@ -165,75 +165,227 @@
                 </c:if>
 
                 <c:if test="${not empty sessions}">
-                    <div class="pagination">
-                        <!-- Enlace Anterior -->
-                        <c:url var="prevUrl" value="${pageContext.request.contextPath}/session">
-                            <c:param name="location"      value="${filterForm.location}"/>
-                            <c:param name="groupName"     value="${filterForm.groupName}"/>
-                            <c:param name="startDate"     value="${filterForm.startDate}"/>
-                            <c:param name="endDate"       value="${filterForm.endDate}"/>
-                            <c:param name="myGroups"      value="${filterForm.myGroups}"/>
-                            <c:param name="joinedGroups"  value="${filterForm.joinedGroups}"/>
-                            <c:param name="page"          value="${filterForm.pageOrDefault - 1}"/>
-                            <c:param name="size"          value="${filterForm.sizeOrDefault}"/>
-                        </c:url>
-                        <c:if test="${filterForm.pageOrDefault > 1}">
-                            <a href="${prevUrl}">&laquo; Anterior</a>
-                        </c:if>
+                    <div class="pagination uk-margin-medium-top uk-flex uk-flex-center">
+                        <ul class="uk-pagination">
+                                <%-- Previous Page Link --%>
+                            <c:url var="prevUrl" value="${pageContext.request.contextPath}/session">
+                                <c:param name="location"      value="${filterForm.location}"/>
+                                <c:param name="groupName"     value="${filterForm.groupName}"/>
+                                <c:param name="startDate"     value="${filterForm.startDate}"/>
+                                <c:param name="endDate"       value="${filterForm.endDate}"/>
+                                <c:param name="myGroups"      value="${filterForm.myGroups}"/>
+                                <c:param name="joinedGroups"  value="${filterForm.joinedGroups}"/>
+                                <c:param name="page"          value="${filterForm.pageOrDefault - 1}"/>
+                                <c:param name="size"          value="${filterForm.sizeOrDefault}"/>
+                            </c:url>
+                            <li class="${filterForm.pageOrDefault <= 1 ? 'uk-disabled' : ''}">
+                                <c:choose>
+                                    <c:when test="${filterForm.pageOrDefault > 1}">
+                                        <a href="${prevUrl}"><span uk-pagination-previous></span></a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span><span uk-pagination-previous></span></span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </li>
 
-                        <!-- Indicador de página actual -->
-                        <span>Página ${filterForm.pageOrDefault}</span>
+                                <%-- Page Numbers --%>
+                            <c:set var="startPage" value="${Math.max(1, filterForm.pageOrDefault - 2)}" />
+                            <c:set var="endPage" value="${Math.max(5, filterForm.pageOrDefault + 2)}" />
+                            <c:set var="totalPages" value="${totalPages != null ? totalPages : (totalCount != null ? Math.ceil(totalCount / filterForm.sizeOrDefault) : 10)}" />
+                            <c:set var="endPage" value="${Math.min(endPage, totalPages)}" />
 
-                        <!-- Enlace Siguiente -->
-                        <c:url var="nextUrl" value="${pageContext.request.contextPath}/session">
-                            <c:param name="location"      value="${filterForm.location}"/>
-                            <c:param name="groupName"     value="${filterForm.groupName}"/>
-                            <c:param name="startDate"     value="${filterForm.startDate}"/>
-                            <c:param name="endDate"       value="${filterForm.endDate}"/>
-                            <c:param name="myGroups"      value="${filterForm.myGroups}"/>
-                            <c:param name="joinedGroups"  value="${filterForm.joinedGroups}"/>
-                            <c:param name="page"          value="${filterForm.pageOrDefault + 1}"/>
-                            <c:param name="size"          value="${filterForm.sizeOrDefault}"/>
-                        </c:url>
-                        <c:if test="${fn:length(sessions) >= filterForm.sizeOrDefault}">
-                            <a href="${nextUrl}">Siguiente &raquo;</a>
-                        </c:if>
+                            <c:if test="${startPage > 1}">
+                                <c:url var="firstPageUrl" value="${pageContext.request.contextPath}/session">
+                                    <c:param name="location"      value="${filterForm.location}"/>
+                                    <c:param name="groupName"     value="${filterForm.groupName}"/>
+                                    <c:param name="startDate"     value="${filterForm.startDate}"/>
+                                    <c:param name="endDate"       value="${filterForm.endDate}"/>
+                                    <c:param name="myGroups"      value="${filterForm.myGroups}"/>
+                                    <c:param name="joinedGroups"  value="${filterForm.joinedGroups}"/>
+                                    <c:param name="page"          value="1"/>
+                                    <c:param name="size"          value="${filterForm.sizeOrDefault}"/>
+                                </c:url>
+                                <li><a href="${firstPageUrl}">1</a></li>
+                                <c:if test="${startPage > 2}">
+                                    <li class="uk-disabled"><span>...</span></li>
+                                </c:if>
+                            </c:if>
+
+                            <c:forEach var="i" begin="${startPage}" end="${endPage}">
+                                <c:url var="pageUrl" value="${pageContext.request.contextPath}/session">
+                                    <c:param name="location"      value="${filterForm.location}"/>
+                                    <c:param name="groupName"     value="${filterForm.groupName}"/>
+                                    <c:param name="startDate"     value="${filterForm.startDate}"/>
+                                    <c:param name="endDate"       value="${filterForm.endDate}"/>
+                                    <c:param name="myGroups"      value="${filterForm.myGroups}"/>
+                                    <c:param name="joinedGroups"  value="${filterForm.joinedGroups}"/>
+                                    <c:param name="page"          value="${i}"/>
+                                    <c:param name="size"          value="${filterForm.sizeOrDefault}"/>
+                                </c:url>
+                                <li class="${i == filterForm.pageOrDefault ? 'uk-active' : ''}">
+                                    <c:choose>
+                                        <c:when test="${i == filterForm.pageOrDefault}">
+                                            <span>${i}</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <a href="${pageUrl}">${i}</a>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </li>
+                            </c:forEach>
+
+                            <c:if test="${endPage < totalPages}">
+                                <c:if test="${endPage < totalPages - 1}">
+                                    <li class="uk-disabled"><span>...</span></li>
+                                </c:if>
+                                <c:url var="lastPageUrl" value="${pageContext.request.contextPath}/session">
+                                    <c:param name="location"      value="${filterForm.location}"/>
+                                    <c:param name="groupName"     value="${filterForm.groupName}"/>
+                                    <c:param name="startDate"     value="${filterForm.startDate}"/>
+                                    <c:param name="endDate"       value="${filterForm.endDate}"/>
+                                    <c:param name="myGroups"      value="${filterForm.myGroups}"/>
+                                    <c:param name="joinedGroups"  value="${filterForm.joinedGroups}"/>
+                                    <c:param name="page"          value="${totalPages}"/>
+                                    <c:param name="size"          value="${filterForm.sizeOrDefault}"/>
+                                </c:url>
+                                <li><a href="${lastPageUrl}">${totalPages}</a></li>
+                            </c:if>
+
+                                <%-- Next Page Link --%>
+                            <c:url var="nextUrl" value="${pageContext.request.contextPath}/session">
+                                <c:param name="location"      value="${filterForm.location}"/>
+                                <c:param name="groupName"     value="${filterForm.groupName}"/>
+                                <c:param name="startDate"     value="${filterForm.startDate}"/>
+                                <c:param name="endDate"       value="${filterForm.endDate}"/>
+                                <c:param name="myGroups"      value="${filterForm.myGroups}"/>
+                                <c:param name="joinedGroups"  value="${filterForm.joinedGroups}"/>
+                                <c:param name="page"          value="${filterForm.pageOrDefault + 1}"/>
+                                <c:param name="size"          value="${filterForm.sizeOrDefault}"/>
+                            </c:url>
+                            <li class="${filterForm.pageOrDefault >= totalPages || fn:length(sessions) < filterForm.sizeOrDefault ? 'uk-disabled' : ''}">
+                                <c:choose>
+                                    <c:when test="${filterForm.pageOrDefault < totalPages && fn:length(sessions) >= filterForm.sizeOrDefault}">
+                                        <a href="${nextUrl}"><span uk-pagination-next></span></a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span><span uk-pagination-next></span></span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </li>
+                        </ul>
                     </div>
-
                 </c:if>
             </li>
-            <li> <!-- Pestaña de mis grupos -->
+            <!-- ==================== MY GROUPS ==================== -->
+            <li>
                 <c:if test="${empty myGroups}">
                     <p class="no-sessions-message">
                         <span uk-icon="icon: users; ratio: 2"></span>
                         <spring:message code="session.all.noMyGroups"/>
                     </p>
                 </c:if>
-
                 <c:if test="${not empty myGroups}">
                     <div class="sessions-grid">
                         <c:forEach var="session" items="${myGroups}">
                             <s:sessionCard session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
+                    <c:url var="prevMyUrl"  value="${pageContext.request.contextPath}/session">
+                        <c:param name="activeTab"    value="myGroups"/>
+                        <c:param name="pageMy"       value="${pageMy-1}"/>
+                        <c:param name="sizeMy"       value="${sizeMy}"/>
+                        <!-- + cualquier otro filtro que quieras mantener -->
+                    </c:url>
+                    <c:url var="nextMyUrl"  value="${pageContext.request.contextPath}/session">
+                        <c:param name="activeTab"    value="myGroups"/>
+                        <c:param name="pageMy"       value="${pageMy+1}"/>
+                        <c:param name="sizeMy"       value="${sizeMy}"/>
+                        <!-- + demás filtros -->
+                    </c:url>
+                    <div class="pagination uk-margin-medium-top uk-flex uk-flex-center">
+                        <ul class="uk-pagination">
+                            <li class="${pageMy<=1?'uk-disabled':''}">
+                                <c:choose>
+                                    <c:when test="${pageMy>1}">
+                                        <a href="${prevMyUrl}"><span uk-pagination-previous></span></a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span><span uk-pagination-previous></span></span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </li>
+                            <li class="uk-active"><span>${pageMy}</span></li>
+                            <li class="${hasNextMy?'':'uk-disabled'}">
+                                <c:choose>
+                                    <c:when test="${hasNextMy}">
+                                        <a href="${nextMyUrl}"><span uk-pagination-next></span></a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span><span uk-pagination-next></span></span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </li>
+                        </ul>
+                    </div>
                 </c:if>
             </li>
-            <li> <!-- Pestaña de grupos unidos -->
+
+            <!-- ==================== JOINED GROUPS ==================== -->
+            <li>
                 <c:if test="${empty myJoinedGroups}">
                     <p class="no-sessions-message">
                         <span uk-icon="icon: link; ratio: 2"></span>
                         <spring:message code="session.all.noJoinedGroups"/>
                     </p>
                 </c:if>
-
                 <c:if test="${not empty myJoinedGroups}">
                     <div class="sessions-grid">
                         <c:forEach var="session" items="${myJoinedGroups}">
                             <s:sessionCard session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
+                    <c:url var="prevJoinedUrl" value="${pageContext.request.contextPath}/session">
+                        <c:param name="activeTab"    value="joinedGroups"/>
+                        <c:param name="pageJoined"   value="${pageJoined-1}"/>
+                        <c:param name="sizeJoined"   value="${sizeJoined}"/>
+                        <!-- + demás filtros -->
+                    </c:url>
+                    <c:url var="nextJoinedUrl" value="${pageContext.request.contextPath}/session">
+                        <c:param name="activeTab"    value="joinedGroups"/>
+                        <c:param name="pageJoined"   value="${pageJoined+1}"/>
+                        <c:param name="sizeJoined"   value="${sizeJoined}"/>
+                        <!-- + demás filtros -->
+                    </c:url>
+                    <div class="pagination uk-margin-medium-top uk-flex uk-flex-center">
+                        <ul class="uk-pagination">
+                            <li class="${pageJoined<=1?'uk-disabled':''}">
+                                <c:choose>
+                                    <c:when test="${pageJoined>1}">
+                                        <a href="${prevJoinedUrl}"><span uk-pagination-previous></span></a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span><span uk-pagination-previous></span></span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </li>
+                            <li class="uk-active"><span>${pageJoined}</span></li>
+                            <li class="${hasNextJoined?'':'uk-disabled'}">
+                                <c:choose>
+                                    <c:when test="${hasNextJoined}">
+                                        <a href="${nextJoinedUrl}"><span uk-pagination-next></span></a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span><span uk-pagination-next></span></span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </li>
+                        </ul>
+                    </div>
                 </c:if>
             </li>
+
+
         </ul>
     </div>
 
@@ -254,32 +406,34 @@
 </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const toggleBtn = document.getElementById('toggle-filters-btn');
-        const filtersContainer = document.getElementById('filters-container');
-        const filtersText = document.getElementById('filters-text');
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1) Buscamos si vino un activeTab en la URL
+        const params    = new URLSearchParams(window.location.search);
+        const activeTab = params.get('activeTab'); // puede ser 'myGroups', 'joinedGroups' o null
 
-        toggleBtn.addEventListener('click', function () {
-            if (filtersContainer.style.display === 'none') {
-                filtersContainer.style.display = 'block';
-            } else {
-                filtersContainer.style.display = 'none';
-            }
-        });
+        if (activeTab) {
+            // 2) Calculamos el índice de la pestaña: 0 = All, 1 = My, 2 = Joined
+            const idx = activeTab === 'myGroups'      ? 1
+                : activeTab === 'joinedGroups'  ? 2
+                    : 0;
 
-        // Si se ha enviado un filtro, mostrar la sección automáticamente
-        if (window.location.search.includes('location=') ||
-            window.location.search.includes('groupName=') ||
-            window.location.search.includes('startDate=') ||
-            window.location.search.includes('endDate=') ||
-            window.location.search.includes('myGroups=') ||
-            window.location.search.includes('joinedGroups=')) {
-            filtersContainer.style.display = 'block';
-            filtersIcon.setAttribute('uk-icon', 'icon: chevron-up');
-            filtersText.textContent = hideFiltersText;
+            // 3) Pedimos a UIkit que muestre esa pestaña
+            const tab = UIkit.tab(document.querySelector('ul[uk-tab]'));
+            tab.show(idx);
+        }
+
+        // (Opcional) tu código para toggle de filtros…
+        const toggleBtn       = document.getElementById('toggle-filters-btn');
+        const filtersContainer= document.getElementById('filters-container');
+        if (toggleBtn && filtersContainer) {
+            toggleBtn.addEventListener('click', () => {
+                filtersContainer.style.display =
+                    filtersContainer.style.display === 'none' ? 'block' : 'none';
+            });
         }
     });
 </script>
+
 
 </body>
 
