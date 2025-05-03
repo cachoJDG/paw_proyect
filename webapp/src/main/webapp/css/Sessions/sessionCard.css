@@ -18,12 +18,25 @@
     box-shadow: 0 4px 12px rgba(87, 108, 168, 0.12);
     background: linear-gradient(to bottom right, #ffffff, #f9fafc);
     position: relative;
-
 }
 
 .uk-card-header {
-    border-bottom: none;
-    padding-bottom: 5px;
+    position: relative;
+    display: flex !important;
+    padding: 12px 15px !important;
+    border-bottom: 1px solid rgba(87, 108, 168, 0.08);
+}
+
+.uk-card-header h3 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* Limita a dos líneas */
+    -webkit-box-orient: vertical;
+    max-height: 2.6em; /* Altura aproximada para dos líneas */
+    margin-right: 40px !important; /* Espacio para el badge */
+    word-break: break-word;
+    flex: 1;
 }
 
 /* Ajustes para el contenido de la tarjeta */

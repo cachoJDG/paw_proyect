@@ -60,11 +60,6 @@ ALTER TABLE event_futbol_stats
 ALTER TABLE event_tennis_stats
     DROP COLUMN IF EXISTS already_uploaded;
 
--- Actualizar valores nulos de u_language a "en"
-UPDATE user_accounts
-SET u_language = 'en'
-WHERE u_language IS NULL;
-
 UPDATE sport_session
 SET location = '-'
 WHERE location NOT IN (
