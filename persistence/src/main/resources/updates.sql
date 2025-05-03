@@ -59,3 +59,23 @@ ALTER TABLE event_futbol_stats
 
 ALTER TABLE event_tennis_stats
     DROP COLUMN IF EXISTS already_uploaded;
+
+-- Actualizar valores nulos de u_language a "en"
+UPDATE user_accounts
+SET u_language = 'en'
+WHERE u_language IS NULL;
+
+UPDATE sport_session
+SET location = '-'
+WHERE location NOT IN (
+                       'Almagro', 'Balvanera', 'Barracas', 'Belgrano', 'Boedo', 'Caballito',
+                       'Chacarita', 'Coghlan', 'Colegiales', 'Constitución', 'Flores', 'Floresta',
+                       'La Boca', 'La Paternal', 'Liniers', 'Mataderos', 'Monte Castro', 'Montserrat',
+                       'Nueva Pompeya', 'Núñez', 'Palermo', 'Parque Avellaneda', 'Parque Chacabuco',
+                       'Parque Chas', 'Parque Patricios', 'Puerto Madero', 'Recoleta', 'Retiro',
+                       'Saavedra', 'San Cristóbal', 'San Nicolás', 'San Telmo', 'Vélez Sarsfield',
+                       'Versalles', 'Villa Crespo', 'Villa del Parque', 'Villa Devoto',
+                       'Villa General Mitre', 'Villa Lugano', 'Villa Luro', 'Villa Ortúzar',
+                       'Villa Pueyrredón', 'Villa Real', 'Villa Riachuelo', 'Villa Santa Rita',
+                       'Villa Soldati', 'Villa Urquiza'
+    );

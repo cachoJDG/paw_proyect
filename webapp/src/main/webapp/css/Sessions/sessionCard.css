@@ -12,13 +12,13 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    max-height: 420px;
     border-radius: 12px;
     overflow: hidden;
     border: none !important;
     box-shadow: 0 4px 12px rgba(87, 108, 168, 0.12);
     background: linear-gradient(to bottom right, #ffffff, #f9fafc);
     position: relative;
+
 }
 
 .uk-card-header {
@@ -28,10 +28,12 @@
 
 /* Ajustes para el contenido de la tarjeta */
 .uk-card-body {
-    overflow: hidden; /* Contiene el desbordamiento */
+    padding: 15px 20px;
+    overflow: auto; /* Permite scroll en caso necesario */
     flex: 1;
     display: flex;
     flex-direction: column;
+    max-height: 150px; /* Altura máxima con scroll interno */
 }
 
 /* Estilo para textos largos */
@@ -58,6 +60,8 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
 }
 
 /* Clase para solucionar textos muy largos sin espacios */
@@ -180,6 +184,7 @@
     min-height: 42px;
     display: flex;
     align-items: center;
+    position: relative; /* Asegura que esté correctamente posicionado */
 }
 
 .joined-indicator {

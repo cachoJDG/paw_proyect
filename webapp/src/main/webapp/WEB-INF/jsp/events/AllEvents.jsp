@@ -20,7 +20,6 @@
     <link rel="stylesheet" href="<c:url value='/css/global.css'/>"/>
     <link rel="stylesheet" href="<c:url value='/css/Layout/header.css'/>"/>
     <link rel="stylesheet" href="<c:url value='/css/Utils/Components/buttons.css'/>"/>
-    <link rel="stylesheet" href="<c:url value='/css/forms.css'/>"/>
 
     <!-- UIkit CSS -->
     <link rel="stylesheet"
