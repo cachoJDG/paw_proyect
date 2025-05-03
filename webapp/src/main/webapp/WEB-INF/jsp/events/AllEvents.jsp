@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="<c:url value='/css/Events/allEvents.css'/>"/>
     <link rel="stylesheet" href="<c:url value='/css/Events/events.css'/>"/>
     <link rel="stylesheet" href="<c:url value='/css/Events/groupComponent.css'/>"/>
-    <link rel="stylesheet" href="<c:url value='/css/global.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/Utils/global.css'/>"/>
     <link rel="stylesheet" href="<c:url value='/css/Layout/header.css'/>"/>
     <link rel="stylesheet" href="<c:url value='/css/Utils/Components/buttons.css'/>"/>
 
@@ -102,46 +102,129 @@
 
         <!-- Tab Details Content -->
 
+        <!-- Tab Details Content - Diseño mejorado -->
         <li>
             <div class="uk-flex uk-flex-row uk-flex-between">
-                <div>
-<%--                    --%>
-
-                    <div>
-                        <div class="details-tab-group-info">
-                            <c:out value="${s_description}"/> <br/>
-                            <c:set var="safeLocation"><c:out value="${s_location}"/></c:set>
-                            <c:set var="safeDateCreated"><c:out value="${s_date_created}"/></c:set>
-                            <spring:message code="session.details.location" arguments="${safeLocation}"/><br/>
-                            <spring:message code="session.details.date" arguments="${safeDateCreated}"/><br/>
-                            <span class="uk-badge players-badge primary-color"><c:out value ="${s_players}/${s_maxPlayers}"/> <span uk-icon="icon: users; ratio: 1"></span></span>
+                <div class="uk-width-2-3 uk-margin-right">
+                    <!-- Tarjeta de información del grupo -->
+                    <div class="uk-card uk-card-default uk-border-rounded uk-box-shadow-small">
+                        <!-- Cabecera de la tarjeta -->
+                        <div class="uk-card-header uk-background-muted">
+                            <h2 class="uk-card-title uk-margin-remove text-primary-color">
+                                <span uk-icon="icon: info; ratio: 1.2" class="uk-margin-small-right"></span>
+                                <spring:message code="session.details.title"/>
+                            </h2>
                         </div>
 
-                        <h1><spring:message code="session.details.members"/></h1>
+                        <!-- Contenido principal -->
+                        <div class="uk-card-body">
+                            <!-- Descripción del grupo -->
+                            <div class="uk-panel uk-margin-medium-bottom">
+                                <h4 class="uk-heading-line uk-text-bold"><span><spring:message code="session.details.description"/></span></h4>
+                                <p class="uk-text-justify uk-margin-medium-left"><c:out value="${s_description}"/></p>
+                            </div>
 
-                        <div>
-                            <c:forEach var="user" items="${playersList}">
-                                <div class="uk-margin-bottom uk-flex-row uk-flex-between">
-<%--                                    <t:userCard user="${user}" sessionId="${sessionId}"/>--%>
-                                    <img src="<c:url value='/images/users/${user.u_id}'/>"
-                                         alt="Fallback image"
-                                         style="width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin-right: 10px"
-                                         onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
-                                    <c:out value="${user.mail}"/>
+                            <!-- Información del grupo -->
+                            <div class="uk-panel">
+                                <div class="uk-grid-medium uk-child-width-1-2@s" uk-grid>
+                                    <div>
+                                        <div class="uk-card uk-card-body uk-card-small uk-box-shadow-small uk-border-rounded uk-background-muted">
+                                            <div class="uk-flex uk-flex-middle">
+                                                <span uk-icon="icon: location; ratio: 1.2" class="text-primary-color uk-margin-small-right"></span>
+                                                <div>
+                                                    <h5 class="uk-text-bold uk-margin-remove-bottom"><spring:message code="event.location"/></h5>
+                                                    <p class="uk-text-emphasis uk-margin-remove"><c:out value="${s_location}"/></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div class="uk-card uk-card-body uk-card-small uk-box-shadow-small uk-border-rounded uk-background-muted">
+                                            <div class="uk-flex uk-flex-middle">
+                                                <span uk-icon="icon: calendar; ratio: 1.2" class="text-primary-color uk-margin-small-right"></span>
+                                                <div>
+                                                    <h5 class="uk-text-bold uk-margin-remove-bottom"><spring:message code="session.all.createdat"/></h5>
+                                                    <p class="uk-text-emphasis uk-margin-remove"><c:out value="${s_date_created}"/></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div class="uk-card uk-card-body uk-card-small uk-box-shadow-small uk-border-rounded uk-background-muted">
+                                            <div class="uk-flex uk-flex-middle">
+                                                <span uk-icon="icon: users; ratio: 1.2" class="text-primary-color uk-margin-small-right"></span>
+                                                <div>
+                                                    <h5 class="uk-text-bold uk-margin-remove-bottom"><spring:message code="session.details.players_joined" arguments=""/></h5>
+                                                    <div class="uk-text-emphasis accent-bg-color uk-border-pill uk-padding-small uk-padding-remove-vertical uk-text-center uk-margin-small-top uk-light">
+                                                        <span class="uk-text-bold on-primary-color">${s_players}/${s_maxPlayers}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <div class="uk-card uk-card-body uk-card-small uk-box-shadow-small uk-border-rounded uk-background-muted">
+                                            <div class="uk-flex uk-flex-middle">
+                                                <span uk-icon="icon: user; ratio: 1.2" class="text-primary-color uk-margin-small-right"></span>
+                                                <div>
+                                                    <h5 class="uk-text-bold uk-margin-remove-bottom"><spring:message code="group.creator"/></h5>
+                                                    <p class="uk-text-emphasis uk-margin-remove"><c:out value="${creatorEmail}"/></p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                            </c:forEach>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sección de miembros -->
+                    <div class="uk-card uk-card-default uk-margin-medium-top uk-border-rounded uk-box-shadow-small">
+                        <div class="uk-card-header uk-background-muted">
+                            <div class="uk-flex uk-flex-middle uk-flex-between">
+                                <h3 class="uk-card-title uk-margin-remove text-primary-color">
+                                    <span uk-icon="users" class="uk-margin-small-right"></span>
+                                    <spring:message code="session.details.members"/>
+                                </h3>
+                                <span class="uk-badge accent-bg-color on-primary-color">${playersList.size()}</span>
+                            </div>
+                        </div>
+
+                        <div class="uk-card-body uk-padding-small">
+                            <div class="uk-grid-small uk-child-width-1-2@s uk-child-width-1-3@m" uk-grid>
+                                <c:forEach var="user" items="${playersList}">
+                                    <div>
+                                        <div class="uk-card uk-card-default uk-card-small uk-card-body uk-flex uk-flex-middle">
+                                            <img src="<c:url value='/images/users/${user.u_id}'/>"
+                                                 alt="Usuario"
+                                                 class="uk-border-circle uk-margin-small-right"
+                                                 width="40" height="40"
+                                                 onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
+                                            <div>
+                                                <h5 class="uk-margin-remove uk-text-truncate"><c:out value="${user.mail}"/></h5>
+                                                <c:if test="${user.mail == creatorEmail}">
+                                                    <span class="uk-label uk-label-success uk-text-small"><spring:message code="group.creator"/></span>
+                                                </c:if>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </c:forEach>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Fixed group component -->
-                <div class="group-component-container">
+                <!-- Componente fijo del grupo con más espacio -->
+                <div class="group-component-container uk-width-1-3">
                     <t:groupComponent creatorEmail="${creatorEmail}" sessionId="${sessionId}"
-                                      isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}" sport="${s_sport}" isCreator="${isCreator}"/>
+                                      isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}"
+                                      sport="${s_sport}" isCreator="${isCreator}"/>
                 </div>
             </div>
         </li>
-
         <!-- Tab Stats Content -->
 
         <li>

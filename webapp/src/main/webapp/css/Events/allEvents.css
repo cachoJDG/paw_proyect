@@ -45,6 +45,11 @@ body {
     align-self: flex-end;
 }
 
+.uk-badge {
+    background: #576ca8 !important;
+    color: #f5f3f5 !important;
+}
+
 .players-badge{
     width: 100px !important;
     height: 50px !important;
@@ -123,3 +128,4 @@ body {
         right: 20px;
     }
 }
+
