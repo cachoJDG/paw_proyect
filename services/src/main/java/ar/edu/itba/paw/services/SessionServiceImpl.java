@@ -11,10 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class SessionServiceImpl implements SessionService {
@@ -79,10 +76,12 @@ public class SessionServiceImpl implements SessionService {
         User newMember = userDao.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
-        String userLanguage = userDao.getLanguage(userId);
-        Locale locale = Locale.forLanguageTag(userLanguage);
+        if (!Objects.equals(sessionCreator.getMail(), newMember.getMail())) {
+            String userLanguage = userDao.getLanguage(userId);
+            Locale locale = Locale.forLanguageTag(userLanguage);
 
-        mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail(), locale);
+            mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail(), locale);
+        }
         return sessionDao.joinSession(userId, sessionId);
     }
 
