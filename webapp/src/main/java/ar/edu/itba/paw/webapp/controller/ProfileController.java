@@ -24,13 +24,11 @@ import java.util.UUID;
 public class ProfileController {
 
     private final UserService userService;
-    private final MailService mailService;
     private static final Logger LOGGER = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
-    public ProfileController(final UserService userService, final MailService mailService) {
+    public ProfileController(final UserService userService) {
         this.userService = userService;
-        this.mailService = mailService;
     }
 
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
