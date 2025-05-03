@@ -33,18 +33,15 @@ public class SessionController {
 
     private final SessionService sessionService;
     private final UserService userService;
-    private final MailService mailService;
     private final ImageService imageService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
 
 
     @Autowired
-    public SessionController(final SessionService sessionService, final UserService userService,
-            final MailService mailService, ImageService imageService) {
+    public SessionController(final SessionService sessionService, final UserService userService, ImageService imageService) {
         this.sessionService = sessionService;
         this.userService = userService;
-        this.mailService = mailService;
         this.imageService = imageService;
     }
 
