@@ -268,6 +268,7 @@ public class SessionDaoImpl implements SessionDao {
         jdbcTemplate.update("DELETE FROM users_per_session WHERE s_id = ?", sessionId);
         jdbcTemplate.update("DELETE FROM event_sport WHERE s_id = ?", sessionId);
         jdbcTemplate.update("DELETE FROM sport_session WHERE s_id = ?", sessionId);
+
     }
 
 }

@@ -10,6 +10,7 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
 
+<link rel="stylesheet" href="<c:url value='/css/Events/groupComponent.css' />" />
 <!-- Font Awesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
@@ -38,11 +39,12 @@
             <div id="delete-group-modal-${sessionId}" uk-modal>
                 <div class="uk-modal-dialog uk-modal-body">
                     <h2 class="uk-modal-title"><spring:message code="group.delete.confirm"/></h2>
-                    <h3 class="uk-modal-sentence"><spring:message code="group.delete.warning"/></h3>
+                    <h5 class="group-delete-warning"><spring:message code="group.delete.warning"/></h5>
+                    <br>
                     <p class="uk-text-right">
                         <c:url value='/session/${sessionId}/cancel' var="deleteGroupPath"/>
                         <form:form action="${deleteGroupPath}" method="delete" class="uk-inline">
-                            <button class="uk-button uk-button-danger" type="submit"><spring:message code="group.delete.delete"/></button>
+                            <button class="uk-button uk-button-danger group-delete-confirm-button" type="submit"><spring:message code="group.delete.delete"/></button>
                             <button class="uk-button uk-button-default uk-modal-close" type="button"><spring:message code="group.delete.cancel"/></button>
                         </form:form>
                     </p>

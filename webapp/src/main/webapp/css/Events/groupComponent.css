@@ -13,10 +13,14 @@
 }
 
 .group-delete-warning {
-    font-size: 1rem;
+    font-size: 10rem;
     color: #1b264f !important;
     text-align: center;
     margin-bottom: 20px;
+}
+
+.group-delete-confirm-button {
+    margin-right: 15px;
 }
 
 .group-emoji {
