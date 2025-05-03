@@ -38,12 +38,12 @@
             <div id="delete-group-modal-${sessionId}" uk-modal>
                 <div class="uk-modal-dialog uk-modal-body">
                     <h2 class="uk-modal-title"><spring:message code="group.delete.confirm"/></h2>
-                    <p><spring:message code="group.delete.warning"/></p>
+                    <h3 class="uk-modal-sentence"><spring:message code="group.delete.warning"/></h3>
                     <p class="uk-text-right">
-                        <button class="uk-button uk-button-default uk-modal-close" type="button"><spring:message code="group.delete.cancel"/></button>
                         <c:url value='/session/${sessionId}/cancel' var="deleteGroupPath"/>
                         <form:form action="${deleteGroupPath}" method="delete" class="uk-inline">
-                            <button class="uk-button uk-button-danger" type="submit"><spring:message code="group.delete"/></button>
+                            <button class="uk-button uk-button-danger" type="submit"><spring:message code="group.delete.delete"/></button>
+                            <button class="uk-button uk-button-default uk-modal-close" type="button"><spring:message code="group.delete.cancel"/></button>
                         </form:form>
                     </p>
                 </div>
@@ -109,26 +109,4 @@
         </c:otherwise>
     </c:choose>
 
-
-
-<%-- esto lo dejo por si se necesitan los botones --%>
-            <%--
-            <c:choose>
-                <c:when test="${isUserInSession}">
-                    <!-- Botón dummy de Ver estadísticas (sin funcionalidad) -->
-                    <button class="group-btn" disabled>
-                        <spring:message code="group.see.stats" />
-                    </button>
-                </c:when>
-                <c:otherwise>
-                    <!-- Botón para unirse al grupo -->
-                    <c:url value='/session/join/${sessionId}' var="joinSessionPath"/>
-                    <form:form action="${joinSessionPath}" method="post" class="group-form">
-                        <button type="submit" class="group-btn">
-                            <spring:message code="event.join.group" />
-                        </button>
-                    </form:form>
-                </c:otherwise>
-            </c:choose>
-            --%>
 </div> 
