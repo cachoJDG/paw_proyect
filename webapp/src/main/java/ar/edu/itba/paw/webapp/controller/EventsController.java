@@ -149,7 +149,7 @@ public class EventsController {
     }
 
     @DeleteMapping("/{eventId}/cancel")
-    public ModelAndView cancelEvent(@PathVariable("sessionId") long sessionId,@PathVariable long eventId) {
+    public ModelAndView cancelEvent(@PathVariable("sessionId") long sessionId, @PathVariable long eventId) {
         eventsService.cancelEvent(sessionId,eventId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }

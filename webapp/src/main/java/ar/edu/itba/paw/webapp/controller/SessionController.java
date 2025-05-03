@@ -174,6 +174,13 @@ public class SessionController {
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
+    @DeleteMapping("/{sessionId}/cancel")
+    public ModelAndView deleteSession(@PathVariable("sessionId") final long sessionId) {
+        sessionService.deleteSession(sessionId);
+        return new ModelAndView("redirect:/session/");
+    }
+
+
     // GET para abrir pantalla de invitar personas
     @RequestMapping(value = "/{sessionId}/add-people", method = RequestMethod.GET)
     public ModelAndView addPeopleToSession(@PathVariable("sessionId") final long sessionId) {

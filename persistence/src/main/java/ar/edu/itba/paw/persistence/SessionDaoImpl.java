@@ -243,5 +243,14 @@ public class SessionDaoImpl implements SessionDao {
             return jdbcTemplate.query(query.toString(), params.toArray(), SESSION_DETAILS_MAPPER);
         } catch (Exception e) {
             return new ArrayList<>();
-        }    }
+        }
+    }
+
+    @Override
+    public void deleteSession(long sessionId) {
+        jdbcTemplate.update("DELETE FROM sport_session WHERE s_id = ?", sessionId);
+        jdbcTemplate.update("DELETE FROM users_per_session WHERE s_id = ?", sessionId);
+        jdbcTemplate.update("DELETE FROM event_sport WHERE s_id = ?", sessionId);
+    }
+
 }
