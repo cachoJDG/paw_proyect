@@ -112,6 +112,12 @@
     transition: all 0.3s ease;
 }
 
+.image-upload-overlay:hover {
+    background: rgba(27, 38, 79, 0.9);
+    transform: scale(1.1);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
 .image-upload-overlay i {
     color: white;
     font-size: 20px;

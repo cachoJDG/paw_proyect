@@ -40,3 +40,21 @@
 .on-error-color{
     color: #f5f3f5 !important;
 }
+
+/*Tabs designs*/
+
+.uk-tab > li > a {
+    color: #576ca8;
+    transition: all 0.2s ease;
+    text-transform: none;
+}
+
+.uk-tab > li.uk-active > a {
+    border-color: #1b264f;
+    color: #1b264f;
+}
+
+.uk-tab > li > a:hover {
+    border-color: rgba(27, 38, 79, 0.5);
+    color: #1b264f;
+}
