@@ -66,10 +66,9 @@ public class SessionDaoImpl implements SessionDao {
                 "sport", sport,
                 "max_participants", maxPlayers,
                 "date_created", LocalDate.now(),
-                "current_participants", 0,
                 "group_name", groupName);
         Number key = insertSession.executeAndReturnKey(values);
-        return Optional.of(new Session(creatorId,description,location,sport,key.longValue(), LocalDate.now(), maxPlayers, 0, groupName));
+        return Optional.of(new Session(creatorId,description,location,sport,key.longValue(), LocalDate.now(), maxPlayers,1, groupName));
     }
 
     @Override
@@ -79,11 +78,8 @@ public class SessionDaoImpl implements SessionDao {
 
     @Override
     public boolean joinSession(UUID userId, long sessionId) {
-        Map<String, Object> values = Map.of("u_id", userId,
-                "s_id", sessionId);
-        boolean joined= joinSession.execute(values) != 0;
-        jdbcTemplate.update("UPDATE sport_session SET current_participants = current_participants + 1 WHERE s_id = ?", sessionId);
-        return joined;
+        Map<String, Object> values = Map.of("u_id", userId, "s_id", sessionId);
+        return joinSession.execute(values) != 0;
     }
 
     @Override
@@ -175,8 +171,12 @@ public class SessionDaoImpl implements SessionDao {
         // Ajuste de página (1-based → 0-based)
         page--;
 
-        StringBuilder query = new StringBuilder("SELECT DISTINCT ss.*, ua.* FROM sport_session ss " +
-                "JOIN user_accounts ua ON ss.creator_id = ua.u_id ");
+        StringBuilder query = new StringBuilder(
+                "SELECT DISTINCT ss.*, ua.*, " +
+                        "(SELECT COUNT(*) FROM users_per_session ups WHERE ups.s_id = ss.s_id) AS current_participants " +
+                        "FROM sport_session ss " +
+                        "JOIN user_accounts ua ON ss.creator_id = ua.u_id ");
+
 
         // Si hay filtros de fecha, necesitamos incluir un join con event_sport
         if (startDate != null || endDate != null) {
