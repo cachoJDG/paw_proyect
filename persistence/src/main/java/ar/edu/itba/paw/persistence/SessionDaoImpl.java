@@ -46,17 +46,30 @@ public class SessionDaoImpl implements SessionDao {
             (rs, rowNum) -> rs.getLong("s_id");
 
 
-
-
-    @Override
-    public Optional<SessionDetails> findSessionDetailsById(long s_id) {
-        return jdbcTemplate.query("SELECT * FROM sport_session join user_accounts ON sport_session.creator_id = user_accounts.u_id WHERE s_id =? ",new Object[] {s_id}, SESSION_DETAILS_MAPPER).stream().findFirst();
+    private int getParticipantCount(long sessionId) {
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM users_per_session WHERE s_id = ?",
+                new Object[]{sessionId},
+                Integer.class);
+        return count != null ? count : 0;
     }
 
-    @Override
-    public Optional<Session> findSessionById(long s_id) {
-        return jdbcTemplate.query("SELECT * FROM sport_session WHERE s_id =? ",new Object[] {s_id}, PersistanceUtils.SESSION_MAPPER).stream().findFirst();
-    }
+
+  @Override
+  public Optional<SessionDetails> findSessionDetailsById(long s_id) {
+      return jdbcTemplate.query("SELECT *, (SELECT COUNT(*) FROM users_per_session ups WHERE ups.s_id = sport_session.s_id) AS current_participants " +
+              "FROM sport_session join user_accounts ON sport_session.creator_id = user_accounts.u_id WHERE sport_session.s_id = ? ",
+              new Object[] {s_id}, SESSION_DETAILS_MAPPER).stream().findFirst();
+  }
+
+ @Override
+ public Optional<Session> findSessionById(long s_id) {
+     return jdbcTemplate.query(
+             "SELECT *, (SELECT COUNT(*) FROM users_per_session ups WHERE ups.s_id = sport_session.s_id) AS current_participants " +
+             "FROM sport_session WHERE s_id = ?",
+             new Object[] {s_id},
+             PersistanceUtils.SESSION_MAPPER).stream().findFirst();
+ }
 
     @Override
     public Optional<Session> create(UUID creatorId, String description, String location, Sports sport,  int maxPlayers, String groupName) {

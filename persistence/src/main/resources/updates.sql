@@ -74,3 +74,5 @@ WHERE location NOT IN (
                        'Villa Pueyrredón', 'Villa Real', 'Villa Riachuelo', 'Villa Santa Rita',
                        'Villa Soldati', 'Villa Urquiza'
     );
+
+ALTER TABLE sport_session DROP COLUMN IF EXISTS current_participants;
