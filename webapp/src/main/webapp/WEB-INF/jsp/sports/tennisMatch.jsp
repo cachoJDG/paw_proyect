@@ -86,19 +86,55 @@
         <input type="hidden" id="isDoubles" value="${team1.size() > 1}" />
 
         <!-- TEAM 1 PLAYER DATA -->
-        <c:set var="playerCounter" value="0"/>
-        <c:forEach items="${team1}" var="player" varStatus="status">
-            <form:hidden path="stats[${playerCounter}].userId" value="${player.user.u_id}"/>
-            <form:hidden path="stats[${playerCounter}].team" value="1"/>
-            <c:set var="playerCounter" value="${playerCounter + 1}"/>
-        </c:forEach>
+        <form:hidden path="stats[0].userId" value="${team1.get(0).user.u_id}"/>
+        <form:hidden path="stats[0].team" value="1"/>
 
-        <!-- TEAM 2 PLAYER DATA -->
-        <c:forEach items="${team2}" var="player" varStatus="status">
-            <form:hidden path="stats[${playerCounter}].userId" value="${player.user.u_id}"/>
-            <form:hidden path="stats[${playerCounter}].team" value="2"/>
-            <c:set var="playerCounter" value="${playerCounter + 1}"/>
-        </c:forEach>
+        <form:hidden path="stats[1].userId" value="${team2.get(0).user.u_id}"/>
+        <form:hidden path="stats[1].team" value="2"/>
+
+        <c:if test="${team1.size() > 1}">
+            <form:hidden path="stats[2].userId" value="${team1.get(1).user.u_id}"/>
+            <form:hidden path="stats[2].team" value="1"/>
+
+            <form:hidden path="stats[3].userId" value="${team2.get(1).user.u_id}"/>
+            <form:hidden path="stats[3].team" value="2"/>
+
+
+            <!-- HIDDEN COPIES FOR PLAYER 1’S stats[2] -->
+            <form:hidden path="stats[2].set1GamesWon"      id="stats2-set1"      />
+            <form:hidden path="stats[2].set2GamesWon"      id="stats2-set2"      />
+            <form:hidden path="stats[2].set3GamesWon"      id="stats2-set3"      />
+            <form:hidden path="stats[2].set4GamesWon"      id="stats2-set4"      />
+            <form:hidden path="stats[2].set5GamesWon"      id="stats2-set5"      />
+
+            <form:hidden path="stats[2].aces"               id="stats2-aces"      />
+            <form:hidden path="stats[2].doubleFaults"       id="stats2-df"        />
+
+            <!-- HIDDEN COPIES FOR PLAYER 2’S stats[3] -->
+            <form:hidden path="stats[3].set1GamesWon"      id="stats3-set1"      />
+            <form:hidden path="stats[3].set2GamesWon"      id="stats3-set2"      />
+            <form:hidden path="stats[3].set3GamesWon"      id="stats3-set3"      />
+            <form:hidden path="stats[3].set4GamesWon"      id="stats3-set4"      />
+            <form:hidden path="stats[3].set5GamesWon"      id="stats3-set5"      />
+            <form:hidden path="stats[3].aces"               id="stats3-aces"      />
+            <form:hidden path="stats[3].doubleFaults"       id="stats3-df"       />
+
+
+        </c:if>
+
+<%--        <c:set var="playerCounter" value="0"/>--%>
+<%--        <c:forEach items="${team1}" var="player" varStatus="status">--%>
+<%--            <form:hidden path="stats[${playerCounter}].userId" value="${player.user.u_id}"/>--%>
+<%--            <form:hidden path="stats[${playerCounter}].team" value="1"/>--%>
+<%--            <c:set var="playerCounter" value="${playerCounter + 1}"/>--%>
+<%--        </c:forEach>--%>
+
+<%--        <!-- TEAM 2 PLAYER DATA -->--%>
+<%--        <c:forEach items="${team2}" var="player" varStatus="status">--%>
+<%--            <form:hidden path="stats[${playerCounter}].userId" value="${player.user.u_id}"/>--%>
+<%--            <form:hidden path="stats[${playerCounter}].team" value="2"/>--%>
+<%--            <c:set var="playerCounter" value="${playerCounter + 1}"/>--%>
+<%--        </c:forEach>--%>
 
         <!-- WINNER SELECTION -->
         <div class="winner-selection">
@@ -242,42 +278,51 @@
     // For doubles matches, copy stats between team members
     document.addEventListener('DOMContentLoaded', function () {
         const isDoubles = document.getElementById('isDoubles').value === 'true';
+        console.log(isDoubles)
 
         if (isDoubles) {
             // We'll handle synchronizing team member stats on submit
             const form = document.querySelector('form');
             form.addEventListener('submit', function() {
-                // Sync Team 1 if it has more than one player
-                if (${team1.size()} > 1) {
-                    for (let i = 1; i < ${team1.size()}; i++) {
-                        // Copy values from first player to teammates
-                        document.getElementsByName(`stats[0].set1GamesWon`)[0].value =
-                            document.getElementsByName(`stats[\${i}].set1GamesWon`)[0].value;
-                        document.getElementsByName(`stats[0].set2GamesWon`)[0].value =
-                            document.getElementsByName(`stats[\${i}].set2GamesWon`)[0].value;
-                        document.getElementsByName(`stats[0].aces`)[0].value =
-                            document.getElementsByName(`stats[\${i}].aces`)[0].value;
-                        document.getElementsByName(`stats[0].doubleFaults`)[0].value =
-                            document.getElementsByName(`stats[\${i}].doubleFaults`)[0].value;
-                    }
-                }
 
-                // Sync Team 2 if it has more than one player
-                if (${team2.size()} > 1) {
-                    const team2BaseIndex = ${team1.size()};
-                    for (let i = 1; i < ${team2.size()}; i++) {
-                        const playerIndex = team2BaseIndex + i;
-                        // Copy values from first Team 2 player to teammates
-                        document.getElementsByName(`stats[\${team2BaseIndex}].set1GamesWon`)[0].value =
-                            document.getElementsByName(`stats[\${playerIndex}].set1GamesWon`)[0].value;
-                        document.getElementsByName(`stats[\${team2BaseIndex}].set2GamesWon`)[0].value =
-                            document.getElementsByName(`stats[\${playerIndex}].set2GamesWon`)[0].value;
-                        document.getElementsByName(`stats[\${team2BaseIndex}].aces`)[0].value =
-                            document.getElementsByName(`stats[\${playerIndex}].aces`)[0].value;
-                        document.getElementsByName(`stats[\${team2BaseIndex}].doubleFaults`)[0].value =
-                            document.getElementsByName(`stats[\${playerIndex}].doubleFaults`)[0].value;
-                    }
-                }
+                    // PLAYER 1 → PLAYER 1 PARTNER
+                    const p1_set1 = document.getElementsByName('stats[0].set1GamesWon')[0].value;
+                    const p1_set2 = document.getElementsByName('stats[0].set2GamesWon')[0].value;
+                    const p1_set3 = document.getElementsByName('stats[0].set3GamesWon')[0].value;
+                    const p1_set4 = document.getElementsByName('stats[0].set4GamesWon')[0].value;
+                    const p1_set5 = document.getElementsByName('stats[0].set5GamesWon')[0].value;
+                    const p1_aces =   document.getElementsByName('stats[0].aces')[0].value;
+                    const p1_df   =   document.getElementsByName('stats[0].doubleFaults')[0].value;
+
+                    document.getElementsByName('stats[2].set1GamesWon')[0].value    = p1_set1;
+                    document.getElementsByName('stats[2].set2GamesWon')[0].value    = p1_set2;
+                    document.getElementsByName('stats[2].set3GamesWon')[0].value    = p1_set3;
+                    document.getElementsByName('stats[2].set4GamesWon')[0].value    = p1_set4;
+                    document.getElementsByName('stats[2].set5GamesWon')[0].value    = p1_set5;
+                    document.getElementsByName('stats[2].aces')[0].value             = p1_aces;
+                    document.getElementsByName('stats[2].doubleFaults')[0].value     = p1_df;
+
+                    // PLAYER 2 → PLAYER 2 PARTNER
+                    const p2_set1 = document.getElementsByName('stats[1].set1GamesWon')[0].value;
+                    const p2_set2 = document.getElementsByName('stats[1].set2GamesWon')[0].value;
+                    const p2_set3 = document.getElementsByName('stats[1].set3GamesWon')[0].value;
+                    const p2_set4 = document.getElementsByName('stats[1].set4GamesWon')[0].value;
+                    const p2_set5 = document.getElementsByName('stats[1].set5GamesWon')[0].value;
+                    const p2_aces =   document.getElementsByName('stats[1].aces')[0].value;
+                    const p2_df   =   document.getElementsByName('stats[1].doubleFaults')[0].value;
+
+                    document.getElementsByName('stats[3].set1GamesWon')[0].value    = p2_set1;
+                    document.getElementsByName('stats[3].set2GamesWon')[0].value    = p2_set2;
+                    document.getElementsByName('stats[3].set3GamesWon')[0].value    = p2_set3;
+                    document.getElementsByName('stats[3].set4GamesWon')[0].value    = p2_set4;
+                    document.getElementsByName('stats[3].set5GamesWon')[0].value    = p2_set5;
+                    document.getElementsByName('stats[3].aces')[0].value             = p2_aces;
+                    document.getElementsByName('stats[3].doubleFaults')[0].value     = p2_df;
+
+
+
+
+
             });
         }
     });
