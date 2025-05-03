@@ -54,9 +54,13 @@ public class SessionController {
         final ModelAndView mav = new ModelAndView("session/allSessions");
         mav.addObject("filterForm", filterForm);
 
-        // 1-based → 0-based interno
         int pageNumber = filterForm.getPageOrDefault();
         int pageSize   = filterForm.getSizeOrDefault();
+
+        int pageMy   = filterForm.getPageMyOrDefault();
+        int sizeMy   = filterForm.getSizeMyOrDefault();
+        int pageJ    = filterForm.getPageJoinedOrDefault();
+        int sizeJ    = filterForm.getSizeJoinedOrDefault();
 
         Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
         List<SessionDetails> sessions;
@@ -79,18 +83,35 @@ public class SessionController {
                     uId, joinedGroups, false,
                     pageNumber, pageSize
             );
+            // MY GROUPS
+            List<SessionDetails> myGroups = sessionService.getFilteredSessions(
+                    null,null,null,null, uId, false, true, pageMy, sizeMy
+            );
+            mav.addObject("myGroups",   myGroups);
+            mav.addObject("pageMy",     pageMy);
+            mav.addObject("sizeMy",     sizeMy);
+            mav.addObject("hasNextMy",  myGroups.size() >= sizeMy);
 
-            mav.addObject("myGroups", sessionService.getFilteredSessions(
-                    null, null, null, null,
-                    uId, false, true,
-                    pageNumber, pageSize
-            ));
+            // JOINED GROUPS
+            List<SessionDetails> joined = sessionService.getFilteredSessions(
+                    null,null,null,null, uId, true, false, pageJ, sizeJ
+            );
+            mav.addObject("myJoinedGroups", joined);
+            mav.addObject("pageJoined",     pageJ);
+            mav.addObject("sizeJoined",     sizeJ);
+            mav.addObject("hasNextJoined",  joined.size() >= sizeJ);
 
-            mav.addObject("myJoinedGroups", sessionService.getFilteredSessions(
-                    null, null, null, null,
-                    uId, true, false,
-                    pageNumber, pageSize
-            ));
+//            mav.addObject("myGroups", sessionService.getFilteredSessions(
+//                    null, null, null, null,
+//                    uId, false, true,
+//                    pageNumber, pageSize
+//            ));
+//
+//            mav.addObject("myJoinedGroups", sessionService.getFilteredSessions(
+//                    null, null, null, null,
+//                    uId, true, false,
+//                    pageNumber, pageSize
+//            ));
         } else {
             mav.addObject("userSessions", Collections.emptyList());
             mav.addObject("loggedUser", null);

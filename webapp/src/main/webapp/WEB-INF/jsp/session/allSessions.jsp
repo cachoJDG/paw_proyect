@@ -277,38 +277,115 @@
                     </div>
                 </c:if>
             </li>
-            <li> <!-- Pestaña de mis grupos -->
+            <!-- ==================== MY GROUPS ==================== -->
+            <li>
                 <c:if test="${empty myGroups}">
                     <p class="no-sessions-message">
                         <span uk-icon="icon: users; ratio: 2"></span>
                         <spring:message code="session.all.noMyGroups"/>
                     </p>
                 </c:if>
-
                 <c:if test="${not empty myGroups}">
                     <div class="sessions-grid">
                         <c:forEach var="session" items="${myGroups}">
                             <s:sessionCard session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
+                    <c:url var="prevMyUrl"  value="${pageContext.request.contextPath}/session">
+                        <c:param name="activeTab"    value="myGroups"/>
+                        <c:param name="pageMy"       value="${pageMy-1}"/>
+                        <c:param name="sizeMy"       value="${sizeMy}"/>
+                        <!-- + cualquier otro filtro que quieras mantener -->
+                    </c:url>
+                    <c:url var="nextMyUrl"  value="${pageContext.request.contextPath}/session">
+                        <c:param name="activeTab"    value="myGroups"/>
+                        <c:param name="pageMy"       value="${pageMy+1}"/>
+                        <c:param name="sizeMy"       value="${sizeMy}"/>
+                        <!-- + demás filtros -->
+                    </c:url>
+                    <div class="pagination uk-margin-medium-top uk-flex uk-flex-center">
+                        <ul class="uk-pagination">
+                            <li class="${pageMy<=1?'uk-disabled':''}">
+                                <c:choose>
+                                    <c:when test="${pageMy>1}">
+                                        <a href="${prevMyUrl}"><span uk-pagination-previous></span></a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span><span uk-pagination-previous></span></span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </li>
+                            <li class="uk-active"><span>${pageMy}</span></li>
+                            <li class="${hasNextMy?'':'uk-disabled'}">
+                                <c:choose>
+                                    <c:when test="${hasNextMy}">
+                                        <a href="${nextMyUrl}"><span uk-pagination-next></span></a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span><span uk-pagination-next></span></span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </li>
+                        </ul>
+                    </div>
                 </c:if>
             </li>
-            <li> <!-- Pestaña de grupos unidos -->
+
+            <!-- ==================== JOINED GROUPS ==================== -->
+            <li>
                 <c:if test="${empty myJoinedGroups}">
                     <p class="no-sessions-message">
                         <span uk-icon="icon: link; ratio: 2"></span>
                         <spring:message code="session.all.noJoinedGroups"/>
                     </p>
                 </c:if>
-
                 <c:if test="${not empty myJoinedGroups}">
                     <div class="sessions-grid">
                         <c:forEach var="session" items="${myJoinedGroups}">
                             <s:sessionCard session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
+                    <c:url var="prevJoinedUrl" value="${pageContext.request.contextPath}/session">
+                        <c:param name="activeTab"    value="joinedGroups"/>
+                        <c:param name="pageJoined"   value="${pageJoined-1}"/>
+                        <c:param name="sizeJoined"   value="${sizeJoined}"/>
+                        <!-- + demás filtros -->
+                    </c:url>
+                    <c:url var="nextJoinedUrl" value="${pageContext.request.contextPath}/session">
+                        <c:param name="activeTab"    value="joinedGroups"/>
+                        <c:param name="pageJoined"   value="${pageJoined+1}"/>
+                        <c:param name="sizeJoined"   value="${sizeJoined}"/>
+                        <!-- + demás filtros -->
+                    </c:url>
+                    <div class="pagination uk-margin-medium-top uk-flex uk-flex-center">
+                        <ul class="uk-pagination">
+                            <li class="${pageJoined<=1?'uk-disabled':''}">
+                                <c:choose>
+                                    <c:when test="${pageJoined>1}">
+                                        <a href="${prevJoinedUrl}"><span uk-pagination-previous></span></a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span><span uk-pagination-previous></span></span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </li>
+                            <li class="uk-active"><span>${pageJoined}</span></li>
+                            <li class="${hasNextJoined?'':'uk-disabled'}">
+                                <c:choose>
+                                    <c:when test="${hasNextJoined}">
+                                        <a href="${nextJoinedUrl}"><span uk-pagination-next></span></a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span><span uk-pagination-next></span></span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </li>
+                        </ul>
+                    </div>
                 </c:if>
             </li>
+
+
         </ul>
     </div>
 
@@ -329,32 +406,34 @@
 </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const toggleBtn = document.getElementById('toggle-filters-btn');
-        const filtersContainer = document.getElementById('filters-container');
-        const filtersText = document.getElementById('filters-text');
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1) Buscamos si vino un activeTab en la URL
+        const params    = new URLSearchParams(window.location.search);
+        const activeTab = params.get('activeTab'); // puede ser 'myGroups', 'joinedGroups' o null
 
-        toggleBtn.addEventListener('click', function () {
-            if (filtersContainer.style.display === 'none') {
-                filtersContainer.style.display = 'block';
-            } else {
-                filtersContainer.style.display = 'none';
-            }
-        });
+        if (activeTab) {
+            // 2) Calculamos el índice de la pestaña: 0 = All, 1 = My, 2 = Joined
+            const idx = activeTab === 'myGroups'      ? 1
+                : activeTab === 'joinedGroups'  ? 2
+                    : 0;
 
-        // Si se ha enviado un filtro, mostrar la sección automáticamente
-        if (window.location.search.includes('location=') ||
-            window.location.search.includes('groupName=') ||
-            window.location.search.includes('startDate=') ||
-            window.location.search.includes('endDate=') ||
-            window.location.search.includes('myGroups=') ||
-            window.location.search.includes('joinedGroups=')) {
-            filtersContainer.style.display = 'block';
-            filtersIcon.setAttribute('uk-icon', 'icon: chevron-up');
-            filtersText.textContent = hideFiltersText;
+            // 3) Pedimos a UIkit que muestre esa pestaña
+            const tab = UIkit.tab(document.querySelector('ul[uk-tab]'));
+            tab.show(idx);
+        }
+
+        // (Opcional) tu código para toggle de filtros…
+        const toggleBtn       = document.getElementById('toggle-filters-btn');
+        const filtersContainer= document.getElementById('filters-container');
+        if (toggleBtn && filtersContainer) {
+            toggleBtn.addEventListener('click', () => {
+                filtersContainer.style.display =
+                    filtersContainer.style.display === 'none' ? 'block' : 'none';
+            });
         }
     });
 </script>
+
 
 </body>
 
