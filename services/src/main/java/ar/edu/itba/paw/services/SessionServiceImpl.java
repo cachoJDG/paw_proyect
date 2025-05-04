@@ -98,7 +98,7 @@ public class SessionServiceImpl implements SessionService {
             String groupName = session.getGroupName();
             String location = session.getLocation();
 
-            mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail(), groupName, location, locale);
+            mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail(), groupName, location, sessionId, locale);
         }
         return sessionDao.joinSession(userId, sessionId);
     }

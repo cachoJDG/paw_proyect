@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${welcomeTitle}">Welcome to ST&M</title>
+    <title th:text="${welcomeTitle}"></title>
     <style th:utext="${emailCss}">
     </style>
 </head>
@@ -11,33 +11,31 @@
 <body>
 <div class="container">
     <div class="header">
-        <h1 th:text="${welcomeTitle}">Welcome to ST&M!</h1>
+        <h1 th:text="${welcomeTitle}"></h1>
     </div>
 
     <div class="content">
-        <p><span th:text="${welcomeGreeting}">Hello User!</span></p>
-        <p th:text="${welcomeThankyou}">Thank you for registering with ST&M. We're excited to have you join our
-            community!</p>
-        <p><span th:text="${welcomeAccountCreated}">Your account has been successfully created with the email:
-                    email@example.com</span></p>
-        <p th:text="${welcomeYouCan}">You can now:</p>
+        <p><span th:text="${welcomeGreeting}"></span></p>
+        <p th:text="${welcomeThankyou}"></p>
+        <p><span th:text="${welcomeAccountCreated}"> </span></p>
+        <p th:text="${welcomeYouCan}"></p>
         <ul>
-            <li th:text="${welcomeCreateSessions}">Create and join sessions</li>
-            <li th:text="${welcomeTrackStats}">Track your statistics</li>
-            <li th:text="${welcomeConnect}">Connect with other players</li>
+            <li th:text="${welcomeCreateSessions}"></li>
+            <li th:text="${welcomeTrackStats}"></li>
+            <li th:text="${welcomeConnect}"></li>
         </ul>
-        <p th:text="${welcomeLogin}">You can now log in and start using our platform.</p>
-        <p th:text="${welcomeTakeLook}">Take a look at our website and start using ST&M!</p>
+        <p th:text="${welcomeLogin}"></p>
+        <p th:text="${welcomeTakeLook}"></p>
 
         <div class="button-container">
-            <a th:href="${baseUrl + '/session'}" class="action-button">View Groups</a>
+            <a th:href="${baseUrl + '/session'}" class="action-button" th:text="welcomeViewSessions"></a>
         </div>
 
-        <p th:text="${welcomeTeam}">The ST&M Team</p>
+        <p th:text="${welcomeTeam}"></p>
     </div>
 
     <div class="footer">
-        <p th:text="${welcomeFooter}">This is an automated message, please do not reply to this email.</p>
+        <p th:text="${welcomeFooter}"></p>
     </div>
 </div>
 </body>

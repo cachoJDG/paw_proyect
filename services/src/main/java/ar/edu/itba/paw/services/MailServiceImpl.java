@@ -107,13 +107,14 @@ public class MailServiceImpl implements MailService {
 
     @Override
     @Async
-    public void sendNewMemberEmail(String to, String newMember, String groupName, String location, Locale locale) {
+    public void sendNewMemberEmail(String to, String newMember, String groupName, String location, Long sessionId, Locale locale) {
         try {
             final Context context = new Context(locale);
             context.setVariable("creatorMail", to);
             context.setVariable("competitorMail", newMember);
             context.setVariable("groupName", groupName);
             context.setVariable("location", location);
+            context.setVariable("sessionId", sessionId);
             context.setVariable("emailCss", emailCss);
             context.setVariable("baseUrl", baseUrl);
 
