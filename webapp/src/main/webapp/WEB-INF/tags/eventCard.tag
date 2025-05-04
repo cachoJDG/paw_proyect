@@ -39,6 +39,7 @@
                             <spring:message code="event.duplicate"/>
                         </a>
                     </li>
+                    <c:if test="${event.finished == false}">
                     <li class="uk-nav-divider"></li>
                     <li>
                         <a href="#finishEvent-modal-${event.ev_id}"  uk-toggle>
@@ -46,6 +47,7 @@
                             <spring:message code="event.finish.confirm.accept"/>
                         </a>
                     </li>
+                    </c:if>
                     <li class="uk-nav-divider"></li>
                     <li>
                         <a href="#cancel-modal-${event.ev_id}"  uk-toggle>
@@ -72,8 +74,6 @@
                         <spring:message code="event.see.details"/>
                     </a>
                 </c:when>
-
-
 
                 <c:when test="${event.alreadyUploaded == false and event.finished == true}">
                     <c:choose>
@@ -105,9 +105,14 @@
                             <c:otherwise>
                                 <c:choose>
                                     <c:when test="${isAlreadyJoined}">
-                                        <button type="submit" class="uk-button already-joined-btn" disabled>
-                                            <spring:message code="event.already.joined"/>
-                                        </button>
+                                        <div class="uk-width-1-1">
+                                            <button type="submit" class="uk-button already-joined-btn" disabled>
+                                                <spring:message code="event.already.joined"/>
+                                            </button>
+                                            <a href="<c:url value="/session/${sessionId}/events/${event.ev_id}/viewTeams"/>" class="uk-button view-teams-btn text-primary-color">
+                                                <spring:message code="event.view.teams"/>
+                                            </a>
+                                        </div>
                                     </c:when>
                                     <c:otherwise>
                                         <c:choose>
@@ -159,9 +164,17 @@
         </p>
         <p><strong>📍</strong> <c:out value="${event.location}"/></p>
         <p><strong>👥</strong> <c:out value="${event.participants}"/>/<c:out value="${event.max_participants}"/></p>
-        <c:if test="${event.win_team != 0}">
-            <p class="on-background"><strong class="on-background"><spring:message
-                    code="event.winning.team"/>: </strong><c:out value="${event.win_team}"/></p>
+        <c:if test="${event.finished == true and event.alreadyUploaded == true}">
+            <c:choose>
+                <c:when test="${event.win_team > 0}">
+                    <p class="on-background"><strong class="on-background"><spring:message
+                            code="event.winning.team"/>: </strong><c:out value="${event.win_team}"/></p>
+                </c:when>
+                <c:when test="${event.win_team == 0}">
+                    <p class="on-background"><strong class="on-background"><spring:message
+                            code="event.form.stats.team.option.0"/> </strong></p>
+                </c:when>
+            </c:choose>
         </c:if>
     </div>
 

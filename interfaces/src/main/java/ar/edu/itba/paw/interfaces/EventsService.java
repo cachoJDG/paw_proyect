@@ -18,6 +18,8 @@ public interface EventsService {
 
     boolean isInEvent(long eventId, UUID userId);
 
+    void addParticipantsToEvent(long eventId, List<UUID> uIds, Sports sport);
+
     Integer getPlayersJoined(long sessionId);
 
     String getEventLocation(long eventId);
@@ -35,6 +37,8 @@ public interface EventsService {
 
     //<T> boolean saveTeams(long eventId, List<T> teams, Function<T,Integer> mapper);
     Map<Integer, List<User>> getTeams(long eventId);
+
+    Map<Integer, List<User>> getTeams(long eventId, long sessionId);
 
     List<UserWithStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId);
 

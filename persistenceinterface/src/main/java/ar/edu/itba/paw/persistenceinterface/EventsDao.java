@@ -19,6 +19,8 @@ public interface EventsDao {
 
     Integer getPlayersJoined(long sessionId);
 
+    int countParticipants(long eventId);
+
     void addUserToEvent(long eventId, UUID userId, Sports sports);
 
     void addUserToEvent(long eventId, UUID uId);

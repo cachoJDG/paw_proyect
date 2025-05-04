@@ -3,11 +3,14 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
+import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
+
 import ar.edu.itba.paw.webapp.form.*;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +22,6 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
 
 
 @Controller
@@ -29,17 +31,19 @@ public class EventsController {
     private final MailService mailService;
     private final SessionService sessionService;
     private final UserService userService;
+    private final RequestsService requestService;
     private static final int NO_WINNERS = 0;
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsController.class);
 
 
     @Autowired
     public EventsController(EventsService eventsService, SessionService sessionService, MailService mailService,
-                            UserService userService) {
+                            UserService userService, RequestsService requestService) {
         this.eventsService = eventsService;
         this.sessionService = sessionService;
         this.mailService = mailService;
         this.userService = userService;
+        this.requestService = requestService;
     }
 
     @RequestMapping(value = "/", method = RequestMethod.GET)
@@ -72,11 +76,13 @@ public class EventsController {
             mav.addObject("s_name", s.getGroupName());
             mav.addObject("isSessionFull", s.getCurrent_players() == s.getMax_players());
             mav.addObject("s_sport",       s.getSport().toString());
+            mav.addObject("s_isPrivate",s.getIsPrivate());
             mav.addObject("s_userWithStats", sessionService.getSessionStatsWithUser(sessionId));
         });
 
 
         mav.addObject("currentTimeStr", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        mav.addObject("invitations", requestService.getRequests(sessionId));
         return mav;
     }
 
@@ -260,16 +266,25 @@ public class EventsController {
             @RequestParam("newParticipants") List<UUID> newParticipants,
             @RequestParam Sports sport) {
 
-        // Guarda cada uno
-        newParticipants.forEach(u ->
-                eventsService.addUserToEvent(eventId, u, sport)
-        );
-
-        // Redirige de vuelta al assignTeams, con ?added=N como query param
+        try {
+            newParticipants.forEach(u ->
+                    eventsService.addUserToEvent(eventId, u, sport)
+            );
+        } catch (ParticipantLimitExceededException ex) {
+            return new ModelAndView(
+                    "redirect:/session/" + sessionId
+                            + "/events/" + eventId + "/assignTeams?error=participant.limit");
+        }
         return new ModelAndView(
                 "redirect:/session/" + sessionId
-                        + "/events/" + eventId + "/assignTeams?added=" + newParticipants.size()
-        );
+                        + "/events/" + eventId + "/assignTeams?added=" + newParticipants.size());
+
+//        newParticipants.forEach(u ->
+//                eventsService.addUserToEvent(eventId, u, sport)
+//        );
+//
+//        return new ModelAndView("redirect:/session/" + sessionId
+//                + "/events/" + eventId + "/assignTeams?added=" + newParticipants.size());
     }
 
     @GetMapping("/{eventId}/details")
@@ -590,6 +605,37 @@ public class EventsController {
         Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, sport);
         mav.addObject("team1", peopleWithStats.get(1));
         mav.addObject("team2", peopleWithStats.get(2));
+
+        return mav;
+    }
+
+//    @ExceptionHandler(ParticipantLimitExceededException.class)
+//    @ResponseStatus(HttpStatus.BAD_REQUEST)
+//    public ModelAndView handleParticipantLimit(
+//            ParticipantLimitExceededException ex,
+//            @PathVariable String sessionId,
+//            @PathVariable long eventId) {
+//        return new ModelAndView("redirect:/session/" + sessionId
+//                + "/events/" + eventId + "/assignTeams?error=participant.limit");
+//    }
+
+
+    //TODO ESTE FUI YO (JUANBA) PERO SINCERAMENTE NO SE SI ESTO ES LOGICA DE NEGOCIO, SI PREGUNTAR ASÍ TA BIEN, ME COPIE DE ARRIBA.
+    @RequestMapping(value = "/{eventId}/viewTeams", method = RequestMethod.GET)
+    public ModelAndView viewTeams(@PathVariable("sessionId") long sessionId,
+                                  @PathVariable("eventId") long eventId,
+                                  @ModelAttribute("loggedUser") final User loggedUser) {
+
+        ModelAndView mav = new ModelAndView("events/viewTeams");
+        // TODO excepción?
+
+        Events eventOptional = eventsService.getEventDetails(eventId).get();
+        Map<Integer, List<User>> teams = eventsService.getTeams(eventId, sessionId);
+
+        mav.addObject("team1", teams.get(1));
+        mav.addObject("team2", teams.get(2));
+        mav.addObject("event", eventOptional);
+        mav.addObject("sessionId", sessionId);
 
         return mav;
     }

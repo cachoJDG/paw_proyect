@@ -135,6 +135,12 @@ public class EventsDaoImpl implements EventsDao {
     }
 
     @Override
+    public int countParticipants(long eventId) {
+        final String sql = "SELECT participants FROM event_sport WHERE ev_id = ?";
+        return jdbcTemplate.queryForObject(sql, Integer.class, eventId);
+    }
+
+    @Override
     public void addUserToEvent(long eventId, UUID userId, Sports sports) {
         SportsDatabaseHelper helper = sportsHelperMap.get(sports);
         String sql =String.format("INSERT INTO %s (ev_id, u_id) VALUES (?, ?)",helper.getEventStatTableName());
@@ -384,6 +390,10 @@ public class EventsDaoImpl implements EventsDao {
     }
 
 
+
+
+
+
     private Map<Integer, List<User>> createTeamMap(List<UsersWithTeam> usersWithTeam) {
         Map<Integer, List<User>> teams = new HashMap<>();
         for (UsersWithTeam pair : usersWithTeam) {
@@ -454,13 +464,12 @@ public class EventsDaoImpl implements EventsDao {
 
         String sql = """
                 SELECT
-                    ua.u_id AS user_id,
+                    ua.u_id
                     ua.firstname,
                     ua.lastname,
                     ua.birthdate,
                     ua.mail,
                     ua.password,
-                    ua.gender,
                     ua.u_language,
                     ua.image_id,
                     es.team

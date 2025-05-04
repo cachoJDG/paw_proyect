@@ -3,6 +3,7 @@
 <%@ taglib prefix="c"   uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <html>
 <head>
@@ -29,7 +30,9 @@
             <span uk-icon="icon: arrow-left"></span>
         </a>
         <h1 class="uk-heading-medium text-primary-color">
-            <spring:message code="event.stats.title" arguments="${eventId}"/>
+            <spring:message code="event.stats.title"/>
+            <fmt:parseDate value="${event.scheduled_at}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
+            <fmt:formatDate value="${parsedDate}" type="Date" dateStyle="long" timeStyle="short"/>
         </h1>
     </div>
 
@@ -49,11 +52,14 @@
             <div class="uk-form-controls">
                 <form:select path="winTeam" id="winTeam"
                              cssClass="uk-select">
-                    <form:option value="0" label="—"/>
+                    <spring:message var="draw" code="event.form.stats.team.option.0"/>
+                    <form:option value="0" label="${draw}"/>
+                    <spring:message var="team1Label" code="event.form.stats.team.option.1"/>
                     <form:option value="1"
-                                 label="<spring:message code='event.form.stats.team.option.1'/>"/>
+                                 label="${team1Label}"/>
+                    <spring:message var="team2label" code="event.form.stats.team.option.2"/>
                     <form:option value="2"
-                                 label="<spring:message code='event.form.stats.team.option.2'/>"/>
+                                 label="${team2label}"/>
                 </form:select>
                 <form:errors path="winTeam" cssClass="uk-text-danger"/>
             </div>
@@ -137,12 +143,15 @@
                                 <div class="uk-form-controls">
                                     <form:select path="stats[${playerCounter}].cardStatus"
                                                  cssClass="uk-select">
+                                        <spring:message var="nonecards" code="event.form.stats.cards.options.none"/>
                                         <form:option value="none"
-                                                     label="<spring:message code='event.form.stats.cards.options.none'/>"/>
+                                                     label="${nonecards}"/>
+                                        <spring:message var="yellow" code="event.form.stats.cards.options.yellow"/>
                                         <form:option value="yellow"
-                                                     label="<spring:message code='event.form.stats.cards.options.yellow'/>"/>
+                                                     label="${yellow}"/>
+                                        <spring:message var="red" code="event.form.stats.cards.options.red"/>
                                         <form:option value="red"
-                                                     label="<spring:message code='event.form.stats.cards.options.red'/>"/>
+                                                     label="${red}"/>
                                     </form:select>
                                     <form:errors path="stats[${playerCounter}].cardStatus"
                                                  cssClass="uk-text-danger"/>
@@ -229,12 +238,15 @@
                                 <div class="uk-form-controls">
                                     <form:select path="stats[${playerCounter}].cardStatus"
                                                  cssClass="uk-select">
+                                        <spring:message var="nonecards" code="event.form.stats.cards.options.none"/>
                                         <form:option value="none"
-                                                     label="<spring:message code='event.form.stats.cards.options.none'/>"/>
+                                                     label="${nonecards}"/>
+                                        <spring:message var="yellow" code="event.form.stats.cards.options.yellow"/>
                                         <form:option value="yellow"
-                                                     label="<spring:message code='event.form.stats.cards.options.yellow'/>"/>
+                                                     label="${yellow}"/>
+                                        <spring:message var="red" code="event.form.stats.cards.options.red"/>
                                         <form:option value="red"
-                                                     label="<spring:message code='event.form.stats.cards.options.red'/>"/>
+                                                     label="${red}"/>
                                     </form:select>
                                     <form:errors path="stats[${playerCounter}].cardStatus"
                                                  cssClass="uk-text-danger"/>

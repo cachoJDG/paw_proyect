@@ -48,15 +48,12 @@
         <li class="uk-active"><a href="#"><spring:message code="session.details.match"/></a></li>
         <li><a href="#"><spring:message code="session.details.details"/></a></li>
         <li><a href="#"><spring:message code="session.details.stats"/></a></li>
+        <li><c:if test="${isCreator and s_isPrivate}"><a href="#"><spring:message code="session.details.invitations" arguments="${invitations.size()}"/></a></c:if></li>
     </ul>
 
     <!-- Tab Content Switcher -->
     <ul class="uk-switcher">
-
         <!-- Tab Matches Content -->
-
-
-
         <li>
             <div class="uk-flex uk-flex-row uk-flex-between">
                 <div>
@@ -277,7 +274,6 @@
             </div>
         </li>
         <!-- Tab Stats Content -->
-
         <li>
             <div class="uk-overflow-auto">
                 <h2 class="stats-title"><spring:message code="session.stats.title"/></h2>
@@ -289,6 +285,57 @@
                         <s:tennisStatsTable statsList="${s_userWithStats}"/>
                     </c:otherwise>
                 </c:choose>
+            </div>
+        </li>
+
+        <!-- Nueva pestaña de invitaciones -->
+        <li>
+            <div class="uk-margin-medium-top">
+                <h2 class="uk-heading-line"><span><spring:message code="invitations.title"/></span></h2>
+                        <c:choose>
+                            <c:when test="${not empty invitations}">
+                                <div class="invitations-container">
+                                    <c:forEach items="${invitations}" var="invitation">
+                                        <div class="uk-card uk-card-default uk-card-small uk-margin-small-bottom uk-border-rounded invitation-card">
+                                            <div class="uk-card-body">
+                                                <div class="uk-grid-small uk-flex-middle" uk-grid>
+                                                    <div class="uk-width-auto">
+                                                        <img class="uk-border-circle" width="50" height="50" src="${pageContext.request.contextPath}/images/users/${invitation.u_id}" alt="Avatar" onerror="this.src='${pageContext.request.contextPath}/images/logo.png'">
+                                                    </div>
+                                                    <div class="uk-width-expand">
+                                                        <h5 class="uk-margin-remove-bottom"><c:out value="${invitation.mail}"/></h5>
+<%--                                                        <p class="uk-text-meta uk-margin-remove-top">--%>
+<%--                                                            <spring:message code="invitations.sent.on"/> <fmt:formatDate value="${invitation.dateCreated}" pattern="dd/MM/yyyy HH:mm" />--%>
+<%--                                                        </p>--%>
+                                                    </div>
+                                                    <div class="uk-width-auto">
+                                                        <form method="post" action="${pageContext.request.contextPath}/session/${sessionId}/request/accept" class="uk-display-inline">
+                                                            <input type="hidden" name="userId" value="${invitation.u_id}">
+                                                            <button type="submit" class="uk-button uk-button-small uk-button-primary">
+                                                                <span uk-icon="icon: check"></span>
+                                                                <spring:message code="invitations.accept"/>
+                                                            </button>
+                                                        </form>
+                                                        <form method="post" action="${pageContext.request.contextPath}/session/${sessionId}/request/reject" class="uk-display-inline">
+                                                            <input type="hidden" name="userId" value="${invitation.u_id}">
+                                                            <button type="submit" class="uk-button uk-button-small uk-button-danger">
+                                                                <span uk-icon="icon: close"></span>
+                                                                <spring:message code="invitations.reject"/>
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </c:forEach>
+                                </div>
+                            </c:when>
+                            <c:otherwise>
+                                <div class="uk-alert-primary" uk-alert>
+                                    <p><spring:message code="invitations.no.pending"/></p>
+                                </div>
+                            </c:otherwise>
+                        </c:choose>
             </div>
         </li>
     </ul>

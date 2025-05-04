@@ -12,10 +12,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
+
 import java.sql.Timestamp;
 import java.util.*;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 
 @Service
@@ -120,11 +121,51 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public void addUserToEvent(long eventId, UUID uId, Sports sports) {
-        if(isInEvent(eventId, uId)) {
+    public void addUserToEvent(long eventId, UUID uId, Sports sport) {
+        // 0) Si ya está, no hacemos nada
+        if (eventsDao.isInEvent(eventId, uId)) {
             return;
         }
-        eventsDao.addUserToEvent(eventId, uId, sports);
+
+        // 1) Recupero el evento y leo su límite
+        Events ev = eventsDao.getEvent(eventId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Evento no encontrado: " + eventId));
+
+        int max = ev.getMax_participants();
+
+        // 2) Cuento cuántos ya hay
+        int current = eventsDao.countParticipants(eventId);
+
+        // 3) Si no cabe, lanzo excepción
+        if (current >= max) {
+            throw new ParticipantLimitExceededException(
+                    "More than " + max + " participants");
+        }
+
+        // Todo ver porque esto igualmente lo esta cargando ?
+        eventsDao.addUserToEvent(eventId, uId, sport);
+    }
+
+    @Override
+    public void addParticipantsToEvent(long eventId, List<UUID> uIds, Sports sport) {
+        // 1) Recupero el evento por su ID
+        Events ev = eventsDao.getEvent(eventId)
+                .orElseThrow(() -> new IllegalArgumentException("Evento no encontrado: " + eventId));
+
+        int max       = ev.getMax_participants();
+        int current   = eventsDao.countParticipants(eventId);
+
+        // 2) Validación de cupo
+        if (current + uIds.size() > max) {
+            throw new ParticipantLimitExceededException(
+                    "More than " + max + " participants");
+        }
+
+        // 3) Agrego uno a uno (ya valida duplicados y cupo en addUserToEvent)
+        for (UUID u : uIds) {
+            addUserToEvent(eventId, u, sport);
+        }
     }
 
 
@@ -140,16 +181,6 @@ public class EventsServiceImpl implements EventsService {
         return eventsDao.peopleInEvent(eventId);
     }
 
-//    @Override
-//    public <T> boolean saveTeams(long eventId, List<T> teams, Function<T, Integer> teamMapper, Function<T, UUID> playerMapper) {
-//        Map<Integer, List<UUID>> teamsMap = new HashMap<>();
-//        for (T team : teams) {
-//            int teamId = mapper.apply(team);
-//            teamsMap.computeIfAbsent(teamId, k -> new ArrayList<>()).add(team)
-//        }
-//
-//        return eventsDao.saveTeams(eventId,teamsMap);
-//    }
 
     @Override
     public void saveFootballPlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played) {
@@ -197,6 +228,14 @@ public class EventsServiceImpl implements EventsService {
     public Map<Integer, List<User>> getTeams(long eventId) {
         return eventsDao.getTeams(eventId);
     }
+
+    @Override
+    public Map<Integer, List<User>> getTeams(long eventId, long sessionId){
+        Sports s = sessionService.findSessionById(sessionId).orElseThrow().getSport();
+        return eventsDao.getTeams(eventId,s);
+    }
+
+
     @Override
     public List<UserWithStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId) {
         Sports s = sessionService.findSessionById(sessionId).orElseThrow().getSport();

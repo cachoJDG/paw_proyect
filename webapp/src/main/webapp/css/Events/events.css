@@ -272,3 +272,31 @@
         margin-left: 0 !important;
     }
 }
+
+/* Agregar a tu hoja de estilos CSS */
+.invitation-card {
+    transition: transform 0.2s;
+}
+
+.invitation-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+}
+
+.uk-badge-warning {
+    background-color: #faa05a;
+}
+
+.uk-badge-success {
+    background-color: #32d296;
+}
+
+.uk-badge-danger {
+    background-color: #f0506e;
+}
+
+.invitations-container {
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
