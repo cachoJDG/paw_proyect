@@ -308,4 +308,11 @@ public class SessionController {
         return result;
     }
 
+    @RequestMapping(value = "/{sessionId}/join-from-email", method = RequestMethod.GET)
+    public ModelAndView joinFromEmail(@PathVariable("sessionId") final long sessionId) {
+        UUID userId = WebappUtils.getLoggedUser().getU_id();
+        sessionService.joinSession(userId, sessionId);
+        return new ModelAndView("redirect:/session/");
+    }
+
 }
