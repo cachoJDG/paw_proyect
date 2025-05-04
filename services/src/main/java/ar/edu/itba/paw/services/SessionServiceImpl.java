@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.services;
 
+import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class SessionServiceImpl implements SessionService {
@@ -22,14 +24,17 @@ public class SessionServiceImpl implements SessionService {
     private final UserDao userDao;
     private final UserService userService;
     private final MailService mailService;
+    private final TeamAssignmentBuilder builder;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
-    public SessionServiceImpl(final SessionDao sessionDao, final UserDao userDao, final UserService userService, final MailService mailService) {
+    public SessionServiceImpl(final SessionDao sessionDao, final UserDao userDao, final UserService userService, final MailService mailService, TeamAssignmentBuilder builder) {
         this.sessionDao = sessionDao;
         this.userDao = userDao;
         this.userService = userService;
         this.mailService = mailService;
+        this.builder = builder;
     }
 
     @Override
@@ -93,8 +98,24 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     public List<User> getSesionParticipants(long sessionId) {
-        return sessionDao.getSesionParticipants(sessionId);
+        return Optional.ofNullable(sessionDao.getSesionParticipants(sessionId))
+                .orElse(Collections.emptyList());
     }
+
+    @Override
+    public List<User> getSessionParticipantsNotInMatch(long sessionId,
+                                                       long eventId) {
+        TeamAssignment base = builder.buildBase(eventId, sessionId);
+        Set<User> assigned = new HashSet<>();
+        assigned.addAll(base.getTeam1());
+        assigned.addAll(base.getTeam2());
+        assigned.addAll(base.getUnassigned());
+
+        return getSesionParticipants(sessionId).stream()
+                .filter(u -> !assigned.contains(u))
+                .collect(Collectors.toList());
+    }
+
 
     @Override
     public List<SessionDetails> getAllSession() {

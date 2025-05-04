@@ -31,6 +31,8 @@ public interface SessionService {
 
     List<User> getSesionParticipants(long sessionId);
 
+    List<User> getSessionParticipantsNotInMatch(long sessionId, long eventId);
+
     User getSessionCreator(long sessionId);
 
     List<SessionStats> getSessionStats(long sessionId);
