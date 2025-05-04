@@ -6,7 +6,7 @@
 <%@ attribute name="userSessions" required="true" type="java.util.List"%>
 <%@ taglib prefix="u" tagdir="/WEB-INF/tags/Utils" %>
 
-<a href="#private-session-modal-${session.session.s_id}" class="session-card" id="session-card-${session.session.s_id}" uk-toggle style="color: grey">
+<a href="#private-session-modal-${session.session.s_id}" class="session-card clickeable-card" id="session-card-${session.session.s_id}" uk-toggle>
 <%--     onclick="window.location.href='${pageContext.request.contextPath}/session/${session.session.s_id}/events/'">--%>
     <div class="uk-card-media-top">
         <img src="<c:url value='/images/session/${session.session.s_id}'/>"
@@ -73,6 +73,18 @@
         cancelKey="session.private.cancel"
         confirmUrl="${pageContext.request.contextPath}/session/${session.session.s_id}/events/"
         method="GET" />
+
+<style>
+    a{
+        color: grey;
+    }
+
+    a:hover{
+        color:grey;
+        text-decoration: none;
+    }
+</style>
+
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
