@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.webapp.exception;
+package ar.edu.itba.paw.interfaces.exceptions;
 
 public class ParticipantLimitExceededException extends RuntimeException {
     public ParticipantLimitExceededException(String msg) {

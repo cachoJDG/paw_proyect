@@ -146,6 +146,25 @@
 
 <div class="container">
 
+    <c:if test="${param.error == 'participant.limit'}">
+        <div id="js-limit-alert"
+             class="uk-alert-danger"
+             uk-alert>
+            <a class="uk-alert-close" uk-close></a>
+            <p>
+                <spring:message code="event.assign.participants.limit.exceeded"
+                                arguments="${maxParticipants}"/>
+            </p>
+        </div>
+        <script>
+            // cierra la alerta automáticamente a los 3s
+            setTimeout(() => {
+                const alert = document.getElementById('js-limit-alert');
+                if (alert) UIkit.alert(alert).close();
+            }, 3000);
+        </script>
+    </c:if>
+
     <c:url var="sessionsUrl" value="/session/${sessionId}/events/" />
 
     <div class="back-button-container">
