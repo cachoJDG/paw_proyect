@@ -158,7 +158,7 @@
                                                 <div>
                                                     <h5 class="uk-text-bold uk-margin-remove-bottom"><spring:message code="session.details.players_joined" arguments=""/></h5>
                                                     <div class="uk-text-emphasis accent-bg-color uk-border-pill uk-padding-small uk-padding-remove-vertical uk-text-center uk-margin-small-top uk-light">
-                                                        <span class="uk-text-bold on-primary-color">${s_players}/${s_maxPlayers}</span>
+                                                        <span class="uk-text-bold on-primary-color"><c:out value="${s_players}/${s_maxPlayers}" /></span>
                                                     </div>
                                                 </div>
                                             </div>
@@ -250,14 +250,14 @@
                                     <div class="uk-card uk-card-body uk-card-small uk-box-shadow-small uk-border-rounded accent-bg-color">
                                         <span uk-icon="icon: calendar; ratio: 1" class="on-primary-color"></span>
                                         <h4 class="uk-text-bold uk-margin-remove on-primary-color"><spring:message code="session.stats.events"/></h4>
-                                        <p class="uk-text-large uk-margin-remove on-primary-color">${events.size()}</p>
+                                        <p class="uk-text-large uk-margin-remove on-primary-color"><c:out value="${events.size()}"/></p>
                                     </div>
                                 </div>
                                 <div>
                                     <div class="uk-card uk-card-body uk-card-small uk-box-shadow-small uk-border-rounded accent-bg-color">
                                         <span uk-icon="icon: users; ratio: 1" class="on-primary-color"></span>
                                         <h4 class="uk-text-bold uk-margin-remove on-primary-color"><spring:message code="session.stats.players"/></h4>
-                                        <p class="uk-text-large uk-margin-remove on-primary-color">${s_players}</p>
+                                        <p class="uk-text-large uk-margin-remove on-primary-color"><c:out value="${s_players}"/></p>
                                     </div>
                                 </div>
                             </div>
@@ -268,7 +268,7 @@
                                 <div class="uk-progress uk-margin-small-top">
                                     <div class="uk-progress-bar" style="width: ${(s_players / s_maxPlayers) * 100}%"></div>
                                 </div>
-                                <p class="uk-text-bold uk-margin-small-top">${s_players}/${s_maxPlayers}</p>
+                                <p class="uk-text-bold uk-margin-small-top"><c:out value="${s_players}/${s_maxPlayers}"/></p>
                             </div>
                         </div>
                     </div>
