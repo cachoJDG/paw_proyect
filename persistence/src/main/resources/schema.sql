@@ -72,8 +72,8 @@ CREATE TABLE IF NOT EXISTS event_tennis_stats (
 
 -- Estadísticas por evento en una sesión
 CREATE TABLE IF NOT EXISTS event_futbol_stats (
-    ev_id INT REFERENCES event_sport(ev_id) ,
-    u_id UUID REFERENCES user_accounts(u_id) ,
+    ev_id INT REFERENCES event_sport(ev_id) on delete cascade,
+    u_id UUID REFERENCES user_accounts(u_id) on delete cascade,
     goals INT DEFAULT 0,
     assists INT DEFAULT 0,
     team  INT DEFAULT 0,
@@ -81,6 +81,13 @@ CREATE TABLE IF NOT EXISTS event_futbol_stats (
     minutes_played INT DEFAULT 0, -- minutos en cancha
 
     PRIMARY KEY (ev_id, u_id)
+);
+
+-- Tabla para requests de unirse a un grupo
+CREATE TABLE IF NOT EXISTS session_requests (
+    s_id INT REFERENCES sport_session(s_id) on delete cascade ,
+    u_id UUID REFERENCES user_accounts(u_id) on delete cascade ,
+    primary key (s_id, u_id)
 );
 
 CREATE OR REPLACE VIEW user_futbol_stats AS

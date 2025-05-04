@@ -1,0 +1,31 @@
+package ar.edu.itba.paw.webapp.controller;
+
+import ar.edu.itba.paw.interfaces.UserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+
+import java.util.UUID;
+
+@Controller
+@RequestMapping("/session/{sessionId}/requests")
+public class RequestsController {
+    private static final Logger LOGGER = LoggerFactory.getLogger(RequestsController.class);
+
+    private final UserService userService;
+
+    @Autowired
+    public RequestsController(final UserService userService) {
+        this.userService = userService;
+    }
+
+    @RequestMapping(value = "/join",method = RequestMethod.POST)
+    public void requestJoin(UUID userId, @PathVariable long sessionId) {
+
+    }
+}

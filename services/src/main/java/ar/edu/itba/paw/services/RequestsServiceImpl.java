@@ -1,0 +1,38 @@
+package ar.edu.itba.paw.services;
+
+import ar.edu.itba.paw.interfaces.RequestsService;
+import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.persistenceinterface.RequestsDao;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.UUID;
+
+
+@Service
+public class RequestsServiceImpl implements RequestsService {
+
+    private RequestsDao requestsDao;
+    private SessionService sessionService;
+
+    @Autowired
+    public RequestsServiceImpl(RequestsDao requestsDao, SessionService sessionService) {
+        this.requestsDao = requestsDao;
+        this.sessionService = sessionService;
+    }
+
+    @Override
+    public void requestJoin(long sessionId, UUID userId) {
+        User creator = sessionService.getSessionCreator(sessionId);
+        /// MANDALE MAIL
+        requestsDao.requestJoin(sessionId, userId);
+    }
+
+    @Override
+    public void acceptJoin(long sessionId, UUID userId) {
+        sessionService.joinSession(userId,sessionId);
+        /// MANDALE MAIL AL userId
+        requestsDao.handleRequest(sessionId, userId);
+    }
+}

@@ -75,11 +75,11 @@
         method="GET" />
 
 <style>
-    a{
+    .clickeable-card{
         color: grey;
     }
 
-    a:hover{
+    .clickeable-card:hover{
         color:grey;
         text-decoration: none;
     }
