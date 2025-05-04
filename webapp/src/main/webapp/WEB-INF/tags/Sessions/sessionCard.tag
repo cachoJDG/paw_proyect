@@ -83,9 +83,11 @@
 
         if(!isPrivate){
             card.setAttribute('href', "${pageContext.request.contextPath}/session/${session.session.s_id}/events/");
+            card.removeAttribute('uk-toggle');
         }
         else{
             card.setAttribute('href', "#private-session-modal-${session.session.s_id}");
+
         }
 
     });
