@@ -72,7 +72,7 @@
         confirmKey="session.private.confirm"
         cancelKey="session.private.cancel"
         confirmUrl="${pageContext.request.contextPath}/session/${session.session.s_id}/requests/join"
-        method="GET" />
+        method="POST" />
 
 <style>
     .clickeable-card{
