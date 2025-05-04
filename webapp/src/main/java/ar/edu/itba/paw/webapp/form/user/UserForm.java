@@ -12,14 +12,14 @@ import javax.validation.constraints.Size;
 //pero hay que crearla a mano.
 
 
-@PasswordMatches(message = "Passwords don't match")
+@PasswordMatches
 public class UserForm {
     @Size(min = 1)
     @Email
     private String username;
-    @Size(min = 6, max = 100)
+    @Size(min = 6, max = 25)
     private String password;
-    @Size(min = 6, max = 100)
+    @Size(min = 6, max = 25)
     private String repeatPassword;
     public String getUsername() {
         return username;

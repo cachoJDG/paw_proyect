@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css"/>
-
+    <jsp:include page="/WEB-INF/fragments/head.jsp"/>
     <!-- UIkit JS -->
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
@@ -79,7 +79,7 @@
                         </form:label>
                         <form:select path="max_participants" cssClass="uk-select">
                             <form:option value="2"><spring:message code="event.create.form.tennis_singles" /></form:option>
-                            <!--form:option value="4">spring:message code="event.create.form.tennis_doubles" />/form:option> -->
+                            <form:option value="4">spring:message code="event.create.form.tennis_doubles" /></form:option>
                         </form:select>
                         <form:errors path="max_participants" cssClass="uk-text-danger uk-text-small" element="p" />
                     </c:otherwise>

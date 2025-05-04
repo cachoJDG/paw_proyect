@@ -12,6 +12,7 @@
     <title>
         <spring:message code="session.all.wTitle"/>
     </title>
+    <jsp:include page="/WEB-INF/fragments/head.jsp"/>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/allSessions.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
@@ -89,7 +90,9 @@
                                     <div class="uk-form-controls">
                                         <form:select path="location" cssClass="uk-select">
                                             <spring:message var="locationHint" code="session.filters.locationSelect"/>
+                                            <spring:message var="unassigned" code="session.filters.unassigned"/>
                                             <form:option value="" label="${locationHint}"/>
+                                            <form:option value="-" label="${unassigned}"/>
                                             <c:forEach items="${locations}" var="loc">
                                                 <form:option value="${loc.displayName}" label="${loc.displayName}"/>
                                             </c:forEach>

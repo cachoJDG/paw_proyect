@@ -43,7 +43,7 @@
                     <li>
                         <a href="#finishEvent-modal-${event.ev_id}"  uk-toggle>
                             <span uk-icon="icon: check; ratio: 0.8" ></span>
-                            <spring:message code="event.finish"/>
+                            <spring:message code="event.finish.confirm.accept"/>
                         </a>
                     </li>
                     <li class="uk-nav-divider"></li>

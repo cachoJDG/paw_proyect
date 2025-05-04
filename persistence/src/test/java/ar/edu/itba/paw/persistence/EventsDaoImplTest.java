@@ -201,7 +201,7 @@
 ////        String cardStatus = "YELLOW";
 ////        int minutesPlayed = 90;
 ////
-////        eventsDao.savePlayerStats(TEST_EVENT_ID, TEST_USER_ID, goals, assists, team, cardStatus, minutesPlayed);
+////        eventsDao.saveFootballPlayerStats(TEST_EVENT_ID, TEST_USER_ID, goals, assists, team, cardStatus, minutesPlayed);
 ////
 ////        // Verify stats were saved
 ////        Map<String, Object> stats = jdbcTemplate.queryForMap(
@@ -241,7 +241,7 @@
 ////        int doubleFaults = 2;
 ////        int team = 1;
 ////
-////        eventsDao.saveTennisStats(TEST_EVENT_ID, TEST_USER_ID, set1, set2, set3, set4, set5, aces, doubleFaults, team);
+////        eventsDao.saveTennisPlayerStats(TEST_EVENT_ID, TEST_USER_ID, set1, set2, set3, set4, set5, aces, doubleFaults, team);
 ////
 ////        // Verify stats were saved
 ////        Map<String, Object> stats = jdbcTemplate.queryForMap(
