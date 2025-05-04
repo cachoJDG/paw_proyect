@@ -76,6 +76,7 @@ public class SessionDaoImpl implements SessionDao {
                 "location", location,
                 "sport", sport,
                 "max_participants", maxPlayers,
+                "current_participants",0,
                 "date_created", LocalDate.now(),
                 "group_name", groupName);
         Number key = insertSession.executeAndReturnKey(values);
@@ -92,7 +93,12 @@ public class SessionDaoImpl implements SessionDao {
     @Override
     public boolean joinSession(UUID userId, long sessionId) {
         Map<String, Object> values = Map.of("u_id", userId, "s_id", sessionId);
-        return joinSession.execute(values) != 0;
+        boolean joined = joinSession.execute(values) != 0;
+        jdbcTemplate.update(
+                "UPDATE sport_session SET current_participants = current_participants + 1 WHERE s_id = ?",
+                sessionId
+        );
+        return joined;
     }
 
     @Override
