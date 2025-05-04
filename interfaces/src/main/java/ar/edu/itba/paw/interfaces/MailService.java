@@ -7,12 +7,19 @@ import java.util.Locale;
 public interface MailService {
         void sendWelcomeEmail(String to, Locale locale);
 
-        void sendNewMemberEmail(String to, String newMember, String groupName, String location, Long sessionId, Locale locale);
+        void sendNewMemberEmail(String to, String newMember, String groupName, String location, Long sessionId,
+                        Locale locale);
 
         void sendNewEventEmail(String to, String groupName, String eventLocation, Timestamp eventDate, int maxPlayers,
-                               Long sessionId, Locale locale);
+                        Long sessionId, Locale locale);
 
         void sendEventStatsEmail(String to, String eventLocation, int totalParticipants, Long sessionId, Locale locale);
 
         void sendPasswordChangeEmail(String to, Locale locale);
+
+        void sendExistingUserInvitationEmail(String to, String creatorName, String groupName,
+                                             String sport, String location, int maxPlayers, Long sessionId, Locale locale);
+
+        // void sendNewUserInvitationEmail(String to, String creatorName, String
+        // groupName, Locale locale);
 }

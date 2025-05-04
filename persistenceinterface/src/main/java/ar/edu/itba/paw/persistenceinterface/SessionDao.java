@@ -17,6 +17,10 @@ public interface SessionDao {
 
     User getSessionCreator(long sessionId);
 
+    String getSessionSport(long sessionId);
+
+    int getSessionMaxPlayers(long sessionId);
+
     boolean joinSession(UUID userId, long sessionId);
 
     boolean isUserJoinedInSession(UUID userId, long sessionId);

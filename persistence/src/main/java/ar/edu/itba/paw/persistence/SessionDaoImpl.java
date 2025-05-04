@@ -123,6 +123,18 @@ public class SessionDaoImpl implements SessionDao {
     }
 
     @Override
+    public String getSessionSport(long sessionId) {
+        return jdbcTemplate.query("SELECT sport FROM sport_session WHERE s_id = ?",
+                new Object[] { sessionId }, (rs, rowNum) -> rs.getString("sport")).stream().findFirst().orElse(null);
+    }
+
+    @Override
+    public int getSessionMaxPlayers(long sessionId) {
+        return jdbcTemplate.query("SELECT max_participants FROM sport_session WHERE s_id = ?",
+                new Object[] { sessionId }, (rs, rowNum) -> rs.getInt("max_participants")).stream().findFirst().orElse(0);
+    }
+
+    @Override
     public List<SessionStats> getSessionStats(long sessionId, Sports sport) {
         SportsDatabaseHelper helper = sportsHelperMap.get(sport);
         String tableName = helper.getSessionStatTableName();

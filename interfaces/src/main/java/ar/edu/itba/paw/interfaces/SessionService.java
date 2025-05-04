@@ -37,6 +37,9 @@ public interface SessionService {
 
     List<Long> getUserSessionsIDs(UUID userId);
 
+    String getSessionSport(long sessionId);
+
+    int getSessionMaxPlayers(long sessionId);
 
     List<User> getSesionParticipants(long sessionId);
 
