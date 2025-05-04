@@ -26,52 +26,39 @@ public class InvitationServiceImpl implements InvitationService {
     public InvitationServiceImpl(UserService userService,
                                  SessionService sessionService,
                                  MailService mailService) {
-        this.userService = userService;
+        this.userService    = userService;
         this.sessionService = sessionService;
-        this.mailService = mailService;
+        this.mailService    = mailService;
     }
 
-    @Transactional
     @Override
     public void inviteNewUser(long sessionId,
                               String fullName,
                               String email,
                               String message) {
-        LOGGER.info("Invitación a '{}' para sesión {} iniciada por {}", email, sessionId);
 
-        Optional<User> existing = userService.findUserByUsername(email);
-        if (existing.isPresent()) {
-            // Caso: usuario ya registrado → solo envío de email de invitación a unirse
+        // 1) Si ya existe, sólo envías el mail
+        if (userService.findUserByUsername(email).isPresent()) {
             LOGGER.debug("Usuario {} ya existe; enviando solo email de invitación", email);
-//            mailService.sendJoinInfoEmail(
-//                    email,                 // a quién
-//                    inviterId,             // quién invita
-//                    sessionId,             // a qué sesión
-//                    message                // mensaje opcional
-//            );
-        } else {
-            // Caso: usuario nuevo → creación + alta en sesión + email
-            final Optional<User> newUser = userService.createInvitedUser(fullName, email);
-
-            if (newUser.isPresent()) {
-
-                LOGGER.debug("Usuario nuevo creado: {} (id={})", email, newUser.get().getU_id());
-
-//                sessionService.joinSession(newUser.get().getU_id(), sessionId);
-                LOGGER.debug("Usuario {} agregado a la sesión {}", newUser.get().getU_id(), sessionId);
-
-//            mailService.sendInvitationEmail(
-//                    email,                 // a quién
-//                    fullName,              // nombre para la plantilla
-//                    message,               // mensaje opcional
-//                    sessionId              // a qué sesión
-//            );
-
-            }
-
-
+            // mailService.sendJoinInfoEmail(...)
+            return;
         }
 
-        LOGGER.info("Flujo de invitación completado para {}", email);
+        Optional<User> newUser = userService.createInvitedUser(fullName, email);
+
+        newUser.ifPresent(u -> {
+            LOGGER.debug("Usuario invitado creado con id={}", u.getU_id());
+
+            boolean added = sessionService.joinSessionByEmail(email, sessionId);
+            if (added) {
+                LOGGER.info("Usuario {} agregado a la sesión {}", u.getU_id(), sessionId);
+            } else {
+                LOGGER.warn("No se pudo agregar al usuario {} a la sesión {}", u.getU_id(), sessionId);
+            }
+
+            // 5) Finalmente podrías enviar el mail de invitación
+            // mailService.sendInvitationEmail(email, fullName, message, sessionId);
+        });
     }
 }
+

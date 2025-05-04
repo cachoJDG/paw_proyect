@@ -31,6 +31,8 @@ public interface SessionService {
 
     boolean joinSession(UUID userId, long sessionId);
 
+    boolean joinSessionByEmail(String email, long sessionId);
+
     boolean isUserJoinedInSession(UUID userId, long sessionId);
 
     List<Long> getUserSessionsIDs(UUID userId);
