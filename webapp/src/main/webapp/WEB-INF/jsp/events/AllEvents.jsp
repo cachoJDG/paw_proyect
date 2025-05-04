@@ -48,7 +48,7 @@
         <li class="uk-active"><a href="#"><spring:message code="session.details.match"/></a></li>
         <li><a href="#"><spring:message code="session.details.details"/></a></li>
         <li><a href="#"><spring:message code="session.details.stats"/></a></li>
-        <li><c:if test="${isCreator}"><a href="#"><spring:message code="session.details.invitations"/></a></c:if></li>
+        <li><c:if test="${isCreator and s_isPrivate}"><a href="#"><spring:message code="session.details.invitations" arguments="${invitations.size()}"/></a></c:if></li>
     </ul>
 
     <!-- Tab Content Switcher -->

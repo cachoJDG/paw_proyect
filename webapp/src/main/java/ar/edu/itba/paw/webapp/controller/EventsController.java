@@ -74,6 +74,7 @@ public class EventsController {
             mav.addObject("s_name", s.getGroupName());
             mav.addObject("isSessionFull", s.getCurrent_players() == s.getMax_players());
             mav.addObject("s_sport",       s.getSport().toString());
+            mav.addObject("s_isPrivate",s.getIsPrivate());
             mav.addObject("s_userWithStats", sessionService.getSessionStatsWithUser(sessionId));
         });
 
