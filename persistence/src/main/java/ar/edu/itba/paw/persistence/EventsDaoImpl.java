@@ -605,6 +605,14 @@ public class EventsDaoImpl implements EventsDao {
 
     @Override
     public void cancelEvent(long sessionId,long eventId) {
+        // Elimino si son las estadísticas de fútbol
+        final String deleteFootballStats = "DELETE FROM event_futbol_stats WHERE ev_id = ?";
+        jdbcTemplate.update(deleteFootballStats, eventId);
+
+        // Elimino si son las estadísticas de tenis
+        final String deleteTennisStats = "DELETE FROM event_tennis_stats WHERE ev_id = ?";
+        jdbcTemplate.update(deleteTennisStats, eventId);
+
         final String sql = "DELETE from event_sport WHERE ev_id = ?";
         jdbcTemplate.update(sql, eventId);
     }
