@@ -202,7 +202,7 @@ public class EventsServiceImplTest {
         //pensa que esto es un metodo del service. yo puedo ver que llame la funcion del dao que tenia que llamar.
         //si el dao dsp las guarda bien o no, no es problema mio
 
-        Mockito.verify(eventsDaoMock).saveTennisStats(
+        Mockito.verify(eventsDaoMock).saveTennisPlayerStats(
                 Mockito.eq(eventId),
                 Mockito.eq(userId1),
                 Mockito.eq(6),
@@ -216,7 +216,7 @@ public class EventsServiceImplTest {
         );
 
         // Verify team 2 player stats were saved
-        Mockito.verify(eventsDaoMock).saveTennisStats(
+        Mockito.verify(eventsDaoMock).saveTennisPlayerStats(
                 Mockito.eq(eventId),
                 Mockito.eq(userId2),
                 Mockito.eq(4),

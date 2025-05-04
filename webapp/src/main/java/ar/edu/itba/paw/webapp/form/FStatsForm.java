@@ -3,14 +3,14 @@ package ar.edu.itba.paw.webapp.form;
 import javax.validation.constraints.Min;
 import java.util.UUID;
 
-public class FStatsForm {
-    private UUID userId;
+public class FStatsForm extends SportStatForm{
+
     @Min(value=0, message = "Los goles no pueden ser negativos")
     private Integer goals;
     @Min(value=0, message = "Las asistencias no pueden ser negativas")
     private Integer assists;
 
-    private Integer team;
+
 
     private String cardStatus; // 'none', 'yellow', 'red'
     @Min(value = 0, message = "Los minutos jugados no pueden ser negativos")
@@ -19,10 +19,9 @@ public class FStatsForm {
 
     /// TODO reusar bien los constructores
     public FStatsForm() {
-        this.userId = null;
+        super();
         this.goals = 0;
         this.assists = 0;
-        this.team = 0;
         this.cardStatus = "none";
         this.minutesPlayed = 0;
     }
@@ -56,12 +55,6 @@ public class FStatsForm {
     public void setAssists(Integer assits) {
         this.assists = assits;
     }
-    public Integer getTeam() {
-        return team;
-    }
-    public void setTeam(int team) {
-        this.team = team;
-    }
     public String getCardStatus() {
         return cardStatus;
     }
@@ -74,10 +67,5 @@ public class FStatsForm {
     public void setMinutesPlayed(Integer minutes_played) {
         this.minutesPlayed = minutes_played;
     }
-    public UUID getUserId() {
-        return userId;
-    }
-    public void setUserId(UUID user_id) {
-        this.userId = user_id;
-    }
+
 }

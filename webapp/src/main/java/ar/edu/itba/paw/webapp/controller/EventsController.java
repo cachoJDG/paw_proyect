@@ -4,12 +4,10 @@ import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.form.*;
-import ar.edu.itba.paw.webapp.form.user.UserForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -179,8 +177,8 @@ public class EventsController {
     private ModelAndView buildModelForSubmit(long sessionId, long eventId) {
         return sessionService.findSessionDetailsById(sessionId)
                 .map(det -> det.getSession().getSport() == Sports.TENNIS
-                        ? buildTennismatch(sessionId, eventId, new TStatsForm())
-                        : buildFootballMatch(sessionId, eventId))
+                        ? buildTennismatch(sessionId, eventId, new TStatsFormList())
+                        : buildFootballMatch(sessionId, eventId, new FStatsFormList()))
                 .orElseThrow();
     }
 
@@ -405,34 +403,15 @@ public class EventsController {
             @Valid @ModelAttribute("fStatsFormList") FStatsFormList form,
             BindingResult bindingResult) {
 
-
-        LOGGER.info("CONTROLLER SUBMIT STATS");
         if (bindingResult.hasErrors()) {
             return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/submitStats");
         }
+        eventsService.saveFootballPlayerStats(eventId,toModelList(form,eventId), form.getWinTeam());
 
 
-        /// TODO MOOOOODULARIZAR
-        /// y mas importante, hay que ver si es logica en el controller. yo al service no le puedo
-        /// pasar UN FORMULARIO ESO SEGURO. pero si tengo una lista, de alguna manera la tengo que iterar
-        /// para pasarle algo con sentido al service. pero no me gusta tener que iterar en el controller tampoco.
-        List<FootballEventStat> statsModels = new ArrayList<>();
 
-        for (FStatsForm stat : form.getStats()) {
 
-            FootballEventStat eventStat = new FootballEventStat(
-                    eventId,
-                    stat.getUserId(),
-                    stat.getGoals(),
-                    stat.getAssists(),
-                    stat.getTeam(),
-                    stat.getCardStatus(),
-                    stat.getMinutesPlayed()
-            );
-            statsModels.add(eventStat);
-        }
-        eventsService.saveFootballPlayerStats(eventId,statsModels, form.getWinTeam());
-
+        /// TODO SACAR MAILS
         // Get all players with stats for this event
         List<UserWithStats<FootballEventStat>> allStats = eventsService.getSportEventStatsWithUser(eventId,sessionId);
 
@@ -455,51 +434,79 @@ public class EventsController {
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
+
+    /// TODO hay que ver si es logica en el controller. yo al service no le puedo
+    /// pasar UN FORMULARIO ESO SEGURO. pero si tengo una lista, de alguna manera la tengo que iterar
+    /// para pasarle algo con sentido al service. pero no me gusta tener que iterar en el controller tampoco.
+    private List<FootballEventStat> toModelList(FStatsFormList form, long eventId) {
+        List<FootballEventStat> statsModels = new ArrayList<>();
+        for (FStatsForm stat : form.getStats()) {
+
+            FootballEventStat eventStat = new FootballEventStat(
+                    eventId,
+                    stat.getUserId(),
+                    stat.getGoals(),
+                    stat.getAssists(),
+                    stat.getTeam(),
+                    stat.getCardStatus(),
+                    stat.getMinutesPlayed()
+            );
+            statsModels.add(eventStat);
+        }
+        return statsModels;
+    }
+
     @RequestMapping(value ="/{eventId}/submitTennisStats", method = RequestMethod.POST)
     public ModelAndView submitTennisStats(@PathVariable("sessionId") long sessionId,
                                           @PathVariable("eventId") long eventId,
-                                          @Valid @ModelAttribute("tStatsForm") TStatsForm form,
+                                          @Valid @ModelAttribute("tStatsFormList") TStatsFormList form,
                                           BindingResult bindingResult) {
 
 
         if (bindingResult.hasErrors()) {
-            return buildTennismatch(sessionId, eventId, form);
+            return buildTennismatch(sessionId, eventId,form);
         }
+        eventsService.saveTennisPlayerStats(eventId,toModelList(form,eventId), form.getWinTeam());
+
 
         // Get teams to determine if it's doubles or singles
-        Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
-        boolean isDoubles = peopleWithStats.get(1).size() > 1 || peopleWithStats.get(2).size() > 1;
-
-        // If it's doubles, copy stats for teammates
-        if (isDoubles) {
-            // Handle Team 1 doubles
-            if (peopleWithStats.get(1).size() > 1) {
-                // Copy player 0's stats to player 1 for team 1
-                // No need to modify as we're storing by team in the form
-            }
-
-            // Handle Team 2 doubles
-            if (peopleWithStats.get(2).size() > 1) {
-                // Copy player 2's stats to player 3 for team 2
-                // No need to modify as we're storing by team in the form
-            }
-        }
+//
+//        boolean isDoubles = peopleWithStats.get(1).size() > 1 || peopleWithStats.get(2).size() > 1;
+//
+//        // If it's doubles, copy stats for teammates
+//        if (isDoubles) {
+//            // Handle Team 1 doubles
+//            if (peopleWithStats.get(1).size() > 1) {
+//                // Copy player 0's stats to player 1 for team 1
+//                // No need to modify as we're storing by team in the form
+//            }
+//
+//            // Handle Team 2 doubles
+//            if (peopleWithStats.get(2).size() > 1) {
+//                // Copy player 2's stats to player 3 for team 2
+//                // No need to modify as we're storing by team in the form
+//            }
+//        }
 
         // Save the player statistics using the eventsService
-        eventsService.saveTennisPlayerStats(
-                eventId,
-                form.getUserId(),
-                form.getSet1GamesWon(),
-                form.getSet2GamesWon(),
-                form.getSet3GamesWon(),
-                form.getSet4GamesWon(),
-                form.getSet5GamesWon(),
-                form.getAces(),
-                form.getDoubleFaults(),
-                form.getTeam());
+//        eventsService.saveTennisPlayerStats(
+//                eventId,
+//                form.getUserId(),
+//                form.getSet1GamesWon(),
+//                form.getSet2GamesWon(),
+//                form.getSet3GamesWon(),
+//                form.getSet4GamesWon(),
+//                form.getSet5GamesWon(),
+//                form.getAces(),
+//                form.getDoubleFaults(),
+//                form.getTeam());
 
 
+
+
+        /// TODO SACAR MAILS
         String eventLocation = eventsService.getEventLocation(eventId);
+        Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
 
         for (List<UserWithStats<? extends EventStat>> teamPlayers : peopleWithStats.values()) {
             for (UserWithStats<? extends EventStat> player : teamPlayers) {
@@ -516,7 +523,31 @@ public class EventsController {
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
-    private ModelAndView buildFootballMatch(long sessionId, long eventId) {
+    private List<TennisEventStat> toModelList(TStatsFormList form, long eventId) {
+        List<TennisEventStat> statsModels = new ArrayList<>();
+        for (TStatsForm stat : form.getStats()) {
+
+            TennisEventStat eventStat = new TennisEventStat(
+                    eventId,
+                    stat.getUserId(),
+                    stat.getSet1GamesWon(),
+                    stat.getSet2GamesWon(),
+                    stat.getSet3GamesWon(),
+                    stat.getSet4GamesWon(),
+                    stat.getSet5GamesWon(),
+                    stat.getAces(),
+                    stat.getDoubleFaults(),
+                    stat.getTeam()
+            );
+            statsModels.add(eventStat);
+        }
+        return statsModels;
+    }
+
+
+
+
+    private ModelAndView buildFootballMatch(long sessionId, long eventId, FStatsFormList form) {
 
         Events e = eventsService.getEventDetails(eventId).orElse(null);
         ModelAndView mav = new ModelAndView("events/eventMatch");
@@ -525,7 +556,7 @@ public class EventsController {
         /// estoy usando para armar el form. entonces no se si contaria como logica de negocio en el controller
 
 
-        mav.addObject("fStatsFormList", new FStatsFormList());
+        mav.addObject("fStatsFormList", form);
         mav.addObject("event", e);
         mav.addObject("sessionId", sessionId);
         mav.addObject("eventId",   eventId);
@@ -538,11 +569,11 @@ public class EventsController {
         return mav;
     }
 
-    private ModelAndView buildTennismatch(long sessionId, long eventId, TStatsForm form) {
+    private ModelAndView buildTennismatch(long sessionId, long eventId, TStatsFormList form) {
         ModelAndView mav = new ModelAndView("sports/tennisMatch");
         mav.addObject("event",      eventId);
         mav.addObject("sessionId",  sessionId);
-        mav.addObject("tStatsForm", form);
+        mav.addObject("tStatsFormList", form);
 
         Map<Integer,List<UserWithStats<? extends EventStat>>> teams =
                 eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
@@ -551,56 +582,7 @@ public class EventsController {
         return mav;
     }
 
-// TOdo Iker esto se puede sacar
 
-//    private ModelAndView getModelAndView(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,  Optional<SessionDetails> detailsOpt) {
-//        return detailsOpt.map(details -> {
-//            Session session = details.getSession();
-//            if (session.getSport() == Sports.TENNIS) {
-//                TStatsForm form = new TStatsForm();
-//                form.setSet1GamesWon(Arrays.asList(null, null));
-//                form.setSet2GamesWon(Arrays.asList(null, null));
-//                form.setSet3GamesWon(Arrays.asList(null, null));
-//                form.setSet4GamesWon(Arrays.asList(null, null));
-//                form.setSet5GamesWon(Arrays.asList(null, null));
-//                form.setAces(Arrays.asList(null, null));
-//                form.setDoubleFaults(Arrays.asList(null, null));
-//                form.setTeam(Arrays.asList(null, null));
-//                return buildTennismatch(sessionId, eventId, form);
-//            } else {
-//                return buildFootballMatch(sessionId, eventId, new FStatsForm());
-//            }
-//        }).get();
-//    }
-//    private TStatsForm mapTennisMatchesToForm(List<TennisEventStat> tennisMatches) {
-//        TStatsForm form = new TStatsForm();
-//
-//        // Clear all lists to avoid appending duplicate data
-//        form.getUserId().clear();
-//        form.getSet1GamesWon().clear();
-//        form.getSet2GamesWon().clear();
-//        form.getSet3GamesWon().clear();
-//        form.getSet4GamesWon().clear();
-//        form.getSet5GamesWon().clear();
-//        form.getAces().clear();
-//        form.getDoubleFaults().clear();
-//        form.getTeam().clear();
-//
-//        // Populate the form with data from TennisEventStat objects
-//        for (TennisEventStat match : tennisMatches) {
-//            form.getUserId().add(match.getU_id().toString());
-//            form.getSet1GamesWon().add(match.getSet_1_games_won());
-//            form.getSet2GamesWon().add(match.getSet_2_games_won());
-//            form.getSet3GamesWon().add(match.getSet_3_games_won());
-//            form.getSet4GamesWon().add(match.getSet_4_games_won());
-//            form.getSet5GamesWon().add(match.getSet_5_games_won());
-//            form.getAces().add(match.getAces());
-//            form.getDoubleFaults().add(match.getDouble_faults());
-//            form.getTeam().add(match.getTeam());
-//        }
-//
-//        return form;
-//    }
 
     private ModelAndView seeFootballDetails(long sessionId, long eventId) {
         return buildFinishedEventDetails(sessionId, eventId, Sports.FOOTBALL, "events/finishedDetails/footballDetails");
