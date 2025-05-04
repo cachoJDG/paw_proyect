@@ -4,9 +4,10 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ attribute name="session" required="true" type="ar.edu.itba.paw.models.SessionDetails"%>
 <%@ attribute name="userSessions" required="true" type="java.util.List"%>
+<%@ taglib prefix="u" tagdir="/WEB-INF/tags/Utils" %>
 
-<div class="session-card"
-     onclick="window.location.href='${pageContext.request.contextPath}/session/${session.session.s_id}/events/'">
+<a href="#private-session-modal-${session.session.s_id}" class="session-card" id="session-card-${session.session.s_id}" uk-toggle style="color: grey">
+<%--     onclick="window.location.href='${pageContext.request.contextPath}/session/${session.session.s_id}/events/'">--%>
     <div class="uk-card-media-top">
         <img src="<c:url value='/images/session/${session.session.s_id}'/>"
              alt="Fallback image"
@@ -61,4 +62,31 @@
             </c:otherwise>
         </c:choose>
     </div>
-</div>
+
+</a>
+
+<u:confirmationModal
+        id="private-session-modal-${session.session.s_id}"
+        titleKey="session.private.title"
+        messageKey="session.private.message"
+        confirmKey="session.private.confirm"
+        cancelKey="session.private.cancel"
+        confirmUrl="${pageContext.request.contextPath}/session/${session.session.s_id}/events/"
+        method="GET" />
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const card = document.getElementById('session-card-${session.session.s_id}');
+        const modal = document.getElementById('private-session-modal-${session.session.s_id}')
+        const isPrivate = ${session.session.isPrivate};
+        const sessionUrl = '${pageContext.request.contextPath}/session/${session.session.s_id}/events/';
+
+        if(!isPrivate){
+            card.setAttribute('href', "${pageContext.request.contextPath}/session/${session.session.s_id}/events/");
+        }
+        else{
+            card.setAttribute('href', "#private-session-modal-${session.session.s_id}");
+        }
+
+    });
+</script>
