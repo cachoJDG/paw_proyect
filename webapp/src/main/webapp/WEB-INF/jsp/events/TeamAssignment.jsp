@@ -159,13 +159,14 @@
     </div>
 
     <button
-            class="uk-button uk-button-primary uk-position-fixed uk-position-bottom-right uk-margin-medium-right uk-margin-medium-bottom uk-box-shadow-large"
-            style="border-radius: 50%; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; background-color: #1b264f; transition: all 0.3s ease;"
-            onmouseover="this.style.transform='scale(1.1)'; this.style.backgroundColor='#4caf50';"
-            onmouseout="this.style.transform='scale(1)'; this.style.backgroundColor='#1b264f';"
             type="button"
-            uk-icon="icon: plus; ratio: 1.5"
-            uk-toggle="target: #addParticipantsModal">
+            class="uk-icon-button uk-button-primary uk-position-fixed uk-position-bottom-right uk-margin-medium-right uk-margin-medium-bottom uk-box-shadow-large"
+            style="width: 56px; height: 56px; border-radius: 50%; background-color: #1e87f0; display: flex; align-items: center; justify-content: center; transition: transform 0.2s ease, background-color 0.2s ease;"
+            onmouseover="this.style.transform='scale(1.1)'; this.style.backgroundColor='#0f7ae5';"
+            onmouseout="this.style.transform='scale(1)'; this.style.backgroundColor='#1e87f0';"
+            uk-icon="icon: plus; ratio: 1.2"
+            uk-toggle="target: #addParticipantsModal"
+            aria-label="Agregar participantes">
     </button>
 
     <!-- Improved Modal for Unassigned Participants -->
@@ -173,50 +174,41 @@
 
     <div id="addParticipantsModal" uk-modal>
         <div class="uk-modal-dialog uk-modal-body">
-            <h2 class="uk-modal-title">
-                <spring:message code="event.assign.participants.add.title"/>
-            </h2>
-
-            <div class="uk-margin">
-                <div class="uk-search uk-search-default uk-width-1-1">
-                    <span uk-search-icon></span>
-                    <input id="participantSearch" class="uk-search-input" type="search"
-                           placeholder="<spring:message code='search'/>"
-                           onkeyup="filterParticipants()"/>
-                </div>
-            </div>
+                <h2 class="uk-modal-title">
+                    <spring:message code="event.assign.participants.add.title"/>
+                </h2>
 
             <form:form id="addParticipantsForm"
-                       modelAttribute="addParticipantsForm"
                        method="post"
                        action="${addParticipantsUrl}">
-                <input type="hidden" name="${_csrf.parameterName}"
+                <input type="hidden"
+                       name="${_csrf.parameterName}"
                        value="${_csrf.token}"/>
 
                 <div class="uk-height-medium uk-overflow-auto">
-                    <ul id="participantsList" class="uk-list uk-list-divider">
+                    <ul class="uk-list uk-list-divider">
                         <c:forEach var="user" items="${notAssignedParticipants}">
                             <li class="participant-item">
                                 <label class="uk-flex uk-flex-middle">
-                                    <form:checkbox path="newParticipants"
-                                                   cssClass="uk-checkbox uk-margin-small-right"
-                                                   value="${user.u_id}"/>
-                                    <span class="participant-email">
-                  <c:out value="${user.mail}"/>
-                </span>
+                                    <input type="checkbox"
+                                           name="newParticipants"
+                                           value="${user.u_id}"
+                                           class="uk-checkbox uk-margin-small-right"/>
+                                    <span><c:out value="${user.mail}"/></span>
                                 </label>
                             </li>
                         </c:forEach>
                         <c:if test="${empty notAssignedParticipants}">
-                            <li class="no-participants"><em>
-                                <spring:message code="event.assign.participants.none"/>
-                            </em></li>
+                            <li class="no-participants">
+                                <em><spring:message code="event.assign.participants.none"/></em>
+                            </li>
                         </c:if>
                     </ul>
                 </div>
 
                 <div class="uk-margin-top uk-flex uk-flex-between">
-                    <button type="button" class="uk-modal-close uk-button uk-button-default">
+                    <button type="button"
+                            class="uk-modal-close uk-button uk-button-default">
                         <spring:message code="close"/>
                     </button>
                     <button type="button"
@@ -228,7 +220,6 @@
             </form:form>
         </div>
     </div>
-
     <div class="button-container">
         <button id="manualBtn" class="details-btn toggle-btn active" onclick="toggleView('manual')">
             <spring:message code="event.assign.teams.manual" />
@@ -372,6 +363,9 @@
 </div>
 
 <script>
+
+
+
     function moveTo(teamId, button) {
         const participantDiv = button.closest(".participant");
         const targetTeamDiv = document.getElementById(teamId);
@@ -542,118 +536,20 @@
 
     // Add selected participants to the event
     function addSelectedParticipants() {
-        // Show loading overlay
-        showLoading();
-
-        // Get selected participant IDs
-        const checkboxes = document.querySelectorAll('input[name="selectedParticipants"]:checked');
-        const selectedIds = Array.from(checkboxes).map(checkbox => checkbox.value);
-
-        if (selectedIds.length === 0) {
-            // Hide loading overlay if no participants selected
-            hideLoading();
+        const form = document.getElementById('addParticipantsForm');
+        // ¿Algún checked?
+        const checked = form.querySelectorAll('input[name="newParticipants"]:checked');
+        if (checked.length === 0) {
             UIkit.notification({
-                message: '<spring:message code="event.assign.participants.none.selected" />',
+                message: '<spring:message code="event.assign.participants.none.selected"/>',
                 status: 'warning',
                 pos: 'top-center',
                 timeout: 3000
             });
             return;
         }
-
-        // Prepare data for submission
-        const data = {
-            eventId: ${eventId},
-            sessionId: ${sessionId},
-            participantIds: selectedIds
-        };
-
-        // Send data to backend
-        fetch('${pageContext.request.contextPath}/session/${sessionId}/events/${eventId}/addParticipants', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                '${_csrf.headerName}': '${_csrf.token}'
-            },
-            body: JSON.stringify(data)
-        })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
-                return response.json();
-            })
-            .then(data => {
-                // Hide loading overlay
-                hideLoading();
-
-                // Close modal
-                UIkit.modal('#addParticipantsModal').hide();
-
-                // Show success notification
-                UIkit.notification({
-                    message: '<spring:message code="event.assign.participants.added" />',
-                    status: 'success',
-                    pos: 'top-center',
-                    timeout: 3000
-                });
-
-                // Add participants to the unassigned team
-                const unassignedContainer = document.getElementById('unassigned');
-
-                data.addedParticipants.forEach(participant => {
-                    const newParticipant = document.createElement('div');
-                    newParticipant.className = 'participant';
-                    newParticipant.dataset.id = participant.u_id;
-
-                    const span = document.createElement('span');
-                    span.textContent = participant.mail;
-
-                    const actions = document.createElement('div');
-                    actions.className = 'actions';
-                    actions.innerHTML = `
-                    <button onclick="moveTo('team1', this)">1</button>
-                    <button onclick="moveTo('team2', this)">2</button>`;
-
-                    newParticipant.appendChild(span);
-                    newParticipant.appendChild(actions);
-                    unassignedContainer.appendChild(newParticipant);
-                });
-
-                // Remove added participants from the modal list
-                selectedIds.forEach(id => {
-                    const checkbox = document.querySelector(`input[value="${id}"]`);
-                    if (checkbox) {
-                        const listItem = checkbox.closest('li');
-                        if (listItem) {
-                            listItem.remove();
-                        }
-                    }
-                });
-
-                // Update "no participants" message if needed
-                const participantItems = document.querySelectorAll('.participant-item');
-                const noParticipantsItem = document.querySelector('.no-participants');
-                if (participantItems.length === 0 && !noParticipantsItem) {
-                    const noParticipantsLi = document.createElement('li');
-                    noParticipantsLi.className = 'no-participants';
-                    noParticipantsLi.innerHTML = '<em><spring:message code="event.assign.participants.none"/></em>';
-                    document.getElementById('participantsList').appendChild(noParticipantsLi);
-                }
-            })
-            .catch(error => {
-                // Hide loading overlay
-                hideLoading();
-
-                // Show error notification
-                UIkit.notification({
-                    message: '<spring:message code="event.assign.participants.error"/>',
-                    status: 'danger',
-                    pos: 'top-center',
-                    timeout: 3000
-                });
-                console.error('Error:', error);
-            });
+        showLoading();
+        form.submit();
     }
 
     // Hide loading overlay function

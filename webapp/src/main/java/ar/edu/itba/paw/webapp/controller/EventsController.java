@@ -197,13 +197,22 @@ public class EventsController {
         TeamAssignment ta = null;
         TeamAssignment taWithTeams = null;
         mav.addObject("addParticipantsForm", new AddParticipantsForm());
-        mav.addObject("addParticipantsPath",
-                String.format("/session/%d/events/%d/addParticipants", sessionId, eventId));
+
+        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
+        if (detailsOpt.isPresent()) {
+            Session session = detailsOpt.get().getSession();
+            String addPath = String.format(
+                    "/session/%d/events/%d/addPlayersToMatch?sport=%s",
+                    sessionId, eventId,
+                    session.getSport().toString()
+            );
+            mav.addObject("addParticipantsPath", addPath);
+        }
+
 
         List<User> unSelected = sessionService.getSessionParticipantsNotInMatch(sessionId, eventId);
         mav.addObject("unSelected", unSelected);
 
-        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
         if (detailsOpt.isPresent() && loggedUserOpt.isPresent()) {
 //            Session session = detailsOpt.get().getSession();
 //            UUID userId = loggedUserOpt.get().getU_id();
@@ -243,7 +252,26 @@ public class EventsController {
         ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/events/");
         eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id(), sport);
         return mav;
+    }
 
+    //Todo tiene que estas protegido solo para el creador de la sesion
+    @RequestMapping(value = "/{eventId}/addPlayersToMatch", method = RequestMethod.POST)
+    public ModelAndView addPlayersToMatch(
+            @PathVariable String sessionId,
+            @PathVariable long eventId,
+            @RequestParam("newParticipants") List<UUID> newParticipants,
+            @RequestParam Sports sport) {
+
+        // Guarda cada uno
+        newParticipants.forEach(u ->
+                eventsService.addUserToEvent(eventId, u, sport)
+        );
+
+        // Redirige de vuelta al assignTeams, con ?added=N como query param
+        return new ModelAndView(
+                "redirect:/session/" + sessionId
+                        + "/events/" + eventId + "/assignTeams?added=" + newParticipants.size()
+        );
     }
 
     @GetMapping("/{eventId}/details")
