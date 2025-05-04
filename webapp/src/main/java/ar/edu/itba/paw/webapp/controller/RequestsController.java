@@ -10,6 +10,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import java.util.UUID;
@@ -29,18 +30,18 @@ public class RequestsController {
     }
 
     @RequestMapping(value = "/join",method = RequestMethod.POST)
-    public ModelAndView requestJoin(UUID userId, @PathVariable long sessionId) {
+    public ModelAndView requestJoin(@RequestParam UUID userId, @PathVariable long sessionId) {
         requestsService.acceptJoin(sessionId, userId);
         return new ModelAndView("redirect:/session/");
     }
 
     @RequestMapping(value = "/accept",method = RequestMethod.POST)
-    public ModelAndView acceptJoin(UUID userId, @PathVariable long sessionId) {
+    public ModelAndView acceptJoin(@RequestParam UUID userId, @PathVariable long sessionId) {
         requestsService.acceptJoin(sessionId, userId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events");
     }
     @RequestMapping(value = "/reject",method = RequestMethod.POST)
-    public ModelAndView rejectJoin(UUID userId, @PathVariable long sessionId) {
+    public ModelAndView rejectJoin(@RequestParam UUID userId, @PathVariable long sessionId) {
         requestsService.rejectJoin(sessionId, userId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events");
     }
