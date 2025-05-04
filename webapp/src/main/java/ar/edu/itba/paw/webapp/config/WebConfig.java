@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.webapp.config;
 
 
+import ar.edu.itba.paw.interfaces.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
@@ -61,6 +63,19 @@ public class WebConfig implements WebMvcConfigurer {
         return new PropertySourcesPlaceholderConfigurer();
     }
 
+//    @Bean
+//    public CommonDataInterceptor commonDataInterceptor(UserService userService) {
+//        return new CommonDataInterceptor(userService);
+//    }
+//
+//    @Autowired
+//    private UserService userService;
+//
+//    @Override
+//    public void addInterceptors(InterceptorRegistry registry) {
+//        registry.addInterceptor(commonDataInterceptor(userService))
+//                .addPathPatterns("/**");
+//    }
 
 
 
