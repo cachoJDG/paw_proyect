@@ -23,4 +23,6 @@ public interface UserService {
 
     String getLanguage(UUID id);
 
+    Optional<User> createInvitedUser(String fullName, String email);
+
 }

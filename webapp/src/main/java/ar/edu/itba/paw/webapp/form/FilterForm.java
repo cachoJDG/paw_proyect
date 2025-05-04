@@ -40,13 +40,13 @@ public class FilterForm {
     public void setSize(Integer size) { this.size = size; }
 
     public int getPageOrDefault() { return page == null ? 1 : page; }
-    public int getSizeOrDefault() { return size == null ? 3 : size; }
+    public int getSizeOrDefault() { return size == null ? 18 : size; }
 
     // métodos “orDefault”
     public int getPageMyOrDefault()     { return pageMy     == null ? 1  : pageMy; }
-    public int getSizeMyOrDefault()     { return sizeMy     == null ? 3 : sizeMy; }
+    public int getSizeMyOrDefault()     { return sizeMy     == null ? 18 : sizeMy; }
     public int getPageJoinedOrDefault() { return pageJoined == null ? 1  : pageJoined; }
-    public int getSizeJoinedOrDefault() { return sizeJoined == null ? 3 : sizeJoined; }
+    public int getSizeJoinedOrDefault() { return sizeJoined == null ? 18 : sizeJoined; }
 
 
     public String getLocation() { return location; }

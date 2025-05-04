@@ -79,7 +79,7 @@
                 <!-- Sección de filtros -->
                 <div class="filter-section uk-animation-slide-top" id="filters-container" style="display: none;">
                     <div class="uk-container">
-                        <form:form action="${pageContext.request.contextPath}/session" method="GET"
+                        <form:form action="/session" method="GET"
                                    modelAttribute="filterForm" cssClass="filter-form">
                             <div class="uk-grid-medium" uk-grid>
                                 <div class="uk-width-1-2@s uk-width-1-4@m">
@@ -129,7 +129,9 @@
                                 </div>
                                 <div class="uk-width-1-1 uk-margin-small-top">
                                     <div class="filter-button-group uk-flex uk-flex-right">
-                                        <a href="${pageContext.request.contextPath}/session"
+                                        <c:url var="clearUrl" value="/session"/>
+
+                                        <a href="${clearUrl}"
                                            class="uk-button filter-button filter-button-secondary accent-color uk-width-auto">
                                             <span uk-icon="refresh"></span> <spring:message
                                                 code="session.filters.clear"/>
@@ -168,7 +170,7 @@
                     <div class="pagination uk-margin-medium-top uk-flex uk-flex-center">
                         <ul class="uk-pagination">
                                 <%-- Previous Page Link --%>
-                            <c:url var="prevUrl" value="${pageContext.request.contextPath}/session">
+                            <c:url var="prevUrl" value="/session">
                                 <c:param name="location"      value="${filterForm.location}"/>
                                 <c:param name="groupName"     value="${filterForm.groupName}"/>
                                 <c:param name="startDate"     value="${filterForm.startDate}"/>
@@ -196,7 +198,7 @@
                             <c:set var="endPage" value="${Math.min(endPage, totalPages)}" />
 
                             <c:if test="${startPage > 1}">
-                                <c:url var="firstPageUrl" value="${pageContext.request.contextPath}/session">
+                                <c:url var="firstPageUrl" value="/session">
                                     <c:param name="location"      value="${filterForm.location}"/>
                                     <c:param name="groupName"     value="${filterForm.groupName}"/>
                                     <c:param name="startDate"     value="${filterForm.startDate}"/>
@@ -213,7 +215,7 @@
                             </c:if>
 
                             <c:forEach var="i" begin="${startPage}" end="${endPage}">
-                                <c:url var="pageUrl" value="${pageContext.request.contextPath}/session">
+                                <c:url var="pageUrl" value="/session">
                                     <c:param name="location"      value="${filterForm.location}"/>
                                     <c:param name="groupName"     value="${filterForm.groupName}"/>
                                     <c:param name="startDate"     value="${filterForm.startDate}"/>
@@ -239,7 +241,7 @@
                                 <c:if test="${endPage < totalPages - 1}">
                                     <li class="uk-disabled"><span>...</span></li>
                                 </c:if>
-                                <c:url var="lastPageUrl" value="${pageContext.request.contextPath}/session">
+                                <c:url var="lastPageUrl" value="/session">
                                     <c:param name="location"      value="${filterForm.location}"/>
                                     <c:param name="groupName"     value="${filterForm.groupName}"/>
                                     <c:param name="startDate"     value="${filterForm.startDate}"/>
@@ -253,7 +255,7 @@
                             </c:if>
 
                                 <%-- Next Page Link --%>
-                            <c:url var="nextUrl" value="${pageContext.request.contextPath}/session">
+                            <c:url var="nextUrl" value="/session">
                                 <c:param name="location"      value="${filterForm.location}"/>
                                 <c:param name="groupName"     value="${filterForm.groupName}"/>
                                 <c:param name="startDate"     value="${filterForm.startDate}"/>
@@ -291,13 +293,13 @@
                             <s:sessionCard session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
-                    <c:url var="prevMyUrl"  value="${pageContext.request.contextPath}/session">
+                    <c:url var="prevMyUrl"  value="/session">
                         <c:param name="activeTab"    value="myGroups"/>
                         <c:param name="pageMy"       value="${pageMy-1}"/>
                         <c:param name="sizeMy"       value="${sizeMy}"/>
                         <!-- + cualquier otro filtro que quieras mantener -->
                     </c:url>
-                    <c:url var="nextMyUrl"  value="${pageContext.request.contextPath}/session">
+                    <c:url var="nextMyUrl"  value="/session">
                         <c:param name="activeTab"    value="myGroups"/>
                         <c:param name="pageMy"       value="${pageMy+1}"/>
                         <c:param name="sizeMy"       value="${sizeMy}"/>
@@ -345,13 +347,13 @@
                             <s:sessionCard session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
-                    <c:url var="prevJoinedUrl" value="${pageContext.request.contextPath}/session">
+                    <c:url var="prevJoinedUrl" value="/session">
                         <c:param name="activeTab"    value="joinedGroups"/>
                         <c:param name="pageJoined"   value="${pageJoined-1}"/>
                         <c:param name="sizeJoined"   value="${sizeJoined}"/>
                         <!-- + demás filtros -->
                     </c:url>
-                    <c:url var="nextJoinedUrl" value="${pageContext.request.contextPath}/session">
+                    <c:url var="nextJoinedUrl" value="/session">
                         <c:param name="activeTab"    value="joinedGroups"/>
                         <c:param name="pageJoined"   value="${pageJoined+1}"/>
                         <c:param name="sizeJoined"   value="${sizeJoined}"/>
