@@ -68,3 +68,7 @@ SET u_language = 'en'
 WHERE u_language IS NULL
    OR TRIM(u_language) = '';
 COMMIT;
+
+
+ALTER TABLE user_accounts
+    ADD COLUMN is_guest BOOLEAN DEFAULT FALSE;

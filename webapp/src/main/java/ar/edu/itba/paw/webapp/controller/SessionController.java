@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.ImageService;
-import ar.edu.itba.paw.interfaces.MailService;
-import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
@@ -34,15 +31,19 @@ public class SessionController {
     private final SessionService sessionService;
     private final UserService userService;
     private final ImageService imageService;
+    private final InvitationService invitationService;
+
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
 
 
     @Autowired
-    public SessionController(final SessionService sessionService, final UserService userService, ImageService imageService) {
+    public SessionController(final SessionService sessionService, final UserService userService, ImageService imageService, InvitationService invitationService, InvitationService invitationService1) {
         this.sessionService = sessionService;
         this.userService = userService;
         this.imageService = imageService;
+//        this.invitationService = invitationService;
+        this.invitationService = invitationService1;
     }
 
     @RequestMapping(method = RequestMethod.GET)
@@ -237,13 +238,24 @@ public class SessionController {
 
     // POST para invitar un nuevo usuario
     @RequestMapping(value = "/{sessionId}/invite/new/", method = RequestMethod.POST)
-    public ModelAndView inviteNewUser(@ModelAttribute("userInvitationForm") @Valid UserInvitationForm form, BindingResult errors, @PathVariable String sessionId) {
+    public ModelAndView inviteNewUser(
+            @PathVariable("sessionId") long sessionId,
+            @RequestParam("name") String name,
+            @RequestParam("email") String email,
+            @RequestParam(value = "message", defaultValue = "") String message) {
 
-        LOGGER.info("Entró correctamente al endpoint de inviteExistingUser para sessionId={}", sessionId);
-        return new ModelAndView("redirect:/session/");
+        LOGGER.info("Inviting new user {} to session {}", email, sessionId);
 
+
+        invitationService.inviteNewUser(
+                sessionId,
+                name,
+                email,
+                message
+        );
+
+        return new ModelAndView("redirect:/session/" + sessionId + "/add-people/");
     }
-
 
 
     @RequestMapping(value = "/{sessionId}/stats/", method = RequestMethod.GET)

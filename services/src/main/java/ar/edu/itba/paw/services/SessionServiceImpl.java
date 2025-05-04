@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 
+import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
@@ -10,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
@@ -18,16 +20,27 @@ public class SessionServiceImpl implements SessionService {
 
     private final SessionDao sessionDao;
     private final UserDao userDao;
-    private final UserServiceImpl userService;
+    private final UserService userService;
     private final MailService mailService;
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
-    public SessionServiceImpl(final SessionDao sessionDao, final UserDao userDao, final UserServiceImpl userService, final MailService mailService) {
+    public SessionServiceImpl(final SessionDao sessionDao, final UserDao userDao, final UserService userService, final MailService mailService) {
         this.sessionDao = sessionDao;
         this.userDao = userDao;
         this.userService = userService;
         this.mailService = mailService;
+    }
+
+    @Override
+    @Transactional
+    public boolean joinSessionByEmail(String email, long sessionId) {
+        // 1) Busco el usuario por email
+        User u = userService.findUserByUsername(email)
+                .orElseThrow(() -> new IllegalArgumentException("User not found for email: " + email));
+
+        // 2) Delego al joinSession existente
+        return joinSession(u.getU_id(), sessionId);
     }
 
     @Override
