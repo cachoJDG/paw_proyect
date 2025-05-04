@@ -254,6 +254,8 @@ public class MailServiceImpl implements MailService {
         }
     }
 
+    @Override
+    @Async
     public void sendPasswordChangeEmail(String to, Locale locale) {
         try {
             final Context context = new Context(locale);
@@ -290,6 +292,8 @@ public class MailServiceImpl implements MailService {
         }
     }
 
+    @Override
+    @Async
     public void sendExistingUserInvitationEmail(String to, String creatorName, String groupName, String sport, String location, int maxPlayers, Long sessionId,
     Locale locale) {
         try {
@@ -344,6 +348,51 @@ public class MailServiceImpl implements MailService {
         } catch (Exception e)
         {
             LOGGER.error("Unexpected error (existing user invitation mail): {}", e.getMessage());
+        }
+    }
+
+    @Override
+    @Async
+    public void sendNewUserInvitationEmail(String to, String creatorName, String groupName, Locale locale) {
+        try {
+            final Context context = new Context(locale);
+            context.setVariable("competitor", to);
+            context.setVariable("creatorName", creatorName);
+            context.setVariable("groupName", groupName);
+            context.setVariable("emailCss", emailCss);
+            context.setVariable("baseUrl", baseUrl);
+
+            context.setVariable("welcomeTitle", messageSource.getMessage("welcome.email.title", null, locale));
+            context.setVariable("welcomeGreeting",
+                    messageSource.getMessage("welcome.email.greeting", new Object[] { to }, locale));
+            context.setVariable("newUserInvitation", messageSource.getMessage("newuser.email.invitation", new Object[] { creatorName}, locale));
+            context.setVariable("newUserRegister", messageSource.getMessage("newuser.email.register", null, locale));
+            context.setVariable("newUserIndication", messageSource.getMessage("newuser.email.indication", null, locale));
+            context.setVariable("newUserGroupname", messageSource.getMessage("newuser.email.groupname", new Object[] { groupName }, locale));
+            context.setVariable("welcomeTakeLook", messageSource.getMessage("welcome.email.take.look", null, locale));
+            context.setVariable("newuserRegisterButton", messageSource.getMessage("newuser.email.register.button", null, locale));
+
+
+            context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
+            context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
+
+            final String htmlContent = templateEngine.process("new-user-invitation-email", context);
+            final MimeMessage mimeMessage = mailSender.createMimeMessage();
+            final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+            message.setFrom(senderEmail);
+            message.setTo(to);
+            message.setSubject(messageSource.getMessage("existinguser.email.title", null, locale));
+            message.setText(htmlContent, true);
+
+            mailSender.send(mimeMessage);
+
+        } catch (MessagingException e)
+        {
+            LOGGER.error("Error sending new user invitation mail: {}", e.getMessage());
+        } catch (Exception e)
+        {
+            LOGGER.error("Unexpected error (new user invitation mail): {}", e.getMessage());
         }
     }
 }

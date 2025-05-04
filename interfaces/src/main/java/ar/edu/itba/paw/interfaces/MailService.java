@@ -20,6 +20,5 @@ public interface MailService {
         void sendExistingUserInvitationEmail(String to, String creatorName, String groupName,
                                              String sport, String location, int maxPlayers, Long sessionId, Locale locale);
 
-        // void sendNewUserInvitationEmail(String to, String creatorName, String
-        // groupName, Locale locale);
+         void sendNewUserInvitationEmail(String to, String creatorName, String groupName, Locale locale);
 }
