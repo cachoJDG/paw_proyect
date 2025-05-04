@@ -68,11 +68,11 @@ public class Session {
     public void setGroupName(String groupName) {
         this.groupName = groupName;
     }
-    public boolean isPrivate() {
+    public boolean getIsPrivate() {
         return isPrivate;
     }
-    public void setPrivate(boolean aPrivate) {
-        isPrivate = aPrivate;
+    public void setIsPrivate(boolean isPrivate) {
+        this.isPrivate = isPrivate;
     }
 
     public Session(UUID creator_ID, String description, String location, Sports sport, long s_id, LocalDate date_created, int max_players, int current_players, String groupName, boolean isPrivate) {

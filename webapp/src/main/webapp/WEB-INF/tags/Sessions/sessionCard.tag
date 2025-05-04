@@ -20,6 +20,9 @@
         <div class="uk-flex uk-flex-between uk-flex-middle">
             <h3 class="uk-card-title uk-margin-remove text-primary-color">
                 <c:out value="${session.session.groupName}"/>
+                <c:if test="${session.session.isPrivate}">
+                    <span uk-icon="icon: lock; ratio: 0.7" class="uk-margin-small-left" uk-tooltip="<spring:message code="session.card.private"/>"></span>
+                </c:if>
                 <spring:message code="session.create.form.sport.${fn:toLowerCase(session.session.sport)}" />
             </h3>
             <span class="uk-badge"><c:out value ="${session.session.current_players}/${session.session.max_players}"/> <span uk-icon="icon: users; ratio: 0.7"></span></span>
