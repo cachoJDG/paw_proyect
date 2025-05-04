@@ -13,7 +13,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.util.Locale;
 import java.util.Optional;
@@ -24,13 +26,11 @@ import java.util.UUID;
 public class ProfileController {
 
     private final UserService userService;
-    private final MailService mailService;
     private static final Logger LOGGER = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
-    public ProfileController(final UserService userService, final MailService mailService) {
+    public ProfileController(final UserService userService) {
         this.userService = userService;
-        this.mailService = mailService;
     }
 
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
@@ -62,8 +62,8 @@ public class ProfileController {
 
     @RequestMapping(value = "/{id}/password", method = RequestMethod.POST)
     public ModelAndView changePassword(@PathVariable UUID id,
-                                       @Valid @ModelAttribute("userForm") UserForm form,
-                                       BindingResult errors) {
+            @Valid @ModelAttribute("userForm") UserForm form,
+            BindingResult errors) {
         if (errors.hasErrors()) {
             // Renderizamos de nuevo la vista con errores
             ModelAndView mav = showProfile(id);
@@ -75,38 +75,39 @@ public class ProfileController {
 
         userService.updatePassword(id, form.getPassword());
 
-        Locale locale = LocaleContextHolder.getLocale();
-
-        User user = userService.findUserById(id).orElseThrow(() -> new IllegalArgumentException("User not found"));
-
-        mailService.sendPasswordChangeEmail(user.getMail(), locale);
-
-        // En caso de éxito, redirigimos al GET del perfil
         return new ModelAndView("redirect:/profile/" + id);
     }
 
     @RequestMapping(value = "/{id}/details", method = RequestMethod.POST)
     public ModelAndView updateDetails(@PathVariable UUID id,
-                                      @Valid @ModelAttribute("userDetailsForm") UserDetailsForm form,
-                                      BindingResult errors) {
-
+            @Valid @ModelAttribute("userDetailsForm") UserDetailsForm form,
+            BindingResult errors,
+            HttpServletRequest request) {
 
         if (errors.hasErrors()) {
             // Renderizamos de nuevo la vista con errores
-
             LOGGER.error("Error while updating details for user {}", errors);
             ModelAndView mav = showProfile(id);
             mav.addObject("org.springframework.validation.BindingResult.userDetailsForm", errors);
             mav.addObject("userDetailsForm", form);
             return mav;
         }
+
+        // Actualizar los detalles del usuario
         userService.updateUserDetailsWithoutPassword(
                 id,
                 form.getFirstName(),
                 form.getLastName(),
                 form.getGender(),
-                form.getLanguage()
-        );
+                form.getLanguage());
+
+        // Actualizar el idioma en la sesión
+        if (form.getLanguage() != null) {
+            Locale newLocale = new Locale(form.getLanguage());
+            LocaleContextHolder.setLocale(newLocale);
+            request.getSession().setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, newLocale);
+        }
+
         // En caso de éxito, redirigimos al GET del perfil
         return new ModelAndView("redirect:/profile/" + id);
     }

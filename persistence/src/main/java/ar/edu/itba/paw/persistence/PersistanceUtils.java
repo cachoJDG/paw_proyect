@@ -50,7 +50,9 @@ public class PersistanceUtils {
                     rs.getString("location"),
                     rs.getInt("max_participants"),
                     rs.getInt("win_team"),
-                    rs.getInt("participants")
+                    rs.getInt("participants"),
+                    rs.getBoolean("finished"),
+                    rs.getBoolean("already_uploaded")
             );
 
 
@@ -89,8 +91,8 @@ public class PersistanceUtils {
                 rs.getInt("assists"),
                 rs.getInt("team"),
                 rs.getString("card_status"),
-                rs.getInt("minutes_played"),
-                rs.getBoolean("already_uploaded")
+                rs.getInt("minutes_played")
+
         );
 
     }
@@ -105,8 +107,7 @@ public class PersistanceUtils {
                 rs.getObject("set_5_games_won", Integer.class),
                 rs.getInt("aces"),
                 rs.getInt("double_faults"),
-                rs.getInt("team"),
-                rs.getBoolean("already_uploaded")
+                rs.getInt("team")
         );
 
     }
@@ -167,10 +168,10 @@ public class PersistanceUtils {
         return new UserWithSessionStats<SessionStats>(USER_MAPPER.mapRow(rs, rw),SESSION_STATS_MAPPER.mapRow(rs, rw));
     }
     public static UserWithStats<FootballEventStat> getFootballEventStatWithUser(ResultSet rs, int rw) throws SQLException {
-        return new UserWithStats<FootballEventStat>(USER_MAPPER.mapRow(rs, rw), getFootballEventFromRs(rs,rw),rs.getBoolean("already_uploaded"));
+        return new UserWithStats<FootballEventStat>(USER_MAPPER.mapRow(rs, rw), getFootballEventFromRs(rs,rw));
     }
     public static UserWithStats<TennisEventStat> getTennisEventStatWithUser(ResultSet rs, int rw) throws SQLException {
-        return new UserWithStats<TennisEventStat>(USER_MAPPER.mapRow(rs, rw), getTennisMatchFromRs(rs,rw),rs.getBoolean("already_uploaded"));
+        return new UserWithStats<TennisEventStat>(USER_MAPPER.mapRow(rs, rw), getTennisMatchFromRs(rs,rw));
     }
     public static SessionFootballStats getSessionFootballStatsFromRs(ResultSet rs, int rw) throws SQLException {
         return SESSION_FOOTBALL_STATS_ROW_MAPPER.mapRow(rs, rw);

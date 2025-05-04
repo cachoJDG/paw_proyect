@@ -7,17 +7,17 @@ public class FootballEventStat extends EventStat {
     private int goals;
     private int assists;
 
-    private String card_status;
-    private int minutes_played;
+    private String cardStatus;
+    private int minutesPlayed;
 
 
-    public FootballEventStat(long ev_id, UUID u_id, int goals, int assists, int team, String card_status, int minutes_played, boolean already_uploaded) {
+    public FootballEventStat(long ev_id, UUID u_id, int goals, int assists, int team, String cardStatus, int minutesPlayed) {
 
-        super(ev_id, u_id, team, already_uploaded);
+        super(ev_id, u_id, team);
         this.goals = goals;
         this.assists = assists;
-        this.card_status = card_status;
-        this.minutes_played = minutes_played;
+        this.cardStatus = cardStatus;
+        this.minutesPlayed = minutesPlayed;
 
     }
 
@@ -35,17 +35,17 @@ public class FootballEventStat extends EventStat {
         this.assists = assists;
     }
 
-    public String getCard_status() {
-        return card_status;
+    public String getCardStatus() {
+        return cardStatus;
     }
-    public void setCard_status(String card_status) {
-        this.card_status = card_status;
+    public void setCardStatus(String cardStatus) {
+        this.cardStatus = cardStatus;
     }
-    public int getMinutes_played() {
-        return minutes_played;
+    public int getMinutesPlayed() {
+        return minutesPlayed;
     }
-    public void setMinutes_played(int minutes_played) {
-        this.minutes_played = minutes_played;
+    public void setMinutesPlayed(int minutesPlayed) {
+        this.minutesPlayed = minutesPlayed;
     }
 
 
@@ -57,9 +57,8 @@ public class FootballEventStat extends EventStat {
                 ", goals=" + goals +
                 ", assists=" + assists +
                 ", team=" + super.getTeam() +
-                ", card_status='" + card_status + '\'' +
-                ", minutes_played=" + minutes_played +
-                ", already_uploaded=" + super.isAlready_uploaded() +
+                ", card_status='" + cardStatus + '\'' +
+                ", minutes_played=" + minutesPlayed +
                 '}';
     }
 }

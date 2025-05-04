@@ -1,29 +1,51 @@
 package ar.edu.itba.paw.services;
 
+import ar.edu.itba.paw.interfaces.EventsService;
+import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 
+import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
+import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class SessionServiceImpl implements SessionService {
 
     private final SessionDao sessionDao;
-    private final UserServiceImpl userService;
+    private final UserDao userDao;
+    private final UserService userService;
+    private final MailService mailService;
+    private final TeamAssignmentBuilder builder;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
-    public SessionServiceImpl(final SessionDao sessionDao, final UserServiceImpl userService) {
+    public SessionServiceImpl(final SessionDao sessionDao, final UserDao userDao, final UserService userService, final MailService mailService, TeamAssignmentBuilder builder) {
         this.sessionDao = sessionDao;
+        this.userDao = userDao;
         this.userService = userService;
+        this.mailService = mailService;
+        this.builder = builder;
+    }
+
+    @Override
+    @Transactional
+    public boolean joinSessionByEmail(String email, long sessionId) {
+        // 1) Busco el usuario por email
+        User u = userService.findUserByUsername(email)
+                .orElseThrow(() -> new IllegalArgumentException("User not found for email: " + email));
+
+        // 2) Delego al joinSession existente
+        return joinSession(u.getU_id(), sessionId);
     }
 
     @Override
@@ -68,6 +90,21 @@ public class SessionServiceImpl implements SessionService {
             return false;
         }
 
+        User sessionCreator = sessionDao.getSessionCreator(sessionId);
+        User newMember = userDao.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+        if (!Objects.equals(sessionCreator.getMail(), newMember.getMail())) {
+            String userLanguage = userDao.getLanguage(userId);
+            Locale locale = Locale.forLanguageTag(userLanguage);
+
+            Session session = sessionDao.findSessionById(sessionId)
+                    .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+            String groupName = session.getGroupName();
+            String location = session.getLocation();
+
+            mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail(), groupName, location, sessionId, locale);
+        }
         return sessionDao.joinSession(userId, sessionId);
     }
 
@@ -83,8 +120,24 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     public List<User> getSesionParticipants(long sessionId) {
-        return sessionDao.getSesionParticipants(sessionId);
+        return Optional.ofNullable(sessionDao.getSesionParticipants(sessionId))
+                .orElse(Collections.emptyList());
     }
+
+    @Override
+    public List<User> getSessionParticipantsNotInMatch(long sessionId,
+                                                       long eventId) {
+        TeamAssignment base = builder.buildBase(eventId, sessionId);
+        Set<User> assigned = new HashSet<>();
+        assigned.addAll(base.getTeam1());
+        assigned.addAll(base.getTeam2());
+        assigned.addAll(base.getUnassigned());
+
+        return getSesionParticipants(sessionId).stream()
+                .filter(u -> !assigned.contains(u))
+                .collect(Collectors.toList());
+    }
+
 
     @Override
     public List<SessionDetails> getAllSession() {
@@ -113,14 +166,14 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup) {
+    public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup, int page, int pageSize) {
 
         if (loggedUserId == null) {
             joinedGroup = false;
             myGroup = false;
         }
 
-        return sessionDao.getFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup, myGroup);
+        return sessionDao.getFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup, myGroup, page, pageSize);
     }
 
 //    @Override
@@ -128,4 +181,11 @@ public class SessionServiceImpl implements SessionService {
 ////        return sessionDao.getSessionFootballStatsWithUser(sessionId);
 //        return null;
 //    }
+
+    @Override
+    public void deleteSession(long sessionId) {
+        LOGGER.info("SESSION BEING DELETED WITH ID {}", sessionId);
+        sessionDao.deleteSession(sessionId);
+    }
+
 }

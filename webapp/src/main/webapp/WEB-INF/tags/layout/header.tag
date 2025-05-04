@@ -4,7 +4,6 @@
 <%@ taglib prefix="components" tagdir="/WEB-INF/tags/Utils" %>
 <%@ attribute name="user" required="true" type="ar.edu.itba.paw.models.User"%>
 
-<jsp:include page="/WEB-INF/fragments/head.jsp"/>
 <header class="site-header primary-color">
     <div class="header-content">
         <c:url value="/" var="homeUrl"/>

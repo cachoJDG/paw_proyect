@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.webapp.form.annotations;
 
+import ar.edu.itba.paw.models.Sports;
+
 import javax.validation.Constraint;
 import javax.validation.Payload;
 import java.lang.annotation.Documented;

@@ -10,17 +10,18 @@
 
 <head>
     <title>
-        <spring:message code="session.all.wTitle" />
+        <spring:message code="session.all.wTitle"/>
     </title>
+    <jsp:include page="/WEB-INF/fragments/head.jsp"/>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/allSessions.css" />
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css" />
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/sessionCard.css" />
-    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/Components/buttons.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/allSessions.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/sessionCard.css"/>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/Components/buttons.css"/>
 
     <!-- UIkit CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css"/>
 
     <!-- UIkit JS -->
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
@@ -28,32 +29,34 @@
 </head>
 
 <body class="fade-in">
-<l:header user="${loggedUser}" />
+<l:header user="${loggedUser}"/>
 
 
 <!-- Sección de bienvenida -->
 <div class="hero-section">
     <div class="hero-content">
-        <h1 class="hero-title"><spring:message code="landing.welcome.title" /></h1>
-        <p class="hero-subtitle"><spring:message code="landing.welcome.subtitle" /></p>
+        <h1 class="hero-title"><spring:message code="landing.welcome.title"/></h1>
+        <p class="hero-subtitle"><spring:message code="landing.welcome.subtitle"/></p>
 
         <div class="hero-options">
             <div class="option-card">
                 <div class="option-content">
-                    <h3><spring:message code="landing.create.title" /></h3>
-                    <p><spring:message code="landing.create.description" /></p>
-                    <button class="uk-button create-button primary-color on-primary-color myhover" onclick="openModal('create-session-modal')">
-                        <spring:message code="landing.create.button" />
+                    <h3><spring:message code="landing.create.title"/></h3>
+                    <p><spring:message code="landing.create.description"/></p>
+                    <button class="uk-button create-button primary-color on-primary-color myhover"
+                            onclick="openModal('create-session-modal')">
+                        <spring:message code="landing.create.button"/>
                     </button>
                 </div>
             </div>
 
             <div class="option-card">
                 <div class="option-content">
-                    <h3><spring:message code="landing.join.title" /></h3>
-                    <p><spring:message code="landing.join.description" /></p>
-                    <a href="#available-sessions" class="uk-button create-button text-primary-color background-color myhover">
-                        <spring:message code="landing.join.button" />
+                    <h3><spring:message code="landing.join.title"/></h3>
+                    <p><spring:message code="landing.join.description"/></p>
+                    <a href="#available-sessions"
+                       class="uk-button create-button text-primary-color background-color myhover">
+                        <spring:message code="landing.join.button"/>
                     </a>
                 </div>
             </div>
@@ -63,166 +66,344 @@
 <!-- Lista de sesiones con ID para scroll -->
 <div id="available-sessions">
     <div class="container">
-        <h1 class="uk-heading-medium uk-margin-medium-bottom uk-text-center text-primary-color">
-            <spring:message code="session.all.availableGroups" />
-        </h1>
+        <ul class="uk-tab uk-flex-center uk-margin-medium-bottom" uk-tab="connect: #session-tabs">
+            <li class="uk-active"><a href="#"><spring:message code="session.tabs.allGroups"/></a></li>
+            <li><a href="#"><spring:message code="session.tabs.myGroups"/></a></li>
+            <li><a href="#"><spring:message code="session.tabs.joinedGroups"/></a></li>
+        </ul>
+        <ul id="session-tabs" class="uk-switcher">
+            <li> <!-- Pestaña de todos los grupos -->
+                <div class="filter-button-section">
+                    <button id="toggle-filters-btn" class="uk-button" type="button">
+                    </button>
+                </div>
+                <!-- Sección de filtros -->
+                <div class="filter-section uk-animation-slide-top" id="filters-container" style="display: none;">
+                    <div class="uk-container">
+                        <form:form action="/session" method="GET"
+                                   modelAttribute="filterForm" cssClass="filter-form">
+                            <div class="uk-grid-medium" uk-grid>
+                                <div class="uk-width-1-2@s uk-width-1-4@m">
+                                    <form:label path="location" cssClass="uk-form-label">
+                                        <spring:message code="session.filters.location"/>
+                                    </form:label>
+                                    <div class="uk-form-controls">
+                                        <form:select path="location" cssClass="uk-select">
+                                            <spring:message var="locationHint" code="session.filters.locationSelect"/>
+                                            <spring:message var="unassigned" code="session.filters.unassigned"/>
+                                            <form:option value="" label="${locationHint}"/>
+                                            <form:option value="-" label="${unassigned}"/>
+                                            <c:forEach items="${locations}" var="loc">
+                                                <form:option value="${loc.displayName}" label="${loc.displayName}"/>
+                                            </c:forEach>
+                                        </form:select>
+                                    </div>
+                                </div>
 
-        <!-- Antes de la filter-section -->
-        <div class="uk-text-center uk-margin-medium-bottom">
-            <button id="toggle-filters-btn" class="uk-button" type="button">
-                <span id="filters-icon"></span>
-                <span id="filters-text"><spring:message code="session.filters.show" /></span>
-            </button>
-        </div>
+                                <div class="uk-width-1-2@s uk-width-1-4@m">
+                                    <form:label path="groupName" cssClass="uk-form-label">
+                                        <spring:message code="session.filters.groupName"/>
+                                    </form:label>
+                                    <div class="uk-form-controls">
+                                        <spring:message var="groupNamePlaceholder"
+                                                        code="session.filters.groupNamePlaceholder"/>
+                                        <form:input path="groupName" cssClass="uk-input"
+                                                    placeholder="${groupNamePlaceholder}"/>
+                                    </div>
+                                </div>
 
-        <!-- Sección de filtros -->
-        <div class="filter-section uk-animation-slide-top" id="filters-container" style="display: none;">
-            <div class="uk-container">
-                <form:form action="${pageContext.request.contextPath}/session" method="GET" modelAttribute="filterForm" cssClass="filter-form">
-                    <div class="uk-grid-medium" uk-grid>
-                        <div class="uk-width-1-2@s uk-width-1-4@m">
-                            <form:label path="location" cssClass="uk-form-label">
-                                <spring:message code="session.filters.location" />
-                            </form:label>
-                            <div class="uk-form-controls">
-                                <form:select path="location" cssClass="uk-select">
-                                    <form:option value=""><spring:message code="session.filters.locationSelect" /></form:option>
-                                    <form:option value="Almagro">Almagro</form:option>
-                                    <form:option value="Balvanera">Balvanera</form:option>
-                                    <form:option value="Barracas">Barracas</form:option>
-                                    <form:option value="Belgrano">Belgrano</form:option>
-                                    <form:option value="Boedo">Boedo</form:option>
-                                    <form:option value="Caballito">Caballito</form:option>
-                                    <form:option value="Chacarita">Chacarita</form:option>
-                                    <form:option value="Coghlan">Coghlan</form:option>
-                                    <form:option value="Colegiales">Colegiales</form:option>
-                                    <form:option value="Constitución">Constitución</form:option>
-                                    <form:option value="Flores">Flores</form:option>
-                                    <form:option value="Floresta">Floresta</form:option>
-                                    <form:option value="La Boca">La Boca</form:option>
-                                    <form:option value="La Paternal">La Paternal</form:option>
-                                    <form:option value="Liniers">Liniers</form:option>
-                                    <form:option value="Mataderos">Mataderos</form:option>
-                                    <form:option value="Monte Castro">Monte Castro</form:option>
-                                    <form:option value="Montserrat">Montserrat</form:option>
-                                    <form:option value="Nueva Pompeya">Nueva Pompeya</form:option>
-                                    <form:option value="Núñez">Núñez</form:option>
-                                    <form:option value="Palermo">Palermo</form:option>
-                                    <form:option value="Parque Avellaneda">Parque Avellaneda</form:option>
-                                    <form:option value="Parque Chacabuco">Parque Chacabuco</form:option>
-                                    <form:option value="Parque Chas">Parque Chas</form:option>
-                                    <form:option value="Parque Patricios">Parque Patricios</form:option>
-                                    <form:option value="Puerto Madero">Puerto Madero</form:option>
-                                    <form:option value="Recoleta">Recoleta</form:option>
-                                    <form:option value="Retiro">Retiro</form:option>
-                                    <form:option value="Saavedra">Saavedra</form:option>
-                                    <form:option value="San Cristóbal">San Cristóbal</form:option>
-                                    <form:option value="San Nicolás">San Nicolás</form:option>
-                                    <form:option value="San Telmo">San Telmo</form:option>
-                                    <form:option value="Vélez Sarsfield">Vélez Sarsfield</form:option>
-                                    <form:option value="Versalles">Versalles</form:option>
-                                    <form:option value="Villa Crespo">Villa Crespo</form:option>
-                                    <form:option value="Villa del Parque">Villa del Parque</form:option>
-                                    <form:option value="Villa Devoto">Villa Devoto</form:option>
-                                    <form:option value="Villa General Mitre">Villa General Mitre</form:option>
-                                    <form:option value="Villa Lugano">Villa Lugano</form:option>
-                                    <form:option value="Villa Luro">Villa Luro</form:option>
-                                    <form:option value="Villa Ortúzar">Villa Ortúzar</form:option>
-                                    <form:option value="Villa Pueyrredón">Villa Pueyrredón</form:option>
-                                    <form:option value="Villa Real">Villa Real</form:option>
-                                    <form:option value="Villa Riachuelo">Villa Riachuelo</form:option>
-                                    <form:option value="Villa Santa Rita">Villa Santa Rita</form:option>
-                                    <form:option value="Villa Soldati">Villa Soldati</form:option>
-                                    <form:option value="Villa Urquiza">Villa Urquiza</form:option>
-                                </form:select>
-                            </div>
-                        </div>
+                                <div class="uk-width-1-2@s uk-width-1-4@m">
+                                    <form:label path="startDate" cssClass="uk-form-label">
+                                        <spring:message code="session.filters.startdate"/>
+                                    </form:label>
+                                    <div class="uk-form-controls">
+                                        <form:input path="startDate" cssClass="uk-input" type="date"/>
+                                    </div>
+                                </div>
 
-                        <div class="uk-width-1-2@s uk-width-1-4@m">
-                            <form:label path="groupName" cssClass="uk-form-label">
-                                <spring:message code="session.filters.groupName" />
-                            </form:label>
-                            <div class="uk-form-controls">
-                                <spring:message var="groupNamePlaceholder" code="session.filters.groupNamePlaceholder" />
-                                <form:input path="groupName" cssClass="uk-input" placeholder="${groupNamePlaceholder}" />
-                            </div>
-                        </div>
+                                <div class="uk-width-1-2@s uk-width-1-4@m">
+                                    <form:label path="endDate" cssClass="uk-form-label">
+                                        <spring:message code="session.filters.enddate"/>
+                                    </form:label>
+                                    <div class="uk-form-controls">
+                                        <form:input path="endDate" cssClass="uk-input" type="date"
+                                                    onkeydown="return false;"/>
+                                    </div>
+                                </div>
+                                <div class="uk-width-1-1 uk-margin-small-top">
+                                    <div class="filter-button-group uk-flex uk-flex-right">
+                                        <c:url var="clearUrl" value="/session"/>
 
-                        <div class="uk-width-1-2@s uk-width-1-4@m">
-                            <form:label path="startDate" cssClass="uk-form-label">
-                                <spring:message code="session.filters.startdate" />
-                            </form:label>
-                            <div class="uk-form-controls">
-                                <form:input path="startDate" cssClass="uk-input" type="date" />
-                            </div>
-                        </div>
-
-                        <div class="uk-width-1-2@s uk-width-1-4@m">
-                            <form:label path="endDate" cssClass="uk-form-label">
-                                <spring:message code="session.filters.enddate" />
-                            </form:label>
-                            <div class="uk-form-controls">
-                                <form:input path="endDate" cssClass="uk-input" type="date" onkeydown="return false;"/>
-                            </div>
-                        </div>
-
-                        <!-- Checkboxes para usuarios logueados -->
-                        <c:if test="${not empty loggedUser}">
-                            <div class="uk-width-1-1 uk-margin-small-top filter-checkbox-container">
-                                <div class="uk-grid-small uk-child-width-auto" uk-grid>
-                                    <label class="filter-checkbox-label">
-                                        <form:checkbox path="myGroups" cssClass="uk-checkbox" />
-                                        <span class="filter-checkbox-text"><spring:message code="session.filters.myGroups" /></span>
-                                    </label>
-                                    <label class="filter-checkbox-label">
-                                        <form:checkbox path="joinedGroups" cssClass="uk-checkbox" />
-                                        <span class="filter-checkbox-text"><spring:message code="session.filters.joinedGroups" /></span>
-                                    </label>
+                                        <a href="${clearUrl}"
+                                           class="uk-button filter-button filter-button-secondary accent-color uk-width-auto">
+                                            <span uk-icon="refresh"></span> <spring:message
+                                                code="session.filters.clear"/>
+                                        </a>
+                                        <button class="uk-button on-primary-color filter-button filter-button-primary uk-width-auto"
+                                                type="submit">
+                                            <span uk-icon="search"></span> <spring:message
+                                                code="session.filters.apply"/>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </c:if>
-
-                        <div class="uk-width-1-1 uk-margin-small-top">
-                            <div class="filter-button-group uk-flex uk-flex-right">
-                                <a href="${pageContext.request.contextPath}/session" class="uk-button filter-button filter-button-secondary accent-color uk-width-auto">
-                                    <span uk-icon="refresh"></span> <spring:message code="session.filters.clear" />
-                                </a>
-                                <button class="uk-button on-primary-color filter-button filter-button-primary uk-width-auto" type="submit">
-                                    <span uk-icon="search"></span> <spring:message code="session.filters.apply" />
-                                </button>
-                            </div>
-                        </div>
+                            <form:hidden path="page"/>
+                            <form:hidden path="size"/>
+                        </form:form>
                     </div>
-                </form:form>
-            </div>
-        </div>
+                </div>
 
-        <c:if test="${empty sessions}">
-            <spring:message code="session.all.noSessions" var="noSessionsMessage" />
-            <p class="no-sessions-message">
-                <span uk-icon="icon: search; ratio: 2"></span>
-                <c:out value="${noSessionsMessage}" />
-            </p>
-        </c:if>
+                <c:if test="${empty sessions}">
+                    <spring:message code="session.all.noSessions" var="noSessionsMessage"/>
+                    <p class="no-sessions-message">
+                        <span uk-icon="icon: search; ratio: 2"></span>
+                        <c:out value="${noSessionsMessage}"/>
+                    </p>
+                </c:if>
 
-        <c:if test="${not empty sessions}">
-            <div class="sessions-grid">
-                <c:forEach var="session" items="${sessions}">
-                    <s:sessionCard session="${session}" userSessions="${userSessions}"/>
-                </c:forEach>
-            </div>
-        </c:if>
+                <c:if test="${not empty sessions}">
+                    <div class="sessions-grid">
+                        <c:forEach var="session" items="${sessions}">
+                            <s:sessionCard session="${session}" userSessions="${userSessions}"/>
+                        </c:forEach>
+                    </div>
+                </c:if>
+
+                <c:if test="${not empty sessions}">
+                    <div class="pagination uk-margin-medium-top uk-flex uk-flex-center">
+                        <ul class="uk-pagination">
+                                <%-- Previous Page Link --%>
+                            <c:url var="prevUrl" value="/session">
+                                <c:param name="location"      value="${filterForm.location}"/>
+                                <c:param name="groupName"     value="${filterForm.groupName}"/>
+                                <c:param name="startDate"     value="${filterForm.startDate}"/>
+                                <c:param name="endDate"       value="${filterForm.endDate}"/>
+                                <c:param name="myGroups"      value="${filterForm.myGroups}"/>
+                                <c:param name="joinedGroups"  value="${filterForm.joinedGroups}"/>
+                                <c:param name="page"          value="${filterForm.pageOrDefault - 1}"/>
+                                <c:param name="size"          value="${filterForm.sizeOrDefault}"/>
+                            </c:url>
+                            <li class="${filterForm.pageOrDefault <= 1 ? 'uk-disabled' : ''}">
+                                <c:choose>
+                                    <c:when test="${filterForm.pageOrDefault > 1}">
+                                        <a href="${prevUrl}"><span uk-pagination-previous></span></a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span><span uk-pagination-previous></span></span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </li>
+
+                                <%-- Page Numbers --%>
+                            <c:set var="startPage" value="${Math.max(1, filterForm.pageOrDefault - 2)}" />
+                            <c:set var="endPage" value="${Math.max(5, filterForm.pageOrDefault + 2)}" />
+                            <c:set var="totalPages" value="${totalPages != null ? totalPages : (totalCount != null ? Math.ceil(totalCount / filterForm.sizeOrDefault) : 10)}" />
+                            <c:set var="endPage" value="${Math.min(endPage, totalPages)}" />
+
+                            <c:if test="${startPage > 1}">
+                                <c:url var="firstPageUrl" value="/session">
+                                    <c:param name="location"      value="${filterForm.location}"/>
+                                    <c:param name="groupName"     value="${filterForm.groupName}"/>
+                                    <c:param name="startDate"     value="${filterForm.startDate}"/>
+                                    <c:param name="endDate"       value="${filterForm.endDate}"/>
+                                    <c:param name="myGroups"      value="${filterForm.myGroups}"/>
+                                    <c:param name="joinedGroups"  value="${filterForm.joinedGroups}"/>
+                                    <c:param name="page"          value="1"/>
+                                    <c:param name="size"          value="${filterForm.sizeOrDefault}"/>
+                                </c:url>
+                                <li><a href="${firstPageUrl}">1</a></li>
+                                <c:if test="${startPage > 2}">
+                                    <li class="uk-disabled"><span>...</span></li>
+                                </c:if>
+                            </c:if>
+
+                            <c:forEach var="i" begin="${startPage}" end="${endPage}">
+                                <c:url var="pageUrl" value="/session">
+                                    <c:param name="location"      value="${filterForm.location}"/>
+                                    <c:param name="groupName"     value="${filterForm.groupName}"/>
+                                    <c:param name="startDate"     value="${filterForm.startDate}"/>
+                                    <c:param name="endDate"       value="${filterForm.endDate}"/>
+                                    <c:param name="myGroups"      value="${filterForm.myGroups}"/>
+                                    <c:param name="joinedGroups"  value="${filterForm.joinedGroups}"/>
+                                    <c:param name="page"          value="${i}"/>
+                                    <c:param name="size"          value="${filterForm.sizeOrDefault}"/>
+                                </c:url>
+                                <li class="${i == filterForm.pageOrDefault ? 'uk-active' : ''}">
+                                    <c:choose>
+                                        <c:when test="${i == filterForm.pageOrDefault}">
+                                            <span>${i}</span>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <a href="${pageUrl}">${i}</a>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </li>
+                            </c:forEach>
+
+                            <c:if test="${endPage < totalPages}">
+                                <c:if test="${endPage < totalPages - 1}">
+                                    <li class="uk-disabled"><span>...</span></li>
+                                </c:if>
+                                <c:url var="lastPageUrl" value="/session">
+                                    <c:param name="location"      value="${filterForm.location}"/>
+                                    <c:param name="groupName"     value="${filterForm.groupName}"/>
+                                    <c:param name="startDate"     value="${filterForm.startDate}"/>
+                                    <c:param name="endDate"       value="${filterForm.endDate}"/>
+                                    <c:param name="myGroups"      value="${filterForm.myGroups}"/>
+                                    <c:param name="joinedGroups"  value="${filterForm.joinedGroups}"/>
+                                    <c:param name="page"          value="${totalPages}"/>
+                                    <c:param name="size"          value="${filterForm.sizeOrDefault}"/>
+                                </c:url>
+                                <li><a href="${lastPageUrl}">${totalPages}</a></li>
+                            </c:if>
+
+                                <%-- Next Page Link --%>
+                            <c:url var="nextUrl" value="/session">
+                                <c:param name="location"      value="${filterForm.location}"/>
+                                <c:param name="groupName"     value="${filterForm.groupName}"/>
+                                <c:param name="startDate"     value="${filterForm.startDate}"/>
+                                <c:param name="endDate"       value="${filterForm.endDate}"/>
+                                <c:param name="myGroups"      value="${filterForm.myGroups}"/>
+                                <c:param name="joinedGroups"  value="${filterForm.joinedGroups}"/>
+                                <c:param name="page"          value="${filterForm.pageOrDefault + 1}"/>
+                                <c:param name="size"          value="${filterForm.sizeOrDefault}"/>
+                            </c:url>
+                            <li class="${filterForm.pageOrDefault >= totalPages || fn:length(sessions) < filterForm.sizeOrDefault ? 'uk-disabled' : ''}">
+                                <c:choose>
+                                    <c:when test="${filterForm.pageOrDefault < totalPages && fn:length(sessions) >= filterForm.sizeOrDefault}">
+                                        <a href="${nextUrl}"><span uk-pagination-next></span></a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span><span uk-pagination-next></span></span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </li>
+                        </ul>
+                    </div>
+                </c:if>
+            </li>
+            <!-- ==================== MY GROUPS ==================== -->
+            <li>
+                <c:if test="${empty myGroups}">
+                    <p class="no-sessions-message">
+                        <span uk-icon="icon: users; ratio: 2"></span>
+                        <spring:message code="session.all.noMyGroups"/>
+                    </p>
+                </c:if>
+                <c:if test="${not empty myGroups}">
+                    <div class="sessions-grid">
+                        <c:forEach var="session" items="${myGroups}">
+                            <s:sessionCard session="${session}" userSessions="${userSessions}"/>
+                        </c:forEach>
+                    </div>
+                    <c:url var="prevMyUrl"  value="/session">
+                        <c:param name="activeTab"    value="myGroups"/>
+                        <c:param name="pageMy"       value="${pageMy-1}"/>
+                        <c:param name="sizeMy"       value="${sizeMy}"/>
+                        <!-- + cualquier otro filtro que quieras mantener -->
+                    </c:url>
+                    <c:url var="nextMyUrl"  value="/session">
+                        <c:param name="activeTab"    value="myGroups"/>
+                        <c:param name="pageMy"       value="${pageMy+1}"/>
+                        <c:param name="sizeMy"       value="${sizeMy}"/>
+                        <!-- + demás filtros -->
+                    </c:url>
+                    <div class="pagination uk-margin-medium-top uk-flex uk-flex-center">
+                        <ul class="uk-pagination">
+                            <li class="${pageMy<=1?'uk-disabled':''}">
+                                <c:choose>
+                                    <c:when test="${pageMy>1}">
+                                        <a href="${prevMyUrl}"><span uk-pagination-previous></span></a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span><span uk-pagination-previous></span></span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </li>
+                            <li class="uk-active"><span>${pageMy}</span></li>
+                            <li class="${hasNextMy?'':'uk-disabled'}">
+                                <c:choose>
+                                    <c:when test="${hasNextMy}">
+                                        <a href="${nextMyUrl}"><span uk-pagination-next></span></a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span><span uk-pagination-next></span></span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </li>
+                        </ul>
+                    </div>
+                </c:if>
+            </li>
+
+            <!-- ==================== JOINED GROUPS ==================== -->
+            <li>
+                <c:if test="${empty myJoinedGroups}">
+                    <p class="no-sessions-message">
+                        <span uk-icon="icon: link; ratio: 2"></span>
+                        <spring:message code="session.all.noJoinedGroups"/>
+                    </p>
+                </c:if>
+                <c:if test="${not empty myJoinedGroups}">
+                    <div class="sessions-grid">
+                        <c:forEach var="session" items="${myJoinedGroups}">
+                            <s:sessionCard session="${session}" userSessions="${userSessions}"/>
+                        </c:forEach>
+                    </div>
+                    <c:url var="prevJoinedUrl" value="/session">
+                        <c:param name="activeTab"    value="joinedGroups"/>
+                        <c:param name="pageJoined"   value="${pageJoined-1}"/>
+                        <c:param name="sizeJoined"   value="${sizeJoined}"/>
+                        <!-- + demás filtros -->
+                    </c:url>
+                    <c:url var="nextJoinedUrl" value="/session">
+                        <c:param name="activeTab"    value="joinedGroups"/>
+                        <c:param name="pageJoined"   value="${pageJoined+1}"/>
+                        <c:param name="sizeJoined"   value="${sizeJoined}"/>
+                        <!-- + demás filtros -->
+                    </c:url>
+                    <div class="pagination uk-margin-medium-top uk-flex uk-flex-center">
+                        <ul class="uk-pagination">
+                            <li class="${pageJoined<=1?'uk-disabled':''}">
+                                <c:choose>
+                                    <c:when test="${pageJoined>1}">
+                                        <a href="${prevJoinedUrl}"><span uk-pagination-previous></span></a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span><span uk-pagination-previous></span></span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </li>
+                            <li class="uk-active"><span>${pageJoined}</span></li>
+                            <li class="${hasNextJoined?'':'uk-disabled'}">
+                                <c:choose>
+                                    <c:when test="${hasNextJoined}">
+                                        <a href="${nextJoinedUrl}"><span uk-pagination-next></span></a>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span><span uk-pagination-next></span></span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </li>
+                        </ul>
+                    </div>
+                </c:if>
+            </li>
+
+
+        </ul>
     </div>
+
 
     <!-- Invocación del modal: asigna el id y el título deseado -->
     <t:modal modalId="create-session-modal" title="Crear Grupo">
         <!-- Aquí puedes incluir tu formulario u otro contenido -->
-        <t:createSessionForm modelAttribute="sessionCreateForm" />
+        <t:createSessionForm modelAttribute="sessionCreateForm"/>
     </t:modal>
 
     <c:if test="${openModal == true}">
         <script>
-            document.addEventListener('DOMContentLoaded', function() {
+            document.addEventListener('DOMContentLoaded', function () {
                 openModal('create-session-modal');
             });
         </script>
@@ -230,36 +411,34 @@
 </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const toggleBtn = document.getElementById('toggle-filters-btn');
-        const filtersContainer = document.getElementById('filters-container');
-        const filtersText = document.getElementById('filters-text');
-        const showFiltersText = '<spring:message code="session.filters.show" />';
-        const hideFiltersText = '<spring:message code="session.filters.hide" />';
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1) Buscamos si vino un activeTab en la URL
+        const params    = new URLSearchParams(window.location.search);
+        const activeTab = params.get('activeTab'); // puede ser 'myGroups', 'joinedGroups' o null
 
-        toggleBtn.addEventListener('click', function() {
-            if (filtersContainer.style.display === 'none') {
-                filtersContainer.style.display = 'block';
-                filtersText.textContent = hideFiltersText;
-            } else {
-                filtersContainer.style.display = 'none';
-                filtersText.textContent = showFiltersText;
-            }
-        });
+        if (activeTab) {
+            // 2) Calculamos el índice de la pestaña: 0 = All, 1 = My, 2 = Joined
+            const idx = activeTab === 'myGroups'      ? 1
+                : activeTab === 'joinedGroups'  ? 2
+                    : 0;
 
-        // Si se ha enviado un filtro, mostrar la sección automáticamente
-        if (window.location.search.includes('location=') ||
-            window.location.search.includes('groupName=') ||
-            window.location.search.includes('startDate=') ||
-            window.location.search.includes('endDate=') ||
-            window.location.search.includes('myGroups=') ||
-            window.location.search.includes('joinedGroups=')) {
-            filtersContainer.style.display = 'block';
-            filtersIcon.setAttribute('uk-icon', 'icon: chevron-up');
-            filtersText.textContent = hideFiltersText;
+            // 3) Pedimos a UIkit que muestre esa pestaña
+            const tab = UIkit.tab(document.querySelector('ul[uk-tab]'));
+            tab.show(idx);
+        }
+
+        // (Opcional) tu código para toggle de filtros…
+        const toggleBtn       = document.getElementById('toggle-filters-btn');
+        const filtersContainer= document.getElementById('filters-container');
+        if (toggleBtn && filtersContainer) {
+            toggleBtn.addEventListener('click', () => {
+                filtersContainer.style.display =
+                    filtersContainer.style.display === 'none' ? 'block' : 'none';
+            });
         }
     });
 </script>
+
 
 </body>
 

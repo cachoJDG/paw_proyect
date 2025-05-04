@@ -19,6 +19,8 @@ public interface EventsDao {
 
     Integer getPlayersJoined(long sessionId);
 
+    int countParticipants(long eventId);
+
     void addUserToEvent(long eventId, UUID userId, Sports sports);
 
     void addUserToEvent(long eventId, UUID uId);
@@ -29,19 +31,19 @@ public interface EventsDao {
 
     Optional<Events> getEvent(long eventId);
 
-    boolean saveTeams(long eventId, Map<Integer,List<UUID>> teams);
+    boolean saveTeams(long eventId, Map<Integer, List<UUID>> teams);
 
     void saveTeams(long eventId, Map<Integer, List<UUID>> teams, Sports sports);
 
-    boolean saveTennisTeams(long eventId, Map<Integer,List<UUID>> teams);
+    boolean saveTennisTeams(long eventId, Map<Integer, List<UUID>> teams);
 
-    void saveTennisStats(long eventId, UUID userId, Integer set1, Integer set2, Integer set3, Integer set4, Integer set5, int aces, int doubleFaults, int team);
+    void saveTennisPlayerStats(long eventId, UUID userId, Integer set1, Integer set2, Integer set3, Integer set4, Integer set5, int aces, int doubleFaults, int team);
 
     Map<Integer, List<User>> getTeams(long eventId);
 
     Map<Integer, List<User>> getTeams(long eventId, Sports sports);
 
-    Map<Integer,List<User>> getTeamsTennis(long eventId);
+    Map<Integer, List<User>> getTeamsTennis(long eventId);
 
     List<UserWithStats<? extends EventStat>> getEventUsersWithStats(long eventId, Sports sports);
 
@@ -54,7 +56,7 @@ public interface EventsDao {
 
     List<UserWithStats<EventStat>> getEventStatsWithUsers(long eventId, Sports sports);
 
-    void savePlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
+    void saveFootballPlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 
     boolean isInTennisEvent(long eventId, UUID userId);
 
@@ -63,4 +65,16 @@ public interface EventsDao {
     Map<Long, Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
 
     List<TennisEventStat> getTennisInfo(long eventId);
+
+    void editEvent(long eventId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants);
+
+    void cancelEvent(long sessionId, long eventId);
+
+    void finishScheduledEvents();
+
+    void finishEvent(long sessionId, long eventId);
+
+    void setAlreadyUploaded(long eventId);
+
+
 }

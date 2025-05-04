@@ -3,53 +3,69 @@ package ar.edu.itba.paw.webapp.form;
 import javax.validation.constraints.Min;
 import java.util.UUID;
 
-public class FStatsForm {
-    private UUID userId;
+public class FStatsForm extends SportStatForm{
+
     @Min(value=0, message = "Los goles no pueden ser negativos")
-    private int goals;
+    private Integer goals;
     @Min(value=0, message = "Las asistencias no pueden ser negativas")
-    private int assists;
+    private Integer assists;
 
-    private int team;
 
-    private String card_status; // 'none', 'yellow', 'red'
+
+    private String cardStatus; // 'none', 'yellow', 'red'
     @Min(value = 0, message = "Los minutos jugados no pueden ser negativos")
-    private int minutes_played; // minutos en cancha
+    private Integer minutesPlayed; // minutos en cancha
 
-    public int getGoals() {
+
+    /// TODO reusar bien los constructores
+    public FStatsForm() {
+        super();
+        this.goals = 0;
+        this.assists = 0;
+        this.cardStatus = "none";
+        this.minutesPlayed = 0;
+    }
+//    public FStatsForm(final UUID userId, final Integer goals, final Integer assists, final Integer team,
+//                      final String cardStatus, final Integer minutesPlayed){
+//        this.userId = userId;
+//        this.goals = goals;
+//        this.assists = assists;
+//        this.team = team;
+//        this.cardStatus = cardStatus;
+//        this.minutesPlayed = minutesPlayed;
+//    }
+//    public FStatsForm(final UUID userId){
+//        this.userId = userId;
+//        this.goals = 0;
+//        this.assists = 0;
+//        this.team = 0;
+//        this.cardStatus = "none";
+//        this.minutesPlayed = 0;
+//    }
+
+    public Integer getGoals() {
         return goals;
     }
-    public void setGoals(int goals) {
+    public void setGoals(Integer goals) {
         this.goals = goals;
     }
-    public int getAssists() {
+    public Integer getAssists() {
         return assists;
     }
-    public void setAssists(int assits) {
+    public void setAssists(Integer assits) {
         this.assists = assits;
     }
-    public int getTeam() {
-        return team;
+    public String getCardStatus() {
+        return cardStatus;
     }
-    public void setTeam(int team) {
-        this.team = team;
+    public void setCardStatus(String cardStatus) {
+        this.cardStatus = cardStatus;
     }
-    public String getCard_status() {
-        return card_status;
+    public Integer getMinutesPlayed() {
+        return minutesPlayed;
     }
-    public void setCard_status(String card_status) {
-        this.card_status = card_status;
+    public void setMinutesPlayed(Integer minutes_played) {
+        this.minutesPlayed = minutes_played;
     }
-    public int getMinutes_played() {
-        return minutes_played;
-    }
-    public void setMinutes_played(int minutes_played) {
-        this.minutes_played = minutes_played;
-    }
-    public UUID getUserId() {
-        return userId;
-    }
-    public void setUserId(UUID user_id) {
-        this.userId = user_id;
-    }
+
 }

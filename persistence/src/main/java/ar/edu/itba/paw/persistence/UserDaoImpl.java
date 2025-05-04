@@ -40,10 +40,10 @@ public class UserDaoImpl implements UserDao {
 
     //Should receive all fields (password... y toda la bola)
     @Override
-    public Optional<User> create(final String username, final String password) {
+    public Optional<User> create(final String username, final String password, String language) {
 
         Optional<User> u = findByUsername(username);
-        if(u.isPresent()){
+        if (u.isPresent()){
             return Optional.empty();
         }
         // Generate UUID in Java code instead of relying on database
@@ -52,19 +52,47 @@ public class UserDaoImpl implements UserDao {
         Map<String, Object> values = Map.of(
                 "mail", username,
                 "password", password,
-                "u_id", userId.toString()
+                "u_id", userId.toString(),
+                "u_language", language
         );
         // Execute insert with explicit UUID
         insertUser.execute(values);
 
         // Return the new user with the UUID we generated
-        return Optional.of(new User(username, userId, password, null, null, null, null, null, 0));
-
-
+        return Optional.of(new User(username, userId, password, null, null, null, null, language, 0));
     }
 
+    @Override
+    public Optional<User> createInvitedUser(String name, String email) {
+        if (findByUsername(email).isPresent()) {
+            return Optional.empty();
+        }
+        UUID id = UUID.randomUUID();
+        // valores mínimos para un invitado
+        Map<String,Object> values = Map.of(
+                "mail",       email,
+                "firstname",   name,
+                "password",   "",
+                "u_id",       id.toString(),
+                "u_language", "en",
+                "is_guest",   true
+        );
+        insertUser.execute(values);
 
 
+
+        return Optional.of(new User(
+                email,
+                id,
+                "",
+                name,
+                null,
+                null,
+                null,
+                "en",
+                0
+        ));
+    }
 
     @Override
     public Optional<User> findById(final UUID id) {
@@ -92,6 +120,7 @@ public class UserDaoImpl implements UserDao {
         }
 
     }
+
     // Update sin password
     @Override
     public boolean updateUserDetailsWithoutPassword(UUID id,
@@ -126,7 +155,12 @@ public class UserDaoImpl implements UserDao {
         } catch (Exception e) {
             return false;
         }
+    }
 
+    public String getLanguage(UUID id) {
+        String sql = "SELECT u_language FROM user_accounts WHERE u_id = ?";
+        String userLanguage = jdbcTemplate.queryForObject(sql, new Object[]{id}, String.class);
+        return userLanguage;
     }
 
 }

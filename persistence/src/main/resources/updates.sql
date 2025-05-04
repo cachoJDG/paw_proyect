@@ -21,6 +21,71 @@ SET participants = (
 ) where participants = 0;
 COMMIT;
 
-
-
 ----- Sprint 3 -----
+
+ALTER TABLE event_futbol_stats DROP CONSTRAINT IF EXISTS event_futbol_stats_u_id_fkey;
+ALTER TABLE event_futbol_stats DROP CONSTRAINT IF EXISTS event_futbol_stats_ev_id_fkey;
+
+ALTER TABLE event_tennis_stats DROP CONSTRAINT IF EXISTS event_tennis_stats_ev_id_fkey;
+ALTER TABLE event_tennis_stats DROP CONSTRAINT IF EXISTS event_tennis_stats_u_id_fkey;
+
+ALTER TABLE event_futbol_stats
+    ADD CONSTRAINT event_futbol_stats_ev_id_fkey FOREIGN KEY (ev_id) REFERENCES event_sport(ev_id) ON DELETE CASCADE;
+
+ALTER TABLE event_futbol_stats
+    ADD CONSTRAINT event_futbol_stats_u_id_fkey FOREIGN KEY (u_id) REFERENCES user_accounts(u_id) ON DELETE CASCADE;
+
+ALTER TABLE event_tennis_stats
+    ADD CONSTRAINT event_tennis_stats_ev_id_fkey FOREIGN KEY (ev_id) REFERENCES event_sport(ev_id) ON DELETE CASCADE;
+
+ALTER TABLE event_tennis_stats
+    ADD CONSTRAINT event_tennis_stats_u_id_fkey FOREIGN KEY (u_id) REFERENCES user_accounts(u_id) ON DELETE CASCADE;
+
+
+
+ALTER TABLE event_sport
+    ADD COLUMN already_uploaded BOOLEAN DEFAULT FALSE;
+
+UPDATE event_sport es
+    SET already_uploaded = TRUE where (es.finished = true AND win_team != 0) or EXISTS(
+        SELECT 1 from event_futbol_stats eft
+        WHERE eft.ev_id = es.ev_id AND eft.already_uploaded = TRUE
+        UNION SELECT 1 from event_tennis_stats ets
+        WHERE ets.ev_id = es.ev_id AND ets.already_uploaded = TRUE
+);
+
+ALTER TABLE event_futbol_stats
+    DROP COLUMN IF EXISTS already_uploaded;
+
+ALTER TABLE event_tennis_stats
+    DROP COLUMN IF EXISTS already_uploaded;
+
+UPDATE sport_session
+SET location = '-'
+WHERE location NOT IN (
+                       'Almagro', 'Balvanera', 'Barracas', 'Belgrano', 'Boedo', 'Caballito',
+                       'Chacarita', 'Coghlan', 'Colegiales', 'Constitución', 'Flores', 'Floresta',
+                       'La Boca', 'La Paternal', 'Liniers', 'Mataderos', 'Monte Castro', 'Montserrat',
+                       'Nueva Pompeya', 'Núñez', 'Palermo', 'Parque Avellaneda', 'Parque Chacabuco',
+                       'Parque Chas', 'Parque Patricios', 'Puerto Madero', 'Recoleta', 'Retiro',
+                       'Saavedra', 'San Cristóbal', 'San Nicolás', 'San Telmo', 'Vélez Sarsfield',
+                       'Versalles', 'Villa Crespo', 'Villa del Parque', 'Villa Devoto',
+                       'Villa General Mitre', 'Villa Lugano', 'Villa Luro', 'Villa Ortúzar',
+                       'Villa Pueyrredón', 'Villa Real', 'Villa Riachuelo', 'Villa Santa Rita',
+                       'Villa Soldati', 'Villa Urquiza'
+    );
+
+ALTER TABLE sport_session DROP COLUMN IF EXISTS current_participants;
+
+
+--          Quiero que las personas que ya hicieron login antes y no estaba el tomar un idioma pasen a tomar ingles
+BEGIN;
+UPDATE user_accounts
+SET u_language = 'en'
+WHERE u_language IS NULL
+   OR TRIM(u_language) = '';
+COMMIT;
+
+
+ALTER TABLE user_accounts
+    ADD COLUMN is_guest BOOLEAN DEFAULT FALSE;

@@ -18,6 +18,8 @@ public interface EventsService {
 
     boolean isInEvent(long eventId, UUID userId);
 
+    void addParticipantsToEvent(long eventId, List<UUID> uIds, Sports sport);
+
     Integer getPlayersJoined(long sessionId);
 
     String getEventLocation(long eventId);
@@ -26,7 +28,6 @@ public interface EventsService {
 
     void addUserToEvent(long eventId, UUID uId, Sports sports);
 
-    void addUserToEvent(long eventId, UUID uId);
 
     void addUserToEvent(long eventId, long sessionId, UUID uId);
 
@@ -36,6 +37,8 @@ public interface EventsService {
 
     //<T> boolean saveTeams(long eventId, List<T> teams, Function<T,Integer> mapper);
     Map<Integer, List<User>> getTeams(long eventId);
+
+    Map<Integer, List<User>> getTeams(long eventId, long sessionId);
 
     List<UserWithStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId);
 
@@ -49,28 +52,37 @@ public interface EventsService {
 
     Map<Integer, List<UserWithStats<? extends EventStat>>> getTeamsWithStats(long eventId, Sports sports);
 
-    void savePlayerStats(long eventId,UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
+    void saveFootballPlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 
-    void saveTennisPlayerStats(long eventId,
-                               List<String> userIds,
-                               List<Integer> set1GamesWon,
-                               List<Integer> set2GamesWon,
-                               List<Integer> set3GamesWon,
-                               List<Integer> set4GamesWon,
-                               List<Integer> set5GamesWon,
-                               List<Integer> aces,
-                               List<Integer> doubleFaults,
-                               List<Integer> teams);
+    void saveTennisPlayerStats(long eventId,List<TennisEventStat> stats,int winTeam);
+
+    void saveFootballPlayerStats(long eventId,List<FootballEventStat> stats, int winTeam);
+
+
+
+    void saveTennisPlayerStats(long evId, UUID userId, int aces, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int doubleFaults, int team);
 
     void saveWinningTeam(long eventId, int winner);
 
     Optional<Events> getEventDetails(long eventId);
 
-    TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId, Sports sports);
+    TeamAssignment buildTeamAssignment(long eventId, long sessionId);
 
-    TeamAssignment buildTeamAssignmentWithTeams(long eventId, UUID currentUserId, Sports sports);
+    TeamAssignment buildTeamAssignmentWithTeams(long eventId, long sessionId);
 
     Map<Long,Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
     List<TennisEventStat> getTennisData(long eventId);
+
+    void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId);
+
+    void editEvent(long eventId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants);
+
+    void cancelEvent(long sessionId,long eventId);
+
+    void finishScheduledEvents();
+
+    void setAlreadyUploaded(long eventId);
+
+    void finishEvent(long sessionId, long eventId);
 }
 

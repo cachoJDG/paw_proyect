@@ -13,9 +13,9 @@ public class TennisEventStat extends EventStat {
     private int double_faults;
 
 
-    public TennisEventStat(long ev_id, UUID u_id, Integer set_1_games_won, Integer set_2_games_won, Integer set_3_games_won, Integer set_4_games_won, Integer set_5_games_won, int aces, int double_faults, int team, boolean already_uploaded) {
+    public TennisEventStat(long ev_id, UUID u_id, Integer set_1_games_won, Integer set_2_games_won, Integer set_3_games_won, Integer set_4_games_won, Integer set_5_games_won, int aces, int double_faults, int team) {
 
-        super(ev_id, u_id, team, already_uploaded);
+        super(ev_id, u_id, team);
         this.set_1_games_won = set_1_games_won;
         this.set_2_games_won = set_2_games_won;
         this.set_3_games_won = set_3_games_won;

@@ -43,6 +43,7 @@ public interface SessionDao {
 
     List<UserWithSessionStats<SessionTennisStats>> getSessionTennisStatsWithUser(long sessionId);
 
-    List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup);
+    List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup, int page, int pagesize);
 
+    void deleteSession(long sessionId);
 }

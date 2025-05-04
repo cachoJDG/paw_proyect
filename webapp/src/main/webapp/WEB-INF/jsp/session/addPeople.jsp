@@ -9,6 +9,7 @@
 <head>
     <meta charset="UTF-8"/>
     <title><spring:message code="invite.users.title"/></title>
+    <jsp:include page="/WEB-INF/fragments/head.jsp"/>
 
     <link rel="stylesheet" href="<c:url value='/css/global.css'/>"/>
     <link rel="stylesheet" href="<c:url value='/css/Layout/header.css'/>"/>
@@ -21,8 +22,6 @@
 </head>
 <body>
 <l:header user="${loggedUser}"/>
-
-
 
 <div class="uk-container uk-margin-large-top">
 

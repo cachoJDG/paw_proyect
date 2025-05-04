@@ -5,9 +5,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.cglib.core.Local;
 import org.springframework.context.MessageSource;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -23,7 +21,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
+import java.sql.Timestamp;
 import java.util.Locale;
 
 @Service
@@ -62,18 +60,16 @@ public class MailServiceImpl implements MailService {
 
     @Override
     @Async
-    public void sendWelcomeEmail(String to, String username, Locale locale) {
+    public void sendWelcomeEmail(String to, Locale locale) {
         try {
-
             final Context context = new Context(locale);
-            context.setVariable("username", username);
             context.setVariable("email", to);
             context.setVariable("emailCss", emailCss);
             context.setVariable("baseUrl", baseUrl);
 
             context.setVariable("welcomeTitle", messageSource.getMessage("welcome.email.title", null, locale));
             context.setVariable("welcomeGreeting",
-                    messageSource.getMessage("welcome.email.greeting", new Object[] { username }, locale));
+                    messageSource.getMessage("welcome.email.greeting", new Object[] { to }, locale));
             context.setVariable("welcomeThankyou", messageSource.getMessage("welcome.email.thankyou", null, locale));
             context.setVariable("welcomeAccountCreated",
                     messageSource.getMessage("welcome.email.account.created", new Object[] { to }, locale));
@@ -100,9 +96,6 @@ public class MailServiceImpl implements MailService {
             message.setSubject(messageSource.getMessage("welcome.email.title", null, locale));
             message.setText(htmlContent, true);
 
-            ClassPathResource logoResource = new ClassPathResource("images/logo.png");
-            message.addInline("logo", logoResource);
-
             mailSender.send(mimeMessage);
 
         } catch (MessagingException e) {
@@ -114,11 +107,14 @@ public class MailServiceImpl implements MailService {
 
     @Override
     @Async
-    public void sendNewMemberEmail(String to, String newMember, Locale locale) {
+    public void sendNewMemberEmail(String to, String newMember, String groupName, String location, Long sessionId, Locale locale) {
         try {
             final Context context = new Context(locale);
             context.setVariable("creatorMail", to);
             context.setVariable("competitorMail", newMember);
+            context.setVariable("groupName", groupName);
+            context.setVariable("location", location);
+            context.setVariable("sessionId", sessionId);
             context.setVariable("emailCss", emailCss);
             context.setVariable("baseUrl", baseUrl);
 
@@ -129,6 +125,7 @@ public class MailServiceImpl implements MailService {
                     messageSource.getMessage("member.email.goodnews", null, locale));
             context.setVariable("newMemberNewmember",
                     messageSource.getMessage("member.email.newmember", new Object[] { newMember }, locale));
+            context.setVariable("newMemberGroupName", messageSource.getMessage("member.email.group.details", new Object[] { groupName, location }, locale));
             context.setVariable("newMemberViewSessions",
                     messageSource.getMessage("member.email.view.sessions", null, locale));
             context.setVariable("newMemberViewSessionsButton",
@@ -145,9 +142,6 @@ public class MailServiceImpl implements MailService {
             message.setSubject(messageSource.getMessage("member.email.title", null, locale));
             message.setText(htmlContent, true);
 
-            ClassPathResource logoResource = new ClassPathResource("images/logo.png");
-            message.addInline("logo", logoResource);
-
             mailSender.send(mimeMessage);
 
         } catch (MessagingException e) {
@@ -159,11 +153,12 @@ public class MailServiceImpl implements MailService {
 
     @Override
     @Async
-    public void sendNewEventEmail(String to, String eventLocation, LocalDateTime eventDate, int maxPlayers,
-            Long sessionId, Locale locale) {
+    public void sendNewEventEmail(String to, String groupName, String eventLocation, Timestamp eventDate, int maxPlayers,
+                                  Long sessionId, Locale locale) {
         try {
             final Context context = new Context(locale);
             context.setVariable("competitor", to);
+            context.setVariable("groupName", groupName);
             context.setVariable("eventLocation", eventLocation);
             context.setVariable("eventDate", eventDate);
             context.setVariable("maxPlayers", maxPlayers);
@@ -174,7 +169,7 @@ public class MailServiceImpl implements MailService {
             context.setVariable("newEventTitle", messageSource.getMessage("newevent.email.title", null, locale));
             context.setVariable("newEventGreeting",
                     messageSource.getMessage("newevent.email.greeting", new Object[] { to }, locale));
-            context.setVariable("newEventNewEvent", messageSource.getMessage("newevent.email.new.event", null, locale));
+            context.setVariable("newEventNewEvent", messageSource.getMessage("newevent.email.new.event", new Object[] { groupName }, locale));
             context.setVariable("newEventEventDetails",
                     messageSource.getMessage("newevent.email.event.details", null, locale));
             context.setVariable("newEventLocation",
@@ -198,9 +193,6 @@ public class MailServiceImpl implements MailService {
             message.setTo(to);
             message.setSubject(messageSource.getMessage("newevent.email.title", null, locale));
             message.setText(htmlContent, true);
-
-            ClassPathResource logoResource = new ClassPathResource("images/logo.png");
-            message.addInline("logo", logoResource);
 
             mailSender.send(mimeMessage);
 
@@ -248,9 +240,6 @@ public class MailServiceImpl implements MailService {
             message.setSubject(messageSource.getMessage("stats.email.title", null, locale));
             message.setText(htmlContent, true);
 
-            ClassPathResource logoResource = new ClassPathResource("images/logo.png");
-            message.addInline("logo", logoResource);
-
             mailSender.send(mimeMessage);
 
         } catch (MessagingException e) {
@@ -284,9 +273,6 @@ public class MailServiceImpl implements MailService {
             message.setTo(to);
             message.setSubject(messageSource.getMessage("password.change.email.title", null, locale));
             message.setText(htmlContent, true);
-
-            ClassPathResource logoResource = new ClassPathResource("images/logo.png");
-            message.addInline("logo", logoResource);
 
             mailSender.send(mimeMessage);
 

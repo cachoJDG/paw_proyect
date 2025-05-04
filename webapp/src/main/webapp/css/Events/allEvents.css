@@ -45,6 +45,11 @@ body {
     align-self: flex-end;
 }
 
+.uk-badge {
+    background: #576ca8 !important;
+    color: #f5f3f5 !important;
+}
+
 .players-badge{
     width: 100px !important;
     height: 50px !important;
@@ -122,4 +127,75 @@ body {
         bottom: 20px;
         right: 20px;
     }
+}
+
+/* Estilos para el componente lateral */
+.uk-progress {
+    height: 15px;
+    background-color: #f0f0f0;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.uk-progress-bar {
+    height: 100%;
+    background-color: #576ca8;
+    border-radius: 10px;
+}
+
+.on-primary-color {
+    color: #f5f3f5 !important;
+}
+
+.accent-bg-color {
+    background-color: #576ca8 !important;
+}
+
+.text-primary-color {
+    color: #1b264f !important;
+}
+
+
+/* Estilos para el botón de ver equipos */
+.view-teams-btn {
+    background-color: transparent;
+    color: #1b264f;
+    border: 1px solid #ddd;
+    transition: background-color 0.2s ease;
+    padding: 0 10px;
+    min-width: 120px;
+    text-align: center;
+    border-radius: 15px!important;
+
+}
+
+.view-teams-btn:hover {
+    background-color: #e0e0e0;
+    color: #1b264f;
+    text-decoration: none;
+    border-radius: 15px;
+    transform: scale(1.02);
+    transition: all 0.2s ease;
+}
+
+
+.uk-button-group .already-joined-btn {
+    flex-grow: 2;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.uk-button-group .view-teams-btn {
+    flex-grow: 1;
+}
+
+/* Estilos específicos para la tarjeta de eventos */
+.event-card-actions .uk-button-group {
+    margin: 0;
+    width: 100%;
+}
+
+.event-card-actions {
+    display: flex;
+    flex-direction: column;
 }

@@ -65,10 +65,10 @@
                                         <td><c:out value="${stat.event.assists}"/></td>
                                         <td>
                                             <c:choose>
-                                                <c:when test="${stat.event.card_status == 'yellow'}">
+                                                <c:when test="${stat.event.cardStatus == 'yellow'}">
                                                     <span class="uk-label" style="background-color: #FFD700;">T</span>
                                                 </c:when>
-                                                <c:when test="${stat.event.card_status == 'red'}">
+                                                <c:when test="${stat.event.cardStatus == 'red'}">
                                                     <span class="uk-label" style="background-color: #FF0000;">T</span>
                                                 </c:when>
 <%--                                                <c:otherwise>--%>
@@ -76,7 +76,7 @@
 <%--                                                </c:otherwise>--%>
                                             </c:choose>
                                         </td>
-                                        <td><c:out value="${stat.event.minutes_played}"/></td>
+                                        <td><c:out value="${stat.event.minutesPlayed}"/></td>
                                     </tr>
                                 </c:forEach>
 
@@ -88,10 +88,10 @@
                                         <td><c:out value="${stat.event.assists}"/></td>
                                         <td>
                                             <c:choose>
-                                                <c:when test="${stat.event.card_status == 'yellow'}">
+                                                <c:when test="${stat.event.cardStatus == 'yellow'}">
                                                     <span class="uk-label" style="background-color: #FFD700;">T</span>
                                                 </c:when>
-                                                <c:when test="${stat.event.card_status == 'red'}">
+                                                <c:when test="${stat.event.cardStatus == 'red'}">
                                                     <span class="uk-label" style="background-color: #FF0000;">T</span>
                                                 </c:when>
 <%--                                                <c:otherwise>--%>
@@ -99,7 +99,7 @@
 <%--                                                </c:otherwise>--%>
                                             </c:choose>
                                         </td>
-                                        <td><c:out value="${stat.event.minutes_played}"/></td>
+                                        <td><c:out value="${stat.event.minutesPlayed}"/></td>
                                     </tr>
                                 </c:forEach>
                                 </tbody>

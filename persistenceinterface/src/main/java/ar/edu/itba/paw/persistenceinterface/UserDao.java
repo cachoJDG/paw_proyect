@@ -7,7 +7,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface UserDao {
-    Optional<User> create(final String username, final String password);
+    Optional<User> create(final String username, final String password, String language);
+
+    Optional<User> createInvitedUser(final String fullName, final String email);
+
    Optional<User> findById(final UUID id);
 
     Optional<User> findByUsername(String username);
@@ -17,4 +20,6 @@ public interface UserDao {
     boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String gender, String language);
 
     boolean updatePassword(UUID id, String encode);
+
+    String getLanguage(UUID id);
 }
