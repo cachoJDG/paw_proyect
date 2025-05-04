@@ -22,15 +22,13 @@ public class EventsServiceImpl implements EventsService {
     private final EventsDao eventsDao;
     private final SessionService sessionService;
     private final UserService userService;
+    private final TeamAssignmentBuilder builder;
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsServiceImpl.class);
 
 
-    /// TODO no se usa el currentUserId
     @Override
-    public TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId, Sports sports) {
-        Map<Integer,List<User>> teams;
-        teams = eventsDao.getTeams(eventId,sports);
-        return new TeamAssignment(teams.get(1), teams.get(2), teams.get(0));
+    public TeamAssignment buildTeamAssignment(long eventId, long sessionId) {
+        return builder.buildBase(eventId, sessionId);
     }
 
     static class PlayerInfo {
@@ -40,67 +38,8 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public TeamAssignment buildTeamAssignmentWithTeams(long eventId,
-                                                       UUID currentUserId,
-                                                       Sports sports) {
-
-        /* 1) Jugadores actuales */
-        Map<Integer, List<User>> persistedTeams = eventsDao.getTeams(eventId, sports);
-
-        List<User> allUsers = new ArrayList<>();
-        persistedTeams.values().forEach(team -> {
-            if (team != null) allUsers.addAll(team);
-        });
-
-        /* 2) Stats de la sesión */
-        List<SessionFootballStats> statsList = eventsDao.getSessionFootballStatsByEvent(eventId);
-        Map<UUID, SessionFootballStats> statsMap = statsList.stream()
-                .collect(Collectors.toMap(SessionFootballStats::getU_id, s -> s));
-
-
-        List<PlayerInfo> players = allUsers.stream()
-                .map(u -> new PlayerInfo(u,
-                        Optional.ofNullable(statsMap.get(u.getU_id()))
-                                .map(SessionFootballStats::getSkillScore)
-                                .orElse(0.0)))
-                .sorted((a, b) -> Double.compare(b.score, a.score))   // desc
-                .collect(Collectors.toList());
-
-        /* 4) Balanceo y retorno */
-        return computeBalancedTeams(players);
-    }
-
-    /* =========================================================================
-     * Auxiliar – balancea equipos con igual cantidad; si impar, peor a unassigned
-     * ========================================================================= */
-    private static TeamAssignment computeBalancedTeams(List<PlayerInfo> players) {
-
-        List<User> unassigned = new ArrayList<>();
-
-        // Si es impar, sacamos al último (peor score) y lo dejamos sin asignar
-        if (players.size() % 2 != 0) {
-            unassigned.add(players.remove(players.size() - 1).user);
-        }
-
-        int teamSize = players.size() / 2;
-        List<User> team1 = new ArrayList<>(teamSize);
-        List<User> team2 = new ArrayList<>(teamSize);
-        double score1 = 0, score2 = 0;
-
-        for (PlayerInfo p : players) {
-            boolean team1Full = team1.size() >= teamSize;
-            boolean team2Full = team2.size() >= teamSize;
-
-            if (!team1Full && (team2Full || score1 <= score2)) {
-                team1.add(p.user);
-                score1 += p.score;
-            } else {                              // team2 tiene menos o team1 lleno
-                team2.add(p.user);
-                score2 += p.score;
-            }
-        }
-
-        return new TeamAssignment(team1, team2, unassigned);
+    public TeamAssignment buildTeamAssignmentWithTeams(long eventId, long sessionId) {
+        return builder.buildFull(eventId, sessionId);
     }
 
 
@@ -117,10 +56,11 @@ public class EventsServiceImpl implements EventsService {
 
 
     @Autowired
-    public EventsServiceImpl(final EventsDao eventsDao, UserService userService, SessionService sessionService) {
+    public EventsServiceImpl(final EventsDao eventsDao, UserService userService, SessionService sessionService, TeamAssignmentBuilder builder) {
         this.eventsDao = eventsDao;
         this.userService = userService;
         this.sessionService = sessionService;
+        this.builder = builder;
     }
 
     @Override

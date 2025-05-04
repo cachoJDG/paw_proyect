@@ -21,6 +21,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 @Controller
@@ -195,13 +196,19 @@ public class EventsController {
         Optional<PawAuthUser> loggedUserOpt = WebappUtils.getOptionalLoggedUser();
         TeamAssignment ta = null;
         TeamAssignment taWithTeams = null;
+        mav.addObject("addParticipantsForm", new AddParticipantsForm());
+        mav.addObject("addParticipantsPath",
+                String.format("/session/%d/events/%d/addParticipants", sessionId, eventId));
+
+        List<User> unSelected = sessionService.getSessionParticipantsNotInMatch(sessionId, eventId);
+        mav.addObject("unSelected", unSelected);
 
         Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
         if (detailsOpt.isPresent() && loggedUserOpt.isPresent()) {
-            Session session = detailsOpt.get().getSession();
-            UUID userId = loggedUserOpt.get().getU_id();
-            ta = eventsService.buildTeamAssignment(eventId,userId, session.getSport());
-            taWithTeams = eventsService.buildTeamAssignmentWithTeams(eventId,userId, session.getSport());
+//            Session session = detailsOpt.get().getSession();
+//            UUID userId = loggedUserOpt.get().getU_id();
+            ta = eventsService.buildTeamAssignment(eventId, sessionId);
+            taWithTeams = eventsService.buildTeamAssignmentWithTeams(eventId, sessionId);
         }
 
         loggedUserOpt.flatMap(user -> userService.findUserById(user.getU_id()))
@@ -213,6 +220,8 @@ public class EventsController {
         eventsService.getEventDetails(eventId)
                 .ifPresent(e -> mav.addObject("event", e));
 
+
+
         if (ta != null) {
             mav.addObject("team1", ta.getTeam1());
             mav.addObject("team2", ta.getTeam2());
@@ -220,6 +229,9 @@ public class EventsController {
             mav.addObject("team1WithStats", taWithTeams.getTeam1());
             mav.addObject("team2WithStats", taWithTeams.getTeam2());
             mav.addObject("unasignedWithStats", taWithTeams.getUnassigned());
+
+            List<User> all = sessionService.getSessionParticipantsNotInMatch(sessionId, eventId);
+            mav.addObject("notAssignedParticipants", all);
         }
 
         eventsService.getEventDetails(eventId).ifPresent(e -> mav.addObject("event", e));
@@ -258,8 +270,6 @@ public class EventsController {
     @RequestMapping(value = "/{eventId}/saveTeams", method = RequestMethod.POST)
     public ModelAndView saveTeams(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
             @RequestParam("assignments") List<String> assignments) {
-        // assignments llega con la pinta ["1:teamA", "2:unassigned", "3:teamB"]
-
 
         Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
         if (detailsOpt.isPresent()) {
@@ -267,7 +277,7 @@ public class EventsController {
             eventsService.saveTeams(eventId, assignments, WebappUtils.getTeamsMapper(), session.getSport());
         }
 
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/assignTeams");
     }
 
     @RequestMapping(value = "/create", method = RequestMethod.GET)

@@ -142,10 +142,7 @@
 <body>
 
 <l:header user="${loggedUser}" />
-
 <div style="height: 50px;"></div>
-
-
 
 <div class="container">
 
@@ -159,6 +156,77 @@
         <h1 class="session-title uk-margin-auto">
             <c:out value="${s_name}"/>
         </h1>
+    </div>
+
+    <button
+            class="uk-button uk-button-primary uk-position-fixed uk-position-bottom-right uk-margin-medium-right uk-margin-medium-bottom uk-box-shadow-large"
+            style="border-radius: 50%; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; background-color: #1b264f; transition: all 0.3s ease;"
+            onmouseover="this.style.transform='scale(1.1)'; this.style.backgroundColor='#4caf50';"
+            onmouseout="this.style.transform='scale(1)'; this.style.backgroundColor='#1b264f';"
+            type="button"
+            uk-icon="icon: plus; ratio: 1.5"
+            uk-toggle="target: #addParticipantsModal">
+    </button>
+
+    <!-- Improved Modal for Unassigned Participants -->
+    <c:url value="${addParticipantsPath}" var="addParticipantsUrl"/>
+
+    <div id="addParticipantsModal" uk-modal>
+        <div class="uk-modal-dialog uk-modal-body">
+            <h2 class="uk-modal-title">
+                <spring:message code="event.assign.participants.add.title"/>
+            </h2>
+
+            <div class="uk-margin">
+                <div class="uk-search uk-search-default uk-width-1-1">
+                    <span uk-search-icon></span>
+                    <input id="participantSearch" class="uk-search-input" type="search"
+                           placeholder="<spring:message code='search'/>"
+                           onkeyup="filterParticipants()"/>
+                </div>
+            </div>
+
+            <form:form id="addParticipantsForm"
+                       modelAttribute="addParticipantsForm"
+                       method="post"
+                       action="${addParticipantsUrl}">
+                <input type="hidden" name="${_csrf.parameterName}"
+                       value="${_csrf.token}"/>
+
+                <div class="uk-height-medium uk-overflow-auto">
+                    <ul id="participantsList" class="uk-list uk-list-divider">
+                        <c:forEach var="user" items="${notAssignedParticipants}">
+                            <li class="participant-item">
+                                <label class="uk-flex uk-flex-middle">
+                                    <form:checkbox path="newParticipants"
+                                                   cssClass="uk-checkbox uk-margin-small-right"
+                                                   value="${user.u_id}"/>
+                                    <span class="participant-email">
+                  <c:out value="${user.mail}"/>
+                </span>
+                                </label>
+                            </li>
+                        </c:forEach>
+                        <c:if test="${empty notAssignedParticipants}">
+                            <li class="no-participants"><em>
+                                <spring:message code="event.assign.participants.none"/>
+                            </em></li>
+                        </c:if>
+                    </ul>
+                </div>
+
+                <div class="uk-margin-top uk-flex uk-flex-between">
+                    <button type="button" class="uk-modal-close uk-button uk-button-default">
+                        <spring:message code="close"/>
+                    </button>
+                    <button type="button"
+                            class="uk-button uk-button-primary"
+                            onclick="addSelectedParticipants()">
+                        <spring:message code="event.assign.participants.add.button"/>
+                    </button>
+                </div>
+            </form:form>
+        </div>
     </div>
 
     <div class="button-container">
@@ -367,7 +435,7 @@
             autoView.classList.remove('hidden');
             manualBtn.classList.remove('active');
             autoBtn.classList.add('active');
-            saveContainer.style.display = 'flex';
+            saveContainer.style.display = 'none';
         }
     }
 
@@ -391,6 +459,8 @@
         setTimeout(() => {
             notification.classList.remove('show');
         }, 3000);
+
+        saveTeams();
     }
 
     function copyParticipants(sourceId, targetId) {
@@ -446,6 +516,152 @@
         overlay.style.visibility = 'hidden';
         overlay.style.opacity = '0';
     });
+
+
+    function filterParticipants() {
+        const searchInput = document.getElementById('participantSearch');
+        const filter = searchInput.value.toLowerCase();
+        const participantItems = document.querySelectorAll('.participant-item');
+
+        participantItems.forEach(item => {
+            const email = item.querySelector('.participant-email').textContent.toLowerCase();
+            if (email.includes(filter)) {
+                item.style.display = '';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+
+        // Show/hide "no participants" message
+        const noParticipantsItem = document.querySelector('.no-participants');
+        if (noParticipantsItem) {
+            const visibleItems = Array.from(participantItems).filter(item => item.style.display !== 'none');
+            noParticipantsItem.style.display = visibleItems.length === 0 ? '' : 'none';
+        }
+    }
+
+    // Add selected participants to the event
+    function addSelectedParticipants() {
+        // Show loading overlay
+        showLoading();
+
+        // Get selected participant IDs
+        const checkboxes = document.querySelectorAll('input[name="selectedParticipants"]:checked');
+        const selectedIds = Array.from(checkboxes).map(checkbox => checkbox.value);
+
+        if (selectedIds.length === 0) {
+            // Hide loading overlay if no participants selected
+            hideLoading();
+            UIkit.notification({
+                message: '<spring:message code="event.assign.participants.none.selected" />',
+                status: 'warning',
+                pos: 'top-center',
+                timeout: 3000
+            });
+            return;
+        }
+
+        // Prepare data for submission
+        const data = {
+            eventId: ${eventId},
+            sessionId: ${sessionId},
+            participantIds: selectedIds
+        };
+
+        // Send data to backend
+        fetch('${pageContext.request.contextPath}/session/${sessionId}/events/${eventId}/addParticipants', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                '${_csrf.headerName}': '${_csrf.token}'
+            },
+            body: JSON.stringify(data)
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                // Hide loading overlay
+                hideLoading();
+
+                // Close modal
+                UIkit.modal('#addParticipantsModal').hide();
+
+                // Show success notification
+                UIkit.notification({
+                    message: '<spring:message code="event.assign.participants.added" />',
+                    status: 'success',
+                    pos: 'top-center',
+                    timeout: 3000
+                });
+
+                // Add participants to the unassigned team
+                const unassignedContainer = document.getElementById('unassigned');
+
+                data.addedParticipants.forEach(participant => {
+                    const newParticipant = document.createElement('div');
+                    newParticipant.className = 'participant';
+                    newParticipant.dataset.id = participant.u_id;
+
+                    const span = document.createElement('span');
+                    span.textContent = participant.mail;
+
+                    const actions = document.createElement('div');
+                    actions.className = 'actions';
+                    actions.innerHTML = `
+                    <button onclick="moveTo('team1', this)">1</button>
+                    <button onclick="moveTo('team2', this)">2</button>`;
+
+                    newParticipant.appendChild(span);
+                    newParticipant.appendChild(actions);
+                    unassignedContainer.appendChild(newParticipant);
+                });
+
+                // Remove added participants from the modal list
+                selectedIds.forEach(id => {
+                    const checkbox = document.querySelector(`input[value="${id}"]`);
+                    if (checkbox) {
+                        const listItem = checkbox.closest('li');
+                        if (listItem) {
+                            listItem.remove();
+                        }
+                    }
+                });
+
+                // Update "no participants" message if needed
+                const participantItems = document.querySelectorAll('.participant-item');
+                const noParticipantsItem = document.querySelector('.no-participants');
+                if (participantItems.length === 0 && !noParticipantsItem) {
+                    const noParticipantsLi = document.createElement('li');
+                    noParticipantsLi.className = 'no-participants';
+                    noParticipantsLi.innerHTML = '<em><spring:message code="event.assign.participants.none"/></em>';
+                    document.getElementById('participantsList').appendChild(noParticipantsLi);
+                }
+            })
+            .catch(error => {
+                // Hide loading overlay
+                hideLoading();
+
+                // Show error notification
+                UIkit.notification({
+                    message: '<spring:message code="event.assign.participants.error"/>',
+                    status: 'danger',
+                    pos: 'top-center',
+                    timeout: 3000
+                });
+                console.error('Error:', error);
+            });
+    }
+
+    // Hide loading overlay function
+    function hideLoading() {
+        const overlay = document.getElementById('loadingOverlay');
+        overlay.style.visibility = 'hidden';
+        overlay.style.opacity = '0';
+    }
 </script>
 </body>
 </html>
