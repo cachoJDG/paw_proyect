@@ -1,6 +1,8 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <html>
+TODO: Si esta página está en
 <head>
+    <jsp:include page="/WEB-INF/fragments/head.jsp"/>
     <title>Session Stats</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/SessionStats.css" /> <!-- replace with your real path -->

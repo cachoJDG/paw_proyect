@@ -9,7 +9,7 @@
 <head>
     <title><spring:message code="event.assign.title"/></title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/teams.css?v=2"/>
-
+    <jsp:include page="/WEB-INF/fragments/head.jsp"/>
 
     <link rel="stylesheet" href="<c:url value='/css/global.css'/>"/>
     <link rel="stylesheet" href="<c:url value='/css/Layout/header.css'/>"/>

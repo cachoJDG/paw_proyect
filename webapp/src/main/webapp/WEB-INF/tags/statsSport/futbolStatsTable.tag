@@ -24,7 +24,7 @@
             </thead>
             <tbody>
             <c:forEach var="stat" items="${statsList}">
-                <tr class="on-primary-color">
+                <tr class="text-primary-color">
                     <td class="uk-text-bold uk-text-primary"><c:out value="${stat.user.mail}"/></td>
                     <td><c:out value="${stat.sessionStats.goals}"/></td>
                     <td><c:out value="${stat.sessionStats.assists}"/></td>

@@ -38,12 +38,11 @@
 }
 
 .events-page .event-card h2 {
-    font-size: 1.8rem !important;
+    font-size: 1.5rem !important;
     margin: 0 !important;
     color: #1b264f !important;
     z-index: 1 !important;
     position: relative !important;
-    text-transform: uppercase !important;
     letter-spacing: 1px !important;
 }
 
