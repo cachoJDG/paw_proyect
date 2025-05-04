@@ -1,5 +1,8 @@
 package ar.edu.itba.paw.interfaces;
 
+import ar.edu.itba.paw.models.User;
+
+import java.util.List;
 import java.util.UUID;
 
 public interface RequestsService {
@@ -8,5 +11,6 @@ public interface RequestsService {
 
     void acceptJoin(long sessionId, UUID userId);
 
+    List<User> getRequests(long sessionId);
 
 }

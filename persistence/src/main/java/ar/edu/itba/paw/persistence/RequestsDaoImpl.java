@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -7,6 +8,7 @@ import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -34,5 +36,13 @@ public class RequestsDaoImpl implements RequestsDao {
     public void handleRequest(long sessionId, UUID userId) {
         String sql = "DELETE FROM session_requests WHERE s_id = ? AND u_id = ?";
         jdbcTemplate.update(sql, sessionId, userId);
+    }
+
+    @Override
+    public List<User> getRequests(long sessionId) {
+        String sql = "SELECT * FROM user_accounts u WHERE exists(" +
+                "SELECT * FROM session_requests s WHERE s.s_id = ? AND s.u_id = u.u_id)";
+        return jdbcTemplate.query(sql,
+                new Object[] { sessionId }, PersistanceUtils.USER_MAPPER);
     }
 }

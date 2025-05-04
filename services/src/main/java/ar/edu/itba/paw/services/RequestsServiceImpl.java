@@ -7,6 +7,7 @@ import ar.edu.itba.paw.persistenceinterface.RequestsDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.UUID;
 
 
@@ -34,5 +35,10 @@ public class RequestsServiceImpl implements RequestsService {
         sessionService.joinSession(userId,sessionId);
         /// MANDALE MAIL AL userId
         requestsDao.handleRequest(sessionId, userId);
+    }
+
+    @Override
+    public List<User> getRequests(long sessionId) {
+        return requestsDao.getRequests(sessionId);
     }
 }
