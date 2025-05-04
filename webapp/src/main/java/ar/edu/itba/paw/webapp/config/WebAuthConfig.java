@@ -82,7 +82,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/session/{id}/events/{eventId}/submitStats").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
                 .antMatchers("/session/{id}/events/{eventId}/submitWinner").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
                 .antMatchers("/session/{id}/events/{eventId}/submitTennisStats").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
-                .antMatchers("/session/{id}/events/").permitAll()
+                .antMatchers("/session/{id}/events/**").access("@accessHelper.canAccessSession(authentication.principal.u_id, #id)")
+                .antMatchers("/session/{id}/requests/join","/session/{id}/requests/reject").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
                 .antMatchers("/session/create", "/session/join/**", "/session/*/stats/**").authenticated()
                 .antMatchers("/session/", "/session").permitAll()// por ahora esto esta para que los invitados puedan ver las
                 .antMatchers("/session/{id:[\\d+]}").permitAll() // y temporalmente unirse a ellas, este tendriamos que
