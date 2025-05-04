@@ -595,4 +595,25 @@ public class EventsController {
     }
 
 
+    //TODO ESTE FUI YO (JUANBA) PERO SINCERAMENTE NO SE SI ESTO ES LOGICA DE NEGOCIO, SI PREGUNTAR ASÍ TA BIEN, ME COPIE DE ARRIBA.
+    @RequestMapping(value = "/{eventId}/viewTeams", method = RequestMethod.GET)
+    public ModelAndView viewTeams(@PathVariable("sessionId") long sessionId,
+                                  @PathVariable("eventId") long eventId,
+                                  @ModelAttribute("loggedUser") final User loggedUser) {
+
+        ModelAndView mav = new ModelAndView("events/viewTeams");
+        // TODO excepción?
+
+        Events eventOptional = eventsService.getEventDetails(eventId).get();
+        Map<Integer, List<User>> teams = eventsService.getTeams(eventId, sessionId);
+
+        mav.addObject("team1", teams.get(1));
+        mav.addObject("team2", teams.get(2));
+        mav.addObject("event", eventOptional);
+        mav.addObject("sessionId", sessionId);
+
+        return mav;
+    }
+
+
 }
