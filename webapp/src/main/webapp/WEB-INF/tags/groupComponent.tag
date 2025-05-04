@@ -10,10 +10,49 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 
 
+<link rel="stylesheet" href="<c:url value='/css/Events/groupComponent.css' />" />
 <!-- Font Awesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
 <div class="group-component">
+    <div>
+        <c:if test="${isCreator}">
+            <a href="">
+                <span uk-icon="icon: more-vertical; ratio: 0.8"></span>
+            </a>
+            <div uk-dropdown="mode: click;
+                        offset: 0;
+                        boundary: !.group-component;
+                        pos: top-right;
+                        animation: uk-animation-slide-bottom-small">
+                <ul class="uk-nav uk-dropdown-nav">
+                    <li>
+                        <a href="#delete-group-modal-${sessionId}" uk-toggle>
+                            <span uk-icon="icon: trash; ratio: 0.8"></span>
+                            <spring:message code="group.delete"/>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Delete Group Modal -->
+            <div id="delete-group-modal-${sessionId}" uk-modal>
+                <div class="uk-modal-dialog uk-modal-body">
+                    <h2 class="uk-modal-title"><spring:message code="group.delete.confirm"/></h2>
+                    <h5 class="group-delete-warning"><spring:message code="group.delete.warning"/></h5>
+                    <br>
+                    <p class="uk-text-right">
+                        <c:url value='/session/${sessionId}/cancel' var="deleteGroupPath"/>
+                        <form:form action="${deleteGroupPath}" method="delete" class="uk-inline">
+                            <button class="uk-button uk-button-danger group-delete-confirm-button" type="submit"><spring:message code="group.delete.delete"/></button>
+                            <button class="uk-button uk-button-default uk-modal-close" type="button"><spring:message code="group.delete.cancel"/></button>
+                        </form:form>
+                    </p>
+                </div>
+            </div>
+        </c:if>
+    </div>
+
     <c:if test="${sport eq 'FOOTBALL'}">
         <div class="group-emoji">⚽</div>
     </c:if>
@@ -72,26 +111,4 @@
         </c:otherwise>
     </c:choose>
 
-
-
-<%-- esto lo dejo por si se necesitan los botones --%>
-            <%--
-            <c:choose>
-                <c:when test="${isUserInSession}">
-                    <!-- Botón dummy de Ver estadísticas (sin funcionalidad) -->
-                    <button class="group-btn" disabled>
-                        <spring:message code="group.see.stats" />
-                    </button>
-                </c:when>
-                <c:otherwise>
-                    <!-- Botón para unirse al grupo -->
-                    <c:url value='/session/join/${sessionId}' var="joinSessionPath"/>
-                    <form:form action="${joinSessionPath}" method="post" class="group-form">
-                        <button type="submit" class="group-btn">
-                            <spring:message code="event.join.group" />
-                        </button>
-                    </form:form>
-                </c:otherwise>
-            </c:choose>
-            --%>
 </div> 

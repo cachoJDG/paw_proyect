@@ -142,4 +142,11 @@ public class SessionServiceImpl implements SessionService {
 ////        return sessionDao.getSessionFootballStatsWithUser(sessionId);
 //        return null;
 //    }
+
+    @Override
+    public void deleteSession(long sessionId) {
+        LOGGER.info("SESSION BEING DELETED WITH ID {}", sessionId);
+        sessionDao.deleteSession(sessionId);
+    }
+
 }
