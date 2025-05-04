@@ -34,7 +34,7 @@ public class InvitationServiceImpl implements InvitationService {
     }
 
     @Override
-    public void inviteNewUser(long sessionId, String fullName, String email, String message) {
+    public boolean inviteNewUser(long sessionId, String fullName, String email, String message) {
 
         // TODO borrar message
 
@@ -51,14 +51,22 @@ public class InvitationServiceImpl implements InvitationService {
 
         // Si existe el usuario, no se crea y se envia el mail de invitacion
         if (userService.findUserByUsername(email).isPresent()) {
+            User existingUser = userService.findUserByUsername(email).get();
+
+            if (sessionService.isUserJoinedInSession(existingUser.getU_id(), sessionId)) {
+                LOGGER.debug("User {} already joined in session {}", email, sessionId);
+                // TODO que el front (nose si es jsp o form) avise que ya esta en la sesion
+                return false;
+            }
+
             LOGGER.debug("User {} already exists: sending existing user invitation mail", email);
 
-            User existingUser = userService.findUserByUsername(email).get();
             String userLanguage = userService.getLanguage(existingUser.getU_id());
             Locale locale = Locale.forLanguageTag(userLanguage);
 
             mailService.sendExistingUserInvitationEmail(email, sessionCreatorEmail, groupName, sport,
                     location, maxPlayers, sessionId, locale);
+            return true;
         }
 
 //        Optional<User> newUser = userService.createInvitedUser(fullName, email);
@@ -75,5 +83,6 @@ public class InvitationServiceImpl implements InvitationService {
 //            // mando el mail de invitacion a que se registre y se une a la sesion
 //
 //        });
+        return true;
     }
 }
