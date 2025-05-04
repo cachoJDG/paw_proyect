@@ -20,4 +20,14 @@ public class AccessHelper {
     public boolean isSessionCreator(UUID userId, long sessionId) {
         return sessionService.getSessionCreator(sessionId).getU_id().equals(userId);
     }
+
+    public boolean canAccessSession(UUID userId,long sessionId) {
+        if(isSessionCreator(userId, sessionId)) {
+            return true;
+        }
+        if(sessionService.findSessionById(sessionId).get().getIsPrivate()) {
+            return sessionService.isUserJoinedInSession(userId, sessionId);
+        }
+        return true;
+    }
 }

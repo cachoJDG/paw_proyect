@@ -28,6 +28,7 @@
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 </head>
 
+
 <body class="fade-in">
 <l:header user="${loggedUser}"/>
 

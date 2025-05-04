@@ -31,17 +31,19 @@ public class EventsController {
     private final MailService mailService;
     private final SessionService sessionService;
     private final UserService userService;
+    private final RequestsService requestService;
     private static final int NO_WINNERS = 0;
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsController.class);
 
 
     @Autowired
     public EventsController(EventsService eventsService, SessionService sessionService, MailService mailService,
-                            UserService userService) {
+                            UserService userService, RequestsService requestService) {
         this.eventsService = eventsService;
         this.sessionService = sessionService;
         this.mailService = mailService;
         this.userService = userService;
+        this.requestService = requestService;
     }
 
     @RequestMapping(value = "/", method = RequestMethod.GET)
@@ -74,11 +76,13 @@ public class EventsController {
             mav.addObject("s_name", s.getGroupName());
             mav.addObject("isSessionFull", s.getCurrent_players() == s.getMax_players());
             mav.addObject("s_sport",       s.getSport().toString());
+            mav.addObject("s_isPrivate",s.getIsPrivate());
             mav.addObject("s_userWithStats", sessionService.getSessionStatsWithUser(sessionId));
         });
 
 
         mav.addObject("currentTimeStr", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
+        mav.addObject("invitations", requestService.getRequests(sessionId));
         return mav;
     }
 

@@ -34,7 +34,8 @@ public class SessionDaoImpl implements SessionDao {
                     LocalDate.parse(rs.getDate("date_created").toString()),
                     rs.getShort("max_participants"),
                     rs.getInt("current_participants"),
-                    rs.getString("group_name")),
+                    rs.getString("group_name"),
+                    rs.getBoolean("is_private")),
                     new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),
                             rs.getString("firstname"), rs.getString("lastname"),
                             rs.getObject("birthdate", java.time.LocalDate.class), rs.getString("gender"),
@@ -70,16 +71,17 @@ public class SessionDaoImpl implements SessionDao {
 
     @Override
     public Optional<Session> create(UUID creatorId, String description, String location, Sports sport, int maxPlayers,
-            String groupName) {
+            String groupName, boolean isPrivate) {
         Map<String, Object> values = Map.of("creator_id", creatorId,
                 "description", description,
                 "location", location,
                 "sport", sport,
                 "max_participants", maxPlayers,
                 "date_created", LocalDate.now(),
-                "group_name", groupName);
+                "group_name", groupName,
+                "is_private", isPrivate);
         Number key = insertSession.executeAndReturnKey(values);
-        return Optional.of(new Session(creatorId,description,location,sport,key.longValue(), LocalDate.now(), maxPlayers,1, groupName));
+        return Optional.of(new Session(creatorId,description,location,sport,key.longValue(), LocalDate.now(), maxPlayers,1, groupName,isPrivate));
     }
 
     @Override
