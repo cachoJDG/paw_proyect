@@ -11,6 +11,8 @@ public interface RequestsService {
 
     void acceptJoin(long sessionId, UUID userId);
 
+    void rejectJoin(long sessionId, UUID userId);
+
     List<User> getRequests(long sessionId);
 
 }

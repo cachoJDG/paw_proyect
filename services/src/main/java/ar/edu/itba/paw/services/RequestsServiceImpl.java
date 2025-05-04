@@ -26,14 +26,20 @@ public class RequestsServiceImpl implements RequestsService {
     @Override
     public void requestJoin(long sessionId, UUID userId) {
         User creator = sessionService.getSessionCreator(sessionId);
-        /// MANDALE MAIL
+        /// TODO MANDALE MAIL
         requestsDao.requestJoin(sessionId, userId);
     }
 
     @Override
     public void acceptJoin(long sessionId, UUID userId) {
         sessionService.joinSession(userId,sessionId);
-        /// MANDALE MAIL AL userId
+        /// TODO MANDALE MAIL AL userId
+        requestsDao.handleRequest(sessionId, userId);
+    }
+
+    @Override
+    public void rejectJoin(long sessionId, UUID userId) {
+        /// SI QUERES MANDA MAIL SINO NO
         requestsDao.handleRequest(sessionId, userId);
     }
 
