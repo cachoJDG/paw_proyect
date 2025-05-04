@@ -265,10 +265,24 @@ public class SessionDaoImpl implements SessionDao {
 
     @Override
     public void deleteSession(long sessionId) {
-        jdbcTemplate.update("DELETE FROM users_per_session WHERE s_id = ?", sessionId);
-        jdbcTemplate.update("DELETE FROM event_sport WHERE s_id = ?", sessionId);
-        jdbcTemplate.update("DELETE FROM sport_session WHERE s_id = ?", sessionId);
+        // Elimino stats de futbol del grupo entero
+        final String deleteFootballStats = """
+                   DELETE FROM event_futbol_stats
+                   WHERE ev_id IN (SELECT ev_id FROM event_sport WHERE s_id = ?)
+               """;
+        jdbcTemplate.update(deleteFootballStats, sessionId);
 
+        // Lo mismo pero de tenis
+        final String deleteTennisStats = """
+                   DELETE FROM event_tennis_stats
+                   WHERE ev_id IN (SELECT ev_id FROM event_sport WHERE s_id = ?)
+               """;
+        jdbcTemplate.update(deleteTennisStats, sessionId);
+
+        jdbcTemplate.update("DELETE FROM event_sport WHERE s_id = ?", sessionId);
+        jdbcTemplate.update("DELETE FROM users_per_session WHERE s_id = ?", sessionId);
+
+        jdbcTemplate.update("DELETE FROM sport_session WHERE s_id = ?", sessionId);
     }
 
 }
