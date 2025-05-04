@@ -21,4 +21,5 @@ public class SessionDetails {
     public void setCreator(User creator) {
         this.creator = creator;
     }
+
 }
