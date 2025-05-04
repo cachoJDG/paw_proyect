@@ -221,6 +221,14 @@ public class EventsServiceImpl implements EventsService {
     public Map<Integer, List<User>> getTeams(long eventId) {
         return eventsDao.getTeams(eventId);
     }
+
+    @Override
+    public Map<Integer, List<User>> getTeams(long eventId, long sessionId){
+        Sports s = sessionService.findSessionById(sessionId).orElseThrow().getSport();
+        return eventsDao.getTeams(eventId,s);
+    }
+
+
     @Override
     public List<UserWithStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId) {
         Sports s = sessionService.findSessionById(sessionId).orElseThrow().getSport();

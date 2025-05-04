@@ -598,35 +598,18 @@ public class EventsController {
                                   @PathVariable("eventId") long eventId,
                                   @ModelAttribute("loggedUser") final User loggedUser) {
 
+        ModelAndView mav = new ModelAndView("events/viewTeams");
         // TODO excepción?
-        Optional<Events> eventOptional = eventsService.getEventDetails(eventId);
-        if (eventOptional.isEmpty()) {
-            return new ModelAndView("redirect:/session/" + sessionId + "/events");
-        }
 
-        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
+        Events eventOptional = eventsService.getEventDetails(eventId).get();
+        Map<Integer, List<User>> teams = eventsService.getTeams(eventId, sessionId);
 
-        return detailsOpt.map(details -> {
-            Session session = details.getSession();
-            if (session.getSport() == Sports.TENNIS){
-                final ModelAndView mav = seeTennisTeams(sessionId, eventId);
-                mav.addObject("event", eventOptional.get());
-                return mav;
-            }else { // es futbol
+        mav.addObject("team1", teams.get(1));
+        mav.addObject("team2", teams.get(2));
+        mav.addObject("event", eventOptional);
+        mav.addObject("sessionId", sessionId);
 
-                final ModelAndView mav = seeFootballTeams(sessionId, eventId);
-                mav.addObject("event", eventOptional.get());
-                return mav;
-            }
-        }).get();
-    }
-
-    // TODO la verdad el deporte es transparente pero me sirve para usar el otro metodo
-    private ModelAndView seeFootballTeams(long sessionId, long eventId) {
-        return buildFinishedEventDetails(sessionId, eventId, Sports.FOOTBALL, "events/viewTeams");
-    }
-    private ModelAndView seeTennisTeams(long sessionId, long eventId) {
-        return buildFinishedEventDetails(sessionId, eventId, Sports.TENNIS, "events/viewTeams");
+        return mav;
     }
 
 

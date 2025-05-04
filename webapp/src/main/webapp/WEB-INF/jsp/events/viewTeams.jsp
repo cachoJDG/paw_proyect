@@ -71,13 +71,13 @@
                             <ul class="uk-list uk-list-divider">
                                 <c:forEach var="player" items="${team1}">
                                     <li class="uk-flex uk-flex-middle">
-                                        <img src="<c:url value='/images/users/${player.user.u_id}'/>"
+                                        <img src="<c:url value='/images/users/${player.u_id}'/>"
                                              alt="Usuario"
                                              class="uk-border-circle uk-margin-small-right"
                                              width="40" height="40"
                                              onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
                                         <div>
-                                            <p class="uk-margin-remove"><c:out value="${player.user.mail}"/></p>
+                                            <p class="uk-margin-remove"><c:out value="${player.mail}"/></p>
                                         </div>
                                     </li>
                                 </c:forEach>
@@ -96,13 +96,13 @@
                             <ul class="uk-list uk-list-divider">
                                 <c:forEach var="player" items="${team2}">
                                     <li class="uk-flex uk-flex-middle">
-                                        <img src="<c:url value='/images/users/${player.user.u_id}'/>"
+                                        <img src="<c:url value='/images/users/${player.u_id}'/>"
                                              alt="Usuario"
                                              class="uk-border-circle uk-margin-small-right"
                                              width="40" height="40"
                                              onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
                                         <div>
-                                            <p class="uk-margin-remove"><c:out value="${player.user.mail}"/></p>
+                                            <p class="uk-margin-remove"><c:out value="${player.mail}"/></p>
                                         </div>
                                     </li>
                                 </c:forEach>

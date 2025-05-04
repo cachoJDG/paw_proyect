@@ -36,6 +36,8 @@ public interface EventsService {
     //<T> boolean saveTeams(long eventId, List<T> teams, Function<T,Integer> mapper);
     Map<Integer, List<User>> getTeams(long eventId);
 
+    Map<Integer, List<User>> getTeams(long eventId, long sessionId);
+
     List<UserWithStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId);
 
     <T extends EventStat> List<UserWithStats<T>> getSportEventStatsWithUser(long eventId, long sessionId, Sports sports);
