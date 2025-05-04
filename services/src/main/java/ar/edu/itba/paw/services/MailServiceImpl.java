@@ -21,7 +21,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import java.time.LocalDateTime;
+import java.sql.Timestamp;
 import java.util.Locale;
 
 @Service
@@ -153,11 +153,12 @@ public class MailServiceImpl implements MailService {
 
     @Override
     @Async
-    public void sendNewEventEmail(String to, String eventLocation, LocalDateTime eventDate, int maxPlayers,
-            Long sessionId, Locale locale) {
+    public void sendNewEventEmail(String to, String groupName, String eventLocation, Timestamp eventDate, int maxPlayers,
+                                  Long sessionId, Locale locale) {
         try {
             final Context context = new Context(locale);
             context.setVariable("competitor", to);
+            context.setVariable("groupName", groupName);
             context.setVariable("eventLocation", eventLocation);
             context.setVariable("eventDate", eventDate);
             context.setVariable("maxPlayers", maxPlayers);
@@ -168,7 +169,7 @@ public class MailServiceImpl implements MailService {
             context.setVariable("newEventTitle", messageSource.getMessage("newevent.email.title", null, locale));
             context.setVariable("newEventGreeting",
                     messageSource.getMessage("newevent.email.greeting", new Object[] { to }, locale));
-            context.setVariable("newEventNewEvent", messageSource.getMessage("newevent.email.new.event", null, locale));
+            context.setVariable("newEventNewEvent", messageSource.getMessage("newevent.email.new.event", new Object[] { groupName }, locale));
             context.setVariable("newEventEventDetails",
                     messageSource.getMessage("newevent.email.event.details", null, locale));
             context.setVariable("newEventLocation",

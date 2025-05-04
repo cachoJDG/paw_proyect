@@ -362,21 +362,7 @@ public class EventsController {
                     NO_WINNERS);
             eventsService.addUserToEvent(e.get().getEv_id(),sessionId, WebappUtils.getLoggedUser().getU_id());
 
-            // Lo muevo al EventsServiceImpl
-            List<User> competitors = sessionService.getSesionParticipants(sessionId);
-
-            for (User competitor : competitors) {
-                // Obtenemos el idioma del usuario y lo formateamos a Locale
-                String userLanguage = userService.getLanguage(competitor.getU_id());
-                Locale locale = Locale.forLanguageTag(userLanguage);
-
-                mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
-                        form.getScheduledAt(), form.getMax_participants(), sessionId, locale);
-            }
-            // hasta aca
-
             LOGGER.info("Created event for session {} with id {}", sessionId, e.get().getEv_id());
-
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");
         }
         catch (Exception e) {
@@ -409,9 +395,6 @@ public class EventsController {
         eventsService.saveFootballPlayerStats(eventId,toModelList(form,eventId), form.getWinTeam());
 
 
-
-
-        /// TODO SACAR MAILS
         // Get all players with stats for this event
         List<UserWithStats<FootballEventStat>> allStats = eventsService.getSportEventStatsWithUser(eventId,sessionId);
 
