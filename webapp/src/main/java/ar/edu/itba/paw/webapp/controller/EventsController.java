@@ -592,4 +592,42 @@ public class EventsController {
     }
 
 
+    //TODO ESTE FUI YO (JUANBA) PERO SINCERAMENTE NO SE SI ESTO ES LOGICA DE NEGOCIO, SI PREGUNTAR ASÍ TA BIEN, ME COPIE DE ARRIBA.
+    @RequestMapping(value = "/{eventId}/viewTeams", method = RequestMethod.GET)
+    public ModelAndView viewTeams(@PathVariable("sessionId") long sessionId,
+                                  @PathVariable("eventId") long eventId,
+                                  @ModelAttribute("loggedUser") final User loggedUser) {
+
+        // TODO excepción?
+        Optional<Events> eventOptional = eventsService.getEventDetails(eventId);
+        if (eventOptional.isEmpty()) {
+            return new ModelAndView("redirect:/session/" + sessionId + "/events");
+        }
+
+        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
+
+        return detailsOpt.map(details -> {
+            Session session = details.getSession();
+            if (session.getSport() == Sports.TENNIS){
+                final ModelAndView mav = seeTennisTeams(sessionId, eventId);
+                mav.addObject("event", eventOptional.get());
+                return mav;
+            }else { // es futbol
+
+                final ModelAndView mav = seeFootballTeams(sessionId, eventId);
+                mav.addObject("event", eventOptional.get());
+                return mav;
+            }
+        }).get();
+    }
+
+    // TODO la verdad el deporte es transparente pero me sirve para usar el otro metodo
+    private ModelAndView seeFootballTeams(long sessionId, long eventId) {
+        return buildFinishedEventDetails(sessionId, eventId, Sports.FOOTBALL, "events/viewTeams");
+    }
+    private ModelAndView seeTennisTeams(long sessionId, long eventId) {
+        return buildFinishedEventDetails(sessionId, eventId, Sports.TENNIS, "events/viewTeams");
+    }
+
+
 }

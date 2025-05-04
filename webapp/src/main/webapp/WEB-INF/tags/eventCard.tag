@@ -105,9 +105,14 @@
                             <c:otherwise>
                                 <c:choose>
                                     <c:when test="${isAlreadyJoined}">
-                                        <button type="submit" class="uk-button already-joined-btn" disabled>
-                                            <spring:message code="event.already.joined"/>
-                                        </button>
+                                        <div class="uk-width-1-1">
+                                            <button type="submit" class="uk-button already-joined-btn" disabled>
+                                                <spring:message code="event.already.joined"/>
+                                            </button>
+                                            <a href="<c:url value="/session/${sessionId}/events/${event.ev_id}/viewTeams"/>" class="uk-button view-teams-btn text-primary-color">
+                                                <spring:message code="event.view.teams"/>
+                                            </a>
+                                        </div>
                                     </c:when>
                                     <c:otherwise>
                                         <c:choose>
