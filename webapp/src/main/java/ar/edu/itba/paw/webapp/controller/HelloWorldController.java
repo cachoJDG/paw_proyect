@@ -99,11 +99,11 @@ public class HelloWorldController {
         return new ModelAndView("redirect:/register");
     }
 
-
     @RequestMapping(value = "/register", method = RequestMethod.GET)
     public ModelAndView registerForm(@ModelAttribute("registerForm") final UserForm form) {
         return new ModelAndView("register");
     }
+
 
     @ExceptionHandler(UserNotfoundException.class)
     @ResponseStatus(code = HttpStatus.NOT_FOUND)

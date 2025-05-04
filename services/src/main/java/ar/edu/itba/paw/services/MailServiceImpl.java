@@ -370,7 +370,7 @@ public class MailServiceImpl implements MailService {
             context.setVariable("newUserIndication", messageSource.getMessage("newuser.email.indication", null, locale));
             context.setVariable("newUserGroupname", messageSource.getMessage("newuser.email.groupname", new Object[] { groupName }, locale));
             context.setVariable("welcomeTakeLook", messageSource.getMessage("welcome.email.take.look", null, locale));
-            context.setVariable("newuserRegisterButton", messageSource.getMessage("newuser.email.register.button", null, locale));
+            context.setVariable("newUserRegisterButton", messageSource.getMessage("newuser.email.register.button", null, locale));
 
 
             context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
