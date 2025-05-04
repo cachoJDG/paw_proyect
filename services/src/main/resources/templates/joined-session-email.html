@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${newMemberTitle}">New Member Joined</title>
+    <title th:text="${newMemberTitle}"></title>
     <style th:utext="${emailCss}">
     </style>
 </head>
@@ -11,29 +11,30 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1 th:text="${newMemberTitle}">New Member Joined!</h1>
+            <h1 th:text="${newMemberTitle}"></h1>
         </div>
 
         <div class="content">
-            <p><span th:text="${newMemberGreeting}">Hello creator creator@mail.com,</span></p>
-            <p th:text="${newMemberGoodnews}">Good news!</p>
-            <p><span th:text="${newMemberNewmember}">A new member (competitor@mail.com) has joined to your
-                    session.</span></p>
+            <p><span th:text="${newMemberGreeting}"></span></p>
+            <p th:text="${newMemberGoodnews}"></p>
+            <p><span th:text="${newMemberNewmember}"></span></p>
 
-            <p th:text="${newMemberViewSessions}">Go and take a look at your sessions:</p>
+            <p><span th:text="${newMemberGroupName}"></span></p>
+
+            <p th:text="${newMemberViewSessions}"></p>
 
             <div class="button-container">
-                <a th:href="${baseUrl + '/session'}" class="action-button">View Groups</a>
+                <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button">
+                    <span th:text="${newMemberViewSessionsButton}"></span>
+                </a>
             </div>
 
-            <p th:text="${newMemberTeam}">The ST&M Team</p>
-            <div class="logo-container">
-                <img src="cid:logo" alt="ST&M Logo" class="logo" />
-            </div>
+            <p th:text="${newMemberTeam}"></p>
+
         </div>
 
         <div class="footer">
-            <p th:text="${newMemberFooter}">This is an automated message, please do not reply to this email.</p>
+            <p th:text="${newMemberFooter}"></p>
         </div>
     </div>
 </body>

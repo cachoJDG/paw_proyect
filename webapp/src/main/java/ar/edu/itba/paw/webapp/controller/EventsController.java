@@ -373,21 +373,7 @@ public class EventsController {
                     NO_WINNERS);
             eventsService.addUserToEvent(e.get().getEv_id(),sessionId, WebappUtils.getLoggedUser().getU_id());
 
-            // Lo muevo al EventsServiceImpl
-            List<User> competitors = sessionService.getSesionParticipants(sessionId);
-
-            for (User competitor : competitors) {
-                // Obtenemos el idioma del usuario y lo formateamos a Locale
-                String userLanguage = userService.getLanguage(competitor.getU_id());
-                Locale locale = Locale.forLanguageTag(userLanguage);
-
-                mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
-                        form.getScheduledAt(), form.getMax_participants(), sessionId, locale);
-            }
-            // hasta aca
-
             LOGGER.info("Created event for session {} with id {}", sessionId, e.get().getEv_id());
-
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");
         }
         catch (Exception e) {
@@ -420,9 +406,6 @@ public class EventsController {
         eventsService.saveFootballPlayerStats(eventId,toModelList(form,eventId), form.getWinTeam());
 
 
-
-
-        /// TODO SACAR MAILS
         // Get all players with stats for this event
         List<UserWithStats<FootballEventStat>> allStats = eventsService.getSportEventStatsWithUser(eventId,sessionId);
 
@@ -631,6 +614,27 @@ public class EventsController {
 //        return new ModelAndView("redirect:/session/" + sessionId
 //                + "/events/" + eventId + "/assignTeams?error=participant.limit");
 //    }
+
+
+    //TODO ESTE FUI YO (JUANBA) PERO SINCERAMENTE NO SE SI ESTO ES LOGICA DE NEGOCIO, SI PREGUNTAR ASÍ TA BIEN, ME COPIE DE ARRIBA.
+    @RequestMapping(value = "/{eventId}/viewTeams", method = RequestMethod.GET)
+    public ModelAndView viewTeams(@PathVariable("sessionId") long sessionId,
+                                  @PathVariable("eventId") long eventId,
+                                  @ModelAttribute("loggedUser") final User loggedUser) {
+
+        ModelAndView mav = new ModelAndView("events/viewTeams");
+        // TODO excepción?
+
+        Events eventOptional = eventsService.getEventDetails(eventId).get();
+        Map<Integer, List<User>> teams = eventsService.getTeams(eventId, sessionId);
+
+        mav.addObject("team1", teams.get(1));
+        mav.addObject("team2", teams.get(2));
+        mav.addObject("event", eventOptional);
+        mav.addObject("sessionId", sessionId);
+
+        return mav;
+    }
 
 
 }

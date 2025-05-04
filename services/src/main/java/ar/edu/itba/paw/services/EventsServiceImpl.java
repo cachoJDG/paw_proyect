@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.EventsService;
+import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.*;
@@ -23,6 +24,7 @@ public class EventsServiceImpl implements EventsService {
     private final EventsDao eventsDao;
     private final SessionService sessionService;
     private final UserService userService;
+    private final MailService mailService;
     private final TeamAssignmentBuilder builder;
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsServiceImpl.class);
 
@@ -57,10 +59,12 @@ public class EventsServiceImpl implements EventsService {
 
 
     @Autowired
-    public EventsServiceImpl(final EventsDao eventsDao, UserService userService, SessionService sessionService, TeamAssignmentBuilder builder) {
+    public EventsServiceImpl(final EventsDao eventsDao, UserService userService, SessionService sessionService,
+                             MailService mailService, TeamAssignmentBuilder builder) {
         this.eventsDao = eventsDao;
         this.userService = userService;
         this.sessionService = sessionService;
+        this.mailService = mailService;
         this.builder = builder;
     }
 
@@ -71,6 +75,18 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
+        List<User> competitors = sessionService.getSesionParticipants(sessionId);
+        String groupName = sessionService.findSessionById(sessionId)
+                .map(Session::getGroupName)
+                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+        for (User competitor : competitors) {
+            // Obtenemos el idioma del usuario y lo formateamos a Locale
+            String userLanguage = userService.getLanguage(competitor.getU_id());
+            Locale locale = Locale.forLanguageTag(userLanguage);
+
+            mailService.sendNewEventEmail(competitor.getMail(), groupName, eventLocation,
+                    eventDate, maxAttendees, sessionId, locale);
+        }
         return eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner,0);
     }
 
@@ -212,6 +228,14 @@ public class EventsServiceImpl implements EventsService {
     public Map<Integer, List<User>> getTeams(long eventId) {
         return eventsDao.getTeams(eventId);
     }
+
+    @Override
+    public Map<Integer, List<User>> getTeams(long eventId, long sessionId){
+        Sports s = sessionService.findSessionById(sessionId).orElseThrow().getSport();
+        return eventsDao.getTeams(eventId,s);
+    }
+
+
     @Override
     public List<UserWithStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId) {
         Sports s = sessionService.findSessionById(sessionId).orElseThrow().getSport();
@@ -374,13 +398,26 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId,UUID userId) {
+    public void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId) {
         Events e = eventsDao.getEvent(eventId).orElseThrow();
         Optional<Events> newEvent = createEvents(sessionId,scheduledAtAsTimestamp,e.getLocation(),e.getMax_participants(),0);
         if(newEvent.isEmpty()){
             LOGGER.error("Error creating new event");
             throw new RuntimeException("Error creating new event");
         }
+
+        List<User> competitors = sessionService.getSesionParticipants(sessionId);
+        String groupName = sessionService.findSessionById(sessionId)
+                .map(Session::getGroupName)
+                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+        for (User competitor : competitors) {
+            String userLanguage = userService.getLanguage(competitor.getU_id());
+            Locale locale = Locale.forLanguageTag(userLanguage);
+
+            mailService.sendNewEventEmail(competitor.getMail(), groupName, e.getLocation(),
+                    scheduledAtAsTimestamp, e.getMax_participants(), sessionId, locale);
+        }
+
         addUserToEvent(newEvent.get().getEv_id(),sessionId,userId);
     }
 

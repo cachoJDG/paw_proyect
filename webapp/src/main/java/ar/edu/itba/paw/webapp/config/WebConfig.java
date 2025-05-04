@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.config;
 
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
@@ -35,6 +34,8 @@ import org.springframework.web.servlet.handler.SimpleMappingExceptionResolver;
 import java.util.Properties;
 
 import java.nio.charset.StandardCharsets;
+import org.springframework.web.servlet.i18n.SessionLocaleResolver;
+import java.util.Locale;
 
 @EnableWebMvc
 @ComponentScan({ "ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.services", "ar.edu.itba.paw.persistence",
@@ -61,9 +62,6 @@ public class WebConfig implements WebMvcConfigurer {
         return new PropertySourcesPlaceholderConfigurer();
     }
 
-
-
-
     // Inyectar las propiedades desde el archivo
     @Value("${spring.datasource.url}")
     private String dbUrl;
@@ -84,6 +82,7 @@ public class WebConfig implements WebMvcConfigurer {
         dataSource.setPassword(dbPassword);
         return dataSource;
     }
+
     @Bean
     public PlatformTransactionManager transactionManager(final DataSource ds) {
         return new DataSourceTransactionManager(ds);
@@ -103,6 +102,13 @@ public class WebConfig implements WebMvcConfigurer {
         return messageSource;
     }
 
+    @Bean
+    public SessionLocaleResolver localeResolver() {
+        SessionLocaleResolver slr = new SessionLocaleResolver();
+        // slr.setDefaultLocale(Locale.ENGLISH);
+        return slr;
+    }
+
     @Value("classpath:schema.sql")
     private Resource schemaSql;
 
@@ -113,11 +119,11 @@ public class WebConfig implements WebMvcConfigurer {
         dsi.setDatabasePopulator(databasePopulator());
         return dsi;
     }
+
     @Bean
     public StandardServletMultipartResolver multipartResolver() {
         return new StandardServletMultipartResolver();
     }
-
 
     private DatabasePopulator databasePopulator() {
         final ResourceDatabasePopulator dbp = new ResourceDatabasePopulator();
@@ -142,14 +148,13 @@ public class WebConfig implements WebMvcConfigurer {
     public SimpleMappingExceptionResolver exceptionResolver() {
         SimpleMappingExceptionResolver exceptionResolver = new SimpleMappingExceptionResolver();
         Properties exceptionMappings = new Properties();
-       // exceptionMappings.setProperty("java.lang.Exception", "500");
+        // exceptionMappings.setProperty("java.lang.Exception", "500");
         exceptionMappings.setProperty("org.springframework.web.servlet.NoHandlerFoundException", "404");
         exceptionMappings.setProperty("org.springframework.web.HttpRequestMethodNotSupportedException", "400");
         exceptionResolver.setExceptionMappings(exceptionMappings);
-        //exceptionResolver.setDefaultErrorView("500");
+        // exceptionResolver.setDefaultErrorView("500");
         return exceptionResolver;
     }
-
 
     @Configuration
     public class CacheConfig {
