@@ -52,7 +52,7 @@
 
     <c:choose>
         <c:when test="${empty team1 && empty team2}">
-            <div class="uk-alert-warning" uk-alert>
+            <div class="uk-alert-primary" uk-alert>
                 <p class="uk-text-center">
                     <span uk-icon="icon: warning"></span>
                     <spring:message code="event.teams.no.teams"/>

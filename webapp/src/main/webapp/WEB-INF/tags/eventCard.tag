@@ -73,8 +73,6 @@
                     </a>
                 </c:when>
 
-
-
                 <c:when test="${event.alreadyUploaded == false and event.finished == true}">
                     <c:choose>
                         <c:when test="${isCreator}">
@@ -164,9 +162,17 @@
         </p>
         <p><strong>📍</strong> <c:out value="${event.location}"/></p>
         <p><strong>👥</strong> <c:out value="${event.participants}"/>/<c:out value="${event.max_participants}"/></p>
-        <c:if test="${event.win_team != 0}">
-            <p class="on-background"><strong class="on-background"><spring:message
-                    code="event.winning.team"/>: </strong><c:out value="${event.win_team}"/></p>
+        <c:if test="${event.finished == true and event.alreadyUploaded == true}">
+            <c:choose>
+                <c:when test="${event.win_team > 0}">
+                    <p class="on-background"><strong class="on-background"><spring:message
+                            code="event.winning.team"/>: </strong><c:out value="${event.win_team}"/></p>
+                </c:when>
+                <c:when test="${event.win_team == 0}">
+                    <p class="on-background"><strong class="on-background"><spring:message
+                            code="event.form.stats.team.option.0"/> </strong></p>
+                </c:when>
+            </c:choose>
         </c:if>
     </div>
 
