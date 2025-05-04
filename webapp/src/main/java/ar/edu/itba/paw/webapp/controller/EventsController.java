@@ -32,7 +32,6 @@ public class EventsController {
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsController.class);
 
 
-
     @Autowired
     public EventsController(EventsService eventsService, SessionService sessionService, MailService mailService,
                             UserService userService) {
@@ -148,7 +147,7 @@ public class EventsController {
     }
 
     @DeleteMapping("/{eventId}/cancel")
-    public ModelAndView cancelEvent(@PathVariable("sessionId") long sessionId,@PathVariable long eventId) {
+    public ModelAndView cancelEvent(@PathVariable("sessionId") long sessionId, @PathVariable long eventId) {
         eventsService.cancelEvent(sessionId,eventId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
@@ -325,10 +324,8 @@ public class EventsController {
                     NO_WINNERS);
             eventsService.addUserToEvent(e.get().getEv_id(),sessionId, WebappUtils.getLoggedUser().getU_id());
 
+            // Lo muevo al EventsServiceImpl
             List<User> competitors = sessionService.getSesionParticipants(sessionId);
-            /// TODO esto de iterar aca me da un poco de miedo
-
-//             Locale locale = LocaleContextHolder.getLocale();
 
             for (User competitor : competitors) {
                 // Obtenemos el idioma del usuario y lo formateamos a Locale
@@ -338,6 +335,7 @@ public class EventsController {
                 mailService.sendNewEventEmail(competitor.getMail(), form.getLocation(),
                         form.getScheduledAt(), form.getMax_participants(), sessionId, locale);
             }
+            // hasta aca
 
             LOGGER.info("Created event for session {} with id {}", sessionId, e.get().getEv_id());
 

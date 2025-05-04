@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
-import ar.edu.itba.paw.interfaces.ImageService;
-import ar.edu.itba.paw.interfaces.MailService;
-import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
@@ -33,19 +30,20 @@ public class SessionController {
 
     private final SessionService sessionService;
     private final UserService userService;
-    private final MailService mailService;
     private final ImageService imageService;
+    private final InvitationService invitationService;
+
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
 
 
     @Autowired
-    public SessionController(final SessionService sessionService, final UserService userService,
-            final MailService mailService, ImageService imageService) {
+    public SessionController(final SessionService sessionService, final UserService userService, ImageService imageService, InvitationService invitationService, InvitationService invitationService1) {
         this.sessionService = sessionService;
         this.userService = userService;
-        this.mailService = mailService;
         this.imageService = imageService;
+//        this.invitationService = invitationService;
+        this.invitationService = invitationService1;
     }
 
     @RequestMapping(method = RequestMethod.GET)
@@ -54,9 +52,13 @@ public class SessionController {
         final ModelAndView mav = new ModelAndView("session/allSessions");
         mav.addObject("filterForm", filterForm);
 
-        // 1-based → 0-based interno
         int pageNumber = filterForm.getPageOrDefault();
         int pageSize   = filterForm.getSizeOrDefault();
+
+        int pageMy   = filterForm.getPageMyOrDefault();
+        int sizeMy   = filterForm.getSizeMyOrDefault();
+        int pageJ    = filterForm.getPageJoinedOrDefault();
+        int sizeJ    = filterForm.getSizeJoinedOrDefault();
 
         Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
         List<SessionDetails> sessions;
@@ -79,18 +81,35 @@ public class SessionController {
                     uId, joinedGroups, false,
                     pageNumber, pageSize
             );
+            // MY GROUPS
+            List<SessionDetails> myGroups = sessionService.getFilteredSessions(
+                    null,null,null,null, uId, false, true, pageMy, sizeMy
+            );
+            mav.addObject("myGroups",   myGroups);
+            mav.addObject("pageMy",     pageMy);
+            mav.addObject("sizeMy",     sizeMy);
+            mav.addObject("hasNextMy",  myGroups.size() >= sizeMy);
 
-            mav.addObject("myGroups", sessionService.getFilteredSessions(
-                    null, null, null, null,
-                    uId, false, true,
-                    pageNumber, pageSize
-            ));
+            // JOINED GROUPS
+            List<SessionDetails> joined = sessionService.getFilteredSessions(
+                    null,null,null,null, uId, true, false, pageJ, sizeJ
+            );
+            mav.addObject("myJoinedGroups", joined);
+            mav.addObject("pageJoined",     pageJ);
+            mav.addObject("sizeJoined",     sizeJ);
+            mav.addObject("hasNextJoined",  joined.size() >= sizeJ);
 
-            mav.addObject("myJoinedGroups", sessionService.getFilteredSessions(
-                    null, null, null, null,
-                    uId, true, false,
-                    pageNumber, pageSize
-            ));
+//            mav.addObject("myGroups", sessionService.getFilteredSessions(
+//                    null, null, null, null,
+//                    uId, false, true,
+//                    pageNumber, pageSize
+//            ));
+//
+//            mav.addObject("myJoinedGroups", sessionService.getFilteredSessions(
+//                    null, null, null, null,
+//                    uId, true, false,
+//                    pageNumber, pageSize
+//            ));
         } else {
             mav.addObject("userSessions", Collections.emptyList());
             mav.addObject("loggedUser", null);
@@ -156,6 +175,13 @@ public class SessionController {
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
+    @DeleteMapping("/{sessionId}/cancel")
+    public ModelAndView deleteSession(@PathVariable("sessionId") final long sessionId) {
+        sessionService.deleteSession(sessionId);
+        return new ModelAndView("redirect:/session/");
+    }
+
+
     // GET para abrir pantalla de invitar personas
     @RequestMapping(value = "/{sessionId}/add-people", method = RequestMethod.GET)
     public ModelAndView addPeopleToSession(@PathVariable("sessionId") final long sessionId) {
@@ -212,13 +238,24 @@ public class SessionController {
 
     // POST para invitar un nuevo usuario
     @RequestMapping(value = "/{sessionId}/invite/new/", method = RequestMethod.POST)
-    public ModelAndView inviteNewUser(@ModelAttribute("userInvitationForm") @Valid UserInvitationForm form, BindingResult errors, @PathVariable String sessionId) {
+    public ModelAndView inviteNewUser(
+            @PathVariable("sessionId") long sessionId,
+            @RequestParam("name") String name,
+            @RequestParam("email") String email,
+            @RequestParam(value = "message", defaultValue = "") String message) {
 
-        LOGGER.info("Entró correctamente al endpoint de inviteExistingUser para sessionId={}", sessionId);
-        return new ModelAndView("redirect:/session/");
+        LOGGER.info("Inviting new user {} to session {}", email, sessionId);
 
+
+        invitationService.inviteNewUser(
+                sessionId,
+                name,
+                email,
+                message
+        );
+
+        return new ModelAndView("redirect:/session/" + sessionId + "/add-people/");
     }
-
 
 
     @RequestMapping(value = "/{sessionId}/stats/", method = RequestMethod.GET)

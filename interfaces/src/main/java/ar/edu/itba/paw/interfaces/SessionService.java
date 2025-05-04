@@ -31,6 +31,8 @@ public interface SessionService {
 
     boolean joinSession(UUID userId, long sessionId);
 
+    boolean joinSessionByEmail(String email, long sessionId);
+
     boolean isUserJoinedInSession(UUID userId, long sessionId);
 
     List<Long> getUserSessionsIDs(UUID userId);
@@ -46,4 +48,5 @@ public interface SessionService {
 
     List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup, int page, int pageSize);
 
+    void deleteSession(long sessionId);
 }

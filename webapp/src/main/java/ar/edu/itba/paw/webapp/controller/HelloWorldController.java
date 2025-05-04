@@ -30,17 +30,11 @@ public class HelloWorldController {
     private static final Logger LOGGER = LoggerFactory.getLogger(HelloWorldController.class);
 
     private final UserService userService;
-    private final MailService mailService;
     private final AuthenticationManager authenticationManager;
 
-    // private UserDao userDao;
-    // Shouldn't be able to do this.
-    // Not sure why maybe because it is not a service and should not be used here
-
     @Autowired
-    public HelloWorldController(final UserService userService, final MailService mailService, final AuthenticationManager authenticationManager) {
+    public HelloWorldController(final UserService userService, final AuthenticationManager authenticationManager) {
         this.userService = userService;
-        this.mailService = mailService;
         this.authenticationManager = authenticationManager;
     }
 

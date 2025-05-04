@@ -62,6 +62,37 @@ public class UserDaoImpl implements UserDao {
         return Optional.of(new User(username, userId, password, null, null, null, null, language, 0));
     }
 
+    @Override
+    public Optional<User> createInvitedUser(String name, String email) {
+        if (findByUsername(email).isPresent()) {
+            return Optional.empty();
+        }
+        UUID id = UUID.randomUUID();
+        // valores mínimos para un invitado
+        Map<String,Object> values = Map.of(
+                "mail",       email,
+                "firstname",   name,
+                "password",   "",
+                "u_id",       id.toString(),
+                "u_language", "en",
+                "is_guest",   true
+        );
+        insertUser.execute(values);
+
+
+
+        return Optional.of(new User(
+                email,
+                id,
+                "",
+                name,
+                null,
+                null,
+                null,
+                "en",
+                0
+        ));
+    }
 
     @Override
     public Optional<User> findById(final UUID id) {

@@ -45,4 +45,5 @@ public interface SessionDao {
 
     List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup, int page, int pagesize);
 
+    void deleteSession(long sessionId);
 }

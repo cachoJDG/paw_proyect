@@ -59,3 +59,33 @@ ALTER TABLE event_futbol_stats
 
 ALTER TABLE event_tennis_stats
     DROP COLUMN IF EXISTS already_uploaded;
+
+UPDATE sport_session
+SET location = '-'
+WHERE location NOT IN (
+                       'Almagro', 'Balvanera', 'Barracas', 'Belgrano', 'Boedo', 'Caballito',
+                       'Chacarita', 'Coghlan', 'Colegiales', 'Constitución', 'Flores', 'Floresta',
+                       'La Boca', 'La Paternal', 'Liniers', 'Mataderos', 'Monte Castro', 'Montserrat',
+                       'Nueva Pompeya', 'Núñez', 'Palermo', 'Parque Avellaneda', 'Parque Chacabuco',
+                       'Parque Chas', 'Parque Patricios', 'Puerto Madero', 'Recoleta', 'Retiro',
+                       'Saavedra', 'San Cristóbal', 'San Nicolás', 'San Telmo', 'Vélez Sarsfield',
+                       'Versalles', 'Villa Crespo', 'Villa del Parque', 'Villa Devoto',
+                       'Villa General Mitre', 'Villa Lugano', 'Villa Luro', 'Villa Ortúzar',
+                       'Villa Pueyrredón', 'Villa Real', 'Villa Riachuelo', 'Villa Santa Rita',
+                       'Villa Soldati', 'Villa Urquiza'
+    );
+
+ALTER TABLE sport_session DROP COLUMN IF EXISTS current_participants;
+
+
+--          Quiero que las personas que ya hicieron login antes y no estaba el tomar un idioma pasen a tomar ingles
+BEGIN;
+UPDATE user_accounts
+SET u_language = 'en'
+WHERE u_language IS NULL
+   OR TRIM(u_language) = '';
+COMMIT;
+
+
+ALTER TABLE user_accounts
+    ADD COLUMN is_guest BOOLEAN DEFAULT FALSE;

@@ -70,6 +70,12 @@
     padding: 20px 30px;
 }
 
+.uk-modal-sentence {
+    font-size: 1rem;
+    color: #1b264f !important;
+    margin-bottom: 40px !important;
+}
+
 .uk-modal-dialog .uk-button {
     border-radius: 4px;
     padding: 0 20px;

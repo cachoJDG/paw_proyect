@@ -8,12 +8,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
-
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -23,7 +24,9 @@ public class UserServiceImpl implements UserService {
     private final MailService mailService;
 
     @Autowired
-    public UserServiceImpl(final UserDao userDao, final PasswordEncoder passwordEncoder, final MailService mailService) {
+    public UserServiceImpl(final UserDao userDao,
+                           final PasswordEncoder passwordEncoder,
+                           final MailService mailService) {
         this.userDao = userDao;
         this.passwordEncoder = passwordEncoder;
         this.mailService = mailService;
@@ -32,8 +35,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Optional<User> createUser(String username, String password) {
         Locale requestLocale = LocaleContextHolder.getLocale();
-        String language = requestLocale.getLanguage(); // "en", "es"
-        // en caso de que no sea ni ingles ni español
+        String language = requestLocale.getLanguage();
         if (!language.equals("en") && !language.equals("es")) {
             language = "en";
         }
@@ -41,8 +43,9 @@ public class UserServiceImpl implements UserService {
         Locale locale = Locale.forLanguageTag(language);
         mailService.sendWelcomeEmail(username, locale);
 
-        Optional<User> user = userDao.create(username, passwordEncoder.encode(password), language);
-        return user;
+        return userDao.create(username,
+                passwordEncoder.encode(password),
+                language);
     }
 
     @Override
@@ -56,22 +59,44 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public boolean updateUserDetails(UUID id, String password, String firstName, String lastName, String gender, LocalDate birthDate) {
-        return userDao.updateUserDetails(id,passwordEncoder.encode(password),firstName,lastName,gender,birthDate);
+    public boolean updateUserDetails(UUID id,
+                                     String password,
+                                     String firstName,
+                                     String lastName,
+                                     String gender,
+                                     LocalDate birthDate) {
+        return userDao.updateUserDetails(
+                id,
+                passwordEncoder.encode(password),
+                firstName,
+                lastName,
+                gender,
+                birthDate
+        );
     }
 
     @Override
-    public boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String gender, String language) {
-        return userDao.updateUserDetailsWithoutPassword(id,firstName,lastName,gender,language);
+    public boolean updateUserDetailsWithoutPassword(UUID id,
+                                                    String firstName,
+                                                    String lastName,
+                                                    String gender,
+                                                    String language) {
+        return userDao.updateUserDetailsWithoutPassword(
+                id,
+                firstName,
+                lastName,
+                gender,
+                language
+        );
     }
 
     @Override
     public boolean updatePassword(UUID id, String newPassword) {
-        if (userDao.updatePassword(id, passwordEncoder.encode(newPassword))) {
-            User user = userDao.findById(id).orElseThrow(() -> new IllegalArgumentException("User not found"));
-            String userLanguage = user.getU_language();
-            Locale locale = Locale.forLanguageTag(userLanguage);
-
+        String hashed = passwordEncoder.encode(newPassword);
+        if (userDao.updatePassword(id, hashed)) {
+            User user = userDao.findById(id)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+            Locale locale = Locale.forLanguageTag(user.getU_language());
             mailService.sendPasswordChangeEmail(user.getMail(), locale);
             return true;
         }
@@ -83,4 +108,15 @@ public class UserServiceImpl implements UserService {
         return userDao.getLanguage(id);
     }
 
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public Optional<User> createInvitedUser(String fullName, String email) {
+        // 1) si el mail ya existe, no creamos
+        if (userDao.findByUsername(email).isPresent()) {
+            return Optional.empty();
+        }
+        // 2) delegamos al DAO, que inserta con contraseña vacía e is_guest = true
+        Optional<User> invited = userDao.createInvitedUser(fullName, email);
+        return invited;
+    }
 }
