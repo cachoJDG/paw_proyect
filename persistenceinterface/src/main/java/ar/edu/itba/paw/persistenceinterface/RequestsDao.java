@@ -12,4 +12,6 @@ public interface RequestsDao {
     void handleRequest(long sessionId, UUID userId);
 
     List<User> getRequests(long sessionId);
+
+    List<Long> getUserPendingSessionRequests(UUID uId);
 }

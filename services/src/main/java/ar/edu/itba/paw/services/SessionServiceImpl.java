@@ -1,10 +1,7 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.EventsService;
-import ar.edu.itba.paw.interfaces.MailService;
-import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.*;
 
-import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
@@ -23,6 +20,7 @@ public class SessionServiceImpl implements SessionService {
     private final SessionDao sessionDao;
     private final UserDao userDao;
     private final UserService userService;
+
     private final MailService mailService;
     private final TeamAssignmentBuilder builder;
 
@@ -33,6 +31,7 @@ public class SessionServiceImpl implements SessionService {
         this.sessionDao = sessionDao;
         this.userDao = userDao;
         this.userService = userService;
+
         this.mailService = mailService;
         this.builder = builder;
     }
@@ -170,5 +169,7 @@ public class SessionServiceImpl implements SessionService {
         LOGGER.info("SESSION BEING DELETED WITH ID {}", sessionId);
         sessionDao.deleteSession(sessionId);
     }
+
+
 
 }

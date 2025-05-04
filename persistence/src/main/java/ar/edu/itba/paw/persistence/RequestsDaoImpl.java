@@ -45,4 +45,10 @@ public class RequestsDaoImpl implements RequestsDao {
         return jdbcTemplate.query(sql,
                 new Object[] { sessionId }, PersistanceUtils.USER_MAPPER);
     }
+
+    @Override
+    public List<Long> getUserPendingSessionRequests(UUID uId) {
+        String sql = "SELECT s_id FROM session_requests WHERE u_id = ?";
+        return jdbcTemplate.query(sql, new Object[] { uId }, (rs, rowNum) -> rs.getLong("s_id"));
+    }
 }

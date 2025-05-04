@@ -300,7 +300,7 @@
                                             <div class="uk-card-body">
                                                 <div class="uk-grid-small uk-flex-middle" uk-grid>
                                                     <div class="uk-width-auto">
-                                                        <img class="uk-border-circle" width="50" height="50" src="${pageContext.request.contextPath}/images/users/${invitation.inviterId}" alt="Avatar" onerror="this.src='${pageContext.request.contextPath}/images/logo.png'">
+                                                        <img class="uk-border-circle" width="50" height="50" src="${pageContext.request.contextPath}/images/users/${invitation.u_id}" alt="Avatar" onerror="this.src='${pageContext.request.contextPath}/images/logo.png'">
                                                     </div>
                                                     <div class="uk-width-expand">
                                                         <h5 class="uk-margin-remove-bottom"><c:out value="${invitation.mail}"/></h5>

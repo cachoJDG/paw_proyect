@@ -47,4 +47,9 @@ public class RequestsServiceImpl implements RequestsService {
     public List<User> getRequests(long sessionId) {
         return requestsDao.getRequests(sessionId);
     }
+
+    @Override
+    public List<Long> getUserPendingSessionsIDs(UUID uId) {
+        return requestsDao.getUserPendingSessionRequests(uId);
+    }
 }

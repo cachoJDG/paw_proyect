@@ -31,6 +31,7 @@ public class SessionController {
     private final SessionService sessionService;
     private final UserService userService;
     private final ImageService imageService;
+    private final RequestsService requestsService;
     private final InvitationService invitationService;
 
 
@@ -38,11 +39,11 @@ public class SessionController {
 
 
     @Autowired
-    public SessionController(final SessionService sessionService, final UserService userService, ImageService imageService, InvitationService invitationService, InvitationService invitationService1) {
+    public SessionController(final SessionService sessionService, final UserService userService, ImageService imageService, InvitationService invitationService, RequestsService requestsService, InvitationService invitationService1) {
         this.sessionService = sessionService;
         this.userService = userService;
         this.imageService = imageService;
-//        this.invitationService = invitationService;
+        this.requestsService = requestsService;
         this.invitationService = invitationService1;
     }
 
@@ -74,6 +75,7 @@ public class SessionController {
         if (loggedUser.isPresent()) {
             UUID uId = loggedUser.get().getU_id();
             mav.addObject("userSessions", sessionService.getUserSessionsIDs(uId));
+            mav.addObject("pendingRequests", requestsService.getUserPendingSessionsIDs(uId));
             userService.findUserById(uId).ifPresent(u -> mav.addObject("loggedUser", u));
 
             sessions = sessionService.getFilteredSessions(

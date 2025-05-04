@@ -42,4 +42,6 @@ public interface SessionService {
     List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup, int page, int pageSize);
 
     void deleteSession(long sessionId);
+
+
 }

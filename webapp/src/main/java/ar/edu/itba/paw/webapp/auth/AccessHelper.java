@@ -28,6 +28,6 @@ public class AccessHelper {
         if(sessionService.findSessionById(sessionId).get().getIsPrivate()) {
             return sessionService.isUserJoinedInSession(userId, sessionId);
         }
-        return false;
+        return true;
     }
 }

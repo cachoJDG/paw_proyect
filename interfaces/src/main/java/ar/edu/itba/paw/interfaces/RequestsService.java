@@ -15,4 +15,5 @@ public interface RequestsService {
 
     List<User> getRequests(long sessionId);
 
+    List<Long> getUserPendingSessionsIDs(UUID uId);
 }

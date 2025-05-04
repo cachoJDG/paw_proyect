@@ -54,11 +54,22 @@
                 </div>
             </c:when>
             <c:otherwise>
-                <div class="details-indicator">
-                    <strong class="text-primary-color ">
-                        <spring:message code="session.all.details" /> <span uk-icon="icon: arrow-right"></span>
-                    </strong>
-                </div>
+                <c:choose>
+                    <c:when test="${pendingRequests.contains(session.session.s_id)}">
+                        <div class="details-indicator">
+                            <strong class="text-primary-color ">
+                                <spring:message code="session.all.requestpending" /> <span uk-icon="icon: check; ratio: 0.8"></span>
+                            </strong>
+                        </div>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="details-indicator">
+                            <strong class="text-primary-color ">
+                                <spring:message code="session.all.details" /> <span uk-icon="icon: arrow-right"></span>
+                            </strong>
+                        </div>
+                    </c:otherwise>
+                </c:choose>
             </c:otherwise>
         </c:choose>
     </div>
@@ -71,7 +82,7 @@
         messageKey="session.private.message"
         confirmKey="session.private.confirm"
         cancelKey="session.private.cancel"
-        confirmUrl="${pageContext.request.contextPath}/session/${session.session.s_id}/requests/join"
+        confirmUrl="${pageContext.request.contextPath}/session/${session.session.s_id}/request/join"
         method="POST" />
 
 <style>
@@ -90,17 +101,31 @@
     document.addEventListener('DOMContentLoaded', function() {
         const card = document.getElementById('session-card-${session.session.s_id}');
         const modal = document.getElementById('private-session-modal-${session.session.s_id}')
+        const isPending = ${pendingRequests.contains(session.session.s_id)};
         const isPrivate = ${session.session.isPrivate};
-        const sessionUrl = '${pageContext.request.contextPath}/session/${session.session.s_id}/events/';
+        const isJoined = ${userSessions.contains(session.session.s_id)};
 
-        if(!isPrivate){
+        if(isJoined){
             card.setAttribute('href', "${pageContext.request.contextPath}/session/${session.session.s_id}/events/");
             card.removeAttribute('uk-toggle');
         }
         else{
-            card.setAttribute('href', "#private-session-modal-${session.session.s_id}");
-
+            if(!isPrivate){
+                card.setAttribute('href', "${pageContext.request.contextPath}/session/${session.session.s_id}/events/");
+                card.removeAttribute('uk-toggle');
+            }
+            else{
+                if(isPending){
+                    card.removeAttribute('href');
+                    card.removeAttribute('uk-toggle');
+                }
+                else{
+                    card.setAttribute('href', "#private-session-modal-${session.session.s_id}");
+                }
+            }
         }
+
+
 
     });
 </script>
