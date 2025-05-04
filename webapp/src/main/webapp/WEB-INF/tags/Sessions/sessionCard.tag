@@ -71,7 +71,7 @@
         messageKey="session.private.message"
         confirmKey="session.private.confirm"
         cancelKey="session.private.cancel"
-        confirmUrl="${pageContext.request.contextPath}/session/${session.session.s_id}/events/"
+        confirmUrl="${pageContext.request.contextPath}/session/${session.session.s_id}/requests/join"
         method="GET" />
 
 <style>
