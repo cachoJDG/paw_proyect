@@ -50,34 +50,23 @@ public interface EventsService {
 
     Map<Integer, List<UserWithStats<? extends EventStat>>> getTeamsWithStats(long eventId, Sports sports);
 
-    void savePlayerStats(long eventId,UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
+    void saveFootballPlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 
-    void saveTennisPlayerStats(long eventId,
-                               List<String> userIds,
-                               List<Integer> set1GamesWon,
-                               List<Integer> set2GamesWon,
-                               List<Integer> set3GamesWon,
-                               List<Integer> set4GamesWon,
-                               List<Integer> set5GamesWon,
-                               List<Integer> aces,
-                               List<Integer> doubleFaults,
-                               List<Integer> teams);
-//    void saveFootballPlayerStats(long eventId,
-//                               List<String> userIds,
-//                               List<Integer> goals,
-//                               List<Integer> assists,
-//                               List<String> card_status,
-//                               List<Integer> minutes_played,
-//                               List<Integer> teams);
-    void saveFootballPlayerStats(long eventId,List<FootballEventStat> stats, int i);
+    void saveTennisPlayerStats(long eventId,List<TennisEventStat> stats,int winTeam);
+
+    void saveFootballPlayerStats(long eventId,List<FootballEventStat> stats, int winTeam);
+
+
+
+    void saveTennisPlayerStats(long evId, UUID userId, int aces, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int doubleFaults, int team);
 
     void saveWinningTeam(long eventId, int winner);
 
     Optional<Events> getEventDetails(long eventId);
 
-    TeamAssignment buildTeamAssignment(long eventId, UUID currentUserId, Sports sports);
+    TeamAssignment buildTeamAssignment(long eventId, long sessionId);
 
-    TeamAssignment buildTeamAssignmentWithTeams(long eventId, UUID currentUserId, Sports sports);
+    TeamAssignment buildTeamAssignmentWithTeams(long eventId, long sessionId);
 
     Map<Long,Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
     List<TennisEventStat> getTennisData(long eventId);
