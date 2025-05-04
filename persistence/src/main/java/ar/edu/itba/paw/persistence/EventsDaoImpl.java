@@ -135,6 +135,12 @@ public class EventsDaoImpl implements EventsDao {
     }
 
     @Override
+    public int countParticipants(long eventId) {
+        final String sql = "SELECT participants FROM event_sport WHERE ev_id = ?";
+        return jdbcTemplate.queryForObject(sql, Integer.class, eventId);
+    }
+
+    @Override
     public void addUserToEvent(long eventId, UUID userId, Sports sports) {
         SportsDatabaseHelper helper = sportsHelperMap.get(sports);
         String sql =String.format("INSERT INTO %s (ev_id, u_id) VALUES (?, ?)",helper.getEventStatTableName());

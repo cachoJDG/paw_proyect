@@ -3,11 +3,14 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
+import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
+
 import ar.edu.itba.paw.webapp.form.*;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +22,6 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
 
 
 @Controller
@@ -264,16 +266,25 @@ public class EventsController {
             @RequestParam("newParticipants") List<UUID> newParticipants,
             @RequestParam Sports sport) {
 
-        // Guarda cada uno
-        newParticipants.forEach(u ->
-                eventsService.addUserToEvent(eventId, u, sport)
-        );
-
-        // Redirige de vuelta al assignTeams, con ?added=N como query param
+        try {
+            newParticipants.forEach(u ->
+                    eventsService.addUserToEvent(eventId, u, sport)
+            );
+        } catch (ParticipantLimitExceededException ex) {
+            return new ModelAndView(
+                    "redirect:/session/" + sessionId
+                            + "/events/" + eventId + "/assignTeams?error=participant.limit");
+        }
         return new ModelAndView(
                 "redirect:/session/" + sessionId
-                        + "/events/" + eventId + "/assignTeams?added=" + newParticipants.size()
-        );
+                        + "/events/" + eventId + "/assignTeams?added=" + newParticipants.size());
+
+//        newParticipants.forEach(u ->
+//                eventsService.addUserToEvent(eventId, u, sport)
+//        );
+//
+//        return new ModelAndView("redirect:/session/" + sessionId
+//                + "/events/" + eventId + "/assignTeams?added=" + newParticipants.size());
     }
 
     @GetMapping("/{eventId}/details")
@@ -597,6 +608,16 @@ public class EventsController {
 
         return mav;
     }
+
+//    @ExceptionHandler(ParticipantLimitExceededException.class)
+//    @ResponseStatus(HttpStatus.BAD_REQUEST)
+//    public ModelAndView handleParticipantLimit(
+//            ParticipantLimitExceededException ex,
+//            @PathVariable String sessionId,
+//            @PathVariable long eventId) {
+//        return new ModelAndView("redirect:/session/" + sessionId
+//                + "/events/" + eventId + "/assignTeams?error=participant.limit");
+//    }
 
 
     //TODO ESTE FUI YO (JUANBA) PERO SINCERAMENTE NO SE SI ESTO ES LOGICA DE NEGOCIO, SI PREGUNTAR ASÍ TA BIEN, ME COPIE DE ARRIBA.
