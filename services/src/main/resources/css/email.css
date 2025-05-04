@@ -16,7 +16,7 @@ body {
 }
 
 .header {
-    background-color: #f8f9fa;
+    background-color: #E8EAF6;
     padding: 20px;
     text-align: center;
     border-bottom: 1px solid #dee2e6;
@@ -24,7 +24,7 @@ body {
 
 .header h1 {
     margin: 0;
-    color: #333;
+    color: #37474F !important;
     font-size: 24px;
 }
 
@@ -34,14 +34,15 @@ body {
 
 .content p {
     margin-bottom: 15px;
+    font-size: 17px;
 }
 
 .footer {
-    background-color: #f8f9fa;
+    background-color: #E8EAF6;
     padding: 20px;
     text-align: center;
     border-top: 1px solid #dee2e6;
-    font-size: 12px;
+    font-size: 13px;
     color: #6c757d;
 }
 
@@ -56,6 +57,7 @@ li {
     margin-bottom: 10px;
     padding-left: 20px;
     position: relative;
+    font-size: 15px;
 }
 
 li:before {
@@ -67,13 +69,15 @@ li:before {
 
 .button-container {
     text-align: center;
-    margin: 20px 0;
+    margin: 5px 0;
 }
 
 .action-button {
+    margin-top: 20px;
+    margin-bottom: 15px;
     display: inline-block;
-    padding: 12px 24px;
-    background-color: #007bff;
+    padding: 12px 40px;
+    background-color: #0D47A1;
     color: #ffffff !important;
     text-decoration: none;
     border-radius: 5px;
@@ -86,7 +90,7 @@ li:before {
 }
 
 .highlight {
-    background-color: #f8f9fa;
+    background-color: #E8EAF6;
     border: 1px solid #dee2e6;
     padding: 15px;
     margin: 15px 0;
@@ -98,15 +102,5 @@ li:before {
 }
 
 .highlight strong {
-    color: #007bff;
-}
-
-.logo-container {
-    text-align: center;
-    margin: 20px 0;
-}
-
-.logo {
-    max-width: 150px;
-    height: auto;
+    color: #37474F;
 }
