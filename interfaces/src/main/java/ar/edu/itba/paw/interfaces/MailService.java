@@ -6,7 +6,7 @@ import java.util.Locale;
 public interface MailService {
         void sendWelcomeEmail(String to, Locale locale);
 
-        void sendNewMemberEmail(String to, String newMember, Locale locale);
+        void sendNewMemberEmail(String to, String newMember, String groupName, String location, Locale locale);
 
         void sendNewEventEmail(String to, String eventLocation, LocalDateTime eventDate, int maxPlayers,
                         Long sessionId, Locale locale);
