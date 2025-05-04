@@ -31,7 +31,8 @@ CREATE TABLE IF NOT EXISTS sport_session (
     date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     location VARCHAR(100),
     image_id INT, -- Referencia a la tabla de imágenes (sin FOREIGN KEY por pauta)
-    group_name VARCHAR(50)
+    group_name VARCHAR(50),
+    isPrivate BOOLEAN DEFAULT FALSE
     );
 
 -- Usuarios por sesión (relación muchos a muchos)

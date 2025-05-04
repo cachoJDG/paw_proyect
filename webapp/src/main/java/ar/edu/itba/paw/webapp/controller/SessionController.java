@@ -155,7 +155,9 @@ public class SessionController {
                 form.getLocation(),
                 form.getSport(),
                 form.getMaxPlayers(),
-                form.getGroupName());
+                form.getGroupName(),
+                form.getIsPrivate()
+        );
 
         if (s.isEmpty()) {
             throw new RuntimeException("Session creation failed");

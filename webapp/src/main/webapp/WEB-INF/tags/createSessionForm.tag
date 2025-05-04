@@ -125,6 +125,14 @@
             <form:input path="maxPlayers" cssClass="form-input" type="number"/>
             <form:errors path="maxPlayers" cssClass="form-error" element="div"/>
         </div>
+        <div class="form-group">
+            <form:label path="isPrivate" cssClass="form-label">
+                <spring:message code="session.create.form.is.private"/>
+            </form:label>
+            <form:checkbox path="isPrivate" cssClass="form-input"/>
+            <form:errors path="isPrivate" cssClass="form-error" element="div"/>
+        </div>
+
 
         <div class="form-submit-highlight">
             <input type="submit" value="<spring:message code='session.create.form.submit'/>" class="btn-submit"/>

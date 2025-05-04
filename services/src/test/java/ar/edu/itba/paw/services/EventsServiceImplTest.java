@@ -108,7 +108,7 @@ public class EventsServiceImplTest {
 
         UUID creatorId = UUID.randomUUID();
         Session session = new Session(creatorId, "Test Description", "Test Location",
-                Sports.FOOTBALL, sessionId, LocalDate.now(), 10, 2, "Test Group");
+                Sports.FOOTBALL, sessionId, LocalDate.now(), 10, 2, "Test Group",false);
 
         Mockito.when(sessionServiceMock.findSessionById(sessionId)).thenReturn(Optional.of(session));
 
@@ -133,7 +133,7 @@ public class EventsServiceImplTest {
 
         UUID creatorId = UUID.randomUUID();
         Session session = new Session(creatorId, "Test Description", "Test Location",
-                Sports.FOOTBALL, sessionId, LocalDate.now(), 10, 2, "Test Group");
+                Sports.FOOTBALL, sessionId, LocalDate.now(), 10, 2, "Test Group",false);
 
         Mockito.when(sessionServiceMock.findSessionById(sessionId)).thenReturn(Optional.of(session));
 

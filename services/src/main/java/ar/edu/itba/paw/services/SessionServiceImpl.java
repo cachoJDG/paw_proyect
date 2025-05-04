@@ -43,30 +43,13 @@ public class SessionServiceImpl implements SessionService {
         return joinSession(u.getU_id(), sessionId);
     }
 
-    @Override
-    public Optional<Session> createSession(UUID creator_ID, String description, String location, Sports sport, int max_players, String groupName) {
-        return sessionDao.create(creator_ID, description, location, sport, max_players, groupName);
-    }
 
     @Override
-    public Optional<Session> createSession(UUID creator_ID, String description, String location, String sport, int max_players, String groupName) {
-        return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport), max_players,groupName);
+    public Optional<Session> createSession(UUID creator_ID, String description, String location, String sport, int max_players, String groupName, boolean isPrivate) {
+        return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport), max_players,groupName, isPrivate);
     }
 
-    @Override
-    public Optional<Session> createSession(String username, String description, String location, Sports sport, int max_players) {
-//        Optional<User> creator = userService.findUserByUsername(username);
-//        if(creator.isEmpty()){
-//            creator = userService.createUser(username);
-//
-//            if(creator.isEmpty()){
-//                return Optional.empty();
-//            }
-//        }
-//
-//        return createSession(creator.get().getU_id(), description, location, sport, max_players);
-        return Optional.empty();
-    }
+
 
     @Override
     public Optional<Session> findSessionById(long id) {

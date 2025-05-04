@@ -8,19 +8,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface SessionService {
-     Optional<Session> createSession(
-            UUID creator_ID, String description,
-            String location, Sports sport, int max_players, String groupName
-    );
-
-    Optional<Session> createSession(
-            UUID creator_ID, String description,
-            String location, String sport, int max_players, String groupName
-    );
 
      Optional<Session> createSession(
-            String username, String description,
-            String location, Sports sport,  int max_players
+            UUID creator_ID, String description,
+            String location, String sport, int max_players, String groupName,boolean isPrivate
     );
 
     Optional<Session> findSessionById(long id);
