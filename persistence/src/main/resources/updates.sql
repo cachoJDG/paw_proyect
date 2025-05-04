@@ -76,6 +76,8 @@ WHERE location NOT IN (
     );
 
 ALTER TABLE sport_session DROP COLUMN IF EXISTS current_participants;
+ALTER TABLE user_accounts DROP COLUMN IF EXISTS gender;
+ALTER TABLE user_accounts DROP COLUMN IF EXISTS birthdate;
 
 
 --          Quiero que las personas que ya hicieron login antes y no estaba el tomar un idioma pasen a tomar ingles
