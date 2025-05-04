@@ -132,6 +132,16 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
+    public String getSessionSport(long sessionId) {
+        return sessionDao.getSessionSport(sessionId);
+    }
+
+    @Override
+    public int getSessionMaxPlayers(long sessionId) {
+        return sessionDao.getSessionMaxPlayers(sessionId);
+    }
+
+    @Override
     public List<SessionStats> getSessionStats(long sessionId) {
         Sports s = sessionDao.findSessionById(sessionId)
                 .orElseThrow(() -> new IllegalArgumentException("Sesión no encontrada"))
