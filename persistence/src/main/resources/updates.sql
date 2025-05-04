@@ -76,3 +76,16 @@ WHERE location NOT IN (
     );
 
 ALTER TABLE sport_session DROP COLUMN IF EXISTS current_participants;
+
+
+--          Quiero que las personas que ya hicieron login antes y no estaba el tomar un idioma pasen a tomar ingles
+BEGIN;
+UPDATE user_accounts
+SET u_language = 'en'
+WHERE u_language IS NULL
+   OR TRIM(u_language) = '';
+COMMIT;
+
+
+ALTER TABLE user_accounts
+    ADD COLUMN is_guest BOOLEAN DEFAULT FALSE;
