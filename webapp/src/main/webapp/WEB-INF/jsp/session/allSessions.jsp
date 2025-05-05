@@ -131,6 +131,18 @@
                                                     onkeydown="return false;"/>
                                     </div>
                                 </div>
+
+                                <!-- Nuevo checkbox para sesiones privadas -->
+                                <div class="uk-width-1-2@s uk-width-1-4@m">
+                                    <div class="uk-form-controls uk-flex uk-flex-middle" style="height: 100%;">
+                                        <form:checkbox path="isPrivate" id="isPrivate" cssClass="uk-checkbox"/>
+                                        <form:label path="isPrivate" cssClass="uk-form-label uk-margin-small-left">
+                                            <spring:message code="session.filters.private"/>
+                                        </form:label>
+                                    </div>
+                                </div>
+
+
                                 <div class="uk-width-1-1 uk-margin-small-top">
                                     <div class="filter-button-group uk-flex uk-flex-right">
                                         <c:url var="clearUrl" value="/session"/>
