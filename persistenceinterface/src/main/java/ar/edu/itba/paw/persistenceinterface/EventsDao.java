@@ -13,6 +13,8 @@ public interface EventsDao {
 
     List<Events> findEventsBySessionId(long sessionId);
 
+    Map<String,List<Events>> getAllEventsByUserId(UUID userId);
+
     boolean isInEvent(long eventId, UUID userId, Sports sports);
 
     boolean isInEvent(long eventId, UUID userId);

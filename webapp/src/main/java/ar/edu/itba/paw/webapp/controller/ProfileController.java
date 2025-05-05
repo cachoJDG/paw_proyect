@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
@@ -24,11 +25,13 @@ import java.util.UUID;
 public class ProfileController {
 
     private final UserService userService;
+    private final EventsService eventsService;
     private static final Logger LOGGER = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
-    public ProfileController(final UserService userService) {
+    public ProfileController(final UserService userService, EventsService eventsService) {
         this.userService = userService;
+        this.eventsService = eventsService;
     }
 
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
@@ -57,6 +60,8 @@ public class ProfileController {
         mav.addObject("TennisEvents",userService.getTennisStatsByUserId(id));
         mav.addObject("TotalSessions",userService.getMyTotalSessions(id));
         mav.addObject("TotalEvents",userService.getMyTotalEvents(id));
+        mav.addObject("PastEvents",eventsService.getAllEventsByUserId(id).get("past"));
+        mav.addObject("UpcomingEvents",eventsService.getAllEventsByUserId(id).get("upcoming"));
         return mav;
     }
 

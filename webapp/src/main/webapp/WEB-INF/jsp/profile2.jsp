@@ -1,8 +1,8 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
-<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <html>
 <head>
@@ -306,7 +306,9 @@
                 <div class="uk-margin-large-top">
                     <h4 class="uk-heading-line"><span>Upcoming Events</span></h4>
                     <div id="upcoming-events" class="uk-margin-medium-top">
-                        <!-- Events will be populated by JavaScript -->
+                        <c:forEach items="${UpcomingEvents}" var="event">
+                            <t:profileEvents event="${event}" type="upcoming"/>
+                        </c:forEach>
                     </div>
                 </div>
 
@@ -314,7 +316,9 @@
                 <div class="uk-margin-large-top">
                     <h4 class="uk-heading-line"><span>Past Events</span></h4>
                     <div id="past-events" class="uk-margin-medium-top">
-                        <!-- Events will be populated by JavaScript -->
+                        <c:forEach items="${PastEvents}" var="event">
+                            <t:profileEvents event="${event}" type="past"/>
+                        </c:forEach>
                     </div>
                 </div>
             </div>
@@ -355,8 +359,6 @@
         </form:form>
     </div>
 </div>
-
-<script src="script.js"></script>
 <!-- UIkit JS -->
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
