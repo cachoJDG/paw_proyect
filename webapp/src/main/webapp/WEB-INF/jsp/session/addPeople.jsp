@@ -46,6 +46,9 @@
                                     <spring:message code="invite.users.header" />
                                 </span></h1>
 
+                            <p class="uk-text-center">
+                                <spring:message code="invite.users.description" />
+
                             <!-- NEW USER -->
                             <c:url var="inviteNewUrl" value="/session/${sessionId}/invite/new/" />
                             <form:form action="${inviteNewUrl}" method="post" modelAttribute="userInvitationForm"

@@ -30,21 +30,18 @@ public class SessionController {
 
     private final SessionService sessionService;
     private final UserService userService;
-    private final ImageService imageService;
     private final RequestsService requestsService;
     private final InvitationService invitationService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
 
     @Autowired
-    public SessionController(final SessionService sessionService, final UserService userService,
-            ImageService imageService, RequestsService requestsService, InvitationService invitationService,
-            InvitationService invitationService1) {
+    public SessionController(final SessionService sessionService, final UserService userService, RequestsService requestsService,
+                             InvitationService invitationService) {
         this.sessionService = sessionService;
         this.userService = userService;
-        this.imageService = imageService;
         this.requestsService = requestsService;
-        this.invitationService = invitationService1;
+        this.invitationService = invitationService;
     }
 
     @RequestMapping(method = RequestMethod.GET)
