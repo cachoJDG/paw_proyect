@@ -113,7 +113,7 @@
         </div>
 
         <div class="uk-margin-auto-left uk-margin-top uk-margin-remove-top@m">
-            <button class="uk-button uk-button-default" uk-toggle="target: #modal-password">
+            <button class="uk-button primary-color on-primary-color primary-color-hover" uk-toggle="target: #modal-password">
                 <i class="fas fa-lock uk-margin-small-right"></i>
                 <spring:message code="profile.password.change" />
             </button>
@@ -384,7 +384,7 @@
                 <form:errors path="repeatPassword" cssClass="uk-text-danger" element="p" />
             </div>
             <div class="uk-text-right">
-                <button type="submit" class="uk-button uk-button-primary">
+                <button type="submit" class="uk-button primary-color on-primary-color primary-color-hover">
                     <spring:message code="profile.password.save" />
                 </button>
             </div>
