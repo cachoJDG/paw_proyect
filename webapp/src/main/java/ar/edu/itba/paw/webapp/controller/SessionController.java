@@ -17,6 +17,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.validation.BeanPropertyBindingResult;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
 import java.time.LocalDate;
@@ -167,7 +168,8 @@ public class SessionController {
     }
 
     @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
-    public ModelAndView joinSession(@PathVariable("id") final long sessionId) {
+    public ModelAndView joinSession(@PathVariable("id") final long sessionId,
+                                    RedirectAttributes redirectAttributes) {
 
         // Should work with Exceptions!
         sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);

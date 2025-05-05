@@ -11,6 +11,7 @@ import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -290,25 +291,25 @@ public class EventsController {
             @RequestParam("newParticipants") List<UUID> newParticipants,
             @RequestParam Sports sport) {
 
-        try {
-            newParticipants.forEach(u ->
-                    eventsService.addUserToEvent(eventId, u, sport)
-            );
-        } catch (ParticipantLimitExceededException ex) {
-            return new ModelAndView(
-                    "redirect:/session/" + sessionId
-                            + "/events/" + eventId + "/assignTeams?error=participant.limit");
-        }
-        return new ModelAndView(
-                "redirect:/session/" + sessionId
-                        + "/events/" + eventId + "/assignTeams?added=" + newParticipants.size());
+//        try {
+//            newParticipants.forEach(u ->
+//                    eventsService.addUserToEvent(eventId, u, sport)
+//            );
+//        } catch (ParticipantLimitExceededException ex) {
+//            return new ModelAndView(
+//                    "redirect:/session/" + sessionId
+//                            + "/events/" + eventId + "/assignTeams?error=participant.limit");
+//        }
+//        return new ModelAndView(
+//                "redirect:/session/" + sessionId
+//                        + "/events/" + eventId + "/assignTeams?added=" + newParticipants.size());
 
-//        newParticipants.forEach(u ->
-//                eventsService.addUserToEvent(eventId, u, sport)
-//        );
-//
-//        return new ModelAndView("redirect:/session/" + sessionId
-//                + "/events/" + eventId + "/assignTeams?added=" + newParticipants.size());
+        newParticipants.forEach(u ->
+                eventsService.addUserToEvent(eventId, u, sport)
+        );
+
+        return new ModelAndView("redirect:/session/" + sessionId
+                + "/events/" + eventId + "/assignTeams?added=" + newParticipants.size());
     }
 
     @RequestMapping(value = "/{eventId}/details", method = RequestMethod.GET)
@@ -481,15 +482,15 @@ public class EventsController {
         return statsModels;
     }
 
-//    @ExceptionHandler(ParticipantLimitExceededException.class)
-//    @ResponseStatus(HttpStatus.BAD_REQUEST)
-//    public ModelAndView handleParticipantLimit(
-//            ParticipantLimitExceededException ex,
-//            @PathVariable String sessionId,
-//            @PathVariable long eventId) {
-//        return new ModelAndView("redirect:/session/" + sessionId
-//                + "/events/" + eventId + "/assignTeams?error=participant.limit");
-//    }
+    @ExceptionHandler(ParticipantLimitExceededException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ModelAndView handleParticipantLimit(
+            ParticipantLimitExceededException ex,
+            @PathVariable String sessionId,
+            @PathVariable long eventId) {
+        return new ModelAndView("redirect:/session/" + sessionId
+                + "/events/" + eventId + "/assignTeams?error=participant.limit");
+    }
 
 
 
