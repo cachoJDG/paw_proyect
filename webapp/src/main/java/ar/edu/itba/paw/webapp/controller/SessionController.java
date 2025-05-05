@@ -198,50 +198,6 @@ public class SessionController {
         return mav;
     }
 
-    // POST para invitar un usuario existente todo Mandarle el mail
-    /*
-     * @RequestMapping(value = "/{sessionId}/invite/existing/", method =
-     * RequestMethod.POST)
-     * public ModelAndView
-     * inviteExistingUser(@ModelAttribute("userInvitationForm") @Valid
-     * UserInvitationForm form,
-     * BindingResult errors,
-     *
-     * @PathVariable String sessionId) {
-     *
-     * final ModelAndView mav = new ModelAndView();
-     *
-     * //Todo lo que pasa es que el validationForm esta pensado para el otro tipo
-     * que no tiene datos
-     * if (errors.hasErrors()) {
-     * LOGGER.warn("Validation errors inviting existing user {} to session {}",
-     * form.getEmail(), sessionId);
-     * }
-     *
-     * try {
-     * UUID userId = userService.findUserByUsername(form.getEmail())
-     * .orElseThrow(() -> {
-     * LOGGER.warn("User not found with email {}", form.getEmail());
-     * return new UserNotfoundException();
-     * }).getU_id();
-     *
-     * sessionService.joinSession(userId, Long.parseLong(sessionId));
-     * // @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
-     * Todo nico mail
-     *
-     * return new ModelAndView("redirect:/session/" + sessionId + "/add-people");
-     *
-     * } catch (Exception e) {
-     * LOGGER.error("Error while adding existing user {} to session {}: {}",
-     * form.getEmail(), sessionId, e.getMessage(), e);
-     * mav.setViewName("session/addPeople");
-     * mav.addObject("userInvitationForm", form);
-     * mav.addObject("inviteError", true);
-     * return mav;
-     * }
-     * }
-     */
-
     // POST para invitar un nuevo usuario
     @RequestMapping(value = "/{sessionId}/invite/new/", method = RequestMethod.POST)
     public ModelAndView inviteNewUser(
