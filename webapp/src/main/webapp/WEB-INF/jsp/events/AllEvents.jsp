@@ -56,12 +56,7 @@
             <div class="uk-flex uk-flex-row uk-flex-between">
                 <!-- Eventos -->
                 <div>
-                    <c:if test="${isCreator}">
-                        <a href="<c:url value='/session/${sessionId}/events/create'/>"
-                           class="uk-button uk-button-primary join-btn create-match-btn">
-                            <spring:message code="event.create"/>
-                        </a>
-                    </c:if>
+
                     <c:if test="${not empty error}">
                         <div id="error-alert" class="uk-alert uk-alert-danger" uk-alert>
                             <p><spring:message code="${error}"/></p>
@@ -74,6 +69,12 @@
                             <li class="uk-active"><a><spring:message code="events.upcoming"/></a></li>
                             <li><a><spring:message code="events.past"/></a></li>
                         </ul>
+                        <c:if test="${isCreator}">
+                            <a href="<c:url value='/session/${sessionId}/events/create'/>"
+                               class="uk-button uk-button-primary join-btn create-match-btn uk-float-right">
+                                <spring:message code="event.create"/>
+                            </a>
+                        </c:if>
                         <ul class="uk-switcher">
                             <!-- Próximos -->
                             <li>
