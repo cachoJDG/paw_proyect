@@ -19,7 +19,6 @@ public class UserForm {
     private String username;
     @Size(min = 6, max = 25)
     private String password;
-    @Size(min = 6, max = 25)
     private String repeatPassword;
     public String getUsername() {
         return username;

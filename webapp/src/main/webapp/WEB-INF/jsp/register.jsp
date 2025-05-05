@@ -76,7 +76,7 @@
                                         <form:password path="repeatPassword" cssClass="form-input uk-input"
                                             placeholder="${passwordHint}" />
                                     </div>
-                                    <form:errors path="password" cssClass="form-error" element="div" />
+                                    <form:errors path="repeatPassword" cssClass="form-error" element="div" />
                                 </div>
 
                                 <div class="form-submit-highlight">

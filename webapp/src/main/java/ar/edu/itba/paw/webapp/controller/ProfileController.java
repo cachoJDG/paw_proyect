@@ -72,11 +72,13 @@ public class ProfileController {
     public ModelAndView changePassword(@PathVariable UUID id,
             @Valid @ModelAttribute("userForm") UserForm form,
             BindingResult errors) {
+
         if (errors.hasErrors()) {
             // Renderizamos de nuevo la vista con errores
             ModelAndView mav = showProfile(id);
             mav.addObject("org.springframework.validation.BindingResult.userForm", errors);
             mav.addObject("userForm", form);
+            mav.addObject("openPasswordModal", true);
             return mav;
         }
         LOGGER.error("Changing password for user {}", id);
