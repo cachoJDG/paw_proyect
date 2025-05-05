@@ -247,16 +247,14 @@ public class SessionController {
     public ModelAndView inviteNewUser(
             @PathVariable("sessionId") long sessionId,
             @RequestParam("name") String name,
-            @RequestParam("email") String email,
-            @RequestParam(value = "message", defaultValue = "") String message) {
+            @RequestParam("email") String email) {
 
         LOGGER.info("Inviting new user {} to session {}", email, sessionId);
 
         invitationService.inviteNewUser(
                 sessionId,
                 name,
-                email,
-                message);
+                email);
 
         return new ModelAndView("redirect:/session/" + sessionId + "/add-people/");
     }

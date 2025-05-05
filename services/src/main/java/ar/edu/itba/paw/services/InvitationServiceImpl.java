@@ -34,9 +34,7 @@ public class InvitationServiceImpl implements InvitationService {
     }
 
     @Override
-    public boolean inviteNewUser(long sessionId, String fullName, String email, String message) {
-
-        // TODO borrar message
+    public boolean inviteNewUser(long sessionId, String fullName, String email) {
 
         User sessionCreator = sessionService.getSessionCreator(sessionId);
         String sessionCreatorEmail = sessionCreator.getMail();
