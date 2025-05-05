@@ -5,7 +5,7 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="l" tagdir="/WEB-INF/tags/layout" %>
 <%@ taglib prefix="s" tagdir="/WEB-INF/tags/statsSport" %>
-
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <html>
 
 <head>
@@ -329,7 +329,7 @@
                                     <div class="uk-card uk-card-body uk-card-small uk-box-shadow-small uk-border-rounded accent-bg-color">
                                         <span uk-icon="icon: calendar; ratio: 1" class="on-primary-color"></span>
                                         <h4 class="uk-text-bold uk-margin-remove on-primary-color"><spring:message code="session.stats.events"/></h4>
-                                        <p class="uk-text-large uk-margin-remove on-primary-color"><c:out value="${events.size()}"/></p>
+                                        <p class="uk-text-large uk-margin-remove on-primary-color"><c:out value="${fn:length(upcomingEvents) + fn:length(pastEvents)}"/></p>
                                     </div>
                                 </div>
                                 <div>
