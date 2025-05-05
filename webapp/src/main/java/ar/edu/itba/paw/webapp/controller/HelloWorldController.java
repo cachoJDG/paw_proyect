@@ -95,29 +95,42 @@ public class HelloWorldController {
         if (errors.hasErrors()) {
             return registerForm(form, sessionId);
         }
-        final Optional<User> u = userService.createUser(form.getUsername(), form.getPassword());
 
-        if (u.isPresent()) {
-            LOGGER.info("Registered new user with mail {}", u.get().getMail());
+        String email = form.getUsername();
+        String rawPassword = form.getPassword();
 
-            WebappUtils.customLogin(form.getUsername(), form.getPassword(), authenticationManager);
-
-            // If there's a sessionId, join the user to the session
-            if (sessionId != null) {
-                try {
-                    LOGGER.info("User {} joining session {}", u.get().getMail(), sessionId);
-                    sessionService.joinSession(u.get().getU_id(), sessionId);
-                    return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-                } catch (Exception e) {
-                    LOGGER.error("Error joining session: {}", e.getMessage());
-                    // If joining fails, still redirect to the session page
-                    return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-                }
+        Optional<User> existingOpt = userService.findUserByUsername(email);
+        User user;
+        if (existingOpt.isPresent()) {
+            Optional<User> guestOpt = userService.findGuestByMail(email);
+            if (guestOpt.isPresent()) {
+                user = userService.registerGuest(guestOpt.get().getU_id(), rawPassword);
+            } else {
+                return registerForm(form, sessionId);
             }
-
-            return new ModelAndView("redirect:/session/");
+        } else {
+            Optional<User> createdOpt = userService.createUser(email, rawPassword);
+            if (createdOpt.isEmpty()) {
+                return registerForm(form, sessionId);
+            }
+            user = createdOpt.get();
         }
-        return new ModelAndView("redirect:/register");
+
+        WebappUtils.customLogin(email, rawPassword, authenticationManager);
+
+        if (sessionId != null) {
+            try {
+                sessionService.joinSession(user.getU_id(), sessionId);
+                return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+            } catch (Exception e) {
+                LOGGER.error("Error al unir usuario a sesión {}: {}", sessionId, e.getMessage());
+                // aunque falle el join, igual redirigimos a la vista de eventos
+                return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+            }
+        }
+
+        // 6) Redirijo al listado de sesiones
+        return new ModelAndView("redirect:/session/");
     }
 
     @RequestMapping(value = "/register", method = RequestMethod.GET)

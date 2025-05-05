@@ -67,21 +67,23 @@ public class InvitationServiceImpl implements InvitationService {
             return true;
         }
 
-        // Optional<User> newUser = userService.createInvitedUser(fullName, email);
-        //
-        // newUser.ifPresent(u -> {
-        // LOGGER.debug("Usuario invitado creado con id={}", u.getU_id());
-        //
-        // boolean added = sessionService.joinSessionByEmail(email, sessionId);
-        // if (added) {
-        // LOGGER.info("Usuario {} agregado a la sesión {}", u.getU_id(), sessionId);
-        // } else {
-        // LOGGER.warn("No se pudo agregar al usuario {} a la sesión {}", u.getU_id(),
-        // sessionId);
-        // }
-        // // mando el mail de invitacion a que se registre y se une a la sesion
-        //
-        // });
+//        Optional<User> newUser = userService.createInvitedUser(fullName, email);
+
+         Optional<User> newUser = userService.createInvitedUser(fullName, email);
+
+         newUser.ifPresent(u -> {
+         LOGGER.error("Usuario invitado creado con id={}", u.getU_id());
+
+         boolean added = sessionService.joinSessionByEmail(email, sessionId);
+         if (added) {
+         LOGGER.info("Usuario {} agregado a la sesión {}", u.getU_id(), sessionId);
+         } else {
+         LOGGER.warn("No se pudo agregar al usuario {} a la sesión {}", u.getU_id(),
+         sessionId);
+         }
+         // mando el mail de invitacion a que se registre y se une a la sesion
+
+         });
 
         String defaultLanguage = "en";
         Locale locale = Locale.forLanguageTag(defaultLanguage);

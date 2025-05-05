@@ -1,11 +1,9 @@
 package ar.edu.itba.paw.persistenceinterface;
 
-import ar.edu.itba.paw.models.FootballEventStat;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserStats;
 import ar.edu.itba.paw.models.UserTennisStats;
 
-import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,9 +12,13 @@ public interface UserDao {
 
     Optional<User> createInvitedUser(final String fullName, final String email);
 
-   Optional<User> findById(final UUID id);
+    Optional<User> findById(final UUID id);
 
     Optional<User> findByUsername(String username);
+
+    Optional<User> findGuestByMail(String mail);
+
+    boolean registerGuest(UUID userId, String rawPassword);
 
     boolean updateUserDetails(UUID id, String encode, String firstName, String lastName);
 

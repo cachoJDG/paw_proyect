@@ -62,6 +62,25 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Optional<User> findGuestByMail(String mail) {
+        return userDao.findGuestByMail(mail);
+    }
+
+    @Override
+    public User registerGuest(UUID userId, String rawPassword) {
+        String hashed = passwordEncoder.encode(rawPassword);
+
+        boolean updated = userDao.registerGuest(userId, hashed);
+        if (!updated) {
+            throw new IllegalStateException("Not possible to regist " + userId);
+        }
+
+        // 3) recuperamos y devolvemos el usuario actualizado
+        return userDao.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Usuario no existe tras registerGuest"));
+    }
+
+    @Override
     public boolean updateUserDetails(UUID id,
                                      String password,
                                      String firstName,
