@@ -28,7 +28,6 @@ import java.util.*;
 @RequestMapping("/session/{sessionId}/events")
 public class EventsController {
     private final EventsService eventsService;
-    private final MailService mailService;
     private final SessionService sessionService;
     private final UserService userService;
     private final RequestsService requestService;
@@ -37,11 +36,10 @@ public class EventsController {
 
 
     @Autowired
-    public EventsController(EventsService eventsService, SessionService sessionService, MailService mailService,
-                            UserService userService, RequestsService requestService) {
+    public EventsController(EventsService eventsService, SessionService sessionService, UserService userService,
+                            RequestsService requestService) {
         this.eventsService = eventsService;
         this.sessionService = sessionService;
-        this.mailService = mailService;
         this.userService = userService;
         this.requestService = requestService;
     }
@@ -205,11 +203,6 @@ public class EventsController {
 
 
 
-
-
-
-
-
     @RequestMapping(value = "/{eventId}/assignTeams", method = RequestMethod.GET)
     public ModelAndView assignTeams(@PathVariable long sessionId,
                                     @PathVariable long eventId) {
@@ -254,7 +247,6 @@ public class EventsController {
 
         eventsService.getEventDetails(eventId)
                 .ifPresent(e -> mav.addObject("event", e));
-
 
 
         if (ta != null) {
@@ -406,7 +398,6 @@ public class EventsController {
     }
 
 
-
     /// TODO no puede ser que se llame uno getDetails y uno submitTENNISStats. tiene que ser consistente
     @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.POST)
     public ModelAndView submitFootballStats(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
@@ -505,6 +496,5 @@ public class EventsController {
         mav.addObject("sessionId", sessionId);
         return mav;
     }
-
 
 }
