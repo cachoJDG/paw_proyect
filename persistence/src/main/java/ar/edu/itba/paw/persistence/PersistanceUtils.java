@@ -32,7 +32,7 @@ public class PersistanceUtils {
 
     public static final RowMapper<User> USER_MAPPER = (rs, rowNum) ->
             new User(rs.getString("mail"), UUID.fromString(rs.getString("u_id")), rs.getString("password"),
-                    rs.getString("firstname"), rs.getString("lastname"), rs.getObject("birthdate", java.time.LocalDate.class), rs.getString("gender"),
+                    rs.getString("firstname"), rs.getString("lastname"),
                     rs.getString("u_language"), rs.getLong("image_id"));
 
     public static final RowMapper<Session> SESSION_MAPPER = (rs, rowNum) ->
@@ -68,8 +68,6 @@ public class PersistanceUtils {
                 rs.getString("password"),
                 rs.getString("firstname"),
                 rs.getString("lastname"),
-                rs.getObject("birthdate", LocalDate.class),
-                rs.getString("gender"),
                 rs.getString("u_language"),
                 rs.getLong("image_id")
         );
