@@ -97,17 +97,6 @@ public class SessionController {
             mav.addObject("sizeJoined", sizeJ);
             mav.addObject("hasNextJoined", joined.size() >= sizeJ);
 
-            // mav.addObject("myGroups", sessionService.getFilteredSessions(
-            // null, null, null, null,
-            // uId, false, true,
-            // pageNumber, pageSize
-            // ));
-            //
-            // mav.addObject("myJoinedGroups", sessionService.getFilteredSessions(
-            // null, null, null, null,
-            // uId, true, false,
-            // pageNumber, pageSize
-            // ));
         } else {
             mav.addObject("userSessions", Collections.emptyList());
             mav.addObject("loggedUser", null);
