@@ -366,23 +366,22 @@
             <spring:message code="profile.password.change" />
         </h2>
         <form:form action="${passwordPath}" modelAttribute="userForm" method="post">
+            <form:errors cssClass="global-error uk-alert-danger" element="p" />
             <div class="uk-margin">
                 <form:label path="password" cssClass="password-label">
                     <spring:message code="profile.password.new" />
                 </form:label>
                 <spring:message var="newPassword" code="placeholder.newPassword" />
-                <form:password path="password" cssClass="uk-input"
-                               placeholder="${newPassword}" />
-                <form:errors path="password" cssClass="uk-text-danger" />
+                <form:password path="password" cssClass="uk-input" placeholder="${newPassword}" />
+                <form:errors path="password" cssClass="uk-text-danger" element="p" />
             </div>
             <div class="uk-margin">
                 <form:label path="repeatPassword" cssClass="password-label">
                     <spring:message code="profile.password.repeat" />
                 </form:label>
                 <spring:message var="repeatP" code="placeholder.repeatPassword" />
-                <form:password path="repeatPassword" cssClass="uk-input"
-                               placeholder="${repeatP}" />
-                <form:errors path="repeatPassword" cssClass="uk-text-danger" />
+                <form:password path="repeatPassword" cssClass="uk-input" placeholder="${repeatP}" />
+                <form:errors path="repeatPassword" cssClass="uk-text-danger" element="p" />
             </div>
             <div class="uk-text-right">
                 <button type="submit" class="uk-button uk-button-primary">
@@ -395,5 +394,13 @@
 <!-- UIkit JS -->
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
+
+<c:if test="${openPasswordModal != null && openPasswordModal}">
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            UIkit.modal('#modal-password').show();
+        });
+    </script>
+</c:if>
 </body>
 </html>
