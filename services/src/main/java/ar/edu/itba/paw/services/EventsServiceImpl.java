@@ -310,6 +310,11 @@ public class EventsServiceImpl implements EventsService {
         return map;
     }
 
+    @Override
+    public Map<Integer, List<UserWithStats<? extends EventStat>>> getTeamsWithStats(long eventId, long sessionId) {
+        Sports s = sessionService.findSessionById(sessionId).orElseThrow().getSport();
+        return getTeamsWithStats(eventId, s);
+    }
 
 
     @Transactional

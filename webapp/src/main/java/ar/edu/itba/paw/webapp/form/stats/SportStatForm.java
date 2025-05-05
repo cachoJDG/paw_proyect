@@ -1,8 +1,8 @@
-package ar.edu.itba.paw.webapp.form;
+package ar.edu.itba.paw.webapp.form.stats;
 
 import java.util.UUID;
 
-public abstract class SportStatForm {
+public class SportStatForm {
 
     private UUID userId;
     private Integer team;

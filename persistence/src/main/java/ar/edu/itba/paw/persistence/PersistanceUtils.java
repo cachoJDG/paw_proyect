@@ -12,11 +12,11 @@ import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.UUID;
 
-public class PersistanceUtils {
+public final class PersistanceUtils {
 
     /// TODO LIMPIAR LOS MAPERS NO USADOS
 
-
+    private PersistanceUtils() {}
 
     private static final EnumMap<Sports, SportsDatabaseHelper> sportsDatabaseHelperMap = new EnumMap<>(Sports.class){
         {

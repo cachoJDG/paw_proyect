@@ -54,6 +54,8 @@ public interface EventsService {
 
     Map<Integer, List<UserWithStats<? extends EventStat>>> getTeamsWithStats(long eventId, Sports sports);
 
+    Map<Integer, List<UserWithStats<? extends EventStat>>> getTeamsWithStats(long eventId, long sessionId);
+
     void saveFootballPlayerStats(long eventId, long sessionId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 
     void saveTennisPlayerStats(long eventId, long sessionId, List<TennisEventStat> stats, int winTeam);

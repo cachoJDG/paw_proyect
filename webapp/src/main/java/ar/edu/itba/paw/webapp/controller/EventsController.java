@@ -6,11 +6,11 @@ import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
 
 import ar.edu.itba.paw.webapp.form.*;
+import ar.edu.itba.paw.webapp.form.stats.*;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -173,13 +173,33 @@ public class EventsController {
             return new ModelAndView("redirect:/session/{sessionId}/events/?error=event.error.invalid");
         }
 
+        return buildSportMatch(sessionId, eventId);
 //        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
-        return buildModelForSubmit(sessionId, eventId);
+      //  return buildModelForSubmit(sessionId, eventId);
+    }
+
+    private ModelAndView buildSportMatch(long sessionId, long eventId) {
+        ModelAndView mav = new ModelAndView("sports/sportMatch");
+        mav.addObject("event",  eventsService.getEventDetails(eventId).get());
+        mav.addObject("eventId", eventId);
+
+        Session s = sessionService.findSessionById(sessionId).get();
+        mav.addObject("session", s);
+
+        /// TODO tengo entendido que lo que no podes hacer es con algo que te trae el service llamar a otro service
+        /// Pero aca estoy llamando a un metodo de webappUtils asi que esperaria que este bien
+        mav.addObject("statsFormList", WebappUtils.getHelperMap().get(s.getSport()).get());
+        Map<Integer,List<UserWithStats<? extends EventStat>>> teams = eventsService.getTeamsWithStats(eventId,sessionId);
+        mav.addObject("team1", teams.get(1));
+        mav.addObject("team2", teams.get(2));
+        return mav;
     }
 
 
 
+
     /// TODO LOGICA AFUERA DEL CONTROLLER
+    @Deprecated
     private ModelAndView buildModelForSubmit(long sessionId, long eventId) {
         return sessionService.findSessionDetailsById(sessionId)
                 .map(det -> det.getSession().getSport() == Sports.TENNIS
@@ -440,6 +460,7 @@ public class EventsController {
                                           BindingResult bindingResult) {
 
         if (bindingResult.hasErrors()) {
+
             return buildTennismatch(sessionId, eventId,form);
         }
         eventsService.saveTennisPlayerStats(eventId, sessionId, toModelList(form,eventId), form.getWinTeam());
@@ -501,6 +522,7 @@ public class EventsController {
     }
 
 
+    @Deprecated
     private ModelAndView buildFootballMatch(long sessionId, long eventId, FStatsFormList form) {
 
         Events e = eventsService.getEventDetails(eventId).orElse(null);
@@ -515,14 +537,14 @@ public class EventsController {
         mav.addObject("sessionId", sessionId);
         mav.addObject("eventId",   eventId);
 
-        Map<Integer,List<UserWithStats<? extends EventStat>>> teams =
-                eventsService.getTeamsWithStats(eventId, Sports.FOOTBALL);
+        Map<Integer,List<UserWithStats<? extends EventStat>>> teams = eventsService.getTeamsWithStats(eventId, Sports.FOOTBALL);
         mav.addObject("team1",     teams.get(1));
         mav.addObject("team2",     teams.get(2));
         mav.addObject("unasigned", teams.get(0));
         return mav;
     }
 
+    @Deprecated
     private ModelAndView buildTennismatch(long sessionId, long eventId, TStatsFormList form) {
         ModelAndView mav = new ModelAndView("sports/tennisMatch");
         mav.addObject("event",      eventId);
