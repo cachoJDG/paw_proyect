@@ -67,6 +67,7 @@ public class SessionController {
         String startDate = filterForm.getStartDate();
         String endDate = filterForm.getEndDate();
         boolean joinedGroups = Boolean.TRUE.equals(filterForm.getJoinedGroups());
+        boolean isPrivate = Boolean.TRUE.equals(filterForm.getIsPrivate());
 
         mav.addObject("sessionCreateForm", new SessionCreateForm());
 
@@ -78,11 +79,11 @@ public class SessionController {
 
             sessions = sessionService.getFilteredSessions(
                     location, groupName, startDate, endDate,
-                    uId, joinedGroups, false,
+                    uId, joinedGroups, false,isPrivate,
                     pageNumber, pageSize);
             // MY GROUPS
             List<SessionDetails> myGroups = sessionService.getFilteredSessions(
-                    null, null, null, null, uId, false, true, pageMy, sizeMy);
+                    null, null, null, null, uId, false, true,false,  pageMy, sizeMy);
             mav.addObject("myGroups", myGroups);
             mav.addObject("pageMy", pageMy);
             mav.addObject("sizeMy", sizeMy);
@@ -90,7 +91,7 @@ public class SessionController {
 
             // JOINED GROUPS
             List<SessionDetails> joined = sessionService.getFilteredSessions(
-                    null, null, null, null, uId, true, false, pageJ, sizeJ);
+                    null, null, null, null, uId, true, false, false,pageJ, sizeJ);
             mav.addObject("myJoinedGroups", joined);
             mav.addObject("pageJoined", pageJ);
             mav.addObject("sizeJoined", sizeJ);
@@ -112,7 +113,7 @@ public class SessionController {
             mav.addObject("loggedUser", null);
             sessions = sessionService.getFilteredSessions(
                     location, groupName, startDate, endDate,
-                    null, false, false,
+                    null, false, false,isPrivate,
                     pageNumber, pageSize);
         }
 

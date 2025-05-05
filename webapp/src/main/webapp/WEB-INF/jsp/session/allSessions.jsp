@@ -69,8 +69,15 @@
     <div class="container">
         <ul class="uk-tab uk-flex-center uk-margin-medium-bottom" uk-tab="connect: #session-tabs">
             <li class="uk-active"><a href="#"><spring:message code="session.tabs.allGroups"/></a></li>
-            <li><a href="#"><spring:message code="session.tabs.myGroups"/></a></li>
-            <li><a href="#"><spring:message code="session.tabs.joinedGroups"/></a></li>
+            <li>
+                <c:if test="${loggedUser != null}">
+                <a href="#"><spring:message code="session.tabs.myGroups"/></a>
+                </c:if>
+            </li>
+            <li>
+                <c:if test="${loggedUser != null}">
+                <a href="#"><spring:message code="session.tabs.joinedGroups"/></a>
+                </c:if></li>
         </ul>
         <ul id="session-tabs" class="uk-switcher">
             <li> <!-- Pestaña de todos los grupos -->
@@ -131,6 +138,18 @@
                                                     onkeydown="return false;"/>
                                     </div>
                                 </div>
+
+                                <!-- Nuevo checkbox para sesiones privadas -->
+                                <div class="uk-width-1-2@s uk-width-1-4@m">
+                                    <div class="uk-form-controls uk-flex uk-flex-middle" style="height: 100%;">
+                                        <form:checkbox path="isPrivate" id="isPrivate" cssClass="uk-checkbox"/>
+                                        <form:label path="isPrivate" cssClass="uk-form-label uk-margin-small-left">
+                                            <spring:message code="session.filters.private"/>
+                                        </form:label>
+                                    </div>
+                                </div>
+
+
                                 <div class="uk-width-1-1 uk-margin-small-top">
                                     <div class="filter-button-group uk-flex uk-flex-right">
                                         <c:url var="clearUrl" value="/session"/>
@@ -414,13 +433,13 @@
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         // 1) Buscamos si vino un activeTab en la URL
-        const params    = new URLSearchParams(window.location.search);
+        const params = new URLSearchParams(window.location.search);
         const activeTab = params.get('activeTab'); // puede ser 'myGroups', 'joinedGroups' o null
 
         if (activeTab) {
             // 2) Calculamos el índice de la pestaña: 0 = All, 1 = My, 2 = Joined
-            const idx = activeTab === 'myGroups'      ? 1
-                : activeTab === 'joinedGroups'  ? 2
+            const idx = activeTab === 'myGroups' ? 1
+                : activeTab === 'joinedGroups' ? 2
                     : 0;
 
             // 3) Pedimos a UIkit que muestre esa pestaña
@@ -428,9 +447,20 @@
             tab.show(idx);
         }
 
-        // (Opcional) tu código para toggle de filtros…
-        const toggleBtn       = document.getElementById('toggle-filters-btn');
-        const filtersContainer= document.getElementById('filters-container');
+        // Mostrar filtros automáticamente si hay algún filtro aplicado
+        const toggleBtn = document.getElementById('toggle-filters-btn');
+        const filtersContainer = document.getElementById('filters-container');
+
+        // Verificar si hay algún filtro aplicado
+        const hasActiveFilters = params.get('location') || params.get('groupName') ||
+            params.get('startDate') || params.get('endDate') ||
+            params.get('isPrivate');
+
+        if (hasActiveFilters && filtersContainer) {
+            filtersContainer.style.display = 'block';
+        }
+
+        // Mantener el comportamiento del toggle
         if (toggleBtn && filtersContainer) {
             toggleBtn.addEventListener('click', () => {
                 filtersContainer.style.display =

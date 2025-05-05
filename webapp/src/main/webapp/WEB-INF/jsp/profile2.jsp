@@ -319,6 +319,9 @@
                         <c:forEach items="${PastEvents}" var="event">
                             <t:profileEvents event="${event}" type="past"/>
                         </c:forEach>
+                        <c:forEach items="${uploadedEvents}" var="eventU">
+                            <t:profileEvents event="${eventU}" type="already_uploaded"/>
+                        </c:forEach>
                     </div>
                 </div>
             </div>
