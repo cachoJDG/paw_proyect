@@ -42,7 +42,7 @@ public interface SessionService {
 
      List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId);
 
-    List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup, int page, int pageSize);
+    List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate, int page, int pageSize);
 
     void deleteSession(long sessionId);
 

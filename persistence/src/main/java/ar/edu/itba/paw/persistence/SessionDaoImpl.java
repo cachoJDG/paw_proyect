@@ -206,7 +206,7 @@ public class SessionDaoImpl implements SessionDao {
 
     @Override
     public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate,
-            UUID loggedUserId, boolean joinedGroup, boolean myGroup, int page, int pageSize) {
+            UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate, int page, int pageSize) {
 
         // Ajuste de página (1-based → 0-based)
         page--;
@@ -260,15 +260,20 @@ public class SessionDaoImpl implements SessionDao {
 
         // Filtros para grupos propios o unidos
         if (loggedUserId != null) {
-            if (Boolean.TRUE.equals(myGroup)) {
+            if (myGroup) {
                 query.append("AND ss.creator_id = ? ");
                 params.add(loggedUserId);
             }
 
-            if (Boolean.TRUE.equals(joinedGroup)) {
+            if (joinedGroup) {
                 query.append("AND ups.u_id = ? ");
                 params.add(loggedUserId);
             }
+        }
+
+        if (isPrivate) {
+            query.append("AND ss.is_private = ? ");
+            params.add(isPrivate);
         }
 
         // Orden y paginación

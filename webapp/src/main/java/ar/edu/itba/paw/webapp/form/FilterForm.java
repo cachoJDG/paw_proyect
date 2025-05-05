@@ -10,6 +10,7 @@ public class FilterForm {
     private String endDate;
     private Boolean myGroups;
     private Boolean joinedGroups;
+    private Boolean isPrivate;
 
     @Min(1)
     private Integer page;
@@ -66,5 +67,8 @@ public class FilterForm {
 
     public Boolean getJoinedGroups() { return joinedGroups; }
     public void setJoinedGroups(Boolean joinedGroups) { this.joinedGroups = joinedGroups; }
+
+    public Boolean getIsPrivate() { return isPrivate; }
+    public void setIsPrivate(Boolean isPrivate) { this.isPrivate = isPrivate; }
 
 }
