@@ -24,6 +24,16 @@ public class SessionCreateForm {
     @Size (max = 50)
     private String groupName;
 
+    private boolean isPrivate;
+
+    public boolean getIsPrivate() {
+        return isPrivate;
+    }
+
+    public void setIsPrivate(boolean isPrivate) {
+        this.isPrivate = isPrivate;
+    }
+
     public String getGroupName() {
         return groupName;
     }

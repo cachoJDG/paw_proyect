@@ -40,49 +40,7 @@
 
     <h1 class="uk-heading-line uk-text-center"><span><spring:message code="invite.users.header"/></span></h1>
 
-    <!-- Pestañas UIkit -->
-    <ul class="uk-tab uk-tab-pill uk-flex-center" uk-tab>
-        <li class="uk-active"><a><spring:message code="invite.users.existing"/></a></li>
-        <li><a><spring:message code="invite.users.new"/></a></li>
-    </ul>
-
-    <!-- Contenido -->
-    <ul class="uk-switcher uk-margin">
-        <!-- EXISTING USER -->
-        <li>
-            <c:url var="inviteExistingUrl" value="/session/${sessionId}/invite/existing/"/>
-            <form:form action="${inviteExistingUrl}"
-                       method="post"
-                       modelAttribute="userInvitationForm"
-                       cssClass="uk-form-stacked uk-width-1-2@m uk-align-center">
-
-                <form:hidden path="name"/>
-                <form:hidden path="message"/>
-
-                <div class="uk-margin">
-                    <label class="uk-form-label" for="email">
-                        <spring:message code="invite.users.email"/>
-                    </label>
-                    <div class="uk-form-controls">
-                        <form:input path="email"
-                                    id="email"
-                                    type="email"
-                                    required="true"
-                                    cssClass="uk-input"/>
-                    </div>
-                </div>
-
-                <div class="uk-text-center uk-margin">
-                    <button type="submit"
-                            class="uk-button primary-color on-primary-color primary-color-hover">
-                        <spring:message code="invite.users.send"/>
-                    </button>
-                </div>
-            </form:form>
-        </li>
-
         <!-- NEW USER -->
-        <li>
             <c:url var="inviteNewUrl" value="/session/${sessionId}/invite/new/"/>
             <form:form action="${inviteNewUrl}"
                        method="post"
@@ -114,18 +72,6 @@
                     </div>
                 </div>
 
-                <div class="uk-margin">
-                    <label class="uk-form-label" for="message">
-                        <spring:message code="invite.users.message"/>
-                    </label>
-                    <div class="uk-form-controls">
-                        <form:textarea path="message"
-                                       id="message"
-                                       rows="4"
-                                       cssClass="uk-textarea"/>
-                    </div>
-                </div>
-
                 <div class="uk-text-center uk-margin">
                     <button type="submit"
                             class="uk-button primary-color on-primary-color primary-color-hover">
@@ -133,8 +79,6 @@
                     </button>
                 </div>
             </form:form>
-        </li>
-    </ul>
 </div>
 
 <!-- UIkit JS -->

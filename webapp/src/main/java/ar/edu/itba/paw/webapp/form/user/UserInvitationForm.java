@@ -15,11 +15,6 @@ public class UserInvitationForm {
     @Size(min = 1, max = 50)
     private String name;
 
-    @Size(max = 500)
-    private String message;
-
-
-
     public String getEmail() {
         return email;
     }
@@ -34,13 +29,5 @@ public class UserInvitationForm {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
     }
 }

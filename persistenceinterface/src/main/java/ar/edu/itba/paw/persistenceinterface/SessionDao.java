@@ -11,11 +11,15 @@ public interface SessionDao {
 
     Optional<Session> findSessionById(long id);
 
-    Optional<Session> create(UUID creatorId, String description, String location, Sports sport, int maxPlayers, String groupName);
+    Optional<Session> create(UUID creatorId, String description, String location, Sports sport, int maxPlayers, String groupName, boolean isPrivate);
 
     List<SessionDetails> getAllSession();
 
     User getSessionCreator(long sessionId);
+
+    String getSessionSport(long sessionId);
+
+    int getSessionMaxPlayers(long sessionId);
 
     boolean joinSession(UUID userId, long sessionId);
 

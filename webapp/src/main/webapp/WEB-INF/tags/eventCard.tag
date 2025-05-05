@@ -39,6 +39,7 @@
                             <spring:message code="event.duplicate"/>
                         </a>
                     </li>
+                    <c:if test="${event.finished == false}">
                     <li class="uk-nav-divider"></li>
                     <li>
                         <a href="#finishEvent-modal-${event.ev_id}"  uk-toggle>
@@ -46,6 +47,7 @@
                             <spring:message code="event.finish.confirm.accept"/>
                         </a>
                     </li>
+                    </c:if>
                     <li class="uk-nav-divider"></li>
                     <li>
                         <a href="#cancel-modal-${event.ev_id}"  uk-toggle>

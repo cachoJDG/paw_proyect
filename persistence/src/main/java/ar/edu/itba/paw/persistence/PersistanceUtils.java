@@ -14,6 +14,10 @@ import java.util.UUID;
 
 public class PersistanceUtils {
 
+    /// TODO LIMPIAR LOS MAPERS NO USADOS
+
+
+
     private static final EnumMap<Sports, SportsDatabaseHelper> sportsDatabaseHelperMap = new EnumMap<>(Sports.class){
         {
             put(Sports.FOOTBALL,new FootballDatabaseHelper());
@@ -40,7 +44,8 @@ public class PersistanceUtils {
                     LocalDate.parse(rs.getDate("date_created").toString()),
                     rs.getShort("max_participants"),
                     rs.getInt("current_participants"),
-                    rs.getString("group_name"));
+                    rs.getString("group_name"),
+                    rs.getBoolean("is_private"));
 
     public static final RowMapper<Events> EVENTS_MAPPER = (rs, rowNum) ->
             new Events(
@@ -80,7 +85,8 @@ public class PersistanceUtils {
                 LocalDate.parse(rs.getDate("date_created").toString()),
                 rs.getShort("max_participants"),
                 rs.getInt("current_participants"),
-                rs.getString("group_name"));
+                rs.getString("group_name"),
+                rs.getBoolean("is_private"));
     }
 
     public static FootballEventStat getFootballEventFromRs(ResultSet rs, int rowNum) throws SQLException {

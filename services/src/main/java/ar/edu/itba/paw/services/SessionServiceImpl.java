@@ -1,10 +1,7 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.EventsService;
-import ar.edu.itba.paw.interfaces.MailService;
-import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.*;
 
-import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
@@ -23,6 +20,7 @@ public class SessionServiceImpl implements SessionService {
     private final SessionDao sessionDao;
     private final UserDao userDao;
     private final UserService userService;
+
     private final MailService mailService;
     private final TeamAssignmentBuilder builder;
 
@@ -33,6 +31,7 @@ public class SessionServiceImpl implements SessionService {
         this.sessionDao = sessionDao;
         this.userDao = userDao;
         this.userService = userService;
+
         this.mailService = mailService;
         this.builder = builder;
     }
@@ -48,30 +47,13 @@ public class SessionServiceImpl implements SessionService {
         return joinSession(u.getU_id(), sessionId);
     }
 
-    @Override
-    public Optional<Session> createSession(UUID creator_ID, String description, String location, Sports sport, int max_players, String groupName) {
-        return sessionDao.create(creator_ID, description, location, sport, max_players, groupName);
-    }
 
     @Override
-    public Optional<Session> createSession(UUID creator_ID, String description, String location, String sport, int max_players, String groupName) {
-        return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport), max_players,groupName);
+    public Optional<Session> createSession(UUID creator_ID, String description, String location, String sport, int max_players, String groupName, boolean isPrivate) {
+        return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport), max_players,groupName, isPrivate);
     }
 
-    @Override
-    public Optional<Session> createSession(String username, String description, String location, Sports sport, int max_players) {
-//        Optional<User> creator = userService.findUserByUsername(username);
-//        if(creator.isEmpty()){
-//            creator = userService.createUser(username);
-//
-//            if(creator.isEmpty()){
-//                return Optional.empty();
-//            }
-//        }
-//
-//        return createSession(creator.get().getU_id(), description, location, sport, max_players);
-        return Optional.empty();
-    }
+
 
     @Override
     public Optional<Session> findSessionById(long id) {
@@ -150,6 +132,16 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
+    public String getSessionSport(long sessionId) {
+        return sessionDao.getSessionSport(sessionId);
+    }
+
+    @Override
+    public int getSessionMaxPlayers(long sessionId) {
+        return sessionDao.getSessionMaxPlayers(sessionId);
+    }
+
+    @Override
     public List<SessionStats> getSessionStats(long sessionId) {
         Sports s = sessionDao.findSessionById(sessionId)
                 .orElseThrow(() -> new IllegalArgumentException("Sesión no encontrada"))
@@ -187,5 +179,7 @@ public class SessionServiceImpl implements SessionService {
         LOGGER.info("SESSION BEING DELETED WITH ID {}", sessionId);
         sessionDao.deleteSession(sessionId);
     }
+
+
 
 }

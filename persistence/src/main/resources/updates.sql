@@ -89,3 +89,13 @@ COMMIT;
 
 ALTER TABLE user_accounts
     ADD COLUMN is_guest BOOLEAN DEFAULT FALSE;
+
+ALTER TABLE sport_session
+    ADD COLUMN IF NOT EXISTS is_private BOOLEAN DEFAULT FALSE;
+
+-- Tabla para requests de unirse a un grupo
+CREATE TABLE IF NOT EXISTS session_requests (
+                                              s_id INT REFERENCES sport_session(s_id) on delete cascade ,
+                                              u_id UUID REFERENCES user_accounts(u_id) on delete cascade ,
+                                              primary key (s_id, u_id)
+);
