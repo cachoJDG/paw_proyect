@@ -155,6 +155,28 @@ public class PersistanceUtils {
         );
     };
 
+    public static final RowMapper<UserStats> FOOTBALL_STAT_ROW_MAPPER = (rs, rowNum) -> {
+        UserStats stat = new UserStats();
+        stat.setGoals(rs.getInt("total_goals"));
+        stat.setAssists(rs.getInt("total_assists"));
+        stat.setMinutesPlayed(rs.getInt("total_minutes"));
+        stat.setTotalMatches(rs.getInt("total_matches"));
+        stat.setWinRate(rs.getLong("win_rate"));
+        return stat;
+    };
+
+    public static final RowMapper<UserTennisStats> TENNIS_STAT_ROW_MAPPER = (rs, rowNum) -> {
+        UserTennisStats stat = new UserTennisStats();
+        stat.setGoals(rs.getInt("total_games_won"));
+        stat.setAssists(rs.getInt("total_games_lost"));
+        stat.setTotalMatches(rs.getInt("total_matches"));
+        stat.setWinRate(rs.getLong("win_rate"));
+        stat.setMinutesPlayed(rs.getInt("total_sets"));
+        stat.setAces(rs.getInt("total_aces"));
+        stat.setDoubleFaults(rs.getInt("total_double_faults"));
+        return stat;
+    };
+
 
 
     public static UserWithSessionStats<SessionFootballStats> getSessionFootballStatsWithUser(ResultSet rs, int rw) throws SQLException {

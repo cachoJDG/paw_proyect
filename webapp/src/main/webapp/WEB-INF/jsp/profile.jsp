@@ -1,9 +1,9 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
-    <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
-        <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
-            <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
-                <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
                     <html>
 
                     <head>
@@ -124,7 +124,7 @@
 
                                     <div class="profile-field">
                                         <div class="profile-label">
-                                            <form:label path="lastName">
+                                            <form:label path="lastName" >
                                                 <spring:message code="label.lastName" />
                                             </form:label>
                                         </div>
@@ -133,20 +133,6 @@
                                             <form:input path="lastName" cssClass="input-field" placeholder="${lastN}" />
                                         </div>
                                         <form:errors path="lastName" cssClass="error-message" element="div" />
-                                    </div>
-
-                                    <div class="profile-field">
-                                        <div class="profile-label">
-                                            <form:label path="gender">
-                                                <spring:message code="label.gender" />
-                                            </form:label>
-                                        </div>
-                                        <div class="profile-value">
-                                            <spring:message var="genderPlaceH" code="placeholder.gender" />
-                                            <form:input path="gender" cssClass="input-field"
-                                                placeholder="${genderPlaceH}" />
-                                        </div>
-                                        <form:errors path="gender" cssClass="error-message" element="div" />
                                     </div>
 
                                     <div class="profile-field">

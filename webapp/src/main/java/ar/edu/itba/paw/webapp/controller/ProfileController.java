@@ -39,14 +39,13 @@ public class ProfileController {
         }
 
         User user = maybeUser.get();
-        ModelAndView mav = new ModelAndView("profile");
+        ModelAndView mav = new ModelAndView("profile2");
         mav.addObject("user", user);
 
         // Formulario de datos personales
         UserDetailsForm detailsForm = new UserDetailsForm();
         detailsForm.setFirstName(user.getFirstName());
         detailsForm.setLastName(user.getLastName());
-        detailsForm.setGender(user.getGender());
         detailsForm.setLanguage(user.getU_language());
         mav.addObject("userDetailsForm", detailsForm);
 
@@ -54,7 +53,10 @@ public class ProfileController {
         UserForm pwdForm = new UserForm();
         pwdForm.setUsername(user.getMail());
         mav.addObject("userForm", pwdForm);
-
+        mav.addObject("FootballEvents",userService.getFootballStatsByUserId(id));
+        mav.addObject("TennisEvents",userService.getTennisStatsByUserId(id));
+        mav.addObject("TotalSessions",userService.getMyTotalSessions(id));
+        mav.addObject("TotalEvents",userService.getMyTotalEvents(id));
         return mav;
     }
 
@@ -95,7 +97,6 @@ public class ProfileController {
                 id,
                 form.getFirstName(),
                 form.getLastName(),
-                form.getGender(),
                 form.getLanguage()
         );
         // En caso de éxito, redirigimos al GET del perfil
