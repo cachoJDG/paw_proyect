@@ -74,6 +74,11 @@ public class EventsServiceImpl implements EventsService {
         }
 
     @Override
+    public List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished) {
+        return eventsDao.findEventsBySessionIdAndFinished(sessionId, page, pageSize, finished);
+    }
+
+    @Override
     public Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
         String groupName = sessionService.findSessionById(sessionId)

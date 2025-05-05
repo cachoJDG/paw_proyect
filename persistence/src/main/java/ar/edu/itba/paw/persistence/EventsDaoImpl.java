@@ -75,6 +75,45 @@ public class EventsDaoImpl implements EventsDao {
     }
 
     @Override
+    public List<Events> findEventsBySessionIdAndFinished(long sessionId,
+                                                         int page,
+                                                         int pageSize,
+                                                         boolean finished) {
+        // Calcula el offset
+        int offset = (page - 1) * pageSize;
+
+        String sql = ""
+                + "SELECT * "
+                + "FROM event_sport "
+                + "WHERE s_id = ? "
+                + "  AND finished = ? "
+                + "ORDER BY scheduled_at "
+                + "LIMIT ? OFFSET ?";
+
+        return jdbcTemplate.query(
+                sql,
+                ps -> {
+                    ps.setLong(1, sessionId);
+                    ps.setBoolean(2, finished);
+                    ps.setInt(3, pageSize);
+                    ps.setInt(4, offset);
+                },
+                (rs, rowNum) -> new Events(
+                        rs.getLong("ev_id"),
+                        rs.getLong("s_id"),
+                        rs.getString("scheduled_at"),
+                        rs.getString("location"),
+                        rs.getInt("max_participants"),
+                        rs.getInt("win_team"),
+                        rs.getInt("participants"),
+                        rs.getBoolean("finished"),
+                        rs.getBoolean("already_uploaded")
+                )
+        );
+    }
+
+
+    @Override
     public boolean isInEvent(long eventId, UUID userId, Sports sports) {
         SportsDatabaseHelper helper = sportsHelperMap.get(sports);
         String sql =String.format("SELECT * FROM %s WHERE ev_id = ? AND u_id = ?",helper.getEventStatTableName());

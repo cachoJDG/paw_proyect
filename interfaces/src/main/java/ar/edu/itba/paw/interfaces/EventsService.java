@@ -14,6 +14,8 @@ public interface EventsService {
 
     List<Events> findEventsBySessionId(long sessionId, int page, int pageSize);
 
+    List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished);
+
     Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
 
     boolean isInEvent(long eventId, UUID userId);

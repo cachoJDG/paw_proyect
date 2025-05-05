@@ -21,7 +21,6 @@
     <link rel="stylesheet" href="<c:url value='/css/Layout/header.css'/>"/>
     <link rel="stylesheet" href="<c:url value='/css/Utils/Components/buttons.css'/>"/>
 
-
     <!-- UIkit CSS -->
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css"/>
@@ -32,7 +31,6 @@
 
 <body class="background-color">
 <l:header user="${loggedUser}"/>
-
 
 <div class="container events-page">
     <div class="back-button-container">
@@ -56,6 +54,7 @@
         <!-- Tab Matches Content -->
         <li>
             <div class="uk-flex uk-flex-row uk-flex-between">
+                <!-- Eventos -->
                 <div>
                     <c:if test="${isCreator}">
                         <a href="<c:url value='/session/${sessionId}/events/create'/>"
@@ -69,46 +68,74 @@
                         </div>
                     </c:if>
 
-                    <div>
-                        <div class="events-content">
-                            <div class="events-grid">
-                                <c:if test="${empty events}">
-                                    <div class="uk-alert-primary uk-width-1-1 uk-margin-medium-top uk-margin-medium-bottom" uk-alert>
-                                        <p class="uk-text-center">
-                                            <span uk-icon="icon: info"></span>
-                                            <spring:message code="events.noEvents"/>
-                                        </p>
-                                    </div>
-                                </c:if>
-                                <c:forEach var="event" items="${events}">
-                                    <t:eventCard event="${event}" sessionId="${sessionId}" canJoin="${isUserInSession}" isAlreadyJoined="${events_joined_by_user.get(event.ev_id)}"
-                                    isCreator="${isCreator}" sport="${s_sport}" duplicateEventForm="${duplicateEventForm}" />
-                                </c:forEach>
-                            </div>
-                            <c:url var="eventsBaseUrl" value="/session/${sessionId}/events/" />
-
-                            <div class="uk-flex uk-flex-center uk-margin-large-top">
-                                <ul class="uk-pagination">
-                                    <%-- Anterior --%>
-                                    <li class="${currentPage <= 1 ? 'uk-disabled' : ''}">
-                                        <c:url var="prevPageUrl" value="${eventsBaseUrl}">
-                                            <c:param name="page"     value="${currentPage - 1}" />
-                                            <c:param name="pageSize" value="${pageSize}" />
-                                        </c:url>
-                                        <a href="${prevPageUrl}" uk-pagination-previous></a>
-                                    </li>
-
-                                    <%-- Siguiente --%>
-                                    <li class="${events.size() lt pageSize ? 'uk-disabled' : ''}">
-                                        <c:url var="nextPageUrl" value="${eventsBaseUrl}">
-                                            <c:param name="page"     value="${currentPage + 1}" />
-                                            <c:param name="pageSize" value="${pageSize}" />
-                                        </c:url>
-                                        <a href="${nextPageUrl}" uk-pagination-next></a>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
+                    <div class="events-content">
+                        <!-- Sub-tabs Próximos / Pasados -->
+                        <ul uk-tab class="event-type-tab uk-margin-medium-bottom">
+                            <li class="uk-active"><a><spring:message code="events.upcoming"/></a></li>
+                            <li><a><spring:message code="events.past"/></a></li>
+                        </ul>
+                        <ul class="uk-switcher">
+                            <!-- Próximos -->
+                            <li>
+                                <div class="events-grid">
+                                    <c:if test="${empty upcomingEvents}">
+                                        <div class="uk-alert-primary uk-width-1-1 uk-margin-medium-top uk-margin-medium-bottom" uk-alert>
+                                            <p class="uk-text-center">
+                                                <span uk-icon="icon: info"></span>
+                                                <spring:message code="events.noUpcoming"/>
+                                            </p>
+                                        </div>
+                                    </c:if>
+                                    <c:forEach var="event" items="${upcomingEvents}">
+                                        <t:eventCard event="${event}" sessionId="${sessionId}"
+                                                     canJoin="${isUserInSession}"
+                                                     isAlreadyJoined="${events_joined_by_user.get(event.ev_id)}"
+                                                     isCreator="${isCreator}" sport="${s_sport}"
+                                                     duplicateEventForm="${duplicateEventForm}" />
+                                    </c:forEach>
+                                </div>
+                                <!-- Paginación próximos -->
+                                <c:url var="eventsBaseUrl" value="/session/${sessionId}/events/" />
+                                <div class="uk-flex uk-flex-center uk-margin-large-top">
+                                    <ul class="uk-pagination">
+                                        <li class="${currentPage <= 1 ? 'uk-disabled' : ''}">
+                                            <c:url var="prevPageUrl" value="${eventsBaseUrl}">
+                                                <c:param name="page"     value="${currentPage - 1}" />
+                                                <c:param name="pageSize" value="${pageSize}" />
+                                            </c:url>
+                                            <a href="${prevPageUrl}" uk-pagination-previous></a>
+                                        </li>
+                                        <li class="${upcomingEvents.size() lt pageSize ? 'uk-disabled' : ''}">
+                                            <c:url var="nextPageUrl" value="${eventsBaseUrl}">
+                                                <c:param name="page"     value="${currentPage + 1}" />
+                                                <c:param name="pageSize" value="${pageSize}" />
+                                            </c:url>
+                                            <a href="${nextPageUrl}" uk-pagination-next></a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </li>
+                            <!-- Pasados -->
+                            <li>
+                                <div class="events-grid">
+                                    <c:if test="${empty pastEvents}">
+                                        <div class="uk-alert-primary uk-width-1-1 uk-margin-medium-top uk-margin-medium-bottom" uk-alert>
+                                            <p class="uk-text-center">
+                                                <span uk-icon="icon: info"></span>
+                                                <spring:message code="events.noPast"/>
+                                            </p>
+                                        </div>
+                                    </c:if>
+                                    <c:forEach var="event" items="${pastEvents}">
+                                        <t:eventCard event="${event}" sessionId="${sessionId}"
+                                                     canJoin="false"
+                                                     isAlreadyJoined="false"
+                                                     isCreator="${isCreator}" sport="${s_sport}"
+                                                     duplicateEventForm="${duplicateEventForm}" />
+                                    </c:forEach>
+                                </div>
+                            </li>
+                        </ul>
                     </div>
                 </div>
                 <!-- Fixed group component -->
@@ -117,8 +144,6 @@
                                       isUserInSession="${isUserInSession}" isSessionFull="${isSessionFull}" sport="${s_sport}" isCreator="${isCreator}"/>
                 </div>
             </div>
-
-
         </li>
 
         <!-- Tab Details Content -->

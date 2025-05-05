@@ -13,6 +13,9 @@ public interface EventsDao {
 
     List<Events> findEventsBySessionId(long sessionId, int page, int pageSize);
 
+    List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished);
+
+
     boolean isInEvent(long eventId, UUID userId, Sports sports);
 
     boolean isInEvent(long eventId, UUID userId);
