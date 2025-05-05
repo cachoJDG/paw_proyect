@@ -33,7 +33,7 @@
                 <i class="fas fa-arrow-left uk-margin-small-right"></i>
                 <spring:message code="profile.backToSessions" />
             </a>
-            <h1 class="uk-heading-small uk-margin-remove">Profile</h1>
+            <h1 class="uk-heading-small uk-margin-remove"><spring:message code="profile.profile"/></h1>
             <div style="width: 100px;"></div>
         </div>
     </div>
@@ -96,7 +96,7 @@
     <!-- Tabs -->
     <ul class="uk-tab uk-flex-center" uk-switcher="animation: uk-animation-fade; connect: .switcher-container">
         <li><a href="#"><spring:message code="profile.profile" /></a></li>
-        <li><a href="#"><spring:message code="porfile.stats" /></a></li>
+        <li><a href="#"><spring:message code="profile.stats" /></a></li>
         <li><a href="#"><spring:message code="profile.events" /></a></li>
     </ul>
 
@@ -169,16 +169,16 @@
         <!-- Stats Tab -->
         <div>
             <div class="uk-card uk-card-default uk-card-body">
-                <h3 class="uk-card-title">Your Statistics</h3>
-                <p class="uk-text-muted">Overview of your activity and achievements</p>
+                <h3 class="uk-card-title"><spring:message code="profile.your"/><spring:message code="profile.stats"/></h3>
+                <p class="uk-text-muted"></p>
 
                 <div class="uk-grid-small uk-child-width-1-2@s uk-margin-medium-top" uk-grid>
                     <div>
-                        <h4 class="uk-text-muted uk-margin-small-bottom">Groups Attended</h4>
+                        <h4 class="uk-text-muted uk-margin-small-bottom"><spring:message code="profile.groups"/></h4>
                         <p class="uk-text-large uk-text-bold"><c:out value="${TotalSessions}"/></p>
                     </div>
                     <div>
-                        <h4 class="uk-text-muted uk-margin-small-bottom">Total Events Played</h4>
+                        <h4 class="uk-text-muted uk-margin-small-bottom"><spring:message code="profile.eventsAttended"/></h4>
                         <p class="uk-text-large uk-text-bold"><c:out value="${TotalEvents}"/></p>
                     </div>
                 </div>
@@ -186,12 +186,12 @@
                 <c:choose>
                 <c:when test="${empty FootballEvents && empty TennisEvents}">
                     <div class="uk-text-center uk-margin-large-top">
-                        <p class="uk-text-muted">No statistics available yet.</p>
+                        <p class="uk-text-muted"><spring:message code="event.no.stats"/> </p>
                     </div>
                 </c:when>
                 <c:otherwise>
                 <div class="uk-margin-large-top">
-                    <h3 class="uk-heading-line"><span>Sports Statistics</span></h3>
+                    <h3 class="uk-heading-line"><span><spring:message code="profile.sportsStatistics"/></span></h3>
                     <c:if test="${!empty FootballEvents}">
                     <!-- Football Stats -->
                     <div class="uk-margin-medium-top">
@@ -203,25 +203,25 @@
                         <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-4@s uk-margin-medium-top" uk-grid>
                             <div>
                                 <div class="stat-card">
-                                    <h5 class="stat-title">Matches</h5>
+                                    <h5 class="stat-title"><spring:message code="events.title"/></h5>
                                     <p class="stat-value" id="football-matches"><c:out value="${FootballEvents.totalMatches}"/> </p>
                                 </div>
                             </div>
                             <div>
                                 <div class="stat-card">
-                                    <h5 class="stat-title">Goals</h5>
+                                    <h5 class="stat-title"><spring:message code="label.goals"/></h5>
                                     <p class="stat-value" id="football-goals"><c:out value="${FootballEvents.goals}"/></p>
                                 </div>
                             </div>
                             <div>
                                 <div class="stat-card">
-                                    <h5 class="stat-title">Assists</h5>
+                                    <h5 class="stat-title"><spring:message code="event.stats.assists"/></h5>
                                     <p class="stat-value" id="football-assists"><c:out value="${FootballEvents.assists}"/></p>
                                 </div>
                             </div>
                             <div>
                                 <div class="stat-card">
-                                    <h5 class="stat-title">Win Rate</h5>
+                                    <h5 class="stat-title"><spring:message code="session.stats.winrate"/></h5>
                                     <p class="stat-value" id="football-winrate"><c:out value="${FootballEvents.winRate}"/></p>
                                 </div>
                             </div>
@@ -231,7 +231,7 @@
                         <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@s uk-margin-medium-top" uk-grid>
                             <div>
                                 <div class="stat-card">
-                                    <h5 class="stat-title">Minutes Played</h5>
+                                    <h5 class="stat-title"><spring:message code="event.form.stats.minutesPlayed"/></h5>
                                     <p class="stat-value" id="football-minutes"><c:out value="${FootballEvents.minutesPlayed}"/></p>
                                 </div>
                             </div>
@@ -243,31 +243,31 @@
                     <div class="uk-margin-large-top">
                         <div class="sport-header">
                             <i class="fas fa-table-tennis-paddle-ball uk-margin-small-right"></i>
-                            <h4>Tennis</h4>
+                            <h4><spring:message code="session.all.tennis"/></h4>
                         </div>
 
                         <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-4@s uk-margin-medium-top" uk-grid>
                             <div>
                                 <div class="stat-card">
-                                    <h5 class="stat-title">Matches</h5>
+                                    <h5 class="stat-title"><spring:message code="events.title"/></h5>
                                     <p class="stat-value" id="tennis-matches"><c:out value="${TennisEvents.totalMatches}"/></p>
                                 </div>
                             </div>
                             <div>
                                 <div class="stat-card">
-                                    <h5 class="stat-title">Games Won/Loss</h5>
+                                    <h5 class="stat-title"><spring:message code="profile.gameswonlost"/></h5>
                                     <p class="stat-value" id="tennis-winloss"><c:out value="${TennisEvents.goals}"/>/<c:out value="${TennisEvents.assists}"/></p>
                                 </div>
                             </div>
                             <div>
                                 <div class="stat-card">
-                                    <h5 class="stat-title">Aces</h5>
+                                    <h5 class="stat-title"><spring:message code="session.stats.aces"/></h5>
                                     <p class="stat-value" id="tennis-aces"><c:out value="${TennisEvents.aces}"/></p>
                                 </div>
                             </div>
                             <div>
                                 <div class="stat-card">
-                                    <h5 class="stat-title">Win Rate</h5>
+                                    <h5 class="stat-title"><spring:message code="session.stats.winrate"/></h5>
                                     <p class="stat-value" id="tennis-winrate"><c:out value="${TennisEvents.winRate}"/>%</p>
                                 </div>
                             </div>
@@ -277,13 +277,13 @@
                         <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@s uk-margin-medium-top" uk-grid>
                             <div>
                                 <div class="stat-card">
-                                    <h5 class="stat-title">Total Sets Played</h5>
+                                    <h5 class="stat-title"><spring:message code="profile.totalSetsPlayed"/></h5>
                                     <p class="stat-value" id="tennis-duration"><c:out value="${TennisEvents.minutesPlayed}"/></p>
                                 </div>
                             </div>
                             <div>
                                 <div class="stat-card">
-                                    <h5 class="stat-title">Double Faults</h5>
+                                    <h5 class="stat-title"><spring:message code="session.stats.doubleFaults"/></h5>
                                     <p class="stat-value" id="tennis-tournaments"><c:out value="${TennisEvents.doubleFaults}"/></p>
                                 </div>
                             </div>
@@ -299,12 +299,12 @@
         <!-- Events Tab -->
         <div>
             <div class="uk-card uk-card-default uk-card-body">
-                <h3 class="uk-card-title">Your Events</h3>
-                <p class="uk-text-muted">Upcoming and past events</p>
+                <h3 class="uk-card-title"><spring:message code="profile.your"/> <spring:message code="profile.events"/> </h3>
+                <p class="uk-text-muted"><spring:message code="profile.upcomingandpast"/> </p>
 
                 <!-- Upcoming Events -->
                 <div class="uk-margin-large-top">
-                    <h4 class="uk-heading-line"><span>Upcoming Events</span></h4>
+                    <h4 class="uk-heading-line"><span><spring:message code="profile.upcoming"/></span></h4>
                     <div id="upcoming-events" class="uk-margin-medium-top">
                         <c:forEach items="${UpcomingEvents}" var="event">
                             <t:profileEvents event="${event}" type="upcoming"/>
@@ -314,7 +314,7 @@
 
                 <!-- Past Events -->
                 <div class="uk-margin-large-top">
-                    <h4 class="uk-heading-line"><span>Past Events</span></h4>
+                    <h4 class="uk-heading-line"><span><spring:message code="profile.past"/></span></h4>
                     <div id="past-events" class="uk-margin-medium-top">
                         <c:forEach items="${PastEvents}" var="event">
                             <t:profileEvents event="${event}" type="past"/>

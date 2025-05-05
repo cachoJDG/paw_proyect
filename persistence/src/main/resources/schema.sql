@@ -125,7 +125,7 @@ CREATE OR REPLACE VIEW sessionFootball_user_stats AS
 
          FROM event_futbol_stats eft
                   JOIN event_sport es ON eft.ev_id = es.ev_id WHERE es.finished = true and eft.team != 0
-         GROUP BY es.s_id, eft.u_id;
+    GROUP BY es.s_id, eft.u_id;
 
 CREATE OR REPLACE VIEW sessionTennis_user_stats AS
          -- === TENNIS STATS ===
@@ -182,4 +182,5 @@ CREATE OR REPLACE VIEW sessionTennis_user_stats AS
          FROM event_tennis_stats ets
                   JOIN event_sport es ON ets.ev_id = es.ev_id
                   JOIN event_tennis_stats opp ON ets.ev_id = opp.ev_id AND ets.u_id <> opp.u_id
+         WHERE es.finished = true and ets.team != 0
          GROUP BY es.s_id, ets.u_id;
