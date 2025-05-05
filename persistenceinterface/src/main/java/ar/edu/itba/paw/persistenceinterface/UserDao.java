@@ -10,7 +10,7 @@ import java.util.UUID;
 public interface UserDao {
     Optional<User> create(final String username, final String password, String language);
 
-    Optional<User> createInvitedUser(final String fullName, final String email);
+    Optional<User> createInvitedUser( final String email);
 
     Optional<User> findById(final UUID id);
 

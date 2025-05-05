@@ -47,17 +47,6 @@
                        modelAttribute="userInvitationForm"
                        cssClass="uk-form-stacked uk-width-1-2@m uk-align-center">
 
-                <div class="uk-margin">
-                    <label class="uk-form-label" for="name">
-                        <spring:message code="invite.users.name"/>
-                    </label>
-                    <div class="uk-form-controls">
-                        <form:input path="name"
-                                    id="name"
-                                    required="true"
-                                    cssClass="uk-input"/>
-                    </div>
-                </div>
 
                 <div class="uk-margin">
                     <label class="uk-form-label" for="newEmail">

@@ -126,13 +126,13 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public Optional<User> createInvitedUser(String fullName, String email) {
+    public Optional<User> createInvitedUser( String email) {
         // 1) si el mail ya existe, no creamos
         if (userDao.findByUsername(email).isPresent()) {
             return Optional.empty();
         }
         // 2) delegamos al DAO, que inserta con contraseña vacía e is_guest = true
-        Optional<User> invited = userDao.createInvitedUser(fullName, email);
+        Optional<User> invited = userDao.createInvitedUser( email);
         return invited;
     }
     @Override

@@ -63,7 +63,7 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public Optional<User> createInvitedUser(String name, String email) {
+    public Optional<User> createInvitedUser( String email) {
         if (findByUsername(email).isPresent()) {
             return Optional.empty();
         }
@@ -71,7 +71,6 @@ public class UserDaoImpl implements UserDao {
         // valores mínimos para un invitado
         Map<String,Object> values = Map.of(
                 "mail",       email,
-                "firstname",   name,
                 "password",   "",
                 "u_id",       id.toString(),
                 "u_language", "en",
@@ -85,7 +84,7 @@ public class UserDaoImpl implements UserDao {
                 email,
                 id,
                 "",
-                name,
+                email,
                 null,
                 "en",
                 0

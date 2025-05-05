@@ -31,7 +31,7 @@ public interface UserService {
 
     String getLanguage(UUID id);
 
-    Optional<User> createInvitedUser(String fullName, String email);
+    Optional<User> createInvitedUser( String email);
 
     UserStats getFootballStatsByUserId(UUID id);
 
