@@ -182,24 +182,19 @@ public class EventsController {
 
 
     @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.GET)
-    public ModelAndView getEvent(@PathVariable("sessionId") long sessionId,
-                                 @PathVariable("eventId") long eventId) {
+    public ModelAndView getSubmitStats(@PathVariable("sessionId") long sessionId,
+                                       @PathVariable("eventId") long eventId) {
         if (!eventsService.isValidEvent(eventId, sessionId)) {
             return new ModelAndView("redirect:/session/{sessionId}/events/?error=event.error.invalid");
         }
 
-        return buildSportMatch(sessionId, eventId);
-//        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
-      //  return buildModelForSubmit(sessionId, eventId);
-    }
-
-    private ModelAndView buildSportMatch(long sessionId, long eventId) {
         ModelAndView mav = new ModelAndView("sports/sportMatch");
+        Session s = sessionService.findSessionById(sessionId).get();
+        mav.addObject("session", s);
         mav.addObject("event",  eventsService.getEventDetails(eventId).get());
         mav.addObject("eventId", eventId);
 
-        Session s = sessionService.findSessionById(sessionId).get();
-        mav.addObject("session", s);
+
 
         /// TODO tengo entendido que lo que no podes hacer es con algo que te trae el service llamar a otro service
         /// Pero aca estoy llamando a un metodo de webappUtils asi que esperaria que este bien
@@ -213,15 +208,9 @@ public class EventsController {
 
 
 
-    /// TODO LOGICA AFUERA DEL CONTROLLER
-    @Deprecated
-    private ModelAndView buildModelForSubmit(long sessionId, long eventId) {
-        return sessionService.findSessionDetailsById(sessionId)
-                .map(det -> det.getSession().getSport() == Sports.TENNIS
-                        ? buildTennismatch(sessionId, eventId, new TStatsFormList())
-                        : buildFootballMatch(sessionId, eventId, new FStatsFormList()))
-                .orElseThrow();
-    }
+
+
+
 
     @RequestMapping(value = "/{eventId}/assignTeams", method = RequestMethod.GET)
     public ModelAndView assignTeams(@PathVariable long sessionId,
@@ -323,23 +312,17 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/{eventId}/details", method = RequestMethod.GET)
-    public ModelAndView submitStats(@PathVariable("sessionId") long sessionId,
-                                    @PathVariable("eventId") long eventId) {
+    public ModelAndView getDetails(@PathVariable("sessionId") long sessionId,
+                                   @PathVariable("eventId") long eventId) {
 
-        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
-
-
-        /// TODO esto me huele a logica en el controller, pero no lo voy a tocar xq
-        /// le tenes que pasar la url de la view entonces capaz esta bien
-        return detailsOpt.map(details -> {
-            Session session = details.getSession();
-            if (session.getSport() == Sports.TENNIS){
-                return seeTennisDetails(sessionId, eventId);
-            }else { // es futbol
-                return seeFootballDetails(sessionId, eventId);
-            }
-        }).get();
-
+        Session s = sessionService.findSessionById(sessionId).get();
+        ModelAndView mav = new ModelAndView("events/finishedDetails/sportDetails");
+        mav.addObject("sessionId",sessionId);
+        mav.addObject("sport", s.getSport());
+        Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId,sessionId);
+        mav.addObject("team1", peopleWithStats.get(1));
+        mav.addObject("team2", peopleWithStats.get(2));
+        return mav;
     }
 
 
@@ -424,22 +407,16 @@ public class EventsController {
         }
     }
 
-    @RequestMapping(value = "/{eventId}/submitWinner", method = RequestMethod.POST)
-    public ModelAndView submitWinner(@PathVariable("sessionId") long sessionId, @PathVariable String eventId,
-            @RequestParam("winner") int winner) {
 
-        eventsService.saveWinningTeam(Long.parseLong(eventId), winner);
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId+ "/submitStats");
-    }
 
-    /// TODO no puede ser que se llame uno submitStats y uno submitTENNISStats. tiene que ser consistente
+    /// TODO no puede ser que se llame uno getDetails y uno submitTENNISStats. tiene que ser consistente
     @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.POST)
     public ModelAndView submitFootballStats(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
                                             @Valid @ModelAttribute("fStatsFormList") FStatsFormList form,
                                             BindingResult bindingResult) {
 
         if (bindingResult.hasErrors()) {
-            return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/submitStats");
+            return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/getDetails");
         }
         eventsService.saveFootballPlayerStats(eventId, sessionId, toModelList(form, eventId), form.getWinTeam());
 
@@ -475,42 +452,10 @@ public class EventsController {
                                           BindingResult bindingResult) {
 
         if (bindingResult.hasErrors()) {
-
-            return buildTennismatch(sessionId, eventId,form);
+            return getSubmitStats(sessionId, eventId);
         }
         eventsService.saveTennisPlayerStats(eventId, sessionId, toModelList(form,eventId), form.getWinTeam());
 
-        // Get teams to determine if it's doubles or singles
-//
-//        boolean isDoubles = peopleWithStats.get(1).size() > 1 || peopleWithStats.get(2).size() > 1;
-//
-//        // If it's doubles, copy stats for teammates
-//        if (isDoubles) {
-//            // Handle Team 1 doubles
-//            if (peopleWithStats.get(1).size() > 1) {
-//                // Copy player 0's stats to player 1 for team 1
-//                // No need to modify as we're storing by team in the form
-//            }
-//
-//            // Handle Team 2 doubles
-//            if (peopleWithStats.get(2).size() > 1) {
-//                // Copy player 2's stats to player 3 for team 2
-//                // No need to modify as we're storing by team in the form
-//            }
-//        }
-
-        // Save the player statistics using the eventsService
-//        eventsService.saveTennisPlayerStats(
-//                eventId,
-//                form.getUserId(),
-//                form.getSet1GamesWon(),
-//                form.getSet2GamesWon(),
-//                form.getSet3GamesWon(),
-//                form.getSet4GamesWon(),
-//                form.getSet5GamesWon(),
-//                form.getAces(),
-//                form.getDoubleFaults(),
-//                form.getTeam());
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
@@ -536,72 +481,6 @@ public class EventsController {
         return statsModels;
     }
 
-
-    @Deprecated
-    private ModelAndView buildFootballMatch(long sessionId, long eventId, FStatsFormList form) {
-
-        Events e = eventsService.getEventDetails(eventId).orElse(null);
-        ModelAndView mav = new ModelAndView("events/eventMatch");
-
-        /// TODO, esto no se si esta bien. yo estoy usando un valor que me devuelve el service, pero lo
-        /// estoy usando para armar el form. entonces no se si contaria como logica de negocio en el controller
-
-
-        mav.addObject("fStatsFormList", form);
-        mav.addObject("event", e);
-        mav.addObject("sessionId", sessionId);
-        mav.addObject("eventId",   eventId);
-
-        Map<Integer,List<UserWithStats<? extends EventStat>>> teams = eventsService.getTeamsWithStats(eventId, Sports.FOOTBALL);
-        mav.addObject("team1",     teams.get(1));
-        mav.addObject("team2",     teams.get(2));
-        mav.addObject("unasigned", teams.get(0));
-        return mav;
-    }
-
-    @Deprecated
-    private ModelAndView buildTennismatch(long sessionId, long eventId, TStatsFormList form) {
-        ModelAndView mav = new ModelAndView("sports/tennisMatch");
-        mav.addObject("event",      eventId);
-        mav.addObject("sessionId",  sessionId);
-        mav.addObject("tStatsFormList", form);
-
-        Map<Integer,List<UserWithStats<? extends EventStat>>> teams =
-                eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
-        mav.addObject("team1", teams.get(1));
-        mav.addObject("team2", teams.get(2));
-        return mav;
-    }
-
-
-
-    private ModelAndView seeFootballDetails(long sessionId, long eventId) {
-        return buildFinishedEventDetails(sessionId, eventId, Sports.FOOTBALL, "events/finishedDetails/footballDetails");
-    }
-
-    private ModelAndView seeTennisDetails(long sessionId, long eventId) {
-        return buildFinishedEventDetails(sessionId, eventId, Sports.TENNIS, "events/finishedDetails/tennisDetails");
-    }
-
-    private ModelAndView buildFinishedEventDetails(long sessionId, long eventId, Sports sport, String viewName) {
-        ModelAndView mav = new ModelAndView(viewName);
-        mav.addObject("sessionId",sessionId);
-
-        Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
-        if (loggedUser.isPresent()) {
-            userService.findUserById(loggedUser.get().getU_id())
-                    .ifPresent(u -> mav.addObject("loggedUser", u));
-        } else {
-            mav.addObject("loggedUser", null);
-        }
-
-        Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, sport);
-        mav.addObject("team1", peopleWithStats.get(1));
-        mav.addObject("team2", peopleWithStats.get(2));
-
-        return mav;
-    }
-
 //    @ExceptionHandler(ParticipantLimitExceededException.class)
 //    @ResponseStatus(HttpStatus.BAD_REQUEST)
 //    public ModelAndView handleParticipantLimit(
@@ -613,23 +492,19 @@ public class EventsController {
 //    }
 
 
-    //TODO ESTE FUI YO (JUANBA) PERO SINCERAMENTE NO SE SI ESTO ES LOGICA DE NEGOCIO, SI PREGUNTAR ASÍ TA BIEN, ME COPIE DE ARRIBA.
+
     @RequestMapping(value = "/{eventId}/viewTeams", method = RequestMethod.GET)
     public ModelAndView viewTeams(@PathVariable("sessionId") long sessionId,
                                   @PathVariable("eventId") long eventId,
                                   @ModelAttribute("loggedUser") final User loggedUser) {
 
         ModelAndView mav = new ModelAndView("events/viewTeams");
-        // TODO excepción?
-
         Events eventOptional = eventsService.getEventDetails(eventId).get();
         Map<Integer, List<User>> teams = eventsService.getTeams(eventId, sessionId);
-
         mav.addObject("team1", teams.get(1));
         mav.addObject("team2", teams.get(2));
         mav.addObject("event", eventOptional);
         mav.addObject("sessionId", sessionId);
-
         return mav;
     }
 
