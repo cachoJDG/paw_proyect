@@ -11,7 +11,10 @@ import ar.edu.itba.paw.models.*;
 public interface EventsDao {
     Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner, int participants);
 
-    List<Events> findEventsBySessionId(long sessionId);
+    List<Events> findEventsBySessionId(long sessionId, int page, int pageSize);
+
+    List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished);
+
 
     Map<String,List<Events>> getAllEventsByUserId(UUID userId);
 

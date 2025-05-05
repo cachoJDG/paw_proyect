@@ -49,6 +49,8 @@ public class EventsController {
     @RequestMapping(value = "/", method = RequestMethod.GET)
     public ModelAndView listEvents(@ModelAttribute("duplicateEventForm") final DuplicateEventForm duplicateEventForm,
                                    @PathVariable("sessionId") long sessionId,
+                                   @RequestParam(value = "page", defaultValue = "1") int page,
+                                   @RequestParam(value = "pageSize", defaultValue = "7") int pageSize,
                                    @RequestParam(value = "error", required = false) String error) {
 
         ModelAndView mav = new ModelAndView("events/AllEvents");
@@ -60,8 +62,13 @@ public class EventsController {
             mav.addObject("isUserInSession", false);
             mav.addObject("events_joined_by_user", null);
         }
+        LOGGER.error("Numeros de Pagina: {} {}",page, pageSize );
+//        mav.addObject("events", eventsService.findEventsBySessionId(sessionId, page, pageSize));
+        mav.addObject("upcomingEvents", eventsService.findEventsBySessionIdAndFinished(sessionId, page, pageSize, false));
+        mav.addObject("pastEvents", eventsService.findEventsBySessionIdAndFinished(sessionId, page, pageSize, true));
 
-        mav.addObject("events", eventsService.findEventsBySessionId(sessionId));
+        mav.addObject("currentPage", page);
+        mav.addObject("pageSize",    pageSize);
         mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId));
         mav.addObject("playersList", sessionService.getSesionParticipants(sessionId));
 
@@ -86,22 +93,30 @@ public class EventsController {
         return mav;
     }
 
-    @PostMapping("/{eventId}/duplicate")
+    @RequestMapping(value = "/{eventId}/duplicate", method = RequestMethod.POST)
     public ModelAndView duplicateEvent(@PathVariable("sessionId") long sessionId,@PathVariable("eventId") long eventId,
                                        @Valid @ModelAttribute("duplicateEventForm") DuplicateEventForm form,
-                                       BindingResult bindingResult) {
+                                       BindingResult bindingResult,
+                                       @RequestParam(value = "page", defaultValue = "1") int page,
+                                       @RequestParam(value = "pageSize", defaultValue = "10") int pageSize) {
+
         if (bindingResult.hasErrors()) {
-            return listEvents(form, sessionId,"event.duplicate.error");
+            return listEvents(form, sessionId,page, pageSize, "event.duplicate.error");
         }
 
         /// TODO, Se que gago hizo el GlobalControllerAdvice que ya le inyecta el logged User, pero no se
         /// Como agarrarlo desde aca para pasarselo a la funcion de service
 
         eventsService.duplicateEvent(eventId, form.getScheduledAtAsTimestamp(), sessionId, WebappUtils.getLoggedUser().getU_id());
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+        return new ModelAndView("redirect:/session/"
+                + sessionId
+                + "/events/?page="
+                + page
+                + "&pageSize="
+                + pageSize);
     }
 
-    @GetMapping("/{eventId}/edit")
+    @RequestMapping(value = "/{eventId}/edit", method = RequestMethod.GET)
     public ModelAndView editEvent(@PathVariable("sessionId") long sessionId,
                                   @PathVariable("eventId") long eventId) {
 
@@ -129,7 +144,7 @@ public class EventsController {
         return mav;
     }
 
-    @PostMapping("/{eventId}/edit")
+    @RequestMapping(value = "/{eventId}/edit", method = RequestMethod.POST)
     public ModelAndView editEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
                                   @Valid @ModelAttribute("eventCreateForm") EventsCreateForm form,
                                   BindingResult bindingResult){
@@ -153,13 +168,13 @@ public class EventsController {
         return authOpt;
     }
 
-    @DeleteMapping("/{eventId}/cancel")
+    @RequestMapping(value = "/{eventId}/cancel", method = RequestMethod.DELETE)
     public ModelAndView cancelEvent(@PathVariable("sessionId") long sessionId, @PathVariable long eventId) {
         eventsService.cancelEvent(sessionId,eventId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
-    @PostMapping("/{eventId}/finish")
+    @RequestMapping(value = "/{eventId}/finish", method = RequestMethod.POST)
     public ModelAndView finishEvent(@PathVariable("sessionId") long sessionId,@PathVariable long eventId) {
         eventsService.finishEvent(sessionId,eventId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
@@ -287,7 +302,7 @@ public class EventsController {
 //                + "/events/" + eventId + "/assignTeams?added=" + newParticipants.size());
     }
 
-    @GetMapping("/{eventId}/details")
+    @RequestMapping(value = "/{eventId}/details", method = RequestMethod.GET)
     public ModelAndView submitStats(@PathVariable("sessionId") long sessionId,
                                     @PathVariable("eventId") long eventId) {
 

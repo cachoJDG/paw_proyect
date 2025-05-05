@@ -94,12 +94,7 @@ public class SessionDaoImpl implements SessionDao {
     @Override
     public boolean joinSession(UUID userId, long sessionId) {
         Map<String, Object> values = Map.of("u_id", userId, "s_id", sessionId);
-        boolean joined = joinSession.execute(values) != 0;
-        jdbcTemplate.update(
-                "UPDATE sport_session SET current_participants = current_participants + 1 WHERE s_id = ?",
-                sessionId
-        );
-        return joined;
+        return joinSession.execute(values) != 0;
     }
 
     @Override

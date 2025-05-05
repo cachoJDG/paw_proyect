@@ -230,6 +230,8 @@
                         <spring:message code="event.duplicate.submit"/>
                     </button>
                 </div>
+                <input type="hidden" name="page" value="${currentPage}" />
+                <input type="hidden" name="pageSize" value="${pageSize}" />
             </form:form>
         </div>
     </div>
