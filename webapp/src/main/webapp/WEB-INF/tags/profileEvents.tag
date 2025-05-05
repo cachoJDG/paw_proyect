@@ -54,13 +54,13 @@
         </span>
     </div>
     <c:choose>
-        <c:when test="${type eq 'upcoming'}">
-            <a href="#" class="event-action" data-event-id="${event.ev_id}"><spring:message code="event.view.teams"/> <i class="fas fa-chevron-right"></i></a>
+        <c:when test="${type eq 'already_uploaded'}">
+        <a href="${pageContext.request.contextPath}/session/${event.s_id}/events/${event.ev_id}/details"
+           class="event-action"><span class="event-winner"><spring:message code="event.see.details"/></span>
+        </a>
         </c:when>
         <c:otherwise>
-            <a href="${pageContext.request.contextPath}/session/${event.s_id}/events/${event.ev_id}/details"
-               class="event-action"><span class="event-winner"><spring:message code="event.see.details"/></span>
-            </a>
+            <a href="${pageContext.request.contextPath}/session/${event.s_id}/events/${event.ev_id}/viewTeams" class="event-action" data-event-id="${event.ev_id}"><spring:message code="event.view.teams"/> <i class="fas fa-chevron-right"></i></a>
 
         </c:otherwise>
     </c:choose>
