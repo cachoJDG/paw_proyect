@@ -112,6 +112,37 @@ public class EventsDaoImpl implements EventsDao {
         );
     }
 
+    @Override
+    public Map<String, List<Events>> getAllEventsByUserId(UUID userId) {
+        String sql = """
+        SELECT es.ev_id, es.s_id, es.scheduled_at, es.location,
+               es.max_participants, es.participants, es.win_team, es.finished
+        FROM event_sport es
+        JOIN sport_session ss ON es.s_id = ss.s_id
+        JOIN users_per_session ups ON ss.s_id = ups.s_id
+        WHERE ups.u_id = ?
+    """;
+
+        List<Events> allEvents = jdbcTemplate.query(sql, new Object[]{userId}, (rs, rowNum) -> {
+            Events event = new Events();
+            event.setEv_id(rs.getLong("ev_id"));
+            event.setS_id(rs.getLong("s_id"));
+            event.setScheduled_at(rs.getTimestamp("scheduled_at").toString());
+            event.setLocation(rs.getString("location"));
+            event.setMax_participants(rs.getInt("max_participants"));
+            event.setParticipants(rs.getInt("participants"));
+            event.setWin_team(rs.getInt("win_team"));
+            event.setFinished(rs.getBoolean("finished"));
+            return event;
+        });
+
+        Map<String, List<Events>> result = new HashMap<>();
+        result.put("past", allEvents.stream().filter(Events::isFinished).toList());
+        result.put("upcoming", allEvents.stream().filter(e -> !e.isFinished()).toList());
+
+        return result;
+    }
+
 
     @Override
     public boolean isInEvent(long eventId, UUID userId, Sports sports) {
@@ -187,6 +218,12 @@ public class EventsDaoImpl implements EventsDao {
     public int countParticipants(long eventId) {
         final String sql = "SELECT participants FROM event_sport WHERE ev_id = ?";
         return jdbcTemplate.queryForObject(sql, Integer.class, eventId);
+    }
+
+    @Override
+    public String getEventLocation(long eventId) {
+        final String sql = "SELECT location FROM event_sport WHERE ev_id = ?";
+        return jdbcTemplate.queryForObject(sql, String.class, eventId);
     }
 
     @Override

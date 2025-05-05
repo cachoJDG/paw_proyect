@@ -16,6 +16,8 @@ public interface EventsDao {
     List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished);
 
 
+    Map<String,List<Events>> getAllEventsByUserId(UUID userId);
+
     boolean isInEvent(long eventId, UUID userId, Sports sports);
 
     boolean isInEvent(long eventId, UUID userId);
@@ -23,6 +25,8 @@ public interface EventsDao {
     Integer getPlayersJoined(long sessionId);
 
     int countParticipants(long eventId);
+
+    String getEventLocation(long eventId);
 
     void addUserToEvent(long eventId, UUID userId, Sports sports);
 

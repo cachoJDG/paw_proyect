@@ -1,6 +1,9 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.MailService;
+import ar.edu.itba.paw.models.FootballEventStat;
+import ar.edu.itba.paw.models.UserStats;
+import ar.edu.itba.paw.models.UserTennisStats;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
@@ -62,16 +65,12 @@ public class UserServiceImpl implements UserService {
     public boolean updateUserDetails(UUID id,
                                      String password,
                                      String firstName,
-                                     String lastName,
-                                     String gender,
-                                     LocalDate birthDate) {
+                                     String lastName) {
         return userDao.updateUserDetails(
                 id,
                 passwordEncoder.encode(password),
                 firstName,
-                lastName,
-                gender,
-                birthDate
+                lastName
         );
     }
 
@@ -79,13 +78,11 @@ public class UserServiceImpl implements UserService {
     public boolean updateUserDetailsWithoutPassword(UUID id,
                                                     String firstName,
                                                     String lastName,
-                                                    String gender,
                                                     String language) {
         return userDao.updateUserDetailsWithoutPassword(
                 id,
                 firstName,
                 lastName,
-                gender,
                 language
         );
     }
@@ -119,4 +116,22 @@ public class UserServiceImpl implements UserService {
         Optional<User> invited = userDao.createInvitedUser(fullName, email);
         return invited;
     }
+    @Override
+    public UserStats getFootballStatsByUserId(UUID id){
+        return userDao.getFootballStatsByUserId(id);
+    }
+    @Override
+    public UserTennisStats getTennisStatsByUserId(UUID id){
+        return userDao.getTennisStatsByUserId(id);
+    }
+
+    @Override
+    public int getMyTotalSessions(UUID id){
+        return userDao.getMyTotalSessions(id);
+    }
+    @Override
+    public int getMyTotalEvents(UUID id){
+        return userDao.getMyTotalEvents(id);
+    }
+
 }

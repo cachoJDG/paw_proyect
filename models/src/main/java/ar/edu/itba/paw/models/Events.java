@@ -12,6 +12,10 @@ public class Events {
     private int win_team; // 1 = Win team 1, 2 = Win team 2
     private boolean finished;
 
+    public Events() {
+
+    }
+
     public boolean isAlreadyUploaded() {
         return alreadyUploaded;
     }

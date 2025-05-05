@@ -231,11 +231,7 @@ header {
     font-weight: 500;
 }
 
-.profile-value {
-    font-size: 1.2em;
-    color: #f5f3f5;
-    font-weight: 500;
-}
+
 
 /* Form Inputs */
 .input-field,
@@ -300,7 +296,134 @@ header {
     margin-top: 8px;
     font-weight: 500;
 }
+.profile-value {
+    font-size: 1.2em;
+    color: #f5f3f5;
+    font-weight: 500;
+}
 
+.event-card {
+    background-color: #f5f3f5; /* Off-white for background */
+    border: 1px solid #576ca8; /* Light blue for borders */
+    border-radius: 8px;
+    margin-bottom: 15px;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.event-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(27, 38, 79, 0.15); /* Dark blue with opacity */
+}
+
+.event-card-header {
+    background-color: #1b264f; /* Dark blue for header */
+    color: #f5f3f5; /* Off-white for text */
+    padding: 12px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.event-card-title {
+    color: #f5f3f5; /* Off-white for text */
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.event-card-body {
+    padding: 15px;
+}
+
+.event-card-info {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.event-info-item {
+    flex: 1 1 50%;
+    min-width: 120px;
+    margin-bottom: 10px;
+}
+
+.event-info-label {
+    color: #576ca8; /* Light blue for labels */
+    font-size: 12px;
+    margin-bottom: 3px;
+}
+
+.event-info-value {
+    color: #302b27; /* Dark brown for values */
+    font-weight: 500;
+}
+
+.event-card-footer {
+    padding: 10px 15px;
+    background-color: rgba(87, 108, 168, 0.1); /* Light blue with opacity */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.event-status {
+    display: flex;
+    align-items: center;
+}
+
+.status-indicator {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+.status-upcoming {
+    background-color: #274690; /* Medium blue for upcoming */
+}
+
+.status-past {
+    background-color: #576ca8; /* Light blue for past */
+}
+
+.event-winner {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    background-color: #274690; /* Medium blue for badge */
+    color: #f5f3f5; /* Off-white for text */
+}
+
+.event-participants {
+    display: flex;
+    align-items: center;
+    color: #576ca8; /* Light blue for text */
+    font-size: 14px;
+}
+
+.event-participants i {
+    margin-right: 5px;
+}
+
+.event-action {
+    color: #274690; /* Medium blue for action */
+    font-weight: 500;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+}
+
+.event-action:hover {
+    color: #1b264f; /* Dark blue for hover */
+    text-decoration: none;
+}
+
+.event-action i {
+    margin-left: 5px;
+}
 /* Modal Styling */
 .uk-modal-dialog {
     background: #2d3e6f;

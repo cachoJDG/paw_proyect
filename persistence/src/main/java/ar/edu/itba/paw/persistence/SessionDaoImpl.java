@@ -38,7 +38,6 @@ public class SessionDaoImpl implements SessionDao {
                     rs.getBoolean("is_private")),
                     new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),
                             rs.getString("firstname"), rs.getString("lastname"),
-                            rs.getObject("birthdate", java.time.LocalDate.class), rs.getString("gender"),
                             rs.getString("u_language"), rs.getLong("image_id"))));
 
     private static final RowMapper<UUID> USER_SESSION_MAPPER = (rs, rowNum) -> rs.getObject("u_id", UUID.class);
@@ -77,6 +76,7 @@ public class SessionDaoImpl implements SessionDao {
                 "location", location,
                 "sport", sport,
                 "max_participants", maxPlayers,
+                "current_participants",0,
                 "date_created", LocalDate.now(),
                 "group_name", groupName,
                 "is_private", isPrivate);

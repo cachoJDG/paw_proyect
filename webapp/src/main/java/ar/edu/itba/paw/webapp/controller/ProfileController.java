@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.controller;
 
+import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
@@ -26,11 +27,13 @@ import java.util.UUID;
 public class ProfileController {
 
     private final UserService userService;
+    private final EventsService eventsService;
     private static final Logger LOGGER = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
-    public ProfileController(final UserService userService) {
+    public ProfileController(final UserService userService, EventsService eventsService) {
         this.userService = userService;
+        this.eventsService = eventsService;
     }
 
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
@@ -41,14 +44,13 @@ public class ProfileController {
         }
 
         User user = maybeUser.get();
-        ModelAndView mav = new ModelAndView("profile");
+        ModelAndView mav = new ModelAndView("profile2");
         mav.addObject("user", user);
 
         // Formulario de datos personales
         UserDetailsForm detailsForm = new UserDetailsForm();
         detailsForm.setFirstName(user.getFirstName());
         detailsForm.setLastName(user.getLastName());
-        detailsForm.setGender(user.getGender());
         detailsForm.setLanguage(user.getU_language());
         mav.addObject("userDetailsForm", detailsForm);
 
@@ -56,7 +58,12 @@ public class ProfileController {
         UserForm pwdForm = new UserForm();
         pwdForm.setUsername(user.getMail());
         mav.addObject("userForm", pwdForm);
-
+        mav.addObject("FootballEvents",userService.getFootballStatsByUserId(id));
+        mav.addObject("TennisEvents",userService.getTennisStatsByUserId(id));
+        mav.addObject("TotalSessions",userService.getMyTotalSessions(id));
+        mav.addObject("TotalEvents",userService.getMyTotalEvents(id));
+        mav.addObject("PastEvents",eventsService.getAllEventsByUserId(id).get("past"));
+        mav.addObject("UpcomingEvents",eventsService.getAllEventsByUserId(id).get("upcoming"));
         return mav;
     }
 
@@ -98,7 +105,6 @@ public class ProfileController {
                 id,
                 form.getFirstName(),
                 form.getLastName(),
-                form.getGender(),
                 form.getLanguage());
 
         // Actualizar el idioma en la sesión

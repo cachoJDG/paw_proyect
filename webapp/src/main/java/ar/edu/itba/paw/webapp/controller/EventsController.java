@@ -414,35 +414,14 @@ public class EventsController {
 
     /// TODO no puede ser que se llame uno submitStats y uno submitTENNISStats. tiene que ser consistente
     @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.POST)
-    public ModelAndView submitStats(@PathVariable("sessionId") long sessionId,
-            @PathVariable("eventId") long eventId,
-            @Valid @ModelAttribute("fStatsFormList") FStatsFormList form,
-            BindingResult bindingResult) {
+    public ModelAndView submitFootballStats(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
+                                            @Valid @ModelAttribute("fStatsFormList") FStatsFormList form,
+                                            BindingResult bindingResult) {
 
         if (bindingResult.hasErrors()) {
             return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/submitStats");
         }
-        eventsService.saveFootballPlayerStats(eventId,toModelList(form,eventId), form.getWinTeam());
-
-
-        // Get all players with stats for this event
-        List<UserWithStats<FootballEventStat>> allStats = eventsService.getSportEventStatsWithUser(eventId,sessionId);
-
-        int totalParticipants = allStats.size();
-
-        String eventLocation = eventsService.getEventLocation(eventId);
-
-        // Send email to the event players
-
-        for (UserWithStats<FootballEventStat> stats : allStats) {
-            User competitor = userService.findUserById(stats.getUser().getU_id())
-                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
-
-            // Obtenemos el idioma del usuario y lo formateamos a Locale
-            String userLanguage = userService.getLanguage(competitor.getU_id());
-            Locale locale = Locale.forLanguageTag(userLanguage);
-            mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, totalParticipants, sessionId, locale);
-        }
+        eventsService.saveFootballPlayerStats(eventId, sessionId, toModelList(form, eventId), form.getWinTeam());
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
@@ -475,12 +454,10 @@ public class EventsController {
                                           @Valid @ModelAttribute("tStatsFormList") TStatsFormList form,
                                           BindingResult bindingResult) {
 
-
         if (bindingResult.hasErrors()) {
             return buildTennismatch(sessionId, eventId,form);
         }
-        eventsService.saveTennisPlayerStats(eventId,toModelList(form,eventId), form.getWinTeam());
-
+        eventsService.saveTennisPlayerStats(eventId, sessionId, toModelList(form,eventId), form.getWinTeam());
 
         // Get teams to determine if it's doubles or singles
 //
@@ -514,25 +491,6 @@ public class EventsController {
 //                form.getDoubleFaults(),
 //                form.getTeam());
 
-
-
-
-        /// TODO SACAR MAILS
-        String eventLocation = eventsService.getEventLocation(eventId);
-        Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, Sports.TENNIS);
-
-        for (List<UserWithStats<? extends EventStat>> teamPlayers : peopleWithStats.values()) {
-            for (UserWithStats<? extends EventStat> player : teamPlayers) {
-                User competitor = userService.findUserById(player.getUser().getU_id())
-                        .orElseThrow(() -> new IllegalArgumentException("User not found"));
-
-                // Obtenemos el idioma del usuario y lo formateamos a Locale
-                String userLanguage = userService.getLanguage(competitor.getU_id());
-                Locale locale = Locale.forLanguageTag(userLanguage);
-                mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, teamPlayers.size(), sessionId, locale);
-            }
-        }
-
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
@@ -556,8 +514,6 @@ public class EventsController {
         }
         return statsModels;
     }
-
-
 
 
     private ModelAndView buildFootballMatch(long sessionId, long eventId, FStatsFormList form) {
