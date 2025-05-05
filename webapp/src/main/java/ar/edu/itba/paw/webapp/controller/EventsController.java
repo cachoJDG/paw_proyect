@@ -62,8 +62,6 @@ public class EventsController {
             mav.addObject("isUserInSession", false);
             mav.addObject("events_joined_by_user", null);
         }
-        LOGGER.error("Numeros de Pagina: {} {}",page, pageSize );
-//        mav.addObject("events", eventsService.findEventsBySessionId(sessionId, page, pageSize));
         mav.addObject("upcomingEvents", eventsService.findEventsBySessionIdAndFinished(sessionId, page, pageSize, false));
         mav.addObject("pastEvents", eventsService.findEventsBySessionIdAndFinished(sessionId, page, pageSize, true));
 

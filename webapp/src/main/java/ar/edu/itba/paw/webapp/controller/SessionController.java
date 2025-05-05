@@ -97,17 +97,6 @@ public class SessionController {
             mav.addObject("sizeJoined", sizeJ);
             mav.addObject("hasNextJoined", joined.size() >= sizeJ);
 
-            // mav.addObject("myGroups", sessionService.getFilteredSessions(
-            // null, null, null, null,
-            // uId, false, true,
-            // pageNumber, pageSize
-            // ));
-            //
-            // mav.addObject("myJoinedGroups", sessionService.getFilteredSessions(
-            // null, null, null, null,
-            // uId, true, false,
-            // pageNumber, pageSize
-            // ));
         } else {
             mav.addObject("userSessions", Collections.emptyList());
             mav.addObject("loggedUser", null);
@@ -203,14 +192,10 @@ public class SessionController {
     @RequestMapping(value = "/{sessionId}/invite/new/", method = RequestMethod.POST)
     public ModelAndView inviteNewUser(
             @PathVariable("sessionId") long sessionId,
-            @RequestParam("name") String name,
             @RequestParam("email") String email) {
-
-        LOGGER.info("Inviting new user {} to session {}", email, sessionId);
 
         invitationService.inviteNewUser(
                 sessionId,
-                name,
                 email);
 
         return new ModelAndView("redirect:/session/" + sessionId + "/add-people/");
