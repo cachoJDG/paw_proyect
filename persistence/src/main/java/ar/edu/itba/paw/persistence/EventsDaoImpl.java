@@ -41,12 +41,25 @@ public class EventsDaoImpl implements EventsDao {
         return Optional.of(new Events(key.longValue(), sessionId, eventDate.toString(), eventLocation, maxAttendees, winner, participants,false,false));
     }
 
-    public List<Events> findEventsBySessionId(long s_id) {
-        String sql = "SELECT * FROM event_sport WHERE s_id = ?";
+    public List<Events> findEventsBySessionId(long s_id, int page, int pageSize) {
 
-        List<Events> events = jdbcTemplate.query(
+        // Calcula el desplazamiento
+        int offset = (page - 1) * pageSize;
+
+        String sql = ""
+                + "SELECT * "
+                + "FROM event_sport "
+                + "WHERE s_id = ? "
+                + "ORDER BY scheduled_at "
+                + "LIMIT ? OFFSET ?";
+
+        return jdbcTemplate.query(
                 sql,
-                (ps) -> ps.setLong(1, s_id),
+                ps -> {
+                    ps.setLong(1, s_id);
+                    ps.setInt(2, pageSize);
+                    ps.setInt(3, offset);
+                },
                 (rs, rowNum) -> new Events(
                         rs.getLong("ev_id"),
                         rs.getLong("s_id"),
@@ -59,9 +72,6 @@ public class EventsDaoImpl implements EventsDao {
                         rs.getBoolean("already_uploaded")
                 )
         );
-
-
-        return events;
     }
 
     @Override

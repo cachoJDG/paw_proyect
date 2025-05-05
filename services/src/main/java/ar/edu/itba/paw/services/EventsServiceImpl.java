@@ -69,8 +69,8 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public List<Events> findEventsBySessionId(long sessionId) {
-            return eventsDao.findEventsBySessionId(sessionId);
+    public List<Events> findEventsBySessionId(long sessionId, int page, int pageSize) {
+            return eventsDao.findEventsBySessionId(sessionId, page, pageSize);
         }
 
     @Override

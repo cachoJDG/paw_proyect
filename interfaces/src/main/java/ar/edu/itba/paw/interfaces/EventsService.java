@@ -12,7 +12,7 @@ import java.util.function.Function;
 
 public interface EventsService {
 
-    List<Events> findEventsBySessionId(long sessionId);
+    List<Events> findEventsBySessionId(long sessionId, int page, int pageSize);
 
     Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
 

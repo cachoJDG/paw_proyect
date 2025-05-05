@@ -85,6 +85,29 @@
                                     isCreator="${isCreator}" sport="${s_sport}" duplicateEventForm="${duplicateEventForm}" />
                                 </c:forEach>
                             </div>
+                            <c:url var="eventsBaseUrl" value="/session/${sessionId}/events/" />
+
+                            <div class="uk-flex uk-flex-center uk-margin-large-top">
+                                <ul class="uk-pagination">
+                                    <%-- Anterior --%>
+                                    <li class="${currentPage <= 1 ? 'uk-disabled' : ''}">
+                                        <c:url var="prevPageUrl" value="${eventsBaseUrl}">
+                                            <c:param name="page"     value="${currentPage - 1}" />
+                                            <c:param name="pageSize" value="${pageSize}" />
+                                        </c:url>
+                                        <a href="${prevPageUrl}" uk-pagination-previous></a>
+                                    </li>
+
+                                    <%-- Siguiente --%>
+                                    <li class="${events.size() lt pageSize ? 'uk-disabled' : ''}">
+                                        <c:url var="nextPageUrl" value="${eventsBaseUrl}">
+                                            <c:param name="page"     value="${currentPage + 1}" />
+                                            <c:param name="pageSize" value="${pageSize}" />
+                                        </c:url>
+                                        <a href="${nextPageUrl}" uk-pagination-next></a>
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
                     </div>
                 </div>
