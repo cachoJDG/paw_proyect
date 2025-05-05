@@ -64,6 +64,7 @@ public class ProfileController {
         mav.addObject("TotalEvents",userService.getMyTotalEvents(id));
         mav.addObject("PastEvents",eventsService.getAllEventsByUserId(id).get("past"));
         mav.addObject("UpcomingEvents",eventsService.getAllEventsByUserId(id).get("upcoming"));
+        mav.addObject("uploadedEvents",eventsService.getAllEventsByUserId(id).get("already_uploaded"));
         return mav;
     }
 

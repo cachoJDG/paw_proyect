@@ -76,7 +76,15 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public Map<String,List<Events>> getAllEventsByUserId(UUID userId){
-        return eventsDao.getAllEventsByUserId(userId);
+
+        List<Events> eventList = eventsDao.getAllEventsByUserId(userId);
+
+        Map<String, List<Events>> result = new HashMap<>();
+        result.put("past", eventList.stream().filter(e -> e.isFinished() && !e.isAlreadyUploaded()).toList());
+        result.put("upcoming", eventList.stream().filter(e -> !e.isFinished()).toList());
+        result.put("already_uploaded", eventList.stream().filter(Events::isAlreadyUploaded).toList());
+
+        return result;
     }
 
 
