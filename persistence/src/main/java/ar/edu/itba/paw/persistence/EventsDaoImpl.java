@@ -96,7 +96,6 @@ public class EventsDaoImpl implements EventsDao {
     }
 
 
-
     @Override
     public boolean isInEvent(long eventId, UUID userId, Sports sports) {
         SportsDatabaseHelper helper = sportsHelperMap.get(sports);
@@ -171,6 +170,12 @@ public class EventsDaoImpl implements EventsDao {
     public int countParticipants(long eventId) {
         final String sql = "SELECT participants FROM event_sport WHERE ev_id = ?";
         return jdbcTemplate.queryForObject(sql, Integer.class, eventId);
+    }
+
+    @Override
+    public String getEventLocation(long eventId) {
+        final String sql = "SELECT location FROM event_sport WHERE ev_id = ?";
+        return jdbcTemplate.queryForObject(sql, String.class, eventId);
     }
 
     @Override
