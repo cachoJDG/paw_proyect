@@ -315,20 +315,14 @@ public class EventsController {
     public ModelAndView getDetails(@PathVariable("sessionId") long sessionId,
                                    @PathVariable("eventId") long eventId) {
 
-        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
-
-
-        /// TODO esto me huele a logica en el controller, pero no lo voy a tocar xq
-        /// le tenes que pasar la url de la view entonces capaz esta bien
-        return detailsOpt.map(details -> {
-            Session session = details.getSession();
-            if (session.getSport() == Sports.TENNIS){
-                return seeTennisDetails(sessionId, eventId);
-            }else { // es futbol
-                return seeFootballDetails(sessionId, eventId);
-            }
-        }).get();
-
+        Session s = sessionService.findSessionById(sessionId).get();
+        ModelAndView mav = new ModelAndView("events/finishedDetails/sportDetails");
+        mav.addObject("sessionId",sessionId);
+        mav.addObject("sport", s.getSport());
+        Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId,sessionId);
+        mav.addObject("team1", peopleWithStats.get(1));
+        mav.addObject("team2", peopleWithStats.get(2));
+        return mav;
     }
 
 
@@ -487,38 +481,6 @@ public class EventsController {
         return statsModels;
     }
 
-
-
-
-
-
-    private ModelAndView seeFootballDetails(long sessionId, long eventId) {
-        return buildFinishedEventDetails(sessionId, eventId, Sports.FOOTBALL, "events/finishedDetails/footballDetails");
-    }
-
-    private ModelAndView seeTennisDetails(long sessionId, long eventId) {
-        return buildFinishedEventDetails(sessionId, eventId, Sports.TENNIS, "events/finishedDetails/tennisDetails");
-    }
-
-    private ModelAndView buildFinishedEventDetails(long sessionId, long eventId, Sports sport, String viewName) {
-        ModelAndView mav = new ModelAndView(viewName);
-        mav.addObject("sessionId",sessionId);
-
-        Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
-        if (loggedUser.isPresent()) {
-            userService.findUserById(loggedUser.get().getU_id())
-                    .ifPresent(u -> mav.addObject("loggedUser", u));
-        } else {
-            mav.addObject("loggedUser", null);
-        }
-
-        Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId, sport);
-        mav.addObject("team1", peopleWithStats.get(1));
-        mav.addObject("team2", peopleWithStats.get(2));
-
-        return mav;
-    }
-
 //    @ExceptionHandler(ParticipantLimitExceededException.class)
 //    @ResponseStatus(HttpStatus.BAD_REQUEST)
 //    public ModelAndView handleParticipantLimit(
@@ -530,23 +492,19 @@ public class EventsController {
 //    }
 
 
-    //TODO ESTE FUI YO (JUANBA) PERO SINCERAMENTE NO SE SI ESTO ES LOGICA DE NEGOCIO, SI PREGUNTAR ASÍ TA BIEN, ME COPIE DE ARRIBA.
+
     @RequestMapping(value = "/{eventId}/viewTeams", method = RequestMethod.GET)
     public ModelAndView viewTeams(@PathVariable("sessionId") long sessionId,
                                   @PathVariable("eventId") long eventId,
                                   @ModelAttribute("loggedUser") final User loggedUser) {
 
         ModelAndView mav = new ModelAndView("events/viewTeams");
-        // TODO excepción?
-
         Events eventOptional = eventsService.getEventDetails(eventId).get();
         Map<Integer, List<User>> teams = eventsService.getTeams(eventId, sessionId);
-
         mav.addObject("team1", teams.get(1));
         mav.addObject("team2", teams.get(2));
         mav.addObject("event", eventOptional);
         mav.addObject("sessionId", sessionId);
-
         return mav;
     }
 
