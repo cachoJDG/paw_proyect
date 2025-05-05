@@ -17,11 +17,11 @@
         </div>
         <div class="event-info-item">
             <div class="event-info-label"><spring:message code="session.filters.location"/></div>
-            <div class="event-info-value">${event.location}</div>
+            <div class="event-info-value"><c:out value="${event.location}"/></div>
         </div>
         <div class="event-info-item">
             <div class="event-info-label"><spring:message code="session.details.participants"/></div>
-            <div class="event-info-value">${event.participants}/${event.max_participants}</div>
+            <div class="event-info-value"><c:out value="${event.participants}/${event.max_participants}"/></div>
         </div>
         <div class="event-info-item">
             <div class="event-info-label"><spring:message code="event.winning.team"/></div>
