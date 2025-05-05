@@ -69,13 +69,20 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public List<Events> findEventsBySessionId(long sessionId) {
-            return eventsDao.findEventsBySessionId(sessionId);
-    }
+    public List<Events> findEventsBySessionId(long sessionId, int page, int pageSize) {
+            return eventsDao.findEventsBySessionId(sessionId, page, pageSize);
+        }
+
 
     @Override
     public Map<String,List<Events>> getAllEventsByUserId(UUID userId){
         return eventsDao.getAllEventsByUserId(userId);
+    }
+
+
+    @Override
+    public List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished) {
+        return eventsDao.findEventsBySessionIdAndFinished(sessionId, page, pageSize, finished);
     }
 
     @Override
