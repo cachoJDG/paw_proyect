@@ -64,9 +64,13 @@
 
                     <div class="events-content">
                         <!-- Sub-tabs Próximos / Pasados -->
-                        <ul uk-tab >
-                            <li class="uk-active"><a><spring:message code="events.upcoming"/></a></li>
-                            <li><a><spring:message code="events.past"/></a></li>
+                        <ul uk-tab class="event-type-tab uk-margin-medium-bottom">
+                            <li class="${param.tab ne 'past' ? 'uk-active' : ''}">
+                                <a><spring:message code="events.upcoming"/></a>
+                            </li>
+                            <li class="${param.tab eq 'past' ? 'uk-active' : ''}">
+                                <a><spring:message code="events.past"/></a>
+                            </li>
                         </ul>
                         <div>
                             <c:if test="${isCreator}">
@@ -78,7 +82,7 @@
                         </div>
                         <ul class="uk-switcher">
                             <!-- Próximos -->
-                            <li>
+                            <li class="${param.tab eq 'past' ? '' : 'uk-active'}">
                                 <div class="events-grid">
                                     <c:if test="${empty upcomingEvents}">
                                         <div class="uk-alert-primary uk-width-1-1 uk-margin-medium-top uk-margin-medium-bottom" uk-alert>
@@ -97,28 +101,30 @@
                                     </c:forEach>
                                 </div>
                                 <!-- Paginación próximos -->
-                                <c:url var="eventsBaseUrl" value="/session/${sessionId}/events/" />
-                                <div class="uk-flex uk-flex-center uk-margin-large-top">
-                                    <ul class="uk-pagination">
-                                        <li class="${currentPage <= 1 ? 'uk-disabled' : ''}">
-                                            <c:url var="prevPageUrl" value="${eventsBaseUrl}">
-                                                <c:param name="page"     value="${currentPage - 1}" />
-                                                <c:param name="pageSize" value="${pageSize}" />
-                                            </c:url>
-                                            <a href="${prevPageUrl}" uk-pagination-previous></a>
-                                        </li>
-                                        <li class="${upcomingEvents.size() lt pageSize ? 'uk-disabled' : ''}">
-                                            <c:url var="nextPageUrl" value="${eventsBaseUrl}">
-                                                <c:param name="page"     value="${currentPage + 1}" />
-                                                <c:param name="pageSize" value="${pageSize}" />
-                                            </c:url>
-                                            <a href="${nextPageUrl}" uk-pagination-next></a>
-                                        </li>
-                                    </ul>
-                                </div>
+                                <c:if test="${not empty upcomingEvents}">
+                                    <c:url var="eventsBaseUrl" value="/session/${sessionId}/events/" />
+                                    <div class="uk-flex uk-flex-center uk-margin-large-top">
+                                        <ul class="uk-pagination">
+                                            <li class="${currentPage <= 1 ? 'uk-disabled' : ''}">
+                                                <c:url var="prevPageUrl" value="${eventsBaseUrl}">
+                                                    <c:param name="page"     value="${currentPage - 1}" />
+                                                    <c:param name="pageSize" value="${pageSize}" />
+                                                </c:url>
+                                                <a href="${prevPageUrl}" uk-pagination-previous></a>
+                                            </li>
+                                            <li class="${upcomingEvents.size() lt pageSize ? 'uk-disabled' : ''}">
+                                                <c:url var="nextPageUrl" value="${eventsBaseUrl}">
+                                                    <c:param name="page"     value="${currentPage + 1}" />
+                                                    <c:param name="pageSize" value="${pageSize}" />
+                                                </c:url>
+                                                <a href="${nextPageUrl}" uk-pagination-next></a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </c:if>
                             </li>
                             <!-- Pasados -->
-                            <li>
+                            <li class="${param.tab eq 'past' ? 'uk-active' : ''}">
                                 <div class="events-grid">
                                     <c:if test="${empty pastEvents}">
                                         <div class="uk-alert-primary uk-width-1-1 uk-margin-medium-top uk-margin-medium-bottom" uk-alert>
@@ -136,6 +142,31 @@
                                                      duplicateEventForm="${duplicateEventForm}" />
                                     </c:forEach>
                                 </div>
+
+                                <!-- Paginación pasados (idéntica a la de próximos) -->
+                                <c:if test="${not empty pastEvents}">
+                                    <c:url var="pastBaseUrl" value="/session/${sessionId}/events/">
+                                        <!-- mantengo pageSize y el parámetro tab -->
+                                        <c:param name="pageSize" value="${pageSize}" />
+                                        <c:param name="tab"      value="past"    />
+                                    </c:url>
+                                    <div class="uk-flex uk-flex-center uk-margin-large-top">
+                                        <ul class="uk-pagination">
+                                            <li class="${currentPage <= 1 ? 'uk-disabled' : ''}">
+                                                <c:url var="prevPastUrl" value="${pastBaseUrl}">
+                                                    <c:param name="page" value="${currentPage - 1}" />
+                                                </c:url>
+                                                <a href="${prevPastUrl}" uk-pagination-previous></a>
+                                            </li>
+                                            <li class="${pastEvents.size() lt pageSize ? 'uk-disabled' : ''}">
+                                                <c:url var="nextPastUrl" value="${pastBaseUrl}">
+                                                    <c:param name="page" value="${currentPage + 1}" />
+                                                </c:url>
+                                                <a href="${nextPastUrl}" uk-pagination-next></a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </c:if>
                             </li>
                         </ul>
                     </div>
