@@ -2,7 +2,11 @@ package ar.edu.itba.paw.webapp.utils;
 
 import javax.servlet.http.HttpSession;
 
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
+import ar.edu.itba.paw.webapp.form.stats.FStatsFormList;
+import ar.edu.itba.paw.webapp.form.stats.StatFormList;
+import ar.edu.itba.paw.webapp.form.stats.TStatsFormList;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -11,12 +15,28 @@ import org.springframework.web.servlet.ModelAndView;
 
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
-public class WebappUtils {
+public final class WebappUtils {
 
     public static PawAuthUser getLoggedUser() {
 
         return (PawAuthUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+    }
+
+    private WebappUtils() {}
+
+    /// TODO, no entendi del todo el supplier. MI IDEA ES QUE CADA VEZ QUE HAGO GET ME HAGA UN
+    /// OBJETO NUEVO, pero no se si esta bien hecho
+    private static final EnumMap<Sports, Supplier<StatFormList>> formStatsHelperMap = new EnumMap<>(Sports.class){
+        {
+            put(Sports.FOOTBALL,FStatsFormList::new );
+            put(Sports.TENNIS, TStatsFormList::new);
+        }
+    };
+
+    public static EnumMap<Sports,Supplier<StatFormList>> getHelperMap(){
+        return formStatsHelperMap;
     }
 
 

@@ -1,7 +1,6 @@
-package ar.edu.itba.paw.webapp.form;
+package ar.edu.itba.paw.webapp.form.stats;
 
 import javax.validation.constraints.Min;
-import java.util.UUID;
 
 public class FStatsForm extends SportStatForm{
 
