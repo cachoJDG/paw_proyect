@@ -12,7 +12,9 @@ import java.util.function.Function;
 
 public interface EventsService {
 
-    List<Events> findEventsBySessionId(long sessionId);
+    List<Events> findEventsBySessionId(long sessionId, int page, int pageSize);
+
+    List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished);
 
     Map<String,List<Events>> getAllEventsByUserId(UUID userId);
 
