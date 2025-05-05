@@ -21,12 +21,6 @@ public class UserDetailsForm {
         @Size(min = 2, max = 50)
         private String lastName;
 
-        @DateTimeFormat(pattern = "dd/MM/yyyy")
-        private LocalDate birthDate;
-
-        @NotBlank
-        @Size(min = 2, max = 50)
-        private String gender;
 
         /// TODO implement language
         @Pattern(regexp = "es|en" )
@@ -44,18 +38,6 @@ public class UserDetailsForm {
         }
         public void setLastName(String lastName) {
             this.lastName = lastName;
-        }
-        public LocalDate getBirthDate() {
-            return birthDate;
-        }
-        public void setBirthDate(LocalDate birthDate) {
-            this.birthDate = birthDate;
-        }
-        public String getGender(){
-            return gender;
-        }
-        public void setGender(String gender){
-            this.gender = gender;
         }
         public String getLanguage(){ return language;}
         public void setLanguage(String language){ this.language = language;}

@@ -1,12 +1,16 @@
 package ar.edu.itba.paw.persistence;
 
+import ar.edu.itba.paw.models.FootballEventStat;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.UserStats;
+import ar.edu.itba.paw.models.UserTennisStats;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.apache.commons.logging.Log;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.PropertyResolver;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
@@ -109,11 +113,11 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public boolean updateUserDetails(UUID id, String password, String firstName, String lastName, String gender, LocalDate birthDate) {
-        String sql = "UPDATE user_accounts SET password = ?, firstname = ?, lastname = ?, gender = ?, birthdate = ? WHERE u_id = ?";
+    public boolean updateUserDetails(UUID id, String password, String firstName, String lastName) {
+        String sql = "UPDATE user_accounts SET password = ?, firstname = ?, lastname = ? WHERE u_id = ?";
 
         try {
-            jdbcTemplate.update(sql,password, firstName,lastName,gender,birthDate,id);
+            jdbcTemplate.update(sql,password, firstName,lastName,id);
             return true;
         } catch (Exception e) {
             return false;
@@ -126,19 +130,17 @@ public class UserDaoImpl implements UserDao {
     public boolean updateUserDetailsWithoutPassword(UUID id,
                                      String firstName,
                                      String lastName,
-                                     String gender,
                                      String u_language) {
 
         final String sql =
                 "UPDATE user_accounts " +
-                        "SET firstname = ?, lastname = ?, gender = ?, u_language = ? " +
+                        "SET firstname = ?, lastname = ?, u_language = ? " +
                         "WHERE u_id = ?";
 
         LOGGER.info("Changing details for user {}", id);
             jdbcTemplate.update(sql,
                     firstName,
                     lastName,
-                    gender,
                     u_language,
                     id);
             return true;
@@ -161,6 +163,60 @@ public class UserDaoImpl implements UserDao {
         String sql = "SELECT u_language FROM user_accounts WHERE u_id = ?";
         String userLanguage = jdbcTemplate.queryForObject(sql, new Object[]{id}, String.class);
         return userLanguage;
+    }
+
+    @Override
+    public UserStats getFootballStatsByUserId(UUID id){
+        String sql = "SELECT " +
+                "goals AS total_goals, " +
+                "assists AS total_assists, " +
+                "(wins + defeats) AS total_matches, " +
+                "yellow_cards, " +
+                "red_cards, " +
+                "winrate AS win_rate, " +
+                "minutes_played AS total_minutes " +
+                "FROM user_futbol_stats " +
+                "WHERE u_id = ?";
+        try {
+            return jdbcTemplate.queryForObject(sql, new Object[]{id}, PersistanceUtils.FOOTBALL_STAT_ROW_MAPPER);
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        }
+    }
+
+    @Override
+    public UserTennisStats getTennisStatsByUserId(UUID id){
+        String sql= "SELECT " +
+                "games_won AS total_games_won, " +
+                "games_lost AS total_games_lost, " +
+                "(sets_won + sets_lost) AS total_sets, " +
+                "aces AS total_aces, " +
+                "double_faults AS total_double_faults, " +
+                "(wins + defeats) AS total_matches, " +
+                "winrate AS win_rate " +
+                "FROM sessionTennis_user_stats " +
+                "WHERE u_id = ?";
+        try {
+            return jdbcTemplate.queryForObject(sql, new Object[]{id}, PersistanceUtils.TENNIS_STAT_ROW_MAPPER);
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        }
+    }
+
+    @Override
+    public int getMyTotalSessions(UUID id) {
+        String sql = "SELECT COUNT(*) FROM users_per_session WHERE u_id = ?";
+        return jdbcTemplate.queryForObject(sql, new Object[]{id}, Integer.class);
+    }
+    @Override
+    public int getMyTotalEvents(UUID id) {
+        String sql = "SELECT COUNT(*) FROM (" +
+                "SELECT ev_id FROM event_tennis_stats WHERE u_id = ? " +
+                "UNION " +
+                "SELECT ev_id FROM event_futbol_stats WHERE u_id = ?" +
+                ") AS total_events";
+
+        return jdbcTemplate.queryForObject(sql, new Object[]{id, id}, Integer.class);
     }
 
 }
