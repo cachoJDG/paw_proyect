@@ -342,20 +342,8 @@ public class EventsController {
             @PathVariable("sessionId") long sessionId) {
 
         ModelAndView mav = new ModelAndView("events/createEvents");
-
-
-        // Get the session to determine sport type
-        Optional<Session> sessionOpt = sessionService.findSessionById(sessionId);
-        if (sessionOpt.isPresent()) {
-            /// TODO, yo le pasaria directamente el sport al jsp y testearia desde adentro
-            Session session = sessionOpt.get();
-            boolean isFootball = session.getSport() == Sports.FOOTBALL;
-            boolean isTennis = session.getSport() == Sports.TENNIS;
-
-            // Add sport flags to the model
-            mav.addObject("isFootball", isFootball);
-            mav.addObject("isTennis", isTennis);
-        }
+        Session s = sessionService.findSessionById(sessionId).get();
+        mav.addObject("sport", s.getSport());
         return mav;
     }
 

@@ -61,7 +61,7 @@
             <!-- Participants -->
             <div class="uk-margin">
                 <c:choose>
-                <c:when test="${isFootball}">
+                <c:when test="${sport == 'FOOTBALL'}">
                 <form:label path="max_participants" cssClass="uk-form-label">
                     <spring:message code="event.create.form.max_people" />
                 </form:label>
