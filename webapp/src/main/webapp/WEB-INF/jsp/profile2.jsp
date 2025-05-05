@@ -14,6 +14,7 @@
     <jsp:include page="/WEB-INF/fragments/head.jsp"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Profile/profile.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css" />
     <link
             href="https://fonts.googleapis.com/css2?family=Russo+One&family=Orbitron:wght@500&display=swap"
             rel="stylesheet">
@@ -23,21 +24,50 @@
     <!-- Font Awesome -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <style>
+        /* Anular estilos conflictivos de profile.css */
+        header.site-header {
+            display: block !important;
+            padding: 1rem 0 !important;
+        }
+
+        .header-content {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            padding: 0 2rem !important;
+        }
+
+        .uk-margin-auto {
+            margin: 0 auto !important;
+        }
+    </style>
+
+
 </head>
 <body>
 
-<header class="uk-box-shadow-small">
-    <div class="uk-container uk-padding-small">
-        <div class="uk-flex uk-flex-between uk-flex-middle">
-            <a href="<c:url value='/session/'/>" class="back-link">
-                <i class="fas fa-arrow-left uk-margin-small-right"></i>
-                <spring:message code="profile.backToSessions" />
+<header class="site-header primary-color">
+    <div class="header-content">
+        <h1 class="site-title on-primary-color">
+            <a href="<c:url value='/'/>" class="uk-link-heading">
+                <spring:message code="index.title"/>
             </a>
-            <h1 class="uk-heading-small uk-margin-remove"><spring:message code="profile.profile"/></h1>
-            <div style="width: 100px;"></div>
+        </h1>
+
+        <div class="uk-flex uk-flex-middle">
+            <h3 class="uk-margin-remove on-primary-color">
+                <spring:message code="profile.profile"/>
+            </h3>
         </div>
+
+        <!-- Elemento vacío para mantener el equilibrio del flex -->
+        <div style="width: 100px;"></div>
     </div>
 </header>
+
+
 <div class="uk-container uk-margin-medium-top">
     <!-- Profile Header -->
     <div class="uk-flex uk-flex-column uk-flex-middle uk-flex-row@m uk-flex-start@m uk-margin-medium-bottom">
