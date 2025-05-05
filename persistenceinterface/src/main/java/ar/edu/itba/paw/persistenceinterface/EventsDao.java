@@ -23,6 +23,8 @@ public interface EventsDao {
 
     int countParticipants(long eventId);
 
+    String getEventLocation(long eventId);
+
     void addUserToEvent(long eventId, UUID userId, Sports sports);
 
     void addUserToEvent(long eventId, UUID uId);
