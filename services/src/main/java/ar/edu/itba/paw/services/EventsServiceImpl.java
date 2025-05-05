@@ -94,7 +94,7 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
+    public Optional<Events> createEvents(long sessionId,UUID creator, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
         String groupName = sessionService.findSessionById(sessionId)
                 .map(Session::getGroupName)
@@ -107,7 +107,9 @@ public class EventsServiceImpl implements EventsService {
             mailService.sendNewEventEmail(competitor.getMail(), groupName, eventLocation,
                     eventDate, maxAttendees, sessionId, locale);
         }
-        return eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner,0);
+         Optional<Events> e =eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner,0);
+        addUserToEvent(e.get().getEv_id(),sessionId,creator);
+        return e;
     }
 
     @Override
@@ -446,7 +448,7 @@ public class EventsServiceImpl implements EventsService {
     @Override
     public void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId) {
         Events e = eventsDao.getEvent(eventId).orElseThrow();
-        Optional<Events> newEvent = createEvents(sessionId,scheduledAtAsTimestamp,e.getLocation(),e.getMax_participants(),0);
+        Optional<Events> newEvent = createEvents(sessionId,userId,scheduledAtAsTimestamp,e.getLocation(),e.getMax_participants(),0);
         if(newEvent.isEmpty()){
             LOGGER.error("Error creating new event");
             throw new RuntimeException("Error creating new event");

@@ -342,20 +342,8 @@ public class EventsController {
             @PathVariable("sessionId") long sessionId) {
 
         ModelAndView mav = new ModelAndView("events/createEvents");
-
-
-        // Get the session to determine sport type
-        Optional<Session> sessionOpt = sessionService.findSessionById(sessionId);
-        if (sessionOpt.isPresent()) {
-            /// TODO, yo le pasaria directamente el sport al jsp y testearia desde adentro
-            Session session = sessionOpt.get();
-            boolean isFootball = session.getSport() == Sports.FOOTBALL;
-            boolean isTennis = session.getSport() == Sports.TENNIS;
-
-            // Add sport flags to the model
-            mav.addObject("isFootball", isFootball);
-            mav.addObject("isTennis", isTennis);
-        }
+        Session s = sessionService.findSessionById(sessionId).get();
+        mav.addObject("sport", s.getSport());
         return mav;
     }
 
@@ -370,6 +358,7 @@ public class EventsController {
 
         ModelAndView mav;
 
+        /// TODO esto no se quien lo hizo pero se me hace raro. no lo deberia chequear el form automaticamente?
         try {
             if (form.getScheduledAt() == null) {
                 mav = new ModelAndView("events/createEvents");
@@ -385,17 +374,13 @@ public class EventsController {
                 mav.addObject("errorMessage", "Invalid event date format.");
                 return mav;
             }
-
-            /// TODO crear evento y unirse DESDE EL CONTROLLER me parece
-        /// que es logica de negocios
-
-            Optional<Events> e = eventsService.createEvents(sessionId, eventTimestamp, form.getLocation(), form.getMax_participants(),
+            Optional<Events> e = eventsService.createEvents(sessionId,WebappUtils.getLoggedUser().getU_id(), eventTimestamp, form.getLocation(), form.getMax_participants(),
                     NO_WINNERS);
-            eventsService.addUserToEvent(e.get().getEv_id(),sessionId, WebappUtils.getLoggedUser().getU_id());
-
             LOGGER.info("Created event for session {} with id {}", sessionId, e.get().getEv_id());
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");
         }
+
+        /// TODO no me gusta cachear aca
         catch (Exception e) {
             LOGGER.error("ERROR CREATING EVENT: ", e);
             mav = new ModelAndView("events/createEvents");
