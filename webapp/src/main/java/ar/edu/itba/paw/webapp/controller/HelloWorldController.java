@@ -129,7 +129,6 @@ public class HelloWorldController {
             }
         }
 
-        // 6) Redirijo al listado de sesiones
         return new ModelAndView("redirect:/session/");
     }
 

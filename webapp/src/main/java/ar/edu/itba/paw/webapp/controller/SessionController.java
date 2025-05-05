@@ -17,6 +17,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.validation.BeanPropertyBindingResult;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
 import java.time.LocalDate;
@@ -29,20 +30,18 @@ public class SessionController {
 
     private final SessionService sessionService;
     private final UserService userService;
-    private final ImageService imageService;
     private final RequestsService requestsService;
     private final InvitationService invitationService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
 
     @Autowired
-    public SessionController(final SessionService sessionService, final UserService userService,
-            ImageService imageService, RequestsService requestsService, InvitationService invitationService, InvitationService invitationService1) {
+    public SessionController(final SessionService sessionService, final UserService userService, RequestsService requestsService,
+                             InvitationService invitationService) {
         this.sessionService = sessionService;
         this.userService = userService;
-        this.imageService = imageService;
         this.requestsService = requestsService;
-        this.invitationService = invitationService1;
+        this.invitationService = invitationService;
     }
 
     @RequestMapping(method = RequestMethod.GET)
@@ -79,11 +78,11 @@ public class SessionController {
 
             sessions = sessionService.getFilteredSessions(
                     location, groupName, startDate, endDate,
-                    uId, joinedGroups, false,isPrivate,
+                    uId, joinedGroups, false, isPrivate,
                     pageNumber, pageSize);
             // MY GROUPS
             List<SessionDetails> myGroups = sessionService.getFilteredSessions(
-                    null, null, null, null, uId, false, true,false,  pageMy, sizeMy);
+                    null, null, null, null, uId, false, true, false, pageMy, sizeMy);
             mav.addObject("myGroups", myGroups);
             mav.addObject("pageMy", pageMy);
             mav.addObject("sizeMy", sizeMy);
@@ -91,7 +90,7 @@ public class SessionController {
 
             // JOINED GROUPS
             List<SessionDetails> joined = sessionService.getFilteredSessions(
-                    null, null, null, null, uId, true, false, false,pageJ, sizeJ);
+                    null, null, null, null, uId, true, false, false, pageJ, sizeJ);
             mav.addObject("myJoinedGroups", joined);
             mav.addObject("pageJoined", pageJ);
             mav.addObject("sizeJoined", sizeJ);
@@ -102,7 +101,7 @@ public class SessionController {
             mav.addObject("loggedUser", null);
             sessions = sessionService.getFilteredSessions(
                     location, groupName, startDate, endDate,
-                    null, false, false,isPrivate,
+                    null, false, false, isPrivate,
                     pageNumber, pageSize);
         }
 
@@ -142,8 +141,7 @@ public class SessionController {
                 form.getSport(),
                 form.getMaxPlayers(),
                 form.getGroupName(),
-                form.getIsPrivate()
-        );
+                form.getIsPrivate());
 
         if (s.isEmpty()) {
             throw new RuntimeException("Session creation failed");
@@ -192,12 +190,17 @@ public class SessionController {
     @RequestMapping(value = "/{sessionId}/invite/new/", method = RequestMethod.POST)
     public ModelAndView inviteNewUser(
             @PathVariable("sessionId") long sessionId,
-            @RequestParam("email") String email) {
+            @RequestParam("email") String email,
+            RedirectAttributes redirectAttributes) {
 
-        invitationService.inviteNewUser(
+        boolean userInvited = invitationService.inviteNewUser(
                 sessionId,
                 email);
 
+        if (!userInvited) {
+            // los mensajes "flash" solo se muestran "una" vez
+            redirectAttributes.addFlashAttribute("error", true);
+        }
         return new ModelAndView("redirect:/session/" + sessionId + "/add-people/");
     }
 
