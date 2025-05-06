@@ -1,6 +1,39 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${canceledEventTitle}"></title>
+    <style th:utext="${emailCss}"></style>
+</head>
 
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 th:text="${canceledEventTitle}"></h1>
+        </div>
+
+        <div class="content">
+            <p><span th:text="${mailGreeting}"></span></p>
+            <p th:text="${canceledEventInfo}"></p>
+
+            <p th:text="${canceledEventDetails}"></p>
+
+            <div class="highlight">
+                <p><strong th:text="${canceledEventLocation}"></strong></p>
+                <p><strong th:text="${canceledEventDate}"></strong></p>
+            </div>
+
+            <p th:text="${canceledEventHope}"></p>
+
+            <p th:text="${mailTeam}"></p>
+
+        </div>
+
+        <div class="footer">
+            <p th:text="${mailFooter}"></p>
+        </div>
+    </div>
+</body>
 
 </html>
