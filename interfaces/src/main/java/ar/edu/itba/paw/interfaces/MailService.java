@@ -25,5 +25,7 @@ public interface MailService {
         void sendCanceledEventEmail(String to, String groupName, String eventLocation, Timestamp eventDate, Long sessionId,
                         Locale locale);
 
+        void sendKickedOutEmail(String to, String creatorMail, String groupName, String location, Long sessionId,
+                        Locale locale);
 
 }

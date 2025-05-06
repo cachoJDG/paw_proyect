@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${kickedOutTitle}"></title>
+    <style th:utext="${emailCss}">
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 th:text="${kickedOutTitle}"></h1>
+        </div>
+
+        <div class="content">
+
+
+
+        </div>
+
+        <div class="footer">
+            <p th:text="${newEventFooter}"></p>
+        </div>
+    </div>
+</body>
+
+</html>

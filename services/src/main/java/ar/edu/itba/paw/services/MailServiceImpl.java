@@ -488,4 +488,45 @@ public class MailServiceImpl implements MailService {
                         LOGGER.error("Unexpected error (canceled event mail): {}", e.getMessage());
                 }
         }
+
+        @Override
+        @Async
+        public void sendKickedOutEmail(String to, String creatorMail, String groupName, String location, Long sessionId,
+                                Locale locale) {
+                try {
+                        final Context context = new Context(locale);
+                        context.setVariable("competitor", to);
+                        context.setVariable("creatorMail", creatorMail);
+                        context.setVariable("groupName", groupName);
+                        context.setVariable("location", location);
+                        context.setVariable("sessionId", sessionId);
+                        context.setVariable("emailCss", emailCss);
+                        context.setVariable("baseUrl", baseUrl);
+
+                        context.setVariable("kickedOutTitle",
+                                messageSource.getMessage("kicked.out.email.title", null, locale));
+                        context.setVariable("mailGreeting",
+                                messageSource.getMessage("mail.greeting", new Object[] { to }, locale));
+
+                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
+                        context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
+
+
+                        final String htmlContent = templateEngine.process("kicked-out-email", context);
+                        final MimeMessage mimeMessage = mailSender.createMimeMessage();
+                        final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+                        message.setFrom(senderEmail);
+                        message.setTo(to);
+                        message.setSubject(messageSource.getMessage("kicked.out.email.title", null, locale));
+                        message.setText(htmlContent, true);
+
+                        mailSender.send(mimeMessage);
+
+                } catch (MessagingException e) {
+                        LOGGER.error("Error sending user kicked out mail: {}", e.getMessage());
+                } catch (Exception e) {
+                        LOGGER.error("Unexpected error (user kicked out mail): {}", e.getMessage());
+                }
+        }
 }
