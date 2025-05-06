@@ -8,7 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface UserDao {
-    Optional<User> create(final String username, final String password, String language);
+    Optional<User> create(final String username, final String password, String language, String firstName, String lastName);
 
     Optional<User> createInvitedUser( final String email);
 

@@ -36,7 +36,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Optional<User> createUser(String username, String password) {
+    public Optional<User> createUser(String username, String password, String firstName, String lastName) {
         Locale requestLocale = LocaleContextHolder.getLocale();
         String language = requestLocale.getLanguage();
         if (!language.equals("en") && !language.equals("es")) {
@@ -48,7 +48,7 @@ public class UserServiceImpl implements UserService {
 
         return userDao.create(username,
                 passwordEncoder.encode(password),
-                language);
+                language, firstName,lastName);
     }
 
     @Override
