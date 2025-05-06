@@ -10,7 +10,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface UserService {
-    Optional<User> createUser(String username, String password);
+    Optional<User> createUser(String username, String password, String firstName, String lastName);
 
     Optional<User> findUserById(UUID id);
 

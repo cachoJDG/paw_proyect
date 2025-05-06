@@ -98,6 +98,8 @@ public class HelloWorldController {
 
         String email = form.getUsername();
         String rawPassword = form.getPassword();
+        String firstName = form.getFirstName();
+        String lastName = form.getLastName();
 
         Optional<User> existingOpt = userService.findUserByUsername(email);
         User user;
@@ -109,7 +111,7 @@ public class HelloWorldController {
                 return registerForm(form, sessionId);
             }
         } else {
-            Optional<User> createdOpt = userService.createUser(email, rawPassword);
+            Optional<User> createdOpt = userService.createUser(email, rawPassword, firstName, lastName);
             if (createdOpt.isEmpty()) {
                 return registerForm(form, sessionId);
             }
