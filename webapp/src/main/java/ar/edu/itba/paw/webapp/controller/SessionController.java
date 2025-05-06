@@ -273,4 +273,11 @@ public class SessionController {
         return new ModelAndView("redirect:/session/");
     }
 
+    @RequestMapping(value = "/{sessionId}/removeUser", method = RequestMethod.POST)
+    public ModelAndView deleteUser(@PathVariable("sessionId") long sessionId,
+                                   @RequestParam("userId") UUID userId) {
+        sessionService.deleteUserFromSession(userId, sessionId);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+    }
+
 }

@@ -268,7 +268,14 @@
                                     <span uk-icon="users" class="uk-margin-small-right"></span>
                                     <spring:message code="session.details.members"/>
                                 </h3>
-                                <span class="uk-badge accent-bg-color on-primary-color">${playersList.size()}</span>
+                                <div class="uk-flex uk-flex-middle">
+                                    <span class="uk-badge accent-bg-color on-primary-color uk-margin-small-right">${playersList.size()}</span>
+                                    <c:if test="${isCreator}">
+                                        <button id="editUsersBtn" class="uk-button uk-button-default uk-button-small" title="Editar usuarios">
+                                            <span uk-icon="icon: pencil"></span>
+                                        </button>
+                                    </c:if>
+                                </div>
                             </div>
                         </div>
 
@@ -276,21 +283,54 @@
                             <div class="uk-grid-small uk-child-width-1-2@s uk-child-width-1-3@m" uk-grid>
                                 <c:forEach var="user" items="${playersList}">
                                     <div>
-                                        <div class="uk-card uk-card-default uk-card-small uk-card-body uk-flex uk-flex-middle">
-                                            <img src="<c:url value='/images/users/${user.u_id}'/>"
-                                                 alt="Usuario"
-                                                 class="uk-border-circle uk-margin-small-right"
-                                                 width="40" height="40"
-                                                 onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
-                                            <div>
-                                                <h5 class="uk-margin-remove uk-text-truncate"><c:out value="${user.mail}"/></h5>
-                                                <c:if test="${user.mail == creatorEmail}">
-                                                    <span class="uk-label uk-label-success uk-text-small"><spring:message code="group.creator"/></span>
-                                                </c:if>
+                                        <div class="uk-card uk-card-default uk-card-small uk-card-body uk-flex uk-flex-middle uk-flex-between">
+                                            <div class="uk-flex uk-flex-middle">
+                                                <img src="<c:url value='/images/users/${user.u_id}'/>"
+                                                     alt="Usuario"
+                                                     class="uk-border-circle uk-margin-small-right"
+                                                     width="40" height="40"
+                                                     onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
+                                                <div>
+                                                    <h5 class="uk-margin-remove uk-text-truncate"><c:out value="${user.mail}"/></h5>
+                                                    <c:if test="${user.mail == creatorEmail}">
+                                                        <span class="uk-label uk-label-success uk-text-small">
+                                                            <spring:message code="group.creator"/>
+                                                        </span>
+                                                    </c:if>
+                                                </div>
                                             </div>
+
+                                            <c:if test="${isCreator && user.mail != creatorEmail}">
+                                                <span class="delete-user-form" style="display:none;">
+                                                    <button class="uk-button uk-button-danger uk-button-small remove-user-btn"
+                                                            data-email="${user.mail}"
+                                                            data-userid="${user.u_id}"
+                                                            data-sessionid="${sessionId}"
+                                                            data-eventid="${eventId}"
+                                                            title="Eliminar">
+                                                        <span uk-icon="icon: trash"></span>
+                                                    </button>
+                                                </span>
+                                            </c:if>
                                         </div>
                                     </div>
                                 </c:forEach>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div id="removeUserModal" class="uk-modal" uk-modal>
+                        <div class="uk-modal-dialog uk-modal-body">
+                            <button class="uk-modal-close-default" type="button" uk-close></button>
+                            <h2 class="uk-modal-title"><spring:message code="event.removal"/></h2>
+                            <p><spring:message code="event.question"/> <span id="userEmailToRemove"></span> <spring:message code="event.question2"/></p>
+
+                            <div class="uk-text-right">
+                                <button class="uk-button uk-button-default uk-modal-close" type="button"><spring:message code="event.cancel"/></button>
+                                <form id="removeUserForm" method="post" action="" style="display:inline;">
+                                    <input type="hidden" name="userId" id="userIdToRemove">
+                                    <button class="uk-button uk-button-danger" type="submit"><spring:message code="event.remove"/></button>
+                                </form>
                             </div>
                         </div>
                     </div>
@@ -422,19 +462,7 @@
     </ul>
 </div>
 
+<script>const sessionId=${sessionId};</script>
+<script src="${pageContext.request.contextPath}/js/allEventHandler.js?v=2.0"></script>
 </body>
-
 </html>
-
-<script>
-    // Función para cerrar automáticamente la alerta después de unos segundos
-    document.addEventListener('DOMContentLoaded', function() {
-        const alertElement = document.getElementById('error-alert');
-        if (alertElement) {
-            setTimeout(function() {
-                UIkit.alert(alertElement).close();
-            }, 2000); // La alerta se cerrará después de 3 segundos (3000ms)
-        }
-    });
-</script>
-<script src="${pageContext.request.contextPath}/js/allEventHandler.js?v=1.0"></script>

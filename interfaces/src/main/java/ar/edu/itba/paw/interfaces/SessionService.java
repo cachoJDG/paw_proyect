@@ -48,5 +48,7 @@ public interface SessionService {
 
     void deleteSession(long sessionId);
 
+    void deleteUserFromSession(UUID userId, long sessionId);
+
 
 }
