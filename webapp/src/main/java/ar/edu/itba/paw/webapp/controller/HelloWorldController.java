@@ -151,9 +151,9 @@ public class HelloWorldController {
         if(errors.hasErrors()){
             return registerGuestForm(form, form.getUserId(), form.getSessionId());
         }
-        WebappUtils.customLogin(form.getEmail(), form.getPassword().getPassword(), authenticationManager);
-        userService.registerGuest(form.getUserId(), form.getPassword().getPassword(),form.getSessionId());
 
+        userService.registerGuest(form.getUserId(), form.getPassword().getPassword(),form.getSessionId());
+        WebappUtils.customLogin(form.getEmail(), form.getPassword().getPassword(), authenticationManager);
 
         return new ModelAndView("redirect:/session/" + form.getSessionId() + "/events/");
     }
