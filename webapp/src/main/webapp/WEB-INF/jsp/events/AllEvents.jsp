@@ -293,26 +293,44 @@
                                                 <div>
                                                     <h5 class="uk-margin-remove uk-text-truncate"><c:out value="${user.mail}"/></h5>
                                                     <c:if test="${user.mail == creatorEmail}">
-                                    <span class="uk-label uk-label-success uk-text-small">
-                                        <spring:message code="group.creator"/>
-                                    </span>
+                                                        <span class="uk-label uk-label-success uk-text-small">
+                                                            <spring:message code="group.creator"/>
+                                                        </span>
                                                     </c:if>
                                                 </div>
                                             </div>
 
-                                            <!-- Botón de eliminar oculto por defecto -->
                                             <c:if test="${isCreator && user.mail != creatorEmail}">
-                                                <form method="POST" action="${pageContext.request.contextPath}/session/${sessionId}/removeUser"
-                                                      class="delete-user-form" style="display: none; margin: 0;">
-                                                    <input type="hidden" name="userId" value="${user.u_id}" />
-                                                    <button type="submit" class="uk-button uk-button-danger uk-button-small" title="Eliminar">
+                                                <span class="delete-user-form" style="display:none;">
+                                                    <button class="uk-button uk-button-danger uk-button-small remove-user-btn"
+                                                            data-email="${user.mail}"
+                                                            data-userid="${user.u_id}"
+                                                            data-sessionid="${sessionId}"
+                                                            data-eventid="${eventId}"
+                                                            title="Eliminar">
                                                         <span uk-icon="icon: trash"></span>
                                                     </button>
-                                                </form>
+                                                </span>
                                             </c:if>
                                         </div>
                                     </div>
                                 </c:forEach>
+                            </div>
+                        </div>
+
+                    </div>
+                    <div id="removeUserModal" class="uk-modal" uk-modal>
+                        <div class="uk-modal-dialog uk-modal-body">
+                            <button class="uk-modal-close-default" type="button" uk-close></button>
+                            <h2 class="uk-modal-title"><spring:message code="event.removal"/></h2>
+                            <p><spring:message code="event.question"/> <span id="userEmailToRemove"></span> <spring:message code="event.question2"/></p>
+
+                            <div class="uk-text-right">
+                                <button class="uk-button uk-button-default uk-modal-close" type="button"><spring:message code="event.cancel"/></button>
+                                <form id="removeUserForm" method="post" action="" style="display:inline;">
+                                    <input type="hidden" name="userId" id="userIdToRemove">
+                                    <button class="uk-button uk-button-danger" type="submit"><spring:message code="event.remove"/></button>
+                                </form>
                             </div>
                         </div>
                     </div>
