@@ -8,6 +8,7 @@ import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 
 import ar.edu.itba.paw.webapp.form.user.UserDetailsForm;
 import ar.edu.itba.paw.webapp.form.user.UserForm;
+import ar.edu.itba.paw.webapp.form.user.UserGuestForm;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -89,56 +90,85 @@ public class HelloWorldController {
         return mav;
     }
 
+
+
     @RequestMapping(value = "/register", method = RequestMethod.POST)
     public ModelAndView register(@Valid @ModelAttribute("registerForm") final UserForm form,
-            final BindingResult errors, @RequestParam(required = false) Long sessionId) {
+            final BindingResult errors) {
         if (errors.hasErrors()) {
-            return registerForm(form, sessionId);
+            return registerForm(form);
         }
-
-        String email = form.getUsername();
-        String rawPassword = form.getPassword();
-        String firstName = form.getFirstName();
-        String lastName = form.getLastName();
-
-        Optional<User> existingOpt = userService.findUserByUsername(email);
-        User user;
-        if (existingOpt.isPresent()) {
-            Optional<User> guestOpt = userService.findGuestByMail(email);
-            if (guestOpt.isPresent()) {
-                user = userService.registerGuest(guestOpt.get().getU_id(), rawPassword);
-            } else {
-                return registerForm(form, sessionId);
-            }
-        } else {
-            Optional<User> createdOpt = userService.createUser(email, rawPassword, firstName, lastName);
-            if (createdOpt.isEmpty()) {
-                return registerForm(form, sessionId);
-            }
-            user = createdOpt.get();
+        if(userService.createUser(form.getUsername(), form.getPassword(), form.getFirstName(), form.getLastName()).isEmpty()){
+            WebappUtils.customLogin(form.getUsername(), form.getPassword(), authenticationManager);
+            return new ModelAndView("redirect:/session/");
         }
+        return registerForm(form);
 
-        WebappUtils.customLogin(email, rawPassword, authenticationManager);
+//        String email = form.getUsername();
+//        String rawPassword = form.getPassword();
+//        String firstName = form.getFirstName();
+//        String lastName = form.getLastName();
+//
+//        Optional<User> existingOpt = userService.findUserByUsername(email);
+//        User user;
+//        if (existingOpt.isPresent()) {
+//            Optional<User> guestOpt = userService.findGuestByMail(email);
+//            if (guestOpt.isPresent()) {
+//                user = userService.registerGuest(guestOpt.get().getU_id(), rawPassword);
+//            } else {
+//                return registerForm(form, null);
+//            }
+//        } else {
+//            Optional<User> createdOpt = userService.createUser(email, rawPassword, firstName, lastName);
+//            if (createdOpt.isEmpty()) {
+//                return registerForm(form, null);
+//            }
+//            user = createdOpt.get();
+//        }
 
-        if (sessionId != null) {
-            try {
-                sessionService.joinSession(user.getU_id(), sessionId);
-                return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-            } catch (Exception e) {
-                LOGGER.error("Error al unir usuario a sesión {}: {}", sessionId, e.getMessage());
-                // aunque falle el join, igual redirigimos a la vista de eventos
-                return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-            }
+
+
+
+//        sessionService.joinSession(user.getU_id(), sessionId);
+//        if (sessionId != null) {
+//            try {
+//                sessionService.joinSession(user.getU_id(), sessionId);
+//                return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+//            } catch (Exception e) {
+//                LOGGER.error("Error al unir usuario a sesión {}: {}", sessionId, e.getMessage());
+//                // aunque falle el join, igual redirigimos a la vista de eventos
+//                return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+//            }
+//        }
+
+
+    }
+
+    @RequestMapping(value = "/register/guest", method = RequestMethod.POST)
+    public ModelAndView registerGuest(@Valid @ModelAttribute("registerForm") final UserGuestForm form,
+                                      final BindingResult errors,
+                                      @RequestParam Long sessionId,
+                                    @RequestParam UUID userId){
+        if(errors.hasErrors()){
+            return registerGuestForm(form, userId, sessionId);
         }
+        userService.registerGuest(userId, form.getPassword().getPassword(),sessionId);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+    }
+    @RequestMapping(value = "/register/guest", method = RequestMethod.GET)
+    public ModelAndView registerGuestForm(@ModelAttribute("registerForm") final UserGuestForm form,
+                                          @RequestParam UUID usedId,
+                                          @RequestParam(required = false) Long sessionId){
 
-        return new ModelAndView("redirect:/session/");
+        ModelAndView mav = new ModelAndView("registerGuest");
+        mav.addObject("usedId", usedId);
+        mav.addObject("sessionId", sessionId);
+        return mav;
     }
 
     @RequestMapping(value = "/register", method = RequestMethod.GET)
-    public ModelAndView registerForm(@ModelAttribute("registerForm") final UserForm form,
-            @RequestParam(required = false) Long sessionId) {
+    public ModelAndView registerForm(@ModelAttribute("registerForm") final UserForm form) {
         ModelAndView mav = new ModelAndView("register");
-        mav.addObject("sessionId", sessionId);
         return mav;
     }
 

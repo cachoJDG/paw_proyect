@@ -46,6 +46,9 @@ public class UserDaoImpl implements UserDao {
         if (u.isPresent()){
             return Optional.empty();
         }
+
+        /// TODO USAR EL INSERT USER QUE USA LA CLAVE DE LA DB EN VEZ DE UNA QUE CREO EN JAVA
+
         // Generate UUID in Java code instead of relying on database
         UUID userId = UUID.randomUUID();
         // Include the UUID in the insert values
