@@ -53,6 +53,8 @@ public class SessionController {
         int pageNumber = filterForm.getPageOrDefault();
         int pageSize = filterForm.getSizeOrDefault();
 
+
+
         int pageMy = filterForm.getPageMyOrDefault();
         int sizeMy = filterForm.getSizeMyOrDefault();
         int pageJ = filterForm.getPageJoinedOrDefault();
@@ -75,6 +77,15 @@ public class SessionController {
             mav.addObject("userSessions", sessionService.getUserSessionsIDs(uId));
             mav.addObject("pendingRequests", requestsService.getUserPendingSessionsIDs(uId));
             userService.findUserById(uId).ifPresent(u -> mav.addObject("loggedUser", u));
+
+
+            long totalCount = sessionService.countFilteredSessions(
+                    location, groupName, startDate, endDate,
+                    uId, joinedGroups, false, isPrivate);
+            int totalPages = (int) Math.ceil((double) totalCount / pageSize);
+
+            mav.addObject("totalCount", totalCount);
+            mav.addObject("totalPages", totalPages);
 
             sessions = sessionService.getFilteredSessions(
                     location, groupName, startDate, endDate,

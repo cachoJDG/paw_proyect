@@ -43,8 +43,7 @@ public class EventsDaoImpl implements EventsDao {
 
     public List<Events> findEventsBySessionId(long s_id, int page, int pageSize) {
 
-        // Calcula el desplazamiento
-        int offset = (page - 1) * pageSize;
+        int offset = page * pageSize;
 
         String sql = ""
                 + "SELECT * "
@@ -80,7 +79,7 @@ public class EventsDaoImpl implements EventsDao {
                                                          int pageSize,
                                                          boolean finished) {
         // Calcula el offset
-        int offset = (page - 1) * pageSize;
+        int offset = page * pageSize;
 
         String sql = ""
                 + "SELECT * "

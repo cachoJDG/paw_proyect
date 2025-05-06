@@ -208,8 +208,6 @@ public class SessionDaoImpl implements SessionDao {
     public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate,
             UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate, int page, int pageSize) {
 
-        // Ajuste de página (1-based → 0-based)
-        page--;
 
         StringBuilder query = new StringBuilder(
                 "SELECT DISTINCT ss.*, ua.*, " +
@@ -280,7 +278,6 @@ public class SessionDaoImpl implements SessionDao {
         query.append("ORDER BY ss.date_created DESC ");
         query.append("LIMIT ? OFFSET ?");
 
-        // Añadimos pageSize y offset al final
         params.add(pageSize);
         params.add(page * pageSize);
 
