@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
 
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
 
@@ -70,7 +71,9 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public List<Events> findEventsBySessionId(long sessionId, int page, int pageSize) {
-            return eventsDao.findEventsBySessionId(sessionId, page, pageSize);
+        int pageIndex = Math.max(page, 1) - 1;
+
+        return eventsDao.findEventsBySessionId(sessionId, pageIndex, pageSize);
         }
 
 
@@ -90,7 +93,9 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished) {
-        return eventsDao.findEventsBySessionIdAndFinished(sessionId, page, pageSize, finished);
+
+        int pageIndex = Math.max(page, 1) - 1;
+        return eventsDao.findEventsBySessionIdAndFinished(sessionId, pageIndex, pageSize, finished);
     }
 
     @Override
@@ -476,8 +481,27 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public void cancelEvent(long sessionId, long eventId) {
-        LOGGER.info("DELETING EVENT WITH ID {}",eventId);
-        eventsDao.cancelEvent(sessionId,eventId);
+
+        String groupName = sessionService.findSessionById(sessionId)
+                .map(Session::getGroupName)
+                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+
+        String eventLocation = eventsDao.getEventLocation(eventId);
+
+        Timestamp eventDate = eventsDao.getEventDate(eventId);
+
+        List<String> competitorsInEvent = eventsDao.peopleInEvent(eventId);
+        for (String competitorEmail : competitorsInEvent) {
+            User user = userService.findUserByUsername(competitorEmail)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+            String userLanguage = userService.getLanguage(user.getU_id());
+            Locale locale = Locale.forLanguageTag(userLanguage);
+
+            mailService.sendCanceledEventEmail(competitorEmail, groupName, eventLocation, eventDate, sessionId, locale);
+        }
+
+        LOGGER.info("DELETING EVENT WITH ID {}", eventId);
+        eventsDao.cancelEvent(sessionId, eventId);
     }
 
     @Override

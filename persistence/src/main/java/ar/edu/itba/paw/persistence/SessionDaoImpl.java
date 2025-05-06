@@ -208,8 +208,6 @@ public class SessionDaoImpl implements SessionDao {
     public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate,
             UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate, int page, int pageSize) {
 
-        // Ajuste de página (1-based → 0-based)
-        page--;
 
         StringBuilder query = new StringBuilder(
                 "SELECT DISTINCT ss.*, ua.*, " +
@@ -280,7 +278,6 @@ public class SessionDaoImpl implements SessionDao {
         query.append("ORDER BY ss.date_created DESC ");
         query.append("LIMIT ? OFFSET ?");
 
-        // Añadimos pageSize y offset al final
         params.add(pageSize);
         params.add(page * pageSize);
 
@@ -311,6 +308,15 @@ public class SessionDaoImpl implements SessionDao {
         jdbcTemplate.update("DELETE FROM users_per_session WHERE s_id = ?", sessionId);
 
         jdbcTemplate.update("DELETE FROM sport_session WHERE s_id = ?", sessionId);
+    }
+
+    @Override
+    public void deleteUserFromSession(UUID userId, long sessionId) {
+        jdbcTemplate.update("DELETE FROM users_per_session WHERE u_id = ? AND s_id = ?", userId, sessionId);
+        jdbcTemplate.update("DELETE FROM event_tennis_stats WHERE ev_id IN (SELECT ev_id FROM event_sport WHERE s_id = ?) AND u_id = ?",sessionId,userId);
+        jdbcTemplate.update("DELETE FROM event_futbol_stats WHERE ev_id IN (SELECT ev_id FROM event_sport WHERE s_id = ?)AND u_id = ?",sessionId,userId);
+        jdbcTemplate.update("DELETE FROM session_requests WHERE s_id = ? AND u_id = ?",sessionId,userId);
+
     }
 
 }

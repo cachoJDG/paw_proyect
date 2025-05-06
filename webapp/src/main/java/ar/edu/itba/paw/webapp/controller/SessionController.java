@@ -53,6 +53,8 @@ public class SessionController {
         int pageNumber = filterForm.getPageOrDefault();
         int pageSize = filterForm.getSizeOrDefault();
 
+
+
         int pageMy = filterForm.getPageMyOrDefault();
         int sizeMy = filterForm.getSizeMyOrDefault();
         int pageJ = filterForm.getPageJoinedOrDefault();
@@ -75,6 +77,15 @@ public class SessionController {
             mav.addObject("userSessions", sessionService.getUserSessionsIDs(uId));
             mav.addObject("pendingRequests", requestsService.getUserPendingSessionsIDs(uId));
             userService.findUserById(uId).ifPresent(u -> mav.addObject("loggedUser", u));
+
+
+            long totalCount = sessionService.countFilteredSessions(
+                    location, groupName, startDate, endDate,
+                    uId, joinedGroups, false, isPrivate);
+            int totalPages = (int) Math.ceil((double) totalCount / pageSize);
+
+            mav.addObject("totalCount", totalCount);
+            mav.addObject("totalPages", totalPages);
 
             sessions = sessionService.getFilteredSessions(
                     location, groupName, startDate, endDate,
@@ -121,7 +132,7 @@ public class SessionController {
 
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") SessionCreateForm form,
-            BindingResult errors) {
+            BindingResult errors, RedirectAttributes redirectAttributes) {
 
         if (errors.hasErrors()) {
             // 1) Creamos un FilterForm con valores por defecto
@@ -154,7 +165,8 @@ public class SessionController {
     }
 
     @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
-    public ModelAndView joinSession(@PathVariable("id") final long sessionId) {
+    public ModelAndView joinSession(@PathVariable("id") final long sessionId,
+                                    RedirectAttributes redirectAttributes) {
 
         // Should work with Exceptions!
         sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);
@@ -198,8 +210,7 @@ public class SessionController {
                 email);
 
         if (!userInvited) {
-            // los mensajes "flash" solo se muestran "una" vez
-            redirectAttributes.addFlashAttribute("error", true);
+            // Todo nico fijate de no usar flashAtributes
         }
         return new ModelAndView("redirect:/session/" + sessionId + "/add-people/");
     }
@@ -260,6 +271,13 @@ public class SessionController {
         UUID userId = WebappUtils.getLoggedUser().getU_id();
         sessionService.joinSession(userId, sessionId);
         return new ModelAndView("redirect:/session/");
+    }
+
+    @RequestMapping(value = "/{sessionId}/removeUser", method = RequestMethod.POST)
+    public ModelAndView deleteUser(@PathVariable("sessionId") long sessionId,
+                                   @RequestParam("userId") UUID userId) {
+        sessionService.deleteUserFromSession(userId, sessionId);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
 }
