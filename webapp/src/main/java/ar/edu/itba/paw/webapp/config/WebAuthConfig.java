@@ -78,11 +78,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .invalidSessionUrl("/login")
                 .and().authorizeRequests()
                 .antMatchers("/login", "/register", "/register/guest").anonymous()
-
-                /// TODO, esto es posible que este mal. como estoy haciendo el register y el join desde el service
-                /// todo junto, tengo el problema de que el REGISTER quiero que sea anonimo, pero el JOIN
-                /// tiene que estar protegido. pero como no lo hago desde el controller, no puedo
-                /// loguear al usuario dsp de hacer SOLO el register.
                 .antMatchers("/session/{id}/events/create").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
                 .antMatchers("/session/{id}/events/{eventId}/assignTeams").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
                 .antMatchers("/session/{id}/events/{eventId}/submitStats").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")

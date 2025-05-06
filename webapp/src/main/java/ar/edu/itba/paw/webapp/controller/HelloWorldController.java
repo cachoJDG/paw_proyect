@@ -99,7 +99,7 @@ public class HelloWorldController {
         if (errors.hasErrors()) {
             return registerForm(form);
         }
-        if(userService.createUser(form.getUsername(), form.getPassword(), form.getFirstName(), form.getLastName()).isEmpty()){
+        if(userService.createUser(form.getUsername(), form.getPassword(), form.getFirstName(), form.getLastName()).isPresent()){
             WebappUtils.customLogin(form.getUsername(), form.getPassword(), authenticationManager);
             return new ModelAndView("redirect:/session/");
         }
