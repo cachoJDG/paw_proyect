@@ -181,7 +181,19 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
-    public void deleteUserFromSession(UUID userId, long sessionId){
+    public void deleteUserFromSession(UUID userId, long sessionId) {
+        String kickedMember = userDao.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found")).getMail();
+        Session session = sessionDao.findSessionById(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+        String groupName = session.getGroupName();
+        String groupCreator = sessionDao.getSessionCreator(sessionId).getMail();
+        String location = session.getLocation();
+
+        String userLanguage = userDao.getLanguage(userId);
+        Locale locale = Locale.forLanguageTag(userLanguage);
+
+        mailService.sendKickedOutEmail(kickedMember, groupCreator, groupName, location, locale);
         LOGGER.info("USER {} BEING DELETED FROM SESSION WITH ID {}", userId, sessionId);
         sessionDao.deleteUserFromSession(userId, sessionId);
     }
