@@ -438,7 +438,7 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
-        public void sendCanceledEventEmail(String to, String groupName, String eventLocation, LocalDateTime eventDate, Long sessionId,
+        public void sendCanceledEventEmail(String to, String groupName, String eventLocation, Timestamp eventDate, Long sessionId,
                                     Locale locale) {
                 try {
                         final Context context = new Context(locale);

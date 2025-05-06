@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
 
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
 
@@ -476,6 +477,23 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public void cancelEvent(long sessionId, long eventId) {
+
+        String groupName = sessionService.findSessionById(sessionId)
+                .map(Session::getGroupName)
+                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+
+        String eventLocation = eventsDao.getEventLocation(eventId);
+
+        Timestamp eventDate = eventsDao.getEventDate(eventId);
+
+        List<String> competitorsInEvent = eventsDao.peopleInEvent(eventId);
+        for (String competitor : competitorsInEvent) {
+            String userLanguage = userService.getLanguage(UUID.fromString(competitor));
+            Locale locale = Locale.forLanguageTag(userLanguage);
+
+            mailService.sendCanceledEventEmail(competitor, groupName, eventLocation, eventDate, sessionId, locale);
+        }
+
         LOGGER.info("DELETING EVENT WITH ID {}",eventId);
         eventsDao.cancelEvent(sessionId,eventId);
     }
