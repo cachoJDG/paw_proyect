@@ -32,3 +32,24 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 });
+
+document.addEventListener('DOMContentLoaded', function () {
+    const editBtn = document.getElementById('editUsersBtn');
+    if (editBtn) {
+        editBtn.addEventListener('click', function () {
+            document.querySelectorAll('.delete-user-form').forEach(form => {
+                form.style.display = form.style.display === 'none' ? 'block' : 'none';
+            });
+        });
+    }
+});
+
+// Función para cerrar automáticamente la alerta después de unos segundos
+document.addEventListener('DOMContentLoaded', function() {
+    const alertElement = document.getElementById('error-alert');
+    if (alertElement) {
+        setTimeout(function() {
+            UIkit.alert(alertElement).close();
+        }, 2000); // La alerta se cerrará después de 3 segundos (3000ms)
+    }
+});

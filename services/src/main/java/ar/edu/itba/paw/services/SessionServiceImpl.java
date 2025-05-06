@@ -180,6 +180,13 @@ public class SessionServiceImpl implements SessionService {
         sessionDao.deleteSession(sessionId);
     }
 
+    @Override
+    public void deleteUserFromSession(UUID userId, long sessionId){
+        LOGGER.info("USER {} BEING DELETED FROM SESSION WITH ID {}", userId, sessionId);
+        sessionDao.deleteUserFromSession(userId, sessionId);
+    }
+
+
 
 
 }
