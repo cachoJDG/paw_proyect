@@ -491,15 +491,13 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
-        public void sendKickedOutEmail(String to, String creatorMail, String groupName, String location, Long sessionId,
-                                Locale locale) {
+        public void sendKickedOutEmail(String to, String creatorMail, String groupName, String location, Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("competitor", to);
                         context.setVariable("creatorMail", creatorMail);
                         context.setVariable("groupName", groupName);
                         context.setVariable("location", location);
-                        context.setVariable("sessionId", sessionId);
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
 
@@ -507,10 +505,25 @@ public class MailServiceImpl implements MailService {
                                 messageSource.getMessage("kicked.out.email.title", null, locale));
                         context.setVariable("mailGreeting",
                                 messageSource.getMessage("mail.greeting", new Object[] { to }, locale));
+                        context.setVariable("kickedOutInfo",
+                                messageSource.getMessage("kicked.out.email.info", null, locale));
+                        context.setVariable("kickedOutGroup",
+                                messageSource.getMessage("kicked.out.email.group", new Object[] { groupName }, locale));
+                        context.setVariable("kickedOutCreator",
+                                messageSource.getMessage("kicked.out.email.creator", new Object[] { creatorMail }, locale));
+                        context.setVariable("kickedOutLocation",
+                                messageSource.getMessage("kicked.out.email.location", new Object[] { location }, locale));
+                        context.setVariable("kickedOutSpirit",
+                                messageSource.getMessage("kicked.out.email.spirit", null, locale));
+                        context.setVariable("kickedOutViewGroups",
+                                messageSource.getMessage("kicked.out.email.view.groups", null, locale));
+                        context.setVariable("kickedOutJoin",
+                                messageSource.getMessage("kicked.out.email.join", null, locale));
+                        context.setVariable("kickedOutButton",
+                                messageSource.getMessage("kicked.out.email.button", null, locale));
 
                         context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
                         context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
-
 
                         final String htmlContent = templateEngine.process("kicked-out-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
