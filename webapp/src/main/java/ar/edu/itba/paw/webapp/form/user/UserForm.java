@@ -6,8 +6,8 @@ import javax.validation.constraints.*;
 
 @PasswordMatches
 public class UserForm {
-    @Size(min = 1)
 
+    @Size(min = 1)
     @Email
     private String username;
 

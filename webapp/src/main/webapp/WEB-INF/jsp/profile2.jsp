@@ -75,11 +75,11 @@
             <div class="profile-image-container">
                 <div id="profile-avatar" class="profile-avatar">
                     <c:choose>
-                    <c:when test="${user.imageId > 0}">
-                        <img src="${pageContext.request.contextPath}/images/users/${user.u_id}"
-                             alt="Profile Image" class="profile-image" />
-                        <div class="profile-initial" style="display: none;"></div>
-                    </c:when>
+                        <c:when test="${user.imageId > 0}">
+                            <img src="${pageContext.request.contextPath}/images/users/${user.u_id}"
+                                 alt="Profile Image" class="profile-image" />
+                            <div class="profile-initial" style="display: none;"></div>
+                        </c:when>
                         <c:otherwise>
                             <div class="profile-initial">
                                 <c:choose>
@@ -192,7 +192,7 @@
                         <input type="submit" value="<spring:message code='profile.saveChanges'/>"
                                class="btn-submit" />
                     </div>
-                    </form:form>
+                </form:form>
             </div>
         </div>
 
@@ -214,114 +214,114 @@
                 </div>
                 <!-- Sports Stats -->
                 <c:choose>
-                <c:when test="${empty FootballEvents && empty TennisEvents}">
-                    <div class="uk-text-center uk-margin-large-top">
-                        <p class="uk-text-muted"><spring:message code="event.no.stats"/> </p>
-                    </div>
-                </c:when>
-                <c:otherwise>
-                <div class="uk-margin-large-top">
-                    <h3 class="uk-heading-line"><span><spring:message code="profile.sportsStatistics"/></span></h3>
-                    <c:if test="${!empty FootballEvents}">
-                    <!-- Football Stats -->
-                    <div class="uk-margin-medium-top">
-                        <div class="sport-header">
-                            <i class="fas fa-futbol uk-margin-small-right"></i>
-                            <h4><spring:message code="session.all.football"/></h4>
+                    <c:when test="${empty FootballEvents && empty TennisEvents}">
+                        <div class="uk-text-center uk-margin-large-top">
+                            <p class="uk-text-muted"><spring:message code="event.no.stats"/> </p>
                         </div>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="uk-margin-large-top">
+                            <h3 class="uk-heading-line"><span><spring:message code="profile.sportsStatistics"/></span></h3>
+                            <c:if test="${!empty FootballEvents}">
+                                <!-- Football Stats -->
+                                <div class="uk-margin-medium-top">
+                                    <div class="sport-header">
+                                        <i class="fas fa-futbol uk-margin-small-right"></i>
+                                        <h4><spring:message code="session.all.football"/></h4>
+                                    </div>
 
-                        <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-4@s uk-margin-medium-top" uk-grid>
-                            <div>
-                                <div class="stat-card">
-                                    <h5 class="stat-title"><spring:message code="events.title"/></h5>
-                                    <p class="stat-value" id="football-matches"><c:out value="${FootballEvents.totalMatches}"/> </p>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="stat-card">
-                                    <h5 class="stat-title"><spring:message code="label.goals"/></h5>
-                                    <p class="stat-value" id="football-goals"><c:out value="${FootballEvents.goals}"/></p>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="stat-card">
-                                    <h5 class="stat-title"><spring:message code="event.stats.assists"/></h5>
-                                    <p class="stat-value" id="football-assists"><c:out value="${FootballEvents.assists}"/></p>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="stat-card">
-                                    <h5 class="stat-title"><spring:message code="session.stats.winrate"/></h5>
-                                    <p class="stat-value" id="football-winrate"><c:out value="${FootballEvents.winRate}"/></p>
-                                </div>
-                            </div>
-                        </div>
+                                    <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-4@s uk-margin-medium-top" uk-grid>
+                                        <div>
+                                            <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="events.title"/></h5>
+                                                <p class="stat-value" id="football-matches"><c:out value="${FootballEvents.totalMatches}"/> </p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="label.goals"/></h5>
+                                                <p class="stat-value" id="football-goals"><c:out value="${FootballEvents.goals}"/></p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="event.stats.assists"/></h5>
+                                                <p class="stat-value" id="football-assists"><c:out value="${FootballEvents.assists}"/></p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="session.stats.winrate"/></h5>
+                                                <p class="stat-value" id="football-winrate"><c:out value="${FootballEvents.winRate}"/></p>
+                                            </div>
+                                        </div>
+                                    </div>
 
-                        <!-- Additional Football Stats -->
-                        <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@s uk-margin-medium-top" uk-grid>
-                            <div>
-                                <div class="stat-card">
-                                    <h5 class="stat-title"><spring:message code="event.form.stats.minutesPlayed"/></h5>
-                                    <p class="stat-value" id="football-minutes"><c:out value="${FootballEvents.minutesPlayed}"/></p>
+                                    <!-- Additional Football Stats -->
+                                    <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@s uk-margin-medium-top" uk-grid>
+                                        <div>
+                                            <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="event.form.stats.minutesPlayed"/></h5>
+                                                <p class="stat-value" id="football-minutes"><c:out value="${FootballEvents.minutesPlayed}"/></p>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                    </c:if>
-                    <!-- Tennis Stats -->
-                    <c:if test="${!empty TennisEvents}">
-                    <div class="uk-margin-large-top">
-                        <div class="sport-header">
-                            <i class="fas fa-table-tennis-paddle-ball uk-margin-small-right"></i>
-                            <h4><spring:message code="session.all.tennis"/></h4>
-                        </div>
+                            </c:if>
+                            <!-- Tennis Stats -->
+                            <c:if test="${!empty TennisEvents}">
+                                <div class="uk-margin-large-top">
+                                    <div class="sport-header">
+                                        <i class="fas fa-table-tennis-paddle-ball uk-margin-small-right"></i>
+                                        <h4><spring:message code="session.all.tennis"/></h4>
+                                    </div>
 
-                        <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-4@s uk-margin-medium-top" uk-grid>
-                            <div>
-                                <div class="stat-card">
-                                    <h5 class="stat-title"><spring:message code="events.title"/></h5>
-                                    <p class="stat-value" id="tennis-matches"><c:out value="${TennisEvents.totalMatches}"/></p>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="stat-card">
-                                    <h5 class="stat-title"><spring:message code="profile.gameswonlost"/></h5>
-                                    <p class="stat-value" id="tennis-winloss"><c:out value="${TennisEvents.goals}"/>/<c:out value="${TennisEvents.assists}"/></p>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="stat-card">
-                                    <h5 class="stat-title"><spring:message code="session.stats.aces"/></h5>
-                                    <p class="stat-value" id="tennis-aces"><c:out value="${TennisEvents.aces}"/></p>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="stat-card">
-                                    <h5 class="stat-title"><spring:message code="session.stats.winrate"/></h5>
-                                    <p class="stat-value" id="tennis-winrate"><c:out value="${TennisEvents.winRate}"/>%</p>
-                                </div>
-                            </div>
-                        </div>
+                                    <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-4@s uk-margin-medium-top" uk-grid>
+                                        <div>
+                                            <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="events.title"/></h5>
+                                                <p class="stat-value" id="tennis-matches"><c:out value="${TennisEvents.totalMatches}"/></p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="profile.gameswonlost"/></h5>
+                                                <p class="stat-value" id="tennis-winloss"><c:out value="${TennisEvents.goals}"/>/<c:out value="${TennisEvents.assists}"/></p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="session.stats.aces"/></h5>
+                                                <p class="stat-value" id="tennis-aces"><c:out value="${TennisEvents.aces}"/></p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="session.stats.winrate"/></h5>
+                                                <p class="stat-value" id="tennis-winrate"><c:out value="${TennisEvents.winRate}"/>%</p>
+                                            </div>
+                                        </div>
+                                    </div>
 
-                        <!-- Additional Tennis Stats -->
-                        <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@s uk-margin-medium-top" uk-grid>
-                            <div>
-                                <div class="stat-card">
-                                    <h5 class="stat-title"><spring:message code="profile.totalSetsPlayed"/></h5>
-                                    <p class="stat-value" id="tennis-duration"><c:out value="${TennisEvents.minutesPlayed}"/></p>
+                                    <!-- Additional Tennis Stats -->
+                                    <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@s uk-margin-medium-top" uk-grid>
+                                        <div>
+                                            <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="profile.totalSetsPlayed"/></h5>
+                                                <p class="stat-value" id="tennis-duration"><c:out value="${TennisEvents.minutesPlayed}"/></p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="session.stats.doubleFaults"/></h5>
+                                                <p class="stat-value" id="tennis-tournaments"><c:out value="${TennisEvents.doubleFaults}"/></p>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div>
-                                <div class="stat-card">
-                                    <h5 class="stat-title"><spring:message code="session.stats.doubleFaults"/></h5>
-                                    <p class="stat-value" id="tennis-tournaments"><c:out value="${TennisEvents.doubleFaults}"/></p>
-                                </div>
-                            </div>
+                            </c:if>
                         </div>
-                    </div>
-                    </c:if>
-                </div>
-                </c:otherwise>
+                    </c:otherwise>
                 </c:choose>
             </div>
         </div>
@@ -365,7 +365,7 @@
         <h2 class="uk-modal-title">
             <spring:message code="profile.password.change" />
         </h2>
-        <form:form action="${passwordPath}" modelAttribute="userForm" method="post">
+        <form:form action="${passwordPath}" modelAttribute="passForm" method="post">
             <form:errors cssClass="global-error uk-alert-danger" element="p" />
             <div class="uk-margin">
                 <form:label path="password" cssClass="password-label">

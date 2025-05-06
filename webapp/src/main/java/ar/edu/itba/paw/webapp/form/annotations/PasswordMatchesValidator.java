@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.form.annotations;
 
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.form.user.PasswordForm;
 import ar.edu.itba.paw.webapp.form.user.UserForm;
 
 import javax.validation.ConstraintValidator;
@@ -13,7 +14,13 @@ public class PasswordMatchesValidator implements ConstraintValidator<PasswordMat
     }
     @Override
     public boolean isValid(Object obj, ConstraintValidatorContext context){
-        UserForm user = (UserForm) obj;
-        return user.getPassword() != null && user.getPassword().equals(user.getRepeatPassword());
+        if(obj instanceof UserForm user){
+            return user.getPassword() != null && user.getPassword().equals(user.getRepeatPassword());
+        }
+        else if(obj instanceof PasswordForm user){
+            return user.getPassword() != null && user.getPassword().equals(user.getRepeatPassword());
+        }
+        return false;
+
     }
 }
