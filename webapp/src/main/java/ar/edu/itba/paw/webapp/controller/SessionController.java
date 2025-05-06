@@ -132,7 +132,7 @@ public class SessionController {
 
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") SessionCreateForm form,
-            BindingResult errors) {
+            BindingResult errors, RedirectAttributes redirectAttributes) {
 
         if (errors.hasErrors()) {
             // 1) Creamos un FilterForm con valores por defecto
@@ -210,8 +210,7 @@ public class SessionController {
                 email);
 
         if (!userInvited) {
-            // los mensajes "flash" solo se muestran "una" vez
-            redirectAttributes.addFlashAttribute("error", true);
+            // Todo nico fijate de no usar flashAtributes
         }
         return new ModelAndView("redirect:/session/" + sessionId + "/add-people/");
     }
