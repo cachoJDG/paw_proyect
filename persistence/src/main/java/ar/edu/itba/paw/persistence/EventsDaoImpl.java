@@ -442,10 +442,8 @@ public class EventsDaoImpl implements EventsDao {
                     ua.u_id,
                     ua.firstname,
                     ua.lastname,
-                    ua.birthdate,
                     ua.mail,
                     ua.password,
-                    ua.gender,
                     ua.u_language,
                     ua.image_id,
                     es.team
@@ -495,10 +493,9 @@ public class EventsDaoImpl implements EventsDao {
                     ua.u_id AS user_id,
                     ua.firstname,
                     ua.lastname,
-                    ua.birthdate,
                     ua.mail,
                     ua.password,
-                    ua.gender,
+
                     ua.u_language,
                     ua.image_id,
                     ets.team
@@ -543,7 +540,6 @@ public class EventsDaoImpl implements EventsDao {
                     ua.u_id
                     ua.firstname,
                     ua.lastname,
-                    ua.birthdate,
                     ua.mail,
                     ua.password,
                     ua.u_language,

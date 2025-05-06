@@ -23,7 +23,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/**  Aplica a todos los controladores de tu web-app  */
 @ControllerAdvice
 public class GlobalControllerAdvice {
 
@@ -35,12 +34,8 @@ public class GlobalControllerAdvice {
         this.userService = userService;
     }
 
-    /* ------------------------------------------------------------------------
-     * 1.  Atributos de modelo COMUNES
-     * --------------------------------------------------------------------- */
 
-    /** Inyecta siempre el usuario logueado (o null) con la key 'loggedUser'.  */
-    @ModelAttribute("loggedUser")
+    @ModelAttribute(value = "loggedUser", binding = false)
     public User injectLoggedUser() {
         Optional<PawAuthUser> maybeAuth = WebappUtils.getOptionalLoggedUser();
         if (maybeAuth.isEmpty()) {
@@ -49,58 +44,44 @@ public class GlobalControllerAdvice {
         return userService.findUserById(maybeAuth.get().getU_id()).orElse(null);
     }
 
-    /** Útil en JSP para saber si hay sesión iniciada. */
-    @ModelAttribute("isLoggedIn")
+    @ModelAttribute(value = "isLoggedIn", binding = false)
     public boolean injectIsLoggedIn() {
         return WebappUtils.getOptionalLoggedUser().isPresent();
     }
 
-    /** Ejemplo: idioma actual del usuario (por si lo necesitas en las vistas). */
-    @ModelAttribute("currentLocale")
+    @ModelAttribute(value ="currentLocale", binding = false)
     public String currentLocale() {
         return LocaleContextHolder.getLocale().toLanguageTag();
     }
 
-    /* ------------------------------------------------------------------------
-     * 2.  DataBinding global (formato de fechas dd/MM/yyyy <-> LocalDate)
-     * --------------------------------------------------------------------- */
-    @InitBinder
-    public void globalBinder(WebDataBinder binder) {
-        DateTimeFormatterRegistrar registrar = new DateTimeFormatterRegistrar();
-        registrar.setDateFormatter(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 
-        if (binder.getConversionService() instanceof FormatterRegistry) {
-            registrar.registerFormatters((FormatterRegistry) binder.getConversionService());
-        }
-    }
-
-    /* ------------------------------------------------------------------------
-     * 3.  Manejadores de excepciones globales
-     * --------------------------------------------------------------------- */
-
-    /** 404 de usuarios.  Compártelo con cualquier controlador. */
-    @ExceptionHandler(UserNotfoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ModelAndView handleUserNotFound() {
-        return new ModelAndView("error/404");
-    }
-
-    /** 400 genérico: parámetro mal formado, etc. */
-    @ExceptionHandler(IllegalArgumentException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    @ResponseBody
-    public Map<String, String> handleBadRequest(IllegalArgumentException ex) {
-        LOGGER.error("Bad request: {}", ex.getMessage());
-        Map<String, String> body = new HashMap<>();
-        body.put("error", ex.getMessage());
-        return body;
-    }
-
-//    /** 500 genérico: log y vista de error */
-//    @ExceptionHandler(Exception.class)
-//    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-//    public ModelAndView handleGeneric(Exception ex) {
-//        LOGGER.error("Unexpected error", ex);
-//        return new ModelAndView("error/500");
+//    @InitBinder
+//    public void globalBinder(WebDataBinder binder) {
+//        DateTimeFormatterRegistrar registrar = new DateTimeFormatterRegistrar();
+//        registrar.setDateFormatter(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+//
+//        if (binder.getConversionService() instanceof FormatterRegistry) {
+//            registrar.registerFormatters((FormatterRegistry) binder.getConversionService());
+//        }
 //    }
+//
+//
+//    @ExceptionHandler(UserNotfoundException.class)
+//    @ResponseStatus(HttpStatus.NOT_FOUND)
+//    public ModelAndView handleUserNotFound() {
+//        return new ModelAndView("error/404");
+//    }
+//
+//    /** 400 genérico: parámetro mal formado, etc. */
+//    @ExceptionHandler(IllegalArgumentException.class)
+//    @ResponseStatus(HttpStatus.BAD_REQUEST)
+//    @ResponseBody
+//    public Map<String, String> handleBadRequest(IllegalArgumentException ex) {
+//        LOGGER.error("Bad request: {}", ex.getMessage());
+//        Map<String, String> body = new HashMap<>();
+//        body.put("error", ex.getMessage());
+//        return body;
+//    }
+
+
 }

@@ -15,6 +15,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
@@ -71,7 +72,7 @@ public class ProfileController {
     @RequestMapping(value = "/{id}/password", method = RequestMethod.POST)
     public ModelAndView changePassword(@PathVariable UUID id,
             @Valid @ModelAttribute("userForm") UserForm form,
-            BindingResult errors) {
+            BindingResult errors, RedirectAttributes redirectAttributes) {
 
         if (errors.hasErrors()) {
             // Renderizamos de nuevo la vista con errores
@@ -92,7 +93,7 @@ public class ProfileController {
     public ModelAndView updateDetails(@PathVariable UUID id,
             @Valid @ModelAttribute("userDetailsForm") UserDetailsForm form,
             BindingResult errors,
-            HttpServletRequest request) {
+            HttpServletRequest request, RedirectAttributes redirectAttributes) {
 
         if (errors.hasErrors()) {
             // Renderizamos de nuevo la vista con errores

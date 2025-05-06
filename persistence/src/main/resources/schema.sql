@@ -5,11 +5,10 @@ CREATE TABLE IF NOT EXISTS user_accounts (
     u_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     firstname VARCHAR(50),
     lastname VARCHAR(50),
-    birthdate DATE,
     mail VARCHAR(100) UNIQUE NOT NULL,
     password VARCHAR(100),
-    gender VARCHAR(50),
     u_language VARCHAR(10),
+    is_guest BOOLEAN DEFAULT FALSE,
     image_id INT -- Referencia a la tabla de imágenes (sin FOREIGN KEY por pauta)
     );
 
@@ -27,12 +26,11 @@ CREATE TABLE IF NOT EXISTS sport_session (
     creator_id UUID REFERENCES user_accounts(u_id),
     description TEXT,
     max_participants INT DEFAULT 20,
-    current_participants INT DEFAULT 1,
     date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     location VARCHAR(100),
     image_id INT, -- Referencia a la tabla de imágenes (sin FOREIGN KEY por pauta)
     group_name VARCHAR(50),
-    isPrivate BOOLEAN DEFAULT FALSE
+    is_private BOOLEAN DEFAULT FALSE
     );
 
 -- Usuarios por sesión (relación muchos a muchos)
@@ -55,8 +53,8 @@ CREATE TABLE IF NOT EXISTS event_sport(
     );
 -- Estadisticas por evento en una sesion de tenis
 CREATE TABLE IF NOT EXISTS event_tennis_stats (
-    ev_id INT REFERENCES event_sport(ev_id),
-    u_id UUID REFERENCES user_accounts(u_id),
+    ev_id INT REFERENCES event_sport(ev_id) on delete cascade ,
+    u_id UUID REFERENCES user_accounts(u_id) on delete cascade ,
     set_1_games_won INT DEFAULT 0,
     set_2_games_won INT DEFAULT 0,
     set_3_games_won INT DEFAULT 0,
