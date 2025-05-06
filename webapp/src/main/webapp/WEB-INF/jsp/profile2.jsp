@@ -199,7 +199,7 @@
         <!-- Stats Tab -->
         <div>
             <div class="uk-card uk-card-default uk-card-body">
-                <h3 class="uk-card-title"><spring:message code="profile.your"/><spring:message code="profile.stats"/></h3>
+                <h3 class="uk-card-title"><spring:message code="profile.your"/> <spring:message code="profile.stats"/></h3>
                 <p class="uk-text-muted"></p>
 
                 <div class="uk-grid-small uk-child-width-1-2@s uk-margin-medium-top" uk-grid>

@@ -186,7 +186,7 @@ public class UserDaoImpl implements UserDao {
                 "red_cards, " +
                 "winrate AS win_rate, " +
                 "minutes_played AS total_minutes " +
-                "FROM user_futbol_stats " +
+                "FROM sessionFootball_user_stats " +
                 "WHERE u_id = ?";
         try {
             return jdbcTemplate.queryForObject(sql, new Object[]{id}, PersistanceUtils.FOOTBALL_STAT_ROW_MAPPER);

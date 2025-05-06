@@ -61,7 +61,7 @@ public class HelloWorldController {
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
     public ModelAndView profile(@PathVariable UUID id,
             @ModelAttribute("UserDetailsForm") final UserDetailsForm form) {
-        final ModelAndView mav = new ModelAndView("profile");
+        final ModelAndView mav = new ModelAndView("profile2");
         mav.addObject("user", userService.findUserById(id).orElseThrow(UserNotfoundException::new));
         mav.addObject("userDetailsForm", form);
         return mav;
