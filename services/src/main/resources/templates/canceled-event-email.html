@@ -17,11 +17,14 @@
             <p><span th:text="${mailGreeting}"></span></p>
             <p th:text="${canceledEventInfo}"></p>
 
-            <p th:text="${canceledEventDetails}"></p>
 
             <div class="highlight">
-                <p><strong th:text="${canceledEventLocation}"></strong></p>
-                <p><strong th:text="${canceledEventDate}"></strong></p>
+                <p><strong th:text="${canceledEventDetails}"></strong></p>
+                <ul>
+                    <li><span th:text="${canceledEventLocation}"></span></li>
+                    <li><span th:text="${canceledEventDate}"></span></li>
+                </ul>
+
             </div>
 
             <p th:text="${canceledEventHope}"></p>

@@ -487,15 +487,17 @@ public class EventsServiceImpl implements EventsService {
         Timestamp eventDate = eventsDao.getEventDate(eventId);
 
         List<String> competitorsInEvent = eventsDao.peopleInEvent(eventId);
-        for (String competitor : competitorsInEvent) {
-            String userLanguage = userService.getLanguage(UUID.fromString(competitor));
+        for (String competitorEmail : competitorsInEvent) {
+            User user = userService.findUserByUsername(competitorEmail)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+            String userLanguage = userService.getLanguage(user.getU_id());
             Locale locale = Locale.forLanguageTag(userLanguage);
 
-            mailService.sendCanceledEventEmail(competitor, groupName, eventLocation, eventDate, sessionId, locale);
+            mailService.sendCanceledEventEmail(competitorEmail, groupName, eventLocation, eventDate, sessionId, locale);
         }
 
-        LOGGER.info("DELETING EVENT WITH ID {}",eventId);
-        eventsDao.cancelEvent(sessionId,eventId);
+        LOGGER.info("DELETING EVENT WITH ID {}", eventId);
+        eventsDao.cancelEvent(sessionId, eventId);
     }
 
     @Override
