@@ -30,20 +30,18 @@ public class SessionController {
 
     private final SessionService sessionService;
     private final UserService userService;
-    private final ImageService imageService;
     private final RequestsService requestsService;
     private final InvitationService invitationService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
 
     @Autowired
-    public SessionController(final SessionService sessionService, final UserService userService,
-            ImageService imageService, RequestsService requestsService, InvitationService invitationService, InvitationService invitationService1) {
+    public SessionController(final SessionService sessionService, final UserService userService, RequestsService requestsService,
+                             InvitationService invitationService) {
         this.sessionService = sessionService;
         this.userService = userService;
-        this.imageService = imageService;
         this.requestsService = requestsService;
-        this.invitationService = invitationService1;
+        this.invitationService = invitationService;
     }
 
     @RequestMapping(method = RequestMethod.GET)
@@ -54,6 +52,8 @@ public class SessionController {
 
         int pageNumber = filterForm.getPageOrDefault();
         int pageSize = filterForm.getSizeOrDefault();
+
+
 
         int pageMy = filterForm.getPageMyOrDefault();
         int sizeMy = filterForm.getSizeMyOrDefault();
@@ -78,13 +78,22 @@ public class SessionController {
             mav.addObject("pendingRequests", requestsService.getUserPendingSessionsIDs(uId));
             userService.findUserById(uId).ifPresent(u -> mav.addObject("loggedUser", u));
 
+
+            long totalCount = sessionService.countFilteredSessions(
+                    location, groupName, startDate, endDate,
+                    uId, joinedGroups, false, isPrivate);
+            int totalPages = (int) Math.ceil((double) totalCount / pageSize);
+
+            mav.addObject("totalCount", totalCount);
+            mav.addObject("totalPages", totalPages);
+
             sessions = sessionService.getFilteredSessions(
                     location, groupName, startDate, endDate,
-                    uId, joinedGroups, false,isPrivate,
+                    uId, joinedGroups, false, isPrivate,
                     pageNumber, pageSize);
             // MY GROUPS
             List<SessionDetails> myGroups = sessionService.getFilteredSessions(
-                    null, null, null, null, uId, false, true,false,  pageMy, sizeMy);
+                    null, null, null, null, uId, false, true, false, pageMy, sizeMy);
             mav.addObject("myGroups", myGroups);
             mav.addObject("pageMy", pageMy);
             mav.addObject("sizeMy", sizeMy);
@@ -92,29 +101,18 @@ public class SessionController {
 
             // JOINED GROUPS
             List<SessionDetails> joined = sessionService.getFilteredSessions(
-                    null, null, null, null, uId, true, false, false,pageJ, sizeJ);
+                    null, null, null, null, uId, true, false, false, pageJ, sizeJ);
             mav.addObject("myJoinedGroups", joined);
             mav.addObject("pageJoined", pageJ);
             mav.addObject("sizeJoined", sizeJ);
             mav.addObject("hasNextJoined", joined.size() >= sizeJ);
 
-            // mav.addObject("myGroups", sessionService.getFilteredSessions(
-            // null, null, null, null,
-            // uId, false, true,
-            // pageNumber, pageSize
-            // ));
-            //
-            // mav.addObject("myJoinedGroups", sessionService.getFilteredSessions(
-            // null, null, null, null,
-            // uId, true, false,
-            // pageNumber, pageSize
-            // ));
         } else {
             mav.addObject("userSessions", Collections.emptyList());
             mav.addObject("loggedUser", null);
             sessions = sessionService.getFilteredSessions(
                     location, groupName, startDate, endDate,
-                    null, false, false,isPrivate,
+                    null, false, false, isPrivate,
                     pageNumber, pageSize);
         }
 
@@ -154,8 +152,7 @@ public class SessionController {
                 form.getSport(),
                 form.getMaxPlayers(),
                 form.getGroupName(),
-                form.getIsPrivate()
-        );
+                form.getIsPrivate());
 
         if (s.isEmpty()) {
             throw new RuntimeException("Session creation failed");
@@ -205,16 +202,17 @@ public class SessionController {
     @RequestMapping(value = "/{sessionId}/invite/new/", method = RequestMethod.POST)
     public ModelAndView inviteNewUser(
             @PathVariable("sessionId") long sessionId,
-            @RequestParam("name") String name,
-            @RequestParam("email") String email) {
+            @RequestParam("email") String email,
+            RedirectAttributes redirectAttributes) {
 
-        LOGGER.info("Inviting new user {} to session {}", email, sessionId);
-
-        invitationService.inviteNewUser(
+        boolean userInvited = invitationService.inviteNewUser(
                 sessionId,
-                name,
                 email);
 
+        if (!userInvited) {
+            // los mensajes "flash" solo se muestran "una" vez
+            redirectAttributes.addFlashAttribute("error", true);
+        }
         return new ModelAndView("redirect:/session/" + sessionId + "/add-people/");
     }
 
@@ -274,6 +272,13 @@ public class SessionController {
         UUID userId = WebappUtils.getLoggedUser().getU_id();
         sessionService.joinSession(userId, sessionId);
         return new ModelAndView("redirect:/session/");
+    }
+
+    @RequestMapping(value = "/{sessionId}/removeUser", method = RequestMethod.POST)
+    public ModelAndView deleteUser(@PathVariable("sessionId") long sessionId,
+                                   @RequestParam("userId") UUID userId) {
+        sessionService.deleteUserFromSession(userId, sessionId);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
 }

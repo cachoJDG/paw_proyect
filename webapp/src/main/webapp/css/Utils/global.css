@@ -112,3 +112,12 @@
     border-color: rgba(27, 38, 79, 0.5);
     color: #1b264f;
 }
+
+.global-error {
+    background-color: rgba(246, 96, 85, 0.1);
+    border-left: 4px solid #f66055;
+    padding: 10px;
+    margin-bottom: 20px;
+    border-radius: 4px;
+}
+

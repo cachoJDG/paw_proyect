@@ -16,6 +16,11 @@ public interface UserService {
 
     Optional<User> findUserByUsername(String username);
 
+    Optional<User> findGuestByMail(String mail);
+
+    User registerGuest(UUID userId, String rawPassword);
+
+
     boolean updateUserDetails(UUID id, String password, String firstName, String lastName);
 
     /** Actualiza sólo los datos personales (sin contraseña). */
@@ -26,7 +31,7 @@ public interface UserService {
 
     String getLanguage(UUID id);
 
-    Optional<User> createInvitedUser(String fullName, String email);
+    Optional<User> createInvitedUser( String email);
 
     UserStats getFootballStatsByUserId(UUID id);
 

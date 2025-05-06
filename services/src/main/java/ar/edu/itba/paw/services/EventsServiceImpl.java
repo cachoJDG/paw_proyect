@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
 
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
 
@@ -70,7 +71,9 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public List<Events> findEventsBySessionId(long sessionId, int page, int pageSize) {
-            return eventsDao.findEventsBySessionId(sessionId, page, pageSize);
+        int pageIndex = Math.max(page, 1) - 1;
+
+        return eventsDao.findEventsBySessionId(sessionId, pageIndex, pageSize);
         }
 
 
@@ -90,11 +93,13 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished) {
-        return eventsDao.findEventsBySessionIdAndFinished(sessionId, page, pageSize, finished);
+
+        int pageIndex = Math.max(page, 1) - 1;
+        return eventsDao.findEventsBySessionIdAndFinished(sessionId, pageIndex, pageSize, finished);
     }
 
     @Override
-    public Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
+    public Optional<Events> createEvents(long sessionId,UUID creator, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
         String groupName = sessionService.findSessionById(sessionId)
                 .map(Session::getGroupName)
@@ -107,7 +112,9 @@ public class EventsServiceImpl implements EventsService {
             mailService.sendNewEventEmail(competitor.getMail(), groupName, eventLocation,
                     eventDate, maxAttendees, sessionId, locale);
         }
-        return eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner,0);
+         Optional<Events> e =eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner,0);
+        addUserToEvent(e.get().getEv_id(),sessionId,creator);
+        return e;
     }
 
     @Override
@@ -446,7 +453,7 @@ public class EventsServiceImpl implements EventsService {
     @Override
     public void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId) {
         Events e = eventsDao.getEvent(eventId).orElseThrow();
-        Optional<Events> newEvent = createEvents(sessionId,scheduledAtAsTimestamp,e.getLocation(),e.getMax_participants(),0);
+        Optional<Events> newEvent = createEvents(sessionId,userId,scheduledAtAsTimestamp,e.getLocation(),e.getMax_participants(),0);
         if(newEvent.isEmpty()){
             LOGGER.error("Error creating new event");
             throw new RuntimeException("Error creating new event");
@@ -474,8 +481,27 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public void cancelEvent(long sessionId, long eventId) {
-        LOGGER.info("DELETING EVENT WITH ID {}",eventId);
-        eventsDao.cancelEvent(sessionId,eventId);
+
+        String groupName = sessionService.findSessionById(sessionId)
+                .map(Session::getGroupName)
+                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+
+        String eventLocation = eventsDao.getEventLocation(eventId);
+
+        Timestamp eventDate = eventsDao.getEventDate(eventId);
+
+        List<String> competitorsInEvent = eventsDao.peopleInEvent(eventId);
+        for (String competitorEmail : competitorsInEvent) {
+            User user = userService.findUserByUsername(competitorEmail)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+            String userLanguage = userService.getLanguage(user.getU_id());
+            Locale locale = Locale.forLanguageTag(userLanguage);
+
+            mailService.sendCanceledEventEmail(competitorEmail, groupName, eventLocation, eventDate, sessionId, locale);
+        }
+
+        LOGGER.info("DELETING EVENT WITH ID {}", eventId);
+        eventsDao.cancelEvent(sessionId, eventId);
     }
 
     @Override

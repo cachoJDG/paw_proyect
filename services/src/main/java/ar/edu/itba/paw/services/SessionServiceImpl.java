@@ -165,7 +165,14 @@ public class SessionServiceImpl implements SessionService {
             myGroup = false;
         }
 
-        return sessionDao.getFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup, myGroup,isPrivate,  page, pageSize);
+        int pageIndex = Math.max(page, 1) - 1;
+
+        return sessionDao.getFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup, myGroup,isPrivate,  pageIndex, pageSize);
+    }
+
+    @Override
+    public long countFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate) {
+        return 20;
     }
 
 //    @Override
@@ -179,6 +186,25 @@ public class SessionServiceImpl implements SessionService {
         LOGGER.info("SESSION BEING DELETED WITH ID {}", sessionId);
         sessionDao.deleteSession(sessionId);
     }
+
+    @Override
+    public void deleteUserFromSession(UUID userId, long sessionId) {
+        String kickedMember = userDao.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found")).getMail();
+        Session session = sessionDao.findSessionById(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+        String groupName = session.getGroupName();
+        String groupCreator = sessionDao.getSessionCreator(sessionId).getMail();
+        String location = session.getLocation();
+
+        String userLanguage = userDao.getLanguage(userId);
+        Locale locale = Locale.forLanguageTag(userLanguage);
+
+        mailService.sendKickedOutEmail(kickedMember, groupCreator, groupName, location, locale);
+        LOGGER.info("USER {} BEING DELETED FROM SESSION WITH ID {}", userId, sessionId);
+        sessionDao.deleteUserFromSession(userId, sessionId);
+    }
+
 
 
 

@@ -14,6 +14,7 @@
     <jsp:include page="/WEB-INF/fragments/head.jsp"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Profile/profile.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css" />
     <link
             href="https://fonts.googleapis.com/css2?family=Russo+One&family=Orbitron:wght@500&display=swap"
             rel="stylesheet">
@@ -23,21 +24,50 @@
     <!-- Font Awesome -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <style>
+        /* Anular estilos conflictivos de profile.css */
+        header.site-header {
+            display: block !important;
+            padding: 1rem 0 !important;
+        }
+
+        .header-content {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            padding: 0 2rem !important;
+        }
+
+        .uk-margin-auto {
+            margin: 0 auto !important;
+        }
+    </style>
+
+
 </head>
 <body>
 
-<header class="uk-box-shadow-small">
-    <div class="uk-container uk-padding-small">
-        <div class="uk-flex uk-flex-between uk-flex-middle">
-            <a href="<c:url value='/session/'/>" class="back-link">
-                <i class="fas fa-arrow-left uk-margin-small-right"></i>
-                <spring:message code="profile.backToSessions" />
+<header class="site-header primary-color">
+    <div class="header-content">
+        <h1 class="site-title on-primary-color">
+            <a href="<c:url value='/'/>" class="uk-link-heading">
+                <spring:message code="index.title"/>
             </a>
-            <h1 class="uk-heading-small uk-margin-remove"><spring:message code="profile.profile"/></h1>
-            <div style="width: 100px;"></div>
+        </h1>
+
+        <div class="uk-flex uk-flex-middle">
+            <h3 class="uk-margin-remove on-primary-color">
+                <spring:message code="profile.profile"/>
+            </h3>
         </div>
+
+        <!-- Elemento vacío para mantener el equilibrio del flex -->
+        <div style="width: 100px;"></div>
     </div>
 </header>
+
+
 <div class="uk-container uk-margin-medium-top">
     <!-- Profile Header -->
     <div class="uk-flex uk-flex-column uk-flex-middle uk-flex-row@m uk-flex-start@m uk-margin-medium-bottom">
@@ -83,7 +113,7 @@
         </div>
 
         <div class="uk-margin-auto-left uk-margin-top uk-margin-remove-top@m">
-            <button class="uk-button uk-button-default" uk-toggle="target: #modal-password">
+            <button class="uk-button primary-color on-primary-color primary-color-hover" uk-toggle="target: #modal-password">
                 <i class="fas fa-lock uk-margin-small-right"></i>
                 <spring:message code="profile.password.change" />
             </button>
@@ -336,26 +366,25 @@
             <spring:message code="profile.password.change" />
         </h2>
         <form:form action="${passwordPath}" modelAttribute="userForm" method="post">
+            <form:errors cssClass="global-error uk-alert-danger" element="p" />
             <div class="uk-margin">
                 <form:label path="password" cssClass="password-label">
                     <spring:message code="profile.password.new" />
                 </form:label>
                 <spring:message var="newPassword" code="placeholder.newPassword" />
-                <form:password path="password" cssClass="uk-input"
-                               placeholder="${newPassword}" />
-                <form:errors path="password" cssClass="uk-text-danger" />
+                <form:password path="password" cssClass="uk-input" placeholder="${newPassword}" />
+                <form:errors path="password" cssClass="uk-text-danger" element="p" />
             </div>
             <div class="uk-margin">
                 <form:label path="repeatPassword" cssClass="password-label">
                     <spring:message code="profile.password.repeat" />
                 </form:label>
                 <spring:message var="repeatP" code="placeholder.repeatPassword" />
-                <form:password path="repeatPassword" cssClass="uk-input"
-                               placeholder="${repeatP}" />
-                <form:errors path="repeatPassword" cssClass="uk-text-danger" />
+                <form:password path="repeatPassword" cssClass="uk-input" placeholder="${repeatP}" />
+                <form:errors path="repeatPassword" cssClass="uk-text-danger" element="p" />
             </div>
             <div class="uk-text-right">
-                <button type="submit" class="uk-button uk-button-primary">
+                <button type="submit" class="uk-button primary-color on-primary-color primary-color-hover">
                     <spring:message code="profile.password.save" />
                 </button>
             </div>
@@ -365,5 +394,13 @@
 <!-- UIkit JS -->
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
+
+<c:if test="${openPasswordModal != null && openPasswordModal}">
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            UIkit.modal('#modal-password').show();
+        });
+    </script>
+</c:if>
 </body>
 </html>

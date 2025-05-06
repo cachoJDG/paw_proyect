@@ -1,11 +1,9 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.FootballEventStat;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserStats;
 import ar.edu.itba.paw.models.UserTennisStats;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
-import org.apache.commons.logging.Log;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,11 +12,9 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
-import org.springframework.jdbc.support.KeyHolder;
 
 
 import javax.sql.DataSource;
-import java.time.LocalDate;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -67,7 +63,7 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public Optional<User> createInvitedUser(String name, String email) {
+    public Optional<User> createInvitedUser( String email) {
         if (findByUsername(email).isPresent()) {
             return Optional.empty();
         }
@@ -75,7 +71,6 @@ public class UserDaoImpl implements UserDao {
         // valores mínimos para un invitado
         Map<String,Object> values = Map.of(
                 "mail",       email,
-                "firstname",   name,
                 "password",   "",
                 "u_id",       id.toString(),
                 "u_language", "en",
@@ -89,7 +84,7 @@ public class UserDaoImpl implements UserDao {
                 email,
                 id,
                 "",
-                name,
+                email,
                 null,
                 "en",
                 0
@@ -108,6 +103,18 @@ public class UserDaoImpl implements UserDao {
     public Optional<User> findByUsername(final String username) {
         Optional<User> u = jdbcTemplate.query("SELECT * FROM user_accounts WHERE mail = ?",new Object[]{username} ,PersistanceUtils.USER_MAPPER).stream().findFirst();
         return u;
+    }
+
+    @Override
+    public Optional<User> findGuestByMail(String mail) {
+        Optional<User> u = jdbcTemplate.query("SELECT * FROM user_accounts WHERE mail = ? AND is_guest = true",new Object[]{mail} ,PersistanceUtils.USER_MAPPER).stream().findFirst();
+        return u;
+    }
+
+    @Override
+    public boolean registerGuest(UUID userId, String hashedPassword) {
+        final String sql = "UPDATE user_accounts SET password = ?, is_guest = false WHERE u_id = ?";
+        return jdbcTemplate.update(sql, hashedPassword, userId) == 1;
     }
 
     @Override
