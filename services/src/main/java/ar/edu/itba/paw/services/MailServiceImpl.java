@@ -22,6 +22,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.Locale;
 
 @Service
@@ -432,6 +433,59 @@ public class MailServiceImpl implements MailService {
                         LOGGER.error("Error sending new user invitation mail: {}", e.getMessage());
                 } catch (Exception e) {
                         LOGGER.error("Unexpected error (new user invitation mail): {}", e.getMessage());
+                }
+        }
+
+        @Override
+        @Async
+        public void sendCanceledEventEmail(String to, String groupName, String eventLocation, LocalDateTime eventDate, Long sessionId,
+                                    Locale locale) {
+                try {
+                        final Context context = new Context(locale);
+                        context.setVariable("competitor", to);
+                        context.setVariable("groupName", groupName);
+                        context.setVariable("eventName", eventLocation);
+                        context.setVariable("eventDate", eventDate);
+                        context.setVariable("sessionId", sessionId);
+                        context.setVariable("emailCss", emailCss);
+                        context.setVariable("baseUrl", baseUrl);
+
+                        context.setVariable("canceledEventTitle",
+                                        messageSource.getMessage("canceled.event.email.title", null, locale));
+                        context.setVariable("mailGreeting",
+                                messageSource.getMessage("mail.greeting", new Object[] { to }, locale));
+                        context.setVariable("canceledEventInfo",
+                                        messageSource.getMessage("canceled.event.email.canceled", new Object[] { groupName }, locale));
+                        context.setVariable("canceledEventDetails",
+                                        messageSource.getMessage("canceled.event.email.event.details", null, locale));
+                        context.setVariable("canceledEventLocation",
+                                        messageSource.getMessage("canceled.event.email.location",
+                                                        new Object[] { eventLocation }, locale));
+                        context.setVariable("canceledEventDate",
+                                        messageSource.getMessage("canceled.event.email.date", new Object[] { eventDate },
+                                                        locale));
+                        context.setVariable("canceledEventHope",
+                                        messageSource.getMessage("canceled.event.email.hope", null, locale));
+
+                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
+                        context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
+
+
+                        final String htmlContent = templateEngine.process("canceled-event-email", context);
+                        final MimeMessage mimeMessage = mailSender.createMimeMessage();
+                        final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+                        message.setFrom(senderEmail);
+                        message.setTo(to);
+                        message.setSubject(messageSource.getMessage("canceled.event.email.title", null, locale));
+                        message.setText(htmlContent, true);
+
+                        mailSender.send(mimeMessage);
+
+                } catch (MessagingException e) {
+                        LOGGER.error("Error sending canceled event mail: {}", e.getMessage());
+                } catch (Exception e) {
+                        LOGGER.error("Unexpected error (canceled event mail): {}", e.getMessage());
                 }
         }
 }
