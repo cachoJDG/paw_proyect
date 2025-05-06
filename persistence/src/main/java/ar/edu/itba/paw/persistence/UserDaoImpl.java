@@ -40,7 +40,7 @@ public class UserDaoImpl implements UserDao {
 
     //Should receive all fields (password... y toda la bola)
     @Override
-    public Optional<User> create(final String username, final String password, String language) {
+    public Optional<User> create(final String username, final String password, String language, String firstName, String lastName) {
 
         Optional<User> u = findByUsername(username);
         if (u.isPresent()){
@@ -53,13 +53,15 @@ public class UserDaoImpl implements UserDao {
                 "mail", username,
                 "password", password,
                 "u_id", userId.toString(),
-                "u_language", language
+                "u_language", language,
+                "firstname", firstName,
+                "lastname", lastName
         );
         // Execute insert with explicit UUID
         insertUser.execute(values);
 
         // Return the new user with the UUID we generated
-        return Optional.of(new User(username, userId, password, null, null, language, 0));
+        return Optional.of(new User(username, userId, password, firstName, lastName, language, 0));
     }
 
     @Override
