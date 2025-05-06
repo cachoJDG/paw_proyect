@@ -99,3 +99,6 @@ CREATE TABLE IF NOT EXISTS session_requests (
                                               u_id UUID REFERENCES user_accounts(u_id) on delete cascade ,
                                               primary key (s_id, u_id)
 );
+
+ALTER TABLE user_accounts
+    ADD COLUMN IF NOT EXISTS is_verified BOOLEAN DEFAULT FALSE;

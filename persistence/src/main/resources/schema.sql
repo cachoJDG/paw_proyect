@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS user_accounts (
     password VARCHAR(100),
     u_language VARCHAR(10),
     is_guest BOOLEAN DEFAULT FALSE,
+    is_verified BOOLEAN DEFAULT FALSE,
     image_id INT -- Referencia a la tabla de imágenes (sin FOREIGN KEY por pauta)
     );
 
