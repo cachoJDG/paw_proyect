@@ -239,10 +239,16 @@ public class EventsDaoImpl implements EventsDao {
         jdbcTemplate.update(sql, eventId);
     }
 
-
+    @Override
+    public Timestamp getEventDate(long eventId) {
+        String sql = "SELECT scheduled_at FROM event_sport WHERE ev_id = ?";
+        return jdbcTemplate.queryForObject(sql, Timestamp.class, eventId);
+    }
 
     @Override
-    public List<String> peopleInEvent(long eventId) { //Esto ahora es el mail pero con usarios tiene que ser el nombre y apellido
+    public List<String> peopleInEvent(long eventId) {
+        // Esto ahora es el mail pero con usuarios tiene que ser el nombre y apellido
+        // TODO: OJO que en los mails si uso el mail y no nombre y apellido
         String sql = """
         SELECT ua.mail
         FROM event_futbol_stats efs

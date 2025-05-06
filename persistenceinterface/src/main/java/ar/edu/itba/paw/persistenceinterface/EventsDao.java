@@ -36,6 +36,8 @@ public interface EventsDao {
 
     List<String> peopleInEvent(long eventId);
 
+    Timestamp getEventDate(long eventId);
+
     Optional<Events> getEvent(long eventId);
 
     boolean saveTeams(long eventId, Map<Integer, List<UUID>> teams);

@@ -21,4 +21,9 @@ public interface MailService {
                         String sport, String location, int maxPlayers, Long sessionId, Locale locale);
 
         void sendNewUserInvitationEmail(String to, String creatorName, String groupName, Long sessionId, Locale locale);
+
+        void sendCanceledEventEmail(String to, String groupName, String eventLocation, Timestamp eventDate, Long sessionId,
+                        Locale locale);
+
+
 }
