@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${kickedOutTitle}"></title>
+    <style th:utext="${emailCss}">
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 th:text="${kickedOutTitle}"></h1>
+        </div>
+
+        <div class="content">
+            <p><span th:text="${mailGreeting}"></span></p>
+            <p th:text="${kickedOutInfo}"></p>
+
+            <p th:text="${kickedOutGroup}"></p>
+            <p th:text="${kickedOutCreator}"></p>
+            <p th:text="${kickedOutLocation}"></p>
+
+            <p th:text="${kickedOutSpirit}"></p>
+            <p th:text="${kickedOutViewGroups}"></p>
+            <p th:text="${kickedOutJoin}"></p>
+
+            <div class="button-container">
+                <a th:href="${baseUrl + '/session/'}" class="action-button"
+                   th:text="${kickedOutButton}"></a>
+            </div>
+
+            <p th:text="${mailTeam}"></p>
+
+        </div>
+
+        <div class="footer">
+            <p th:text="${mailFooter}"></p>
+        </div>
+    </div>
+</body>
+
+</html>
