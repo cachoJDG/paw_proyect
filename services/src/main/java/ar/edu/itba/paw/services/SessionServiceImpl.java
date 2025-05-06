@@ -8,6 +8,7 @@ import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +28,7 @@ public class SessionServiceImpl implements SessionService {
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
-    public SessionServiceImpl(final SessionDao sessionDao, final UserDao userDao, final UserService userService, final MailService mailService, TeamAssignmentBuilder builder) {
+    public SessionServiceImpl(final SessionDao sessionDao, @Lazy final UserService userService, final UserDao userDao, final MailService mailService, TeamAssignmentBuilder builder) {
         this.sessionDao = sessionDao;
         this.userDao = userDao;
         this.userService = userService;
@@ -35,6 +36,7 @@ public class SessionServiceImpl implements SessionService {
         this.mailService = mailService;
         this.builder = builder;
     }
+
 
     @Override
     @Transactional

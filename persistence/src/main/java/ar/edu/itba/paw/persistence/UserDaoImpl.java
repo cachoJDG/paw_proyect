@@ -46,6 +46,9 @@ public class UserDaoImpl implements UserDao {
         if (u.isPresent()){
             return Optional.empty();
         }
+
+        /// TODO USAR EL INSERT USER QUE USA LA CLAVE DE LA DB EN VEZ DE UNA QUE CREO EN JAVA
+
         // Generate UUID in Java code instead of relying on database
         UUID userId = UUID.randomUUID();
         // Include the UUID in the insert values
@@ -61,7 +64,7 @@ public class UserDaoImpl implements UserDao {
         insertUser.execute(values);
 
         // Return the new user with the UUID we generated
-        return Optional.of(new User(username, userId, password, firstName, lastName, language, 0));
+        return Optional.of(new User(username, userId, password, firstName, lastName, language, 0,false));
     }
 
     @Override
@@ -89,7 +92,8 @@ public class UserDaoImpl implements UserDao {
                 email,
                 null,
                 "en",
-                0
+                0,
+                true
         ));
     }
 

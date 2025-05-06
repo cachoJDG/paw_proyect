@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.MailService;
-import ar.edu.itba.paw.models.FootballEventStat;
+import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.UserStats;
 import ar.edu.itba.paw.models.UserTennisStats;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
@@ -14,7 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -24,14 +23,16 @@ public class UserServiceImpl implements UserService {
 
     private final UserDao userDao;
     private final PasswordEncoder passwordEncoder;
+    private final SessionService sessionService;
     private final MailService mailService;
 
     @Autowired
     public UserServiceImpl(final UserDao userDao,
-                           final PasswordEncoder passwordEncoder,
+                           final PasswordEncoder passwordEncoder, SessionService sessionService,
                            final MailService mailService) {
         this.userDao = userDao;
         this.passwordEncoder = passwordEncoder;
+        this.sessionService = sessionService;
         this.mailService = mailService;
     }
 
@@ -67,17 +68,25 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User registerGuest(UUID userId, String rawPassword) {
+    @Transactional
+    public boolean registerGuest(UUID userId, String rawPassword,long sessionId) {
+
+
+        Optional<User> u = userDao.findById(userId);
+
+        if(u.isPresent() && !u.get().isGuest()) {
+            throw new IllegalStateException("User is not guest");
+        }
         String hashed = passwordEncoder.encode(rawPassword);
 
         boolean updated = userDao.registerGuest(userId, hashed);
         if (!updated) {
             throw new IllegalStateException("Not possible to regist " + userId);
         }
+        sessionService.joinSession(userId,sessionId);
 
-        // 3) recuperamos y devolvemos el usuario actualizado
-        return userDao.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Usuario no existe tras registerGuest"));
+        return true;
+
     }
 
     @Override

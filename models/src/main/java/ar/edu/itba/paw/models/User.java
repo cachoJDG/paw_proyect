@@ -1,7 +1,5 @@
 package ar.edu.itba.paw.models;
 
-import java.time.LocalDate;
-import java.util.Date;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -15,10 +13,16 @@ public class User {
     private final String u_language;
     private final long imageId;
 
+    public Boolean isGuest() {
+        return isGuest;
+    }
+
+    private final Boolean isGuest;
+
 
     public User(String mail, UUID u_id, String password, String firstName,
                 String lastName, String language,
-                long imageId) {
+                long imageId, Boolean isGuest) {
         this.mail = mail;
         this.u_id = u_id;
         this.password = password;
@@ -26,6 +30,7 @@ public class User {
         this.lastName = lastName;
         this.u_language = language;
         this.imageId = imageId;
+        this.isGuest = isGuest;
     }
 
 
