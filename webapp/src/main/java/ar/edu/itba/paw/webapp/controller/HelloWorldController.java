@@ -6,6 +6,7 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 
+import ar.edu.itba.paw.webapp.form.user.PasswordForm;
 import ar.edu.itba.paw.webapp.form.user.UserDetailsForm;
 import ar.edu.itba.paw.webapp.form.user.UserForm;
 import ar.edu.itba.paw.webapp.form.user.UserGuestForm;
@@ -146,30 +147,31 @@ public class HelloWorldController {
 
     @RequestMapping(value = "/register/guest", method = RequestMethod.POST)
     public ModelAndView registerGuest(@Valid @ModelAttribute("registerForm") final UserGuestForm form,
-                                      final BindingResult errors,
-                                      @RequestParam Long sessionId,
-                                    @RequestParam UUID userId){
+                                      final BindingResult errors){
         if(errors.hasErrors()){
-            return registerGuestForm(form, userId, sessionId);
+            return registerGuestForm(form, form.getUserId(), form.getSessionId());
         }
-        userService.registerGuest(userId, form.getPassword().getPassword(),sessionId);
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+        WebappUtils.customLogin(form.getEmail(), form.getPassword().getPassword(), authenticationManager);
+        userService.registerGuest(form.getUserId(), form.getPassword().getPassword(),form.getSessionId());
+
+
+        return new ModelAndView("redirect:/session/" + form.getSessionId() + "/events/");
     }
     @RequestMapping(value = "/register/guest", method = RequestMethod.GET)
     public ModelAndView registerGuestForm(@ModelAttribute("registerForm") final UserGuestForm form,
-                                          @RequestParam UUID usedId,
+                                          @RequestParam UUID userId,
                                           @RequestParam(required = false) Long sessionId){
 
         ModelAndView mav = new ModelAndView("registerGuest");
-        mav.addObject("usedId", usedId);
+        mav.addObject("email",userService.findUserById(userId).orElseThrow(UserNotfoundException::new).getMail());
+        mav.addObject("userId", userId);
         mav.addObject("sessionId", sessionId);
         return mav;
     }
 
     @RequestMapping(value = "/register", method = RequestMethod.GET)
     public ModelAndView registerForm(@ModelAttribute("registerForm") final UserForm form) {
-        ModelAndView mav = new ModelAndView("register");
-        return mav;
+        return new ModelAndView("register");
     }
 
     @ExceptionHandler(UserNotfoundException.class)

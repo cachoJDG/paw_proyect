@@ -68,10 +68,14 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public boolean registerGuest(UUID userId, String rawPassword,long sessionId) {
 
-        if(findUserById(userId).isPresent()) {
-            return false;
+
+        Optional<User> u = userDao.findById(userId);
+
+        if(u.isPresent() && !u.get().isGuest()) {
+            throw new IllegalStateException("User is not guest");
         }
         String hashed = passwordEncoder.encode(rawPassword);
 
