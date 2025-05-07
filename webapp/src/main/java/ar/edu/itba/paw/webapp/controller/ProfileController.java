@@ -27,8 +27,7 @@ import java.util.UUID;
 @RequestMapping("/profile")
 public class ProfileController {
 
-    private static final int DEFAULT_PAGE_UPCOMING = 1;
-    private static final int DEFAULT_PAGE_PAST     = 1;
+    private static final int DEFAULT_PAGE = 1;
     private static final int DEFAULT_PAGE_SIZE     = 7;
 
     private final UserService userService;
@@ -46,6 +45,7 @@ public class ProfileController {
             @PathVariable UUID id,
             @RequestParam(value="pageUpcoming", defaultValue="1") int pageUpcoming,
             @RequestParam(value="pagePast",     defaultValue="1") int pagePast,
+            @RequestParam(value="pagePast",     defaultValue="1") int pageUploaded,
             @RequestParam(value="pageSize",     defaultValue="7") int pageSize) {
         Optional<User> maybeUser = userService.findUserById(id);
         if (!maybeUser.isPresent()) {
@@ -80,11 +80,9 @@ public class ProfileController {
 
         mav.addObject("currentPageUpcoming", pageUpcoming);
         mav.addObject("currentPagePast",     pagePast);
+        mav.addObject("currentPageUploaded", pageUploaded);
         mav.addObject("pageSize",            pageSize);
 
-//        mav.addObject("PastEvents",eventsService.getAllEventsByUserId(id).get("past"));
-//        mav.addObject("UpcomingEvents",eventsService.getAllEventsByUserId(id).get("upcoming"));
-//        mav.addObject("uploadedEvents",eventsService.getAllEventsByUserId(id).get("already_uploaded"));
         return mav;
     }
 
@@ -95,7 +93,7 @@ public class ProfileController {
 
         if (errors.hasErrors()) {
             // Renderizamos de nuevo la vista con errores
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE_UPCOMING, DEFAULT_PAGE_PAST, DEFAULT_PAGE_SIZE);
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE);
             mav.addObject("org.springframework.validation.BindingResult.userForm", errors);
             mav.addObject("passForm", form);
             mav.addObject("openPasswordModal", true);
@@ -117,7 +115,7 @@ public class ProfileController {
         if (errors.hasErrors()) {
             // Renderizamos de nuevo la vista con errores
             LOGGER.error("Error while updating details for user {}", errors);
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE_UPCOMING,DEFAULT_PAGE_PAST,DEFAULT_PAGE_SIZE );
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE_SIZE );
             mav.addObject("org.springframework.validation.BindingResult.userDetailsForm", errors);
             mav.addObject("userDetailsForm", form);
             return mav;
