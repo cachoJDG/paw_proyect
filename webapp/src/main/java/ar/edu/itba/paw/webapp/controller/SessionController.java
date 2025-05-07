@@ -186,13 +186,19 @@ public class SessionController {
 
     // GET para abrir pantalla de invitar personas
     @RequestMapping(value = "/{sessionId}/add-people", method = RequestMethod.GET)
-    public ModelAndView addPeopleToSession(@PathVariable("sessionId") final long sessionId) {
+    public ModelAndView addPeopleToSession(@PathVariable("sessionId") final long sessionId,
+                                           @RequestParam(value = "error", required = false) String errorCode
+                                           ) {
         final ModelAndView mav = new ModelAndView("session/addPeople");
 
         Optional<Session> sessionOptional = sessionService.findSessionById(sessionId);
         if (sessionOptional.isEmpty()) {
             // Manejo de error si no existe la sesión (podrías redirigir o lanzar error)
             return new ModelAndView("redirect:/session/");
+        }
+
+        if (errorCode != null) {
+            mav.addObject("errorMessage", errorCode);
         }
 
         Session session = sessionOptional.get();
@@ -210,13 +216,10 @@ public class SessionController {
             @RequestParam("email") String email,
             RedirectAttributes redirectAttributes) {
 
-        boolean userInvited = invitationService.inviteNewUser(
-                sessionId,
-                email);
+            invitationService.inviteNewUser(
+                    sessionId,
+                    email);
 
-        if (!userInvited) {
-            // Todo nico fijate de no usar flashAtributes
-        }
         return new ModelAndView("redirect:/session/" + sessionId + "/add-people/");
     }
 
@@ -285,14 +288,14 @@ public class SessionController {
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
-    @ExceptionHandler(SessionFullException.class)
-    public ModelAndView handleSessionFull(
-            SessionFullException ex,
-            @PathVariable("sessionId") long sessionId) {
-
-        ModelAndView mav = addPeopleToSession(sessionId);
-        mav.addObject("error", ex.getMessage());
-        return mav;
-    }
+//    @ExceptionHandler(SessionFullException.class)
+//    public ModelAndView handleSessionFull(
+//            SessionFullException ex,
+//            @PathVariable("sessionId") long sessionId) {
+//
+//        ModelAndView mav = addPeopleToSession(sessionId, "false");
+//        mav.addObject("error", ex.getMessage());
+//        return mav;
+//    }
 
 }
