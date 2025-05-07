@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 
 import javax.sql.DataSource;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -284,4 +285,15 @@ public class UserDaoImpl implements UserDao {
         return jdbcTemplate.queryForObject(sql, new Object[]{id, id}, Integer.class);
     }
 
+    @Override
+    public List<VerifyRequestModel> getAllMailRequests() {
+        String sql = "SELECT * FROM mail_verification_requests";
+        return jdbcTemplate.query(sql,
+                (rs,rw) -> {
+                    return new VerifyRequestModel(rs.getObject("verification_code", UUID.class),
+                            rs.getObject("u_id", UUID.class),
+                            rs.getString("expires_at")
+                    );
+                });
+    }
 }

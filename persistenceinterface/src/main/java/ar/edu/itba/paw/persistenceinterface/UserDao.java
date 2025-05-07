@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.UserStats;
 import ar.edu.itba.paw.models.UserTennisStats;
 import ar.edu.itba.paw.persistenceinterface.Models.VerifyRequestModel;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -46,4 +47,6 @@ public interface UserDao {
     int getMyTotalSessions(UUID id);
 
     int getMyTotalEvents(UUID id);
+
+    List<VerifyRequestModel> getAllMailRequests();
 }
