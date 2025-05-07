@@ -3,6 +3,7 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="spting" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
 <!-- Estilos internos que usan la paleta global -->
 <style>
@@ -81,8 +82,13 @@
                 <spring:message code="session.create.form.sport"/>
             </form:label>
             <form:select path="sport" cssClass="form-select">
-                <form:option value="FOOTBALL" label="Football"/>
-                <form:option value="TENNIS" label="Tennis"/>
+                <spring:message var="Football" code="session.all.football"/>
+                <spring:message var="Tennis" code="session.all.tennis"/>
+                <spring:message var="SportPlaceHolder" code="session.create.form.sport"/>
+
+                <form:option value="" label="${SportPlaceHolder}"/>
+                <form:option value="FOOTBALL" label="${Football}"/>
+                <form:option value="TENNIS" label="${Tennis}"/>
             </form:select>
             <form:errors path="sport" cssClass="form-error" element="div"/>
         </div>

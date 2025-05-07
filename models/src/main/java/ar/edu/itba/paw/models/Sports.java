@@ -1,14 +1,23 @@
 package ar.edu.itba.paw.models;
 
-import java.sql.ResultSet;
-import java.util.function.Function;
-
 public enum Sports {
-    FOOTBALL(),
-    TENNIS;
+    FOOTBALL("FOOTBALL"),
+    TENNIS("TENNIS"),;
 
+
+    private final String displayName;
+
+    Sports(String displayName) {
+        this.displayName = displayName;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
 
 }
+
+
 
 
 
