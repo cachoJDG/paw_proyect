@@ -106,6 +106,6 @@ ALTER TABLE user_accounts
 CREATE TABLE IF NOT EXISTS mail_verification_requests (
                                                           u_id UUID REFERENCES user_accounts(u_id) UNIQUE,
                                                           verification_code UUID NOT NULL default gen_random_uuid(),
-                                                          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                                                          expires_at TIMESTAMP NOT NULL,
                                                           PRIMARY KEY (verification_code)
 );
