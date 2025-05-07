@@ -6,6 +6,7 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
+import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,7 @@ import java.util.function.Function;
 @Service
 public class EventsServiceImpl implements EventsService {
     private final EventsDao eventsDao;
+    private final SessionDao sessionDao;
     private final SessionService sessionService;
     private final UserService userService;
     private final MailService mailService;
@@ -45,9 +47,10 @@ public class EventsServiceImpl implements EventsService {
 
 
     @Autowired
-    public EventsServiceImpl(final EventsDao eventsDao, UserService userService, SessionService sessionService,
+    public EventsServiceImpl(final EventsDao eventsDao, final SessionDao sessionDao, UserService userService, SessionService sessionService,
                              MailService mailService) {
         this.eventsDao = eventsDao;
+        this.sessionDao = sessionDao;
         this.userService = userService;
         this.sessionService = sessionService;
         this.mailService = mailService;
@@ -461,8 +464,26 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public void editEvent(long eventId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants) {
-            eventsDao.editEvent(eventId, scheduledAtAsTimestamp, location, maxParticipants);
+    public void editEvent(long eventId, long sessionId,  Timestamp scheduledAtAsTimestamp, String location, int maxParticipants) {
+
+        String groupName = sessionService.findSessionById(sessionId)
+                .map(Session::getGroupName)
+                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+
+        String creator = sessionDao.getSessionCreator(sessionId).getMail();
+
+        List<String> competitorsInEvent = eventsDao.peopleInEvent(eventId);
+        for (String competitorEmail : competitorsInEvent) {
+            User user = userService.findUserByUsername(competitorEmail)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
+
+            String userLanguage = userService.getLanguage(user.getU_id());
+            Locale locale = Locale.forLanguageTag(userLanguage);
+            mailService.sendEditedEventEmail(competitorEmail, groupName, location, scheduledAtAsTimestamp, maxParticipants, creator, locale);
+        }
+
+        LOGGER.info("EDITING EVENT WITH ID {}", eventId);
+        eventsDao.editEvent(eventId, scheduledAtAsTimestamp, location, maxParticipants);
     }
 
     @Override

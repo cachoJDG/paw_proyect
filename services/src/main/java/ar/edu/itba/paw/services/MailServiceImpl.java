@@ -517,7 +517,7 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("editedEventDate",
                                 messageSource.getMessage("edited.event.email.date", new Object[] { eventDate }, locale));
                         context.setVariable("editedEventMaxPlayers",
-                                messageSource.getMessage("edited.event.email.maxplayers", new Object[] { maxPlayers }, locale));
+                                messageSource.getMessage("edited.event.email.max.participants", new Object[] { maxPlayers }, locale));
                         context.setVariable("editedEventCreator",
                                 messageSource.getMessage("edited.event.email.creator", new Object[] { creator }, locale));
                         context.setVariable("editedEventHope",
