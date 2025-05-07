@@ -213,7 +213,7 @@ public class SessionDaoImpl implements SessionDao {
 
     @Override
     public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate,
-            UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate, int page, int pageSize) {
+            UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate,String sport ,int page, int pageSize) {
 
 
         StringBuilder query = new StringBuilder(
@@ -261,6 +261,12 @@ public class SessionDaoImpl implements SessionDao {
         if (endDate != null && !endDate.trim().isEmpty()) {
             query.append("AND es.scheduled_at::date <= ?::date ");
             params.add(endDate.trim());
+        }
+
+        // Filtro por deporte
+        if (sport != null && !sport.isEmpty()) {
+            query.append("AND ss.sport = ? ");
+            params.add(sport);
         }
 
         // Filtros para grupos propios o unidos

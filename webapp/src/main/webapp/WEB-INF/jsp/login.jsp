@@ -35,6 +35,12 @@
             <spring:message code="login.title"/>
         </h2>
 
+        <c:if test="${error != null}">
+            <div class="uk-alert-danger" uk-alert>
+                <p><spring:message code="login.form.loginError"/></p>
+            </div>
+        </c:if>
+
         <c:url var="loginUrl" value="/login"/>
         <form action="${loginUrl}" method="post" class="uk-form-stacked">
             <div class="uk-margin">
@@ -71,12 +77,6 @@
                     <spring:message code="login.form.rememberme"/>
                 </label>
             </div>
-
-            <c:if test="${error != null}">
-                <div class="uk-alert-danger" uk-alert>
-                    <p><spring:message code="login.form.loginError"/></p>
-                </div>
-            </c:if>
 
             <div class="uk-margin uk-text-center">
                 <spring:message var="loginSub" code="login.title"/>

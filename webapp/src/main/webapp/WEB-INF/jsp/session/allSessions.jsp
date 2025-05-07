@@ -149,6 +149,21 @@
                                     </div>
                                 </div>
 
+                                <div class="uk-width-1-2@s uk-width-1-4@m">
+                                    <form:label path="sport" cssClass="uk-form-label">
+                                        <spring:message code="session.filters.sport"/>
+                                    </form:label>
+                                    <div class="uk-form-controls">
+                                        <form:select path="sport" cssClass="uk-select">
+                                            <spring:message var="sportHint" code="session.filters.sportSelect"/>
+                                            <form:option value="" label="${sportHint}"/>
+                                            <c:forEach items="${sports}" var="sportType">
+                                                <form:option value="${sportType}" label="${sportType.displayName}"/>
+                                            </c:forEach>
+                                        </form:select>
+                                    </div>
+                                </div>
+
 
                                 <div class="uk-width-1-1 uk-margin-small-top">
                                     <div class="filter-button-group uk-flex uk-flex-right">
@@ -456,7 +471,7 @@
         // Verificar si hay algún filtro aplicado
         const hasActiveFilters = params.get('location') || params.get('groupName') ||
             params.get('startDate') || params.get('endDate') ||
-            params.get('isPrivate');
+            params.get('isPrivate') || params.get('sport');
 
         if (hasActiveFilters && filtersContainer) {
             filtersContainer.style.display = 'block';

@@ -70,6 +70,7 @@ public class SessionController {
         String endDate = filterForm.getEndDate();
         boolean joinedGroups = Boolean.TRUE.equals(filterForm.getJoinedGroups());
         boolean isPrivate = Boolean.TRUE.equals(filterForm.getIsPrivate());
+        String sport = filterForm.getSport();
 
         mav.addObject("sessionCreateForm", new SessionCreateForm());
 
@@ -82,7 +83,7 @@ public class SessionController {
 
             long totalCount = sessionService.countFilteredSessions(
                     location, groupName, startDate, endDate,
-                    uId, joinedGroups, false, isPrivate);
+                    uId, joinedGroups, false, isPrivate, sport);
             int totalPages = (int) Math.ceil((double) totalCount / pageSize);
 
             mav.addObject("totalCount", totalCount);
@@ -90,11 +91,11 @@ public class SessionController {
 
             sessions = sessionService.getFilteredSessions(
                     location, groupName, startDate, endDate,
-                    uId, joinedGroups, false, isPrivate,
+                    uId, joinedGroups, false, isPrivate,sport,
                     pageNumber, pageSize);
             // MY GROUPS
             List<SessionDetails> myGroups = sessionService.getFilteredSessions(
-                    null, null, null, null, uId, false, true, false, pageMy, sizeMy);
+                    null, null, null, null, uId, false, true, false, null ,pageMy, sizeMy);
             mav.addObject("myGroups", myGroups);
             mav.addObject("pageMy", pageMy);
             mav.addObject("sizeMy", sizeMy);
@@ -102,7 +103,7 @@ public class SessionController {
 
             // JOINED GROUPS
             List<SessionDetails> joined = sessionService.getFilteredSessions(
-                    null, null, null, null, uId, true, false, false, pageJ, sizeJ);
+                    null, null, null, null, uId, true, false, false,null, pageJ, sizeJ);
             mav.addObject("myJoinedGroups", joined);
             mav.addObject("pageJoined", pageJ);
             mav.addObject("sizeJoined", sizeJ);
@@ -113,7 +114,7 @@ public class SessionController {
             mav.addObject("loggedUser", null);
             sessions = sessionService.getFilteredSessions(
                     location, groupName, startDate, endDate,
-                    null, false, false, isPrivate,
+                    null, false, false, isPrivate,null,
                     pageNumber, pageSize);
         }
 
@@ -130,6 +131,12 @@ public class SessionController {
     public Location[] getLocations() {
         return Location.values();
     }
+
+    @ModelAttribute("sports")
+    public Sports[] getSports() {
+        return Sports.values();
+    }
+
 
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") SessionCreateForm form,

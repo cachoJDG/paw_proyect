@@ -11,6 +11,7 @@ public class FilterForm {
     private Boolean myGroups;
     private Boolean joinedGroups;
     private Boolean isPrivate;
+    private String sport;
 
     @Min(1)
     private Integer page;
@@ -70,5 +71,8 @@ public class FilterForm {
 
     public Boolean getIsPrivate() { return isPrivate; }
     public void setIsPrivate(Boolean isPrivate) { this.isPrivate = isPrivate; }
+
+    public String getSport() { return sport; }
+    public void setSport(String sport) { this.sport = sport; }
 
 }
