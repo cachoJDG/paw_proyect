@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${editedEventTitle}"></title>
+    <style th:utext="${emailCss}">
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 th:text="${editedEventTitle}"></h1>
+        </div>
+
+        <div class="content">
+            <p><span th:text="${mailGreeting}"></span></p>
+            <p th:text="${editedEvent}"></p>
+
+            <div class="highlight">
+                <p><strong th:text="${editedEventDetails}"></strong></p>
+                <ul>
+                    <li><span th:text="${editedEventLocation}"></span></li>
+                    <li><span th:text="${editedEventDate}"></span></li>
+                    <li><span th:text="${editedEventMaxPlayers}"></span></li>
+                </ul>
+            </div>
+
+            <p th:text="${editedEventCreator}"></p>
+            <p th:text="${editedEventHope}"></p>
+
+            <p th:text="${mailTeam}"></p>
+        </div>
+
+        <div class="footer">
+            <p th:text="${mailFooter}"></p>
+        </div>
+    </div>
+
+</body>
+
+</html>
