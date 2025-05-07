@@ -30,7 +30,7 @@
         <p th:text="${welcomeTakeLook}"></p>
 
         <div class="button-container">
-            <a th:href="${baseUrl + '/email/{' + requestIdUUID + '}'}" class="action-button" th:text="${welcomeViewSessions}"></a>
+            <a th:href="${baseUrl + '/verify/email/' + requestIdUUID}" class="action-button" th:text="${welcomeViewSessions}"></a>
         </div>
 
         <p th:text="${mailTeam}"></p>

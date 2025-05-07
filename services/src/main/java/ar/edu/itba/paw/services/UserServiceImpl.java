@@ -58,6 +58,9 @@ public class UserServiceImpl implements UserService {
 
         UUID requestIdUUID = requestId.getRequestId();
 
+        // imprimir el requestIdUUID
+        System.out.println("ES NULL??? Request ID: " + requestIdUUID);
+
         mailService.sendVerifyUserEmail(username, requestIdUUID, locale);
 
         return u;
