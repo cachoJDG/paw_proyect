@@ -412,7 +412,7 @@
                                         <c:choose>
                                             <c:when test="${isCreator}">
                                                 <a href="${pageContext.request.contextPath}/session/${sessionId}/events/create"
-                                                   class="uk-button uk-button-primary uk-margin-small-right">
+                                                   class="uk-button uk-button-primary primary-color primary-color-hover on-primary-color uk-margin-small-right">
                                                     <span uk-icon="plus"></span> <spring:message code="event.create"/>
                                                 </a>
                                             </c:when>
