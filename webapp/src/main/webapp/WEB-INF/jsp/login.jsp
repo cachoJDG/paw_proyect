@@ -35,12 +35,6 @@
             <spring:message code="login.title"/>
         </h2>
 
-        <c:if test="${error != null}">
-            <div class="uk-alert-danger" uk-alert>
-                <p><spring:message code="login.form.loginError"/></p>
-            </div>
-        </c:if>
-
         <c:url var="loginUrl" value="/login"/>
         <form action="${loginUrl}" method="post" class="uk-form-stacked">
             <div class="uk-margin">
@@ -77,6 +71,38 @@
                     <spring:message code="login.form.rememberme"/>
                 </label>
             </div>
+
+            <c:if test="${not empty error}">
+                <c:choose>
+                    <c:when test="${error == 'badcredentials'}">
+                        <div class="uk-alert-danger" uk-alert>
+                            <p><spring:message code="login.form.loginError.badCredentials"/></p>
+                        </div>
+                    </c:when>
+                    <c:when test="${error == 'guest'}">
+                        <div class="uk-alert-danger" uk-alert>
+                            <p><spring:message code="login.form.loginError.isGuest"/></p>
+                        </div>
+                    </c:when>
+                    <c:when test="${error == 'notverified'}">
+                        <div class="uk-alert-danger" uk-alert>
+                            <p><spring:message code="login.form.loginError.isNotVerified"/></p>
+                            <c:url var="resendMailUrl" value="/verify/email/send"/>
+                            <form action="${resendMailUrl}" method="post" class="uk-form-stacked">
+                                <input type="hidden" name="email" value="${email}"/>
+                                <button type="submit" class="uk-button primary-color on-primary-color">
+                                    <spring:message code="login.form.loginError.isNotVerified.resend"/>
+                                </button>
+                            </form>
+                        </div>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="uk-alert-danger" uk-alert>
+                            <p><spring:message code="login.form.loginError.badCredentials"/></p>
+                        </div>
+                    </c:otherwise>
+                </c:choose>
+            </c:if>
 
             <div class="uk-margin uk-text-center">
                 <spring:message var="loginSub" code="login.title"/>

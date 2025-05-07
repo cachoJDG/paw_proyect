@@ -481,6 +481,7 @@ public class EventsDaoImpl implements EventsDao {
                     ua.u_language,
                     ua.image_id,
                     ua.is_guest,
+                    ua.is_verified,
                     es.team
                     FROM %s es JOIN user_accounts ua ON es.u_id = ua.u_id
                     WHERE es.ev_id = ?
@@ -531,6 +532,7 @@ public class EventsDaoImpl implements EventsDao {
                     ua.mail,
                     ua.password,
                     ua.is_guest,
+                    ua.is_verified,
                     ua.u_language,
                     ua.image_id,
                     ets.team
@@ -579,6 +581,7 @@ public class EventsDaoImpl implements EventsDao {
                     ua.password,
                     ua.u_language,
                     ua.is_guest,
+                    ua.is_verified,
                     ua.image_id,
                     es.team
                     FROM event_futbol_stats es

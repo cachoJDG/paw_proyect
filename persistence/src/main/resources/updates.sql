@@ -102,6 +102,8 @@ CREATE TABLE IF NOT EXISTS session_requests (
 
 ALTER TABLE user_accounts
     ADD COLUMN IF NOT EXISTS is_verified BOOLEAN DEFAULT FALSE;
+-- los defaults no me estan andando por alguna razon asi que le digo a mano que lo setee como false por las dudas
+UPDATE user_accounts set is_verified = false where is_verified IS NULL;
 
 CREATE TABLE IF NOT EXISTS mail_verification_requests (
                                                           u_id UUID REFERENCES user_accounts(u_id) UNIQUE,
@@ -109,3 +111,9 @@ CREATE TABLE IF NOT EXISTS mail_verification_requests (
                                                           expires_at TIMESTAMP NOT NULL,
                                                           PRIMARY KEY (verification_code)
 );
+
+ALTER TABLE mail_verification_requests
+    drop constraint if exists mail_verification_requests_u_id_fkey;
+
+ALTER TABLE mail_verification_requests
+    add constraint mail_verification_requests_u_id_fkey foreign key (u_id) references user_accounts(u_id) on delete cascade;

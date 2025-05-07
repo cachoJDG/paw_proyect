@@ -12,17 +12,12 @@ public class User {
     private final String lastName;
     private final String u_language;
     private final long imageId;
-
-    public Boolean isGuest() {
-        return isGuest;
-    }
-
     private final Boolean isGuest;
-
+    private final Boolean isVerified;
 
     public User(String mail, UUID u_id, String password, String firstName,
                 String lastName, String language,
-                long imageId, Boolean isGuest) {
+                long imageId, Boolean isGuest, Boolean isVerified) {
         this.mail = mail;
         this.u_id = u_id;
         this.password = password;
@@ -31,6 +26,7 @@ public class User {
         this.u_language = language;
         this.imageId = imageId;
         this.isGuest = isGuest;
+        this.isVerified = isVerified;
     }
 
 
@@ -56,7 +52,12 @@ public class User {
     }
 
 
-
+    public Boolean isGuest() {
+        return isGuest;
+    }
+    public Boolean isVerified() {
+        return isVerified;
+    }
 
     public UUID getU_id() {
         return u_id;

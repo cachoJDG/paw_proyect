@@ -57,8 +57,8 @@ public class EventsServiceImplTest {
     }
 
     private static List<UserWithStats<? extends EventStat>> getUserWithStats(UUID userId1, UUID userId2, long eventId) {
-        User user1 = new User("user1", userId1, null, null, null, null,  0,false);
-        User user2 = new User("user2", userId2, null, null, null, null,  0,false);
+        User user1 = new User("user1", userId1, null, null, null, null,  0,false,true);
+        User user2 = new User("user2", userId2, null, null, null, null,  0,false,true);
 
         FootballEventStat stat1 = new FootballEventStat(eventId, userId1, 2, 1, 1, "yellow", 90);
         FootballEventStat stat2 = new FootballEventStat(eventId, userId2, 1, 0, 2, null, 90);
@@ -114,8 +114,8 @@ public class EventsServiceImplTest {
         Mockito.when(sessionServiceMock.findSessionById(sessionId)).thenReturn(Optional.of(session));
 
         Map<Integer, List<User>> teams = new HashMap<>();
-        teams.put(1, List.of(new User("user1", UUID.randomUUID(), null, null, null, null,  0,false)));
-        teams.put(2, List.of(new User("user2", UUID.randomUUID(), null, null, null, null,  0,false)));
+        teams.put(1, List.of(new User("user1", UUID.randomUUID(), null, null, null, null,  0,false,true)));
+        teams.put(2, List.of(new User("user2", UUID.randomUUID(), null, null, null, null,  0,false,true)));
 
         Mockito.when(eventsDaoMock.getTeams(eventId, Sports.FOOTBALL)).thenReturn(teams);
 
@@ -140,9 +140,9 @@ public class EventsServiceImplTest {
 
         Map<Integer, List<User>> teams = new HashMap<>();
         teams.put(1, List.of(new User("user1", UUID.randomUUID(), null, null, null, null,
-                         0,false),
+                         0,false,true),
                                 new User("user2", UUID.randomUUID(), null, null,
-                                        null, null,  0,false)));
+                                        null, null,  0,false,true)));
 
         Mockito.when(eventsDaoMock.getTeams(eventId, Sports.FOOTBALL)).thenReturn(teams);
 
@@ -234,8 +234,8 @@ public class EventsServiceImplTest {
     }
 
     private static List<UserWithStats<? extends EventStat>> getWithStats(UUID userId1, UUID userId2, long eventId) {
-        User user1 = new User("user1", userId1, null, null, null, null,  0,false);
-        User user2 = new User("user2", userId2, null, null, null, null,  0,false);
+        User user1 = new User("user1", userId1, null, null, null, null,  0,false,true);
+        User user2 = new User("user2", userId2, null, null, null, null,  0,false,true);
 
         TennisEventStat stat1 = new TennisEventStat(eventId, userId1, 6, 6, null, null, null, 3, 2, 1);
         TennisEventStat stat2 = new TennisEventStat(eventId, userId2, 4, 2, null, null, null, 1, 4, 2);
@@ -259,9 +259,9 @@ public class EventsServiceImplTest {
         UUID userId2 = UUID.randomUUID();
 
         List<UserWithStats<? extends EventStat>> allStats = List.of(
-                new UserWithStats<>(new User("user1", userId1, null, null, null, null,  0,false),
+                new UserWithStats<>(new User("user1", userId1, null, null, null, null,  0,false,true),
                         new FootballEventStat(eventId, userId1, 2, 1, 1, "yellow", 90)),
-                new UserWithStats<>(new User("user2", userId2, null, null, null, null,  0,false),
+                new UserWithStats<>(new User("user2", userId2, null, null, null, null,  0,false,true),
                         new FootballEventStat(eventId, userId2, 1, 2, 2, null, 80))
         );
 

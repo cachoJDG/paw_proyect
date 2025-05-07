@@ -38,7 +38,7 @@ public class SessionDaoImpl implements SessionDao {
                     rs.getBoolean("is_private")),
                     new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),
                             rs.getString("firstname"), rs.getString("lastname"),
-                            rs.getString("u_language"), rs.getLong("image_id"),rs.getBoolean("is_guest"))));
+                            rs.getString("u_language"), rs.getLong("image_id"),rs.getBoolean("is_guest"),rs.getBoolean("is_verified"))));
 
     private static final RowMapper<UUID> USER_SESSION_MAPPER = (rs, rowNum) -> rs.getObject("u_id", UUID.class);
 
