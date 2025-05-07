@@ -19,7 +19,6 @@ public interface UserDao {
 
     boolean deleteVerificationRequest(final UUID requestId);
 
-
     void verifyUser(final UUID requestId);
 
     Optional<User> createInvitedUser( final String email);

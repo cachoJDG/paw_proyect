@@ -56,4 +56,13 @@ public class VerifyMailController {
         //mailService.sendVerificationEmail(email);
         return new ModelAndView("redirect:/verify/email?email=" + email);
     }
+
+    @RequestMapping(value = "/changePassword", method = RequestMethod.POST)
+    public ModelAndView changePassword(@RequestParam("email") String email) {
+        ModelAndView mav = new ModelAndView("verifyMail");
+        mav.addObject("email", email);
+        return mav;
+    }
+
+
 }
