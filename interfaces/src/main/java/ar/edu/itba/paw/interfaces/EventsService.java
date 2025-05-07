@@ -16,7 +16,13 @@ public interface EventsService {
 
     List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished);
 
-    Map<String,List<Events>> getAllEventsByUserId(UUID userId);
+//    Map<String,List<Events>> getAllEventsByUserId(UUID userId);
+
+    public List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize);
+
+    public List<Events> getPastEventsByUserId(UUID u, int page, int pageSize);
+
+    List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize);
 
     Optional<Events> createEvents(long sessionId,UUID creator, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
 
