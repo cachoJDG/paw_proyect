@@ -99,6 +99,94 @@ public class SessionDaoImpl implements SessionDao {
     }
 
     @Override
+    public int countFilteredSessions(String location,
+                                     String groupName,
+                                     String startDate,
+                                     String endDate,
+                                     UUID loggedUserId,
+                                     boolean joinedGroup,
+                                     boolean myGroup,
+                                     boolean isPrivate) {
+
+        // 1) Construyo la parte fija del SQL
+        StringBuilder query = new StringBuilder(
+                "SELECT COUNT(DISTINCT ss.s_id) " +
+                        "FROM sport_session ss "
+        );
+
+        // 2) Si hay filtro de fechas, necesitamos el JOIN con event_sport
+        if ((startDate != null && !startDate.trim().isEmpty()) ||
+                (endDate   != null && !endDate.trim().isEmpty())) {
+            query.append("LEFT JOIN event_sport es ON ss.s_id = es.s_id ");
+        }
+
+        // 3) Si queremos solo sesiones donde el usuario está unido, hago JOIN con users_per_session
+        if (joinedGroup) {
+            query.append("JOIN users_per_session ups ON ss.s_id = ups.s_id ");
+        }
+
+        // 4) Filtros dinámicos
+        query.append("WHERE 1=1 ");
+        List<Object> params = new ArrayList<>();
+
+        if (location != null && !location.isEmpty()) {
+            query.append("AND ss.location = ? ");
+            params.add(location);
+        }
+
+        if (groupName != null && !groupName.isEmpty()) {
+            // escapamos % y _ para LIKE
+            String esc = groupName
+                    .replace("\\", "\\\\")
+                    .replace("%", "\\%")
+                    .replace("_", "\\_");
+            query.append("AND LOWER(ss.group_name) LIKE LOWER(?) ");
+            params.add("%" + esc + "%");
+        }
+
+        if (startDate != null && !startDate.trim().isEmpty()) {
+            query.append("AND es.scheduled_at::date >= ?::date ");
+            params.add(startDate.trim());
+        }
+
+        if (endDate != null && !endDate.trim().isEmpty()) {
+            query.append("AND es.scheduled_at::date <= ?::date ");
+            params.add(endDate.trim());
+        }
+
+        // Filtrar solo mis grupos
+        if (myGroup && loggedUserId != null) {
+            query.append("AND ss.creator_id = ? ");
+            params.add(loggedUserId);
+        }
+
+        // Filtrar solo grupos unidos
+        if (joinedGroup && loggedUserId != null) {
+            query.append("AND ups.u_id = ? ");
+            params.add(loggedUserId);
+        }
+
+        // Filtro de privacidad
+        if (isPrivate) {
+            query.append("AND ss.is_private = ? ");
+            params.add(true);
+        }
+
+        // 5) Ejecutar el COUNT
+        try {
+            Integer count = jdbcTemplate.queryForObject(
+                    query.toString(),
+                    params.toArray(),
+                    Integer.class
+            );
+            return count != null ? count : 0;
+        } catch (Exception e) {
+            LOGGER.error("Error counting filtered sessions", e);
+            return 0;
+        }
+    }
+
+    @Override
     public boolean joinSession(UUID userId, long sessionId) {
         Map<String, Object> values = Map.of("u_id", userId, "s_id", sessionId);
         return joinSession.execute(values) != 0;

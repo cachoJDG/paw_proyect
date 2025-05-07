@@ -85,7 +85,6 @@ public class SessionController {
                     uId, joinedGroups, false, isPrivate);
             int totalPages = (int) Math.ceil((double) totalCount / pageSize);
 
-            mav.addObject("totalCount", totalCount);
             mav.addObject("totalPages", totalPages);
 
             sessions = sessionService.getFilteredSessions(
