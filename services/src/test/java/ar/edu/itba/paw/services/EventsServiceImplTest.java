@@ -43,17 +43,17 @@ public class EventsServiceImplTest {
         Mockito.when(eventsDaoMock.getEventUsersWithStats(eventId, sports)).thenReturn(stats);
 
         // 2. Execute
-        Map<Integer, List<UserWithStats<? extends EventStat>>> map = eventsService.getTeamsWithStats(eventId, sports);
+        TeamsWithStats map = eventsService.getTeamsWithStats(eventId, sports);
 
         // 3. Assert
         Assert.assertNotNull(map);
-        Assert.assertEquals(2, map.size());
-        Assert.assertTrue(map.containsKey(1));
-        Assert.assertTrue(map.containsKey(2));
-        Assert.assertEquals(1, map.get(1).size());
-        Assert.assertEquals(1, map.get(2).size());
-        Assert.assertEquals(userId1, map.get(1).getFirst().getUser().getU_id());
-        Assert.assertEquals(userId2, map.get(2).getFirst().getUser().getU_id());
+        Assert.assertEquals(2, map.getTeamsWithStats().size());
+        Assert.assertTrue(map.getTeamsWithStats().containsKey(1));
+        Assert.assertTrue(map.getTeamsWithStats().containsKey(2));
+        Assert.assertEquals(1, map.getTeam(1).size());
+        Assert.assertEquals(1, map.getTeam(2).size());
+        Assert.assertEquals(userId1, map.getTeam(1).getFirst().getUser().getU_id());
+        Assert.assertEquals(userId2, map.getTeam(2).getFirst().getUser().getU_id());
     }
 
     private static List<UserWithStats<? extends EventStat>> getUserWithStats(UUID userId1, UUID userId2, long eventId) {

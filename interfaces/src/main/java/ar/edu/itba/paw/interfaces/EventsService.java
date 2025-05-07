@@ -44,9 +44,9 @@ public interface EventsService {
     <T> void saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer,List<UUID>>> mapper, Sports sports);
 
     //<T> boolean saveTeams(long eventId, List<T> teams, Function<T,Integer> mapper);
-    Map<Integer, List<User>> getTeams(long eventId);
+    Teams getTeams(long eventId);
 
-    Map<Integer, List<User>> getTeams(long eventId, long sessionId);
+    Teams getTeams(long eventId, long sessionId);
 
     List<UserWithStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId);
 
@@ -60,9 +60,9 @@ public interface EventsService {
 
     <T extends EventStat> List<UserWithStats<T>> getSportEventStatsWithUser(long eventId, long sessionId);
 
-    Map<Integer, List<UserWithStats<? extends EventStat>>> getTeamsWithStats(long eventId, Sports sports);
+    TeamsWithStats getTeamsWithStats(long eventId, Sports sports);
 
-    Map<Integer, List<UserWithStats<? extends EventStat>>> getTeamsWithStats(long eventId, long sessionId);
+    TeamsWithStats getTeamsWithStats(long eventId, long sessionId);
 
     void saveFootballPlayerStats(long eventId, long sessionId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 

@@ -266,14 +266,14 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public Map<Integer, List<User>> getTeams(long eventId) {
-        return eventsDao.getTeams(eventId);
+    public Teams getTeams(long eventId) {
+        return new Teams(eventsDao.getTeams(eventId));
     }
 
     @Override
-    public Map<Integer, List<User>> getTeams(long eventId, long sessionId){
+    public Teams getTeams(long eventId, long sessionId){
         Sports s = sessionService.findSessionById(sessionId).orElseThrow().getSport();
-        return eventsDao.getTeams(eventId,s);
+        return new Teams(eventsDao.getTeams(eventId,s));
     }
 
 
@@ -318,7 +318,7 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public  Map<Integer, List<UserWithStats<? extends EventStat>>> getTeamsWithStats(long eventId, Sports sports) {
+    public  TeamsWithStats getTeamsWithStats(long eventId, Sports sports) {
 
         Map<Integer, List<UserWithStats<? extends EventStat>>> map = new HashMap<>();
         List<UserWithStats<? extends EventStat>> users = eventsDao.getEventUsersWithStats(eventId, sports);
@@ -326,11 +326,11 @@ public class EventsServiceImpl implements EventsService {
             int teamId = u.getEvent().getTeam();
             map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
         }
-        return map;
+        return new TeamsWithStats(map);
     }
 
     @Override
-    public Map<Integer, List<UserWithStats<? extends EventStat>>> getTeamsWithStats(long eventId, long sessionId) {
+    public TeamsWithStats getTeamsWithStats(long eventId, long sessionId) {
         Sports s = sessionService.findSessionById(sessionId).orElseThrow().getSport();
         return getTeamsWithStats(eventId, s);
     }
@@ -350,12 +350,12 @@ public class EventsServiceImpl implements EventsService {
             List<Integer> teams) {
 
         // For doubles matches, duplicate the stats for teammates
-        Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = getTeamsWithStats(eventId, Sports.TENNIS);
-        boolean isDoubles = peopleWithStats.get(1).size() > 1 || peopleWithStats.get(2).size() > 1;
+        TeamsWithStats peopleWithStats = getTeamsWithStats(eventId, Sports.TENNIS);
+        boolean isDoubles = peopleWithStats.getTeam(1).size() > 1 || peopleWithStats.getTeam(2).size() > 1;
 
         for (int i = 0; i < userIds.size(); i++) {
             UUID userId = UUID.fromString(userIds.get(i));
-            int teamIndex = i < peopleWithStats.get(1).size() ? 0 : 1;
+            int teamIndex = i < peopleWithStats.getTeam(1).size() ? 0 : 1;
 
             // Save stats for each player
             eventsDao.saveTennisPlayerStats(

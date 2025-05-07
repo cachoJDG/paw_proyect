@@ -200,9 +200,10 @@ public class EventsController {
         /// TODO tengo entendido que lo que no podes hacer es con algo que te trae el service llamar a otro service
         /// Pero aca estoy llamando a un metodo de webappUtils asi que esperaria que este bien
         mav.addObject("statsFormList", WebappUtils.getHelperMap().get(s.getSport()).get());
-        Map<Integer,List<UserWithStats<? extends EventStat>>> teams = eventsService.getTeamsWithStats(eventId,sessionId);
-        mav.addObject("team1", teams.get(1));
-        mav.addObject("team2", teams.get(2));
+        //Map<Integer,List<UserWithStats<? extends EventStat>>> teams = eventsService.getTeamsWithStats(eventId,sessionId);
+        TeamsWithStats t = eventsService.getTeamsWithStats(eventId,sessionId);
+        mav.addObject("team1", t.getTeam(1));
+        mav.addObject("team2", t.getTeam(2));
         return mav;
     }
 
@@ -314,9 +315,9 @@ public class EventsController {
         ModelAndView mav = new ModelAndView("events/finishedDetails/sportDetails");
         mav.addObject("sessionId",sessionId);
         mav.addObject("sport", s.getSport());
-        Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = eventsService.getTeamsWithStats(eventId,sessionId);
-        mav.addObject("team1", peopleWithStats.get(1));
-        mav.addObject("team2", peopleWithStats.get(2));
+        TeamsWithStats peopleWithStats = eventsService.getTeamsWithStats(eventId,sessionId);
+        mav.addObject("team1", peopleWithStats.getTeam(1));
+        mav.addObject("team2", peopleWithStats.getTeam(2));
         return mav;
     }
 
@@ -479,9 +480,9 @@ public class EventsController {
 
         ModelAndView mav = new ModelAndView("events/viewTeams");
         Events eventOptional = eventsService.getEventDetails(eventId).get();
-        Map<Integer, List<User>> teams = eventsService.getTeams(eventId, sessionId);
-        mav.addObject("team1", teams.get(1));
-        mav.addObject("team2", teams.get(2));
+        Teams t = eventsService.getTeams(eventId, sessionId);
+        mav.addObject("team1", t.getTeam(1));
+        mav.addObject("team2", t.getTeam(2));
         mav.addObject("event", eventOptional);
         mav.addObject("sessionId", sessionId);
         return mav;

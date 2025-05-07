@@ -29,10 +29,10 @@ public class TeamAssignmentServiceImpl implements TeamAssignmentService {
                 .orElseThrow(() -> new IllegalArgumentException("Session not found: " + sessionId));
         Sports sport = details.getSession().getSport();
 
-        Map<Integer, List<User>> teams = eventService.getTeams(eventId);
-        List<User> team1      = Optional.ofNullable(teams.get(1)).orElse(Collections.emptyList());
-        List<User> team2      = Optional.ofNullable(teams.get(2)).orElse(Collections.emptyList());
-        List<User> unassigned = Optional.ofNullable(teams.get(0)).orElse(Collections.emptyList());
+        Teams teams = eventService.getTeams(eventId);
+        List<User> team1      = Optional.ofNullable(teams.getTeam(1)).orElse(Collections.emptyList());
+        List<User> team2      = Optional.ofNullable(teams.getTeam(2)).orElse(Collections.emptyList());
+        List<User> unassigned = Optional.ofNullable(teams.getTeam(0)).orElse(Collections.emptyList());
 
         return new TeamAssignment(team1, team2, unassigned);
     }
