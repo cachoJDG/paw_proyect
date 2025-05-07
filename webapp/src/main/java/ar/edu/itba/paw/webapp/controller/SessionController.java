@@ -114,7 +114,7 @@ public class SessionController {
             mav.addObject("loggedUser", null);
             sessions = sessionService.getFilteredSessions(
                     location, groupName, startDate, endDate,
-                    null, false, false, isPrivate,null,
+                    null, false, false, isPrivate,sport,
                     pageNumber, pageSize);
         }
 

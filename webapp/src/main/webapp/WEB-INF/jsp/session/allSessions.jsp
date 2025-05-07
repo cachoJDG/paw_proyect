@@ -139,16 +139,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Nuevo checkbox para sesiones privadas -->
-                                <div class="uk-width-1-2@s uk-width-1-4@m">
-                                    <div class="uk-form-controls uk-flex uk-flex-middle" style="height: 100%;">
-                                        <form:checkbox path="isPrivate" id="isPrivate" cssClass="uk-checkbox"/>
-                                        <form:label path="isPrivate" cssClass="uk-form-label uk-margin-small-left">
-                                            <spring:message code="session.filters.private"/>
-                                        </form:label>
-                                    </div>
-                                </div>
-
                                 <div class="uk-width-1-2@s uk-width-1-4@m">
                                     <form:label path="sport" cssClass="uk-form-label">
                                         <spring:message code="session.filters.sport"/>
@@ -161,6 +151,16 @@
                                                 <form:option value="${sportType}" label="${sportType.displayName}"/>
                                             </c:forEach>
                                         </form:select>
+                                    </div>
+                                </div>
+
+                                <!-- Nuevo checkbox para sesiones privadas -->
+                                <div class="uk-width-1-2@s uk-width-1-4@m">
+                                    <div class="uk-form-controls uk-flex uk-flex-middle" style="height: 100%;">
+                                        <form:checkbox path="isPrivate" id="isPrivate" cssClass="uk-checkbox"/>
+                                        <form:label path="isPrivate" cssClass="uk-form-label uk-margin-small-left">
+                                            <spring:message code="session.filters.private"/>
+                                        </form:label>
                                     </div>
                                 </div>
 
@@ -216,6 +216,7 @@
                                 <c:param name="isPrivate"    value="${filterForm.isPrivate}"/>
                                 <c:param name="myGroups"     value="${filterForm.myGroups}"/>
                                 <c:param name="joinedGroups" value="${filterForm.joinedGroups}"/>
+                                <c:param name="sport"        value="${filterForm.sport}"/>
                                 <c:param name="page"         value="${filterForm.pageOrDefault - 1}"/>
                                 <c:param name="size"         value="${filterForm.sizeOrDefault}"/>
                             </c:url>
@@ -243,6 +244,7 @@
                                     <c:param name="endDate"      value="${filterForm.endDate}"/>
                                     <c:param name="isPrivate"    value="${filterForm.isPrivate}"/>
                                     <c:param name="myGroups"     value="${filterForm.myGroups}"/>
+                                    <c:param name="sport"        value="${filterForm.sport}"/>
                                     <c:param name="joinedGroups" value="${filterForm.joinedGroups}"/>
                                     <c:param name="page"         value="1"/>
                                     <c:param name="size"         value="${filterForm.sizeOrDefault}"/>
@@ -287,6 +289,7 @@
                                     <c:param name="isPrivate"    value="${filterForm.isPrivate}"/>
                                     <c:param name="myGroups"     value="${filterForm.myGroups}"/>
                                     <c:param name="joinedGroups" value="${filterForm.joinedGroups}"/>
+                                    <c:param name="sport"        value="${filterForm.sport}"/>
                                     <c:param name="page"         value="${totalPages}"/>
                                     <c:param name="size"         value="${filterForm.sizeOrDefault}"/>
                                 </c:url>
@@ -301,6 +304,7 @@
                                 <c:param name="endDate"      value="${filterForm.endDate}"/>
                                 <c:param name="isPrivate"    value="${filterForm.isPrivate}"/>
                                 <c:param name="myGroups"     value="${filterForm.myGroups}"/>
+                                <c:param name="sport"        value="${filterForm.sport}"/>
                                 <c:param name="joinedGroups" value="${filterForm.joinedGroups}"/>
                                 <c:param name="page"         value="${filterForm.pageOrDefault + 1}"/>
                                 <c:param name="size"         value="${filterForm.sizeOrDefault}"/>
