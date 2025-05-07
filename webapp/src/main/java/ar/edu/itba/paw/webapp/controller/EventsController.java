@@ -33,17 +33,19 @@ public class EventsController {
     private final SessionService sessionService;
     private final UserService userService;
     private final RequestsService requestService;
+    private final TeamAssignmentService teamAssignmentService;
     private static final int NO_WINNERS = 0;
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsController.class);
 
 
     @Autowired
     public EventsController(EventsService eventsService, SessionService sessionService, UserService userService,
-                            RequestsService requestService) {
+                            RequestsService requestService, TeamAssignmentService teamAssignmentService) {
         this.eventsService = eventsService;
         this.sessionService = sessionService;
         this.userService = userService;
         this.requestService = requestService;
+        this.teamAssignmentService = teamAssignmentService;
     }
 
     @RequestMapping(value = "/", method = RequestMethod.GET)
@@ -231,14 +233,14 @@ public class EventsController {
         }
 
 
-        List<User> unSelected = sessionService.getSessionParticipantsNotInMatch(sessionId, eventId);
+        List<User> unSelected = teamAssignmentService.getSessionParticipantsNotInMatch(sessionId, eventId);
         mav.addObject("unSelected", unSelected);
 
         if (detailsOpt.isPresent() && loggedUserOpt.isPresent()) {
 //            Session session = detailsOpt.get().getSession();
 //            UUID userId = loggedUserOpt.get().getU_id();
-            ta = eventsService.buildTeamAssignment(eventId, sessionId);
-            taWithTeams = eventsService.buildTeamAssignmentWithTeams(eventId, sessionId);
+            ta = teamAssignmentService.buildBase(eventId, sessionId);
+            taWithTeams = teamAssignmentService.buildFull(eventId, sessionId);
         }
 
         loggedUserOpt.flatMap(user -> userService.findUserById(user.getU_id()))
@@ -259,7 +261,7 @@ public class EventsController {
             mav.addObject("team2WithStats", taWithTeams.getTeam2());
             mav.addObject("unasignedWithStats", taWithTeams.getUnassigned());
 
-            List<User> all = sessionService.getSessionParticipantsNotInMatch(sessionId, eventId);
+            List<User> all = teamAssignmentService.getSessionParticipantsNotInMatch(sessionId, eventId);
             mav.addObject("notAssignedParticipants", all);
         }
 
