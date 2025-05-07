@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
 import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
 
 import java.sql.Timestamp;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
 
@@ -26,27 +25,13 @@ public class EventsServiceImpl implements EventsService {
     private final SessionService sessionService;
     private final UserService userService;
     private final MailService mailService;
-    private final TeamAssignmentBuilder builder;
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsServiceImpl.class);
-
-
-    @Override
-    public TeamAssignment buildTeamAssignment(long eventId, long sessionId) {
-        return builder.buildBase(eventId, sessionId);
-    }
 
     static class PlayerInfo {
         final User user;
         final double score;
         PlayerInfo(User u, double s) { user = u; score = s; }
     }
-
-    @Override
-    public TeamAssignment buildTeamAssignmentWithTeams(long eventId, long sessionId) {
-        return builder.buildFull(eventId, sessionId);
-    }
-
-
 
     @Override
     public Map<Long, Boolean> getEventsJoinedByUser(long sessionId, UUID uId) {
@@ -61,12 +46,11 @@ public class EventsServiceImpl implements EventsService {
 
     @Autowired
     public EventsServiceImpl(final EventsDao eventsDao, UserService userService, SessionService sessionService,
-                             MailService mailService, TeamAssignmentBuilder builder) {
+                             MailService mailService) {
         this.eventsDao = eventsDao;
         this.userService = userService;
         this.sessionService = sessionService;
         this.mailService = mailService;
-        this.builder = builder;
     }
 
     @Override
@@ -105,7 +89,6 @@ public class EventsServiceImpl implements EventsService {
                 .map(Session::getGroupName)
                 .orElseThrow(() -> new IllegalArgumentException("Session not found"));
         for (User competitor : competitors) {
-            // Obtenemos el idioma del usuario y lo formateamos a Locale
             String userLanguage = userService.getLanguage(competitor.getU_id());
             Locale locale = Locale.forLanguageTag(userLanguage);
 
@@ -149,15 +132,13 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public void addUserToEvent(long eventId, UUID uId, Sports sport) {
-        // 0) Si ya está, no hacemos nada
         if (eventsDao.isInEvent(eventId, uId)) {
             return;
         }
 
-        // 1) Recupero el evento y leo su límite
         Events ev = eventsDao.getEvent(eventId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Evento no encontrado: " + eventId));
+                        new IllegalArgumentException("Event Not Found: " + eventId));
 
         int max = ev.getMax_participants();
 
@@ -289,6 +270,11 @@ public class EventsServiceImpl implements EventsService {
     public List<UserWithStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId) {
         Sports s = sessionService.findSessionById(sessionId).orElseThrow().getSport();
         return eventsDao.getEventUsersWithStats(eventId,s);
+    }
+
+    @Override
+    public List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId) {
+        return eventsDao.getSessionFootballStatsByEvent(eventId);
     }
 
 

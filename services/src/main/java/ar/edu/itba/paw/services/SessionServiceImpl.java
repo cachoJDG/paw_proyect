@@ -24,18 +24,18 @@ public class SessionServiceImpl implements SessionService {
     private final UserService userService;
 
     private final MailService mailService;
-    private final TeamAssignmentBuilder builder;
+//    private final TeamAssignmentServiceImpl builder;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
-    public SessionServiceImpl(final SessionDao sessionDao, @Lazy final UserService userService, final UserDao userDao, final MailService mailService, TeamAssignmentBuilder builder) {
+    public SessionServiceImpl(final SessionDao sessionDao, @Lazy final UserService userService, final UserDao userDao, final MailService mailService) {
         this.sessionDao = sessionDao;
         this.userDao = userDao;
         this.userService = userService;
 
         this.mailService = mailService;
-        this.builder = builder;
+//        this.builder = builder;
     }
 
 
@@ -117,19 +117,19 @@ public class SessionServiceImpl implements SessionService {
                 .orElse(Collections.emptyList());
     }
 
-    @Override
-    public List<User> getSessionParticipantsNotInMatch(long sessionId,
-                                                       long eventId) {
-        TeamAssignment base = builder.buildBase(eventId, sessionId);
-        Set<User> assigned = new HashSet<>();
-        assigned.addAll(base.getTeam1());
-        assigned.addAll(base.getTeam2());
-        assigned.addAll(base.getUnassigned());
-
-        return getSesionParticipants(sessionId).stream()
-                .filter(u -> !assigned.contains(u))
-                .collect(Collectors.toList());
-    }
+//    @Override
+//    public List<User> getSessionParticipantsNotInMatch(long sessionId,
+//                                                       long eventId) {
+//        TeamAssignment base = builder.buildBase(eventId, sessionId);
+//        Set<User> assigned = new HashSet<>();
+//        assigned.addAll(base.getTeam1());
+//        assigned.addAll(base.getTeam2());
+//        assigned.addAll(base.getUnassigned());
+//
+//        return getSesionParticipants(sessionId).stream()
+//                .filter(u -> !assigned.contains(u))
+//                .collect(Collectors.toList());
+//    }
 
 
     @Override

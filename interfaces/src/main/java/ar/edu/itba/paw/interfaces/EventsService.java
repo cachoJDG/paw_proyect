@@ -46,6 +46,8 @@ public interface EventsService {
 
     List<UserWithStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId);
 
+    List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId);
+
     <T extends EventStat> List<UserWithStats<T>> getSportEventStatsWithUser(long eventId, long sessionId, Sports sports);
 
     List<UserWithStats<FootballEventStat>> getFootballEventStatsWithUser(long eventId, long sessionId);
@@ -70,10 +72,6 @@ public interface EventsService {
     void saveWinningTeam(long eventId, int winner);
 
     Optional<Events> getEventDetails(long eventId);
-
-    TeamAssignment buildTeamAssignment(long eventId, long sessionId);
-
-    TeamAssignment buildTeamAssignmentWithTeams(long eventId, long sessionId);
 
     Map<Long,Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
     List<TennisEventStat> getTennisData(long eventId);
