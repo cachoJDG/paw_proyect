@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${welcomeTitle}"></title>
+    <style th:utext="${emailCss}">
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 th:text="${welcomeTitle}"></h1>
+        </div>
+
+        <div class="content">
+            <p><span th:text="${welcomeGreeting}"></span></p>
+            <p th:text="${welcomeThankyou}"></p>
+            <p><span th:text="${welcomeEntered}"> </span></p>
+
+            <p th:text="${welcomeYouCan}"></p>
+            <ul>
+                <li th:text="${welcomeCreateSessions}"></li>
+                <li th:text="${welcomeTrackStats}"></li>
+                <li th:text="${welcomeConnect}"></li>
+            </ul>
+
+            <p th:text="${welcomeStep}"></p>
+            <p th:text="${welcomeTakeLook}"></p>
+
+            <div class="button-container">
+                <a th:href="${baseUrl + '/verify/email/' + requestId}" class="action-button"
+                    th:text="${welcomeViewSessions}"></a>
+            </div>
+
+            <p th:text="${mailTeam}"></p>
+        </div>
+
+        <div class="footer">
+            <p th:text="${mailFooter}"></p>
+        </div>
+
+    </div>
+</body>
+
+</html>
