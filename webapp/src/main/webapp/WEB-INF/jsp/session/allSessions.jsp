@@ -139,6 +139,21 @@
                                     </div>
                                 </div>
 
+                                <div class="uk-width-1-2@s uk-width-1-4@m">
+                                    <form:label path="sport" cssClass="uk-form-label">
+                                        <spring:message code="session.filters.sport"/>
+                                    </form:label>
+                                    <div class="uk-form-controls">
+                                        <form:select path="sport" cssClass="uk-select">
+                                            <spring:message var="sportHint" code="session.filters.sportSelect"/>
+                                            <form:option value="" label="${sportHint}"/>
+                                            <c:forEach items="${sports}" var="sportType">
+                                                <form:option value="${sportType}" label="${sportType.displayName}"/>
+                                            </c:forEach>
+                                        </form:select>
+                                    </div>
+                                </div>
+
                                 <!-- Nuevo checkbox para sesiones privadas -->
                                 <div class="uk-width-1-2@s uk-width-1-4@m">
                                     <div class="uk-form-controls uk-flex uk-flex-middle" style="height: 100%;">
@@ -201,6 +216,7 @@
                                 <c:param name="isPrivate"    value="${filterForm.isPrivate}"/>
                                 <c:param name="myGroups"     value="${filterForm.myGroups}"/>
                                 <c:param name="joinedGroups" value="${filterForm.joinedGroups}"/>
+                                <c:param name="sport"        value="${filterForm.sport}"/>
                                 <c:param name="page"         value="${filterForm.pageOrDefault - 1}"/>
                                 <c:param name="size"         value="${filterForm.sizeOrDefault}"/>
                             </c:url>
@@ -228,6 +244,7 @@
                                     <c:param name="endDate"      value="${filterForm.endDate}"/>
                                     <c:param name="isPrivate"    value="${filterForm.isPrivate}"/>
                                     <c:param name="myGroups"     value="${filterForm.myGroups}"/>
+                                    <c:param name="sport"        value="${filterForm.sport}"/>
                                     <c:param name="joinedGroups" value="${filterForm.joinedGroups}"/>
                                     <c:param name="page"         value="1"/>
                                     <c:param name="size"         value="${filterForm.sizeOrDefault}"/>
@@ -272,6 +289,7 @@
                                     <c:param name="isPrivate"    value="${filterForm.isPrivate}"/>
                                     <c:param name="myGroups"     value="${filterForm.myGroups}"/>
                                     <c:param name="joinedGroups" value="${filterForm.joinedGroups}"/>
+                                    <c:param name="sport"        value="${filterForm.sport}"/>
                                     <c:param name="page"         value="${totalPages}"/>
                                     <c:param name="size"         value="${filterForm.sizeOrDefault}"/>
                                 </c:url>
@@ -286,6 +304,7 @@
                                 <c:param name="endDate"      value="${filterForm.endDate}"/>
                                 <c:param name="isPrivate"    value="${filterForm.isPrivate}"/>
                                 <c:param name="myGroups"     value="${filterForm.myGroups}"/>
+                                <c:param name="sport"        value="${filterForm.sport}"/>
                                 <c:param name="joinedGroups" value="${filterForm.joinedGroups}"/>
                                 <c:param name="page"         value="${filterForm.pageOrDefault + 1}"/>
                                 <c:param name="size"         value="${filterForm.sizeOrDefault}"/>
@@ -456,7 +475,7 @@
         // Verificar si hay algún filtro aplicado
         const hasActiveFilters = params.get('location') || params.get('groupName') ||
             params.get('startDate') || params.get('endDate') ||
-            params.get('isPrivate');
+            params.get('isPrivate') || params.get('sport');
 
         if (hasActiveFilters && filtersContainer) {
             filtersContainer.style.display = 'block';

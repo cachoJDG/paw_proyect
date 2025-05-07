@@ -105,6 +105,7 @@ public class SessionDaoImpl implements SessionDao {
                                      String endDate,
                                      UUID loggedUserId,
                                      boolean joinedGroup,
+                                     String sport,
                                      boolean myGroup,
                                      boolean isPrivate) {
 
@@ -170,6 +171,12 @@ public class SessionDaoImpl implements SessionDao {
         if (isPrivate) {
             query.append("AND ss.is_private = ? ");
             params.add(true);
+        }
+
+        // Filtro por deporte
+        if (sport != null && !sport.isEmpty()) {
+            query.append("AND ss.sport = ? ");
+            params.add(sport);
         }
 
         // 5) Ejecutar el COUNT
@@ -301,7 +308,7 @@ public class SessionDaoImpl implements SessionDao {
 
     @Override
     public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate,
-            UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate, int page, int pageSize) {
+            UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate,String sport ,int page, int pageSize) {
 
 
         StringBuilder query = new StringBuilder(
@@ -351,6 +358,12 @@ public class SessionDaoImpl implements SessionDao {
             params.add(endDate.trim());
         }
 
+        // Filtro por deporte
+        if (sport != null && !sport.isEmpty()) {
+            query.append("AND ss.sport = ? ");
+            params.add(sport);
+        }
+
         // Filtros para grupos propios o unidos
         if (loggedUserId != null) {
             if (myGroup) {
@@ -370,7 +383,7 @@ public class SessionDaoImpl implements SessionDao {
         }
 
         // Orden y paginación
-        query.append("ORDER BY ss.date_created DESC ");
+        query.append("ORDER BY ss.group_name ASC ");
         query.append("LIMIT ? OFFSET ?");
 
         params.add(pageSize);
