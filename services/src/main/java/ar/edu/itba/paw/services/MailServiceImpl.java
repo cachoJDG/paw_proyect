@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.MailService;
+import ar.edu.itba.paw.persistenceinterface.Models.VerifyRequestModel;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.Locale;
+import java.util.UUID;
 
 @Service
 public class MailServiceImpl implements MailService {
@@ -61,43 +63,45 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
-        public void sendWelcomeEmail(String to, Locale locale) {
+        public void sendVerifyUserEmail(String to, UUID requestIdUUID, Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("email", to);
+                        context.setVariable("requestId", requestIdUUID);
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
 
                         context.setVariable("welcomeTitle",
-                                        messageSource.getMessage("welcome.email.title", null, locale));
+                                messageSource.getMessage("welcome.email.title", null, locale));
                         context.setVariable("welcomeGreeting",
-                                        messageSource.getMessage("welcome.email.greeting", new Object[] { to },
-                                                        locale));
+                                messageSource.getMessage("welcome.email.greeting", new Object[] { to },
+                                        locale));
                         context.setVariable("welcomeThankyou",
-                                        messageSource.getMessage("welcome.email.thankyou", null, locale));
-                        context.setVariable("welcomeAccountCreated",
-                                        messageSource.getMessage("welcome.email.account.created", new Object[] { to },
-                                                        locale));
+                                messageSource.getMessage("welcome.email.thankyou", null, locale));
+                        context.setVariable("welcomeEntered",
+                                messageSource.getMessage("welcome.email.entered", new Object[] { to },
+                                        locale));
                         context.setVariable("welcomeYouCan",
-                                        messageSource.getMessage("welcome.email.you.can", null, locale));
+                                messageSource.getMessage("welcome.email.you.can", null, locale));
                         context.setVariable("welcomeCreateSessions",
-                                        messageSource.getMessage("welcome.email.create.sessions", null, locale));
+                                messageSource.getMessage("welcome.email.create.sessions", null, locale));
                         context.setVariable("welcomeTrackStats",
-                                        messageSource.getMessage("welcome.email.track.stats", null, locale));
+                                messageSource.getMessage("welcome.email.track.stats", null, locale));
                         context.setVariable("welcomeConnect",
-                                        messageSource.getMessage("welcome.email.connect", null, locale));
-                        context.setVariable("welcomeLogin",
-                                        messageSource.getMessage("welcome.email.login", null, locale));
+                                messageSource.getMessage("welcome.email.connect", null, locale));
+                        context.setVariable("welcomeStep",
+                                messageSource.getMessage("welcome.email.step", null, locale));
                         context.setVariable("welcomeTakeLook",
-                                        messageSource.getMessage("welcome.email.take.look", null, locale));
+                                messageSource.getMessage("welcome.email.take.look", null, locale));
                         context.setVariable("welcomeViewSessions",
-                                        messageSource.getMessage("welcome.email.view.sessions", null, locale));
-                        context.setVariable("welcomeTeam",
-                                        messageSource.getMessage("welcome.email.team", null, locale));
-                        context.setVariable("welcomeFooter",
-                                        messageSource.getMessage("welcome.email.footer", null, locale));
+                                messageSource.getMessage("welcome.email.view.sessions", null, locale));
 
-                        final String htmlContent = templateEngine.process("welcome-email", context);
+                        context.setVariable("mailTeam",
+                                messageSource.getMessage("mail.team", null, locale));
+                        context.setVariable("mailFooter",
+                                messageSource.getMessage("mail.footer", null, locale));
+
+                        final String htmlContent = templateEngine.process("register-email", context);
 
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
                         final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");

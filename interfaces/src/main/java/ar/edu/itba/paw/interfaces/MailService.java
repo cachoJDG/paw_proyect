@@ -1,12 +1,15 @@
 package ar.edu.itba.paw.interfaces;
 
+import ar.edu.itba.paw.persistenceinterface.Models.VerifyRequestModel;
+
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.Locale;
+import java.util.UUID;
 
 public interface MailService {
 
-        void sendWelcomeEmail(String to, Locale locale);
+        void sendVerifyUserEmail(String to, UUID requestIdUUID, Locale locale);
 
         void sendNewMemberEmail(String to, String newMember, String groupName, String location, Long sessionId,
                         Locale locale);

@@ -50,17 +50,15 @@ public class UserServiceImpl implements UserService {
 
         Locale locale = Locale.forLanguageTag(language);
 
-
-
         Optional<User> u =userDao.create(username,
                 passwordEncoder.encode(password),
                 language, firstName,lastName);
 
         VerifyRequestModel requestId = userDao.createVerificationRequest(u.get().getU_id());
 
-        /// TODO este mail tiene que decirte pls verifica tu cuenta
-        /// y tenes ahi arriba el requestId que se lo tenes que pasar
-        mailService.sendWelcomeEmail(username, locale);
+        UUID requestIdUUID = requestId.getRequestId();
+
+        mailService.sendVerifyUserEmail(username, requestIdUUID, locale);
 
         return u;
     }

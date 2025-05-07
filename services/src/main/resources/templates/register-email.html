@@ -17,27 +17,29 @@
     <div class="content">
         <p><span th:text="${welcomeGreeting}"></span></p>
         <p th:text="${welcomeThankyou}"></p>
-        <p><span th:text="${welcomeAccountCreated}"> </span></p>
+        <p><span th:text="${welcomeEntered}"> </span></p>
+
         <p th:text="${welcomeYouCan}"></p>
         <ul>
             <li th:text="${welcomeCreateSessions}"></li>
             <li th:text="${welcomeTrackStats}"></li>
             <li th:text="${welcomeConnect}"></li>
         </ul>
-        <p th:text="${welcomeLogin}"></p>
+
+        <p th:text="${welcomeStep}"></p>
         <p th:text="${welcomeTakeLook}"></p>
 
         <div class="button-container">
-            <a th:href="${baseUrl + '/session'}" class="action-button" th:text="welcomeViewSessions"></a>
+            <a th:href="${baseUrl + '/email/{' + requestIdUUID + '}'}" class="action-button" th:text="${welcomeViewSessions}"></a>
         </div>
 
-        <p th:text="${welcomeTeam}"></p>
+        <p th:text="${mailTeam}"></p>
     </div>
 
     <div class="footer">
-        <p th:text="${welcomeFooter}"></p>
+        <p th:text="${mailFooter}"></p>
     </div>
+
 </div>
 </body>
 </html>
-
