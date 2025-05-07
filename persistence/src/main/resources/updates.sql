@@ -102,3 +102,10 @@ CREATE TABLE IF NOT EXISTS session_requests (
 
 ALTER TABLE user_accounts
     ADD COLUMN IF NOT EXISTS is_verified BOOLEAN DEFAULT FALSE;
+
+CREATE TABLE IF NOT EXISTS mail_verification_requests (
+                                                          u_id UUID REFERENCES user_accounts(u_id) UNIQUE,
+                                                          verification_code UUID NOT NULL default gen_random_uuid(),
+                                                          expires_at TIMESTAMP NOT NULL,
+                                                          PRIMARY KEY (verification_code)
+);

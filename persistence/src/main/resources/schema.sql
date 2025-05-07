@@ -13,6 +13,14 @@ CREATE TABLE IF NOT EXISTS user_accounts (
     image_id INT -- Referencia a la tabla de imágenes (sin FOREIGN KEY por pauta)
     );
 
+CREATE TABLE IF NOT EXISTS mail_verification_requests (
+    u_id UUID REFERENCES user_accounts(u_id) UNIQUE,
+    verification_code UUID NOT NULL default gen_random_uuid(),
+    expires_at TIMESTAMP NOT NULL,
+    PRIMARY KEY (verification_code)
+);
+
+
 -- Tabla para guardar imágenes
 CREATE TABLE IF NOT EXISTS images (
     image_id SERIAL PRIMARY KEY,
