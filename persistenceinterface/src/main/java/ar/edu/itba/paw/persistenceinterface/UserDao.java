@@ -3,6 +3,7 @@ package ar.edu.itba.paw.persistenceinterface;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserStats;
 import ar.edu.itba.paw.models.UserTennisStats;
+import ar.edu.itba.paw.persistenceinterface.Models.VerifyRequestModel;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -10,6 +11,15 @@ import java.util.UUID;
 public interface UserDao {
 
     Optional<User> create(final String username, final String password, String language, String firstName, String lastName);
+
+    VerifyRequestModel createVerificationRequest(final UUID userId);
+
+    Optional<VerifyRequestModel> findVerificationRequest(final UUID requestId);
+
+    boolean deleteVerificationRequest(final UUID requestId);
+
+
+    void verifyUser(final UUID requestId);
 
     Optional<User> createInvitedUser( final String email);
 

@@ -35,14 +35,11 @@ public class HelloWorldController {
 
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
-    private final SessionService sessionService;
 
     @Autowired
-    public HelloWorldController(final UserService userService, final AuthenticationManager authenticationManager,
-            final SessionService sessionService) {
+    public HelloWorldController(final UserService userService, final AuthenticationManager authenticationManager) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
-        this.sessionService = sessionService;
     }
 
     // lo dejo aca para tenerlo que se puede hacer, para agarrar el usuario
@@ -85,9 +82,11 @@ public class HelloWorldController {
     // }
 
     @RequestMapping(value = "/login", method = RequestMethod.GET)
-    public ModelAndView loginForm(@RequestParam(value = "error", required = false) String error) {
+    public ModelAndView loginForm(@RequestParam(value = "error", required = false) String error,
+                                  @RequestParam(value = "email",required = false)String email) {
         ModelAndView mav = new ModelAndView("login");
         mav.addObject("error", error);
+        mav.addObject("email", email);
         return mav;
     }
 
@@ -99,50 +98,8 @@ public class HelloWorldController {
         if (errors.hasErrors()) {
             return registerForm(form);
         }
-        if(userService.createUser(form.getUsername(), form.getPassword(), form.getFirstName(), form.getLastName()).isPresent()){
-            WebappUtils.customLogin(form.getUsername(), form.getPassword(), authenticationManager);
-            return new ModelAndView("redirect:/session/");
-        }
-        return registerForm(form);
-
-//        String email = form.getUsername();
-//        String rawPassword = form.getPassword();
-//        String firstName = form.getFirstName();
-//        String lastName = form.getLastName();
-//
-//        Optional<User> existingOpt = userService.findUserByUsername(email);
-//        User user;
-//        if (existingOpt.isPresent()) {
-//            Optional<User> guestOpt = userService.findGuestByMail(email);
-//            if (guestOpt.isPresent()) {
-//                user = userService.registerGuest(guestOpt.get().getU_id(), rawPassword);
-//            } else {
-//                return registerForm(form, null);
-//            }
-//        } else {
-//            Optional<User> createdOpt = userService.createUser(email, rawPassword, firstName, lastName);
-//            if (createdOpt.isEmpty()) {
-//                return registerForm(form, null);
-//            }
-//            user = createdOpt.get();
-//        }
-
-
-
-
-//        sessionService.joinSession(user.getU_id(), sessionId);
-//        if (sessionId != null) {
-//            try {
-//                sessionService.joinSession(user.getU_id(), sessionId);
-//                return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-//            } catch (Exception e) {
-//                LOGGER.error("Error al unir usuario a sesión {}: {}", sessionId, e.getMessage());
-//                // aunque falle el join, igual redirigimos a la vista de eventos
-//                return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-//            }
-//        }
-
-
+        userService.createUser(form.getUsername(), form.getPassword(), form.getFirstName(), form.getLastName());
+        return new ModelAndView("redirect:/verify/email?email=" + form.getUsername());
     }
 
     @RequestMapping(value = "/register/guest", method = RequestMethod.POST)

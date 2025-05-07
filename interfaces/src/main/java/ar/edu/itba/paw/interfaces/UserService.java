@@ -10,6 +10,8 @@ import java.util.UUID;
 public interface UserService {
     Optional<User> createUser(String username, String password, String firstName, String lastName);
 
+    void verifyUser(UUID requestId);
+
     Optional<User> findUserById(UUID id);
 
     Optional<User> findUserByUsername(String username);
@@ -40,4 +42,6 @@ public interface UserService {
     int getMyTotalSessions(UUID id);
 
     int getMyTotalEvents(UUID id);
+
+
 }

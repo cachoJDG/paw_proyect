@@ -111,3 +111,9 @@ CREATE TABLE IF NOT EXISTS mail_verification_requests (
                                                           expires_at TIMESTAMP NOT NULL,
                                                           PRIMARY KEY (verification_code)
 );
+
+ALTER TABLE mail_verification_requests
+    drop constraint if exists mail_verification_requests_u_id_fkey;
+
+ALTER TABLE mail_verification_requests
+    add constraint mail_verification_requests_u_id_fkey foreign key (u_id) references user_accounts(u_id) on delete cascade;

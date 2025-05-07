@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.UserStats;
 import ar.edu.itba.paw.models.UserTennisStats;
+import ar.edu.itba.paw.persistenceinterface.Models.VerifyRequestModel;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
@@ -14,6 +15,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -37,6 +40,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public Optional<User> createUser(String username, String password, String firstName, String lastName) {
         Locale requestLocale = LocaleContextHolder.getLocale();
         String language = requestLocale.getLanguage();
@@ -45,11 +49,43 @@ public class UserServiceImpl implements UserService {
         }
 
         Locale locale = Locale.forLanguageTag(language);
-        mailService.sendWelcomeEmail(username, locale);
 
-        return userDao.create(username,
+
+
+        Optional<User> u =userDao.create(username,
                 passwordEncoder.encode(password),
                 language, firstName,lastName);
+
+        VerifyRequestModel requestId = userDao.createVerificationRequest(u.get().getU_id());
+
+        /// TODO este mail tiene que decirte pls verifica tu cuenta
+        /// y tenes ahi arriba el requestId que se lo tenes que pasar
+        mailService.sendWelcomeEmail(username, locale);
+
+        return u;
+    }
+
+    @Override
+    @Transactional
+    public void verifyUser(final UUID requestId) {
+
+        /// TODO custom exception
+        VerifyRequestModel request = userDao.findVerificationRequest(requestId)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid requestId"));
+
+// With this:
+        String expirationDateString = request.getExpirationDate();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS");
+        LocalDateTime expirationDate = LocalDateTime.parse(expirationDateString, formatter);
+
+
+        if(LocalDateTime.now().isAfter(expirationDate)){
+            /// TODO custom exception
+            userDao.deleteVerificationRequest(requestId);
+            throw new IllegalArgumentException("Expired expiration date");
+        }
+        userDao.verifyUser(requestId);
+        userDao.deleteVerificationRequest(requestId);
     }
 
     @Override
@@ -161,5 +197,7 @@ public class UserServiceImpl implements UserService {
     public int getMyTotalEvents(UUID id){
         return userDao.getMyTotalEvents(id);
     }
+
+
 
 }

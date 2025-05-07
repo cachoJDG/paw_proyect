@@ -21,7 +21,7 @@ public class CustomAuthenticationFailureHandler implements AuthenticationFailure
     {
         if(e instanceof InternalAuthenticationServiceException){
             if(e.getCause() instanceof UserIsNotVerifiedException){
-                httpServletResponse.sendRedirect(httpServletRequest.getContextPath() + "/login?error=notverified");
+                httpServletResponse.sendRedirect(httpServletRequest.getContextPath() + "/login?error=notverified&email=" + httpServletRequest.getParameter("username"));
             }
             else if(e.getCause() instanceof UserIsGuestException){
                 httpServletResponse.sendRedirect(httpServletRequest.getContextPath() + "/login?error=guest");

@@ -3,6 +3,7 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserStats;
 import ar.edu.itba.paw.models.UserTennisStats;
+import ar.edu.itba.paw.persistenceinterface.Models.VerifyRequestModel;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Repository;
 
 
 import javax.sql.DataSource;
+import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,6 +27,7 @@ public class UserDaoImpl implements UserDao {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(UserDaoImpl.class);
     private final SimpleJdbcInsert insertUser;
+    private final SimpleJdbcInsert insertMailVerificationRequest;
     private final JdbcTemplate jdbcTemplate;
     private final PropertyResolver propertyResolver;
 
@@ -33,8 +36,14 @@ public class UserDaoImpl implements UserDao {
     public UserDaoImpl(final DataSource dataSource, PropertyResolver propertyResolver) {
         jdbcTemplate = new JdbcTemplate(dataSource);
         insertUser = new SimpleJdbcInsert(jdbcTemplate)
-                .withTableName("user_accounts")
-                .usingGeneratedKeyColumns("u_id");
+                .withTableName("user_accounts");
+                //.usingGeneratedKeyColumns("u_id");
+
+        insertMailVerificationRequest = new SimpleJdbcInsert(jdbcTemplate)
+                .withTableName("mail_verification_requests")
+                .usingGeneratedKeyColumns("verification_code");
+                //.usingColumns("u_id", "expires_at");
+
         this.propertyResolver = propertyResolver;
     }
 
@@ -67,6 +76,44 @@ public class UserDaoImpl implements UserDao {
 
         // Return the new user with the UUID we generated
         return Optional.of(new User(username, userId, password, firstName, lastName, language, 0,false,false));
+    }
+
+    @Override
+    public VerifyRequestModel createVerificationRequest(UUID userId) {
+        UUID verificationRequestId = UUID.randomUUID();
+        LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(10);
+
+        insertMailVerificationRequest.execute(Map.of(
+                "u_id", userId.toString(),
+                "expires_at", expiresAt,
+                "verification_code", verificationRequestId.toString()
+        ));
+        return new VerifyRequestModel(verificationRequestId, userId,expiresAt.toString());
+    }
+
+    @Override
+    public Optional<VerifyRequestModel> findVerificationRequest(UUID requestId) {
+        String sql = "SELECT * FROM mail_verification_requests WHERE verification_code = ?";
+        return jdbcTemplate.query(sql,new Object[]{requestId},
+                (rs,rw) -> {
+                return new VerifyRequestModel(rs.getObject("verification_code", UUID.class),
+                        rs.getObject("u_id", UUID.class),
+                        rs.getString("expires_at")
+                        );
+                }).stream().findFirst();
+    }
+
+    @Override
+    public boolean deleteVerificationRequest(UUID requestId) {
+        String sql = "DELETE FROM mail_verification_requests WHERE verification_code = ?";
+        return jdbcTemplate.update(sql, requestId) == 1;
+    }
+
+    @Override
+    public void verifyUser(UUID requestId) {
+        String sql = "UPDATE user_accounts SET is_verified = true WHERE u_id = (" +
+                "SELECT u_id FROM mail_verification_requests WHERE verification_code = ?)";
+        jdbcTemplate.update(sql, requestId);
     }
 
     /// TODO yo aca le estoy poniendo el is_verified en true xq se supone que te mandaron
