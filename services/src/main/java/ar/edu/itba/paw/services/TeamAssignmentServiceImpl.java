@@ -27,9 +27,8 @@ public class TeamAssignmentServiceImpl implements TeamAssignmentService {
     public TeamAssignment buildBase(long eventId, long sessionId) {
         SessionDetails details = sessionService.findSessionDetailsById(sessionId)
                 .orElseThrow(() -> new IllegalArgumentException("Session not found: " + sessionId));
-        Sports sport = details.getSession().getSport();
 
-        Teams teams = eventService.getTeams(eventId);
+        Teams teams = eventService.getTeams(eventId,sessionId);
         List<User> team1      = Optional.ofNullable(teams.getTeam(1)).orElse(Collections.emptyList());
         List<User> team2      = Optional.ofNullable(teams.getTeam(2)).orElse(Collections.emptyList());
         List<User> unassigned = Optional.ofNullable(teams.getTeam(0)).orElse(Collections.emptyList());

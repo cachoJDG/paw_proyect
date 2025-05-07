@@ -51,9 +51,7 @@ public class VerifyMailController {
     public ModelAndView resendEmail(@RequestParam("email") String email) {
 
 
-        /// TODO. esto no se si esta bien que llame directamente al mail service desde aca.
-        /// en muchas paginas reales se suele hacer eso de que te deje apretar un boton para mandarte
-        /// el mail de nuevo asi que no se si esta mal que al hacer el post te lo mande felizmente
+        /// TODO: enviar el mail de vuelta
 
         //mailService.sendVerificationEmail(email);
         return new ModelAndView("redirect:/verify/email?email=" + email);
