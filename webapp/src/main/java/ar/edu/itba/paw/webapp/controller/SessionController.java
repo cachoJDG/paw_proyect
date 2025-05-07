@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
+import org.springframework.util.StringUtils;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
@@ -53,9 +54,6 @@ public class SessionController {
 
         int pageNumber = filterForm.getPageOrDefault();
         int pageSize = filterForm.getSizeOrDefault();
-
-
-
         int pageMy = filterForm.getPageMyOrDefault();
         int sizeMy = filterForm.getSizeMyOrDefault();
         int pageJ = filterForm.getPageJoinedOrDefault();
@@ -86,7 +84,6 @@ public class SessionController {
                     uId, joinedGroups, false, isPrivate, sport);
             int totalPages = (int) Math.ceil((double) totalCount / pageSize);
 
-            mav.addObject("totalCount", totalCount);
             mav.addObject("totalPages", totalPages);
 
             sessions = sessionService.getFilteredSessions(

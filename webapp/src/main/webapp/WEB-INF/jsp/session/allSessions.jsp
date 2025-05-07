@@ -89,7 +89,7 @@
                 <div class="filter-section uk-animation-slide-top" id="filters-container" style="display: none;">
                     <div class="uk-container">
                         <form:form action="/session" method="GET"
-                                   modelAttribute="filterForm" cssClass="filter-form">
+                                   modelAttribute="filterForm" cssClass="filter-form" id="filterForm">
                             <div class="uk-grid-medium" uk-grid>
                                 <div class="uk-width-1-2@s uk-width-1-4@m">
                                     <form:label path="location" cssClass="uk-form-label">
@@ -488,6 +488,14 @@
                     filtersContainer.style.display === 'none' ? 'block' : 'none';
             });
         }
+
+        const filterForm = document.getElementById('filterForm');
+        if (!filterForm) return;
+        filterForm.addEventListener('submit', function() {
+            // antes de enviar, forzamos page = 1
+            const pageInput = filterForm.querySelector('input[name="page"]');
+            if (pageInput) pageInput.value = '1';
+        });
     });
 </script>
 

@@ -13,10 +13,13 @@ public interface EventsDao {
 
     List<Events> findEventsBySessionId(long sessionId, int page, int pageSize);
 
+    public List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize);
+
+    public List<Events> getPastEventsByUserId(UUID u, int page, int pageSize);
+
+    List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize);
+
     List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished);
-
-
-    List<Events> getAllEventsByUserId(UUID userId);
 
     boolean isInEvent(long eventId, UUID userId, Sports sports);
 
@@ -34,7 +37,7 @@ public interface EventsDao {
 
     void addUserToTennisEvent(long eventId, UUID uId);
 
-    List<String> peopleInEvent(long eventId);
+    List<User> getEventParticipants(long eventId, long sessionId, Sports sports);
 
     Timestamp getEventDate(long eventId);
 

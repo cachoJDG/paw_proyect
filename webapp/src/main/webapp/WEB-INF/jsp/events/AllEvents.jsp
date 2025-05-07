@@ -432,7 +432,7 @@
                                                     <div class="uk-width-auto">
                                                         <form method="post" action="${pageContext.request.contextPath}/session/${sessionId}/request/accept" class="uk-display-inline">
                                                             <input type="hidden" name="userId" value="${invitation.u_id}">
-                                                            <button type="submit" class="uk-button uk-button-small uk-button-primary">
+                                                            <button type="submit" class="uk-button uk-button-small uk-button-primary primary-color primary-color-hover on-primary-color">
                                                                 <span uk-icon="icon: check"></span>
                                                                 <spring:message code="invitations.accept"/>
                                                             </button>

@@ -186,10 +186,9 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.getFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup, myGroup,isPrivate,sport, pageIndex, pageSize);
     }
 
-    //TODO return 20?
     @Override
     public long countFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, String sport) {
-        return 20;
+        return sessionDao.countFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup,sport ,myGroup,isPrivate);
     }
 
 //    @Override
