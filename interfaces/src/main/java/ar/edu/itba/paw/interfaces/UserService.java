@@ -1,16 +1,14 @@
 package ar.edu.itba.paw.interfaces;
 
-import ar.edu.itba.paw.models.FootballEventStat;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserStats;
 import ar.edu.itba.paw.models.UserTennisStats;
 
-import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface UserService {
-    Optional<User> createUser(String username, String password);
+    Optional<User> createUser(String username, String password, String firstName, String lastName);
 
     Optional<User> findUserById(UUID id);
 
@@ -18,7 +16,7 @@ public interface UserService {
 
     Optional<User> findGuestByMail(String mail);
 
-    User registerGuest(UUID userId, String rawPassword);
+    boolean registerGuest(UUID userId, String rawPassword, long sessionId);
 
 
     boolean updateUserDetails(UUID id, String password, String firstName, String lastName);

@@ -40,12 +40,15 @@ public class UserDaoImpl implements UserDao {
 
     //Should receive all fields (password... y toda la bola)
     @Override
-    public Optional<User> create(final String username, final String password, String language) {
+    public Optional<User> create(final String username, final String password, String language, String firstName, String lastName) {
 
         Optional<User> u = findByUsername(username);
         if (u.isPresent()){
             return Optional.empty();
         }
+
+        /// TODO USAR EL INSERT USER QUE USA LA CLAVE DE LA DB EN VEZ DE UNA QUE CREO EN JAVA
+
         // Generate UUID in Java code instead of relying on database
         UUID userId = UUID.randomUUID();
         // Include the UUID in the insert values
@@ -53,13 +56,15 @@ public class UserDaoImpl implements UserDao {
                 "mail", username,
                 "password", password,
                 "u_id", userId.toString(),
-                "u_language", language
+                "u_language", language,
+                "firstname", firstName,
+                "lastname", lastName
         );
         // Execute insert with explicit UUID
         insertUser.execute(values);
 
         // Return the new user with the UUID we generated
-        return Optional.of(new User(username, userId, password, null, null, language, 0));
+        return Optional.of(new User(username, userId, password, firstName, lastName, language, 0,false));
     }
 
     @Override
@@ -87,7 +92,8 @@ public class UserDaoImpl implements UserDao {
                 email,
                 null,
                 "en",
-                0
+                0,
+                true
         ));
     }
 
@@ -180,7 +186,7 @@ public class UserDaoImpl implements UserDao {
                 "red_cards, " +
                 "winrate AS win_rate, " +
                 "minutes_played AS total_minutes " +
-                "FROM user_futbol_stats " +
+                "FROM sessionFootball_user_stats " +
                 "WHERE u_id = ?";
         try {
             return jdbcTemplate.queryForObject(sql, new Object[]{id}, PersistanceUtils.FOOTBALL_STAT_ROW_MAPPER);

@@ -38,7 +38,7 @@ public class SessionDaoImpl implements SessionDao {
                     rs.getBoolean("is_private")),
                     new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),
                             rs.getString("firstname"), rs.getString("lastname"),
-                            rs.getString("u_language"), rs.getLong("image_id"))));
+                            rs.getString("u_language"), rs.getLong("image_id"),rs.getBoolean("is_guest"))));
 
     private static final RowMapper<UUID> USER_SESSION_MAPPER = (rs, rowNum) -> rs.getObject("u_id", UUID.class);
 
@@ -89,6 +89,13 @@ public class SessionDaoImpl implements SessionDao {
         return jdbcTemplate.query(
                 "SELECT * FROM sport_session JOIN user_accounts ON sport_session.creator_id = user_accounts.u_id",
                 SESSION_DETAILS_MAPPER);
+    }
+
+    @Override
+    public int countParticipants(long sessionId) {
+        final String sql = "SELECT COUNT(*) FROM users_per_session WHERE s_id = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, sessionId);
+        return count != null ? count : 0;
     }
 
     @Override

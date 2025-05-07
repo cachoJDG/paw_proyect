@@ -114,17 +114,19 @@ public class EventsDaoImpl implements EventsDao {
     @Override
     public List<Events> getAllEventsByUserId(UUID userId) {
         String sql = """
-        SELECT es.ev_id, es.s_id, es.scheduled_at, es.location,
-               es.max_participants, es.participants, es.win_team, es.finished, es.already_uploaded
+        SELECT DISTINCT es.ev_id, es.s_id, es.scheduled_at, es.location,
+                        es.max_participants, es.participants, es.win_team,\s
+                        es.finished, es.already_uploaded
         FROM event_sport es
         JOIN sport_session ss ON es.s_id = ss.s_id
         JOIN users_per_session ups ON ss.s_id = ups.s_id
+        LEFT JOIN event_tennis_stats ets ON es.ev_id = ets.ev_id AND ets.u_id = ? AND (ets.team IS NOT NULL)
+        LEFT JOIN event_futbol_stats efs ON es.ev_id = efs.ev_id AND efs.u_id = ? AND (efs.team IS NOT NULL)
         WHERE ups.u_id = ?
+          AND (ets.u_id IS NOT NULL OR efs.u_id IS NOT NULL)
     """;
 
-        List<Events> allEvents = jdbcTemplate.query(sql, new Object[]{userId}, PersistanceUtils.EVENTS_MAPPER);
-
-        return allEvents;
+        return jdbcTemplate.query(sql, new Object[]{userId, userId, userId}, PersistanceUtils.EVENTS_MAPPER);
     }
 
 
@@ -446,6 +448,7 @@ public class EventsDaoImpl implements EventsDao {
                     ua.password,
                     ua.u_language,
                     ua.image_id,
+                    ua.is_guest,
                     es.team
                     FROM %s es JOIN user_accounts ua ON es.u_id = ua.u_id
                     WHERE es.ev_id = ?
@@ -495,7 +498,7 @@ public class EventsDaoImpl implements EventsDao {
                     ua.lastname,
                     ua.mail,
                     ua.password,
-
+                    ua.is_guest,
                     ua.u_language,
                     ua.image_id,
                     ets.team
@@ -537,12 +540,13 @@ public class EventsDaoImpl implements EventsDao {
 
         String sql = """
                 SELECT
-                    ua.u_id
+                    ua.u_id,
                     ua.firstname,
                     ua.lastname,
                     ua.mail,
                     ua.password,
                     ua.u_language,
+                    ua.is_guest,
                     ua.image_id,
                     es.team
                     FROM event_futbol_stats es

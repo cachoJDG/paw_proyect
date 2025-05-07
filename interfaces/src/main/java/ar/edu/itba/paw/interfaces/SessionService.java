@@ -18,6 +18,8 @@ public interface SessionService {
 
     List<SessionDetails> getAllSession();
 
+    int countParticipants(long sessionId);
+
     Optional<SessionDetails> findSessionDetailsById(long id);
 
     boolean joinSession(UUID userId, long sessionId);
@@ -34,7 +36,6 @@ public interface SessionService {
 
     List<User> getSesionParticipants(long sessionId);
 
-    List<User> getSessionParticipantsNotInMatch(long sessionId, long eventId);
 
     User getSessionCreator(long sessionId);
 

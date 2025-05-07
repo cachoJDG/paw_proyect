@@ -1,8 +1,8 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.EventsService;
-import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.webapp.form.user.PasswordForm;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.form.user.UserDetailsForm;
 import ar.edu.itba.paw.webapp.form.user.UserForm;
@@ -56,9 +56,8 @@ public class ProfileController {
         mav.addObject("userDetailsForm", detailsForm);
 
         // Formulario de contraseña
-        UserForm pwdForm = new UserForm();
-        pwdForm.setUsername(user.getMail());
-        mav.addObject("userForm", pwdForm);
+        PasswordForm pwdForm = new PasswordForm();
+        mav.addObject("passForm", pwdForm);
         mav.addObject("FootballEvents",userService.getFootballStatsByUserId(id));
         mav.addObject("TennisEvents",userService.getTennisStatsByUserId(id));
         mav.addObject("TotalSessions",userService.getMyTotalSessions(id));
@@ -71,14 +70,14 @@ public class ProfileController {
 
     @RequestMapping(value = "/{id}/password", method = RequestMethod.POST)
     public ModelAndView changePassword(@PathVariable UUID id,
-            @Valid @ModelAttribute("userForm") UserForm form,
+            @Valid @ModelAttribute("passForm") PasswordForm form,
             BindingResult errors, RedirectAttributes redirectAttributes) {
 
         if (errors.hasErrors()) {
             // Renderizamos de nuevo la vista con errores
             ModelAndView mav = showProfile(id);
             mav.addObject("org.springframework.validation.BindingResult.userForm", errors);
-            mav.addObject("userForm", form);
+            mav.addObject("passForm", form);
             mav.addObject("openPasswordModal", true);
             return mav;
         }

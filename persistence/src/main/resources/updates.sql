@@ -100,15 +100,12 @@ CREATE TABLE IF NOT EXISTS session_requests (
                                               primary key (s_id, u_id)
 );
 
--- AGREGUE A LA VIEW DE FUTBOL :     SUM(eft.minutes_played) AS minutes_played
--- Y A LA VIEW DE TENIS: WHERE es.finished = true and ets.team != 0
--- BEGIN;
---
--- -- Borra la vista de fútbol (si existe) y todas sus dependencias
--- DROP VIEW IF EXISTS user_futbol_stats CASCADE;
---
--- -- Borra la vista de tenis (si existe) y todas sus dependencias
--- DROP VIEW IF EXISTS sessionTennis_user_stats CASCADE;
---
--- COMMIT;
--- Dropear la vista user_futbol_stats y sessionTennis_user_stats Para que ande esto de forma correcta
+ALTER TABLE user_accounts
+    ADD COLUMN IF NOT EXISTS is_verified BOOLEAN DEFAULT FALSE;
+
+CREATE TABLE IF NOT EXISTS mail_verification_requests (
+                                                          u_id UUID REFERENCES user_accounts(u_id) UNIQUE,
+                                                          verification_code UUID NOT NULL default gen_random_uuid(),
+                                                          expires_at TIMESTAMP NOT NULL,
+                                                          PRIMARY KEY (verification_code)
+);

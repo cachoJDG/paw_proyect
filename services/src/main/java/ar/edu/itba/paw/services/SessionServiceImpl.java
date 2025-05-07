@@ -5,9 +5,11 @@ import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
+import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,19 +24,20 @@ public class SessionServiceImpl implements SessionService {
     private final UserService userService;
 
     private final MailService mailService;
-    private final TeamAssignmentBuilder builder;
+//    private final TeamAssignmentServiceImpl builder;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
-    public SessionServiceImpl(final SessionDao sessionDao, final UserDao userDao, final UserService userService, final MailService mailService, TeamAssignmentBuilder builder) {
+    public SessionServiceImpl(final SessionDao sessionDao, @Lazy final UserService userService, final UserDao userDao, final MailService mailService) {
         this.sessionDao = sessionDao;
         this.userDao = userDao;
         this.userService = userService;
 
         this.mailService = mailService;
-        this.builder = builder;
+//        this.builder = builder;
     }
+
 
     @Override
     @Transactional
@@ -72,6 +75,14 @@ public class SessionServiceImpl implements SessionService {
             return false;
         }
 
+        // 2) Compruebo el máximo de jugadores
+        Session session = sessionDao.findSessionById(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+        int currentCount = sessionDao.countParticipants(sessionId);
+        if (currentCount >= session.getMax_players()) {
+            throw new SessionFullException("The Session Is Full");
+        }
+
         User sessionCreator = sessionDao.getSessionCreator(sessionId);
         User newMember = userDao.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -80,8 +91,8 @@ public class SessionServiceImpl implements SessionService {
             String userLanguage = userDao.getLanguage(userId);
             Locale locale = Locale.forLanguageTag(userLanguage);
 
-            Session session = sessionDao.findSessionById(sessionId)
-                    .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+//            Session session = sessionDao.findSessionById(sessionId)
+//                    .orElseThrow(() -> new IllegalArgumentException("Session not found"));
             String groupName = session.getGroupName();
             String location = session.getLocation();
 
@@ -106,24 +117,29 @@ public class SessionServiceImpl implements SessionService {
                 .orElse(Collections.emptyList());
     }
 
-    @Override
-    public List<User> getSessionParticipantsNotInMatch(long sessionId,
-                                                       long eventId) {
-        TeamAssignment base = builder.buildBase(eventId, sessionId);
-        Set<User> assigned = new HashSet<>();
-        assigned.addAll(base.getTeam1());
-        assigned.addAll(base.getTeam2());
-        assigned.addAll(base.getUnassigned());
-
-        return getSesionParticipants(sessionId).stream()
-                .filter(u -> !assigned.contains(u))
-                .collect(Collectors.toList());
-    }
+//    @Override
+//    public List<User> getSessionParticipantsNotInMatch(long sessionId,
+//                                                       long eventId) {
+//        TeamAssignment base = builder.buildBase(eventId, sessionId);
+//        Set<User> assigned = new HashSet<>();
+//        assigned.addAll(base.getTeam1());
+//        assigned.addAll(base.getTeam2());
+//        assigned.addAll(base.getUnassigned());
+//
+//        return getSesionParticipants(sessionId).stream()
+//                .filter(u -> !assigned.contains(u))
+//                .collect(Collectors.toList());
+//    }
 
 
     @Override
     public List<SessionDetails> getAllSession() {
         return sessionDao.getAllSession();
+    }
+
+    @Override
+    public int countParticipants(long sessionId) {
+        return sessionDao.countParticipants(sessionId);
     }
 
     @Override
