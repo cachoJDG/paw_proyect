@@ -329,31 +329,104 @@
         <!-- Events Tab -->
         <div>
             <div class="uk-card uk-card-default uk-card-body">
-                <h3 class="uk-card-title"><spring:message code="profile.your"/> <spring:message code="profile.events"/> </h3>
-                <p class="uk-text-muted"><spring:message code="profile.upcomingandpast"/> </p>
+                <h3 class="uk-card-title">
+                    <spring:message code="profile.your"/>
+                    <spring:message code="profile.events"/>
+                </h3>
+                <p class="uk-text-muted"><spring:message code="profile.upcomingandpast"/></p>
 
-                <!-- Upcoming Events -->
-                <div class="uk-margin-large-top">
-                    <h4 class="uk-heading-line"><span><spring:message code="profile.upcoming"/></span></h4>
-                    <div id="upcoming-events" class="uk-margin-medium-top">
-                        <c:forEach items="${UpcomingEvents}" var="event">
-                            <t:profileEvents event="${event}" type="upcoming"/>
-                        </c:forEach>
-                    </div>
-                </div>
+                <!-- Sub-pestañas Futuros / Pasados -->
+                <ul uk-tab class="uk-margin-medium-bottom">
+                    <li class="uk-active">
+                        <a><spring:message code="profile.upcoming"/></a>
+                    </li>
+                    <li>
+                        <a><spring:message code="profile.past"/></a>
+                    </li>
+                </ul>
 
-                <!-- Past Events -->
-                <div class="uk-margin-large-top">
-                    <h4 class="uk-heading-line"><span><spring:message code="profile.past"/></span></h4>
-                    <div id="past-events" class="uk-margin-medium-top">
-                        <c:forEach items="${PastEvents}" var="event">
-                            <t:profileEvents event="${event}" type="past"/>
-                        </c:forEach>
-                        <c:forEach items="${uploadedEvents}" var="eventU">
-                            <t:profileEvents event="${eventU}" type="already_uploaded"/>
-                        </c:forEach>
-                    </div>
-                </div>
+                <ul class="uk-switcher">
+                    <!-- Pestaña Futuros -->
+                    <li>
+                        <div id="upcoming-events" class="uk-margin-medium-top">
+                            <c:if test="${empty upcomingEvents}">
+                                <div class="uk-alert-primary" uk-alert>
+                                    <p class="uk-text-center">
+                                        <span uk-icon="icon: info"></span>
+                                        <spring:message code="profile.noUpcoming"/>
+                                    </p>
+                                </div>
+                            </c:if>
+                            <c:if test="${not empty upcomingEvents}">
+                                <div class="uk-flex uk-flex-center uk-margin-large-top">
+                                    <ul class="uk-pagination">
+                                        <li class="${currentPageUpcoming <= 1 ? 'uk-disabled' : ''}">
+                                            <c:url var="prevU" value="/profile/${user.u_id}">
+                                                <c:param name="pageUpcoming" value="${currentPageUpcoming - 1}" />
+                                                <c:param name="pagePast"     value="${currentPagePast}" />
+                                                <c:param name="pageSize"     value="${pageSize}" />
+                                            </c:url>
+                                            <a href="${prevU}" uk-pagination-previous></a>
+                                        </li>
+                                        <li class="${upcomingEvents.size() lt pageSize ? 'uk-disabled' : ''}">
+                                            <c:url var="nextU" value="/profile/${user.u_id}">
+                                                <c:param name="pageUpcoming" value="${currentPageUpcoming + 1}" />
+                                                <c:param name="pagePast"     value="${currentPagePast}" />
+                                                <c:param name="pageSize"     value="${pageSize}" />
+                                            </c:url>
+                                            <a href="${nextU}" uk-pagination-next></a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </c:if>
+                            <c:forEach items="${upcomingEvents}" var="event">
+                                <t:profileEvents event="${event}" type="upcoming"/>
+                            </c:forEach>
+                        </div>
+                    </li>
+
+                    <!-- Pestaña Pasados -->
+                    <li>
+                        <div id="past-events" class="uk-margin-medium-top">
+                            <c:if test="${empty pastEvents && empty uploadedEvents}">
+                                <div class="uk-alert-primary" uk-alert>
+                                    <p class="uk-text-center">
+                                        <span uk-icon="icon: info"></span>
+                                        <spring:message code="profile.noPast"/>
+                                    </p>
+                                </div>
+                            </c:if>
+                            <c:if test="${not empty pastEvents}">
+                                <div class="uk-flex uk-flex-center uk-margin-large-top">
+                                    <ul class="uk-pagination">
+                                        <li class="${currentPagePast <= 1 ? 'uk-disabled' : ''}">
+                                            <c:url var="prevP" value="/profile/${user.u_id}">
+                                                <c:param name="pageUpcoming" value="${currentPageUpcoming}" />
+                                                <c:param name="pagePast"     value="${currentPagePast - 1}" />
+                                                <c:param name="pageSize"     value="${pageSize}" />
+                                            </c:url>
+                                            <a href="${prevP}" uk-pagination-previous></a>
+                                        </li>
+                                        <li class="${pastEvents.size() lt pageSize ? 'uk-disabled' : ''}">
+                                            <c:url var="nextP" value="/profile/${user.u_id}">
+                                                <c:param name="pageUpcoming" value="${currentPageUpcoming}" />
+                                                <c:param name="pagePast"     value="${currentPagePast + 1}" />
+                                                <c:param name="pageSize"     value="${pageSize}" />
+                                            </c:url>
+                                            <a href="${nextP}" uk-pagination-next></a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </c:if>
+                            <c:forEach items="${pastEvents}" var="event">
+                                <t:profileEvents event="${event}" type="past"/>
+                            </c:forEach>
+                            <c:forEach items="${uploadedEvents}" var="eventU">
+                                <t:profileEvents event="${eventU}" type="already_uploaded"/>
+                            </c:forEach>
+                        </div>
+                    </li>
+                </ul>
             </div>
         </div>
     </div>

@@ -13,6 +13,7 @@ import javax.sql.DataSource;
 import java.sql.Timestamp;
 import java.util.*;
 
+import static ar.edu.itba.paw.persistence.PersistanceUtils.EVENTS_MAPPER;
 import static java.util.Arrays.stream;
 
 @Repository
@@ -111,22 +112,55 @@ public class EventsDaoImpl implements EventsDao {
         );
     }
 
-    @Override
-    public List<Events> getAllEventsByUserId(UUID userId) {
-        String sql = """
+
+
+    private static final String BASE_SQLForEvents = """
         SELECT DISTINCT es.ev_id, es.s_id, es.scheduled_at, es.location,
-                        es.max_participants, es.participants, es.win_team,\s
+                        es.max_participants, es.participants, es.win_team,
                         es.finished, es.already_uploaded
-        FROM event_sport es
-        JOIN sport_session ss ON es.s_id = ss.s_id
-        JOIN users_per_session ups ON ss.s_id = ups.s_id
-        LEFT JOIN event_tennis_stats ets ON es.ev_id = ets.ev_id AND ets.u_id = ? AND (ets.team IS NOT NULL)
-        LEFT JOIN event_futbol_stats efs ON es.ev_id = efs.ev_id AND efs.u_id = ? AND (efs.team IS NOT NULL)
-        WHERE ups.u_id = ?
-          AND (ets.u_id IS NOT NULL OR efs.u_id IS NOT NULL)
+          FROM event_sport es
+          JOIN sport_session ss    ON es.s_id = ss.s_id
+          JOIN users_per_session ups ON ss.s_id = ups.s_id
+          LEFT JOIN event_tennis_stats ets ON es.ev_id = ets.ev_id AND ets.u_id = ? AND ets.team IS NOT NULL
+          LEFT JOIN event_futbol_stats efs  ON es.ev_id = efs.ev_id AND efs.u_id = ? AND efs.team IS NOT NULL
+         WHERE ups.u_id = ?
+           AND (ets.u_id IS NOT NULL OR efs.u_id IS NOT NULL)
     """;
 
-        return jdbcTemplate.query(sql, new Object[]{userId, userId, userId}, PersistanceUtils.EVENTS_MAPPER);
+    @Override
+    public List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize) {
+        String sql = BASE_SQLForEvents + " AND es.finished = FALSE ORDER BY es.scheduled_at ASC LIMIT ? OFFSET ?";
+        return jdbcTemplate.query(sql, ps -> {
+            ps.setObject(1, u);
+            ps.setObject(2, u);
+            ps.setObject(3, u);
+            ps.setInt(4, pageSize);
+            ps.setInt(5, (page-1)*pageSize);
+        }, EVENTS_MAPPER);
+    }
+
+    @Override
+    public List<Events> getPastEventsByUserId(UUID u, int page, int pageSize) {
+        String sql = BASE_SQLForEvents + " AND es.finished = TRUE AND es.already_uploaded = FALSE ORDER BY es.scheduled_at DESC LIMIT ? OFFSET ?";
+        return jdbcTemplate.query(sql, ps -> {
+            ps.setObject(1, u);
+            ps.setObject(2, u);
+            ps.setObject(3, u);
+            ps.setInt(4, pageSize);
+            ps.setInt(5, (page-1)*pageSize);
+        }, EVENTS_MAPPER);
+    }
+
+    @Override
+    public List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize) {
+        String sql = BASE_SQLForEvents + " AND es.already_uploaded = TRUE ORDER BY es.scheduled_at DESC LIMIT ? OFFSET ?";
+        return jdbcTemplate.query(sql, ps -> {
+            ps.setObject(1, u);
+            ps.setObject(2, u);
+            ps.setObject(3, u);
+            ps.setInt(4, pageSize);
+            ps.setInt(5, (page-1)*pageSize);
+        }, EVENTS_MAPPER);
     }
 
 
@@ -364,7 +398,7 @@ public class EventsDaoImpl implements EventsDao {
     @Override
     public Optional<Events> getEvent(long eventId){
         final String query = "SELECT * FROM event_sport WHERE ev_id = ?";
-        return jdbcTemplate.query(query,new Object[]{eventId},PersistanceUtils.EVENTS_MAPPER).stream().findFirst();
+        return jdbcTemplate.query(query,new Object[]{eventId}, EVENTS_MAPPER).stream().findFirst();
     }
 
 

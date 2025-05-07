@@ -61,17 +61,30 @@ public class EventsServiceImpl implements EventsService {
         }
 
 
+//    @Override
+//    public Map<String,List<Events>> getAllEventsByUserId(UUID userId){
+//
+//        List<Events> eventList = eventsDao.getAllEventsByUserId(userId);
+//
+//        Map<String, List<Events>> result = new HashMap<>();
+//        result.put("past", eventList.stream().filter(e -> e.isFinished() && !e.isAlreadyUploaded()).toList());
+//        result.put("upcoming", eventList.stream().filter(e -> !e.isFinished()).toList());
+//        result.put("already_uploaded", eventList.stream().filter(Events::isAlreadyUploaded).toList());
+//
+//        return result;
+//    }
+
     @Override
-    public Map<String,List<Events>> getAllEventsByUserId(UUID userId){
-
-        List<Events> eventList = eventsDao.getAllEventsByUserId(userId);
-
-        Map<String, List<Events>> result = new HashMap<>();
-        result.put("past", eventList.stream().filter(e -> e.isFinished() && !e.isAlreadyUploaded()).toList());
-        result.put("upcoming", eventList.stream().filter(e -> !e.isFinished()).toList());
-        result.put("already_uploaded", eventList.stream().filter(Events::isAlreadyUploaded).toList());
-
-        return result;
+    public List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize) {
+        return eventsDao.getUpcomingEventsByUserId(u, page, pageSize);
+    }
+    @Override
+    public List<Events> getPastEventsByUserId(UUID u, int page, int pageSize) {
+        return eventsDao.getPastEventsByUserId(u, page, pageSize);
+    }
+    @Override
+    public List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize) {
+        return eventsDao.getUploadedEventsByUserId(u, page, pageSize);
     }
 
 
