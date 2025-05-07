@@ -5,6 +5,7 @@ import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
+import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -74,6 +75,14 @@ public class SessionServiceImpl implements SessionService {
             return false;
         }
 
+        // 2) Compruebo el máximo de jugadores
+        Session session = sessionDao.findSessionById(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+        int currentCount = sessionDao.countParticipants(sessionId);
+        if (currentCount >= session.getMax_players()) {
+            throw new SessionFullException("The Session Is Full");
+        }
+
         User sessionCreator = sessionDao.getSessionCreator(sessionId);
         User newMember = userDao.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -82,8 +91,8 @@ public class SessionServiceImpl implements SessionService {
             String userLanguage = userDao.getLanguage(userId);
             Locale locale = Locale.forLanguageTag(userLanguage);
 
-            Session session = sessionDao.findSessionById(sessionId)
-                    .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+//            Session session = sessionDao.findSessionById(sessionId)
+//                    .orElseThrow(() -> new IllegalArgumentException("Session not found"));
             String groupName = session.getGroupName();
             String location = session.getLocation();
 
@@ -126,6 +135,11 @@ public class SessionServiceImpl implements SessionService {
     @Override
     public List<SessionDetails> getAllSession() {
         return sessionDao.getAllSession();
+    }
+
+    @Override
+    public int countParticipants(long sessionId) {
+        return sessionDao.countParticipants(sessionId);
     }
 
     @Override

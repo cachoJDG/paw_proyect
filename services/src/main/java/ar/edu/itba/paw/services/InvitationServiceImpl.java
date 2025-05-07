@@ -6,11 +6,11 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.Session;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
 import java.util.Optional;
@@ -35,6 +35,13 @@ public class InvitationServiceImpl implements InvitationService {
 
     @Override
     public boolean inviteNewUser(long sessionId, String email) {
+
+        int maxPlayers = sessionService.getSessionMaxPlayers(sessionId);
+        int currentPlayers = sessionService.countParticipants(sessionId);
+        if (currentPlayers >= maxPlayers) {
+            throw new SessionFullException("The Session Is Full");
+        }
+
         // Datos comunes
         User sessionCreator = sessionService.getSessionCreator(sessionId);
         String sessionCreatorEmail = sessionCreator.getMail();
@@ -45,7 +52,6 @@ public class InvitationServiceImpl implements InvitationService {
         String location = sessionService.findSessionById(sessionId)
                 .map(Session::getLocation)
                 .orElseThrow(() -> new IllegalArgumentException("Session not found"));
-        int maxPlayers = sessionService.getSessionMaxPlayers(sessionId);
 
         // 1) Intentamos cargar el usuario si existe
         Optional<User> maybeUser = userService.findUserByUsername(email);

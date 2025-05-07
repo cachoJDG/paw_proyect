@@ -15,6 +15,8 @@ public interface SessionDao {
 
     List<SessionDetails> getAllSession();
 
+    int countParticipants(long sessionId);
+
     User getSessionCreator(long sessionId);
 
     String getSessionSport(long sessionId);
