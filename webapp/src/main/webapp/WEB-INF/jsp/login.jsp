@@ -72,10 +72,29 @@
                 </label>
             </div>
 
-            <c:if test="${error != null}">
-                <div class="uk-alert-danger" uk-alert>
-                    <p><spring:message code="login.form.loginError"/></p>
-                </div>
+            <c:if test="${not empty error}">
+                <c:choose>
+                    <c:when test="${error == 'badcredentials'}">
+                        <div class="uk-alert-danger" uk-alert>
+                            <p><spring:message code="login.form.loginError.badCredentials"/></p>
+                        </div>
+                    </c:when>
+                    <c:when test="${error == 'guest'}">
+                        <div class="uk-alert-danger" uk-alert>
+                            <p><spring:message code="login.form.loginError.isGuest"/></p>
+                        </div>
+                    </c:when>
+                    <c:when test="${error == 'notverified'}">
+                        <div class="uk-alert-danger" uk-alert>
+                            <p><spring:message code="login.form.loginError.isNotVerified"/></p>
+                        </div>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="uk-alert-danger" uk-alert>
+                            <p><spring:message code="login.form.loginError.badCredentials"/></p>
+                        </div>
+                    </c:otherwise>
+                </c:choose>
             </c:if>
 
             <div class="uk-margin uk-text-center">

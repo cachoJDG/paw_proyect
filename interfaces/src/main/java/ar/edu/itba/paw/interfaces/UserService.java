@@ -14,6 +14,8 @@ public interface UserService {
 
     Optional<User> findUserByUsername(String username);
 
+
+
     Optional<User> findGuestByMail(String mail);
 
     boolean registerGuest(UUID userId, String rawPassword, long sessionId);

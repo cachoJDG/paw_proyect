@@ -3,6 +3,8 @@ package ar.edu.itba.paw.webapp.auth;
 import ar.edu.itba.paw.interfaces.UserService;
 
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.exception.UserIsGuestException;
+import ar.edu.itba.paw.webapp.exception.UserIsNotVerifiedException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -30,6 +32,13 @@ public class PawUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(final String s) throws UsernameNotFoundException {
         final User user = us.findUserByUsername(s)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with mail: " + s));
+
+        if(user.isGuest()){
+            throw new UserIsGuestException("User is guest");
+        }
+        if(!user.isVerified()){
+            throw new UserIsNotVerifiedException("User is not verified");
+        }
 
 
 

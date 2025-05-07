@@ -58,15 +58,19 @@ public class UserDaoImpl implements UserDao {
                 "u_id", userId.toString(),
                 "u_language", language,
                 "firstname", firstName,
-                "lastname", lastName
+                "lastname", lastName,
+                "is_guest", false,
+                "is_verified", false
         );
         // Execute insert with explicit UUID
         insertUser.execute(values);
 
         // Return the new user with the UUID we generated
-        return Optional.of(new User(username, userId, password, firstName, lastName, language, 0,false));
+        return Optional.of(new User(username, userId, password, firstName, lastName, language, 0,false,false));
     }
 
+    /// TODO yo aca le estoy poniendo el is_verified en true xq se supone que te mandaron
+    /// un mail y vas a registrar el usuario desde ese mail. asi que ya deberias estar verified
     @Override
     public Optional<User> createInvitedUser( String email) {
         if (findByUsername(email).isPresent()) {
@@ -79,9 +83,11 @@ public class UserDaoImpl implements UserDao {
                 "password",   "",
                 "u_id",       id.toString(),
                 "u_language", "en",
-                "is_guest",   true
+                "is_guest",   true,
+                "is_verified", true
         );
         insertUser.execute(values);
+
 
 
 
@@ -93,6 +99,7 @@ public class UserDaoImpl implements UserDao {
                 null,
                 "en",
                 0,
+                true,
                 true
         ));
     }
