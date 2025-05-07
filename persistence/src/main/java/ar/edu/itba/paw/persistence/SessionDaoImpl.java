@@ -92,6 +92,13 @@ public class SessionDaoImpl implements SessionDao {
     }
 
     @Override
+    public int countParticipants(long sessionId) {
+        final String sql = "SELECT COUNT(*) FROM users_per_session WHERE s_id = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, sessionId);
+        return count != null ? count : 0;
+    }
+
+    @Override
     public boolean joinSession(UUID userId, long sessionId) {
         Map<String, Object> values = Map.of("u_id", userId, "s_id", sessionId);
         return joinSession.execute(values) != 0;

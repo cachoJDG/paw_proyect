@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
+import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
@@ -278,6 +279,16 @@ public class SessionController {
                                    @RequestParam("userId") UUID userId) {
         sessionService.deleteUserFromSession(userId, sessionId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+    }
+
+    @ExceptionHandler(SessionFullException.class)
+    public ModelAndView handleSessionFull(
+            SessionFullException ex,
+            @PathVariable("sessionId") long sessionId) {
+
+        ModelAndView mav = addPeopleToSession(sessionId);
+        mav.addObject("error", ex.getMessage());
+        return mav;
     }
 
 }
