@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
@@ -15,8 +16,10 @@ import org.springframework.format.datetime.standard.DateTimeFormatterRegistrar;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
@@ -54,34 +57,35 @@ public class GlobalControllerAdvice {
         return LocaleContextHolder.getLocale().toLanguageTag();
     }
 
+    @ExceptionHandler(SessionFullException.class)
+    public ModelAndView handleSessionFull(
+            SessionFullException ex,
+            HttpServletRequest request) {
 
-//    @InitBinder
-//    public void globalBinder(WebDataBinder binder) {
-//        DateTimeFormatterRegistrar registrar = new DateTimeFormatterRegistrar();
-//        registrar.setDateFormatter(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
-//
-//        if (binder.getConversionService() instanceof FormatterRegistry) {
-//            registrar.registerFormatters((FormatterRegistry) binder.getConversionService());
-//        }
-//    }
-//
-//
-//    @ExceptionHandler(UserNotfoundException.class)
-//    @ResponseStatus(HttpStatus.NOT_FOUND)
-//    public ModelAndView handleUserNotFound() {
-//        return new ModelAndView("error/404");
-//    }
-//
-//    /** 400 genérico: parámetro mal formado, etc. */
-//    @ExceptionHandler(IllegalArgumentException.class)
-//    @ResponseStatus(HttpStatus.BAD_REQUEST)
-//    @ResponseBody
-//    public Map<String, String> handleBadRequest(IllegalArgumentException ex) {
-//        LOGGER.error("Bad request: {}", ex.getMessage());
-//        Map<String, String> body = new HashMap<>();
-//        body.put("error", ex.getMessage());
-//        return body;
-//    }
+        // Extrae {sessionId} de la URL
+        @SuppressWarnings("unchecked")
+        Map<String, String> pathVars = (Map<String, String>)
+                request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
+
+        String sessionId = pathVars.get("sessionId");
+        LOGGER.warn("Sesión {} llena: {}", sessionId, ex.getMessage());
+
+        // Redirige incluyendo el código de error para mostrar alerta
+        return new ModelAndView(
+                "redirect:/session/" + sessionId + "/add-people?error=session.error.full"
+        );
+    }
+
+    /**
+     * Si en cualquier controlador se lanza UserNotfoundException,
+     * mostramos página 404.
+     */
+    @ExceptionHandler(UserNotfoundException.class)
+    public ModelAndView handleUserNotFound(UserNotfoundException ex) {
+        LOGGER.error("Usuario no encontrado", ex);
+        return new ModelAndView("error/404");
+    }
+
 
 
 }
