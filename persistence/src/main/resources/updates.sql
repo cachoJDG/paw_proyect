@@ -117,3 +117,6 @@ ALTER TABLE mail_verification_requests
 
 ALTER TABLE mail_verification_requests
     add constraint mail_verification_requests_u_id_fkey foreign key (u_id) references user_accounts(u_id) on delete cascade;
+
+ALTER TABLE user_accounts ALTER COLUMN u_id DROP DEFAULT;
+ALTER TABLE mail_verification_requests ALTER COLUMN verification_code DROP DEFAULT;

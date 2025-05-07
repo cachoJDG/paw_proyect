@@ -41,8 +41,8 @@ public class UserDaoImpl implements UserDao {
                 //.usingGeneratedKeyColumns("u_id");
 
         insertMailVerificationRequest = new SimpleJdbcInsert(jdbcTemplate)
-                .withTableName("mail_verification_requests")
-                .usingGeneratedKeyColumns("verification_code");
+                .withTableName("mail_verification_requests");
+                //usingGeneratedKeyColumns("verification_code");
                 //.usingColumns("u_id", "expires_at");
 
         this.propertyResolver = propertyResolver;
