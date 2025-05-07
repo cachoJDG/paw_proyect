@@ -6,10 +6,7 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 
-import ar.edu.itba.paw.webapp.form.user.PasswordForm;
-import ar.edu.itba.paw.webapp.form.user.UserDetailsForm;
-import ar.edu.itba.paw.webapp.form.user.UserForm;
-import ar.edu.itba.paw.webapp.form.user.UserGuestForm;
+import ar.edu.itba.paw.webapp.form.user.*;
 import ar.edu.itba.paw.webapp.utils.WebappUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -129,6 +126,10 @@ public class HelloWorldController {
     @RequestMapping(value = "/register", method = RequestMethod.GET)
     public ModelAndView registerForm(@ModelAttribute("registerForm") final UserForm form) {
         return new ModelAndView("register");
+    }
+    @RequestMapping(value = "/changePassword", method = RequestMethod.GET)
+    public ModelAndView forgotPasswordForm(@ModelAttribute("UserInvitationForm") final UserInvitationForm form) {
+        return new ModelAndView("forgotPassword");
     }
 
     @ExceptionHandler(UserNotfoundException.class)
