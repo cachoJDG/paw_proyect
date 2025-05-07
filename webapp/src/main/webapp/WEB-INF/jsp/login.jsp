@@ -115,6 +115,12 @@
                     <spring:message code="login.form.register"/>
                 </a>
             </div>
+            <div class="uk-text-center uk-margin-top">
+                <spring:message code="login.form.forgotpassword"/>
+                <a href="${pageContext.request.contextPath}/changePassword" class="text-primary-color">
+                    <spring:message code="login.form.changePassword"/>
+                </a>
+            </div>
           <div class="uk-text-center uk-margin-top">
             <spring:message code="login.form.continue.browsing"/>
             <a href="${pageContext.request.contextPath}/" class="text-primary-color">
