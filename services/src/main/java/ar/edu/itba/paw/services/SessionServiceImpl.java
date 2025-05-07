@@ -91,12 +91,12 @@ public class SessionServiceImpl implements SessionService {
             String userLanguage = userDao.getLanguage(userId);
             Locale locale = Locale.forLanguageTag(userLanguage);
 
-//            Session session = sessionDao.findSessionById(sessionId)
-//                    .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+            String sessionCreatorMail = sessionCreator.getMail();
             String groupName = session.getGroupName();
             String location = session.getLocation();
+            String newMemberMail = newMember.getMail();
 
-            mailService.sendNewMemberEmail(sessionCreator.getMail(), newMember.getMail(), groupName, location, sessionId, locale);
+            mailService.sendNewMemberEmail(sessionCreatorMail, newMemberMail, groupName, location, sessionId, locale);
         }
         return sessionDao.joinSession(userId, sessionId);
     }
