@@ -57,7 +57,6 @@ public class UserServiceImpl implements UserService {
                 language, firstName,lastName);
 
         VerifyRequestModel requestId = userDao.createVerificationRequest(u.get().getU_id());
-        requestId.getRequestId();
 
         /// TODO este mail tiene que decirte pls verifica tu cuenta
         /// y tenes ahi arriba el requestId que se lo tenes que pasar
