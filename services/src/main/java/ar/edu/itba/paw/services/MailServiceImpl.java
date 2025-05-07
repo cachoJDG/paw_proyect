@@ -491,6 +491,62 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
+        public void sendEditedEventEmail(String to, String groupName, String location, Timestamp eventDate,
+                                         int maxPlayers, String creator, Locale locale) {
+                try {
+                        final Context context = new Context(locale);
+                        context.setVariable("competitor", to);
+                        context.setVariable("groupName", groupName);
+                        context.setVariable("location", location);
+                        context.setVariable("eventDate", eventDate);
+                        context.setVariable("maxPlayers", maxPlayers);
+                        context.setVariable("creator", creator);
+                        context.setVariable("emailCss", emailCss);
+                        context.setVariable("baseUrl", baseUrl);
+
+                        context.setVariable("editedEventTitle",
+                                messageSource.getMessage("edited.event.email.title", null, locale));
+                        context.setVariable("mailGreeting",
+                                messageSource.getMessage("mail.greeting", new Object[] { to }, locale));
+                        context.setVariable("editedEvent",
+                                messageSource.getMessage("edited.event.email.edited", new Object[] { groupName }, locale));
+                        context.setVariable("editedEventDetails",
+                                messageSource.getMessage("edited.event.email.details", null, locale));
+                        context.setVariable("editedEventLocation",
+                                messageSource.getMessage("edited.event.email.location", new Object[] { location }, locale));
+                        context.setVariable("editedEventDate",
+                                messageSource.getMessage("edited.event.email.date", new Object[] { eventDate }, locale));
+                        context.setVariable("editedEventMaxPlayers",
+                                messageSource.getMessage("edited.event.email.maxplayers", new Object[] { maxPlayers }, locale));
+                        context.setVariable("editedEventCreator",
+                                messageSource.getMessage("edited.event.email.creator", new Object[] { creator }, locale));
+                        context.setVariable("editedEventHope",
+                                messageSource.getMessage("edited.event.email.hope", null, locale));
+
+
+                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
+                        context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
+
+                        final String htmlContent = templateEngine.process("edited-event-email", context);
+                        final MimeMessage mimeMessage = mailSender.createMimeMessage();
+                        final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+                        message.setFrom(senderEmail);
+                        message.setTo(to);
+                        message.setSubject(messageSource.getMessage("edited.event.email.title", null, locale));
+                        message.setText(htmlContent, true);
+
+                        mailSender.send(mimeMessage);
+
+                } catch (MessagingException e) {
+                        LOGGER.error("Error sending edited event mail: {}", e.getMessage());
+                } catch (Exception e) {
+                        LOGGER.error("Unexpected error (edited event mail): {}", e.getMessage());
+                }
+        }
+
+        @Override
+        @Async
         public void sendKickedOutEmail(String to, String creatorMail, String groupName, String location, Locale locale) {
                 try {
                         final Context context = new Context(locale);
@@ -542,4 +598,5 @@ public class MailServiceImpl implements MailService {
                         LOGGER.error("Unexpected error (user kicked out mail): {}", e.getMessage());
                 }
         }
+
 }

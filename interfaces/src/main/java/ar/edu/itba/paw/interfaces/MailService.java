@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.Locale;
 
 public interface MailService {
+
         void sendWelcomeEmail(String to, Locale locale);
 
         void sendNewMemberEmail(String to, String newMember, String groupName, String location, Long sessionId,
@@ -27,5 +28,8 @@ public interface MailService {
 
         void sendKickedOutEmail(String to, String creatorMail, String groupName, String location,
                         Locale locale);
+
+        void sendEditedEventEmail(String to, String groupName, String location, Timestamp eventDate,
+                        int maxPlayers, String creator, Locale locale);
 
 }
