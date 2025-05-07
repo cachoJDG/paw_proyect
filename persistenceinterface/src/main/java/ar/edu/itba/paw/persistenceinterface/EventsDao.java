@@ -34,7 +34,7 @@ public interface EventsDao {
 
     void addUserToTennisEvent(long eventId, UUID uId);
 
-    List<String> peopleInEvent(long eventId);
+    List<User> getEventParticipants(long eventId, long sessionId, Sports sports);
 
     Timestamp getEventDate(long eventId);
 
