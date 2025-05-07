@@ -436,6 +436,7 @@
                         </div>
                     </div>
                 </div>
+            </div>
         </li>
         <!-- Tab Stats Content -->
         <li>
