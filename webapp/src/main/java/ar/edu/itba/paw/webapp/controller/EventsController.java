@@ -151,7 +151,8 @@ public class EventsController {
         if(bindingResult.hasErrors()){
             return editEvent(sessionId, eventId);
         }
-        eventsService.editEvent(eventId, form.getScheduledAtAsTimestamp(), form.getLocation(), form.getMax_participants());
+
+        eventsService.editEvent(eventId, sessionId,  form.getScheduledAtAsTimestamp(), form.getLocation(), form.getMax_participants());
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 

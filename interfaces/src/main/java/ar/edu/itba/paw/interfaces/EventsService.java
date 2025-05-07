@@ -41,8 +41,6 @@ public interface EventsService {
 
     void addUserToEvent(long eventId, long sessionId, UUID uId);
 
-    List<String> peopleInEvent(long eventId);
-
     <T> void saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer,List<UUID>>> mapper, Sports sports);
 
     //<T> boolean saveTeams(long eventId, List<T> teams, Function<T,Integer> mapper);
@@ -84,7 +82,7 @@ public interface EventsService {
 
     void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId);
 
-    void editEvent(long eventId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants);
+    void editEvent(long eventId, long sessionId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants);
 
     void cancelEvent(long sessionId,long eventId);
 

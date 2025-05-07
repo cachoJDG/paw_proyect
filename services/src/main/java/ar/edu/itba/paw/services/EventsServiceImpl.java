@@ -6,6 +6,7 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
+import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,7 @@ import java.util.function.Function;
 @Service
 public class EventsServiceImpl implements EventsService {
     private final EventsDao eventsDao;
+    private final SessionDao sessionDao;
     private final SessionService sessionService;
     private final UserService userService;
     private final MailService mailService;
@@ -45,9 +47,10 @@ public class EventsServiceImpl implements EventsService {
 
 
     @Autowired
-    public EventsServiceImpl(final EventsDao eventsDao, UserService userService, SessionService sessionService,
+    public EventsServiceImpl(final EventsDao eventsDao, final SessionDao sessionDao, UserService userService, SessionService sessionService,
                              MailService mailService) {
         this.eventsDao = eventsDao;
+        this.sessionDao = sessionDao;
         this.userService = userService;
         this.sessionService = sessionService;
         this.mailService = mailService;
@@ -195,11 +198,6 @@ public class EventsServiceImpl implements EventsService {
     public void addUserToEvent(long eventId, long sessionId, UUID uId) {
         Optional<Session> s = sessionService.findSessionById(sessionId);
         s.ifPresent(session -> addUserToEvent(eventId, uId, session.getSport()));
-    }
-
-    @Override
-    public List<String> peopleInEvent(long eventId) {
-        return eventsDao.peopleInEvent(eventId);
     }
 
 
@@ -474,28 +472,48 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public void editEvent(long eventId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants) {
-            eventsDao.editEvent(eventId, scheduledAtAsTimestamp, location, maxParticipants);
+    public void editEvent(long eventId, long sessionId,  Timestamp scheduledAtAsTimestamp, String location, int maxParticipants) {
+
+        Session session = sessionService.findSessionById(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+
+        String groupName = session.getGroupName();
+
+        String creator = sessionDao.getSessionCreator(sessionId).getMail();
+
+        Sports sport = session.getSport();
+
+        List<User> getEventParticipants = eventsDao.getEventParticipants(eventId, sessionId, sport);
+        for (User competitor : getEventParticipants) {
+            String competitorEmail = competitor.getMail();
+
+            String userLanguage = userService.getLanguage(competitor.getU_id());
+            Locale locale = Locale.forLanguageTag(userLanguage);
+            mailService.sendEditedEventEmail(competitorEmail, groupName, location, scheduledAtAsTimestamp, maxParticipants, creator, locale);
+        }
+
+        LOGGER.info("EDITING EVENT WITH ID {}", eventId);
+        eventsDao.editEvent(eventId, scheduledAtAsTimestamp, location, maxParticipants);
     }
 
     @Override
     public void cancelEvent(long sessionId, long eventId) {
 
-        String groupName = sessionService.findSessionById(sessionId)
-                .map(Session::getGroupName)
+        Session session = sessionService.findSessionById(sessionId)
                 .orElseThrow(() -> new IllegalArgumentException("Session not found"));
 
-        String eventLocation = eventsDao.getEventLocation(eventId);
+        String groupName = session.getGroupName();
+        Sports sport = session.getSport();
 
+        String eventLocation = eventsDao.getEventLocation(eventId);
         Timestamp eventDate = eventsDao.getEventDate(eventId);
 
-        List<String> competitorsInEvent = eventsDao.peopleInEvent(eventId);
-        for (String competitorEmail : competitorsInEvent) {
-            User user = userService.findUserByUsername(competitorEmail)
-                    .orElseThrow(() -> new IllegalArgumentException("User not found"));
-            String userLanguage = userService.getLanguage(user.getU_id());
-            Locale locale = Locale.forLanguageTag(userLanguage);
+        List<User> getEventParticipants = eventsDao.getEventParticipants(eventId, sessionId, sport);
+        for (User competitor : getEventParticipants) {
+            String competitorEmail = competitor.getMail();
 
+            String userLanguage = userService.getLanguage(competitor.getU_id());
+            Locale locale = Locale.forLanguageTag(userLanguage);
             mailService.sendCanceledEventEmail(competitorEmail, groupName, eventLocation, eventDate, sessionId, locale);
         }
 

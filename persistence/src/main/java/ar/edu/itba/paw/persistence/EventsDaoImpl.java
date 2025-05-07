@@ -280,18 +280,16 @@ public class EventsDaoImpl implements EventsDao {
         return jdbcTemplate.queryForObject(sql, Timestamp.class, eventId);
     }
 
+
     @Override
-    public List<String> peopleInEvent(long eventId) {
-        // Esto ahora es el mail pero con usuarios tiene que ser el nombre y apellido
-        // TODO: OJO que en los mails si uso el mail y no nombre y apellido
-        String sql = """
-        SELECT ua.mail
-        FROM event_futbol_stats efs
-        JOIN user_accounts ua ON efs.u_id = ua.u_id
-        WHERE efs.ev_id = ?
-    """;
-        return jdbcTemplate.queryForList(sql, String.class, eventId);
+    public List<User> getEventParticipants(long eventId, long sessionId, Sports sport) {
+        SportsDatabaseHelper helper = sportsHelperMap.get(sport);
+        String sql = String.format("SELECT ua.u_id, ua.firstname, ua.lastname, ua.mail, ua.password, ua.u_language, ua.image_id, ua.is_guest FROM %s es JOIN user_accounts ua ON es.u_id = ua.u_id WHERE es.ev_id = ?",helper.getEventStatTableName());
+        return jdbcTemplate.query(sql,new Object[]{eventId},(rs,rn) -> {
+            return PersistanceUtils.getUserFromRs(rs,rn);
+        });
     }
+
 
     @Override
     public List<UserWithStats<EventStat>> getEventStatsWithUsers(long eventId, Sports sports) {
