@@ -269,7 +269,6 @@
                                     <spring:message code="session.details.members"/>
                                 </h3>
                                 <div class="uk-flex uk-flex-middle">
-                                    <span class="uk-badge accent-bg-color on-primary-color uk-margin-small-right">${playersList.size()}</span>
                                     <c:if test="${isCreator}">
                                         <button id="editUsersBtn" class="uk-button uk-button-default uk-button-small" title="Editar usuarios">
                                             <span uk-icon="icon: pencil"></span>
@@ -344,50 +343,95 @@
                                 <spring:message code="session.details.summary"/>
                             </h3>
                         </div>
-                        <div class="uk-card-body uk-text-center">
-                            <div class="group-image-container">
+                        <div class="uk-card-body">
+                            <!-- Imagen del grupo -->
+                            <div class="group-image-container uk-margin-bottom">
                                 <img src="${pageContext.request.contextPath}/images/session/${sessionId}"
                                      alt="Group Image"
-                                     class="group-image"
+                                     class="group-image uk-width-1-1"
                                      onerror="this.src='${pageContext.request.contextPath}/images/logo.png'">
 
-
                                 <c:if test="${isCreator}">
-                                    <div class="image-upload-overlay" onclick="document.getElementById('imageUpload').click();">
-                                        <i class="fas fa-pencil-alt"></i>
+                                    <div class="image-upload-overlay o" onclick="document.getElementById('imageUpload').click();">
+                                        <span class="on-primary-color" uk-icon="icon: pencil"></span>
                                     </div>
                                     <form method="POST" action="${pageContext.request.contextPath}/images/session/${sessionId}"
                                           enctype="multipart/form-data" class="image-upload-form">
                                         <input type="file" name="image" id="imageUpload" onchange="this.form.submit();" accept="image/*"/>
-                                        <input type="submit" value="Submit"/>
                                     </form>
                                 </c:if>
                             </div>
-                            <!-- Estadísticas resumidas -->
-                            <div class="uk-margin-medium-top uk-grid-small uk-child-width-1-2" uk-grid>
-                                <div>
-                                    <div class="uk-card uk-card-body uk-card-small uk-box-shadow-small uk-border-rounded accent-bg-color">
-                                        <span uk-icon="icon: calendar; ratio: 1" class="on-primary-color"></span>
-                                        <h4 class="uk-text-bold uk-margin-remove on-primary-color"><spring:message code="session.stats.events"/></h4>
-                                        <p class="uk-text-large uk-margin-remove on-primary-color"><c:out value="${fn:length(upcomingEvents) + fn:length(pastEvents)}"/></p>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="uk-card uk-card-body uk-card-small uk-box-shadow-small uk-border-rounded accent-bg-color">
-                                        <span uk-icon="icon: users; ratio: 1" class="on-primary-color"></span>
-                                        <h4 class="uk-text-bold uk-margin-remove on-primary-color"><spring:message code="session.stats.players"/></h4>
-                                        <p class="uk-text-large uk-margin-remove on-primary-color"><c:out value="${s_players}"/></p>
-                                    </div>
-                                </div>
-                            </div>
 
-                            <!-- Estado de ocupación -->
-                            <div class="uk-margin-medium-top">
-                                <h4 class="uk-text-bold"><spring:message code="session.details.occupation"/></h4>
-                                <div class="uk-progress uk-margin-small-top">
-                                    <div class="uk-progress-bar" style="width: ${(s_players / s_maxPlayers) * 100}%"></div>
+                            <!-- Información principal -->
+                            <div class="uk-child-width-1-1 uk-text-center" uk-grid>
+                                <div>
+                                    <h4 class="uk-text-bold uk-margin-remove-bottom">${s_name}</h4>
+                                    <p class="uk-text-meta uk-margin-remove-top">
+                                        <span uk-icon="icon: user; ratio: 0.8"></span>
+                                        <c:out value="${creatorEmail}"/>
+                                    </p>
+                                    <div class="uk-label accent-bg-color on-primary-color">
+                                        <c:out value="${s_sport}"/>
+                                    </div>
                                 </div>
-                                <p class="uk-text-bold uk-margin-small-top"><c:out value="${s_players}/${s_maxPlayers}"/></p>
+
+                                <!-- Estadísticas resumidas -->
+                                <div class="uk-margin-medium-top">
+                                    <div class="uk-child-width-1-2 uk-grid-small" uk-grid>
+                                        <div>
+                                            <div class="uk-card uk-card-small uk-box-shadow-small uk-border-rounded accent-bg-color uk-light uk-padding-small">
+                                                <span uk-icon="icon: calendar; ratio: 1"></span>
+                                                <h5 class="uk-margin-remove uk-text-bold"><spring:message code="session.stats.events"/></h5>
+                                                <p class="uk-margin-remove uk-text-large">${fn:length(upcomingEvents) + fn:length(pastEvents)}</p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="uk-card uk-card-small uk-box-shadow-small uk-border-rounded accent-bg-color uk-light uk-padding-small">
+                                                <span uk-icon="icon: users; ratio: 1"></span>
+                                                <h5 class="uk-margin-remove uk-text-bold"><spring:message code="session.stats.players"/></h5>
+                                                <p class="uk-margin-remove uk-text-large"><c:out value="${s_players}"/></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Estado de ocupación -->
+                                <div class="uk-margin-medium-top">
+                                    <h5 class="uk-text-bold uk-margin-small-bottom"><spring:message code="session.details.occupation"/></h5>
+                                    <div class="uk-progress">
+                                        <div class="uk-progress-bar" style="width: ${(s_players / s_maxPlayers) * 100}%"></div>
+                                    </div>
+                                    <p class="uk-text-small uk-margin-small-top uk-margin-remove-bottom uk-text-bold">
+                                        ${s_players}/${s_maxPlayers} <spring:message code="label.players"/>
+                                    </p>
+                                </div>
+
+                                <!-- Acciones rápidas -->
+                                <c:if test="${isUserInSession || isCreator}">
+                                    <div class="uk-margin-medium-top uk-flex uk-flex-center">
+                                        <c:choose>
+                                            <c:when test="${isCreator}">
+                                                <a href="${pageContext.request.contextPath}/session/${sessionId}/events/create"
+                                                   class="uk-button uk-button-primary primary-color primary-color-hover on-primary-color uk-margin-small-right">
+                                                    <span uk-icon="plus"></span> <spring:message code="event.create"/>
+                                                </a>
+                                            </c:when>
+                                            <c:otherwise>
+                                                <!-- Acciones para miembros no creadores -->
+                                                <a href="#" onclick="UIkit.tab(document.querySelector('ul[uk-tab]')).show(0);"
+                                                   class="uk-button uk-button-primary uk-margin-small-right on-primary-color primary-color primary-color-hover">
+                                                    <span uk-icon="calendar"></span> <spring:message code="events.upcoming"/>
+                                                </a>
+                                            </c:otherwise>
+                                        </c:choose>
+
+                                        <!-- Botón para ver estadísticas personales -->
+                                        <a href="#" onclick="UIkit.tab(document.querySelector('ul[uk-tab]')).show(2);"
+                                           class="uk-button uk-button-default">
+                                            <span uk-icon="history"></span> <spring:message code="session.all.stats"/>
+                                        </a>
+                                    </div>
+                                </c:if>
                             </div>
                         </div>
                     </div>
@@ -432,7 +476,7 @@
                                                     <div class="uk-width-auto">
                                                         <form method="post" action="${pageContext.request.contextPath}/session/${sessionId}/request/accept" class="uk-display-inline">
                                                             <input type="hidden" name="userId" value="${invitation.u_id}">
-                                                            <button type="submit" class="uk-button uk-button-small uk-button-primary">
+                                                            <button type="submit" class="uk-button uk-button-small uk-button-primary primary-color primary-color-hover on-primary-color">
                                                                 <span uk-icon="icon: check"></span>
                                                                 <spring:message code="invitations.accept"/>
                                                             </button>
