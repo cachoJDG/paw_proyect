@@ -96,6 +96,11 @@
                             </form>
                         </div>
                     </c:when>
+                    <c:when test="${error =='invalid_token'}">
+                        <div class="uk-alert-danger" uk-alert>
+                            <p><spring:message code="login.form.token.expired"/></p>
+                        </div>
+                    </c:when>
                     <c:otherwise>
                         <div class="uk-alert-danger" uk-alert>
                             <p><spring:message code="login.form.loginError.badCredentials"/></p>

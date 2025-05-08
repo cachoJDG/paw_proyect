@@ -22,6 +22,10 @@ public interface UserService {
 
     Optional<User> findUserByRequestId(UUID requestId);
 
+    void deleteTokenPasswordChange(UUID requestId);
+
+    boolean isTokenValid(UUID requestId);
+
     boolean registerGuest(UUID userId, String rawPassword, long sessionId);
 
     boolean updateUserDetails(UUID id, String password, String firstName, String lastName);

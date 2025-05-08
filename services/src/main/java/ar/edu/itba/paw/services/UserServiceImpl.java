@@ -117,6 +117,23 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void deleteTokenPasswordChange(UUID requestId) {
+        userDao.deleteVerificationRequest(requestId);
+    }
+    @Override
+    public boolean isTokenValid(UUID requestId){
+        Optional<VerifyRequestModel> request = userDao.findVerificationRequest(requestId);
+        if(request.isEmpty()){
+            return false;
+        }
+        String expirationDateString = request.get().getExpirationDate();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS");
+        LocalDateTime expirationDate = LocalDateTime.parse(expirationDateString, formatter);
+
+        return !LocalDateTime.now().isAfter(expirationDate);
+    }
+
+    @Override
     @Transactional
     public boolean registerGuest(UUID userId, String rawPassword,long sessionId) {
 
