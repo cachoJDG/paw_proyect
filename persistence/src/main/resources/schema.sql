@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 CREATE TABLE IF NOT EXISTS user_accounts (
-    u_id UUID PRIMARY KEY DEFAULT,
+    u_id UUID PRIMARY KEY,
     firstname VARCHAR(50),
     lastname VARCHAR(50),
     mail VARCHAR(100) UNIQUE NOT NULL,
