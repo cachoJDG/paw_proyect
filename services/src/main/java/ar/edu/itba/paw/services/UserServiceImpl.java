@@ -58,7 +58,7 @@ public class UserServiceImpl implements UserService {
 
         UUID requestIdUUID = requestId.getRequestId();
 
-        // imprimir el requestIdUUID
+        // TODO: borrar system out
         System.out.println("ES NULL??? Request ID: " + requestIdUUID);
 
         mailService.sendVerifyUserEmail(username, requestIdUUID, locale);
@@ -188,8 +188,10 @@ public class UserServiceImpl implements UserService {
         if (userDao.updatePassword(id, hashed)) {
             User user = userDao.findById(id)
                     .orElseThrow(() -> new IllegalArgumentException("User not found"));
+            String userMail = user.getMail();
+
             Locale locale = Locale.forLanguageTag(user.getU_language());
-            mailService.sendPasswordChangeEmail(user.getMail(), locale);
+            mailService.sendPasswordChangeEmail(userMail, locale);
             return true;
         }
         return false;
@@ -211,6 +213,7 @@ public class UserServiceImpl implements UserService {
         Optional<User> invited = userDao.createInvitedUser( email);
         return invited;
     }
+
     @Override
     public UserStats getFootballStatsByUserId(UUID id){
         return userDao.getFootballStatsByUserId(id);
@@ -233,13 +236,23 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void createTokenPasswordChange(UUID id){
+
+        User user = userDao.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        String userMail = user.getMail();
+
+        String userLanguage = user.getU_language();
+        Locale locale = Locale.forLanguageTag(userLanguage);
+
         VerifyRequestModel requestId = userDao.createVerificationRequest(id);
 
         UUID requestIdUUID = requestId.getRequestId();
 
+        // TODO: borrar system out
         // imprimir el requestIdUUID
         System.out.println("Request ID del forgot password: " + requestIdUUID);
-        //TODO MANDAR MAIL
-        //mailService.sendPasswordChangeEmail(requestIdUUID);
+
+        mailService.sendPasswordResetEmail(userMail, requestIdUUID, locale);
     }
+
 }
