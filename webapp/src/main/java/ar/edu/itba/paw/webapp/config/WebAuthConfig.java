@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.config;
 
 import ar.edu.itba.paw.webapp.auth.CustomAuthenticationFailureHandler;
+import ar.edu.itba.paw.webapp.auth.CustomLoginSuccessHandler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -31,16 +32,18 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     private final UserDetailsService userDetailsService;
     private final PasswordEncoder passwordEncoder;
-
+    private final CustomLoginSuccessHandler customLoginSuccessHandler;
 
     @Value("${spring.security.rememberme.key}")
     private String rememberMeKey;
 
     @Autowired
     public WebAuthConfig(UserDetailsService userDetailsService,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            CustomLoginSuccessHandler customLoginSuccessHandler) {
         this.userDetailsService = userDetailsService;
         this.passwordEncoder = passwordEncoder;
+        this.customLoginSuccessHandler = customLoginSuccessHandler;
     }
 
     @Bean
@@ -59,12 +62,10 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         return new CustomAuthenticationFailureHandler();
     }
 
-
     @Override
     public void configure(AuthenticationManagerBuilder auth) throws Exception {
         auth.userDetailsService(userDetailsService).passwordEncoder(passwordEncoder);
     }
-
 
     // POR LO QUE ENTIENDO DE ESTE SETUP:
 
@@ -80,33 +81,39 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     // /admin que le pide rol ADMIN)
     @Override
     protected void configure(final HttpSecurity http) throws Exception {
-
         HttpSecurity disable = http.userDetailsService(userDetailsService)
                 .sessionManagement()
                 .invalidSessionUrl("/login")
                 .and().authorizeRequests()
                 .antMatchers("/login", "/register", "/register/guest").anonymous()
                 .antMatchers("/verify/**").anonymous()
-                .antMatchers("/session/{id}/events/create").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
-                .antMatchers("/session/{id}/events/{eventId}/assignTeams").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
-                .antMatchers("/session/{id}/events/{eventId}/submitStats").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
-                .antMatchers("/session/{id}/events/{eventId}/submitWinner").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
-                .antMatchers("/session/{id}/events/{eventId}/submitTennisStats").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
-                .antMatchers("/session/{id}/events/**").access("@accessHelper.canAccessSession(authentication.principal.u_id, #id)")
-                .antMatchers("/session/{id}/request/accept","/session/{id}/request/reject").access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
+                .antMatchers("/session/{id}/events/create")
+                .access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
+                .antMatchers("/session/{id}/events/{eventId}/assignTeams")
+                .access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
+                .antMatchers("/session/{id}/events/{eventId}/submitStats")
+                .access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
+                .antMatchers("/session/{id}/events/{eventId}/submitWinner")
+                .access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
+                .antMatchers("/session/{id}/events/{eventId}/submitTennisStats")
+                .access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
+                .antMatchers("/session/{id}/events/**")
+                .access("@accessHelper.canAccessSession(authentication.principal.u_id, #id)")
+                .antMatchers("/session/{id}/request/accept", "/session/{id}/request/reject")
+                .access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
                 .antMatchers("/session/create", "/session/join/**", "/session/*/stats/**").authenticated()
-                .antMatchers("/session/", "/session").permitAll()// por ahora esto esta para que los invitados puedan ver las
+                .antMatchers("/session/", "/session").permitAll()// por ahora esto esta para que los invitados puedan
+                                                                 // ver las
                 .antMatchers("/session/{id:[\\d+]}").permitAll() // y temporalmente unirse a ellas, este tendriamos que
                                                                  // chequear para las privadas como hacemos
                 .antMatchers("/").permitAll()
                 .antMatchers("/**").authenticated()
-
                 .and().formLogin()
                 .loginPage("/login")
                 .failureHandler(authenticationFailureHandler())
+                .successHandler(customLoginSuccessHandler)
                 .usernameParameter("username")
                 .passwordParameter("password")
-                .defaultSuccessUrl("/session/", false)
                 .and().rememberMe()
                 .rememberMeParameter("rememberme")
                 .userDetailsService(userDetailsService)
