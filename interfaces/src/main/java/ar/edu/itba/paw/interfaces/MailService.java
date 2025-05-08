@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.interfaces;
 
-import ar.edu.itba.paw.persistenceinterface.Models.VerifyRequestModel;
-
 import java.sql.Timestamp;
-import java.time.LocalDateTime;
 import java.util.Locale;
 import java.util.UUID;
 

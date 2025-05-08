@@ -5,26 +5,18 @@ import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
-import ar.edu.itba.paw.webapp.utils.WebappUtils;
+import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.PropertyEditorRegistry;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
-import org.springframework.format.FormatterRegistry;
-import org.springframework.format.datetime.standard.DateTimeFormatterRegistrar;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.servlet.http.HttpServletRequest;
-import java.time.LocalDate;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
 @ControllerAdvice
 public class GlobalControllerAdvice {
@@ -40,7 +32,7 @@ public class GlobalControllerAdvice {
 
     @ModelAttribute(value = "loggedUser", binding = false)
     public User injectLoggedUser() {
-        Optional<PawAuthUser> maybeAuth = WebappUtils.getOptionalLoggedUser();
+        Optional<PawAuthUser> maybeAuth = Utils.getOptionalLoggedUser();
         if (maybeAuth.isEmpty()) {
             return null;
         }
@@ -49,7 +41,7 @@ public class GlobalControllerAdvice {
 
     @ModelAttribute(value = "isLoggedIn", binding = false)
     public boolean injectIsLoggedIn() {
-        return WebappUtils.getOptionalLoggedUser().isPresent();
+        return Utils.getOptionalLoggedUser().isPresent();
     }
 
     @ModelAttribute(value ="currentLocale", binding = false)

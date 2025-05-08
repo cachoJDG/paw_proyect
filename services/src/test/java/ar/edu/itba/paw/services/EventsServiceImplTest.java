@@ -69,7 +69,7 @@ public class EventsServiceImplTest {
         );
     }
 
-//    Todo pasa que ya no resive mas sports ahora recibe un session id
+
 //    @Test
 //    public void testBuildTeamAssignment() {
 //        // 1. SETUP

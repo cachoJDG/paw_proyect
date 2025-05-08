@@ -1,7 +1,5 @@
 package ar.edu.itba.paw.webapp.utils;
 
-import javax.servlet.http.HttpSession;
-
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.form.stats.FStatsFormList;
@@ -11,20 +9,19 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.servlet.ModelAndView;
 
 import java.util.*;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-public final class WebappUtils {
+public final class Utils {
 
     public static PawAuthUser getLoggedUser() {
 
         return (PawAuthUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 
-    private WebappUtils() {}
+    private Utils() {}
 
     /// TODO, no entendi del todo el supplier. MI IDEA ES QUE CADA VEZ QUE HAGO GET ME HAGA UN
     /// OBJETO NUEVO, pero no se si esta bien hecho
@@ -56,6 +53,8 @@ public final class WebappUtils {
     }
 
 
+
+    ///TODO esto no usarlo y que me devuelva algo mas simple y mapearlo directamente
     public static Function<List<String>, Map<Integer,List<UUID>>> getTeamsMapper() {
         return teams -> {
             Map<Integer, List<UUID>> map = new HashMap<>();

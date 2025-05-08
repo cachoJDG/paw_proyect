@@ -4,7 +4,7 @@ import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.UserStats;
 import ar.edu.itba.paw.models.UserTennisStats;
-import ar.edu.itba.paw.persistenceinterface.Models.VerifyRequestModel;
+import ar.edu.itba.paw.models.VerifyRequestModel;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;

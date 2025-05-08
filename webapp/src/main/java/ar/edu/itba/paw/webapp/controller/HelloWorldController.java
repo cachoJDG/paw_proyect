@@ -1,31 +1,23 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.interfaces.MailService;
-import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 
-import ar.edu.itba.paw.webapp.form.user.PasswordForm;
 import ar.edu.itba.paw.webapp.form.user.UserDetailsForm;
 import ar.edu.itba.paw.webapp.form.user.UserForm;
 import ar.edu.itba.paw.webapp.form.user.UserGuestForm;
-import ar.edu.itba.paw.webapp.utils.WebappUtils;
+import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
-import java.util.Locale;
-import java.util.Optional;
 import java.util.UUID;
 
 @Controller
@@ -110,7 +102,7 @@ public class HelloWorldController {
         }
 
         userService.registerGuest(form.getUserId(), form.getPassword().getPassword(),form.getSessionId());
-        WebappUtils.customLogin(form.getEmail(), form.getPassword().getPassword(), authenticationManager);
+        Utils.customLogin(form.getEmail(), form.getPassword().getPassword(), authenticationManager);
 
         return new ModelAndView("redirect:/session/" + form.getSessionId() + "/events/");
     }

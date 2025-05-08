@@ -3,7 +3,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SchedulingService;
-import ar.edu.itba.paw.persistenceinterface.Models.VerifyRequestModel;
+import ar.edu.itba.paw.models.VerifyRequestModel;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,28 +1,23 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
-import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 import ar.edu.itba.paw.webapp.form.FilterForm;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
 import ar.edu.itba.paw.webapp.form.user.UserInvitationForm;
-import ar.edu.itba.paw.webapp.utils.WebappUtils;
+import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
-import org.springframework.util.StringUtils;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
-import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
-import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -59,7 +54,7 @@ public class SessionController {
         int pageJ = filterForm.getPageJoinedOrDefault();
         int sizeJ = filterForm.getSizeJoinedOrDefault();
 
-        Optional<PawAuthUser> loggedUser = WebappUtils.getOptionalLoggedUser();
+        Optional<PawAuthUser> loggedUser = Utils.getOptionalLoggedUser();
         List<SessionDetails> sessions;
 
         String location = filterForm.getLocation();
@@ -151,7 +146,7 @@ public class SessionController {
         }
 
         Optional<Session> s = sessionService.createSession(
-                WebappUtils.getLoggedUser().getU_id(),
+                Utils.getLoggedUser().getU_id(),
                 form.getDescription(),
                 form.getLocation(),
                 form.getSport(),
@@ -163,7 +158,7 @@ public class SessionController {
             throw new RuntimeException("Session creation failed");
         }
 
-        sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), s.get().getS_id());
+        sessionService.joinSession(Utils.getLoggedUser().getU_id(), s.get().getS_id());
         return s
                 .map(v -> new ModelAndView("redirect:/session/" + v.getS_id() + "/events/"))
                 .orElseGet(() -> createForm(form));
@@ -174,7 +169,7 @@ public class SessionController {
                                     RedirectAttributes redirectAttributes) {
 
         // Should work with Exceptions!
-        sessionService.joinSession(WebappUtils.getLoggedUser().getU_id(), sessionId);
+        sessionService.joinSession(Utils.getLoggedUser().getU_id(), sessionId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
@@ -276,7 +271,7 @@ public class SessionController {
 
     @RequestMapping(value = "/{sessionId}/join-from-email", method = RequestMethod.GET)
     public ModelAndView joinFromEmail(@PathVariable("sessionId") final long sessionId) {
-        UUID userId = WebappUtils.getLoggedUser().getU_id();
+        UUID userId = Utils.getLoggedUser().getU_id();
         sessionService.joinSession(userId, sessionId);
         return new ModelAndView("redirect:/session/");
     }

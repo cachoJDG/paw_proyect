@@ -19,7 +19,7 @@ public class FootballDatabaseHelper extends SportsDatabaseHelper{
                     }
                 },
                 (rs, rowNum) -> {
-                    /// TODO, esto es medio horrible el try catch, pero no encontre
+                    /// TODO PREGUNTAR, esto es medio horrible el try catch, pero no encontre
                     /// otra manera de poder mandar la excepcion base de SQL, xq sino tengo que tirar
                     /// una runntime exception que no me da buena info de cual es el error
                     try {

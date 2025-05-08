@@ -2,13 +2,11 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
-import ar.edu.itba.paw.webapp.utils.WebappUtils;
+import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -34,7 +32,7 @@ public class RequestsController {
 
     @RequestMapping(value = "/join",method = RequestMethod.POST)
     public ModelAndView requestJoin(@PathVariable long sessionId) {
-        PawAuthUser authUser = WebappUtils.getLoggedUser();
+        PawAuthUser authUser = Utils.getLoggedUser();
         LOGGER.info("Request to join session {}, by user {}",sessionId, userService.findUserById(authUser.getU_id()).get().getMail());
         requestsService.requestJoin(sessionId, authUser.getU_id());
         return new ModelAndView("redirect:/session/");

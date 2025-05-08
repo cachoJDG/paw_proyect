@@ -7,7 +7,7 @@ import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
 
 import ar.edu.itba.paw.webapp.form.*;
 import ar.edu.itba.paw.webapp.form.stats.*;
-import ar.edu.itba.paw.webapp.utils.WebappUtils;
+import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -107,7 +107,7 @@ public class EventsController {
         /// TODO, Se que gago hizo el GlobalControllerAdvice que ya le inyecta el logged User, pero no se
         /// Como agarrarlo desde aca para pasarselo a la funcion de service
 
-        eventsService.duplicateEvent(eventId, form.getScheduledAtAsTimestamp(), sessionId, WebappUtils.getLoggedUser().getU_id());
+        eventsService.duplicateEvent(eventId, form.getScheduledAtAsTimestamp(), sessionId, Utils.getLoggedUser().getU_id());
         return new ModelAndView("redirect:/session/"
                 + sessionId
                 + "/events/?page="
@@ -157,7 +157,7 @@ public class EventsController {
     }
 
     private Optional<PawAuthUser> getPawAuthUser(long sessionId, ModelAndView mav) {
-        Optional<PawAuthUser> authOpt = WebappUtils.getOptionalLoggedUser();
+        Optional<PawAuthUser> authOpt = Utils.getOptionalLoggedUser();
         authOpt.ifPresent(auth -> {
             UUID userId = auth.getU_id();
             User creator = sessionService.getSessionCreator(sessionId);
@@ -196,10 +196,10 @@ public class EventsController {
         mav.addObject("eventId", eventId);
 
 
-
-        /// TODO tengo entendido que lo que no podes hacer es con algo que te trae el service llamar a otro service
+        ///TODO PREGUNTAR mandar mail por esto
+        /// tengo entendido que lo que no podes hacer es con algo que te trae el service llamar a otro service
         /// Pero aca estoy llamando a un metodo de webappUtils asi que esperaria que este bien
-        mav.addObject("statsFormList", WebappUtils.getHelperMap().get(s.getSport()).get());
+        mav.addObject("statsFormList", Utils.getHelperMap().get(s.getSport()).get());
         //Map<Integer,List<UserWithStats<? extends EventStat>>> teams = eventsService.getTeamsWithStats(eventId,sessionId);
         TeamsWithStats t = eventsService.getTeamsWithStats(eventId,sessionId);
         mav.addObject("team1", t.getTeam(1));
@@ -218,7 +218,7 @@ public class EventsController {
                 .addObject("eventId",   eventId);
 
 
-        Optional<PawAuthUser> loggedUserOpt = WebappUtils.getOptionalLoggedUser();
+        Optional<PawAuthUser> loggedUserOpt = Utils.getOptionalLoggedUser();
         TeamAssignment ta = null;
         TeamAssignment taWithTeams = null;
         mav.addObject("addParticipantsForm", new AddParticipantsForm());
@@ -274,7 +274,7 @@ public class EventsController {
     @RequestMapping(value = "/{eventId}/join", method = RequestMethod.POST)
     public ModelAndView joinTeam(@PathVariable long eventId, @PathVariable String sessionId, @RequestParam Sports sport){
         ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/events/");
-        eventsService.addUserToEvent(eventId, WebappUtils.getLoggedUser().getU_id(), sport);
+        eventsService.addUserToEvent(eventId, Utils.getLoggedUser().getU_id(), sport);
         return mav;
     }
 
@@ -329,7 +329,7 @@ public class EventsController {
         Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
         if (detailsOpt.isPresent()) {
             Session session = detailsOpt.get().getSession();
-            eventsService.saveTeams(eventId, assignments, WebappUtils.getTeamsMapper(), session.getSport());
+            eventsService.saveTeams(eventId, assignments, Utils.getTeamsMapper(), session.getSport());
         }
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/assignTeams");
@@ -372,7 +372,7 @@ public class EventsController {
                 mav.addObject("errorMessage", "Invalid event date format.");
                 return mav;
             }
-            Optional<Events> e = eventsService.createEvents(sessionId,WebappUtils.getLoggedUser().getU_id(), eventTimestamp, form.getLocation(), form.getMax_participants(),
+            Optional<Events> e = eventsService.createEvents(sessionId, Utils.getLoggedUser().getU_id(), eventTimestamp, form.getLocation(), form.getMax_participants(),
                     NO_WINNERS);
             LOGGER.info("Created event for session {} with id {}", sessionId, e.get().getEv_id());
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");
@@ -404,7 +404,7 @@ public class EventsController {
     }
 
 
-    /// TODO hay que ver si es logica en el controller. yo al service no le puedo
+    /// TODO PREGUNTAR MANDAR MAIL hay que ver si es logica en el controller. yo al service no le puedo
     /// pasar UN FORMULARIO ESO SEGURO. pero si tengo una lista, de alguna manera la tengo que iterar
     /// para pasarle algo con sentido al service. pero no me gusta tener que iterar en el controller tampoco.
     private List<FootballEventStat> toModelList(FStatsFormList form, long eventId) {

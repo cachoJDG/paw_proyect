@@ -3,7 +3,7 @@ package ar.edu.itba.paw.persistenceinterface;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserStats;
 import ar.edu.itba.paw.models.UserTennisStats;
-import ar.edu.itba.paw.persistenceinterface.Models.VerifyRequestModel;
+import ar.edu.itba.paw.models.VerifyRequestModel;
 
 import java.util.List;
 import java.util.Optional;

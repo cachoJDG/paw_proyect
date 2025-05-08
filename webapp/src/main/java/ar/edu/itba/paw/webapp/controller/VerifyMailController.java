@@ -39,7 +39,7 @@ public class VerifyMailController {
     }
 
 
-    /// TODO esto deberia ser un POST pero no se como acceder con una URL
+    /// TODO PREGUNTAR  esto deberia ser un POST pero no se como acceder con una URL
     @RequestMapping(value = "/email/{requestId}")
     public ModelAndView verifyEmail(@PathVariable UUID requestId){
         ModelAndView mav = new ModelAndView("verifyMailSuccess");
