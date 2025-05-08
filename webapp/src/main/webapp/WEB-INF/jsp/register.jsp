@@ -43,6 +43,11 @@
                             <c:url value="/register" var="postPath" />
                             <form:form modelAttribute="registerForm" action="${postPath}" method="post">
 
+                                <c:if test="${not empty error}">
+                                    <div class="uk-alert-danger" uk-alert>
+                                        <spring:message code="${error}" />
+                                    </div>
+                                </c:if>
                                 <form:errors cssClass="form-error global-error" element="div" />
 
                                 <input type="hidden" name="sessionId" value="${param.sessionId}" />

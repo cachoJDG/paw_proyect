@@ -1,7 +1,9 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
+
 
 import ar.edu.itba.paw.webapp.form.user.UserDetailsForm;
 import ar.edu.itba.paw.webapp.form.user.UserForm;
@@ -132,6 +134,17 @@ public class LoginController {
     @ResponseStatus(code = HttpStatus.NOT_FOUND)
     public ModelAndView my404() {
         return new ModelAndView("error/404");
+    }
+
+    @ExceptionHandler(UserExistsException.class)
+    public ModelAndView handleUserExistsException(UserExistsException ex) {
+        ModelAndView mav = new ModelAndView("register");
+        UserForm form = new UserForm();
+        form.setUsername(ex.getEmail());
+        mav.addObject("registerForm", form);
+        mav.addObject("error", "user.exists");
+        LOGGER.warn("Attempted to create account with existing email: {}", ex.getEmail());
+        return mav;
     }
 
 }
