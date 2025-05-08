@@ -22,12 +22,10 @@ import java.util.UUID;
 public class VerifyMailController {
     private static final Logger LOGGER = LoggerFactory.getLogger(VerifyMailController.class);
     private final UserService userService;
-    private final AuthenticationManager authenticationManager;
 
     @Autowired
-    public VerifyMailController(final UserService userService, final AuthenticationManager authenticationManager) {
+    public VerifyMailController(final UserService userService) {
         this.userService = userService;
-        this.authenticationManager = authenticationManager;
     }
 
     @RequestMapping(value = "/email", method = RequestMethod.GET)
@@ -74,18 +72,21 @@ public class VerifyMailController {
 
     @RequestMapping(value = "/changePassword/{requestId}/send", method = RequestMethod.POST)
     public ModelAndView changePasswordSent(@PathVariable UUID requestId, @ModelAttribute ("passwordForm") PasswordForm passwordForm,final BindingResult errors) {
-        if(errors.hasErrors()){
+        if (errors.hasErrors()){
             return changePassword(requestId, passwordForm);
         }
         ModelAndView mav = new ModelAndView("redirect:/login");
+
         if (!userService.isTokenValid(requestId)) {
             userService.deleteTokenPasswordChange(requestId);
             return new ModelAndView("redirect:/login?error=invalid_token");
         }
+
         Optional<User> user = userService.findUserByRequestId(requestId);
         if(user.isEmpty()){
             return mav;
         }
+
         if (passwordForm.getPassword().equals(passwordForm.getRepeatPassword())) {
             userService.updatePassword(user.get().getU_id(), passwordForm.getPassword());
             userService.deleteTokenPasswordChange(requestId);

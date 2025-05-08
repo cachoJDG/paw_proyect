@@ -58,11 +58,7 @@ public class UserServiceImpl implements UserService {
 
         UUID requestIdUUID = requestId.getRequestId();
 
-        // TODO: borrar system out
-        System.out.println("ES NULL??? Request ID: " + requestIdUUID);
-
         mailService.sendVerifyUserEmail(username, requestIdUUID, locale);
-
         return u;
     }
 
@@ -247,10 +243,6 @@ public class UserServiceImpl implements UserService {
         VerifyRequestModel requestId = userDao.createVerificationRequest(id);
 
         UUID requestIdUUID = requestId.getRequestId();
-
-        // TODO: borrar system out
-        // imprimir el requestIdUUID
-        System.out.println("Request ID del forgot password: " + requestIdUUID);
 
         mailService.sendPasswordResetEmail(userMail, requestIdUUID, locale);
     }
