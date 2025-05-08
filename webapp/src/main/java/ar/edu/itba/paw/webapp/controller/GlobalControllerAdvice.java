@@ -28,14 +28,13 @@ public class GlobalControllerAdvice {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(GlobalControllerAdvice.class);
     private final UserService userService;
+    private final MessageSource messageSource;
 
-    @Autowired
-    public GlobalControllerAdvice(UserService userService) {
+    public GlobalControllerAdvice(UserService userService,
+                                  MessageSource messageSource) {
         this.userService = userService;
+        this.messageSource = messageSource;
     }
-
-    @Autowired
-    private MessageSource messageSource;
 
 
 
@@ -59,10 +58,27 @@ public class GlobalControllerAdvice {
     }
 
 
+//    @ExceptionHandler(ParticipantLimitExceededException.class)
+//    public ModelAndView handleParticipantLimit( ParticipantLimitExceededException ex, @PathVariable String sessionId, @PathVariable long eventId) {
+//        return new ModelAndView("redirect:/session/" + sessionId
+//                + "/events/" + eventId + "/assignTeams?error=participant.limit");
+//    }
+
     @ExceptionHandler(ParticipantLimitExceededException.class)
-    public ModelAndView handleParticipantLimit( ParticipantLimitExceededException ex, @PathVariable String sessionId, @PathVariable long eventId) {
-        return new ModelAndView("redirect:/session/" + sessionId
-                + "/events/" + eventId + "/assignTeams?error=participant.limit");
+    public ModelAndView handleParticipantLimit(
+            ParticipantLimitExceededException ex,
+            HttpServletRequest request) {
+
+        @SuppressWarnings("unchecked")
+        Map<String, String> pathVars = (Map<String, String>)
+                request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
+
+        String sessionId = pathVars.get("sessionId");
+        String eventId   = pathVars.get("eventId");
+
+        return new ModelAndView("redirect:/session/"
+                + sessionId + "/events/"
+                + eventId  + "/assignTeams?error=participant.limit");
     }
 
     @ExceptionHandler(SessionFullException.class)
