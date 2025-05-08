@@ -245,7 +245,7 @@ public class SessionDaoImpl implements SessionDao {
         String sql = String.format("SELECT * FROM %s WHERE s_id = ?", tableName);
 
         return jdbcTemplate.query(sql, new Object[] { sessionId },
-                (rs, rowNum) -> helper.getSessionStats().apply(rs, rowNum));
+                (rs, rowNum) -> helper.getSessionStats().mapRow(rs, rowNum));
     }
 
     @Override
@@ -259,7 +259,7 @@ public class SessionDaoImpl implements SessionDao {
         return jdbcTemplate.query(sql, new Object[] { sessionId },
                 (rs, rowNum) -> new UserWithSessionStats<SessionStats>(
                         PersistanceUtils.getUserFromRs(rs, rowNum),
-                        helper.getSessionStats().apply(rs, rowNum)));
+                        helper.getSessionStats().mapRow(rs, rowNum)));
     }
 
     @Deprecated

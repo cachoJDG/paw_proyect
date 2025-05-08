@@ -173,7 +173,7 @@ public class EventsDaoImpl implements EventsDao {
                     ps.setLong(1, eventId);
                     ps.setObject(2, userId);
                 },
-                (rs, rowNum) -> helper.getEventStat().apply(rs,rowNum)
+                (rs, rowNum) -> helper.getEventStat().mapRow(rs,rowNum)
         );
         return !events.isEmpty();
 
@@ -285,9 +285,7 @@ public class EventsDaoImpl implements EventsDao {
     public List<User> getEventParticipants(long eventId, long sessionId, Sports sport) {
         SportsDatabaseHelper helper = sportsHelperMap.get(sport);
         String sql = String.format("SELECT ua.u_id, ua.firstname, ua.lastname, ua.mail, ua.password, ua.u_language, ua.image_id, ua.is_guest,ua.is_verified FROM %s es JOIN user_accounts ua ON es.u_id = ua.u_id WHERE es.ev_id = ?",helper.getEventStatTableName());
-        return jdbcTemplate.query(sql,new Object[]{eventId},(rs,rn) -> {
-            return PersistanceUtils.getUserFromRs(rs,rn);
-        });
+        return jdbcTemplate.query(sql,new Object[]{eventId}, PersistanceUtils::getUserFromRs);
     }
 
 
@@ -303,7 +301,7 @@ public class EventsDaoImpl implements EventsDao {
                 },
                 (rs, rowNum) -> new UserWithStats<EventStat>(
                         PersistanceUtils.getUserFromRs(rs, rowNum),
-                        helper.getEventStat().apply(rs,rowNum))
+                        helper.getEventStat().mapRow(rs,rowNum))
 
         );
     }
@@ -631,7 +629,7 @@ public class EventsDaoImpl implements EventsDao {
 
             User user = PersistanceUtils.getUserFromRs(rs, rowNum);
 
-            EventStat stat = helper.getEventStat().apply(rs,rowNum);
+            EventStat stat = helper.getEventStat().mapRow(rs,rowNum);
 
 
 
