@@ -17,7 +17,7 @@ public class SaveTeamsForm {
     @NotEmpty
     private List<@NotNull UUID> team2 = new ArrayList<>();
 
-    @NotEmpty
+
     private List<@NotNull UUID> unasigned = new ArrayList<>();
 
     public List<UUID> getUnasigned() {

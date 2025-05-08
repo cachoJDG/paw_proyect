@@ -363,7 +363,7 @@
     <!-- Save Form -->
     <div id="saveContainer" class="button-container">
         <c:url value="/session/${sessionId}/events/${eventId}/saveTeams" var="savePath"/>
-        <form:form id="saveForm" method="post" action="${savePath}">
+        <form:form id="saveForm" modelAttribute="assignments" method="post" action="${savePath}">
             <button type="button" onclick="saveTeams()" class="details-btn save-btn">
                 ✅ <spring:message code="event.assign.teams.saveChanges"/>
             </button>
@@ -409,23 +409,45 @@
 
     function saveTeams() {
         const form = document.getElementById("saveForm");
-        // Limpiar inputs previos
-        form.querySelectorAll("input[name='assignments']").forEach(el => el.remove());
-        const teams = ["team1", "team2", "unassigned"];
-        // Mapeo: Unassigned = 0, Team 1 = 1, Team 2 = 2
-        const teamMapping = { "unassigned": "0", "team1": "1", "team2": "2" };
-        teams.forEach(team => {
-            const container = document.getElementById(team);
-            const participants = container.querySelectorAll(".participant");
-            participants.forEach(p => {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = "assignments";
-                input.value = p.dataset.id + ":" + teamMapping[team];
-                form.appendChild(input);
-            });
+
+        // Clear previous inputs
+        form.querySelectorAll("input[type='hidden']").forEach(el => el.remove());
+
+        // Get participants from each team container
+        const team1Container = document.getElementById("team1");
+        const team2Container = document.getElementById("team2");
+        const unassignedContainer = document.getElementById("unassigned");
+
+        // Add team1 participants
+        const team1Participants = team1Container.querySelectorAll(".participant");
+        team1Participants.forEach(p => {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = "team1";
+            input.value = p.dataset.id;
+            form.appendChild(input);
         });
-        [...form.querySelectorAll("input[name='assignments']")].forEach(i => console.log(i.value));
+
+        // Add team2 participants
+        const team2Participants = team2Container.querySelectorAll(".participant");
+        team2Participants.forEach(p => {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = "team2";
+            input.value = p.dataset.id;
+            form.appendChild(input);
+        });
+
+        // Add unassigned participants
+        const unassignedParticipants = unassignedContainer.querySelectorAll(".participant");
+        unassignedParticipants.forEach(p => {
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = "unasigned";  // Note: match the Java field name
+            input.value = p.dataset.id;
+            form.appendChild(input);
+        });
+
         showLoading();
         form.submit();
     }
