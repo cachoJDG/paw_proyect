@@ -7,6 +7,7 @@ import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
 
 import ar.edu.itba.paw.webapp.form.*;
 import ar.edu.itba.paw.webapp.form.stats.*;
+import ar.edu.itba.paw.webapp.form.user.SaveTeamsForm;
 import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -210,7 +211,9 @@ public class EventsController {
 
     @RequestMapping(value = "/{eventId}/assignTeams", method = RequestMethod.GET)
     public ModelAndView assignTeams(@PathVariable long sessionId,
-                                    @PathVariable long eventId) {
+                                    @PathVariable long eventId,
+                                    @ModelAttribute("assignments") final SaveTeamsForm form
+    ) {
 
         ModelAndView mav = new ModelAndView("events/TeamAssignment")
                 .addObject("sessionId", sessionId)
@@ -323,14 +326,14 @@ public class EventsController {
 
     @RequestMapping(value = "/{eventId}/saveTeams", method = RequestMethod.POST)
     public ModelAndView saveTeams(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
-            @RequestParam("assignments") List<String> assignments) {
+            @Valid @ModelAttribute("assignments") SaveTeamsForm assignments, final BindingResult errors) {
 
-        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
-        if (detailsOpt.isPresent()) {
-            Session session = detailsOpt.get().getSession();
-            eventsService.saveTeams(eventId, assignments, Utils.getTeamsMapper(), session.getSport());
+        if(errors.hasErrors()) {
+            return assignTeams(sessionId, eventId,assignments);
         }
 
+
+        eventsService.saveTeams(eventId,sessionId,assignments.toMap());
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/assignTeams");
     }
 
