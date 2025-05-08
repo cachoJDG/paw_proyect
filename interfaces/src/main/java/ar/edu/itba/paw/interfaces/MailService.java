@@ -18,6 +18,8 @@ public interface MailService {
 
         void sendPasswordChangeEmail(String to, Locale locale);
 
+        void sendPasswordResetEmail(String to, UUID requestId, Locale locale);
+
         void sendExistingUserInvitationEmail(String to, String creatorName, String groupName,
                         String sport, String location, int maxPlayers, Long sessionId, Locale locale);
 
