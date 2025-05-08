@@ -73,6 +73,7 @@ public class SessionController {
         String startDate = filterForm.getStartDate();
         String endDate = filterForm.getEndDate();
         boolean joinedGroups = Boolean.TRUE.equals(filterForm.getJoinedGroups());
+        boolean isMyGroups = Boolean.TRUE.equals(filterForm.getMyGroups());
         boolean isPrivate = Boolean.TRUE.equals(filterForm.getIsPrivate());
         String sport = filterForm.getSport();
 
@@ -87,7 +88,7 @@ public class SessionController {
 
             long totalCount = sessionService.countFilteredSessions(
                     location, groupName, startDate, endDate,
-                    uId, joinedGroups, false, isPrivate, sport);
+                    uId, joinedGroups, isMyGroups, isPrivate, sport);
             int totalPages = (int) Math.ceil((double) totalCount / pageSize);
 
             mav.addObject("totalPages", totalPages);
@@ -95,7 +96,7 @@ public class SessionController {
 
             sessions = sessionService.getFilteredSessions(
                     location, groupName, startDate, endDate,
-                    uId, joinedGroups, false, isPrivate,sport,
+                    uId, joinedGroups, isMyGroups, isPrivate,sport,
                     pageNumber, pageSize);
             // MY GROUPS
             List<SessionDetails> myGroups = sessionService.getFilteredSessions(
