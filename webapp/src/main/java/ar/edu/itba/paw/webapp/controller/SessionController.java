@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
+import ar.edu.itba.paw.webapp.exception.InvalidPageException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
@@ -42,17 +43,27 @@ public class SessionController {
     }
 
     @RequestMapping(method = RequestMethod.GET)
-    public ModelAndView allSessions(@Valid @ModelAttribute("filterForm") final FilterForm filterForm) {
+    public ModelAndView allSessions(@Valid @ModelAttribute("filterForm") final FilterForm filterForm, BindingResult bindingResult) {
 
         final ModelAndView mav = new ModelAndView("session/allSessions");
         mav.addObject("filterForm", filterForm);
 
         int pageNumber = filterForm.getPageOrDefault();
-        int pageSize = filterForm.getSizeOrDefault();
+        int pageSize = filterForm.getPageSizeOrDefault();
         int pageMy = filterForm.getPageMyOrDefault();
-        int sizeMy = filterForm.getSizeMyOrDefault();
         int pageJ = filterForm.getPageJoinedOrDefault();
-        int sizeJ = filterForm.getSizeJoinedOrDefault();
+
+        Integer errorPageNumber = null;
+        if (bindingResult.hasFieldErrors("page")) {
+            errorPageNumber = filterForm.getPage();
+        } else if (bindingResult.hasFieldErrors("pageMy")) {
+            errorPageNumber = filterForm.getPageMy();
+        } else if (bindingResult.hasFieldErrors("pageJoined")) {
+            errorPageNumber = filterForm.getPageJoined();
+        }
+        if (errorPageNumber != null) {
+            throw new InvalidPageException(errorPageNumber);
+        }
 
         Optional<PawAuthUser> loggedUser = Utils.getOptionalLoggedUser();
         List<SessionDetails> sessions;
@@ -80,6 +91,7 @@ public class SessionController {
             int totalPages = (int) Math.ceil((double) totalCount / pageSize);
 
             mav.addObject("totalPages", totalPages);
+            mav.addObject("pageSize", pageSize);
 
             sessions = sessionService.getFilteredSessions(
                     location, groupName, startDate, endDate,
@@ -87,19 +99,19 @@ public class SessionController {
                     pageNumber, pageSize);
             // MY GROUPS
             List<SessionDetails> myGroups = sessionService.getFilteredSessions(
-                    null, null, null, null, uId, false, true, false, null ,pageMy, sizeMy);
+                    null, null, null, null, uId, false, true, false, null ,pageMy, pageSize);
             mav.addObject("myGroups", myGroups);
             mav.addObject("pageMy", pageMy);
-            mav.addObject("sizeMy", sizeMy);
-            mav.addObject("hasNextMy", myGroups.size() >= sizeMy);
+//            mav.addObject("sizeMy", sizeMy);
+            mav.addObject("hasNextMy", myGroups.size() >= pageSize);
 
             // JOINED GROUPS
             List<SessionDetails> joined = sessionService.getFilteredSessions(
-                    null, null, null, null, uId, true, false, false,null, pageJ, sizeJ);
+                    null, null, null, null, uId, true, false, false,null, pageJ, pageSize);
             mav.addObject("myJoinedGroups", joined);
             mav.addObject("pageJoined", pageJ);
-            mav.addObject("sizeJoined", sizeJ);
-            mav.addObject("hasNextJoined", joined.size() >= sizeJ);
+//            mav.addObject("sizeJoined", sizeJ);
+            mav.addObject("hasNextJoined", joined.size() >= pageSize);
 
         } else {
             mav.addObject("userSessions", Collections.emptyList());
@@ -137,7 +149,7 @@ public class SessionController {
         if (errors.hasErrors()) {
             // 1) Creamos un FilterForm con valores por defecto
             FilterForm filterForm = new FilterForm();
-            ModelAndView mav = allSessions(filterForm);
+            ModelAndView mav = allSessions(filterForm, errors);
             // Reemplazamos el createForm con el form que vino
             mav.addObject("sessionCreateForm", form);
             // Forzamos apertura de modal

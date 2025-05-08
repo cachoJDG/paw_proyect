@@ -21,15 +21,15 @@ import javax.validation.Valid;
 import java.util.UUID;
 
 @Controller
-public class HelloWorldController {
+public class LoginController {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(HelloWorldController.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(LoginController.class);
 
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
 
     @Autowired
-    public HelloWorldController(final UserService userService, final AuthenticationManager authenticationManager) {
+    public LoginController(final UserService userService, final AuthenticationManager authenticationManager) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
     }

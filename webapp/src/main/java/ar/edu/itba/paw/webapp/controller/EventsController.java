@@ -459,15 +459,15 @@ public class EventsController {
         return statsModels;
     }
 
-    @ExceptionHandler(ParticipantLimitExceededException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ModelAndView handleParticipantLimit(
-            ParticipantLimitExceededException ex,
-            @PathVariable String sessionId,
-            @PathVariable long eventId) {
-        return new ModelAndView("redirect:/session/" + sessionId
-                + "/events/" + eventId + "/assignTeams?error=participant.limit");
-    }
+//    @ExceptionHandler(ParticipantLimitExceededException.class)
+//    @ResponseStatus(HttpStatus.BAD_REQUEST)
+//    public ModelAndView handleParticipantLimit(
+//            ParticipantLimitExceededException ex,
+//            @PathVariable String sessionId,
+//            @PathVariable long eventId) {
+//        return new ModelAndView("redirect:/session/" + sessionId
+//                + "/events/" + eventId + "/assignTeams?error=participant.limit");
+//    }
 
 
 
