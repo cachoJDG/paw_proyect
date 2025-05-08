@@ -54,11 +54,11 @@ public class VerifyMailController {
         return new ModelAndView("redirect:/verify/email?email=" + email);
     }
 
-    @RequestMapping(value = "/changePassword", method = RequestMethod.POST) //MANDA EL MAIL CON EL TOKEN
+    @RequestMapping(value = "/changePassword", method = RequestMethod.POST)
     public ModelAndView changePassword(@RequestParam("email") String email) {
         Optional<User> user = userService.findUserByEmail(email);
         //CREO LA ENTRADA EN LA BASE DE DATOS
-        //TODO MANDAR MAIL NICO
+
         user.ifPresent(value -> userService.createTokenPasswordChange(value.getU_id()));
         return new ModelAndView("redirect:/login");
     }

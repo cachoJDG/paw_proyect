@@ -25,9 +25,6 @@ public final class Utils {
 
 
 
-
-
-
     public static Optional<PawAuthUser> getOptionalLoggedUser() {
         var context = SecurityContextHolder.getContext();
         if (context == null) return Optional.empty();
@@ -42,7 +39,6 @@ public final class Utils {
             return Optional.empty();
         }
     }
-
 
 
     ///TODO esto no usarlo y que me devuelva algo mas simple y mapearlo directamente
