@@ -3,38 +3,38 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${statsTitle}">Event Statistics</title>
+    <title th:text="${statsTitle}"></title>
     <style th:utext="${emailCss}"></style>
 </head>
 
 <body>
     <div class="container">
         <div class="header">
-            <h1 th:text="${statsTitle}">Event Statistics</h1>
+            <h1 th:text="${statsTitle}"></h1>
         </div>
 
         <div class="content">
-            <p><span th:text="${statsGreeting}">Hello competitor@mail.com,</span></p>
+            <p><span th:text="${statsGreeting}"></span></p>
 
-            <p th:text="${statsIntro}">Here are the statistics for the match you participated in:</p>
+            <p th:text="${statsIntro}"></p>
             <div class="highlight">
-                <p><strong th:text="${statsEventLocation}">Event location: </strong></p>
-                <p><strong th:text="${statsTotalParticipants}">Total Participants: 0</strong></p>
+                <p><strong th:text="${statsEventLocation}"> </strong></p>
+                <p><strong th:text="${statsTotalParticipants}"></strong></p>
             </div>
 
-            <p th:text="${statsViewDashboard}">You can view more detailed statistics through your dashboard.</p>
+            <p th:text="${statsViewDashboard}"></p>
 
             <div class="button-container">
                 <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button"
-                   th:text="${newEventViewEventsButton}">View Matches</a>
+                   th:text="${newEventViewEventsButton}"></a>
             </div>
 
-            <p th:text="${statsTeam}">The ST&M Team</p>
+            <p th:text="${statsTeam}"></p>
 
         </div>
 
         <div class="footer">
-            <p th:text="${statsFooter}">This is an automated message, please do not reply to this email.</p>
+            <p th:text="${statsFooter}"></p>
         </div>
     </div>
 </body>

@@ -31,7 +31,6 @@ public class CustomLoginSuccessHandler implements AuthenticationSuccessHandler {
         User user = userService.findUserByUsername(username).orElse(null);
 
         if (user != null && user.getU_language() != null) {
-            // Convert the stored language to Locale
             Locale userLocale = Locale.forLanguageTag(user.getU_language());
             // Set in session
             localeResolver.setLocale(request, response, userLocale);

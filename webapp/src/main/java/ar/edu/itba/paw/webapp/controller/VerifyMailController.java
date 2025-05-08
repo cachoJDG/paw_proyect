@@ -21,13 +21,11 @@ import java.util.UUID;
 public class VerifyMailController {
     private static final Logger LOGGER = LoggerFactory.getLogger(VerifyMailController.class);
     private final UserService userService;
-    private final MailService mailService;
     private final AuthenticationManager authenticationManager;
 
     @Autowired
-    public VerifyMailController(final UserService userService, MailService mailService, final AuthenticationManager authenticationManager) {
+    public VerifyMailController(final UserService userService, final AuthenticationManager authenticationManager) {
         this.userService = userService;
-        this.mailService = mailService;
         this.authenticationManager = authenticationManager;
     }
 
