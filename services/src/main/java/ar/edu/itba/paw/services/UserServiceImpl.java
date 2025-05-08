@@ -120,6 +120,7 @@ public class UserServiceImpl implements UserService {
     public void deleteTokenPasswordChange(UUID requestId) {
         userDao.deleteVerificationRequest(requestId);
     }
+
     @Override
     public boolean isTokenValid(UUID requestId){
         Optional<VerifyRequestModel> request = userDao.findVerificationRequest(requestId);
@@ -214,6 +215,7 @@ public class UserServiceImpl implements UserService {
     public UserStats getFootballStatsByUserId(UUID id){
         return userDao.getFootballStatsByUserId(id);
     }
+
     @Override
     public UserTennisStats getTennisStatsByUserId(UUID id){
         return userDao.getTennisStatsByUserId(id);
@@ -223,10 +225,12 @@ public class UserServiceImpl implements UserService {
     public int getMyTotalSessions(UUID id){
         return userDao.getMyTotalSessions(id);
     }
+
     @Override
     public int getMyTotalEvents(UUID id){
         return userDao.getMyTotalEvents(id);
     }
+
     @Override
     public void createTokenPasswordChange(UUID id){
         VerifyRequestModel requestId = userDao.createVerificationRequest(id);
@@ -234,7 +238,7 @@ public class UserServiceImpl implements UserService {
         UUID requestIdUUID = requestId.getRequestId();
 
         // imprimir el requestIdUUID
-        System.out.println("ES NULL??? Request ID: " + requestIdUUID);
+        System.out.println("Request ID del forgot password: " + requestIdUUID);
         //TODO MANDAR MAIL
         //mailService.sendPasswordChangeEmail(requestIdUUID);
     }
