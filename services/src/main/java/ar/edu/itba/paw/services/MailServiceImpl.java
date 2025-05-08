@@ -335,6 +335,16 @@ public class MailServiceImpl implements MailService {
                                 messageSource.getMessage("password.reset.email.title", null, locale));
                         context.setVariable("mailGreeting",
                                 messageSource.getMessage("mail.greeting", new Object[] { to }, locale));
+                        context.setVariable("passwordResetIntro",
+                                messageSource.getMessage("password.reset.email.intro", null, locale));
+                        context.setVariable("passwordResetInstructions",
+                                messageSource.getMessage("password.reset.email.instructions", null, locale));
+                        context.setVariable("passwordResetButton",
+                                messageSource.getMessage("password.reset.email.button", null, locale));
+                        context.setVariable("passwordResetDoubts",
+                                messageSource.getMessage("password.reset.email.doubt", null, locale));
+                        context.setVariable("passwordResetThankyou",
+                                messageSource.getMessage("password.reset.email.thankyou", null, locale));
 
 
                         context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
