@@ -7,7 +7,7 @@ import javax.validation.constraints.NotEmpty;
 import java.util.ArrayList;
 import java.util.List;
 
-public class TStatsFormList extends StatFormList{
+public final class TStatsFormList extends StatFormList{
 
     public List<TStatsForm> getStats() {
         return stats;

@@ -196,8 +196,8 @@ public class EventsController {
         mav.addObject("eventId", eventId);
 
 
-        ///TODO PREGUNTAR mandar mail por esto
-        mav.addObject("statsFormList", Utils.getHelperMap().get(s.getSport()).get());
+
+        mav.addObject("statsFormList", StatFormList.forSport(s.getSport()));
         //Map<Integer,List<UserWithStats<? extends EventStat>>> teams = eventsService.getTeamsWithStats(eventId,sessionId);
         TeamsWithStats t = eventsService.getTeamsWithStats(eventId,sessionId);
         mav.addObject("team1", t.getTeam(1));
