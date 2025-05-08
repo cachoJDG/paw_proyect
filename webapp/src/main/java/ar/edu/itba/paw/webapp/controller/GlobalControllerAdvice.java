@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.webapp.exception.InvalidPageException;
+import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
 import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
@@ -9,12 +11,15 @@ import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -28,6 +33,10 @@ public class GlobalControllerAdvice {
     public GlobalControllerAdvice(UserService userService) {
         this.userService = userService;
     }
+
+    @Autowired
+    private MessageSource messageSource;
+
 
 
     @ModelAttribute(value = "loggedUser", binding = false)
@@ -49,33 +58,50 @@ public class GlobalControllerAdvice {
         return LocaleContextHolder.getLocale().toLanguageTag();
     }
 
-    @ExceptionHandler(SessionFullException.class)
-    public ModelAndView handleSessionFull(
-            SessionFullException ex,
-            HttpServletRequest request) {
 
-        // Extrae {sessionId} de la URL
+    @ExceptionHandler(ParticipantLimitExceededException.class)
+    public ModelAndView handleParticipantLimit( ParticipantLimitExceededException ex, @PathVariable String sessionId, @PathVariable long eventId) {
+        return new ModelAndView("redirect:/session/" + sessionId
+                + "/events/" + eventId + "/assignTeams?error=participant.limit");
+    }
+
+    @ExceptionHandler(SessionFullException.class)
+    public ModelAndView handleSessionFull(SessionFullException ex, HttpServletRequest request) {
         @SuppressWarnings("unchecked")
         Map<String, String> pathVars = (Map<String, String>)
                 request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
 
         String sessionId = pathVars.get("sessionId");
         LOGGER.warn("Sesión {} llena: {}", sessionId, ex.getMessage());
-
-        // Redirige incluyendo el código de error para mostrar alerta
-        return new ModelAndView(
-                "redirect:/session/" + sessionId + "/add-people?error=session.error.full"
-        );
+        return new ModelAndView("redirect:/session/" + sessionId + "/add-people?error=session.error.full");
     }
 
-    /**
-     * Si en cualquier controlador se lanza UserNotfoundException,
-     * mostramos página 404.
-     */
     @ExceptionHandler(UserNotfoundException.class)
     public ModelAndView handleUserNotFound(UserNotfoundException ex) {
         LOGGER.error("Usuario no encontrado", ex);
         return new ModelAndView("error/404");
+    }
+
+    @ExceptionHandler(InvalidPageException.class)
+    public ModelAndView handleInvalidPage(
+            InvalidPageException ex,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes) {
+
+        LOGGER.warn("Parámetro page inválido en {}: {}",
+                request.getRequestURI(), ex.getMessage());
+
+        // 1) Obtengo el locale actual
+        Locale locale = LocaleContextHolder.getLocale();
+
+        // 2) Mensaje internacionalizado (clave "invalid.page" en i18n/messages*.properties)
+        String errorMessage = messageSource.getMessage(
+                "invalid.page",
+                new Object[]{ ex.getPage() },
+                locale
+        );
+
+        return new ModelAndView("redirect:/error/400?error=" + errorMessage);
     }
 
 
