@@ -24,6 +24,16 @@ public class SessionDaoImpl implements SessionDao {
     private final EnumMap<Sports, SportsDatabaseHelper> sportsHelperMap;
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionDaoImpl.class);
 
+
+
+    ///TODO RESPUESTA estos dr pueden componer usando mapRwo
+    /// de esta menera
+    /*
+    private static final RowMapper<SessionDetails> SESSION_DETAILS_MAPPER = ((rs,
+            rowNum) -> new SessionDetails(SESSION_MAPPER.mapRow(rs,rw)), new User(USER_MAPPER.mapRow(rs,rw))
+
+     */
+
     private static final RowMapper<SessionDetails> SESSION_DETAILS_MAPPER = ((rs,
             rowNum) -> new SessionDetails(new Session(
                     rs.getObject("creator_id", UUID.class),
