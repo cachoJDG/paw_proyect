@@ -78,13 +78,18 @@ public class VerifyMailController {
             return changePassword(requestId, passwordForm);
         }
         ModelAndView mav = new ModelAndView("redirect:/login");
+        if (!userService.isTokenValid(requestId)) {
+            userService.deleteTokenPasswordChange(requestId);
+            return new ModelAndView("redirect:/login?error=invalid_token");
+        }
         Optional<User> user = userService.findUserByRequestId(requestId);
         if(user.isEmpty()){
-            return new ModelAndView("redirect:/login");
+            return mav;
         }
         if (passwordForm.getPassword().equals(passwordForm.getRepeatPassword())) {
             userService.updatePassword(user.get().getU_id(), passwordForm.getPassword());
-            return mav;
+            userService.deleteTokenPasswordChange(requestId);
+            return new ModelAndView("redirect:/login?success=password_changed");
         }
         return mav;
     }
