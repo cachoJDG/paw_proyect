@@ -106,9 +106,7 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Bean
     public SessionLocaleResolver localeResolver() {
-        SessionLocaleResolver slr = new SessionLocaleResolver();
-        // slr.setDefaultLocale(Locale.ENGLISH);
-        return slr;
+        return new SessionLocaleResolver();
     }
 
     @Value("classpath:schema.sql")
