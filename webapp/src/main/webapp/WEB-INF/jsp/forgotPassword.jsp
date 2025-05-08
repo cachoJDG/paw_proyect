@@ -50,10 +50,8 @@
                     <spring:message code="resetpassword.submit"/>
                 </button>
             </div>
-            <div class="uk-text-center uk-margin-top">
-                <a href="${pageContext.request.contextPath}/login" class="uk-button uk-button-default">
-                    <spring:message code="verification.login"/>
-                </a>
+            <div class="uk-text-center uk-margin">
+                <a href="${pageContext.request.contextPath}/login" class="uk-link-text"><spring:message code="verification.login"/></a>
             </div>
         </form>
     </div>
@@ -70,6 +68,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.19/dist/js/uikit.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.19/dist/js/uikit-icons.min.js"></script>
-<script src="${pageContext.request.contextPath}/js/resetPassword.js"></script>
+<script src="${pageContext.request.contextPath}/js/forgotPassword.js"></script>
 </body>
 </html>

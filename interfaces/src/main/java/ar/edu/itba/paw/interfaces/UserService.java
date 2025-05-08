@@ -16,12 +16,13 @@ public interface UserService {
 
     Optional<User> findUserByUsername(String username);
 
-
+    Optional<User> findUserByEmail(String email);
 
     Optional<User> findGuestByMail(String mail);
 
-    boolean registerGuest(UUID userId, String rawPassword, long sessionId);
+    Optional<User> findUserByRequestId(UUID requestId);
 
+    boolean registerGuest(UUID userId, String rawPassword, long sessionId);
 
     boolean updateUserDetails(UUID id, String password, String firstName, String lastName);
 
@@ -43,5 +44,5 @@ public interface UserService {
 
     int getMyTotalEvents(UUID id);
 
-
+    void createTokenPasswordChange(UUID id);
 }

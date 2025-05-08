@@ -41,8 +41,8 @@ public class UserDaoImpl implements UserDao {
                 //.usingGeneratedKeyColumns("u_id");
 
         insertMailVerificationRequest = new SimpleJdbcInsert(jdbcTemplate)
-                .withTableName("mail_verification_requests")
-                .usingGeneratedKeyColumns("verification_code");
+                .withTableName("mail_verification_requests");
+                //.usingGeneratedKeyColumns("verification_code");
                 //.usingColumns("u_id", "expires_at");
 
         this.propertyResolver = propertyResolver;
@@ -81,13 +81,15 @@ public class UserDaoImpl implements UserDao {
 
     @Override
     public VerifyRequestModel createVerificationRequest(UUID userId) {
+        jdbcTemplate.update("DELETE FROM mail_verification_requests WHERE u_id = ?", userId);
+
         UUID verificationRequestId = UUID.randomUUID();
         LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(10);
 
         insertMailVerificationRequest.execute(Map.of(
                 "u_id", userId.toString(),
                 "expires_at", expiresAt,
-                "verification_code", verificationRequestId.toString()
+                "verification_code", verificationRequestId
         ));
         return new VerifyRequestModel(verificationRequestId, userId,expiresAt.toString());
     }
@@ -115,6 +117,11 @@ public class UserDaoImpl implements UserDao {
         String sql = "UPDATE user_accounts SET is_verified = true WHERE u_id = (" +
                 "SELECT u_id FROM mail_verification_requests WHERE verification_code = ?)";
         jdbcTemplate.update(sql, requestId);
+    }
+    @Override
+    public Optional<User> findByEmail(String email) {
+        String sql = "SELECT * FROM user_accounts WHERE mail = ?";
+        return jdbcTemplate.query(sql, new Object[]{email}, PersistanceUtils.USER_MAPPER).stream().findFirst();
     }
 
     /// TODO yo aca le estoy poniendo el is_verified en true xq se supone que te mandaron

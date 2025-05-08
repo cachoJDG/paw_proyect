@@ -1,35 +1,26 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const form = document.getElementById("resetForm");
-    const emailInput = form.querySelector('input[name="email"]');
+    const form = document.querySelector('form');
+    const newPassword = document.getElementById('new-password');
+    const confirmPassword = document.getElementById('confirm-password');
+    const errorMsg = document.getElementById('password-error');
 
+    // Remove the input event listeners and only validate on form submission
+    form.addEventListener('submit', function(e) {
+        if (newPassword.value !== confirmPassword.value) {
+            e.preventDefault(); // Prevent form submission
 
-    form.addEventListener("submit", function (e) {
-        e.preventDefault(); // Prevent default form submission
+            // Show inline error using the message from JSP
+            errorMsg.style.display = 'block';
+            errorMsg.innerHTML = '<p class="uk-margin-remove"><span uk-icon="warning"></span>' + passwordMismatchMessage + '</p>';
+            errorMsg.className = 'uk-alert-danger uk-padding-small uk-border-rounded';
 
-        // Basic email validation
-        if (!emailInput.value.trim()) {
-            UIkit.notification({
-                message: 'Please enter your email address',
-                status: 'danger',
-                pos: 'top-center',
-                timeout: 3000
-            });
-            return;
-        }
+            // Highlight the fields
+            confirmPassword.classList.add('uk-form-danger');
 
-        // Get modal reference and ensure it exists
-        const modal = UIkit.modal("#emailSentModal");
-
-        if (modal) {
-            // Show modal
-            modal.show();
-
-            // Submit form after delay to allow modal to be seen
-            setTimeout(() => {
-                form.submit();
-            }, 3000); // Increased to 3 seconds for better visibility
+            return false;
         } else {
-            form.submit(); // Submit anyway
+            errorMsg.style.display = 'none';
+            confirmPassword.classList.remove('uk-form-danger');
         }
     });
 });

@@ -21,6 +21,8 @@ public interface UserDao {
 
     void verifyUser(final UUID requestId);
 
+    Optional<User> findByEmail(String email);
+
     Optional<User> createInvitedUser( final String email);
 
     Optional<User> findById(final UUID id);
