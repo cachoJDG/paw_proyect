@@ -58,11 +58,7 @@ public class UserServiceImpl implements UserService {
 
         UUID requestIdUUID = requestId.getRequestId();
 
-        // imprimir el requestIdUUID
-        System.out.println("ES NULL??? Request ID: " + requestIdUUID);
-
         mailService.sendVerifyUserEmail(username, requestIdUUID, locale);
-
         return u;
     }
 
@@ -120,6 +116,7 @@ public class UserServiceImpl implements UserService {
     public void deleteTokenPasswordChange(UUID requestId) {
         userDao.deleteVerificationRequest(requestId);
     }
+
     @Override
     public boolean isTokenValid(UUID requestId){
         Optional<VerifyRequestModel> request = userDao.findVerificationRequest(requestId);
@@ -187,8 +184,10 @@ public class UserServiceImpl implements UserService {
         if (userDao.updatePassword(id, hashed)) {
             User user = userDao.findById(id)
                     .orElseThrow(() -> new IllegalArgumentException("User not found"));
+            String userMail = user.getMail();
+
             Locale locale = Locale.forLanguageTag(user.getU_language());
-            mailService.sendPasswordChangeEmail(user.getMail(), locale);
+            mailService.sendPasswordChangeEmail(userMail, locale);
             return true;
         }
         return false;
@@ -210,10 +209,12 @@ public class UserServiceImpl implements UserService {
         Optional<User> invited = userDao.createInvitedUser( email);
         return invited;
     }
+
     @Override
     public UserStats getFootballStatsByUserId(UUID id){
         return userDao.getFootballStatsByUserId(id);
     }
+
     @Override
     public UserTennisStats getTennisStatsByUserId(UUID id){
         return userDao.getTennisStatsByUserId(id);
@@ -223,19 +224,27 @@ public class UserServiceImpl implements UserService {
     public int getMyTotalSessions(UUID id){
         return userDao.getMyTotalSessions(id);
     }
+
     @Override
     public int getMyTotalEvents(UUID id){
         return userDao.getMyTotalEvents(id);
     }
+
     @Override
     public void createTokenPasswordChange(UUID id){
+
+        User user = userDao.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        String userMail = user.getMail();
+
+        String userLanguage = user.getU_language();
+        Locale locale = Locale.forLanguageTag(userLanguage);
+
         VerifyRequestModel requestId = userDao.createVerificationRequest(id);
 
         UUID requestIdUUID = requestId.getRequestId();
 
-        // imprimir el requestIdUUID
-        System.out.println("ES NULL??? Request ID: " + requestIdUUID);
-        //TODO MANDAR MAIL
-        //mailService.sendPasswordChangeEmail(requestIdUUID);
+        mailService.sendPasswordResetEmail(userMail, requestIdUUID, locale);
     }
+
 }

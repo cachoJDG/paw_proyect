@@ -123,6 +123,7 @@ public class LoginController {
     public ModelAndView registerForm(@ModelAttribute("registerForm") final UserForm form) {
         return new ModelAndView("register");
     }
+
     @RequestMapping(value = "/changePassword", method = RequestMethod.GET)
     public ModelAndView forgotPasswordForm(@ModelAttribute("UserInvitationForm") final UserInvitationForm form) {
         return new ModelAndView("forgotPassword");

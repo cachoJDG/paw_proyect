@@ -299,6 +299,8 @@ public class MailServiceImpl implements MailService {
                                         messageSource.getMessage("password.change.email.intro", null, locale));
                         context.setVariable("passwordChangeLogin",
                                         messageSource.getMessage("password.change.email.login", null, locale));
+                        context.setVariable("passwordResetDoubts",
+                                messageSource.getMessage("password.reset.email.doubt", null, locale));
 
                         context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
                         context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
@@ -318,6 +320,53 @@ public class MailServiceImpl implements MailService {
                         LOGGER.error("Error sending password change confirmation mail: {}", e.getMessage());
                 } catch (Exception e) {
                         LOGGER.error("Unexpected error (password change confirmation mail): {}", e.getMessage());
+                }
+        }
+
+        @Override
+        @Async
+        public void sendPasswordResetEmail(String to, UUID requestId, Locale locale) {
+                try {
+                        final Context context = new Context(locale);
+                        context.setVariable("email", to);
+                        context.setVariable("requestId", requestId);
+                        context.setVariable("emailCss", emailCss);
+                        context.setVariable("baseUrl", baseUrl);
+
+                        context.setVariable("passwordResetTitle",
+                                messageSource.getMessage("password.reset.email.title", null, locale));
+                        context.setVariable("mailGreeting",
+                                messageSource.getMessage("mail.greeting", new Object[] { to }, locale));
+                        context.setVariable("passwordResetIntro",
+                                messageSource.getMessage("password.reset.email.intro", null, locale));
+                        context.setVariable("passwordResetInstructions",
+                                messageSource.getMessage("password.reset.email.instructions", null, locale));
+                        context.setVariable("passwordResetButton",
+                                messageSource.getMessage("password.reset.email.button", null, locale));
+                        context.setVariable("passwordResetDoubts",
+                                messageSource.getMessage("password.reset.email.doubt", null, locale));
+                        context.setVariable("passwordResetThankyou",
+                                messageSource.getMessage("password.reset.email.thankyou", null, locale));
+
+
+                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
+                        context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
+
+                        final String htmlContent = templateEngine.process("password-reset-email", context);
+                        final MimeMessage mimeMessage = mailSender.createMimeMessage();
+                        final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+                        message.setFrom(senderEmail);
+                        message.setTo(to);
+                        message.setSubject(messageSource.getMessage("password.reset.email.title", null, locale));
+                        message.setText(htmlContent, true);
+
+                        mailSender.send(mimeMessage);
+
+                } catch (MessagingException e) {
+                        LOGGER.error("Error sending password reset mail: {}", e.getMessage());
+                } catch (Exception e) {
+                        LOGGER.error("Unexpected error (password reset mail): {}", e.getMessage());
                 }
         }
 

@@ -25,9 +25,6 @@ public final class Utils {
 
 
 
-
-
-
     public static Optional<PawAuthUser> getOptionalLoggedUser() {
         var context = SecurityContextHolder.getContext();
         if (context == null) return Optional.empty();
