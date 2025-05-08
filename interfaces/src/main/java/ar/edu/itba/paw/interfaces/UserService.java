@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserStats;
 import ar.edu.itba.paw.models.UserTennisStats;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -37,6 +38,8 @@ public interface UserService {
     boolean updatePassword(UUID id, String newPassword);
 
     String getLanguage(UUID id);
+
+    void changeUserLocale(String language, HttpServletRequest request);
 
     Optional<User> createInvitedUser( String email);
 
