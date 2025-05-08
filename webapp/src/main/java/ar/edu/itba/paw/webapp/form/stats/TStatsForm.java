@@ -1,5 +1,8 @@
 package ar.edu.itba.paw.webapp.form.stats;
 
+import ar.edu.itba.paw.models.FootballEventStat;
+import ar.edu.itba.paw.models.TennisEventStat;
+
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 
@@ -98,6 +101,21 @@ public class TStatsForm extends SportStatForm{
         this.set5GamesWon = 0;
         this.aces = 0;
         this.doubleFaults = 0;
+    }
+
+    public TennisEventStat asTennisEventStat(long eventId) {
+        return new TennisEventStat(
+                eventId,
+                getUserId(),
+                getSet1GamesWon(),
+                getSet2GamesWon(),
+                getSet3GamesWon(),
+                getSet4GamesWon(),
+                getSet5GamesWon(),
+                getAces(),
+                getDoubleFaults(),
+                getTeam()
+        );
     }
 
 

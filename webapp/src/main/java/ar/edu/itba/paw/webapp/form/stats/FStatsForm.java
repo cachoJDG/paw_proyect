@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.webapp.form.stats;
 
+import ar.edu.itba.paw.models.FootballEventStat;
+
 import javax.validation.constraints.Min;
 
 public class FStatsForm extends SportStatForm{
@@ -48,6 +50,18 @@ public class FStatsForm extends SportStatForm{
     }
     public void setMinutesPlayed(Integer minutes_played) {
         this.minutesPlayed = minutes_played;
+    }
+
+    public FootballEventStat asFootballEventStat(long eventId) {
+        return new FootballEventStat(
+                eventId,
+                getUserId(),
+                getGoals(),
+                getAssists(),
+                getTeam(),
+                getCardStatus(),
+                getMinutesPlayed()
+        );
     }
 
 }

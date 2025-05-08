@@ -24,6 +24,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 @Controller
@@ -396,31 +397,9 @@ public class EventsController {
         if (bindingResult.hasErrors()) {
             return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/getDetails");
         }
-        eventsService.saveFootballPlayerStats(eventId, sessionId, toModelList(form, eventId), form.getWinTeam());
+        eventsService.saveFootballPlayerStats(eventId, sessionId, form.getStats().stream().map(fsf -> fsf.asFootballEventStat(eventId)).collect(Collectors.toList()), form.getWinTeam());
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-    }
-
-
-    /// TODO PREGUNTAR MANDAR MAIL hay que ver si es logica en el controller. yo al service no le puedo
-    /// pasar UN FORMULARIO ESO SEGURO. pero si tengo una lista, de alguna manera la tengo que iterar
-    /// para pasarle algo con sentido al service. pero no me gusta tener que iterar en el controller tampoco.
-    private List<FootballEventStat> toModelList(FStatsFormList form, long eventId) {
-        List<FootballEventStat> statsModels = new ArrayList<>();
-        for (FStatsForm stat : form.getStats()) {
-
-            FootballEventStat eventStat = new FootballEventStat(
-                    eventId,
-                    stat.getUserId(),
-                    stat.getGoals(),
-                    stat.getAssists(),
-                    stat.getTeam(),
-                    stat.getCardStatus(),
-                    stat.getMinutesPlayed()
-            );
-            statsModels.add(eventStat);
-        }
-        return statsModels;
     }
 
     @RequestMapping(value ="/{eventId}/submitTennisStats", method = RequestMethod.POST)
@@ -432,31 +411,10 @@ public class EventsController {
         if (bindingResult.hasErrors()) {
             return getSubmitStats(sessionId, eventId);
         }
-        eventsService.saveTennisPlayerStats(eventId, sessionId, toModelList(form,eventId), form.getWinTeam());
+        eventsService.saveTennisPlayerStats(eventId, sessionId, form.getStats().stream().map(tsf -> tsf.asTennisEventStat(eventId)).collect(Collectors.toList()), form.getWinTeam());
 
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-    }
-
-    private List<TennisEventStat> toModelList(TStatsFormList form, long eventId) {
-        List<TennisEventStat> statsModels = new ArrayList<>();
-        for (TStatsForm stat : form.getStats()) {
-
-            TennisEventStat eventStat = new TennisEventStat(
-                    eventId,
-                    stat.getUserId(),
-                    stat.getSet1GamesWon(),
-                    stat.getSet2GamesWon(),
-                    stat.getSet3GamesWon(),
-                    stat.getSet4GamesWon(),
-                    stat.getSet5GamesWon(),
-                    stat.getAces(),
-                    stat.getDoubleFaults(),
-                    stat.getTeam()
-            );
-            statsModels.add(eventStat);
-        }
-        return statsModels;
     }
 
 //    @ExceptionHandler(ParticipantLimitExceededException.class)

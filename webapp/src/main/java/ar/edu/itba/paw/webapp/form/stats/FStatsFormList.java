@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.webapp.form.stats;
 
+import ar.edu.itba.paw.models.FootballEventStat;
+
 import javax.validation.Valid;
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
@@ -24,6 +26,8 @@ public final class FStatsFormList extends StatFormList {
     public FStatsFormList() {
         super();
     }
+
+
 
 
 
