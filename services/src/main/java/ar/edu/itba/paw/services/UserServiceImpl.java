@@ -100,8 +100,20 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Optional<User> findUserByEmail(String email) {
+        return userDao.findByEmail(email);
+    }
+
+    @Override
     public Optional<User> findGuestByMail(String mail) {
         return userDao.findGuestByMail(mail);
+    }
+
+    @Override
+    public Optional<User> findUserByRequestId(UUID requestId) {
+        return userDao.findVerificationRequest(requestId)
+                .map(VerifyRequestModel::getUserId)
+                .flatMap(userDao::findById);
     }
 
     @Override
@@ -198,7 +210,15 @@ public class UserServiceImpl implements UserService {
     public int getMyTotalEvents(UUID id){
         return userDao.getMyTotalEvents(id);
     }
+    @Override
+    public void createTokenPasswordChange(UUID id){
+        VerifyRequestModel requestId = userDao.createVerificationRequest(id);
 
+        UUID requestIdUUID = requestId.getRequestId();
 
-
+        // imprimir el requestIdUUID
+        System.out.println("ES NULL??? Request ID: " + requestIdUUID);
+        //TODO MANDAR MAIL
+        //mailService.sendPasswordChangeEmail(requestIdUUID);
+    }
 }

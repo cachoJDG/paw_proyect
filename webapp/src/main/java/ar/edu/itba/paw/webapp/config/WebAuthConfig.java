@@ -87,6 +87,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .and().authorizeRequests()
                 .antMatchers("/login", "/register", "/register/guest").anonymous()
                 .antMatchers("/verify/**").anonymous()
+                .antMatchers("/changePassword/**").anonymous()
                 .antMatchers("/session/{id}/events/create")
                 .access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
                 .antMatchers("/session/{id}/events/{eventId}/assignTeams")

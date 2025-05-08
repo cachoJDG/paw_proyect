@@ -1,0 +1,94 @@
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset Your Password</title>
+    <!-- UI Kit CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.16.26/dist/css/uikit.min.css" />
+    <style>
+        body {
+            background-color: #f8f8f8;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .reset-card {
+            max-width: 500px;
+            width: 90%;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .lock-icon {
+            background-color: #f0f0f0;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+        }
+        .password-requirements ul {
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="reset-card uk-card uk-card-default uk-card-body uk-animation-slide-bottom-small">
+    <div class="form-header">
+        <div class="lock-icon">
+            <span uk-icon="icon: lock; ratio: 2"></span>
+        </div>
+        <h2 class="uk-card-title"><spring:message code="resetPassword.title"/></h2>
+        <p class="uk-text-meta"><spring:message code="resetPassword.subtitle"/></p>
+    </div>
+
+    <form action="${pageContext.request.contextPath}/verify/changePassword/${requestId}/send" method="post">
+        <div class="uk-margin">
+            <label class="uk-form-label" for="new-password"><spring:message code="resetPassword.form.password"/> </label>
+            <div class="uk-form-controls">
+                <div class="uk-inline uk-width-1-1">
+                    <span class="uk-form-icon" uk-icon="icon: lock"></span>
+                    <spring:message var="passwordHint" code="login.form.hint.password"/>
+                    <input class="uk-input" id="new-password" type="password" name="password" placeholder="${passwordHint}" required>
+                </div>
+            </div>
+        </div>
+
+        <div class="uk-margin">
+            <label class="uk-form-label" for="confirm-password"><spring:message code="resetPassword.form.repeatPassword"/> </label>
+            <div class="uk-form-controls">
+                <div class="uk-inline uk-width-1-1">
+                    <span class="uk-form-icon" uk-icon="icon: lock"></span>
+                    <spring:message var="passwordHint" code="login.form.hint.password"/>
+                    <input class="uk-input" id="confirm-password" type="password" name="repeatPassword" placeholder="${passwordHint}" required>
+                </div>
+            </div>
+        </div>
+        <div id="password-error" class="uk-alert-danger" style="display:none; margin-bottom:10px;"></div>
+        <div class="uk-margin">
+            <button class="uk-button uk-button-primary uk-width-1-1" type="submit"><spring:message code="resetPassword.change"/> </button>
+        </div>
+
+        <div class="uk-text-center uk-margin">
+            <a href="${pageContext.request.contextPath}/login" class="uk-link-text"><spring:message code="verification.login"/></a>
+        </div>
+    </form>
+</div>
+
+<!-- UI Kit JS -->
+<script src="https://cdn.jsdelivr.net/npm/uikit@3.16.26/dist/js/uikit.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/uikit@3.16.26/dist/js/uikit-icons.min.js"></script>
+<script>
+    const passwordMismatchMessage = '<spring:message code="resetPassword.error.mismatch" javaScriptEscape="true"/>';
+</script>
+<script src="${pageContext.request.contextPath}/js/resetPassword.js"></script>
+</body>
+</html>

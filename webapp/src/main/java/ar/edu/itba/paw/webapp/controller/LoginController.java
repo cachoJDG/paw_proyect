@@ -7,6 +7,7 @@ import ar.edu.itba.paw.webapp.form.user.UserDetailsForm;
 import ar.edu.itba.paw.webapp.form.user.UserForm;
 import ar.edu.itba.paw.webapp.form.user.UserGuestForm;
 import ar.edu.itba.paw.webapp.utils.Utils;
+import ar.edu.itba.paw.webapp.form.user.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -121,6 +122,10 @@ public class LoginController {
     @RequestMapping(value = "/register", method = RequestMethod.GET)
     public ModelAndView registerForm(@ModelAttribute("registerForm") final UserForm form) {
         return new ModelAndView("register");
+    }
+    @RequestMapping(value = "/changePassword", method = RequestMethod.GET)
+    public ModelAndView forgotPasswordForm(@ModelAttribute("UserInvitationForm") final UserInvitationForm form) {
+        return new ModelAndView("forgotPassword");
     }
 
     @ExceptionHandler(UserNotfoundException.class)
