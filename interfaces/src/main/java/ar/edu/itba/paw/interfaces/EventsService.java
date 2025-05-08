@@ -41,7 +41,7 @@ public interface EventsService {
 
     void addUserToEvent(long eventId, long sessionId, UUID uId);
 
-    <T> void saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer,List<UUID>>> mapper, Sports sports);
+    void saveTeams(long eventId,long sessionId, Map<Integer,List<UUID>> teams);
 
     //<T> boolean saveTeams(long eventId, List<T> teams, Function<T,Integer> mapper);
     Teams getTeams(long eventId);

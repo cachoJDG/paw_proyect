@@ -41,21 +41,6 @@ public final class Utils {
     }
 
 
-    ///TODO esto no usarlo y que me devuelva algo mas simple y mapearlo directamente
-    public static Function<List<String>, Map<Integer,List<UUID>>> getTeamsMapper() {
-        return teams -> {
-            Map<Integer, List<UUID>> map = new HashMap<>();
-            for (String team : teams) {
-                String[] parts = team.split(":");
-                UUID userId = UUID.fromString(parts[0]);
-                int teamId = Integer.parseInt(parts[1]);
-                map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(userId);
-            }
-            return map;
-        };
-    }
-
-
     public static void customLogin(String username, String password, AuthenticationManager authManager) {
         UsernamePasswordAuthenticationToken authToken =
                 new UsernamePasswordAuthenticationToken(username, password);
