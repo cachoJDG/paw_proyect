@@ -53,11 +53,6 @@ public class UserDaoImpl implements UserDao {
     @Override
     public Optional<User> create(final String username, final String password, String language, String firstName, String lastName) {
 
-        Optional<User> u = findByUsername(username);
-        if (u.isPresent()){
-            throw new UserExistsException(username);
-        }
-
         /// TODO USAR EL INSERT USER QUE USA LA CLAVE DE LA DB EN VEZ DE UNA QUE CREO EN JAVA
 
         // Generate UUID in Java code instead of relying on database

@@ -248,9 +248,9 @@
                                         <div class="uk-card uk-card-body uk-card-small uk-box-shadow-small uk-border-rounded uk-background-muted">
                                             <div class="uk-flex uk-flex-middle">
                                                 <span uk-icon="icon: user; ratio: 1.2" class="text-primary-color uk-margin-small-right"></span>
-                                                <div>
+                                                <div class="uk-width-expand">
                                                     <h5 class="uk-text-bold uk-margin-remove-bottom"><spring:message code="group.creator"/></h5>
-                                                    <p class="uk-text-emphasis uk-margin-remove"><c:out value="${creatorEmail}"/></p>
+                                                    <p class="uk-text-emphasis uk-margin-remove uk-text-truncate" title="${creatorEmail}"><c:out value="${creatorEmail}"/></p>
                                                 </div>
                                             </div>
                                         </div>
@@ -278,43 +278,41 @@
                             </div>
                         </div>
 
-                        <div class="uk-card-body uk-padding-small">
-                            <div class="uk-grid-small uk-child-width-1-2@s uk-child-width-1-3@m" uk-grid>
-                                <c:forEach var="user" items="${playersList}">
-                                    <div>
-                                        <div class="uk-card uk-card-default uk-card-small uk-card-body uk-flex uk-flex-middle uk-flex-between">
-                                            <div class="uk-flex uk-flex-middle">
-                                                <img src="<c:url value='/images/users/${user.u_id}'/>"
-                                                     alt="Usuario"
-                                                     class="uk-border-circle uk-margin-small-right"
-                                                     width="40" height="40"
-                                                     onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
-                                                <div>
-                                                    <h5 class="uk-margin-remove uk-text-truncate"><c:out value="${user.mail}"/></h5>
-                                                    <c:if test="${user.mail == creatorEmail}">
-                                                        <span class="uk-label uk-label-success uk-text-small">
-                                                            <spring:message code="group.creator"/>
-                                                        </span>
-                                                    </c:if>
-                                                </div>
+                        <div class="uk-grid-small uk-child-width-1-2@s uk-child-width-1-3@m" uk-grid>
+                            <c:forEach var="user" items="${playersList}">
+                                <div>
+                                    <div class="uk-card uk-card-default uk-card-small uk-card-body uk-flex uk-flex-middle uk-flex-between">
+                                        <div class="uk-flex uk-flex-middle uk-width-expand">
+                                            <img src="<c:url value='/images/users/${user.u_id}'/>"
+                                                 alt="Usuario"
+                                                 class="uk-border-circle uk-margin-small-right"
+                                                 width="40" height="40"
+                                                 onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
+                                            <div class="uk-width-expand">
+                                                <h5 class="uk-margin-remove uk-text-truncate" title="${user.mail}"><c:out value="${user.mail}"/></h5>
+                                                <c:if test="${user.mail == creatorEmail}">
+                            <span class="uk-label uk-label-success uk-text-small">
+                                <spring:message code="group.creator"/>
+                            </span>
+                                                </c:if>
                                             </div>
-
-                                            <c:if test="${isCreator && user.mail != creatorEmail}">
-                                                <span class="delete-user-form" style="display:none;">
-                                                    <button class="uk-button uk-button-danger uk-button-small remove-user-btn"
-                                                            data-email="${user.mail}"
-                                                            data-userid="${user.u_id}"
-                                                            data-sessionid="${sessionId}"
-                                                            data-eventid="${eventId}"
-                                                            title="Eliminar">
-                                                        <span uk-icon="icon: trash"></span>
-                                                    </button>
-                                                </span>
-                                            </c:if>
                                         </div>
+
+                                        <c:if test="${isCreator && user.mail != creatorEmail}">
+                    <span class="delete-user-form" style="display:none;">
+                        <button class="uk-button uk-button-danger uk-button-small remove-user-btn"
+                                data-email="${user.mail}"
+                                data-userid="${user.u_id}"
+                                data-sessionid="${sessionId}"
+                                data-eventid="${eventId}"
+                                title="Eliminar">
+                            <span uk-icon="icon: trash"></span>
+                        </button>
+                    </span>
+                                        </c:if>
                                     </div>
-                                </c:forEach>
-                            </div>
+                                </div>
+                            </c:forEach>
                         </div>
 
                     </div>
@@ -366,7 +364,7 @@
                             <div class="uk-child-width-1-1 uk-text-center" uk-grid>
                                 <div>
                                     <h4 class="uk-text-bold uk-margin-remove-bottom">${s_name}</h4>
-                                    <p class="uk-text-meta uk-margin-remove-top">
+                                    <p class="uk-text-meta uk-margin-remove-top uk-text-truncate" title="${creatorEmail}">
                                         <span uk-icon="icon: user; ratio: 0.8"></span>
                                         <c:out value="${creatorEmail}"/>
                                     </p>

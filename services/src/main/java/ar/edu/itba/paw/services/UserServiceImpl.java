@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
 import ar.edu.itba.paw.models.UserStats;
 import ar.edu.itba.paw.models.UserTennisStats;
 import ar.edu.itba.paw.models.VerifyRequestModel;
@@ -50,7 +51,12 @@ public class UserServiceImpl implements UserService {
 
         Locale locale = Locale.forLanguageTag(language);
 
-        Optional<User> u =userDao.create(username,
+        Optional<User> u = userDao.findByUsername(username);
+        if (u.isPresent()){
+            throw new UserExistsException(username);
+        }
+
+            u =userDao.create(username,
                 passwordEncoder.encode(password),
                 language, firstName,lastName);
 
