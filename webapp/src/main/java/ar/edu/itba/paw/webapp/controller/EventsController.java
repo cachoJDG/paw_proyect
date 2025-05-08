@@ -197,8 +197,6 @@ public class EventsController {
 
 
         ///TODO PREGUNTAR mandar mail por esto
-        /// tengo entendido que lo que no podes hacer es con algo que te trae el service llamar a otro service
-        /// Pero aca estoy llamando a un metodo de webappUtils asi que esperaria que este bien
         mav.addObject("statsFormList", Utils.getHelperMap().get(s.getSport()).get());
         //Map<Integer,List<UserWithStats<? extends EventStat>>> teams = eventsService.getTeamsWithStats(eventId,sessionId);
         TeamsWithStats t = eventsService.getTeamsWithStats(eventId,sessionId);

@@ -2,7 +2,7 @@
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 CREATE TABLE IF NOT EXISTS user_accounts (
-    u_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    u_id UUID PRIMARY KEY DEFAULT,
     firstname VARCHAR(50),
     lastname VARCHAR(50),
     mail VARCHAR(100) UNIQUE NOT NULL,
@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS user_accounts (
 
 CREATE TABLE IF NOT EXISTS mail_verification_requests (
     u_id UUID REFERENCES user_accounts(u_id)  on delete cascade on update RESTRICT UNIQUE,
-    verification_code UUID NOT NULL default gen_random_uuid(),
+    verification_code UUID NOT NULL,
     expires_at TIMESTAMP NOT NULL,
     PRIMARY KEY (verification_code)
 );
