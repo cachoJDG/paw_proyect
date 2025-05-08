@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.webapp.form.stats;
 
+import ar.edu.itba.paw.models.FootballEventStat;
+
 import javax.validation.constraints.Min;
 
 public class FStatsForm extends SportStatForm{
@@ -24,23 +26,6 @@ public class FStatsForm extends SportStatForm{
         this.cardStatus = "none";
         this.minutesPlayed = 0;
     }
-//    public FStatsForm(final UUID userId, final Integer goals, final Integer assists, final Integer team,
-//                      final String cardStatus, final Integer minutesPlayed){
-//        this.userId = userId;
-//        this.goals = goals;
-//        this.assists = assists;
-//        this.team = team;
-//        this.cardStatus = cardStatus;
-//        this.minutesPlayed = minutesPlayed;
-//    }
-//    public FStatsForm(final UUID userId){
-//        this.userId = userId;
-//        this.goals = 0;
-//        this.assists = 0;
-//        this.team = 0;
-//        this.cardStatus = "none";
-//        this.minutesPlayed = 0;
-//    }
 
     public Integer getGoals() {
         return goals;
@@ -65,6 +50,18 @@ public class FStatsForm extends SportStatForm{
     }
     public void setMinutesPlayed(Integer minutes_played) {
         this.minutesPlayed = minutes_played;
+    }
+
+    public FootballEventStat asFootballEventStat(long eventId) {
+        return new FootballEventStat(
+                eventId,
+                getUserId(),
+                getGoals(),
+                getAssists(),
+                getTeam(),
+                getCardStatus(),
+                getMinutesPlayed()
+        );
     }
 
 }

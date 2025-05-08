@@ -23,18 +23,9 @@ public final class Utils {
 
     private Utils() {}
 
-    /// TODO, no entendi del todo el supplier. MI IDEA ES QUE CADA VEZ QUE HAGO GET ME HAGA UN
-    /// OBJETO NUEVO, pero no se si esta bien hecho
-    private static final EnumMap<Sports, Supplier<StatFormList>> formStatsHelperMap = new EnumMap<>(Sports.class){
-        {
-            put(Sports.FOOTBALL,FStatsFormList::new );
-            put(Sports.TENNIS, TStatsFormList::new);
-        }
-    };
 
-    public static EnumMap<Sports,Supplier<StatFormList>> getHelperMap(){
-        return formStatsHelperMap;
-    }
+
+
 
 
     public static Optional<PawAuthUser> getOptionalLoggedUser() {
