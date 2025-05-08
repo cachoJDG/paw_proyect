@@ -14,7 +14,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
+import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -196,6 +198,15 @@ public class UserServiceImpl implements UserService {
     @Override
     public String getLanguage(UUID id) {
         return userDao.getLanguage(id);
+    }
+
+    @Override
+    public void changeUserLocale(String language, HttpServletRequest request) {
+        if (language != null) {
+            Locale newLocale = Locale.forLanguageTag(language);
+            LocaleContextHolder.setLocale(newLocale);
+            request.getSession().setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, newLocale);
+        }
     }
 
     @Override
