@@ -313,39 +313,3 @@
 
 </div>
 
-<script>
-
-
-    document.addEventListener('DOMContentLoaded', function() {
-        // Attach to all duplicate modals
-        document.querySelectorAll('[id^="duplicate-modal-"]').forEach(function(modal) {
-            const dateInput = modal.querySelector('input[name="scheduledAt"]');
-        dateInput.addEventListener('change', () => {
-            const date = new Date(dateInput.value);
-
-            if (!isNaN(date.getTime())) {
-                let minutes = date.getMinutes();
-                let remainder = minutes % 10;
-
-                if (remainder !== 0) {
-                    if (remainder < 5) {
-                        minutes -= remainder;
-                    } else {
-                        minutes += (10 - remainder);
-                    }
-
-                    date.setMinutes(minutes);
-                    date.setSeconds(0);
-                    date.setMilliseconds(0);
-
-                    const offsetMinutes = date.getTimezoneOffset();
-                    date.setMinutes(date.getMinutes() - offsetMinutes);
-                    dateInput.value = date.toISOString().slice(0, 16);
-                }
-            }
-        });
-    });
-    });
-</script>
-
-
