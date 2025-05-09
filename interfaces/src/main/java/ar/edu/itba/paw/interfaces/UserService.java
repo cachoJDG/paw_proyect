@@ -23,6 +23,8 @@ public interface UserService {
 
     Optional<User> findUserByRequestId(UUID requestId);
 
+    UUID getUserIdByMail(String email);
+
     void deleteTokenPasswordChange(UUID requestId);
 
     boolean isTokenValid(UUID requestId);
@@ -38,6 +40,7 @@ public interface UserService {
     boolean updatePassword(UUID id, String newPassword);
 
     boolean updatePassword(String password, String repeatPassword, UUID requestId);
+
     String getLanguage(UUID id);
 
     void changeUserLocale(String language, HttpServletRequest request);
