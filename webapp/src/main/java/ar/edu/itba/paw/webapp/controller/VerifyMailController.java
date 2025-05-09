@@ -56,10 +56,7 @@ public class VerifyMailController {
 
     @RequestMapping(value = "/changePassword", method = RequestMethod.POST)
     public ModelAndView changePassword(@RequestParam("email") String email) {
-        Optional<User> user = userService.findUserByEmail(email);
-        //CREO LA ENTRADA EN LA BASE DE DATOS
-
-        user.ifPresent(value -> userService.createTokenPasswordChange(value.getU_id()));
+        userService.createTokenPasswordChange(email);
         return new ModelAndView("redirect:/login");
     }
 

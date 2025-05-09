@@ -51,5 +51,5 @@ public interface UserService {
 
     int getMyTotalEvents(UUID id);
 
-    void createTokenPasswordChange(UUID id);
+    void createTokenPasswordChange(String email);
 }

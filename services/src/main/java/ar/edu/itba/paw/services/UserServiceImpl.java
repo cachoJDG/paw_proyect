@@ -242,8 +242,15 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void createTokenPasswordChange(UUID id){
+    public void createTokenPasswordChange(String email){
 
+        Optional<User> users = userDao.findByEmail(email);
+        UUID id;
+        if(users.isPresent()){
+            id=users.get().getU_id();
+        }else {
+            return;
+        }
         User user = userDao.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         String userMail = user.getMail();
