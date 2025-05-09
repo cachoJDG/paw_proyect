@@ -32,6 +32,6 @@
         <t:tennisMatch team1="${team1}" team2="${team2}" sessionId="${sessionId}" eventId="${eventId}" statsFormList="${statsFormList}"/>
     </c:otherwise>
 </c:choose>
-
+<script src="${pageContext.request.contextPath}/js/components/tennisMatch.js"></script>
 </body>
 </html>
