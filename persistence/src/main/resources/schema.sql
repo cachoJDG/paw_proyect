@@ -27,7 +27,6 @@ CREATE TABLE IF NOT EXISTS images (
     content BYTEA NOT NULL, -- Acá va el array de bytes de la imagen
     uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-
 -- Tabla principal de sesiones
 CREATE TABLE IF NOT EXISTS sport_session (
     s_id SERIAL PRIMARY KEY,
@@ -73,7 +72,6 @@ CREATE TABLE IF NOT EXISTS event_tennis_stats (
     aces INT DEFAULT 0,
     double_faults INT DEFAULT 0,
     team INT DEFAULT 0,
-
     PRIMARY KEY (ev_id, u_id)
     );
 
@@ -87,7 +85,6 @@ CREATE TABLE IF NOT EXISTS event_futbol_stats (
     team  INT DEFAULT 0,
     card_status VARCHAR(10), -- 'none', 'yellow', 'red'
     minutes_played INT DEFAULT 0, -- minutos en cancha
-
     PRIMARY KEY (ev_id, u_id)
 );
 

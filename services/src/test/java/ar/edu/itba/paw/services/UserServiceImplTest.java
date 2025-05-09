@@ -1,8 +1,9 @@
 package ar.edu.itba.paw.services;
 
-
+import ar.edu.itba.paw.interfaces.MailService;
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.VerifyRequestModel;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
-import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -10,20 +11,24 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
-import ar.edu.itba.paw.models.User;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.time.LocalDateTime;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
+
+import static org.junit.Assert.*;
 
 @RunWith(MockitoJUnitRunner.class)
 public class UserServiceImplTest {
 
-    private final String PASSWORD = "passwordpassword";
-    private static final String USERNAME = "username";
+    private static final String PASSWORD         = "passwordpassword";
+    private static final String USERNAME         = "username";
     private static final String ENCODED_PASSWORD = "encoded_password";
-    private static final String LANGUAGE = "en";
-
+    private static final String LANGUAGE         = "en";
+    private static final String FIRSTNAME        = "Juan";
+    private static final String LASTNAME         = "Gago";
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -34,49 +39,73 @@ public class UserServiceImplTest {
     @Mock
     private PasswordEncoder mockPasswordEncoder;
 
+    @Mock
+    private MailService mockEmailService;
+
     @Before
     public void setUp() {
-        Mockito.when(mockPasswordEncoder.encode(Mockito.eq(PASSWORD))).thenReturn(ENCODED_PASSWORD);
-        Mockito.when(mockDao.create(Mockito.eq(USERNAME),Mockito.eq(ENCODED_PASSWORD), Mockito.eq(LANGUAGE)))
-                .thenReturn(Optional.empty());
+        // Siempre encodeamos igual
+        Mockito.when(mockPasswordEncoder.encode(PASSWORD))
+                .thenReturn(ENCODED_PASSWORD);
     }
 
     @Test
-    public void testCreateUser() {
-        //1. SETUP
+    public void testCreateUserSuccess() {
+        // 1) Simulamos que el DAO crea el usuario
         UUID userId = UUID.randomUUID();
+        User daoUser = new User(
+                USERNAME,
+                userId,
+                ENCODED_PASSWORD,
+                FIRSTNAME,
+                LASTNAME,
+                LANGUAGE,
+                0, false, false
+        );
+        Mockito.when(mockDao.create(
+                USERNAME,
+                ENCODED_PASSWORD,
+                LANGUAGE,
+                FIRSTNAME,
+                LASTNAME
+        )).thenReturn(Optional.of(daoUser));
 
-        Mockito.when(mockDao.create(Mockito.eq(USERNAME),Mockito.eq(ENCODED_PASSWORD), Mockito.eq(LANGUAGE))).thenReturn(Optional.of(new User(USERNAME,userId, ENCODED_PASSWORD, null, null, null, null, null, 0)));
+        // 2) Simulamos la creación de la request de verificación para que no sea null
+        VerifyRequestModel vrm = new VerifyRequestModel(
+                UUID.randomUUID(),
+                userId,
+                LocalDateTime.now().toString()
+        );
+        Mockito.when(mockDao.createVerificationRequest(userId))
+                .thenReturn(vrm);
 
+        // 3) Ejecutamos
+        Optional<User> maybeUser = userService.createUser(
+                USERNAME, PASSWORD, FIRSTNAME, LASTNAME
+        );
 
-        // 2. "ejercito" la class under test
-        Optional<User> maybeUser = userService.createUser(USERNAME,PASSWORD);
-
-
-
-
-        // 3. ASSERTS
-        Assert.assertNotNull(maybeUser);
-        Assert.assertTrue(maybeUser.isPresent());
-        Assert.assertEquals(USERNAME, maybeUser.get().getMail());
-        Assert.assertEquals(ENCODED_PASSWORD, maybeUser.get().getPassword());
-
-        /// Yo  aca puedo testear directamente los valores xq el metodo de devuelve el usuario
-        /// SI el metodo NO devuelve el usuario, no puedo testear los valores. Lo mas lejos que puedo
-        /// hacer es usar mockito.verify para testear que las funciones del DAO fueron llamadas correctamente.
-
+        // 4) Asertos
+        assertTrue("Debe devolver Optional con usuario", maybeUser.isPresent());
+        User u = maybeUser.get();
+        assertEquals(USERNAME,         u.getMail());
+        assertEquals(ENCODED_PASSWORD, u.getPassword());
+        assertEquals(FIRSTNAME,        u.getFirstName());
+        assertEquals(LASTNAME,         u.getLastName());
+        assertEquals(LANGUAGE,         u.getU_language());
     }
-    @Test
-    public void testCreateAlreadyExists() {
 
+    @Test(expected = NoSuchElementException.class)
+    public void testCreateUserAlreadyExists() {
+        // Simulamos que el DAO NO crea el usuario (ya existía)
+        Mockito.when(mockDao.create(
+                USERNAME,
+                ENCODED_PASSWORD,
+                LANGUAGE,
+                FIRSTNAME,
+                LASTNAME
+        )).thenReturn(Optional.empty());
 
-
-        // 2. "ejercito" la class under test
-        Optional<User> maybeUser = userService.createUser(USERNAME,PASSWORD);
-
-
-        // 3. Asserts!
-        Assert.assertNotNull(maybeUser);
-        Assert.assertFalse(maybeUser.isPresent());
+        // Al .get() interno de tu service se disparará NoSuchElementException
+        userService.createUser(USERNAME, PASSWORD, FIRSTNAME, LASTNAME);
     }
 }

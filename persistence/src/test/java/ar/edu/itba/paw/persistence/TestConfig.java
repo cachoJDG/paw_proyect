@@ -30,8 +30,6 @@ public class TestConfig {
     @Value("classpath:schema.sql")
     private Resource schemaSql;
 
-
-
     @Bean
     public DataSource dataSource() {
         final SimpleDriverDataSource ds = new SimpleDriverDataSource();
@@ -43,23 +41,17 @@ public class TestConfig {
     }
 
     // All my test doesn't matter what DAO are, will run with the same schema
-
     @Bean
     public DataSourceInitializer dataSourceInitializer(final DataSource ds) {
         final DataSourceInitializer dsi = new DataSourceInitializer();
         dsi.setDataSource(ds);
         dsi.setDatabasePopulator(databasePopulator());
-
         return dsi;
     }
 
     private DatabasePopulator databasePopulator() {
         ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
-
-
         populator.addScript(schemaSql);
-
         return populator;
-
     }
 }

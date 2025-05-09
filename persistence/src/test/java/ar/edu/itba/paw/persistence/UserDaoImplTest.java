@@ -62,8 +62,7 @@ public class UserDaoImplTest {
     @Test
     public void testFindUserByUserIdExists() {
         JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
-//        Object keyObj = insert.executeAndReturnKey(Map.of("mail", USERNAME));
-//        UUID uuidKey = (UUID) keyObj;
+
         UUID key = UUID.randomUUID();
         jdbcTemplate.update(
                 "INSERT INTO user_accounts (u_id, mail) VALUES (?, ?)",
