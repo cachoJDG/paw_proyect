@@ -114,6 +114,7 @@ public class UserServiceImpl implements UserService {
                 .flatMap(userDao::findById);
     }
 
+
     @Override
     public void deleteTokenPasswordChange(UUID requestId) {
         userDao.deleteVerificationRequest(requestId);

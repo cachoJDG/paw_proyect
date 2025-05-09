@@ -38,6 +38,7 @@ public interface UserService {
     boolean updatePassword(UUID id, String newPassword);
 
     boolean updatePassword(String password, String repeatPassword, UUID requestId);
+
     String getLanguage(UUID id);
 
     void changeUserLocale(String language, HttpServletRequest request);

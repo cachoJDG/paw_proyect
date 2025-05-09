@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Locale;
 import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class InvitationServiceImpl implements InvitationService {
@@ -57,35 +58,42 @@ public class InvitationServiceImpl implements InvitationService {
         Optional<User> maybeUser = userService.findUserByUsername(email);
 
         // 2) Usuario NO existe → lo creamos como guest
+        // 2) Usuario NO existe → lo creamos como guest
         if (maybeUser.isEmpty()) {
-            Optional<User> newUserOpt = userService.createInvitedUser( email);
-            newUserOpt.ifPresent(u -> {
+            Optional<User> newUserOpt = userService.createInvitedUser(email);
+            if (newUserOpt.isPresent()) {
+                User u = newUserOpt.get();
                 boolean added = sessionService.joinSessionByEmail(email, sessionId);
                 if (added) {
-                    LOGGER.info("Usuario {} agregado a la sesión {}", u.getU_id(), sessionId);
+                    LOGGER.info("Usuario {} agregado a la sesión: {}", u.getU_id(), sessionId);
+                    // Mail de invitación para completar registro
+                    Locale locale = Locale.forLanguageTag("en"); // o tu lógica de idioma
+                    UUID userId = u.getU_id();
+                    mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, userId, sessionId, locale);
+                    return true;
                 } else {
-                    LOGGER.warn("No se pudo agregar al usuario {} a la sesión {}", u.getU_id(), sessionId);
+                    LOGGER.warn("No se pudo agregar al usuario {} a la sesión: {}", u.getU_id(), sessionId);
+                    return false;
                 }
-            });
-            // Mail de invitación para completar registro
-            Locale locale = Locale.forLanguageTag("en"); // o tu lógica de idioma
-            mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, sessionId, locale);
-            return true;
+            }
         }
 
-        User user = maybeUser.get();
+        // User user = maybeUser.get();
+        User user = maybeUser.orElseThrow(() -> new IllegalStateException("User not found"));
 
         // 3) Usuario existe y es guest → lo unimos, enviamos mismo mail de “nuevo”
         if (userService.findGuestByMail(email).isPresent()) {
             boolean added = sessionService.joinSessionByEmail(email, sessionId);
             if (added) {
                 LOGGER.info("Guest {} agregado a la sesión {}", user.getU_id(), sessionId);
+                Locale locale = Locale.forLanguageTag("en");
+                UUID userId = user.getU_id();
+                mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, userId, sessionId, locale);
+                return true;
             } else {
                 LOGGER.warn("No se pudo agregar al guest {} a la sesión {}", user.getU_id(), sessionId);
+                return false;
             }
-            Locale locale = Locale.forLanguageTag("en");
-            mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, sessionId, locale);
-            return true;
         }
 
         if (sessionService.isUserJoinedInSession(user.getU_id(), sessionId)) {
