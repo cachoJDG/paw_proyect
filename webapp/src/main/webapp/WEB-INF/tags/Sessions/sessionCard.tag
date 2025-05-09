@@ -10,9 +10,9 @@
 <%--     onclick="window.location.href='${pageContext.request.contextPath}/session/${session.session.s_id}/events/'">--%>
     <div class="uk-card-media-top">
         <img src="<c:url value='/images/session/${session.session.s_id}'/>"
-             alt="Fallback image"
+             alt="Session image"
              width="600" height="300"
-             onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
+             onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/images/logo.png';"/>
     </div>
     <br>
 
