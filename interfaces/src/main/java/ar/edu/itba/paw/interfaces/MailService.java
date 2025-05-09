@@ -34,4 +34,6 @@ public interface MailService {
         void sendEditedEventEmail(String to, String groupName, String location, Timestamp eventDate,
                         int maxPlayers, String creator, Locale locale);
 
+        void sendSessionRequestEmail(String to, String groupName, String user, Long sessionId, Locale locale);
+
 }
