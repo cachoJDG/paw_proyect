@@ -240,11 +240,16 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public void saveTennisPlayerStats(long evId, long sessionId, UUID userId, int aces, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int doubleFaults, int team) {
+        Optional<User> u = userService.findUserById(userId);
+        if(u.isEmpty()){
+            return;
+        }
+        User competitor = u.get();
+
         String eventLocation = eventsDao.getEventLocation(evId);
         int participantsAmount = eventsDao.countParticipants(evId);
 
-        User competitor = userService.findUserById(userId)
-                .orElseThrow(() -> new UserNotFoundException("USER NOT FOUND"));
+
         String competitorMail = competitor.getMail();
 
         // Obtenemos el idioma del usuario y lo formateamos a Locale
