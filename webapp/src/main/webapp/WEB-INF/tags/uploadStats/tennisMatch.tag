@@ -9,7 +9,7 @@
 <%@ attribute name="eventId" required="true" type="java.lang.String" %>
 <%@ attribute name="statsFormList" required="true" type="ar.edu.itba.paw.webapp.form.stats.StatFormList" %>
 
-
+<div id="set-config" data-current-set="3" data-max-sets="5"></div>
 <!-- PLAYERS DISPLAY SECTION -->
 <section class="players-section">
     <h2><spring:message code="label.players"/></h2>
@@ -78,8 +78,7 @@
             <form:hidden path="stats[2].userId" value="${team1.get(1).user.u_id}"/>
             <form:hidden path="stats[2].team" value="1"/>
 
-            <form:hidden path="stats[3].userId" value="${team2.get(1).user.u_id}"/>
-            <form:hidden path="stats[3].team" value="2"/>
+
 
 
             <!-- HIDDEN COPIES FOR PLAYER 1’S stats[2] -->
@@ -92,7 +91,12 @@
             <form:hidden path="stats[2].aces"               id="stats2-aces"      />
             <form:hidden path="stats[2].doubleFaults"       id="stats2-df"        />
 
+        </c:if>
+
             <!-- HIDDEN COPIES FOR PLAYER 2’S stats[3] -->
+        <c:if test="${team2.size() > 1}">
+            <form:hidden path="stats[3].userId" value="${team2.get(1).user.u_id}"/>
+            <form:hidden path="stats[3].team" value="2"/>
             <form:hidden path="stats[3].set1GamesWon"      id="stats3-set1"      />
             <form:hidden path="stats[3].set2GamesWon"      id="stats3-set2"      />
             <form:hidden path="stats[3].set3GamesWon"      id="stats3-set3"      />
@@ -100,9 +104,9 @@
             <form:hidden path="stats[3].set5GamesWon"      id="stats3-set5"      />
             <form:hidden path="stats[3].aces"               id="stats3-aces"      />
             <form:hidden path="stats[3].doubleFaults"       id="stats3-df"       />
-
-
         </c:if>
+
+
 
 <%--        <c:set var="playerCounter" value="0"/>--%>
 <%--        <c:forEach items="${team1}" var="player" varStatus="status">--%>
@@ -215,131 +219,6 @@
         </div>
     </section>
 </form:form>
-
-<script>
-    let currentSet = 3;
-    const maxSets = 5;
-    const team1Index = 0;
-    const team2Index = ${team1.size()};
-
-    // Add more sets dynamically
-    document.getElementById('addSetBtn').addEventListener('click', function () {
-        if (currentSet <= maxSets) {
-            const setsContainer = document.getElementById('sets-container');
-
-            const setDiv = document.createElement('div');
-            setDiv.className = 'set';
-
-            setDiv.innerHTML = `
-            <div class="set-header">
-                <span>Set \${currentSet}</span>
-            </div>
-            <div class="set-scores">
-                <div class="player-score">
-                    <label>Team 1</label>
-                    <input type="number" name="stats[0].set\${currentSet}GamesWon" min="0" max="7" class="p1-score" />
-                    <p class="formError" id="error-set\${currentSet}-t1"></p>
-                </div>
-                <div class="player-score">
-                    <label>Team 2</label>
-                    <input type="number" name="stats[1].set\${currentSet}GamesWon" min="0" max="7" class="p2-score" />
-                    <p class="formError" id="error-set\${currentSet}-t2"></p>
-                </div>
-            </div>
-        `;
-
-            setsContainer.appendChild(setDiv);
-            currentSet++;
-
-            if (currentSet > maxSets) {
-                document.getElementById('addSetBtn').disabled = true;
-            }
-        }
-    });
-
-    // For doubles matches, copy stats between team members
-    document.addEventListener('DOMContentLoaded', function () {
-        const isDoubles = document.getElementById('isDoubles').value === 'true';
-        console.log(isDoubles)
-
-        if (isDoubles) {
-            // We'll handle synchronizing team member stats on submit
-            const form = document.querySelector('form');
-            form.addEventListener('submit', function() {
-
-
-                    //IFS ARE NECESARY BECAUSE JS WILL SILENTLY CRASH DUE TO NULL POINTERS IF NOT CAREFUL.
-
-                    // PLAYER 1 → PLAYER 1 PARTNER
-                    const p1_set1Val = document.getElementsByName('stats[0].set1GamesWon')[0].value;
-                    const p1_set2Val = document.getElementsByName('stats[0].set2GamesWon')[0].value;
-                    document.getElementsByName('stats[2].set1GamesWon')[0].value    = p1_set1Val;
-                    document.getElementsByName('stats[2].set2GamesWon')[0].value    = p1_set2Val;
-
-                    const p1_set3 = document.getElementsByName('stats[0].set3GamesWon');
-                    if(p1_set3[0]){
-                        document.getElementsByName('stats[2].set3GamesWon')[0].value    = p1_set3[0].value;
-                    }
-                    const p1_set4 = document.getElementsByName('stats[0].set4GamesWon');
-                    if(p1_set4[0]){
-                        document.getElementsByName('stats[2].set4GamesWon')[0].value    = p1_set4[0].value;
-                    }
-                    const p1_set5 = document.getElementsByName('stats[0].set5GamesWon');
-                    if(p1_set5[0]){
-                        document.getElementsByName('stats[2].set5GamesWon')[0].value    = p1_set5[0].value;
-                    }
-
-                    const p1_acesVal =   document.getElementsByName('stats[0].aces')[0].value;
-                    const p1_dfVal   =   document.getElementsByName('stats[0].doubleFaults')[0].value;
-                    document.getElementsByName('stats[2].aces')[0].value             = p1_acesVal;
-                    document.getElementsByName('stats[2].doubleFaults')[0].value     = p1_dfVal;
-
-                    // PLAYER 2 → PLAYER 2 PARTNER
-
-                const p2_set1Val = document.getElementsByName('stats[1].set1GamesWon')[0].value;
-                const p2_set2Val = document.getElementsByName('stats[1].set2GamesWon')[0].value;
-                document.getElementsByName('stats[3].set1GamesWon')[0].value    = p2_set1Val;
-                document.getElementsByName('stats[3].set2GamesWon')[0].value    = p2_set2Val;
-
-                const p2_set3 = document.getElementsByName('stats[1].set3GamesWon');
-                if(p2_set3[0]){
-                    document.getElementsByName('stats[3].set3GamesWon')[0].value    = p2_set3[0].value;
-                }
-                const p2_set4 = document.getElementsByName('stats[1].set4GamesWon');
-                if(p2_set4[0]){
-                    document.getElementsByName('stats[3].set4GamesWon')[0].value    = p2_set4[0].value;
-                }
-                const p2_set5 = document.getElementsByName('stats[1].set5GamesWon');
-                if(p2_set5[0]){
-                    document.getElementsByName('stats[3].set5GamesWon')[0].value    = p2_set5[0].value;
-                }
-
-                const p2_acesVal =   document.getElementsByName('stats[1].aces')[0].value;
-                const p2_dfVal   =   document.getElementsByName('stats[1].doubleFaults')[0].value;
-                document.getElementsByName('stats[3].aces')[0].value             = p2_acesVal;
-                document.getElementsByName('stats[3].doubleFaults')[0].value     = p2_dfVal;
-
-            });
-        }
-    });
-    
-    
-    
-
-    function disableSubmitButton(form) {
-        const submitButton = form.querySelector('.submit-btn');
-        if (submitButton) {
-            submitButton.disabled = true;
-            submitButton.innerHTML = 'Processing...';
-        }
-        return true;
-    }
-
-    document.getElementById('cancelFormBtn').addEventListener('click', function() {
-        window.history.back();
-    });
-</script>
-
 <style>
     /* Base styles with your specified color scheme */
     :root {
@@ -461,11 +340,6 @@
         margin: 0 1rem;
     }
 
-    /* Form styles */
-    .form-group {
-        margin-bottom: 1.5rem;
-    }
-
     label {
         display: block;
         margin-bottom: 0.5rem;
@@ -554,80 +428,6 @@
         background-color: var(--primary-color);
     }
 
-    /* Match results */
-    .match-results {
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-    }
-
-    .match-card {
-        background-color: var(--background-color);
-        border-radius: 6px;
-        padding: 1rem;
-        box-shadow: var(--shadow);
-        border: 1px solid var(--border-color);
-    }
-
-    .match-header {
-        display: flex;
-        justify-content: space-between;
-        margin-bottom: 0.5rem;
-    }
-
-    .match-date {
-        font-weight: 600;
-        color: var(--secondary-color);
-    }
-
-    .match-players {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 0.5rem;
-    }
-
-    .match-score {
-        font-weight: bold;
-        font-size: 1.2rem;
-        color: var(--secondary-color);
-    }
-
-    .match-sets {
-        display: flex;
-        gap: 0.5rem;
-        margin-bottom: 0.5rem;
-        flex-wrap: wrap;
-    }
-
-    .set-result {
-        background-color: var(--background-color);
-        border: 1px solid var(--accent-color);
-        padding: 0.25rem 0.5rem;
-        border-radius: 4px;
-        font-size: 0.9rem;
-        color: var(--text-color);
-    }
-
-    .match-notes {
-        font-style: italic;
-        color: var(--text-color);
-        opacity: 0.8;
-        font-size: 0.9rem;
-    }
-
-    .winner {
-        color: var(--secondary-color);
-        font-weight: bold;
-    }
-
-    .no-results {
-        text-align: center;
-        color: var(--text-color);
-        opacity: 0.7;
-        font-style: italic;
-    }
-
     /* Footer */
     footer {
         text-align: center;
@@ -635,21 +435,6 @@
         margin-top: 2rem;
         background-color: var(--primary-color);
         color: var(--background-color);
-    }
-
-    /* Delete button */
-    .delete-btn {
-        background-color: #d32f2f;
-        color: var(--background-color);
-        border: none;
-        border-radius: 4px;
-        padding: 0.25rem 0.5rem;
-        cursor: pointer;
-        font-size: 0.8rem;
-    }
-
-    .delete-btn:hover {
-        background-color: #b71c1c;
     }
 
     /* Form buttons */
@@ -678,30 +463,6 @@
     .match-form-section {
         transition: all 0.3s ease;
     }
-    .floating-button {
-        position: sticky ;
-        top: 100px;
-        left: 20px;
-        width: 60px;
-        height: 60px;
-        background-color: #1b264f;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-        transition: all 0.3s ease;
-        z-index: 999;
-        color: #f5f3f5;
-    }
-    .floating-button:hover {
-        background-color: #274690;
-        transform: scale(1.05);
-        box-shadow: 0 6px 16px rgba(0,0,0,0.4);
-        color: #f5f3f5;
-    }
-
-
 
     /* Animation for form visibility */
     .match-form-section {
