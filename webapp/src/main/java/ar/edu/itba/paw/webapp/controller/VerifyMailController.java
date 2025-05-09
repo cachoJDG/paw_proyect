@@ -57,10 +57,7 @@ public class VerifyMailController {
     /// TODO BUSINESS LOGIC
     @RequestMapping(value = "/changePassword", method = RequestMethod.POST)
     public ModelAndView changePassword(@RequestParam("email") String email) {
-        Optional<User> user = userService.findUserByEmail(email);
-        //CREO LA ENTRADA EN LA BASE DE DATOS
-
-        user.ifPresent(value -> userService.createTokenPasswordChange(value.getU_id()));
+        userService.createTokenPasswordChange(email);
         return new ModelAndView("redirect:/login");
     }
 
@@ -87,10 +84,7 @@ public class VerifyMailController {
         if(user.isEmpty()){
             return mav;
         }
-
-        if (passwordForm.getPassword().equals(passwordForm.getRepeatPassword())) {
-            userService.updatePassword(user.get().getU_id(), passwordForm.getPassword());
-            userService.deleteTokenPasswordChange(requestId);
+        if(userService.updatePassword(passwordForm.getPassword(), passwordForm.getRepeatPassword(),requestId)) {
             return new ModelAndView("redirect:/login?success=password_changed");
         }
         return mav;
