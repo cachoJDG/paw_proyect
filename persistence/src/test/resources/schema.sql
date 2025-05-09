@@ -12,11 +12,11 @@ CREATE TABLE user_accounts (
                                u_id UUID DEFAULT UUID() PRIMARY KEY,
                                firstname VARCHAR(50),
                                lastname VARCHAR(50),
-                               birthdate DATE,
                                mail VARCHAR(100) NOT NULL UNIQUE,
                                password VARCHAR(100),
-                               gender VARCHAR(50),
                                u_language VARCHAR(10),
+                               is_guest BOOLEAN DEFAULT FALSE,
+                               is_verified BOOLEAN DEFAULT FALSE,
                                image_id INTEGER
 );
 
@@ -62,6 +62,8 @@ CREATE TABLE event_sport (
                              participants INTEGER DEFAULT 0,
                              win_team INTEGER,
                              finished BOOLEAN DEFAULT FALSE,
+                             already_uploaded BOOLEAN DEFAULT FALSE,
+                             invalid_event BOOLEAN DEFAULT FALSE,
                              FOREIGN KEY (s_id) REFERENCES sport_session(s_id)
 );
 
