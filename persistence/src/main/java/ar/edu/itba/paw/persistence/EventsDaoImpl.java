@@ -36,10 +36,11 @@ public class EventsDaoImpl implements EventsDao {
                 "win_team", winner,
                 "participants", participants,
                 "finished", false,
-                "already_uploaded", false
+                "already_uploaded", false,
+                "invalid_event", false
         );
         Number key= insertEvent.executeAndReturnKey(values);
-        return Optional.of(new Events(key.longValue(), sessionId, eventDate.toString(), eventLocation, maxAttendees, winner, participants,false,false));
+        return Optional.of(new Events(key.longValue(), sessionId, eventDate.toString(), eventLocation, maxAttendees, winner, participants,false,false,false));
     }
 
     public List<Events> findEventsBySessionId(long s_id, int page, int pageSize) {
@@ -69,7 +70,8 @@ public class EventsDaoImpl implements EventsDao {
                         rs.getInt("win_team"),
                         rs.getInt("participants"),
                         rs.getBoolean("finished"),
-                        rs.getBoolean("already_uploaded")
+                        rs.getBoolean("already_uploaded"),
+                        rs.getBoolean("invalid_event")
                 )
         );
     }
@@ -107,7 +109,8 @@ public class EventsDaoImpl implements EventsDao {
                         rs.getInt("win_team"),
                         rs.getInt("participants"),
                         rs.getBoolean("finished"),
-                        rs.getBoolean("already_uploaded")
+                        rs.getBoolean("already_uploaded"),
+                        rs.getBoolean("invalid_event")
                 )
         );
     }
@@ -117,7 +120,7 @@ public class EventsDaoImpl implements EventsDao {
     private static final String BASE_SQLForEvents = """
         SELECT DISTINCT es.ev_id, es.s_id, es.scheduled_at, es.location,
                         es.max_participants, es.participants, es.win_team,
-                        es.finished, es.already_uploaded
+                        es.finished, es.already_uploaded, es.invalid_event
           FROM event_sport es
           JOIN sport_session ss    ON es.s_id = ss.s_id
           JOIN users_per_session ups ON ss.s_id = ups.s_id
@@ -737,8 +740,33 @@ public class EventsDaoImpl implements EventsDao {
 
     @Override
     public void finishScheduledEvents() {
-        final String sql = "UPDATE event_sport SET finished = true WHERE scheduled_at < NOW() AND finished = false";
+
+        ///Check if invalid event and mark them
+        final String sql = "UPDATE event_sport SET invalid_event = true WHERE scheduled_at < NOW() AND finished = false and invalid_event = false " +
+                "AND (NOT EXISTS(select 1 " +
+                "            from event_futbol_stats eft " +
+                "            where eft.ev_id = event_sport.ev_id " +
+                "              and eft.team = 1 " +
+                "            UNION " +
+                "            select 1 " +
+                "            from event_tennis_stats ets " +
+                "            where ets.ev_id = event_sport.ev_id " +
+                "              and ets.team = 1) " +
+                "        OR NOT EXISTS(select 1 " +
+                "                   from event_futbol_stats eft " +
+                "                   where eft.ev_id = event_sport.ev_id " +
+                "                     and eft.team = 2 " +
+                "                   UNION " +
+                "                   select 1 " +
+                "                   from event_tennis_stats ets " +
+                "                   where ets.ev_id = event_sport.ev_id " +
+                "                     and ets.team = 2) " +
+                "        );";
+
+        /// finish valid events
+        final String sql2 = "update event_sport set finished = true where finished = false and scheduled_at < now() and invalid_event = false";
         jdbcTemplate.update(sql);
+        jdbcTemplate.update(sql2);
     }
 
     @Override
@@ -753,7 +781,11 @@ public class EventsDaoImpl implements EventsDao {
         jdbcTemplate.update(sql,eventId);
     }
 
-
+    @Override
+    public void setInvalidEvent(long eventId,boolean value) {
+        final String sql = "UPDATE event_sport SET invalid_event = ? WHERE ev_id = ?";
+        jdbcTemplate.update(sql,value,eventId);
+    }
 
 
     @Autowired

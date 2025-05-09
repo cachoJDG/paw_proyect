@@ -89,4 +89,5 @@ public interface EventsDao {
     void setAlreadyUploaded(long eventId);
 
 
+    void setInvalidEvent(long eventId,boolean value);
 }
