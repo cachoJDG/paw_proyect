@@ -43,11 +43,7 @@ public interface EventsDao {
 
     Optional<Events> getEvent(long eventId);
 
-    boolean saveTeams(long eventId, Map<Integer, List<UUID>> teams);
-
     void saveTeams(long eventId, Map<Integer, List<UUID>> teams, Sports sports);
-
-    boolean saveTennisTeams(long eventId, Map<Integer, List<UUID>> teams);
 
     void saveTennisPlayerStats(long eventId, UUID userId, Integer set1, Integer set2, Integer set3, Integer set4, Integer set5, int aces, int doubleFaults, int team);
 

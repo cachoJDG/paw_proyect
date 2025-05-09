@@ -150,3 +150,5 @@ UPDATE event_sport SET invalid_event = true, finished = false, already_uploaded 
                         and ets.team = 2)
         );
 
+-- 9 de mayo
+ALTER TABLE event_sport drop column if exists participants;
