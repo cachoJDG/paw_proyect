@@ -24,9 +24,9 @@
 
 <div class="container">
     <div class="back-button-container">
-        <a href="<c:url value='/session/${sessionId}/events/'/>" class="back-button">
-            <span uk-icon="icon: arrow-left"></span>
-        </a>
+      <a href="#" class="back-button" onclick="window.history.back(); return false;">
+          <span uk-icon="icon: arrow-left"></span>
+      </a>
         <h1 class="uk-margin-auto">
             <spring:message code="event.teams.title"/>
         </h1>

@@ -11,9 +11,7 @@ public class UserInvitationForm {
     @Email
     private String email;
 
-    // Para invitar nuevo usuario
-    @Size(min = 1, max = 50)
-    private String name;
+
 
     public String getEmail() {
         return email;
@@ -23,11 +21,5 @@ public class UserInvitationForm {
         this.email = email;
     }
 
-    public String getName() {
-        return name;
-    }
 
-    public void setName(String name) {
-        this.name = name;
-    }
 }

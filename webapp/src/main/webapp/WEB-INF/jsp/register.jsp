@@ -46,7 +46,6 @@
                                 <form:errors cssClass="form-error global-error" element="div" />
 
                                 <input type="hidden" name="sessionId" value="${param.sessionId}" />
-
                                 <div class="form-group">
                                     <form:label path="username" cssClass="form-label">
                                         <spring:message code="register.form.email" />
@@ -55,12 +54,43 @@
                                         <span class="uk-form-icon" uk-icon="icon: mail"></span>
                                         <spring:message var="userHint" code="register.form.hint.email" />
                                         <form:input path="username" cssClass="form-input uk-input"
-                                            placeholder="${userHint}" />
+                                                    placeholder="${userHint}" />
                                     </div>
                                     <form:errors path="username" cssClass="form-error" element="div" />
                                 </div>
 
+                                <!-- Nuevo campo: Nombre -->
                                 <div class="form-group">
+                                    <form:label path="firstName" cssClass="form-label">
+                                        <spring:message code="register.form.firstName" />
+                                    </form:label>
+                                    <div class="uk-inline uk-width-1-1">
+                                        <span class="uk-form-icon" uk-icon="icon: user"></span>
+                                        <spring:message var="firstNameHint" code="register.form.hint.firstName" />
+                                        <form:input path="firstName" cssClass="form-input uk-input"
+                                                    placeholder="${firstNameHint}" />
+                                    </div>
+                                    <form:errors path="firstName" cssClass="form-error" element="div" />
+                                </div>
+
+                                <!-- Nuevo campo: Apellido -->
+                                <div class="form-group">
+                                    <form:label path="lastName" cssClass="form-label">
+                                        <spring:message code="register.form.lastName" />
+                                    </form:label>
+                                    <div class="uk-inline uk-width-1-1">
+                                        <span class="uk-form-icon" uk-icon="icon: user"></span>
+                                        <spring:message var="lastNameHint" code="register.form.hint.lastName" />
+                                        <form:input path="lastName" cssClass="form-input uk-input"
+                                                    placeholder="${lastNameHint}" />
+                                    </div>
+                                    <form:errors path="lastName" cssClass="form-error" element="div" />
+                                </div>
+
+                                <div class="form-group">
+                                    <form:label path="password" cssClass="form-label">
+                                        <spring:message code="register.form.password" />
+                                    </form:label>
                                     <spring:message var="passwordHint" code="login.form.hint.password" />
                                     <div class="uk-inline uk-width-1-1">
                                         <span class="uk-form-icon" uk-icon="icon: lock"></span>
@@ -76,7 +106,7 @@
                                         <form:password path="repeatPassword" cssClass="form-input uk-input"
                                             placeholder="${passwordHint}" />
                                     </div>
-                                    <form:errors path="password" cssClass="form-error" element="div" />
+                                    <form:errors path="repeatPassword" cssClass="form-error" element="div" />
                                 </div>
 
                                 <div class="form-submit-highlight">

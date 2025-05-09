@@ -11,7 +11,15 @@ import ar.edu.itba.paw.models.*;
 public interface EventsDao {
     Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner, int participants);
 
-    List<Events> findEventsBySessionId(long sessionId);
+    List<Events> findEventsBySessionId(long sessionId, int page, int pageSize);
+
+    public List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize);
+
+    public List<Events> getPastEventsByUserId(UUID u, int page, int pageSize);
+
+    List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize);
+
+    List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished);
 
     boolean isInEvent(long eventId, UUID userId, Sports sports);
 
@@ -21,13 +29,17 @@ public interface EventsDao {
 
     int countParticipants(long eventId);
 
+    String getEventLocation(long eventId);
+
     void addUserToEvent(long eventId, UUID userId, Sports sports);
 
     void addUserToEvent(long eventId, UUID uId);
 
     void addUserToTennisEvent(long eventId, UUID uId);
 
-    List<String> peopleInEvent(long eventId);
+    List<User> getEventParticipants(long eventId, long sessionId, Sports sports);
+
+    Timestamp getEventDate(long eventId);
 
     Optional<Events> getEvent(long eventId);
 
@@ -77,4 +89,5 @@ public interface EventsDao {
     void setAlreadyUploaded(long eventId);
 
 
+    void setInvalidEvent(long eventId,boolean value);
 }

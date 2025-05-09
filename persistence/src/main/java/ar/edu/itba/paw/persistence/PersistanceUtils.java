@@ -12,12 +12,15 @@ import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.UUID;
 
-public class PersistanceUtils {
+public final class PersistanceUtils {
 
     /// TODO LIMPIAR LOS MAPERS NO USADOS
 
+    private PersistanceUtils() {}
 
 
+    /// TODO este mapa CAPAZ se puede sacar y hacer lo mismo que hicimo para el StatFormList de webapp
+    /// que habia recomendado sotuyo.
     private static final EnumMap<Sports, SportsDatabaseHelper> sportsDatabaseHelperMap = new EnumMap<>(Sports.class){
         {
             put(Sports.FOOTBALL,new FootballDatabaseHelper());
@@ -32,8 +35,9 @@ public class PersistanceUtils {
 
     public static final RowMapper<User> USER_MAPPER = (rs, rowNum) ->
             new User(rs.getString("mail"), UUID.fromString(rs.getString("u_id")), rs.getString("password"),
-                    rs.getString("firstname"), rs.getString("lastname"), rs.getObject("birthdate", java.time.LocalDate.class), rs.getString("gender"),
-                    rs.getString("u_language"), rs.getLong("image_id"));
+                    rs.getString("firstname"), rs.getString("lastname"),
+                    rs.getString("u_language"), rs.getLong("image_id"), rs.getBoolean("is_guest"),
+                    rs.getBoolean("is_verified"));
 
     public static final RowMapper<Session> SESSION_MAPPER = (rs, rowNum) ->
             new Session(rs.getObject("creator_id", UUID.class),
@@ -57,7 +61,8 @@ public class PersistanceUtils {
                     rs.getInt("win_team"),
                     rs.getInt("participants"),
                     rs.getBoolean("finished"),
-                    rs.getBoolean("already_uploaded")
+                    rs.getBoolean("already_uploaded"),
+                    rs.getBoolean("invalid_event")
             );
 
 
@@ -68,10 +73,10 @@ public class PersistanceUtils {
                 rs.getString("password"),
                 rs.getString("firstname"),
                 rs.getString("lastname"),
-                rs.getObject("birthdate", LocalDate.class),
-                rs.getString("gender"),
                 rs.getString("u_language"),
-                rs.getLong("image_id")
+                rs.getLong("image_id"),
+                rs.getBoolean("is_guest"),
+                rs.getBoolean("is_verified")
         );
     }
 
@@ -159,6 +164,28 @@ public class PersistanceUtils {
                 rs.getDouble("winrate"),
                 rs.getInt("participations")
         );
+    };
+
+    public static final RowMapper<UserStats> FOOTBALL_STAT_ROW_MAPPER = (rs, rowNum) -> {
+        UserStats stat = new UserStats();
+        stat.setGoals(rs.getInt("total_goals"));
+        stat.setAssists(rs.getInt("total_assists"));
+        stat.setMinutesPlayed(rs.getInt("total_minutes"));
+        stat.setTotalMatches(rs.getInt("total_matches"));
+        stat.setWinRate(rs.getLong("win_rate"));
+        return stat;
+    };
+
+    public static final RowMapper<UserTennisStats> TENNIS_STAT_ROW_MAPPER = (rs, rowNum) -> {
+        UserTennisStats stat = new UserTennisStats();
+        stat.setGoals(rs.getInt("total_games_won"));
+        stat.setAssists(rs.getInt("total_games_lost"));
+        stat.setTotalMatches(rs.getInt("total_matches"));
+        stat.setWinRate(rs.getLong("win_rate"));
+        stat.setMinutesPlayed(rs.getInt("total_sets"));
+        stat.setAces(rs.getInt("total_aces"));
+        stat.setDoubleFaults(rs.getInt("total_double_faults"));
+        return stat;
     };
 
 

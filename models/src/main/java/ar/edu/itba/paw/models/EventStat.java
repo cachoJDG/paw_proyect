@@ -13,7 +13,6 @@ public abstract class EventStat {
         this.team = team;
 
     }
-
     @Override
     public String toString() {
         return "EventStat{" +

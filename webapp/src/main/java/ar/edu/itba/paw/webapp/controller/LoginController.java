@@ -1,46 +1,38 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.interfaces.MailService;
-import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 
 import ar.edu.itba.paw.webapp.form.user.UserDetailsForm;
 import ar.edu.itba.paw.webapp.form.user.UserForm;
-import ar.edu.itba.paw.webapp.utils.WebappUtils;
+import ar.edu.itba.paw.webapp.form.user.UserGuestForm;
+import ar.edu.itba.paw.webapp.utils.Utils;
+import ar.edu.itba.paw.webapp.form.user.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
-import java.util.Locale;
-import java.util.Optional;
 import java.util.UUID;
 
 @Controller
-public class HelloWorldController {
+public class LoginController {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(HelloWorldController.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(LoginController.class);
 
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
-    private final SessionService sessionService;
 
     @Autowired
-    public HelloWorldController(final UserService userService, final AuthenticationManager authenticationManager,
-            final SessionService sessionService) {
+    public LoginController(final UserService userService, final AuthenticationManager authenticationManager) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
-        this.sessionService = sessionService;
     }
 
     // lo dejo aca para tenerlo que se puede hacer, para agarrar el usuario
@@ -59,7 +51,7 @@ public class HelloWorldController {
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
     public ModelAndView profile(@PathVariable UUID id,
             @ModelAttribute("UserDetailsForm") final UserDetailsForm form) {
-        final ModelAndView mav = new ModelAndView("profile");
+        final ModelAndView mav = new ModelAndView("profile2");
         mav.addObject("user", userService.findUserById(id).orElseThrow(UserNotfoundException::new));
         mav.addObject("userDetailsForm", form);
         return mav;
@@ -83,49 +75,58 @@ public class HelloWorldController {
     // }
 
     @RequestMapping(value = "/login", method = RequestMethod.GET)
-    public ModelAndView loginForm(@RequestParam(value = "error", required = false) String error) {
+    public ModelAndView loginForm(@RequestParam(value = "error", required = false) String error,
+                                  @RequestParam(value = "email",required = false)String email) {
         ModelAndView mav = new ModelAndView("login");
         mav.addObject("error", error);
+        mav.addObject("email", email);
         return mav;
     }
+
+
 
     @RequestMapping(value = "/register", method = RequestMethod.POST)
     public ModelAndView register(@Valid @ModelAttribute("registerForm") final UserForm form,
-            final BindingResult errors, @RequestParam(required = false) Long sessionId) {
+            final BindingResult errors) {
         if (errors.hasErrors()) {
-            return registerForm(form, sessionId);
+            return registerForm(form);
         }
-        final Optional<User> u = userService.createUser(form.getUsername(), form.getPassword());
+        userService.createUser(form.getUsername(), form.getPassword(), form.getFirstName(), form.getLastName());
+        return new ModelAndView("redirect:/verify/email?email=" + form.getUsername());
+    }
 
-        if (u.isPresent()) {
-            LOGGER.info("Registered new user with mail {}", u.get().getMail());
-
-            WebappUtils.customLogin(form.getUsername(), form.getPassword(), authenticationManager);
-
-            // If there's a sessionId, join the user to the session
-            if (sessionId != null) {
-                try {
-                    LOGGER.info("User {} joining session {}", u.get().getMail(), sessionId);
-                    sessionService.joinSession(u.get().getU_id(), sessionId);
-                    return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-                } catch (Exception e) {
-                    LOGGER.error("Error joining session: {}", e.getMessage());
-                    // If joining fails, still redirect to the session page
-                    return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-                }
-            }
-
-            return new ModelAndView("redirect:/session/");
+    @RequestMapping(value = "/register/guest", method = RequestMethod.POST)
+    public ModelAndView registerGuest(@Valid @ModelAttribute("registerForm") final UserGuestForm form,
+                                      final BindingResult errors){
+        if(errors.hasErrors()){
+            return registerGuestForm(form, form.getUserId(), form.getSessionId());
         }
-        return new ModelAndView("redirect:/register");
+
+        userService.registerGuest(form.getUserId(), form.getPassword().getPassword(),form.getSessionId());
+        Utils.customLogin(form.getEmail(), form.getPassword().getPassword(), authenticationManager);
+
+        return new ModelAndView("redirect:/session/" + form.getSessionId() + "/events/");
+    }
+    @RequestMapping(value = "/register/guest", method = RequestMethod.GET)
+    public ModelAndView registerGuestForm(@ModelAttribute("registerForm") final UserGuestForm form,
+                                          @RequestParam UUID userId,
+                                          @RequestParam(required = false) Long sessionId){
+
+        ModelAndView mav = new ModelAndView("registerGuest");
+        mav.addObject("email",userService.findUserById(userId).orElseThrow(UserNotfoundException::new).getMail());
+        mav.addObject("userId", userId);
+        mav.addObject("sessionId", sessionId);
+        return mav;
     }
 
     @RequestMapping(value = "/register", method = RequestMethod.GET)
-    public ModelAndView registerForm(@ModelAttribute("registerForm") final UserForm form,
-            @RequestParam(required = false) Long sessionId) {
-        ModelAndView mav = new ModelAndView("register");
-        mav.addObject("sessionId", sessionId);
-        return mav;
+    public ModelAndView registerForm(@ModelAttribute("registerForm") final UserForm form) {
+        return new ModelAndView("register");
+    }
+
+    @RequestMapping(value = "/changePassword", method = RequestMethod.GET)
+    public ModelAndView forgotPasswordForm(@ModelAttribute("UserInvitationForm") final UserInvitationForm form) {
+        return new ModelAndView("forgotPassword");
     }
 
     @ExceptionHandler(UserNotfoundException.class)

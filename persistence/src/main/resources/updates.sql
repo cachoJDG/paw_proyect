@@ -1,14 +1,12 @@
 -- Sprint 2
 ALTER TABLE sport_session ADD COLUMN IF NOT EXISTS group_name VARCHAR(50);
 ALTER TABLE sport_session ADD COLUMN IF NOT EXISTS image_id INT;
-ALTER TABLE user_accounts ALTER COLUMN gender TYPE VARCHAR(100);
 ALTER TABLE event_sport ADD COLUMN IF NOT EXISTS finished BOOLEAN DEFAULT FALSE;
 ALTER TABLE event_futbol_stats ADD COLUMN IF NOT EXISTS already_uploaded BOOLEAN DEFAULT FALSE;
 
-ALTER TABLE event_tennis_stats ADD COLUMN IF NOT EXISTS already_uploaded BOOLEAN DEFAULT FALSE; // Primero crear la de tennis
+ALTER TABLE event_tennis_stats ADD COLUMN IF NOT EXISTS already_uploaded BOOLEAN DEFAULT FALSE;
 
 ALTER TABLE event_sport ADD COLUMN IF NOT EXISTS participants INT DEFAULT 0;
-ALTER TABLE session_user_stats RENAME TO sessionFootball_user_stats;
 BEGIN;
 UPDATE event_sport es
 SET participants = (
@@ -76,6 +74,8 @@ WHERE location NOT IN (
     );
 
 ALTER TABLE sport_session DROP COLUMN IF EXISTS current_participants;
+ALTER TABLE user_accounts DROP COLUMN IF EXISTS gender;
+ALTER TABLE user_accounts DROP COLUMN IF EXISTS birthdate;
 
 
 --          Quiero que las personas que ya hicieron login antes y no estaba el tomar un idioma pasen a tomar ingles
@@ -99,3 +99,54 @@ CREATE TABLE IF NOT EXISTS session_requests (
                                               u_id UUID REFERENCES user_accounts(u_id) on delete cascade ,
                                               primary key (s_id, u_id)
 );
+
+ALTER TABLE user_accounts
+    ADD COLUMN IF NOT EXISTS is_verified BOOLEAN DEFAULT FALSE;
+-- los defaults no me estan andando por alguna razon asi que le digo a mano que lo setee como false por las dudas
+UPDATE user_accounts set is_verified = false where is_verified IS NULL;
+
+CREATE TABLE IF NOT EXISTS mail_verification_requests (
+                                                          u_id UUID REFERENCES user_accounts(u_id) UNIQUE,
+                                                          verification_code UUID NOT NULL default gen_random_uuid(),
+                                                          expires_at TIMESTAMP NOT NULL,
+                                                          PRIMARY KEY (verification_code)
+);
+
+ALTER TABLE mail_verification_requests
+    drop constraint if exists mail_verification_requests_u_id_fkey;
+
+ALTER TABLE mail_verification_requests
+    add constraint mail_verification_requests_u_id_fkey foreign key (u_id) references user_accounts(u_id) on delete cascade;
+
+ALTER TABLE user_accounts ALTER COLUMN u_id DROP DEFAULT;
+ALTER TABLE mail_verification_requests ALTER COLUMN verification_code DROP DEFAULT;
+
+ALTER TABLE event_sport
+    ADD COLUMN IF NOT EXISTS invalid_event BOOLEAN DEFAULT FALSE;
+UPDATE event_sport set invalid_event = false where event_sport.invalid_event IS NULL;
+
+
+-- Aca estoy chequeando si hay un evento que este marcado como terminado, pero es invalido.
+-- en ese caso, pongo que NO esta terminado, pongo que es invalido y por las dudas que no le cargaron estadisticas
+
+UPDATE event_sport SET invalid_event = true, finished = false, already_uploaded = false WHERE finished = true and invalid_event = false
+                                              AND (NOT EXISTS(select 1
+                                                              from event_futbol_stats eft
+                                                              where eft.ev_id = event_sport.ev_id
+                                                                and eft.team = 1
+                                                              UNION
+                                                              select 1
+                                                              from event_tennis_stats ets
+                                                              where ets.ev_id = event_sport.ev_id
+                                                                and ets.team = 1)
+        OR NOT EXISTS(select 1
+                      from event_futbol_stats eft
+                      where eft.ev_id = event_sport.ev_id
+                        and eft.team = 2
+                      UNION
+                      select 1
+                      from event_tennis_stats ets
+                      where ets.ev_id = event_sport.ev_id
+                        and ets.team = 2)
+        );
+

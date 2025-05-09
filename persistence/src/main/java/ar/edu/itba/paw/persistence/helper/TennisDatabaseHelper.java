@@ -9,28 +9,8 @@ public class TennisDatabaseHelper extends SportsDatabaseHelper{
         super(
                 "event_tennis_stats",
                 "sessionTennis_user_stats",
-                (rs, rowNum) -> {
-                    try {
-                        return  PersistanceUtils.getSessionTennisStatsFromRs(rs, rowNum);
-                    } catch (SQLException e) {
-                        try {
-                            throw e;
-                        } catch (SQLException ex) {
-                            throw new RuntimeException(ex);
-                        }
-                    }
-                },
-                (rs, rowNum) -> {
-                    try {
-                        return  PersistanceUtils.getTennisMatchFromRs(rs, rowNum);
-                    } catch (SQLException e) {
-                        try {
-                            throw e;
-                        } catch (SQLException ex) {
-                            throw new RuntimeException(ex);
-                        }
-                    }
-                }
+                PersistanceUtils::getSessionTennisStatsFromRs,
+                PersistanceUtils::getTennisMatchFromRs
         );
     }
 }

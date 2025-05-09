@@ -9,23 +9,26 @@ public class Events {
     private String location;
     private int max_participants;
     private int participants;
-    private int win_team; // 1 = Win team 1, 2 = Win team 2
+    private int win_team;
+    // 1 = Win team 1, 2 = Win team 2
     private boolean finished;
+    private boolean alreadyUploaded;
+    private boolean invalid;
+
+    public Events() {
+
+
+    }
 
     public boolean isAlreadyUploaded() {
         return alreadyUploaded;
     }
-
     public void setAlreadyUploaded(boolean alreadyUploaded) {
         this.alreadyUploaded = alreadyUploaded;
     }
-
     public void setS_id(long s_id) {
         this.s_id = s_id;
     }
-
-    private boolean alreadyUploaded;
-
     public long getEv_id() {
         return ev_id;
     }
@@ -71,9 +74,16 @@ public class Events {
     public void setFinished(boolean finished) {
         this.finished = finished;
     }
+    public boolean isInvalid() {
+        return invalid;
+    }
+
+    public void setInvalid(boolean invalid) {
+        this.invalid = invalid;
+    }
 
 
-    public Events(long ev_id, long s_id, String scheduled_at, String location, int max_participants, int win_team, int participants, boolean finished, boolean alreadyUploaded) {
+    public Events(long ev_id, long s_id, String scheduled_at, String location, int max_participants, int win_team, int participants, boolean finished,  boolean alreadyUploaded,boolean invalid) {
         this.ev_id = ev_id;
         this.s_id = s_id;
         this.scheduled_at = scheduled_at;
@@ -82,6 +92,7 @@ public class Events {
         this.win_team = win_team;
         this.participants = participants;
         this.finished = finished;
+        this.invalid = invalid;
         this.alreadyUploaded = alreadyUploaded;
     }
 

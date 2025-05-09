@@ -1,8 +1,10 @@
-package ar.edu.itba.paw.webapp.form;
+package ar.edu.itba.paw.webapp.form.stats;
+
+import ar.edu.itba.paw.models.Sports;
 
 import java.util.UUID;
 
-public abstract class SportStatForm {
+public class SportStatForm{
 
     private UUID userId;
     private Integer team;
@@ -27,4 +29,7 @@ public abstract class SportStatForm {
     public void setTeam(Integer team) {
         this.team = team;
     }
+
+
+
 }

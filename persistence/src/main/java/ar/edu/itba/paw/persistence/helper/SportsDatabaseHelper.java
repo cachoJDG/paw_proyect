@@ -1,17 +1,15 @@
 package ar.edu.itba.paw.persistence.helper;
 
 import ar.edu.itba.paw.models.*;
-
-import java.sql.ResultSet;
-import java.util.function.BiFunction;
+import org.springframework.jdbc.core.RowMapper;
 
 public abstract class SportsDatabaseHelper {
     private final String eventStatTableName;
     private final String sessionStatTableName;
-    private final BiFunction<ResultSet, Integer, SessionStats> sessionStats;
-    private final BiFunction<ResultSet,Integer , EventStat> eventStat;
+    private final RowMapper<SessionStats> sessionStats;
+    private final RowMapper<EventStat> eventStat;
 
-    protected SportsDatabaseHelper(String eventStatTableName, String sessionStatTableName, BiFunction<ResultSet, Integer, SessionStats> sessionStats, BiFunction<ResultSet, Integer, EventStat> eventStat) {
+    protected SportsDatabaseHelper(String eventStatTableName, String sessionStatTableName, RowMapper<SessionStats> sessionStats, RowMapper<EventStat> eventStat) {
         this.eventStatTableName = eventStatTableName;
         this.sessionStatTableName = sessionStatTableName;
         this.sessionStats = sessionStats;
@@ -19,7 +17,7 @@ public abstract class SportsDatabaseHelper {
     }
 
 
-    public BiFunction<ResultSet, Integer, EventStat> getEventStat() {
+    public RowMapper<EventStat> getEventStat() {
         return eventStat;
     }
 
@@ -31,7 +29,7 @@ public abstract class SportsDatabaseHelper {
         return sessionStatTableName;
     }
 
-    public BiFunction<ResultSet, Integer, SessionStats> getSessionStats() {
+    public RowMapper<SessionStats> getSessionStats() {
         return sessionStats;
     }
 

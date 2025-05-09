@@ -12,9 +12,19 @@ import java.util.function.Function;
 
 public interface EventsService {
 
-    List<Events> findEventsBySessionId(long sessionId);
+    List<Events> findEventsBySessionId(long sessionId, int page, int pageSize);
 
-    Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
+    List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished);
+
+//    Map<String,List<Events>> getAllEventsByUserId(UUID userId);
+
+    public List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize);
+
+    public List<Events> getPastEventsByUserId(UUID u, int page, int pageSize);
+
+    List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize);
+
+    Optional<Events> createEvents(long sessionId,UUID creator, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
 
     boolean isInEvent(long eventId, UUID userId);
 
@@ -31,16 +41,16 @@ public interface EventsService {
 
     void addUserToEvent(long eventId, long sessionId, UUID uId);
 
-    List<String> peopleInEvent(long eventId);
-
-    <T> void saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer,List<UUID>>> mapper, Sports sports);
+    void saveTeams(long eventId,long sessionId, Map<Integer,List<UUID>> teams);
 
     //<T> boolean saveTeams(long eventId, List<T> teams, Function<T,Integer> mapper);
-    Map<Integer, List<User>> getTeams(long eventId);
+    Teams getTeams(long eventId);
 
-    Map<Integer, List<User>> getTeams(long eventId, long sessionId);
+    Teams getTeams(long eventId, long sessionId);
 
     List<UserWithStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId);
+
+    List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId);
 
     <T extends EventStat> List<UserWithStats<T>> getSportEventStatsWithUser(long eventId, long sessionId, Sports sports);
 
@@ -50,32 +60,29 @@ public interface EventsService {
 
     <T extends EventStat> List<UserWithStats<T>> getSportEventStatsWithUser(long eventId, long sessionId);
 
-    Map<Integer, List<UserWithStats<? extends EventStat>>> getTeamsWithStats(long eventId, Sports sports);
+    TeamsWithStats getTeamsWithStats(long eventId, Sports sports);
 
-    void saveFootballPlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
+    TeamsWithStats getTeamsWithStats(long eventId, long sessionId);
 
-    void saveTennisPlayerStats(long eventId,List<TennisEventStat> stats,int winTeam);
+    void saveFootballPlayerStats(long eventId, long sessionId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 
-    void saveFootballPlayerStats(long eventId,List<FootballEventStat> stats, int winTeam);
+    void saveTennisPlayerStats(long eventId, long sessionId, List<TennisEventStat> stats, int winTeam);
 
+    // Este es transactional
+    void saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam);
 
-
-    void saveTennisPlayerStats(long evId, UUID userId, int aces, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int doubleFaults, int team);
+    void saveTennisPlayerStats(long evId, long sessionId, UUID userId, int aces, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int doubleFaults, int team);
 
     void saveWinningTeam(long eventId, int winner);
 
     Optional<Events> getEventDetails(long eventId);
-
-    TeamAssignment buildTeamAssignment(long eventId, long sessionId);
-
-    TeamAssignment buildTeamAssignmentWithTeams(long eventId, long sessionId);
 
     Map<Long,Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
     List<TennisEventStat> getTennisData(long eventId);
 
     void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId);
 
-    void editEvent(long eventId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants);
+    void editEvent(long eventId, long sessionId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants);
 
     void cancelEvent(long sessionId,long eventId);
 

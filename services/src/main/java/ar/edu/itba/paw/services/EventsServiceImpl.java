@@ -4,8 +4,12 @@ import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.exceptions.EventNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
+import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,30 +26,17 @@ import java.util.function.Function;
 @Service
 public class EventsServiceImpl implements EventsService {
     private final EventsDao eventsDao;
+    private final SessionDao sessionDao;
     private final SessionService sessionService;
     private final UserService userService;
     private final MailService mailService;
-    private final TeamAssignmentBuilder builder;
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsServiceImpl.class);
-
-
-    @Override
-    public TeamAssignment buildTeamAssignment(long eventId, long sessionId) {
-        return builder.buildBase(eventId, sessionId);
-    }
 
     static class PlayerInfo {
         final User user;
         final double score;
         PlayerInfo(User u, double s) { user = u; score = s; }
     }
-
-    @Override
-    public TeamAssignment buildTeamAssignmentWithTeams(long eventId, long sessionId) {
-        return builder.buildFull(eventId, sessionId);
-    }
-
-
 
     @Override
     public Map<Long, Boolean> getEventsJoinedByUser(long sessionId, UUID uId) {
@@ -59,35 +50,73 @@ public class EventsServiceImpl implements EventsService {
 
 
     @Autowired
-    public EventsServiceImpl(final EventsDao eventsDao, UserService userService, SessionService sessionService,
-                             MailService mailService, TeamAssignmentBuilder builder) {
+    public EventsServiceImpl(final EventsDao eventsDao, final SessionDao sessionDao, UserService userService, SessionService sessionService,
+                             MailService mailService) {
         this.eventsDao = eventsDao;
+        this.sessionDao = sessionDao;
         this.userService = userService;
         this.sessionService = sessionService;
         this.mailService = mailService;
-        this.builder = builder;
     }
 
     @Override
-    public List<Events> findEventsBySessionId(long sessionId) {
-            return eventsDao.findEventsBySessionId(sessionId);
+    public List<Events> findEventsBySessionId(long sessionId, int page, int pageSize) {
+        int pageIndex = Math.max(page, 1) - 1;
+
+        return eventsDao.findEventsBySessionId(sessionId, pageIndex, pageSize);
         }
 
+
+//    @Override
+//    public Map<String,List<Events>> getAllEventsByUserId(UUID userId){
+//
+//        List<Events> eventList = eventsDao.getAllEventsByUserId(userId);
+//
+//        Map<String, List<Events>> result = new HashMap<>();
+//        result.put("past", eventList.stream().filter(e -> e.isFinished() && !e.isAlreadyUploaded()).toList());
+//        result.put("upcoming", eventList.stream().filter(e -> !e.isFinished()).toList());
+//        result.put("already_uploaded", eventList.stream().filter(Events::isAlreadyUploaded).toList());
+//
+//        return result;
+//    }
+
     @Override
-    public Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
+    public List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize) {
+        return eventsDao.getUpcomingEventsByUserId(u, page, pageSize);
+    }
+    @Override
+    public List<Events> getPastEventsByUserId(UUID u, int page, int pageSize) {
+        return eventsDao.getPastEventsByUserId(u, page, pageSize);
+    }
+    @Override
+    public List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize) {
+        return eventsDao.getUploadedEventsByUserId(u, page, pageSize);
+    }
+
+
+    @Override
+    public List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished) {
+
+        int pageIndex = Math.max(page, 1) - 1;
+        return eventsDao.findEventsBySessionIdAndFinished(sessionId, pageIndex, pageSize, finished);
+    }
+
+    @Override
+    public Optional<Events> createEvents(long sessionId,UUID creator, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
         String groupName = sessionService.findSessionById(sessionId)
                 .map(Session::getGroupName)
-                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
         for (User competitor : competitors) {
-            // Obtenemos el idioma del usuario y lo formateamos a Locale
             String userLanguage = userService.getLanguage(competitor.getU_id());
             Locale locale = Locale.forLanguageTag(userLanguage);
 
             mailService.sendNewEventEmail(competitor.getMail(), groupName, eventLocation,
                     eventDate, maxAttendees, sessionId, locale);
         }
-        return eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner,0);
+         Optional<Events> e =eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner,0);
+        addUserToEvent(e.get().getEv_id(),sessionId,creator);
+        return e;
     }
 
     @Override
@@ -113,7 +142,7 @@ public class EventsServiceImpl implements EventsService {
     public boolean isValidEvent(long eventId, long sessionId) {
         Sports s = sessionService.findSessionById(sessionId)
                 .map(Session::getSport)
-                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
 
         Map<Integer,List<User>> t;
         t = eventsDao.getTeams(eventId, s);
@@ -122,15 +151,13 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public void addUserToEvent(long eventId, UUID uId, Sports sport) {
-        // 0) Si ya está, no hacemos nada
         if (eventsDao.isInEvent(eventId, uId)) {
             return;
         }
 
-        // 1) Recupero el evento y leo su límite
         Events ev = eventsDao.getEvent(eventId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Evento no encontrado: " + eventId));
+                        new EventNotFoundException("EVENT NOT FOUND"));
 
         int max = ev.getMax_participants();
 
@@ -151,7 +178,7 @@ public class EventsServiceImpl implements EventsService {
     public void addParticipantsToEvent(long eventId, List<UUID> uIds, Sports sport) {
         // 1) Recupero el evento por su ID
         Events ev = eventsDao.getEvent(eventId)
-                .orElseThrow(() -> new IllegalArgumentException("Evento no encontrado: " + eventId));
+                .orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
 
         int max       = ev.getMax_participants();
         int current   = eventsDao.countParticipants(eventId);
@@ -176,35 +203,54 @@ public class EventsServiceImpl implements EventsService {
         s.ifPresent(session -> addUserToEvent(eventId, uId, session.getSport()));
     }
 
-    @Override
-    public List<String> peopleInEvent(long eventId) {
-        return eventsDao.peopleInEvent(eventId);
-    }
+
 
 
     @Override
-    public void saveFootballPlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played) {
+    public void saveFootballPlayerStats(long eventId, long sessionId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played) {
+        String eventLocation = eventsDao.getEventLocation(eventId);
+        int participantsAmount = eventsDao.countParticipants(eventId);
+
+        User competitor = userService.findUserById(userId)
+                .orElseThrow(() -> new UserNotFoundException("USER NOT FOUND"));
+
+        // Obtenemos el idioma del usuario y lo formateamos a Locale
+        String userLanguage = userService.getLanguage(competitor.getU_id());
+        Locale locale = Locale.forLanguageTag(userLanguage);
+
+        mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, participantsAmount, sessionId, locale);
         eventsDao.saveFootballPlayerStats(eventId, userId, goals, assists, teams, card_status, minutes_played);
     }
 
     @Override
     @Transactional
-    public void saveTennisPlayerStats(long eventId, List<TennisEventStat> stats, int winTeam) {
+    public void saveTennisPlayerStats(long eventId, long sessionId, List<TennisEventStat> stats, int winTeam) {
 
         LOGGER.info("SAVING TENNIS STATS {}",stats);
         for (TennisEventStat s : stats){
             saveTennisPlayerStats(
-                    s.getEv_id(),s.getU_id(),s.getAces(),s.getSet_1_games_won(),s.getSet_2_games_won(),
+                    s.getEv_id(), sessionId, s.getU_id(),s.getAces(),s.getSet_1_games_won(),s.getSet_2_games_won(),
                     s.getSet_3_games_won(),s.getSet_4_games_won(),s.getSet_5_games_won(),s.getDouble_faults(),s.getTeam()
             );
         }
-        saveWinningTeam(eventId,winTeam);
+        saveWinningTeam(eventId, winTeam);
         setAlreadyUploaded(eventId);
     }
 
     @Override
-    public void saveTennisPlayerStats(long evId, UUID userId, int aces, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int doubleFaults, int team) {
-        eventsDao.saveTennisPlayerStats(evId,userId,set1GamesWon,set2GamesWon,set3GamesWon,set4GamesWon,set5GamesWon,aces,doubleFaults,team);
+    public void saveTennisPlayerStats(long evId, long sessionId, UUID userId, int aces, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int doubleFaults, int team) {
+        String eventLocation = eventsDao.getEventLocation(evId);
+        int participantsAmount = eventsDao.countParticipants(evId);
+
+        User competitor = userService.findUserById(userId)
+                .orElseThrow(() -> new UserNotFoundException("USER NOT FOUND"));
+
+        // Obtenemos el idioma del usuario y lo formateamos a Locale
+        String userLanguage = userService.getLanguage(competitor.getU_id());
+        Locale locale = Locale.forLanguageTag(userLanguage);
+
+        mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, participantsAmount, sessionId, locale);
+        eventsDao.saveTennisPlayerStats(evId, userId, set1GamesWon, set2GamesWon,set3GamesWon,set4GamesWon,set5GamesWon,aces,doubleFaults,team);
     }
 
     @Override
@@ -218,28 +264,44 @@ public class EventsServiceImpl implements EventsService {
     }
 
 
-    @Transactional
+
+
     @Override
-    public <T> void saveTeams(long eventId, List<T> teams, Function<List<T>, Map<Integer, List<UUID>>> mapper, Sports sports) {
-        eventsDao.saveTeams(eventId,mapper.apply(teams),sports);
+    public void saveTeams(long eventId, long sessionId, Map<Integer, List<UUID>> teams) {
+        Sports s = sessionService.findSessionById(sessionId).orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND")).getSport();
+        try {
+            eventsDao.saveTeams(eventId, teams, s);
+        }
+        catch (Exception e) {
+            throw new EventNotFoundException("EVENT NOT FOUND");
+        }
+        Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
+        if(e.isInvalid()){
+            eventsDao.setInvalidEvent(eventId, false);
+        }
     }
 
     @Override
-    public Map<Integer, List<User>> getTeams(long eventId) {
-        return eventsDao.getTeams(eventId);
+    public Teams getTeams(long eventId) {
+        return new Teams(eventsDao.getTeams(eventId));
     }
 
     @Override
-    public Map<Integer, List<User>> getTeams(long eventId, long sessionId){
-        Sports s = sessionService.findSessionById(sessionId).orElseThrow().getSport();
-        return eventsDao.getTeams(eventId,s);
+    public Teams getTeams(long eventId, long sessionId){
+        Sports s = sessionService.findSessionById(sessionId).orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND")).getSport();
+        return new Teams(eventsDao.getTeams(eventId,s));
     }
 
 
     @Override
     public List<UserWithStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId) {
-        Sports s = sessionService.findSessionById(sessionId).orElseThrow().getSport();
+        Sports s = sessionService.findSessionById(sessionId).orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND")).getSport();
         return eventsDao.getEventUsersWithStats(eventId,s);
+    }
+
+    @Override
+    public List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId) {
+        return eventsDao.getSessionFootballStatsByEvent(eventId);
     }
 
 
@@ -266,13 +328,13 @@ public class EventsServiceImpl implements EventsService {
     }
     @Override
     public <T extends EventStat> List<UserWithStats<T>> getSportEventStatsWithUser(long eventId, long sessionId) {
-        Sports s = sessionService.findSessionById(sessionId).orElseThrow().getSport();
+        Sports s = sessionService.findSessionById(sessionId).orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND")).getSport();
         return getSportEventStatsWithUser(eventId,sessionId,s);
 
     }
 
     @Override
-    public  Map<Integer, List<UserWithStats<? extends EventStat>>> getTeamsWithStats(long eventId, Sports sports) {
+    public  TeamsWithStats getTeamsWithStats(long eventId, Sports sports) {
 
         Map<Integer, List<UserWithStats<? extends EventStat>>> map = new HashMap<>();
         List<UserWithStats<? extends EventStat>> users = eventsDao.getEventUsersWithStats(eventId, sports);
@@ -280,10 +342,14 @@ public class EventsServiceImpl implements EventsService {
             int teamId = u.getEvent().getTeam();
             map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
         }
-        return map;
+        return new TeamsWithStats(map);
     }
 
-
+    @Override
+    public TeamsWithStats getTeamsWithStats(long eventId, long sessionId) {
+        Sports s = sessionService.findSessionById(sessionId).orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND")).getSport();
+        return getTeamsWithStats(eventId, s);
+    }
 
 
     @Transactional
@@ -300,12 +366,12 @@ public class EventsServiceImpl implements EventsService {
             List<Integer> teams) {
 
         // For doubles matches, duplicate the stats for teammates
-        Map<Integer, List<UserWithStats<? extends EventStat>>> peopleWithStats = getTeamsWithStats(eventId, Sports.TENNIS);
-        boolean isDoubles = peopleWithStats.get(1).size() > 1 || peopleWithStats.get(2).size() > 1;
+        TeamsWithStats peopleWithStats = getTeamsWithStats(eventId, Sports.TENNIS);
+        boolean isDoubles = peopleWithStats.getTeam(1).size() > 1 || peopleWithStats.getTeam(2).size() > 1;
 
         for (int i = 0; i < userIds.size(); i++) {
             UUID userId = UUID.fromString(userIds.get(i));
-            int teamIndex = i < peopleWithStats.get(1).size() ? 0 : 1;
+            int teamIndex = i < peopleWithStats.getTeam(1).size() ? 0 : 1;
 
             // Save stats for each player
             eventsDao.saveTennisPlayerStats(
@@ -377,9 +443,9 @@ public class EventsServiceImpl implements EventsService {
     /// quiero que esto ande
     @Override
     @Transactional
-    public void saveFootballPlayerStats(long eventId,List<FootballEventStat> stats, int winTeam){
+    public void saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam){
         for (FootballEventStat stat : stats) {
-            saveFootballPlayerStats(stat.getEv_id(), stat.getU_id(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed());
+            saveFootballPlayerStats(stat.getEv_id(), sessionId, stat.getU_id(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed());
         }
         saveWinningTeam(eventId, winTeam);
         setAlreadyUploaded(eventId);
@@ -399,8 +465,8 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId) {
-        Events e = eventsDao.getEvent(eventId).orElseThrow();
-        Optional<Events> newEvent = createEvents(sessionId,scheduledAtAsTimestamp,e.getLocation(),e.getMax_participants(),0);
+        Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
+        Optional<Events> newEvent = createEvents(sessionId,userId,scheduledAtAsTimestamp,e.getLocation(),e.getMax_participants(),0);
         if(newEvent.isEmpty()){
             LOGGER.error("Error creating new event");
             throw new RuntimeException("Error creating new event");
@@ -409,7 +475,7 @@ public class EventsServiceImpl implements EventsService {
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
         String groupName = sessionService.findSessionById(sessionId)
                 .map(Session::getGroupName)
-                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND") );
         for (User competitor : competitors) {
             String userLanguage = userService.getLanguage(competitor.getU_id());
             Locale locale = Locale.forLanguageTag(userLanguage);
@@ -422,14 +488,53 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public void editEvent(long eventId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants) {
-            eventsDao.editEvent(eventId, scheduledAtAsTimestamp, location, maxParticipants);
+    public void editEvent(long eventId, long sessionId,  Timestamp scheduledAtAsTimestamp, String location, int maxParticipants) {
+
+        Session session = sessionService.findSessionById(sessionId)
+                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
+
+        String groupName = session.getGroupName();
+
+        String creator = sessionDao.getSessionCreator(sessionId).getMail();
+
+        Sports sport = session.getSport();
+
+        List<User> getEventParticipants = eventsDao.getEventParticipants(eventId, sessionId, sport);
+        for (User competitor : getEventParticipants) {
+            String competitorEmail = competitor.getMail();
+
+            String userLanguage = userService.getLanguage(competitor.getU_id());
+            Locale locale = Locale.forLanguageTag(userLanguage);
+            mailService.sendEditedEventEmail(competitorEmail, groupName, location, scheduledAtAsTimestamp, maxParticipants, creator, locale);
+        }
+
+        LOGGER.info("EDITING EVENT WITH ID {}", eventId);
+        eventsDao.editEvent(eventId, scheduledAtAsTimestamp, location, maxParticipants);
     }
 
     @Override
     public void cancelEvent(long sessionId, long eventId) {
-        LOGGER.info("DELETING EVENT WITH ID {}",eventId);
-        eventsDao.cancelEvent(sessionId,eventId);
+
+        Session session = sessionService.findSessionById(sessionId)
+                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
+
+        String groupName = session.getGroupName();
+        Sports sport = session.getSport();
+
+        String eventLocation = eventsDao.getEventLocation(eventId);
+        Timestamp eventDate = eventsDao.getEventDate(eventId);
+
+        List<User> getEventParticipants = eventsDao.getEventParticipants(eventId, sessionId, sport);
+        for (User competitor : getEventParticipants) {
+            String competitorEmail = competitor.getMail();
+
+            String userLanguage = userService.getLanguage(competitor.getU_id());
+            Locale locale = Locale.forLanguageTag(userLanguage);
+            mailService.sendCanceledEventEmail(competitorEmail, groupName, eventLocation, eventDate, sessionId, locale);
+        }
+
+        LOGGER.info("DELETING EVENT WITH ID {}", eventId);
+        eventsDao.cancelEvent(sessionId, eventId);
     }
 
     @Override
@@ -439,7 +544,14 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public void finishEvent(long sessionId, long eventId) {
-        eventsDao.finishEvent(sessionId,eventId);
+        if(!isValidEvent(eventId,sessionId)){
+            LOGGER.error("Event is not valid");
+            eventsDao.setInvalidEvent(eventId, true);
+        }
+        else{
+            eventsDao.finishEvent(sessionId,eventId);
+        }
+
     }
 
 

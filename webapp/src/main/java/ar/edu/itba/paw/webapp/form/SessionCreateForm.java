@@ -2,12 +2,14 @@ package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.webapp.form.annotations.LocationConstraint;
+import ar.edu.itba.paw.webapp.form.annotations.SportCheck;
 
 import javax.validation.constraints.*;
 
 public class SessionCreateForm {
 
     //private Sports sport;
+    @SportCheck
     private String sport;
 
     @Size(min = 4, max = 100)

@@ -2,16 +2,24 @@
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 CREATE TABLE IF NOT EXISTS user_accounts (
-    u_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    u_id UUID PRIMARY KEY,
     firstname VARCHAR(50),
     lastname VARCHAR(50),
-    birthdate DATE,
     mail VARCHAR(100) UNIQUE NOT NULL,
     password VARCHAR(100),
-    gender VARCHAR(50),
     u_language VARCHAR(10),
+    is_guest BOOLEAN DEFAULT FALSE,
+    is_verified BOOLEAN DEFAULT FALSE,
     image_id INT -- Referencia a la tabla de imágenes (sin FOREIGN KEY por pauta)
     );
+
+CREATE TABLE IF NOT EXISTS mail_verification_requests (
+    u_id UUID REFERENCES user_accounts(u_id)  on delete cascade on update RESTRICT UNIQUE,
+    verification_code UUID NOT NULL,
+    expires_at TIMESTAMP NOT NULL,
+    PRIMARY KEY (verification_code)
+);
+
 
 -- Tabla para guardar imágenes
 CREATE TABLE IF NOT EXISTS images (
@@ -27,12 +35,11 @@ CREATE TABLE IF NOT EXISTS sport_session (
     creator_id UUID REFERENCES user_accounts(u_id),
     description TEXT,
     max_participants INT DEFAULT 20,
-    current_participants INT DEFAULT 1,
     date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     location VARCHAR(100),
     image_id INT, -- Referencia a la tabla de imágenes (sin FOREIGN KEY por pauta)
     group_name VARCHAR(50),
-    isPrivate BOOLEAN DEFAULT FALSE
+    is_private BOOLEAN DEFAULT FALSE
     );
 
 -- Usuarios por sesión (relación muchos a muchos)
@@ -51,12 +58,13 @@ CREATE TABLE IF NOT EXISTS event_sport(
     participants INT DEFAULT 0,
     win_team INT, -- 1 = Win team 1, 2 = Win team 2
     finished BOOLEAN DEFAULT FALSE,
-    already_uploaded BOOLEAN DEFAULT FALSE
+    already_uploaded BOOLEAN DEFAULT FALSE,
+    invalid_event BOOLEAN DEFAULT FALSE
     );
 -- Estadisticas por evento en una sesion de tenis
 CREATE TABLE IF NOT EXISTS event_tennis_stats (
-    ev_id INT REFERENCES event_sport(ev_id),
-    u_id UUID REFERENCES user_accounts(u_id),
+    ev_id INT REFERENCES event_sport(ev_id) on delete cascade ,
+    u_id UUID REFERENCES user_accounts(u_id) on delete cascade ,
     set_1_games_won INT DEFAULT 0,
     set_2_games_won INT DEFAULT 0,
     set_3_games_won INT DEFAULT 0,
@@ -103,7 +111,8 @@ SELECT
             CASE
                 WHEN COUNT(*) = 0 THEN 0
                 ELSE 100.0 * SUM(CASE WHEN es.win_team = eft.team THEN 1 ELSE 0 END) / COUNT(*)
-                END, 2) AS winrate
+                END, 2) AS winrate,
+    SUM(eft.minutes_played) AS minutes_played
 FROM event_futbol_stats eft
          JOIN event_sport es ON eft.ev_id = es.ev_id
 GROUP BY eft.u_id;
@@ -132,7 +141,7 @@ CREATE OR REPLACE VIEW sessionFootball_user_stats AS
 
          FROM event_futbol_stats eft
                   JOIN event_sport es ON eft.ev_id = es.ev_id WHERE es.finished = true and eft.team != 0
-         GROUP BY es.s_id, eft.u_id;
+    GROUP BY es.s_id, eft.u_id;
 
 CREATE OR REPLACE VIEW sessionTennis_user_stats AS
          -- === TENNIS STATS ===
@@ -189,4 +198,5 @@ CREATE OR REPLACE VIEW sessionTennis_user_stats AS
          FROM event_tennis_stats ets
                   JOIN event_sport es ON ets.ev_id = es.ev_id
                   JOIN event_tennis_stats opp ON ets.ev_id = opp.ev_id AND ets.u_id <> opp.u_id
+         WHERE es.finished = true and ets.team != 0
          GROUP BY es.s_id, ets.u_id;

@@ -204,12 +204,6 @@ a:hover {
     outline: none;
 }
 
-.form-error {
-    color: #d32f2f;
-    font-size: 0.9rem;
-    margin-top: 0.3rem;
-}
-
 .global-error {
     background-color: rgba(246, 96, 85, 0.1);
     border-left: 4px solid #f66055;

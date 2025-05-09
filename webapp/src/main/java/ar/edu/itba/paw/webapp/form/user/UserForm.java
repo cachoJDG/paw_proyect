@@ -2,25 +2,27 @@ package ar.edu.itba.paw.webapp.form.user;
 
 import ar.edu.itba.paw.webapp.form.annotations.PasswordMatches;
 
-import javax.validation.constraints.Email;
-
-
-import javax.validation.constraints.Size;
-
-//aca habria que poner una FieldMatch annotation
-//para validar el password y confirm password
-//pero hay que crearla a mano.
-
+import javax.validation.constraints.*;
 
 @PasswordMatches
 public class UserForm {
+
     @Size(min = 1)
     @Email
     private String username;
+
     @Size(min = 6, max = 25)
     private String password;
-    @Size(min = 6, max = 25)
     private String repeatPassword;
+
+    @Size(max = 25)
+    @NotBlank
+    private String firstName;
+
+    @Size(max = 25)
+    @NotBlank
+    private String lastName;
+
     public String getUsername() {
         return username;
     }
@@ -39,4 +41,9 @@ public class UserForm {
     public void setRepeatPassword(String repeatPassword) {
         this.repeatPassword = repeatPassword;
     }
+
+    public String getFirstName() {return firstName;}
+    public void setFirstName(String firstName) {this.firstName = firstName;}
+    public String getLastName() {return lastName;}
+    public void setLastName(String lastName) {this.lastName = lastName;}
 }

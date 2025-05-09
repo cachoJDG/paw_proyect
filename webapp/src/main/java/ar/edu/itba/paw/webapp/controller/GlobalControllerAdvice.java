@@ -1,106 +1,125 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.webapp.exception.InvalidPageException;
+import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
+import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
-import ar.edu.itba.paw.webapp.utils.WebappUtils;
+import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.PropertyEditorRegistry;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
-import org.springframework.format.FormatterRegistry;
-import org.springframework.format.datetime.standard.DateTimeFormatterRegistrar;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.time.LocalDate;
-import java.util.HashMap;
+import javax.servlet.http.HttpServletRequest;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
-/**  Aplica a todos los controladores de tu web-app  */
 @ControllerAdvice
 public class GlobalControllerAdvice {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(GlobalControllerAdvice.class);
     private final UserService userService;
+    private final MessageSource messageSource;
 
-    @Autowired
-    public GlobalControllerAdvice(UserService userService) {
+    public GlobalControllerAdvice(UserService userService,
+                                  MessageSource messageSource) {
         this.userService = userService;
+        this.messageSource = messageSource;
     }
 
-    /* ------------------------------------------------------------------------
-     * 1.  Atributos de modelo COMUNES
-     * --------------------------------------------------------------------- */
 
-    /** Inyecta siempre el usuario logueado (o null) con la key 'loggedUser'.  */
-    @ModelAttribute("loggedUser")
+
+    @ModelAttribute(value = "loggedUser", binding = false)
     public User injectLoggedUser() {
-        Optional<PawAuthUser> maybeAuth = WebappUtils.getOptionalLoggedUser();
+        Optional<PawAuthUser> maybeAuth = Utils.getOptionalLoggedUser();
         if (maybeAuth.isEmpty()) {
             return null;
         }
         return userService.findUserById(maybeAuth.get().getU_id()).orElse(null);
     }
 
-    /** Útil en JSP para saber si hay sesión iniciada. */
-    @ModelAttribute("isLoggedIn")
+    @ModelAttribute(value = "isLoggedIn", binding = false)
     public boolean injectIsLoggedIn() {
-        return WebappUtils.getOptionalLoggedUser().isPresent();
+        return Utils.getOptionalLoggedUser().isPresent();
     }
 
-    /** Ejemplo: idioma actual del usuario (por si lo necesitas en las vistas). */
-    @ModelAttribute("currentLocale")
+    @ModelAttribute(value ="currentLocale", binding = false)
     public String currentLocale() {
         return LocaleContextHolder.getLocale().toLanguageTag();
     }
 
-    /* ------------------------------------------------------------------------
-     * 2.  DataBinding global (formato de fechas dd/MM/yyyy <-> LocalDate)
-     * --------------------------------------------------------------------- */
-    @InitBinder
-    public void globalBinder(WebDataBinder binder) {
-        DateTimeFormatterRegistrar registrar = new DateTimeFormatterRegistrar();
-        registrar.setDateFormatter(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
 
-        if (binder.getConversionService() instanceof FormatterRegistry) {
-            registrar.registerFormatters((FormatterRegistry) binder.getConversionService());
-        }
+//    @ExceptionHandler(ParticipantLimitExceededException.class)
+//    public ModelAndView handleParticipantLimit( ParticipantLimitExceededException ex, @PathVariable String sessionId, @PathVariable long eventId) {
+//        return new ModelAndView("redirect:/session/" + sessionId
+//                + "/events/" + eventId + "/assignTeams?error=participant.limit");
+//    }
+
+    @ExceptionHandler(ParticipantLimitExceededException.class)
+    public ModelAndView handleParticipantLimit(
+            ParticipantLimitExceededException ex,
+            HttpServletRequest request) {
+
+        @SuppressWarnings("unchecked")
+        Map<String, String> pathVars = (Map<String, String>)
+                request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
+
+        String sessionId = pathVars.get("sessionId");
+        String eventId   = pathVars.get("eventId");
+
+        return new ModelAndView("redirect:/session/"
+                + sessionId + "/events/"
+                + eventId  + "/assignTeams?error=participant.limit");
     }
 
-    /* ------------------------------------------------------------------------
-     * 3.  Manejadores de excepciones globales
-     * --------------------------------------------------------------------- */
+    @ExceptionHandler(SessionFullException.class)
+    public ModelAndView handleSessionFull(SessionFullException ex, HttpServletRequest request) {
+        @SuppressWarnings("unchecked")
+        Map<String, String> pathVars = (Map<String, String>)
+                request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
 
-    /** 404 de usuarios.  Compártelo con cualquier controlador. */
+        String sessionId = pathVars.get("sessionId");
+        LOGGER.warn("Sesión {} llena: {}", sessionId, ex.getMessage());
+        return new ModelAndView("redirect:/session/" + sessionId + "/add-people?error=session.error.full");
+    }
+
     @ExceptionHandler(UserNotfoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ModelAndView handleUserNotFound() {
+    public ModelAndView handleUserNotFound(UserNotfoundException ex) {
+        LOGGER.error("Usuario no encontrado", ex);
         return new ModelAndView("error/404");
     }
 
-    /** 400 genérico: parámetro mal formado, etc. */
-    @ExceptionHandler(IllegalArgumentException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    @ResponseBody
-    public Map<String, String> handleBadRequest(IllegalArgumentException ex) {
-        LOGGER.error("Bad request: {}", ex.getMessage());
-        Map<String, String> body = new HashMap<>();
-        body.put("error", ex.getMessage());
-        return body;
+    @ExceptionHandler(InvalidPageException.class)
+    public ModelAndView handleInvalidPage(
+            InvalidPageException ex,
+            HttpServletRequest request,
+            RedirectAttributes redirectAttributes) {
+
+        LOGGER.warn("Parámetro page inválido en {}: {}",
+                request.getRequestURI(), ex.getMessage());
+
+        // 1) Obtengo el locale actual
+        Locale locale = LocaleContextHolder.getLocale();
+
+        // 2) Mensaje internacionalizado (clave "invalid.page" en i18n/messages*.properties)
+        String errorMessage = messageSource.getMessage(
+                "invalid.page",
+                new Object[]{ ex.getPage() },
+                locale
+        );
+
+        return new ModelAndView("redirect:/error/400?error=" + errorMessage);
     }
 
-//    /** 500 genérico: log y vista de error */
-//    @ExceptionHandler(Exception.class)
-//    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-//    public ModelAndView handleGeneric(Exception ex) {
-//        LOGGER.error("Unexpected error", ex);
-//        return new ModelAndView("error/500");
-//    }
+
+
 }

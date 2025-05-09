@@ -99,14 +99,14 @@ public class WebConfig implements WebMvcConfigurer {
         messageSource.setBasename("classpath:i18n/messages");
         messageSource.setDefaultEncoding(StandardCharsets.UTF_8.displayName());
         messageSource.setCacheSeconds(5);
+        messageSource.setUseCodeAsDefaultMessage(true);
+        messageSource.setFallbackToSystemLocale(false);
         return messageSource;
     }
 
     @Bean
     public SessionLocaleResolver localeResolver() {
-        SessionLocaleResolver slr = new SessionLocaleResolver();
-        // slr.setDefaultLocale(Locale.ENGLISH);
-        return slr;
+        return new SessionLocaleResolver();
     }
 
     @Value("classpath:schema.sql")

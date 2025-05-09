@@ -1,23 +1,28 @@
 package ar.edu.itba.paw.webapp.utils;
 
-import javax.servlet.http.HttpSession;
-
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
+import ar.edu.itba.paw.webapp.form.stats.FStatsFormList;
+import ar.edu.itba.paw.webapp.form.stats.StatFormList;
+import ar.edu.itba.paw.webapp.form.stats.TStatsFormList;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.servlet.ModelAndView;
 
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
-public class WebappUtils {
+public final class Utils {
 
     public static PawAuthUser getLoggedUser() {
 
         return (PawAuthUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
+
+    private Utils() {}
+
 
 
     public static Optional<PawAuthUser> getOptionalLoggedUser() {
@@ -33,20 +38,6 @@ public class WebappUtils {
         } else {
             return Optional.empty();
         }
-    }
-
-
-    public static Function<List<String>, Map<Integer,List<UUID>>> getTeamsMapper() {
-        return teams -> {
-            Map<Integer, List<UUID>> map = new HashMap<>();
-            for (String team : teams) {
-                String[] parts = team.split(":");
-                UUID userId = UUID.fromString(parts[0]);
-                int teamId = Integer.parseInt(parts[1]);
-                map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(userId);
-            }
-            return map;
-        };
     }
 
 

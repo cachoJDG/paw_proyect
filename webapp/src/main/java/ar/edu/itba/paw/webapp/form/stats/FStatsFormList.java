@@ -1,4 +1,6 @@
-package ar.edu.itba.paw.webapp.form;
+package ar.edu.itba.paw.webapp.form.stats;
+
+import ar.edu.itba.paw.models.FootballEventStat;
 
 import javax.validation.Valid;
 import javax.validation.constraints.Max;
@@ -7,16 +9,12 @@ import javax.validation.constraints.NotEmpty;
 import java.util.ArrayList;
 import java.util.List;
 
-public class FStatsFormList {
+public final class FStatsFormList extends StatFormList {
 
     @NotEmpty(message = "Debe haber al menos una estadística")
     @Valid
     private List<FStatsForm> stats = new ArrayList<>();
 
-
-    @Min(0)
-    @Max(2)
-    private Integer winTeam;
 
     public List<FStatsForm> getStats() {
         return stats;
@@ -25,12 +23,14 @@ public class FStatsFormList {
         this.stats = stats;
     }
 
-    public Integer getWinTeam() {
-        return winTeam;
+    public FStatsFormList() {
+        super();
     }
-    public void setWinTeam(Integer winTeam) {
-        this.winTeam = winTeam;
-    }
+
+
+
+
+
 
 
 

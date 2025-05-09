@@ -38,8 +38,7 @@ public class SessionDaoImpl implements SessionDao {
                     rs.getBoolean("is_private")),
                     new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),
                             rs.getString("firstname"), rs.getString("lastname"),
-                            rs.getObject("birthdate", java.time.LocalDate.class), rs.getString("gender"),
-                            rs.getString("u_language"), rs.getLong("image_id"))));
+                            rs.getString("u_language"), rs.getLong("image_id"),rs.getBoolean("is_guest"),rs.getBoolean("is_verified"))));
 
     private static final RowMapper<UUID> USER_SESSION_MAPPER = (rs, rowNum) -> rs.getObject("u_id", UUID.class);
 
@@ -77,6 +76,7 @@ public class SessionDaoImpl implements SessionDao {
                 "location", location,
                 "sport", sport,
                 "max_participants", maxPlayers,
+                "current_participants",0,
                 "date_created", LocalDate.now(),
                 "group_name", groupName,
                 "is_private", isPrivate);
@@ -89,6 +89,108 @@ public class SessionDaoImpl implements SessionDao {
         return jdbcTemplate.query(
                 "SELECT * FROM sport_session JOIN user_accounts ON sport_session.creator_id = user_accounts.u_id",
                 SESSION_DETAILS_MAPPER);
+    }
+
+    @Override
+    public int countParticipants(long sessionId) {
+        final String sql = "SELECT COUNT(*) FROM users_per_session WHERE s_id = ?";
+        Integer count = jdbcTemplate.queryForObject(sql, Integer.class, sessionId);
+        return count != null ? count : 0;
+    }
+
+    @Override
+    public int countFilteredSessions(String location,
+                                     String groupName,
+                                     String startDate,
+                                     String endDate,
+                                     UUID loggedUserId,
+                                     boolean joinedGroup,
+                                     String sport,
+                                     boolean myGroup,
+                                     boolean isPrivate) {
+
+        // 1) Construyo la parte fija del SQL
+        StringBuilder query = new StringBuilder(
+                "SELECT COUNT(DISTINCT ss.s_id) " +
+                        "FROM sport_session ss "
+        );
+
+        // 2) Si hay filtro de fechas, necesitamos el JOIN con event_sport
+        if ((startDate != null && !startDate.trim().isEmpty()) ||
+                (endDate   != null && !endDate.trim().isEmpty())) {
+            query.append("LEFT JOIN event_sport es ON ss.s_id = es.s_id ");
+        }
+
+        // 3) Si queremos solo sesiones donde el usuario está unido, hago JOIN con users_per_session
+        if (joinedGroup) {
+            query.append("JOIN users_per_session ups ON ss.s_id = ups.s_id ");
+        }
+
+        // 4) Filtros dinámicos
+        query.append("WHERE 1=1 ");
+        List<Object> params = new ArrayList<>();
+
+        if (location != null && !location.isEmpty()) {
+            query.append("AND ss.location = ? ");
+            params.add(location);
+        }
+
+        if (groupName != null && !groupName.isEmpty()) {
+            // escapamos % y _ para LIKE
+            String esc = groupName
+                    .replace("\\", "\\\\")
+                    .replace("%", "\\%")
+                    .replace("_", "\\_");
+            query.append("AND LOWER(ss.group_name) LIKE LOWER(?) ");
+            params.add("%" + esc + "%");
+        }
+
+        if (startDate != null && !startDate.trim().isEmpty()) {
+            query.append("AND es.scheduled_at::date >= ?::date ");
+            params.add(startDate.trim());
+        }
+
+        if (endDate != null && !endDate.trim().isEmpty()) {
+            query.append("AND es.scheduled_at::date <= ?::date ");
+            params.add(endDate.trim());
+        }
+
+        // Filtrar solo mis grupos
+        if (myGroup && loggedUserId != null) {
+            query.append("AND ss.creator_id = ? ");
+            params.add(loggedUserId);
+        }
+
+        // Filtrar solo grupos unidos
+        if (joinedGroup && loggedUserId != null) {
+            query.append("AND ups.u_id = ? ");
+            params.add(loggedUserId);
+        }
+
+        // Filtro de privacidad
+        if (isPrivate) {
+            query.append("AND ss.is_private = ? ");
+            params.add(true);
+        }
+
+        // Filtro por deporte
+        if (sport != null && !sport.isEmpty()) {
+            query.append("AND ss.sport = ? ");
+            params.add(sport);
+        }
+
+        // 5) Ejecutar el COUNT
+        try {
+            Integer count = jdbcTemplate.queryForObject(
+                    query.toString(),
+                    params.toArray(),
+                    Integer.class
+            );
+            return count != null ? count : 0;
+        } catch (Exception e) {
+            LOGGER.error("Error counting filtered sessions", e);
+            return 0;
+        }
     }
 
     @Override
@@ -143,7 +245,7 @@ public class SessionDaoImpl implements SessionDao {
         String sql = String.format("SELECT * FROM %s WHERE s_id = ?", tableName);
 
         return jdbcTemplate.query(sql, new Object[] { sessionId },
-                (rs, rowNum) -> helper.getSessionStats().apply(rs, rowNum));
+                (rs, rowNum) -> helper.getSessionStats().mapRow(rs, rowNum));
     }
 
     @Override
@@ -157,7 +259,7 @@ public class SessionDaoImpl implements SessionDao {
         return jdbcTemplate.query(sql, new Object[] { sessionId },
                 (rs, rowNum) -> new UserWithSessionStats<SessionStats>(
                         PersistanceUtils.getUserFromRs(rs, rowNum),
-                        helper.getSessionStats().apply(rs, rowNum)));
+                        helper.getSessionStats().mapRow(rs, rowNum)));
     }
 
     @Deprecated
@@ -206,10 +308,8 @@ public class SessionDaoImpl implements SessionDao {
 
     @Override
     public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate,
-            UUID loggedUserId, boolean joinedGroup, boolean myGroup, int page, int pageSize) {
+            UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate,String sport ,int page, int pageSize) {
 
-        // Ajuste de página (1-based → 0-based)
-        page--;
 
         StringBuilder query = new StringBuilder(
                 "SELECT DISTINCT ss.*, ua.*, " +
@@ -258,24 +358,34 @@ public class SessionDaoImpl implements SessionDao {
             params.add(endDate.trim());
         }
 
+        // Filtro por deporte
+        if (sport != null && !sport.isEmpty()) {
+            query.append("AND ss.sport = ? ");
+            params.add(sport);
+        }
+
         // Filtros para grupos propios o unidos
         if (loggedUserId != null) {
-            if (Boolean.TRUE.equals(myGroup)) {
+            if (myGroup) {
                 query.append("AND ss.creator_id = ? ");
                 params.add(loggedUserId);
             }
 
-            if (Boolean.TRUE.equals(joinedGroup)) {
+            if (joinedGroup) {
                 query.append("AND ups.u_id = ? ");
                 params.add(loggedUserId);
             }
         }
 
+        if (isPrivate) {
+            query.append("AND ss.is_private = ? ");
+            params.add(isPrivate);
+        }
+
         // Orden y paginación
-        query.append("ORDER BY ss.date_created DESC ");
+        query.append("ORDER BY ss.group_name ASC ");
         query.append("LIMIT ? OFFSET ?");
 
-        // Añadimos pageSize y offset al final
         params.add(pageSize);
         params.add(page * pageSize);
 
@@ -306,6 +416,15 @@ public class SessionDaoImpl implements SessionDao {
         jdbcTemplate.update("DELETE FROM users_per_session WHERE s_id = ?", sessionId);
 
         jdbcTemplate.update("DELETE FROM sport_session WHERE s_id = ?", sessionId);
+    }
+
+    @Override
+    public void deleteUserFromSession(UUID userId, long sessionId) {
+        jdbcTemplate.update("DELETE FROM users_per_session WHERE u_id = ? AND s_id = ?", userId, sessionId);
+        jdbcTemplate.update("DELETE FROM event_tennis_stats WHERE ev_id IN (SELECT ev_id FROM event_sport WHERE s_id = ?) AND u_id = ?",sessionId,userId);
+        jdbcTemplate.update("DELETE FROM event_futbol_stats WHERE ev_id IN (SELECT ev_id FROM event_sport WHERE s_id = ?)AND u_id = ?",sessionId,userId);
+        jdbcTemplate.update("DELETE FROM session_requests WHERE s_id = ? AND u_id = ?",sessionId,userId);
+
     }
 
 }
