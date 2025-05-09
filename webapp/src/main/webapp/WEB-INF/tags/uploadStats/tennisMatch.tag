@@ -78,8 +78,7 @@
             <form:hidden path="stats[2].userId" value="${team1.get(1).user.u_id}"/>
             <form:hidden path="stats[2].team" value="1"/>
 
-            <form:hidden path="stats[3].userId" value="${team2.get(1).user.u_id}"/>
-            <form:hidden path="stats[3].team" value="2"/>
+
 
 
             <!-- HIDDEN COPIES FOR PLAYER 1’S stats[2] -->
@@ -92,7 +91,12 @@
             <form:hidden path="stats[2].aces"               id="stats2-aces"      />
             <form:hidden path="stats[2].doubleFaults"       id="stats2-df"        />
 
+        </c:if>
+
             <!-- HIDDEN COPIES FOR PLAYER 2’S stats[3] -->
+        <c:if test="${team2.size() > 1}">
+            <form:hidden path="stats[3].userId" value="${team2.get(1).user.u_id}"/>
+            <form:hidden path="stats[3].team" value="2"/>
             <form:hidden path="stats[3].set1GamesWon"      id="stats3-set1"      />
             <form:hidden path="stats[3].set2GamesWon"      id="stats3-set2"      />
             <form:hidden path="stats[3].set3GamesWon"      id="stats3-set3"      />
@@ -100,9 +104,9 @@
             <form:hidden path="stats[3].set5GamesWon"      id="stats3-set5"      />
             <form:hidden path="stats[3].aces"               id="stats3-aces"      />
             <form:hidden path="stats[3].doubleFaults"       id="stats3-df"       />
-
-
         </c:if>
+
+
 
 <%--        <c:set var="playerCounter" value="0"/>--%>
 <%--        <c:forEach items="${team1}" var="player" varStatus="status">--%>
