@@ -507,6 +507,6 @@
 </div>
 
 <script>const sessionId=${sessionId};</script>
-<script src="${pageContext.request.contextPath}/js/allEventHandler.js?v=2.0"></script>
+<script src="${pageContext.request.contextPath}/js/allEventHandler.js"></script>
 </body>
 </html>
