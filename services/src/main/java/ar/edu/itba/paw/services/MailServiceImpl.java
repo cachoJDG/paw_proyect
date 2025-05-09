@@ -656,7 +656,7 @@ public class MailServiceImpl implements MailService {
         public void sendSessionRequestEmail(String to, String groupName, String user, Long sessionId, Locale locale) {
                 try {
                         final Context context = new Context(locale);
-                        context.setVariable("competitor", to);
+                        context.setVariable("creator", to);
                         context.setVariable("groupName", groupName);
                         context.setVariable("user", user);
                         context.setVariable("sessionId", sessionId);
@@ -668,16 +668,16 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("mailGreeting",
                                         messageSource.getMessage("mail.greeting", new Object[] { to }, locale));
                         context.setVariable("sessionRequest",
-                                        messageSource.getMessage("session.request.email.request", new Object[] { groupName }, locale));
+                                        messageSource.getMessage("send.request.email.request", new Object[] { groupName }, locale));
                         context.setVariable("sessionRequestUser",
-                                        messageSource.getMessage("session.request.email.user",
+                                        messageSource.getMessage("send.request.email.user",
                                                         new Object[] { user }, locale));
                         context.setVariable("sessionRequestIf",
-                                        messageSource.getMessage("session.request.email.if", null, locale));
+                                        messageSource.getMessage("send.request.email.if", null, locale));
                         context.setVariable("sessionRequestAction",
-                                        messageSource.getMessage("session.request.email.action", null, locale));
+                                        messageSource.getMessage("send.request.email.action", null, locale));
                         context.setVariable("sessionRequestButton",
-                                        messageSource.getMessage("session.request.email.button", null, locale));
+                                        messageSource.getMessage("send.request.email.button", null, locale));
 
                         context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
                         context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
