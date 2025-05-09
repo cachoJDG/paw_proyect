@@ -83,10 +83,7 @@ public class VerifyMailController {
         if(user.isEmpty()){
             return mav;
         }
-
-        if (passwordForm.getPassword().equals(passwordForm.getRepeatPassword())) {
-            userService.updatePassword(user.get().getU_id(), passwordForm.getPassword());
-            userService.deleteTokenPasswordChange(requestId);
+        if(userService.updatePassword(passwordForm.getPassword(), passwordForm.getRepeatPassword(),requestId)) {
             return new ModelAndView("redirect:/login?success=password_changed");
         }
         return mav;

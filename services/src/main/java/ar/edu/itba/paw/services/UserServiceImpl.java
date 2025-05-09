@@ -196,6 +196,17 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public boolean updatePassword(String password, String repeatPassword, UUID requestId) {
+        Optional<User> user = findUserByRequestId(requestId);
+        if (password.equals(repeatPassword)) {
+            updatePassword(user.get().getU_id(), password);
+            deleteTokenPasswordChange(requestId);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
     public String getLanguage(UUID id) {
         return userDao.getLanguage(id);
     }
