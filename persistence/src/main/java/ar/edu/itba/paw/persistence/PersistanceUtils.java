@@ -61,7 +61,8 @@ public final class PersistanceUtils {
                     rs.getInt("win_team"),
                     rs.getInt("participants"),
                     rs.getBoolean("finished"),
-                    rs.getBoolean("already_uploaded")
+                    rs.getBoolean("already_uploaded"),
+                    rs.getBoolean("invalid_event")
             );
 
 

@@ -58,7 +58,8 @@ CREATE TABLE IF NOT EXISTS event_sport(
     participants INT DEFAULT 0,
     win_team INT, -- 1 = Win team 1, 2 = Win team 2
     finished BOOLEAN DEFAULT FALSE,
-    already_uploaded BOOLEAN DEFAULT FALSE
+    already_uploaded BOOLEAN DEFAULT FALSE,
+    invalid_event BOOLEAN DEFAULT FALSE
     );
 -- Estadisticas por evento en una sesion de tenis
 CREATE TABLE IF NOT EXISTS event_tennis_stats (

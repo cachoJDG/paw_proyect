@@ -269,7 +269,16 @@ public class EventsServiceImpl implements EventsService {
     @Override
     public void saveTeams(long eventId, long sessionId, Map<Integer, List<UUID>> teams) {
         Sports s = sessionService.findSessionById(sessionId).orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND")).getSport();
-        eventsDao.saveTeams(eventId, teams, s);
+        try {
+            eventsDao.saveTeams(eventId, teams, s);
+        }
+        catch (Exception e) {
+            throw new EventNotFoundException("EVENT NOT FOUND");
+        }
+        Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
+        if(e.isInvalid()){
+            eventsDao.setInvalidEvent(eventId, false);
+        }
     }
 
     @Override
@@ -535,7 +544,14 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public void finishEvent(long sessionId, long eventId) {
-        eventsDao.finishEvent(sessionId,eventId);
+        if(!isValidEvent(eventId,sessionId)){
+            LOGGER.error("Event is not valid");
+            eventsDao.setInvalidEvent(eventId, true);
+        }
+        else{
+            eventsDao.finishEvent(sessionId,eventId);
+        }
+
     }
 
 

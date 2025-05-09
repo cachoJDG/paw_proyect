@@ -54,6 +54,7 @@ public class VerifyMailController {
         return new ModelAndView("redirect:/verify/email?email=" + email);
     }
 
+    /// TODO BUSINESS LOGIC
     @RequestMapping(value = "/changePassword", method = RequestMethod.POST)
     public ModelAndView changePassword(@RequestParam("email") String email) {
         userService.createTokenPasswordChange(email);
