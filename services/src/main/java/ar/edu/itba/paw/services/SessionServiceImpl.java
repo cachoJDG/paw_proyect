@@ -52,8 +52,8 @@ public class SessionServiceImpl implements SessionService {
 
 
     @Override
-    public Optional<Session> createSession(UUID creator_ID, String description, String location, String sport, int max_players, String groupName, boolean isPrivate) {
-        return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport), max_players,groupName, isPrivate);
+    public Optional<Session> createSession(UUID creator_ID, String description, String location, String sport, Integer max_players, String groupName, boolean isPrivate) {
+        return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport),(int) max_players,groupName, isPrivate);
     }
 
 

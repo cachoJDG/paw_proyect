@@ -128,7 +128,7 @@
             <form:label path="maxPlayers" cssClass="form-label">
                 <spring:message code="session.create.form.maxplayers"/>
             </form:label>
-            <form:input path="maxPlayers" cssClass="form-input" type="number"/>
+            <form:input path="maxPlayers" cssClass="form-input" type="number" min="0"/>
             <form:errors path="maxPlayers" cssClass="form-error" element="div"/>
         </div>
         <div class="form-group">
@@ -145,22 +145,3 @@
         </div>
     </form:form>
 </div>
-
-<script>
-    function disableSubmitButton(form) {
-        const submitButton = form.querySelector('input[type="submit"]');
-        if (submitButton) {
-            submitButton.disabled = true;
-        }
-        return true;
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-        const maxPlayersInput = document.querySelector('input[name="maxPlayers"]');
-        document.querySelector('form').addEventListener('submit', function() {
-            if (!maxPlayersInput.value || maxPlayersInput.value.trim() === '') {
-                maxPlayersInput.value = '0';
-            }
-        });
-    });
-</script>

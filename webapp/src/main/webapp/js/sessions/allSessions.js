@@ -48,3 +48,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (pageInput) pageInput.value = '1';
     });
 });
+
+function disableSubmitButton(form) {
+    const submitButton = form.querySelector('input[type="submit"]');
+    if (submitButton) {
+        submitButton.disabled = true;
+    }
+    return true;
+}

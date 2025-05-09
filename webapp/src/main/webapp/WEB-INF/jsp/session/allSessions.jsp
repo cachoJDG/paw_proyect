@@ -437,8 +437,7 @@
     <c:if test="${openModal == true}">data-open-modal="create-session-modal"</c:if>>
 </div>
 
-<script src="${pageContext.request.contextPath}/js/components/modal.js">
-</script>
+<script src="${pageContext.request.contextPath}/js/components/modal.js"></script>
 <script src="${pageContext.request.contextPath}/js/sessions/allSessions.js">
 </script>
 

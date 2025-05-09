@@ -11,7 +11,7 @@ public interface SessionService {
 
      Optional<Session> createSession(
             UUID creator_ID, String description,
-            String location, String sport, int max_players, String groupName,boolean isPrivate
+            String location, String sport, Integer max_players, String groupName,boolean isPrivate
     );
 
     Optional<Session> findSessionById(long id);
