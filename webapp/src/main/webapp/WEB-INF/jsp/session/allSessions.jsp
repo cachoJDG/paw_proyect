@@ -195,6 +195,11 @@
                 <c:if test="${not empty sessions}">
                     <div class="sessions-grid">
                         <c:forEach var="session" items="${sessions}">
+                            <div hidden id="session-allgroups"
+                                 data-is-private="${session.session.isPrivate}"
+                                 data-is-joined="${userSessions.contains(session.session.s_id)}"
+                                 data-is-sessionId="${session.session.s_id}"
+                                 data-is-pending="${pendingRequests.contains(session.session.s_id)}"></div>
                             <s:sessionCard session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
@@ -332,6 +337,11 @@
                 <c:if test="${not empty myGroups}">
                     <div class="sessions-grid">
                         <c:forEach var="session" items="${myGroups}">
+                            <div hidden id="session-allgroups"
+                                 data-is-private="${session.session.isPrivate}"
+                                 data-is-joined="${userSessions.contains(session.session.s_id)}"
+                                 data-is-sessionId="${session.session.s_id}"
+                                 data-is-pending="${pendingRequests.contains(session.session.s_id)}"></div>
                             <s:sessionCard session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
@@ -384,6 +394,11 @@
                 <c:if test="${not empty myJoinedGroups}">
                     <div class="sessions-grid">
                         <c:forEach var="session" items="${myJoinedGroups}">
+                            <div hidden id="session-allgroups"
+                                 data-is-private="${session.session.isPrivate}"
+                                 data-is-joined="${userSessions.contains(session.session.s_id)}"
+                                 data-is-sessionId="${session.session.s_id}"
+                                 data-is-pending="${pendingRequests.contains(session.session.s_id)}"></div>
                             <s:sessionCard session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
@@ -436,7 +451,7 @@
 
     <c:if test="${openModal == true}">data-open-modal="create-session-modal"</c:if>>
 </div>
-
+<script src="${pageContext.request.contextPath}/js/components/sessionCard.js"></script>
 <script src="${pageContext.request.contextPath}/js/components/modal.js"></script>
 <script src="${pageContext.request.contextPath}/js/sessions/allSessions.js">
 </script>

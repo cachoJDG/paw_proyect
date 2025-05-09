@@ -98,29 +98,5 @@
 
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Use querySelector with a more specific selector instead of getElementById
-        const card = document.querySelector('a#session-card-${session.session.s_id}[href="#private-session-modal-${session.session.s_id}"]');
 
-        // Only proceed if we found the card element
-        if (card) {
-            const isPrivate = ${session.session.isPrivate};
-            const isJoined = ${userSessions.contains(session.session.s_id)};
-            const isPending = ${pendingRequests.contains(session.session.s_id)};
-
-            if (isJoined) {
-                card.setAttribute('href', "${pageContext.request.contextPath}/session/${session.session.s_id}/events/");
-                card.removeAttribute('uk-toggle');
-            }
-            else if (!isPrivate) {
-                card.setAttribute('href', "${pageContext.request.contextPath}/session/${session.session.s_id}/events/");
-                card.removeAttribute('uk-toggle');
-            }
-            else if (isPending) {
-                card.removeAttribute('href');
-                card.removeAttribute('uk-toggle');
-            }
-            // else: keep the modal toggle behavior for private sessions
-        }
-    });
 </script>
