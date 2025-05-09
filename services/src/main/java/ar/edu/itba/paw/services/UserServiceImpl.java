@@ -114,12 +114,6 @@ public class UserServiceImpl implements UserService {
                 .flatMap(userDao::findById);
     }
 
-    @Override
-    public UUID getUserIdByMail(String email) {
-        return userDao.findByEmail(email)
-                .map(User::getU_id)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
-    }
 
     @Override
     public void deleteTokenPasswordChange(UUID requestId) {

@@ -78,7 +78,8 @@ public class InvitationServiceImpl implements InvitationService {
             }
         }
 
-        User user = maybeUser.get();
+        // User user = maybeUser.get();
+        User user = maybeUser.orElseThrow(() -> new IllegalStateException("User not found"));
 
         // 3) Usuario existe y es guest → lo unimos, enviamos mismo mail de “nuevo”
         if (userService.findGuestByMail(email).isPresent()) {
@@ -87,7 +88,6 @@ public class InvitationServiceImpl implements InvitationService {
                 LOGGER.info("Guest {} agregado a la sesión {}", user.getU_id(), sessionId);
                 Locale locale = Locale.forLanguageTag("en");
                 UUID userId = user.getU_id();
-
                 mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, userId, sessionId, locale);
                 return true;
             } else {

@@ -23,8 +23,6 @@ public interface UserService {
 
     Optional<User> findUserByRequestId(UUID requestId);
 
-    UUID getUserIdByMail(String email);
-
     void deleteTokenPasswordChange(UUID requestId);
 
     boolean isTokenValid(UUID requestId);
