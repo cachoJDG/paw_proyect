@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${sendRequestTitle}"></title>
+    <style th:utext="${emailCss}"></style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 th:text="${sendRequestTitle}"></h1>
+        </div>
+
+        <div class="content">
+            <p><span th:text="${mailGreeting}"></span></p>
+            <p th:text="${sessionRequest}"></p>
+
+            <p th:text="${sessionRequestUser}"></p>
+            <p th:text="${sessionRequestIf}"></p>
+
+            <p th:text="${sessionRequestAction}"></p>
+
+            <div class="button-container">
+                <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button"
+                   th:text="${sessionRequestButton}"></a>
+            </div>
+
+            <p th:text="${mailTeam}"></p>
+
+        </div>
+
+        <div class="footer">
+            <p th:text="${mailFooter}"></p>
+        </div>
+    </div>
+
+</body>
+
+</html>
