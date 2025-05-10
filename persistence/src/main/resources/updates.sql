@@ -39,7 +39,7 @@ ALTER TABLE event_tennis_stats
 ALTER TABLE event_tennis_stats
     ADD CONSTRAINT event_tennis_stats_u_id_fkey FOREIGN KEY (u_id) REFERENCES user_accounts(u_id) ON DELETE CASCADE;
 
-
+-- Mimso dia desde aca
 
 ALTER TABLE event_sport
     ADD COLUMN already_uploaded BOOLEAN DEFAULT FALSE;
@@ -57,6 +57,8 @@ ALTER TABLE event_futbol_stats
 
 ALTER TABLE event_tennis_stats
     DROP COLUMN IF EXISTS already_uploaded;
+
+-- Hasta aca
 
 UPDATE sport_session
 SET location = '-'
@@ -152,3 +154,6 @@ ALTER TABLE event_sport drop column if exists participants;
 ALTER TABLE event_sport
     ADD COLUMN IF NOT EXISTS invalid_event BOOLEAN DEFAULT FALSE;
 UPDATE event_sport set invalid_event = false where event_sport.invalid_event IS NULL;
+
+
+------ Ya ejecute todo lo q esta arriba de aca
