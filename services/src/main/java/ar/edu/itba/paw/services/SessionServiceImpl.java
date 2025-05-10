@@ -2,6 +2,8 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.*;
 
+import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
@@ -52,8 +54,8 @@ public class SessionServiceImpl implements SessionService {
 
 
     @Override
-    public Optional<Session> createSession(UUID creator_ID, String description, String location, String sport, int max_players, String groupName, boolean isPrivate) {
-        return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport), max_players,groupName, isPrivate);
+    public Optional<Session> createSession(UUID creator_ID, String description, String location, String sport, Integer max_players, String groupName, boolean isPrivate) {
+        return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport),(int) max_players,groupName, isPrivate);
     }
 
 
@@ -207,11 +209,12 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
+    @Transactional
     public void deleteUserFromSession(UUID userId, long sessionId) {
         String kickedMember = userDao.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found")).getMail();
+                .orElseThrow(() -> new UserNotFoundException("USER NOT FOUND")).getMail();
         Session session = sessionDao.findSessionById(sessionId)
-                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
         String groupName = session.getGroupName();
         String groupCreator = sessionDao.getSessionCreator(sessionId).getMail();
         String location = session.getLocation();

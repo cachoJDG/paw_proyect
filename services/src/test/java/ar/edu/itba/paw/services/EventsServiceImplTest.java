@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.junit.Assert;
@@ -155,15 +156,16 @@ public class EventsServiceImplTest {
 
     /// Esto es para que el test PASE si te tira una illegalArgumentException.
     /// Si no tira nada, falla
-    @Test(expected = IllegalArgumentException.class)
+    @Test(expected = SessionNotFoundException.class)
     public void testIsValidEventSessionNotFound() {
         // 1. SETUP
         long eventId = 1;
         long sessionId = 1;
 
-        Mockito.when(sessionServiceMock.findSessionById(sessionId)).thenReturn(Optional.empty());
+        Mockito.when(sessionServiceMock.findSessionById(sessionId))
+                .thenReturn(Optional.empty());
 
-        // 2. Execute - should throw IllegalArgumentException
+        // 2. Execute - should throw SessionNotFoundException
         eventsService.isValidEvent(eventId, sessionId);
     }
 

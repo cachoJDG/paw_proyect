@@ -34,25 +34,31 @@ public class EventsDaoImpl implements EventsDao {
                 "location", eventLocation,
                 "max_participants", maxAttendees,
                 "win_team", winner,
-                "participants", participants,
                 "finished", false,
-                "already_uploaded", false
+                "already_uploaded", false,
+                "invalid_event", false
         );
         Number key= insertEvent.executeAndReturnKey(values);
-        return Optional.of(new Events(key.longValue(), sessionId, eventDate.toString(), eventLocation, maxAttendees, winner, participants,false,false));
+        return Optional.of(new Events(key.longValue(), sessionId, eventDate.toString(), eventLocation, maxAttendees, winner, participants,false,false,false));
     }
 
     public List<Events> findEventsBySessionId(long s_id, int page, int pageSize) {
-
         int offset = page * pageSize;
-
-        String sql = ""
-                + "SELECT * "
-                + "FROM event_sport "
-                + "WHERE s_id = ? "
-                + "ORDER BY scheduled_at "
-                + "LIMIT ? OFFSET ?";
-
+        String sql =
+                "SELECT " +
+                        "  es.ev_id, es.s_id, es.scheduled_at, es.location, " +
+                        "  es.max_participants, es.win_team, " +
+                        "  es.finished, es.already_uploaded, es.invalid_event, " +
+                        "  ( SELECT COUNT(*) FROM (  " +
+                        "      SELECT 1 AS c FROM event_futbol_stats WHERE ev_id = es.ev_id   " +
+                        "      UNION ALL   " +
+                        "      SELECT 1 AS c FROM event_tennis_stats WHERE ev_id = es.ev_id   " +
+                        "    ) AS u(c)  " +
+                        "  ) AS participants  " +
+                        "FROM event_sport es  " +
+                        "WHERE es.s_id = ?  " +
+                        "ORDER BY es.scheduled_at  " +
+                        "LIMIT ? OFFSET ?";
         return jdbcTemplate.query(
                 sql,
                 ps -> {
@@ -60,7 +66,7 @@ public class EventsDaoImpl implements EventsDao {
                     ps.setInt(2, pageSize);
                     ps.setInt(3, offset);
                 },
-                (rs, rowNum) -> new Events(
+                (rs, rn) -> new Events(
                         rs.getLong("ev_id"),
                         rs.getLong("s_id"),
                         rs.getString("scheduled_at"),
@@ -69,7 +75,8 @@ public class EventsDaoImpl implements EventsDao {
                         rs.getInt("win_team"),
                         rs.getInt("participants"),
                         rs.getBoolean("finished"),
-                        rs.getBoolean("already_uploaded")
+                        rs.getBoolean("already_uploaded"),
+                        rs.getBoolean("invalid_event")
                 )
         );
     }
@@ -83,8 +90,8 @@ public class EventsDaoImpl implements EventsDao {
         int offset = page * pageSize;
 
         String sql = ""
-                + "SELECT * "
-                + "FROM event_sport "
+                + "SELECT *,(SELECT COUNT(*) from (SELECT 1 FROM event_futbol_stats efs WHERE es.ev_id = efs.ev_id UNION ALL SELECT 1 FROM event_tennis_stats ets WHERE ets.ev_id = es.ev_id)as e) as participants   "
+                + "FROM event_sport es "
                 + "WHERE s_id = ? "
                 + "  AND finished = ? "
                 + "ORDER BY scheduled_at "
@@ -98,6 +105,7 @@ public class EventsDaoImpl implements EventsDao {
                     ps.setInt(3, pageSize);
                     ps.setInt(4, offset);
                 },
+
                 (rs, rowNum) -> new Events(
                         rs.getLong("ev_id"),
                         rs.getLong("s_id"),
@@ -107,29 +115,53 @@ public class EventsDaoImpl implements EventsDao {
                         rs.getInt("win_team"),
                         rs.getInt("participants"),
                         rs.getBoolean("finished"),
-                        rs.getBoolean("already_uploaded")
+                        rs.getBoolean("already_uploaded"),
+                        rs.getBoolean("invalid_event")
                 )
         );
     }
 
 
 
-    private static final String BASE_SQLForEvents = """
-        SELECT DISTINCT es.ev_id, es.s_id, es.scheduled_at, es.location,
-                        es.max_participants, es.participants, es.win_team,
-                        es.finished, es.already_uploaded
-          FROM event_sport es
-          JOIN sport_session ss    ON es.s_id = ss.s_id
-          JOIN users_per_session ups ON ss.s_id = ups.s_id
-          LEFT JOIN event_tennis_stats ets ON es.ev_id = ets.ev_id AND ets.u_id = ? AND ets.team IS NOT NULL
-          LEFT JOIN event_futbol_stats efs  ON es.ev_id = efs.ev_id AND efs.u_id = ? AND efs.team IS NOT NULL
-         WHERE ups.u_id = ?
-           AND (ets.u_id IS NOT NULL OR efs.u_id IS NOT NULL)
-    """;
+    private static final String BASE_SQL_FOR_EVENTS = """
+    SELECT DISTINCT
+        es.ev_id,
+        es.s_id,
+        es.scheduled_at,
+        es.location,
+        es.max_participants,
+        es.win_team,
+        es.finished,
+        es.already_uploaded,
+        es.invalid_event,
+        ( SELECT COUNT(*) FROM (
+              SELECT 1
+                FROM event_futbol_stats eft
+               WHERE eft.ev_id = es.ev_id
+               UNION ALL
+              SELECT 1
+                FROM event_tennis_stats ett
+               WHERE ett.ev_id = es.ev_id
+          ) AS e
+        ) AS participants  
+      FROM event_sport es
+      JOIN sport_session ss       ON es.s_id = ss.s_id
+      JOIN users_per_session ups  ON ss.s_id = ups.s_id
+      LEFT JOIN event_tennis_stats ets
+        ON es.ev_id = ets.ev_id
+       AND ets.u_id = ? 
+       AND ets.team IS NOT NULL
+      LEFT JOIN event_futbol_stats efs
+        ON es.ev_id = efs.ev_id
+       AND efs.u_id = ? 
+       AND efs.team IS NOT NULL
+     WHERE ups.u_id = ?
+""";
+
 
     @Override
     public List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize) {
-        String sql = BASE_SQLForEvents + " AND es.finished = FALSE ORDER BY es.scheduled_at ASC LIMIT ? OFFSET ?";
+        String sql = BASE_SQL_FOR_EVENTS + " AND es.finished = FALSE ORDER BY es.scheduled_at ASC LIMIT ? OFFSET ?";
         return jdbcTemplate.query(sql, ps -> {
             ps.setObject(1, u);
             ps.setObject(2, u);
@@ -141,7 +173,7 @@ public class EventsDaoImpl implements EventsDao {
 
     @Override
     public List<Events> getPastEventsByUserId(UUID u, int page, int pageSize) {
-        String sql = BASE_SQLForEvents + " AND es.finished = TRUE AND es.already_uploaded = FALSE ORDER BY es.scheduled_at DESC LIMIT ? OFFSET ?";
+        String sql = BASE_SQL_FOR_EVENTS + " AND es.finished = TRUE AND es.already_uploaded = FALSE ORDER BY es.scheduled_at DESC LIMIT ? OFFSET ?";
         return jdbcTemplate.query(sql, ps -> {
             ps.setObject(1, u);
             ps.setObject(2, u);
@@ -153,7 +185,7 @@ public class EventsDaoImpl implements EventsDao {
 
     @Override
     public List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize) {
-        String sql = BASE_SQLForEvents + " AND es.already_uploaded = TRUE ORDER BY es.scheduled_at DESC LIMIT ? OFFSET ?";
+        String sql = BASE_SQL_FOR_EVENTS + " AND es.already_uploaded = TRUE ORDER BY es.scheduled_at DESC LIMIT ? OFFSET ?";
         return jdbcTemplate.query(sql, ps -> {
             ps.setObject(1, u);
             ps.setObject(2, u);
@@ -236,22 +268,27 @@ public class EventsDaoImpl implements EventsDao {
 
     @Override
     public int countParticipants(long eventId) {
-        final String sql = "SELECT participants FROM event_sport WHERE ev_id = ?";
-        return jdbcTemplate.queryForObject(sql, Integer.class, eventId);
+        final String sql =
+                "SELECT COUNT(*) FROM (  " +
+                        "  SELECT 1 AS c FROM event_futbol_stats WHERE ev_id = ?  " +
+                        "  UNION ALL  " +
+                        "  SELECT 1 AS c FROM event_tennis_stats WHERE ev_id = ?  " +
+                        ") AS u(c)";
+        return jdbcTemplate.queryForObject(sql, Integer.class, eventId, eventId);
     }
-
     @Override
     public String getEventLocation(long eventId) {
         final String sql = "SELECT location FROM event_sport WHERE ev_id = ?";
         return jdbcTemplate.queryForObject(sql, String.class, eventId);
     }
 
+
     @Override
     public void addUserToEvent(long eventId, UUID userId, Sports sports) {
         SportsDatabaseHelper helper = sportsHelperMap.get(sports);
         String sql =String.format("INSERT INTO %s (ev_id, u_id) VALUES (?, ?)",helper.getEventStatTableName());
         jdbcTemplate.update(sql, eventId, userId);
-        incrementUserCountInEvent(eventId);
+
     }
 
     @Deprecated
@@ -259,7 +296,7 @@ public class EventsDaoImpl implements EventsDao {
     public void addUserToEvent(long eventId, UUID userId) {
         String sql = "INSERT INTO event_futbol_stats (ev_id, u_id) VALUES (?, ?)";
         jdbcTemplate.update(sql, eventId, userId);
-        incrementUserCountInEvent(eventId);
+
     }
 
     @Deprecated
@@ -267,12 +304,9 @@ public class EventsDaoImpl implements EventsDao {
     public void addUserToTennisEvent(long eventId, UUID userId) {
         String sql = "INSERT INTO event_tennis_stats (ev_id, u_id) VALUES (?, ?)";
         jdbcTemplate.update(sql, eventId, userId);
-        incrementUserCountInEvent(eventId);
+
     }
-    private void incrementUserCountInEvent(long eventId) {
-        String sql = "UPDATE event_sport SET participants = participants + 1 WHERE ev_id = ?";
-        jdbcTemplate.update(sql, eventId);
-    }
+
 
     @Override
     public Timestamp getEventDate(long eventId) {
@@ -392,10 +426,27 @@ public class EventsDaoImpl implements EventsDao {
     }
 
     @Override
-    public Optional<Events> getEvent(long eventId){
-        final String query = "SELECT * FROM event_sport WHERE ev_id = ?";
-        return jdbcTemplate.query(query,new Object[]{eventId}, EVENTS_MAPPER).stream().findFirst();
+    public Optional<Events> getEvent(long eventId) {
+        String sql =
+                "SELECT " +
+                        "  es.ev_id, es.s_id, es.scheduled_at, es.location, " +
+                        "  es.max_participants, es.win_team, " +
+                        "  es.finished, es.already_uploaded, es.invalid_event, " +
+                        "  ( SELECT COUNT(*) FROM (  " +
+                        "      SELECT 1 AS c FROM event_futbol_stats WHERE ev_id = ?  " +
+                        "      UNION ALL  " +
+                        "      SELECT 1 AS c FROM event_tennis_stats WHERE ev_id = ?  " +
+                        "    ) AS u(c)  " +
+                        "  ) AS participants  " +
+                        "FROM event_sport es  " +
+                        "WHERE es.ev_id = ?";
+        return jdbcTemplate.query(
+                sql,
+                new Object[]{eventId, eventId, eventId},
+                EVENTS_MAPPER
+        ).stream().findFirst();
     }
+
 
 
 
@@ -415,49 +466,7 @@ public class EventsDaoImpl implements EventsDao {
             }
     }
 
-    @Deprecated
-    @Override
-    public boolean saveTennisTeams(long eventId, Map<Integer, List<UUID>> teams) {
-        String sql = """
-        INSERT INTO event_tennis_stats (ev_id, u_id, team) VALUES (?, ?, ?,false)
-        ON CONFLICT (ev_id, u_id) DO UPDATE SET team = EXCLUDED.team
-        """;
 
-        try{
-            for (Integer teamId : teams.keySet()) {
-                List<UUID> teamMembers = teams.get(teamId);
-                for (UUID userId : teamMembers) {
-                    jdbcTemplate.update(sql, eventId, userId, teamId);
-                }
-            }
-            return true;
-        }
-        catch (Exception e){
-            return false;
-        }
-    }
-
-    @Deprecated
-    @Override
-    public boolean saveTeams(long eventId, Map<Integer, List<UUID>> teams) {
-        String sql = """
-        INSERT INTO event_futbol_stats (ev_id, u_id, team) VALUES (?, ?, ?)
-        ON CONFLICT (ev_id, u_id) DO UPDATE SET team = EXCLUDED.team
-        """;
-
-        try{
-            for (Integer teamId : teams.keySet()) {
-                List<UUID> teamMembers = teams.get(teamId);
-                for (UUID userId : teamMembers) {
-                    jdbcTemplate.update(sql, eventId, userId, teamId);
-                }
-            }
-            return true;
-        }
-        catch (Exception e){
-            return false;
-        }
-    }
     //On conflict es lo que se corre si el insert me tira un error de que la key (ev_id, u_id) ya existe
     //DO es lo que hace
     //corro un UPDATE y seteo la columna team a EXCLUDED.team
@@ -737,8 +746,33 @@ public class EventsDaoImpl implements EventsDao {
 
     @Override
     public void finishScheduledEvents() {
-        final String sql = "UPDATE event_sport SET finished = true WHERE scheduled_at < NOW() AND finished = false";
+
+        ///Check if invalid event and mark them
+        final String sql = "UPDATE event_sport SET invalid_event = true WHERE scheduled_at < NOW() AND finished = false and invalid_event = false " +
+                "AND (NOT EXISTS(select 1 " +
+                "            from event_futbol_stats eft " +
+                "            where eft.ev_id = event_sport.ev_id " +
+                "              and eft.team = 1 " +
+                "            UNION " +
+                "            select 1 " +
+                "            from event_tennis_stats ets " +
+                "            where ets.ev_id = event_sport.ev_id " +
+                "              and ets.team = 1) " +
+                "        OR NOT EXISTS(select 1 " +
+                "                   from event_futbol_stats eft " +
+                "                   where eft.ev_id = event_sport.ev_id " +
+                "                     and eft.team = 2 " +
+                "                   UNION " +
+                "                   select 1 " +
+                "                   from event_tennis_stats ets " +
+                "                   where ets.ev_id = event_sport.ev_id " +
+                "                     and ets.team = 2) " +
+                "        );";
+
+        /// finish valid events
+        final String sql2 = "update event_sport set finished = true where finished = false and scheduled_at < now() and invalid_event = false";
         jdbcTemplate.update(sql);
+        jdbcTemplate.update(sql2);
     }
 
     @Override
@@ -753,7 +787,11 @@ public class EventsDaoImpl implements EventsDao {
         jdbcTemplate.update(sql,eventId);
     }
 
-
+    @Override
+    public void setInvalidEvent(long eventId,boolean value) {
+        final String sql = "UPDATE event_sport SET invalid_event = ? WHERE ev_id = ?";
+        jdbcTemplate.update(sql,value,eventId);
+    }
 
 
     @Autowired

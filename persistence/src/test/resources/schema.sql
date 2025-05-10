@@ -12,11 +12,11 @@ CREATE TABLE user_accounts (
                                u_id UUID DEFAULT UUID() PRIMARY KEY,
                                firstname VARCHAR(50),
                                lastname VARCHAR(50),
-                               birthdate DATE,
                                mail VARCHAR(100) NOT NULL UNIQUE,
                                password VARCHAR(100),
-                               gender VARCHAR(50),
                                u_language VARCHAR(10),
+                               is_guest BOOLEAN DEFAULT FALSE,
+                               is_verified BOOLEAN DEFAULT FALSE,
                                image_id INTEGER
 );
 
@@ -34,12 +34,12 @@ CREATE TABLE sport_session (
                                creator_id UUID,
                                description CLOB,
                                max_participants INTEGER DEFAULT 20,
-                               current_participants INTEGER DEFAULT 1,
                                date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                                location VARCHAR(100),
                                image_id INTEGER,
                                group_name VARCHAR(50),
-                               FOREIGN KEY (creator_id) REFERENCES user_accounts(u_id),
+                               is_private BOOLEAN DEFAULT FALSE,
+                                   FOREIGN KEY (creator_id) REFERENCES user_accounts(u_id),
                                FOREIGN KEY (image_id) REFERENCES images(image_id)
 );
 
@@ -59,9 +59,10 @@ CREATE TABLE event_sport (
                              scheduled_at TIMESTAMP NOT NULL,
                              location VARCHAR(100),
                              max_participants INTEGER DEFAULT 10,
-                             participants INTEGER DEFAULT 0,
                              win_team INTEGER,
                              finished BOOLEAN DEFAULT FALSE,
+                             already_uploaded BOOLEAN DEFAULT FALSE,
+                             invalid_event BOOLEAN DEFAULT FALSE,
                              FOREIGN KEY (s_id) REFERENCES sport_session(s_id)
 );
 
@@ -77,7 +78,6 @@ CREATE TABLE event_tennis_stats (
                                     aces INTEGER DEFAULT 0,
                                     double_faults INTEGER DEFAULT 0,
                                     team INTEGER DEFAULT 0,
-                                    already_uploaded BOOLEAN DEFAULT FALSE,
                                     PRIMARY KEY (ev_id, u_id),
                                     FOREIGN KEY (ev_id) REFERENCES event_sport(ev_id),
                                     FOREIGN KEY (u_id) REFERENCES user_accounts(u_id)
@@ -92,7 +92,6 @@ CREATE TABLE event_futbol_stats (
                                     team INTEGER DEFAULT 0,
                                     card_status VARCHAR(10),
                                     minutes_played INTEGER DEFAULT 0,
-                                    already_uploaded BOOLEAN DEFAULT FALSE,
                                     PRIMARY KEY (ev_id, u_id),
                                     FOREIGN KEY (ev_id) REFERENCES event_sport(ev_id),
                                     FOREIGN KEY (u_id) REFERENCES user_accounts(u_id)
@@ -163,13 +162,42 @@ SELECT
                 + (CASE WHEN COALESCE(opp.set_4_games_won, -1) > COALESCE(ets.set_4_games_won, -1) THEN 1 ELSE 0 END)
                 + (CASE WHEN COALESCE(opp.set_5_games_won, -1) > COALESCE(ets.set_5_games_won, -1) THEN 1 ELSE 0 END)
     ) AS sets_lost,
-    SUM(ets.aces) AS aces,
+    SUM(ets.aces)          AS aces,
     SUM(ets.double_faults) AS double_faults,
-    COUNT(*) AS participations,
+    COUNT(*)               AS participations,
     SUM(CASE WHEN ets.team = es.win_team THEN 1 ELSE 0 END) AS wins,
     SUM(CASE WHEN ets.team <> es.win_team THEN 1 ELSE 0 END) AS defeats,
-    CASE WHEN COUNT(*) = 0 THEN 0 ELSE ROUND(100.0 * SUM(CASE WHEN ets.team = es.win_team THEN 1 ELSE 0 END) / COUNT(*), 2) END AS winrate
+    CASE WHEN COUNT(*) = 0
+             THEN 0
+         ELSE ROUND(
+                 100.0 * SUM(CASE WHEN ets.team = es.win_team THEN 1 ELSE 0 END)
+                     / COUNT(*)
+             , 2)
+        END AS winrate
 FROM event_tennis_stats ets
-         JOIN event_sport es ON ets.ev_id = es.ev_id
-         JOIN event_tennis_stats opp ON ets.ev_id = opp.ev_id AND ets.u_id <> opp.u_id
+         JOIN event_sport es
+              ON ets.ev_id = es.ev_id
+         JOIN event_tennis_stats opp
+              ON ets.ev_id = opp.ev_id
+                  AND ets.u_id  <> opp.u_id
+WHERE es.finished = TRUE
+  AND ets.team    <> 0
 GROUP BY es.s_id, ets.u_id;
+
+
+
+CREATE TABLE mail_verification_requests (
+                                            u_id UUID,
+                                            verification_code UUID PRIMARY KEY,
+                                            expires_at TIMESTAMP NOT NULL,
+                                            FOREIGN KEY (u_id) REFERENCES user_accounts(u_id)
+                                                ON DELETE CASCADE ON UPDATE RESTRICT
+);
+
+CREATE TABLE session_requests (
+                                  s_id INTEGER,
+                                  u_id UUID,
+                                  PRIMARY KEY (s_id, u_id),
+                                  FOREIGN KEY (s_id) REFERENCES sport_session(s_id) ON DELETE CASCADE,
+                                  FOREIGN KEY (u_id) REFERENCES user_accounts(u_id) ON DELETE CASCADE
+);

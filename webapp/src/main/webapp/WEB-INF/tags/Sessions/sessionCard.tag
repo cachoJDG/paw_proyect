@@ -5,14 +5,15 @@
 <%@ attribute name="session" required="true" type="ar.edu.itba.paw.models.SessionDetails"%>
 <%@ attribute name="userSessions" required="true" type="java.util.List"%>
 <%@ taglib prefix="u" tagdir="/WEB-INF/tags/Utils" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
 
 <a href="#private-session-modal-${session.session.s_id}" class="session-card clickeable-card" id="session-card-${session.session.s_id}" uk-toggle>
 <%--     onclick="window.location.href='${pageContext.request.contextPath}/session/${session.session.s_id}/events/'">--%>
     <div class="uk-card-media-top">
         <img src="<c:url value='/images/session/${session.session.s_id}'/>"
-             alt="Fallback image"
+             alt="Session image"
              width="600" height="300"
-             onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
+             onerror="this.onerror=null;this.src='${ctx}/images/logo.png';"/>
     </div>
     <br>
 
@@ -82,7 +83,7 @@
         messageKey="session.private.message"
         confirmKey="session.private.confirm"
         cancelKey="session.private.cancel"
-        confirmUrl="${pageContext.request.contextPath}/session/${session.session.s_id}/request/join"
+        confirmUrl="${ctx}/session/${session.session.s_id}/request/join"
         method="POST" />
 
 <style>
@@ -98,29 +99,6 @@
 
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Use querySelector with a more specific selector instead of getElementById
-        const card = document.querySelector('a#session-card-${session.session.s_id}[href="#private-session-modal-${session.session.s_id}"]');
-
-        // Only proceed if we found the card element
-        if (card) {
-            const isPrivate = ${session.session.isPrivate};
-            const isJoined = ${userSessions.contains(session.session.s_id)};
-            const isPending = ${pendingRequests.contains(session.session.s_id)};
-
-            if (isJoined) {
-                card.setAttribute('href', "${pageContext.request.contextPath}/session/${session.session.s_id}/events/");
-                card.removeAttribute('uk-toggle');
-            }
-            else if (!isPrivate) {
-                card.setAttribute('href', "${pageContext.request.contextPath}/session/${session.session.s_id}/events/");
-                card.removeAttribute('uk-toggle');
-            }
-            else if (isPending) {
-                card.removeAttribute('href');
-                card.removeAttribute('uk-toggle');
-            }
-            // else: keep the modal toggle behavior for private sessions
-        }
-    });
+    window.APP_CTX = "${ctx}";
 </script>
+

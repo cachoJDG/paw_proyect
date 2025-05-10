@@ -22,12 +22,10 @@ import java.util.UUID;
 public class VerifyMailController {
     private static final Logger LOGGER = LoggerFactory.getLogger(VerifyMailController.class);
     private final UserService userService;
-    private final AuthenticationManager authenticationManager;
 
     @Autowired
-    public VerifyMailController(final UserService userService, final AuthenticationManager authenticationManager) {
+    public VerifyMailController(final UserService userService) {
         this.userService = userService;
-        this.authenticationManager = authenticationManager;
     }
 
     @RequestMapping(value = "/email", method = RequestMethod.GET)
@@ -56,12 +54,10 @@ public class VerifyMailController {
         return new ModelAndView("redirect:/verify/email?email=" + email);
     }
 
-    @RequestMapping(value = "/changePassword", method = RequestMethod.POST) //MANDA EL MAIL CON EL TOKEN
+    /// TODO BUSINESS LOGIC
+    @RequestMapping(value = "/changePassword", method = RequestMethod.POST)
     public ModelAndView changePassword(@RequestParam("email") String email) {
-        Optional<User> user = userService.findUserByEmail(email);
-        //CREO LA ENTRADA EN LA BASE DE DATOS
-        //TODO MANDAR MAIL NICO
-        user.ifPresent(value -> userService.createTokenPasswordChange(value.getU_id()));
+        userService.createTokenPasswordChange(email);
         return new ModelAndView("redirect:/login");
     }
 
@@ -74,21 +70,21 @@ public class VerifyMailController {
 
     @RequestMapping(value = "/changePassword/{requestId}/send", method = RequestMethod.POST)
     public ModelAndView changePasswordSent(@PathVariable UUID requestId, @ModelAttribute ("passwordForm") PasswordForm passwordForm,final BindingResult errors) {
-        if(errors.hasErrors()){
+        if (errors.hasErrors()){
             return changePassword(requestId, passwordForm);
         }
         ModelAndView mav = new ModelAndView("redirect:/login");
+
         if (!userService.isTokenValid(requestId)) {
             userService.deleteTokenPasswordChange(requestId);
             return new ModelAndView("redirect:/login?error=invalid_token");
         }
+
         Optional<User> user = userService.findUserByRequestId(requestId);
         if(user.isEmpty()){
             return mav;
         }
-        if (passwordForm.getPassword().equals(passwordForm.getRepeatPassword())) {
-            userService.updatePassword(user.get().getU_id(), passwordForm.getPassword());
-            userService.deleteTokenPasswordChange(requestId);
+        if(userService.updatePassword(passwordForm.getPassword(), passwordForm.getRepeatPassword(),requestId)) {
             return new ModelAndView("redirect:/login?success=password_changed");
         }
         return mav;

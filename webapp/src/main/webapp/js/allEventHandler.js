@@ -1,38 +1,3 @@
-document.addEventListener("DOMContentLoaded", function () {
-    const modal = document.getElementById(`infoModal-${sessionId}`);
-    const openModalBtn = document.getElementById(`seeDetails-${sessionId}`);
-
-    if (!modal) {
-        console.error(`Modal with id 'infoModal-${sessionId}' not found in the DOM.`);
-        return;
-    }
-
-    const closeModalBtn = modal.querySelector(`.close-btn-${sessionId}`);
-    if (!closeModalBtn) {
-        console.error(`Close button with class 'close-btn-${sessionId}' not found in the modal.`);
-        return;
-    }
-
-    if (!openModalBtn) {
-        console.error(`Open button with id 'seeDetails-${sessionId}' not found in the DOM.`);
-        return;
-    }
-
-    openModalBtn.addEventListener("click", function () {
-        modal.style.display = "block";
-    });
-
-    closeModalBtn.addEventListener("click", function () {
-        modal.style.display = "none";
-    });
-
-    window.addEventListener("click", function (event) {
-        if (event.target === modal) {
-            modal.style.display = "none";
-        }
-    });
-});
-
 // Función para cerrar automáticamente la alerta después de unos segundos
 document.addEventListener('DOMContentLoaded', function() {
     const editBtn = document.getElementById('editUsersBtn');
@@ -68,6 +33,37 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Open the modal
             UIkit.modal('#removeUserModal').show();
+        });
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Attach to all duplicate modals
+    document.querySelectorAll('[id^="duplicate-modal-"]').forEach(function(modal) {
+        const dateInput = modal.querySelector('input[name="scheduledAt"]');
+        dateInput.addEventListener('change', () => {
+            const date = new Date(dateInput.value);
+
+            if (!isNaN(date.getTime())) {
+                let minutes = date.getMinutes();
+                let remainder = minutes % 10;
+
+                if (remainder !== 0) {
+                    if (remainder < 5) {
+                        minutes -= remainder;
+                    } else {
+                        minutes += (10 - remainder);
+                    }
+
+                    date.setMinutes(minutes);
+                    date.setSeconds(0);
+                    date.setMilliseconds(0);
+
+                    const offsetMinutes = date.getTimezoneOffset();
+                    date.setMinutes(date.getMinutes() - offsetMinutes);
+                    dateInput.value = date.toISOString().slice(0, 16);
+                }
+            }
         });
     });
 });

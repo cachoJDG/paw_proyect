@@ -90,6 +90,61 @@
                         </button>
                         </c:otherwise>
                     </c:choose>
+                </c:when>
+                <c:when test="${event.invalid == true}">
+                    <c:choose>
+                        <c:when test="${isCreator}">
+                            <a href="<c:url value="/session/${sessionId}/events/${event.ev_id}/assignTeams"/>" class="join-btn join-match-btn">
+                                <spring:message code="event.assign.teams"/>
+                            </a>
+                        </c:when>
+                        <c:otherwise>
+                            <c:choose>
+                                <c:when test="${isAlreadyJoined}">
+                                    <div class="uk-width-1-1">
+                                        <button type="submit" class="uk-button already-joined-btn" disabled>
+                                            <spring:message code="event.already.joined"/>
+                                        </button>
+                                        <a href="<c:url value="/session/${sessionId}/events/${event.ev_id}/viewTeams"/>" class="uk-button view-teams-btn text-primary-color">
+                                            <spring:message code="event.view.teams"/>
+                                        </a>
+                                    </div>
+                                </c:when>
+                                <c:otherwise>
+                                    <c:choose>
+                                        <c:when test="${canJoin}">
+                                            <c:choose>
+                                                <c:when test="${event.participants < event.max_participants}">
+                                                    <c:url var="joinUrl"
+                                                           value="/session/${sessionId}/events/${event.ev_id}/join"/>
+                                                    <form:form action="${joinUrl}" method="post" class="join-form">
+                                                        <label>
+                                                            <input type="hidden" name="sport" value="${sport}"/>
+                                                        </label>
+                                                        <button type="submit" class="join-btn join-match-btn">
+                                                            <spring:message code="event.join.match"/>
+                                                        </button>
+                                                    </form:form>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <button type="submit" class="uk-button disabled-button"
+                                                            disabled>
+                                                        <spring:message code="event.join.match.isFull"/>
+                                                    </button>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <button type="submit" class="uk-button disabled-button" disabled>
+                                                <spring:message code="event.join.match"/>
+                                            </button>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </c:otherwise>
+                            </c:choose>
+                        </c:otherwise>
+                    </c:choose>
+
 
 
                 </c:when>
@@ -164,18 +219,38 @@
         </p>
         <p><strong>📍</strong> <c:out value="${event.location}"/></p>
         <p><strong>👥</strong> <c:out value="${event.participants}"/>/<c:out value="${event.max_participants}"/></p>
-        <c:if test="${event.finished == true and event.alreadyUploaded == true}">
-            <c:choose>
-                <c:when test="${event.win_team > 0}">
-                    <p class="on-background"><strong class="on-background"><spring:message
-                            code="event.winning.team"/>: </strong><c:out value="${event.win_team}"/></p>
-                </c:when>
-                <c:when test="${event.win_team == 0}">
-                    <p class="on-background"><strong class="on-background"><spring:message
-                            code="event.form.stats.team.option.0"/> </strong></p>
-                </c:when>
-            </c:choose>
-        </c:if>
+        <c:choose>
+            <c:when test="${event.finished == true and event.alreadyUploaded == true}">
+                <c:choose>
+                    <c:when test="${event.win_team > 0}">
+                        <p class="on-background"><strong class="on-background"><spring:message
+                                code="event.winning.team"/>: </strong><c:out value="${event.win_team}"/></p>
+                    </c:when>
+                    <c:when test="${event.win_team == 0}">
+                        <p class="on-background"><strong class="on-background"><spring:message
+                                code="event.form.stats.team.option.0"/> </strong></p>
+                    </c:when>
+                </c:choose>
+            </c:when>
+            <c:when test="${event.invalid == true}">
+                <div uk-alert class="uk-alert-danger uk-margin" uk-alert>
+                    <!-- Close button -->
+                    <a class="uk-alert-close" uk-close></a>
+                    <!-- Warning icon and bold title -->
+                    <span uk-icon="icon: warning; ratio: 1.0" class="uk-margin-small-right"></span>
+                    <strong><spring:message code="event.invalid"/></strong>
+                    <!-- Description -->
+                    <p class="uk-margin-small-top">
+                        <spring:message code="event.invalid.description"/>
+                    </p>
+                </div>
+            </c:when>
+
+            <c:otherwise>
+
+            </c:otherwise>
+        </c:choose>
+
     </div>
 
     <%-- CANCELAR EVENTO --%>
@@ -237,40 +312,4 @@
     </div>
 
 </div>
-
-<script>
-
-
-    document.addEventListener('DOMContentLoaded', function() {
-        // Attach to all duplicate modals
-        document.querySelectorAll('[id^="duplicate-modal-"]').forEach(function(modal) {
-            const dateInput = modal.querySelector('input[name="scheduledAt"]');
-        dateInput.addEventListener('change', () => {
-            const date = new Date(dateInput.value);
-
-            if (!isNaN(date.getTime())) {
-                let minutes = date.getMinutes();
-                let remainder = minutes % 10;
-
-                if (remainder !== 0) {
-                    if (remainder < 5) {
-                        minutes -= remainder;
-                    } else {
-                        minutes += (10 - remainder);
-                    }
-
-                    date.setMinutes(minutes);
-                    date.setSeconds(0);
-                    date.setMilliseconds(0);
-
-                    const offsetMinutes = date.getTimezoneOffset();
-                    date.setMinutes(date.getMinutes() - offsetMinutes);
-                    dateInput.value = date.toISOString().slice(0, 16);
-                }
-            }
-        });
-    });
-    });
-</script>
-
 

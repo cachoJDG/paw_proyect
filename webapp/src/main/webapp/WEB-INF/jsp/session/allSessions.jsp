@@ -195,6 +195,11 @@
                 <c:if test="${not empty sessions}">
                     <div class="sessions-grid">
                         <c:forEach var="session" items="${sessions}">
+                            <div hidden id="session-allgroups"
+                                 data-is-private="${session.session.isPrivate}"
+                                 data-is-joined="${userSessions.contains(session.session.s_id)}"
+                                 data-is-sessionId="${session.session.s_id}"
+                                 data-is-pending="${pendingRequests.contains(session.session.s_id)}"></div>
                             <s:sessionCard session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
@@ -332,6 +337,11 @@
                 <c:if test="${not empty myGroups}">
                     <div class="sessions-grid">
                         <c:forEach var="session" items="${myGroups}">
+                            <div hidden id="session-allgroups"
+                                 data-is-private="${session.session.isPrivate}"
+                                 data-is-joined="${userSessions.contains(session.session.s_id)}"
+                                 data-is-sessionId="${session.session.s_id}"
+                                 data-is-pending="${pendingRequests.contains(session.session.s_id)}"></div>
                             <s:sessionCard session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
@@ -384,6 +394,11 @@
                 <c:if test="${not empty myJoinedGroups}">
                     <div class="sessions-grid">
                         <c:forEach var="session" items="${myJoinedGroups}">
+                            <div hidden id="session-allgroups"
+                                 data-is-private="${session.session.isPrivate}"
+                                 data-is-joined="${userSessions.contains(session.session.s_id)}"
+                                 data-is-sessionId="${session.session.s_id}"
+                                 data-is-pending="${pendingRequests.contains(session.session.s_id)}"></div>
                             <s:sessionCard session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
@@ -434,61 +449,11 @@
         <t:createSessionForm modelAttribute="sessionCreateForm"/>
     </t:modal>
 
-    <c:if test="${openModal == true}">
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
-                openModal('create-session-modal');
-            });
-        </script>
-    </c:if>
+    <c:if test="${openModal == true}">data-open-modal="create-session-modal"</c:if>>
 </div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', () => {
-        // 1) Buscamos si vino un activeTab en la URL
-        const params = new URLSearchParams(window.location.search);
-        const activeTab = params.get('activeTab'); // puede ser 'myGroups', 'joinedGroups' o null
-
-        if (activeTab) {
-            // 2) Calculamos el índice de la pestaña: 0 = All, 1 = My, 2 = Joined
-            const idx = activeTab === 'myGroups' ? 1
-                : activeTab === 'joinedGroups' ? 2
-                    : 0;
-
-            // 3) Pedimos a UIkit que muestre esa pestaña
-            const tab = UIkit.tab(document.querySelector('ul[uk-tab]'));
-            tab.show(idx);
-        }
-
-        // Mostrar filtros automáticamente si hay algún filtro aplicado
-        const toggleBtn = document.getElementById('toggle-filters-btn');
-        const filtersContainer = document.getElementById('filters-container');
-
-        // Verificar si hay algún filtro aplicado
-        const hasActiveFilters = params.get('location') || params.get('groupName') ||
-            params.get('startDate') || params.get('endDate') ||
-            params.get('isPrivate') || params.get('sport');
-
-        if (hasActiveFilters && filtersContainer) {
-            filtersContainer.style.display = 'block';
-        }
-
-        // Mantener el comportamiento del toggle
-        if (toggleBtn && filtersContainer) {
-            toggleBtn.addEventListener('click', () => {
-                filtersContainer.style.display =
-                    filtersContainer.style.display === 'none' ? 'block' : 'none';
-            });
-        }
-
-        const filterForm = document.getElementById('filterForm');
-        if (!filterForm) return;
-        filterForm.addEventListener('submit', function() {
-            // antes de enviar, forzamos page = 1
-            const pageInput = filterForm.querySelector('input[name="page"]');
-            if (pageInput) pageInput.value = '1';
-        });
-    });
+<script src="${pageContext.request.contextPath}/js/components/sessionCard.js"></script>
+<script src="${pageContext.request.contextPath}/js/components/modal.js"></script>
+<script src="${pageContext.request.contextPath}/js/sessions/allSessions.js">
 </script>
 
 

@@ -25,9 +25,6 @@ public final class Utils {
 
 
 
-
-
-
     public static Optional<PawAuthUser> getOptionalLoggedUser() {
         var context = SecurityContextHolder.getContext();
         if (context == null) return Optional.empty();
@@ -41,22 +38,6 @@ public final class Utils {
         } else {
             return Optional.empty();
         }
-    }
-
-
-
-    ///TODO esto no usarlo y que me devuelva algo mas simple y mapearlo directamente
-    public static Function<List<String>, Map<Integer,List<UUID>>> getTeamsMapper() {
-        return teams -> {
-            Map<Integer, List<UUID>> map = new HashMap<>();
-            for (String team : teams) {
-                String[] parts = team.split(":");
-                UUID userId = UUID.fromString(parts[0]);
-                int teamId = Integer.parseInt(parts[1]);
-                map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(userId);
-            }
-            return map;
-        };
     }
 
 

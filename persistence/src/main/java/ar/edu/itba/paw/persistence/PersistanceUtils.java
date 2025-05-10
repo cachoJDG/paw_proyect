@@ -18,6 +18,9 @@ public final class PersistanceUtils {
 
     private PersistanceUtils() {}
 
+
+    /// TODO este mapa CAPAZ se puede sacar y hacer lo mismo que hicimo para el StatFormList de webapp
+    /// que habia recomendado sotuyo.
     private static final EnumMap<Sports, SportsDatabaseHelper> sportsDatabaseHelperMap = new EnumMap<>(Sports.class){
         {
             put(Sports.FOOTBALL,new FootballDatabaseHelper());
@@ -58,7 +61,8 @@ public final class PersistanceUtils {
                     rs.getInt("win_team"),
                     rs.getInt("participants"),
                     rs.getBoolean("finished"),
-                    rs.getBoolean("already_uploaded")
+                    rs.getBoolean("already_uploaded"),
+                    rs.getBoolean("invalid_event")
             );
 
 

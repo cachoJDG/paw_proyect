@@ -34,6 +34,7 @@ public class RequestsController {
     public ModelAndView requestJoin(@PathVariable long sessionId) {
         PawAuthUser authUser = Utils.getLoggedUser();
         LOGGER.info("Request to join session {}, by user {}",sessionId, userService.findUserById(authUser.getU_id()).get().getMail());
+
         requestsService.requestJoin(sessionId, authUser.getU_id());
         return new ModelAndView("redirect:/session/");
     }
@@ -41,12 +42,14 @@ public class RequestsController {
     @RequestMapping(value = "/accept",method = RequestMethod.POST)
     public ModelAndView acceptJoin(@RequestParam UUID userId, @PathVariable long sessionId) {
         LOGGER.info("Accept join session {}, by user {}",sessionId, userService.findUserById(userId).get().getMail());
+
         requestsService.acceptJoin(sessionId, userId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
     @RequestMapping(value = "/reject",method = RequestMethod.POST)
     public ModelAndView rejectJoin(@RequestParam UUID userId, @PathVariable long sessionId) {
         LOGGER.info("Reject join session {}, by user {}",sessionId, userService.findUserById(userId).get().getMail());
+
         requestsService.rejectJoin(sessionId, userId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }

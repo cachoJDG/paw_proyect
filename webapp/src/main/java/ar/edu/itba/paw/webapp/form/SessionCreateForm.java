@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.webapp.form;
 
-import ar.edu.itba.paw.models.Sports;
+
 import ar.edu.itba.paw.webapp.form.annotations.LocationConstraint;
 import ar.edu.itba.paw.webapp.form.annotations.SportCheck;
 
@@ -18,9 +18,10 @@ public class SessionCreateForm {
     @LocationConstraint
     private String location;
 
+    @NotNull
     @Min(value = 2)
     @Max(value = 50)
-    private int maxPlayers;
+    private Integer maxPlayers;
     
     @NotBlank
     @Size (max = 50)
@@ -58,10 +59,10 @@ public class SessionCreateForm {
     public void setLocation(String location) {
         this.location = location;
     }
-    public int getMaxPlayers() {
+    public Integer getMaxPlayers() {
         return maxPlayers;
     }
-    public void setMaxPlayers(int maxPlayers) {
+    public void setMaxPlayers(Integer maxPlayers) {
         this.maxPlayers = maxPlayers;
     }
     public void setGroupName(String groupName) {
