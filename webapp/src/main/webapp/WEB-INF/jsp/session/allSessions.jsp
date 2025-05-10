@@ -82,9 +82,11 @@
                     </button>
                 </div>
                 <!-- Sección de filtros -->
+
+                <c:url var="filterAction" value="/session"/>
                 <div class="filter-section uk-animation-slide-top" id="filters-container" style="display: none;">
                     <div class="uk-container">
-                        <form:form action="/session" method="GET"
+                        <form:form action="${filterAction}" method="GET"
                                    modelAttribute="filterForm" cssClass="filter-form" id="filterForm">
                             <div class="uk-grid-medium" uk-grid>
                                 <div class="uk-width-1-2@s uk-width-1-4@m">
