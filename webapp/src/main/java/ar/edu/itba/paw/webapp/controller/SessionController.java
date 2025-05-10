@@ -115,6 +115,15 @@ public class SessionController {
             mav.addObject("hasNextJoined", joined.size() >= pageSize);
 
         } else {
+            //  Paginacion para anonimos
+            long totalCount = sessionService.countFilteredSessions(
+                    location, groupName, startDate, endDate,
+                    /*uId*/ null, /*joined*/ false, /*my*/ false, isPrivate, sport);
+            int totalPages = (int) Math.ceil((double) totalCount / pageSize);
+
+            mav.addObject("totalPages", totalPages);
+            mav.addObject("pageSize", pageSize);
+            // Lo necesario para anonimos
             mav.addObject("userSessions", Collections.emptyList());
             mav.addObject("loggedUser", null);
             sessions = sessionService.getFilteredSessions(
