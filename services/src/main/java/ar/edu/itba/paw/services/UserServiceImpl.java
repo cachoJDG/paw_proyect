@@ -8,6 +8,8 @@ import ar.edu.itba.paw.models.VerifyRequestModel;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -30,6 +32,9 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final SessionService sessionService;
     private final MailService mailService;
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
+
 
     @Autowired
     public UserServiceImpl(final UserDao userDao,
@@ -59,6 +64,9 @@ public class UserServiceImpl implements UserService {
         VerifyRequestModel requestId = userDao.createVerificationRequest(u.get().getU_id());
 
         UUID requestIdUUID = requestId.getRequestId();
+
+        // TODO: borrar este LOGGER, es solo para debug en produccion
+        LOGGER.info("RequestId al crear el usuario: " + requestIdUUID.toString());
 
         mailService.sendVerifyUserEmail(username, requestIdUUID, locale);
         return u;
