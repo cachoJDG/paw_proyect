@@ -1,7 +1,9 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
+
 
 import ar.edu.itba.paw.webapp.form.user.UserDetailsForm;
 import ar.edu.itba.paw.webapp.form.user.UserForm;
@@ -127,12 +129,6 @@ public class LoginController {
     @RequestMapping(value = "/changePassword", method = RequestMethod.GET)
     public ModelAndView forgotPasswordForm(@ModelAttribute("UserInvitationForm") final UserInvitationForm form) {
         return new ModelAndView("forgotPassword");
-    }
-
-    @ExceptionHandler(UserNotfoundException.class)
-    @ResponseStatus(code = HttpStatus.NOT_FOUND)
-    public ModelAndView my404() {
-        return new ModelAndView("error/404");
     }
 
 }

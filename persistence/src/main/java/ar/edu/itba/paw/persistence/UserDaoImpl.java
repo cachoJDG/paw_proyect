@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
+import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserStats;
 import ar.edu.itba.paw.models.UserTennisStats;
@@ -52,11 +53,6 @@ public class UserDaoImpl implements UserDao {
     @Override
     public Optional<User> create(final String username, final String password, String language, String firstName, String lastName) {
 
-        Optional<User> u = findByUsername(username);
-        if (u.isPresent()){
-            return Optional.empty();
-        }
-
         /// TODO USAR EL INSERT USER QUE USA LA CLAVE DE LA DB EN VEZ DE UNA QUE CREO EN JAVA
 
         // Generate UUID in Java code instead of relying on database
@@ -73,6 +69,7 @@ public class UserDaoImpl implements UserDao {
                 "is_verified", false
         );
         // Execute insert with explicit UUID
+        LOGGER.info("Inserting user {}", username);
         insertUser.execute(values);
 
         // Return the new user with the UUID we generated

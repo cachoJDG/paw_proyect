@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
 import ar.edu.itba.paw.models.UserStats;
 import ar.edu.itba.paw.models.UserTennisStats;
 import ar.edu.itba.paw.models.VerifyRequestModel;
@@ -28,13 +29,13 @@ import java.util.UUID;
 @Service
 public class UserServiceImpl implements UserService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
+
+
     private final UserDao userDao;
     private final PasswordEncoder passwordEncoder;
     private final SessionService sessionService;
     private final MailService mailService;
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
-
 
     @Autowired
     public UserServiceImpl(final UserDao userDao,
@@ -49,6 +50,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public Optional<User> createUser(String username, String password, String firstName, String lastName) {
+        LOGGER.info("Creating user {}", username);
         Locale requestLocale = LocaleContextHolder.getLocale();
         String language = requestLocale.getLanguage();
         if (!language.equals("en") && !language.equals("es")) {
@@ -57,16 +59,24 @@ public class UserServiceImpl implements UserService {
 
         Locale locale = Locale.forLanguageTag(language);
 
-        Optional<User> u =userDao.create(username,
+        Optional<User> u = userDao.findByUsername(username);
+        if (u.isPresent()){
+            throw new UserExistsException(username);
+        }
+
+            u =userDao.create(username,
                 passwordEncoder.encode(password),
                 language, firstName,lastName);
 
+        LOGGER.info("Created user {}. Creating verificationRequest", username);
         VerifyRequestModel requestId = userDao.createVerificationRequest(u.get().getU_id());
 
         UUID requestIdUUID = requestId.getRequestId();
 
         // TODO: borrar este LOGGER, es solo para debug en produccion
         LOGGER.info("RequestId al crear el usuario: " + requestIdUUID.toString());
+
+        LOGGER.info("Sending verification email to {} with verifID {}", username, requestIdUUID);
 
         mailService.sendVerifyUserEmail(username, requestIdUUID, locale);
         return u;
@@ -75,6 +85,8 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void verifyUser(final UUID requestId) {
+
+        LOGGER.info("Verifying user with request: {}", requestId);
 
         /// TODO custom exception
         VerifyRequestModel request = userDao.findVerificationRequest(requestId)
@@ -145,6 +157,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public boolean registerGuest(UUID userId, String rawPassword,long sessionId) {
 
+        LOGGER.info("Register guest with ID {}", userId);
 
         Optional<User> u = userDao.findById(userId);
 
@@ -158,11 +171,13 @@ public class UserServiceImpl implements UserService {
             throw new IllegalStateException("Not possible to regist " + userId);
         }
         sessionService.joinSession(userId,sessionId);
+        LOGGER.info("Guest with ID {} registered successfully and joined to session {}", userId, sessionId);
 
         return true;
 
     }
 
+    //TODO meterle algunos loggers a alguna cosa más?
     @Override
     public boolean updateUserDetails(UUID id,
                                      String password,
