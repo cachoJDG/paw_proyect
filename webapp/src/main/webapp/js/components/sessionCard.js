@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (!card) return;
 
         if (isJoined|| !isPrivate) {
-            card.setAttribute('href', `/session/${sessionId}/events/`);
+            card.setAttribute('href', `<c:url value='/session/${sessionId}/events/'/>`);
             card.removeAttribute('uk-toggle');
         } else if (isPending) {
             card.removeAttribute('href');

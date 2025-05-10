@@ -17,11 +17,17 @@ import java.util.Locale;
 @Component
 public class CustomLoginSuccessHandler implements AuthenticationSuccessHandler {
 
-    @Autowired
-    private UserService userService;
+
+    private final UserService userService;
+
+
+    private final SessionLocaleResolver localeResolver;
 
     @Autowired
-    private SessionLocaleResolver localeResolver;
+    public CustomLoginSuccessHandler(final UserService userService, final SessionLocaleResolver localeResolver) {
+        this.userService = userService;
+        this.localeResolver = localeResolver;
+    }
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request,
@@ -36,7 +42,7 @@ public class CustomLoginSuccessHandler implements AuthenticationSuccessHandler {
             localeResolver.setLocale(request, response, userLocale);
         }
 
-        // Redirect to the default success URL
-        response.sendRedirect("/session/");
+
+        response.sendRedirect(request.getContextPath()+"/session/");
     }
 }
