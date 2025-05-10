@@ -14,8 +14,11 @@
        Primary: #1b264f y on-primary: #f5f3f5
        Accent: #576ca8
     */
+    .default-modal-style{
+        margin-top: 30px ; /* Adjust value as needed */
+        margin-bottom: auto ;    }
 
-    /* Contenedor del formulario */
+        /* Contenedor del formulario */
     .form-container-inner {
         background: #f5f3f5;
         color: #302b27;
@@ -69,6 +72,7 @@
     .btn-submit:hover {
         background: #1b264f; /* primary-color */
     }
+
 </style>
 
 <c:url value="/session/create" var="postPath"/>
