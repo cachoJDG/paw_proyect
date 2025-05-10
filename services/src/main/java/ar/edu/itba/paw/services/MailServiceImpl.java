@@ -235,13 +235,14 @@ public class MailServiceImpl implements MailService {
         @Override
         @Async
         public void sendEventStatsEmail(String to, String eventLocation, int totalParticipants, Long sessionId,
-                        Locale locale) {
+                        Long eventId, Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("competitor", to);
                         context.setVariable("eventName", eventLocation);
                         context.setVariable("totalParticipants", totalParticipants);
                         context.setVariable("sessionId", sessionId);
+                        context.setVariable("eventId", eventId);
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
 

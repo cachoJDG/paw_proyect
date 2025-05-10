@@ -14,7 +14,7 @@ public interface MailService {
         void sendNewEventEmail(String to, String groupName, String eventLocation, Timestamp eventDate, int maxPlayers,
                         Long sessionId, Locale locale);
 
-        void sendEventStatsEmail(String to, String eventLocation, int totalParticipants, Long sessionId, Locale locale);
+        void sendEventStatsEmail(String to, String eventLocation, int totalParticipants, Long sessionId, Long eventId, Locale locale);
 
         void sendPasswordChangeEmail(String to, Locale locale);
 

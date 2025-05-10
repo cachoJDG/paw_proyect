@@ -40,7 +40,7 @@ public class InvitationServiceImpl implements InvitationService {
         int maxPlayers = sessionService.getSessionMaxPlayers(sessionId);
         int currentPlayers = sessionService.countParticipants(sessionId);
         if (currentPlayers >= maxPlayers) {
-            throw new SessionFullException("The Session Is Full");
+            throw new SessionFullException("The Session is already full");
         }
 
         // Datos comunes
@@ -65,14 +65,14 @@ public class InvitationServiceImpl implements InvitationService {
                 User u = newUserOpt.get();
                 boolean added = sessionService.joinSessionByEmail(email, sessionId);
                 if (added) {
-                    LOGGER.info("Usuario {} agregado a la sesión: {}", u.getU_id(), sessionId);
+                    LOGGER.info("User {} added to session: {}", u.getU_id(), sessionId);
                     // Mail de invitación para completar registro
                     Locale locale = Locale.forLanguageTag("en"); // o tu lógica de idioma
                     UUID userId = u.getU_id();
                     mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, userId, sessionId, locale);
                     return true;
                 } else {
-                    LOGGER.warn("No se pudo agregar al usuario {} a la sesión: {}", u.getU_id(), sessionId);
+                    LOGGER.warn("Couldn't add user: {} to session: {}", u.getU_id(), sessionId);
                     return false;
                 }
             }
@@ -85,13 +85,13 @@ public class InvitationServiceImpl implements InvitationService {
         if (userService.findGuestByMail(email).isPresent()) {
             boolean added = sessionService.joinSessionByEmail(email, sessionId);
             if (added) {
-                LOGGER.info("Guest {} agregado a la sesión {}", user.getU_id(), sessionId);
+                LOGGER.info("Guest {} added to session: {}", user.getU_id(), sessionId);
                 Locale locale = Locale.forLanguageTag("en");
                 UUID userId = user.getU_id();
                 mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, userId, sessionId, locale);
                 return true;
             } else {
-                LOGGER.warn("No se pudo agregar al guest {} a la sesión {}", user.getU_id(), sessionId);
+                LOGGER.warn("Couldn't add guest: {} to session: {}", user.getU_id(), sessionId);
                 return false;
             }
         }

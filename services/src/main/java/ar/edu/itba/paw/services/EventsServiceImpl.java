@@ -219,7 +219,7 @@ public class EventsServiceImpl implements EventsService {
         String userLanguage = userService.getLanguage(competitor.getU_id());
         Locale locale = Locale.forLanguageTag(userLanguage);
 
-        mailService.sendEventStatsEmail(competitorMail, eventLocation, participantsAmount, sessionId, locale);
+        mailService.sendEventStatsEmail(competitorMail, eventLocation, participantsAmount, sessionId, eventId, locale);
         eventsDao.saveFootballPlayerStats(eventId, userId, goals, assists, teams, card_status, minutes_played);
     }
 
@@ -256,7 +256,7 @@ public class EventsServiceImpl implements EventsService {
         String userLanguage = userService.getLanguage(competitor.getU_id());
         Locale locale = Locale.forLanguageTag(userLanguage);
 
-        mailService.sendEventStatsEmail(competitorMail, eventLocation, participantsAmount, sessionId, locale);
+        mailService.sendEventStatsEmail(competitorMail, eventLocation, participantsAmount, sessionId, evId, locale);
         eventsDao.saveTennisPlayerStats(evId, userId, set1GamesWon, set2GamesWon,set3GamesWon,set4GamesWon,set5GamesWon,aces,doubleFaults,team);
     }
 
@@ -395,7 +395,7 @@ public class EventsServiceImpl implements EventsService {
             );
         }
 
-        /// TODO MOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOODULARIZAR
+        /// TODO MOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOODULARIZAR
 
         // Determine winner based on sets won
         int team1SetsWon = 0;
