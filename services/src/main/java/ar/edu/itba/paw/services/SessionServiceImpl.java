@@ -73,6 +73,8 @@ public class SessionServiceImpl implements SessionService {
     @Override
     public boolean joinSession(UUID userId, long sessionId) {
 
+        LOGGER.info("Joining session {} with user {}", sessionId, userId);
+        //TODO exception de Already joined?
         if (isUserJoinedInSession(userId, sessionId)) {
             return false;
         }
@@ -82,6 +84,7 @@ public class SessionServiceImpl implements SessionService {
                 .orElseThrow(() -> new IllegalArgumentException("Session not found"));
         int currentCount = sessionDao.countParticipants(sessionId);
         if (currentCount >= session.getMax_players()) {
+            LOGGER.warn("Session {} is full", sessionId);
             throw new SessionFullException("The Session Is Full");
         }
 

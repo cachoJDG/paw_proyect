@@ -103,6 +103,10 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public Optional<Events> createEvents(long sessionId,UUID creator, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
+
+        LOGGER.info("Creating new group for session {} in {}, scheduled for {}, created by {}",
+                sessionId, eventLocation, eventDate, creator);
+
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
         String groupName = sessionService.findSessionById(sessionId)
                 .map(Session::getGroupName)
@@ -152,9 +156,12 @@ public class EventsServiceImpl implements EventsService {
     @Override
     public void addUserToEvent(long eventId, UUID uId, Sports sport) {
         if (eventsDao.isInEvent(eventId, uId)) {
+            LOGGER.warn("User {} already in event {}", uId, eventId);
             return;
         }
 
+        //TODO excepción custom?
+        LOGGER.info("Adding user {} to event {} (sport: {})", uId, eventId, sport);
         Events ev = eventsDao.getEvent(eventId)
                 .orElseThrow(() ->
                         new EventNotFoundException("EVENT NOT FOUND"));
@@ -166,12 +173,14 @@ public class EventsServiceImpl implements EventsService {
 
         // 3) Si no cabe, lanzo excepción
         if (current >= max) {
+            LOGGER.info("Participants limit exceeded for event {} ({}/{})", uId, eventId, sport);
             throw new ParticipantLimitExceededException(
                     "More than " + max + " participants");
         }
 
         // Todo ver porque esto igualmente lo esta cargando ?
         eventsDao.addUserToEvent(eventId, uId, sport);
+        LOGGER.info("User {} added correctly to event {}", uId, eventId);
     }
 
     @Override
@@ -207,6 +216,7 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public void saveFootballPlayerStats(long eventId, long sessionId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played) {
+
         String eventLocation = eventsDao.getEventLocation(eventId);
         int participantsAmount = eventsDao.countParticipants(eventId);
 
@@ -451,12 +461,13 @@ public class EventsServiceImpl implements EventsService {
     @Override
     @Transactional
     public void saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam){
+        LOGGER.info("Saving footbal stats for event {}, winning team: {}", eventId, winTeam);
         for (FootballEventStat stat : stats) {
             saveFootballPlayerStats(stat.getEv_id(), sessionId, stat.getU_id(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed());
         }
         saveWinningTeam(eventId, winTeam);
         setAlreadyUploaded(eventId);
-
+        LOGGER.info("Stats saved correctly for event {}", eventId);
     }
 
     @Override
@@ -553,7 +564,7 @@ public class EventsServiceImpl implements EventsService {
     @Override
     public void finishEvent(long sessionId, long eventId) {
         if(!isValidEvent(eventId,sessionId)){
-            LOGGER.error("Event is not valid");
+            LOGGER.error("Event {} is not valid", eventId);
             eventsDao.setInvalidEvent(eventId, true);
         }
         else{

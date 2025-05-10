@@ -33,7 +33,7 @@ public class RequestsController {
     @RequestMapping(value = "/join",method = RequestMethod.POST)
     public ModelAndView requestJoin(@PathVariable long sessionId) {
         PawAuthUser authUser = Utils.getLoggedUser();
-        LOGGER.info("Request to join session {}, by user {}",sessionId, userService.findUserById(authUser.getU_id()).get().getMail());
+
 
         requestsService.requestJoin(sessionId, authUser.getU_id());
         return new ModelAndView("redirect:/session/");

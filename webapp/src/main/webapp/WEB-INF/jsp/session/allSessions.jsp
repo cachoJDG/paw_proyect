@@ -82,9 +82,11 @@
                     </button>
                 </div>
                 <!-- Sección de filtros -->
+
+                <c:url var="filterAction" value="/session"/>
                 <div class="filter-section uk-animation-slide-top" id="filters-container" style="display: none;">
                     <div class="uk-container">
-                        <form:form action="/session" method="GET"
+                        <form:form action="${filterAction}" method="GET"
                                    modelAttribute="filterForm" cssClass="filter-form" id="filterForm">
                             <div class="uk-grid-medium" uk-grid>
                                 <div class="uk-width-1-2@s uk-width-1-4@m">
@@ -200,7 +202,20 @@
                                  data-is-joined="${userSessions.contains(session.session.s_id)}"
                                  data-is-sessionId="${session.session.s_id}"
                                  data-is-pending="${pendingRequests.contains(session.session.s_id)}"></div>
-                            <s:sessionCard session="${session}" userSessions="${userSessions}"/>
+                            <c:choose>
+                                    <c:when test="${session.session.isPrivate && pendingRequests.contains(session.session.s_id)}">
+                                        <s:sessionCardPending session="${session}" userSessions="${userSessions}"/>
+                                    </c:when>
+                                    <c:when test="${session.session.isPrivate && userSessions.contains(session.session.s_id)}">
+                                        <s:sessionCardPublic session="${session}" userSessions="${userSessions}"/>
+                                    </c:when>
+                                    <c:when test="${session.session.isPrivate}">
+                                        <s:sessionCardPrivate session="${session}" userSessions="${userSessions}"/>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <s:sessionCardPublic session="${session}" userSessions="${userSessions}"/>
+                                    </c:otherwise>
+                            </c:choose>
                         </c:forEach>
                     </div>
                 </c:if>
@@ -342,7 +357,7 @@
                                  data-is-joined="${userSessions.contains(session.session.s_id)}"
                                  data-is-sessionId="${session.session.s_id}"
                                  data-is-pending="${pendingRequests.contains(session.session.s_id)}"></div>
-                            <s:sessionCard session="${session}" userSessions="${userSessions}"/>
+                            <s:sessionCardPublic session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
                     <c:url var="prevMyUrl"  value="/session">
@@ -399,7 +414,7 @@
                                  data-is-joined="${userSessions.contains(session.session.s_id)}"
                                  data-is-sessionId="${session.session.s_id}"
                                  data-is-pending="${pendingRequests.contains(session.session.s_id)}"></div>
-                            <s:sessionCard session="${session}" userSessions="${userSessions}"/>
+                            <s:sessionCardPublic session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
                     <c:url var="prevJoinedUrl" value="/session">

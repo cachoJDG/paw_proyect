@@ -33,7 +33,7 @@ public class RequestsDaoImpl implements RequestsDao {
     }
 
     @Override
-    public void handleRequest(long sessionId, UUID userId) {
+    public void cleanUpRequest(long sessionId, UUID userId) {
         String sql = "DELETE FROM session_requests WHERE s_id = ? AND u_id = ?";
         jdbcTemplate.update(sql, sessionId, userId);
     }
@@ -44,6 +44,12 @@ public class RequestsDaoImpl implements RequestsDao {
                 "SELECT * FROM session_requests s WHERE s.s_id = ? AND s.u_id = u.u_id)";
         return jdbcTemplate.query(sql,
                 new Object[] { sessionId }, PersistanceUtils.USER_MAPPER);
+    }
+
+    @Override
+    public Long findRequest(long sessionId, UUID userId) {
+        String sql = "SELECT s_id FROM session_requests WHERE s_id = ? AND u_id = ?";
+        return jdbcTemplate.query(sql, new Object[] { sessionId, userId },(rs,rw)-> rs.getLong("s_id")).stream().findFirst().orElse(null);
     }
 
     @Override

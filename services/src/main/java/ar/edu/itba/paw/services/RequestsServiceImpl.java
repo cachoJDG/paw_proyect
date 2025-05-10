@@ -4,13 +4,16 @@ import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.SessionRequestNotExistsException;
 import ar.edu.itba.paw.models.Session;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
-import ar.edu.itba.paw.persistenceinterface.SessionDao;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Locale;
@@ -24,6 +27,7 @@ public class RequestsServiceImpl implements RequestsService {
     final private UserDao userDao;
     final private SessionService sessionService;
     final private MailService mailService;
+    private static final Logger LOGGER = LoggerFactory.getLogger(RequestsServiceImpl.class);
 
     @Autowired
     public RequestsServiceImpl(RequestsDao requestsDao, UserDao userDao,
@@ -35,7 +39,21 @@ public class RequestsServiceImpl implements RequestsService {
     }
 
     @Override
+    @Transactional
     public void requestJoin(long sessionId, UUID userId) {
+        LOGGER.info("Request to join session {}, by user {}",sessionId, userId);
+        if(sessionService.isUserJoinedInSession(userId, sessionId)) {
+            return;
+        }
+        sendSessionRequestEmail(sessionId, userId);
+
+        requestsDao.requestJoin(sessionId, userId);
+        LOGGER.info("Join request for session {} from user {} saved successfully", sessionId, userId);
+
+    }
+
+
+    private void sendSessionRequestEmail(long sessionId, UUID userId){
         User creator = sessionService.getSessionCreator(sessionId);
         String creatorMail = creator.getMail();
         Session session = sessionService.findSessionById(sessionId)
@@ -47,12 +65,22 @@ public class RequestsServiceImpl implements RequestsService {
         String userMail = user.getMail();
         Locale locale = Locale.forLanguageTag(creator.getU_language());
         mailService.sendSessionRequestEmail(creatorMail, groupName, userMail, sessionId, locale);
-        requestsDao.requestJoin(sessionId, userId);
     }
 
+
     @Override
+    @Transactional
     public void acceptJoin(long sessionId, UUID userId) {
-        sessionService.joinSession(userId, sessionId);
+        if(findRequest(sessionId, userId) == null) {
+            throw new SessionRequestNotExistsException("Session request does not exist");
+        }
+        sessionService.joinSession(userId,sessionId);
+        sendAcceptedRequestEmail(sessionId, userId);
+        requestsDao.cleanUpRequest(sessionId, userId);
+        LOGGER.info("Join request for session {} from user {} marked as handled", sessionId, userId);
+    }
+
+    private void sendAcceptedRequestEmail(long sessionId, UUID userId){
         User creator = sessionService.getSessionCreator(sessionId);
         String creatorMail = creator.getMail();
         Session session = sessionService.findSessionById(sessionId)
@@ -70,19 +98,27 @@ public class RequestsServiceImpl implements RequestsService {
         int maxPlayers = sessionService.getSessionMaxPlayers(sessionId);
         Locale locale = Locale.forLanguageTag(user.getU_language());
         mailService.sendAcceptedRequestEmail(userMail, groupName, creatorMail, sport, location, maxPlayers, sessionId, locale);
-
-        requestsDao.handleRequest(sessionId, userId);
     }
 
     @Override
+    @Transactional
     public void rejectJoin(long sessionId, UUID userId) {
-        /// SI QUERES MANDA MAIL SINO NO
-        requestsDao.handleRequest(sessionId, userId);
+
+        requestsDao.cleanUpRequest(sessionId, userId);
+        LOGGER.info("Join request for session {} from user {} marked as rejected", sessionId, userId);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<User> getRequests(long sessionId) {
         return requestsDao.getRequests(sessionId);
+    }
+
+
+    @Transactional
+    @Override
+    public Long findRequest(long sessionId, UUID userId) {
+        return requestsDao.findRequest(sessionId, userId);
     }
 
     @Override

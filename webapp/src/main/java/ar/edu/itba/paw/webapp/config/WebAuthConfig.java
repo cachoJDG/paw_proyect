@@ -85,23 +85,29 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .sessionManagement()
                 .invalidSessionUrl("/login")
                 .and().authorizeRequests()
+                /// Login, registro, verificacion de mail y recuperar contraseña
                 .antMatchers("/login", "/register", "/register/guest").anonymous()
                 .antMatchers("/verify/**").anonymous()
                 .antMatchers("/changePassword/**").anonymous()
+
+                /// Dentro de la session
                 .antMatchers("/session/{id}/events/create")
-                .access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
+                .access("@accessHelper.isSessionCreator(#id)")
                 .antMatchers("/session/{id}/events/{eventId}/assignTeams")
-                .access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
+                .access("@accessHelper.isSessionCreator(#id)")
                 .antMatchers("/session/{id}/events/{eventId}/submitStats")
-                .access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
+                .access("@accessHelper.isSessionCreator(#id)")
                 .antMatchers("/session/{id}/events/{eventId}/submitWinner")
-                .access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
+                .access("@accessHelper.isSessionCreator(#id)")
                 .antMatchers("/session/{id}/events/{eventId}/submitTennisStats")
-                .access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
-                .antMatchers("/session/{id}/events/**")
-                .access("@accessHelper.canAccessSession(authentication.principal.u_id, #id)")
+                .access("@accessHelper.isSessionCreator(#id)")
                 .antMatchers("/session/{id}/request/accept", "/session/{id}/request/reject")
-                .access("@accessHelper.isSessionCreator(authentication.principal.u_id, #id)")
+                .access("@accessHelper.isSessionCreator(#id)")
+
+                .antMatchers("/session/{id}/events/**")
+                .access("@accessHelper.canAccessSession(#id)")
+
+
                 .antMatchers("/session/create", "/session/join/**", "/session/*/stats/**").authenticated()
                 .antMatchers("/session/", "/session").permitAll()// por ahora esto esta para que los invitados puedan
                                                                  // ver las

@@ -72,6 +72,12 @@
                 </label>
             </div>
 
+            <div class="uk-margin uk-text-center">
+                <spring:message var="loginSub" code="login.title"/>
+                <button type="submit" class="uk-button primary-color on-primary-color uk-width-1-1">${loginSub}</button>
+            </div>
+        </form>
+
             <c:if test="${not empty error}">
                 <c:choose>
                     <c:when test="${error == 'badcredentials'}">
@@ -84,19 +90,30 @@
                             <p><spring:message code="login.form.loginError.isGuest"/></p>
                         </div>
                     </c:when>
+                    <c:when test="${error == 'notverified'}">
+                        <div class="uk-alert-danger" uk-alert>
+                            <p><spring:message code="login.form.loginError.isNotVerified"/>
+                            <form id="resendForm" action="${pageContext.request.contextPath}/verify/email/send" method="post" style="display:none;">
+                                <input type="hidden" name="email" value="${email}"/>
+                            </form>
+                            <a href="#" onclick="document.getElementById('resendForm').submit(); return false;">
+                                <spring:message code="login.form.loginError.isNotVerified.resend"/> <c:out value="${email}"/>
+                            </a>
 
+                        </div>
+                    </c:when>
                     <c:when test="${error =='invalid_token'}">
                         <div class="uk-alert-danger" uk-alert>
                             <p><spring:message code="login.form.token.expired"/></p>
                         </div>
                     </c:when>
+                    <c:otherwise>
+                        <div class="uk-alert-danger" uk-alert>
+                            <p><spring:message code="login.form.loginError.badCredentials"/></p>
+                        </div>
+                    </c:otherwise>
                 </c:choose>
             </c:if>
-
-            <div class="uk-margin uk-text-center">
-                <spring:message var="loginSub" code="login.title"/>
-                <button type="submit" class="uk-button primary-color on-primary-color uk-width-1-1">${loginSub}</button>
-            </div>
 
             <div class="uk-text-center uk-margin-top">
                 <spring:message code="login.form.noaccount"/>
@@ -113,23 +130,10 @@
           <div class="uk-text-center uk-margin-top">
             <spring:message code="login.form.continue.browsing"/>
             <a href="${pageContext.request.contextPath}/" class="text-primary-color">
-              <spring:message code="login.form.go.home"/>
-            </a>
+              <spring:message code="login.form.go.home"/></a>
           </div>
-        </form>
-        <c:if test="${error == 'notverified'}">
-            <div class="uk-alert-danger" uk-alert>
-                <p><spring:message code="login.form.loginError.isNotVerified"/></p>
-                <c:url var="resendMailUrl" value="/verify/email/send"/>
-                <form action="${resendMailUrl}" method="post" class="uk-form-stacked">
-                    <input type="hidden" name="email" value="${email}"/>
-                    <button type="submit" class="uk-button primary-color on-primary-color">
-                        <spring:message code="login.form.loginError.isNotVerified.resend"/>
-                    </button>
-                </form>
-            </div>
-        </c:if>
     </div>
 </div>
+<script src="${pageContext.request.contextPath}/js/login.js"></script>
 </body>
 </html>

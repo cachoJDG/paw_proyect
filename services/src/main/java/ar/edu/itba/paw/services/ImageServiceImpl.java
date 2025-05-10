@@ -2,6 +2,8 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.persistenceinterface.ImageDao;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -14,6 +16,9 @@ import java.util.Arrays;
 @Service
 public class ImageServiceImpl implements ImageService {
 
+    //TODO LOGGER
+    private static final Logger LOGGER = LoggerFactory.getLogger(ImageServiceImpl.class);
+
     ImageDao imageDao;
 
     @Autowired
@@ -21,6 +26,7 @@ public class ImageServiceImpl implements ImageService {
         this.imageDao = imageDao;
     }
 
+    //TODO alguna excepción acá? ¿Hace falta?
     @Override
     public boolean uploadProfileImage(UUID userId, MultipartFile image) {
         return imageDao.uploadProfileImage(userId, image);

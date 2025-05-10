@@ -1,18 +1,21 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
 import ar.edu.itba.paw.webapp.exception.InvalidPageException;
 import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
 import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
+import ar.edu.itba.paw.webapp.form.user.UserForm;
 import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.ModelAndView;
@@ -118,6 +121,17 @@ public class GlobalControllerAdvice {
         );
 
         return new ModelAndView("redirect:/error/400?error=" + errorMessage);
+    }
+
+    @ExceptionHandler(UserExistsException.class)
+    public ModelAndView handleUserExistsException(UserExistsException ex) {
+        ModelAndView mav = new ModelAndView("register");
+        UserForm form = new UserForm();
+        form.setUsername(ex.getEmail());
+        mav.addObject("registerForm", form);
+        mav.addObject("error", "user.exists");
+        LOGGER.warn("Attempted to create account with existing email: {}", ex.getEmail());
+        return mav;
     }
 
 
