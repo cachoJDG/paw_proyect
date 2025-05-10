@@ -205,7 +205,6 @@ public class EventsServiceImpl implements EventsService {
 
 
 
-
     @Override
     public void saveFootballPlayerStats(long eventId, long sessionId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played) {
         String eventLocation = eventsDao.getEventLocation(eventId);
@@ -214,12 +213,13 @@ public class EventsServiceImpl implements EventsService {
         User competitor = userService.findUserById(userId)
                 .orElseThrow(() -> new UserNotFoundException("USER NOT FOUND"));
         String competitorMail = competitor.getMail();
+        Timestamp eventDate = eventsDao.getEventDate(eventId);
 
         // Obtenemos el idioma del usuario y lo formateamos a Locale
         String userLanguage = userService.getLanguage(competitor.getU_id());
         Locale locale = Locale.forLanguageTag(userLanguage);
 
-        mailService.sendEventStatsEmail(competitorMail, eventLocation, participantsAmount, sessionId, locale);
+        mailService.sendEventStatsEmail(competitorMail, eventLocation, eventDate, participantsAmount, sessionId, eventId, locale);
         eventsDao.saveFootballPlayerStats(eventId, userId, goals, assists, teams, card_status, minutes_played);
     }
 
@@ -248,7 +248,7 @@ public class EventsServiceImpl implements EventsService {
 
         String eventLocation = eventsDao.getEventLocation(evId);
         int participantsAmount = eventsDao.countParticipants(evId);
-
+        Timestamp eventDate = eventsDao.getEventDate(evId);
 
         String competitorMail = competitor.getMail();
 
@@ -256,7 +256,7 @@ public class EventsServiceImpl implements EventsService {
         String userLanguage = userService.getLanguage(competitor.getU_id());
         Locale locale = Locale.forLanguageTag(userLanguage);
 
-        mailService.sendEventStatsEmail(competitorMail, eventLocation, participantsAmount, sessionId, locale);
+        mailService.sendEventStatsEmail(competitorMail, eventLocation, eventDate, participantsAmount, sessionId, evId, locale);
         eventsDao.saveTennisPlayerStats(evId, userId, set1GamesWon, set2GamesWon,set3GamesWon,set4GamesWon,set5GamesWon,aces,doubleFaults,team);
     }
 
@@ -395,7 +395,7 @@ public class EventsServiceImpl implements EventsService {
             );
         }
 
-        /// TODO MOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOODULARIZAR
+        /// TODO MOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOODULARIZAR
 
         // Determine winner based on sets won
         int team1SetsWon = 0;
