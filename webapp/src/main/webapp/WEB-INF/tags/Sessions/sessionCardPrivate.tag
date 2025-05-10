@@ -97,8 +97,3 @@
     }
 </style>
 
-
-<script>
-    window.APP_CTX = "${ctx}";
-</script>
-
