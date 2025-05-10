@@ -100,24 +100,30 @@ public class UserServiceImpl implements UserService {
         Optional<User> user = userDao.findByEmail(email);
         System.out.println("RESENDINGGGGGG verification MAIL to: " + email);
 
-        if (user.isPresent()) {
-            String userMail = user.get().getMail();
-            String userLanguage = user.get().getU_language();
-            Locale locale = Locale.forLanguageTag(userLanguage);
-
-            if (user.get().isVerified()) {
-                System.out.println("El usuario ya esta verificado, REENVIANDO MAIL!!!");
-                VerifyRequestModel requestId = userDao.getVerificationRequest(user.get().getU_id());
-                UUID requestIdUUID = requestId.getRequestId();
-                System.out.println("RequestId al reenviar el MAIL: " + requestIdUUID.toString());
-                mailService.sendVerifyUserEmail(userMail, requestIdUUID, locale);
-            }
-
-            VerifyRequestModel newRequestId = userDao.createVerificationRequest(user.get().getU_id());
-            UUID newRequestIdUUID = newRequestId.getRequestId();
-
-            mailService.sendVerifyUserEmail(userMail, newRequestIdUUID, locale);
+        if (user.isEmpty()) {
+            return;
         }
+
+        User existingUser = user.get();
+        String userMail = existingUser.getMail();
+        String userLanguage = existingUser.getU_language();
+        Locale locale = Locale.forLanguageTag(userLanguage);
+
+        VerifyRequestModel existingRequest = userDao.getVerificationRequest(existingUser.getU_id());
+        UUID requestId;
+
+        if (existingRequest != null) {
+            // Uso el que ya existe
+            requestId = existingRequest.getRequestId();
+            LOGGER.info("Using existing verification request ID: {}", requestId);
+        } else {
+            // Creo uno nuevo
+            VerifyRequestModel newRequest = userDao.createVerificationRequest(existingUser.getU_id());
+            requestId = newRequest.getRequestId();
+            LOGGER.info("Created new verification request ID: {}", requestId);
+        }
+
+        mailService.sendVerifyUserEmail(userMail, requestId, locale);
     }
 
     @Override
