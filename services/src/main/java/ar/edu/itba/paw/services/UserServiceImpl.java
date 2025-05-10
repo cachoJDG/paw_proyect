@@ -113,18 +113,23 @@ public class UserServiceImpl implements UserService {
         UUID requestId;
 
         if (existingRequest != null) {
-            // Uso el que ya existe
-            requestId = existingRequest.getRequestId();
-            LOGGER.info("Using existing verification request ID: {}", requestId);
+            if(existingRequest.isExpired()){
+                userDao.deleteVerificationRequest(existingRequest.getRequestId());
+                VerifyRequestModel newRequest = userDao.createVerificationRequest(existingUser.getU_id());
+                requestId = newRequest.getRequestId();
+            }
+            else{
+                requestId = existingRequest.getRequestId();
+            }
         } else {
-            // Creo uno nuevo
             VerifyRequestModel newRequest = userDao.createVerificationRequest(existingUser.getU_id());
             requestId = newRequest.getRequestId();
-            LOGGER.info("Created new verification request ID: {}", requestId);
         }
 
         mailService.sendVerifyUserEmail(userMail, requestId, locale);
+        LOGGER.info("Resending mail request ID: {}", requestId);
     }
+
 
     @Override
     public Optional<User> findUserById(UUID id) {
