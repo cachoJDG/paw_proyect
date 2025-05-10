@@ -273,6 +273,7 @@ public class EventsDaoImpl implements EventsDao {
         return jdbcTemplate.queryForObject(sql, String.class, eventId);
     }
 
+
     @Override
     public void addUserToEvent(long eventId, UUID userId, Sports sports) {
         SportsDatabaseHelper helper = sportsHelperMap.get(sports);

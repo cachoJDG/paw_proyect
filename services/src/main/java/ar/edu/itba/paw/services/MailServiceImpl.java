@@ -234,12 +234,13 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
-        public void sendEventStatsEmail(String to, String eventLocation, int totalParticipants, Long sessionId,
+        public void sendEventStatsEmail(String to, String eventLocation, Timestamp eventDate, int totalParticipants, Long sessionId,
                         Long eventId, Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("competitor", to);
                         context.setVariable("eventName", eventLocation);
+                        context.setVariable("eventDate", eventDate);
                         context.setVariable("totalParticipants", totalParticipants);
                         context.setVariable("sessionId", sessionId);
                         context.setVariable("eventId", eventId);
@@ -254,6 +255,9 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("statsEventLocation",
                                         messageSource.getMessage("stats.email.eventLocation",
                                                         new Object[] { eventLocation }, locale));
+                        context.setVariable("statsEventDate",
+                                        messageSource.getMessage("stats.email.eventDate",
+                                                        new Object[] { eventDate }, locale));
                         context.setVariable("statsTotalParticipants",
                                         messageSource.getMessage("stats.email.totalParticipants",
                                                         new Object[] { totalParticipants },
@@ -262,9 +266,9 @@ public class MailServiceImpl implements MailService {
                                         messageSource.getMessage("stats.email.dashboardText", null, locale));
                         context.setVariable("newStatsButton",
                                         messageSource.getMessage("stats.email.viewDashboard", null, locale));
-                        context.setVariable("statsTeam", messageSource.getMessage("stats.email.team", null, locale));
-                        context.setVariable("statsFooter",
-                                        messageSource.getMessage("stats.email.footer", null, locale));
+                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
+                        context.setVariable("mailFooter",
+                                        messageSource.getMessage("mail.footer", null, locale));
 
                         final String htmlContent = templateEngine.process("event-statistics-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
