@@ -53,7 +53,24 @@ public class RequestsServiceImpl implements RequestsService {
     @Override
     public void acceptJoin(long sessionId, UUID userId) {
         sessionService.joinSession(userId, sessionId);
-        /// TODO MANDALE MAIL AL userId
+        User creator = sessionService.getSessionCreator(sessionId);
+        String creatorMail = creator.getMail();
+        Session session = sessionService.findSessionById(sessionId)
+                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
+        String groupName = session.getGroupName();
+
+        User user = userDao.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        String userMail = user.getMail();
+
+        String sport = sessionService.getSessionSport(sessionId);
+        String location = sessionService.findSessionById(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("Session not found"))
+                .getLocation();
+        int maxPlayers = sessionService.getSessionMaxPlayers(sessionId);
+        Locale locale = Locale.forLanguageTag(user.getU_language());
+        mailService.sendAcceptedRequestEmail(userMail, groupName, creatorMail, sport, location, maxPlayers, sessionId, locale);
+
         requestsDao.handleRequest(sessionId, userId);
     }
 

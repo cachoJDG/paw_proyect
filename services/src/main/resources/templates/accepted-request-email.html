@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${acceptedRequestTitle}"></title>
+    <style th:utext="${emailCss}"></style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 th:text="${acceptedRequestTitle}"></h1>
+        </div>
+
+        <div class="content">
+            <p><span th:text="${mailGreeting}"></span></p>
+            <p th:text="${acceptedRequestGroup}"></p>
+            <p th:text="${acceptedRequestUser}"></p>
+
+            <div class="highlight">
+                <p><strong th:text="${acceptedRequestDetails}"></strong></p>
+                <ul>
+                    <li><span th:text="${acceptedRequestGroupName}"></span></li>
+                    <li><span th:text="${acceptedRequestCreator}"></span></li>
+                    <li><span th:text="${acceptedRequestSport}"></span></li>
+                    <li><span th:text="${acceptedRequestLocation}"></span></li>
+                    <li><span th:text="${acceptedRequestMaxPlayers}"></span></li>
+                </ul>
+            </div>
+
+            <p th:text="${acceptedRequestMatches}"></p>
+
+            <div class="button-container">
+                <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button"
+                   th:text="${acceptedRequestButton}"></a>
+            </div>
+
+            <p th:text="${mailTeam}"></p>
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <p th:text="${mailFooter}"></p>
+    </div>
+
+</body>
+
+</html>

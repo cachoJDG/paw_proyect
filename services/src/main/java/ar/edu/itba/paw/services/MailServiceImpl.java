@@ -664,20 +664,20 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("baseUrl", baseUrl);
 
                         context.setVariable("sendRequestTitle",
-                                        messageSource.getMessage("send.request.email.title", null, locale));
+                                messageSource.getMessage("send.request.email.title", null, locale));
                         context.setVariable("mailGreeting",
-                                        messageSource.getMessage("mail.greeting", new Object[] { to }, locale));
+                                messageSource.getMessage("mail.greeting", new Object[]{to}, locale));
                         context.setVariable("sessionRequest",
-                                        messageSource.getMessage("send.request.email.request", new Object[] { groupName }, locale));
+                                messageSource.getMessage("send.request.email.request", new Object[]{groupName}, locale));
                         context.setVariable("sessionRequestUser",
-                                        messageSource.getMessage("send.request.email.user",
-                                                        new Object[] { user }, locale));
+                                messageSource.getMessage("send.request.email.user",
+                                        new Object[]{user}, locale));
                         context.setVariable("sessionRequestIf",
-                                        messageSource.getMessage("send.request.email.if", null, locale));
+                                messageSource.getMessage("send.request.email.if", null, locale));
                         context.setVariable("sessionRequestAction",
-                                        messageSource.getMessage("send.request.email.action", null, locale));
+                                messageSource.getMessage("send.request.email.action", null, locale));
                         context.setVariable("sessionRequestButton",
-                                        messageSource.getMessage("send.request.email.button", null, locale));
+                                messageSource.getMessage("send.request.email.button", null, locale));
 
                         context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
                         context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
@@ -699,5 +699,76 @@ public class MailServiceImpl implements MailService {
                         LOGGER.error("Unexpected error (session request mail): {}", e.getMessage());
                 }
         }
+
+        @Override
+        @Async
+        public void sendAcceptedRequestEmail(String to, String groupName, String creator, String sport, String location,
+                                             int maxPlayers, Long sessionId, Locale locale) {
+                try {
+                        final Context context = new Context(locale);
+                        context.setVariable("competitor", to);
+                        context.setVariable("groupName", groupName);
+                        context.setVariable("creator", creator);
+                        context.setVariable("sport", sport);
+                        context.setVariable("location", location);
+                        context.setVariable("maxPlayers", maxPlayers);
+                        context.setVariable("sessionId", sessionId);
+                        context.setVariable("emailCss", emailCss);
+                        context.setVariable("baseUrl", baseUrl);
+
+                        context.setVariable("acceptedRequestTitle",
+                                messageSource.getMessage("accepted.request.email.title", null, locale));
+                        context.setVariable("mailGreeting",
+                                messageSource.getMessage("mail.greeting", new Object[]{to}, locale));
+                        context.setVariable("acceptedRequestGroup",
+                                messageSource.getMessage("accepted.request.email.group", new Object[]{groupName}, locale));
+                        context.setVariable("acceptedRequestUser",
+                                messageSource.getMessage("accepted.request.email.user", null, locale));
+                        context.setVariable("acceptedRequestDetails",
+                                messageSource.getMessage("accepted.request.email.details", null, locale));
+
+                        context.setVariable("acceptedRequestGroupName",
+                                messageSource.getMessage("accepted.request.email.group.name",
+                                        new Object[]{groupName}, locale));
+                        context.setVariable("acceptedRequestCreator",
+                                messageSource.getMessage("accepted.request.email.group.creator",
+                                        new Object[]{creator}, locale));
+                        context.setVariable("acceptedRequestSport",
+                                messageSource.getMessage("accepted.request.email.group.sport",
+                                        new Object[]{sport}, locale));
+                        context.setVariable("acceptedRequestLocation",
+                                messageSource.getMessage("accepted.request.email.group.location",
+                                        new Object[]{location}, locale));
+                        context.setVariable("acceptedRequestMaxPlayers",
+                                messageSource.getMessage("accepted.request.email.group.maxplayers",
+                                        new Object[]{maxPlayers}, locale));
+                        context.setVariable("acceptedRequestMatches",
+                                messageSource.getMessage("accepted.request.email.matches", null, locale));
+                        context.setVariable("acceptedRequestButton",
+                                messageSource.getMessage("accepted.request.email.button", null, locale));
+
+                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
+                        context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
+
+                        final String htmlContent = templateEngine.process(
+                                "accepted-request-email", context);
+                        final MimeMessage mimeMessage = mailSender.createMimeMessage();
+                        final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+                        message.setFrom(senderEmail);
+                        message.setTo(to);
+                        message.setSubject(messageSource.getMessage("accepted.request.email.title", null, locale));
+                        message.setText(htmlContent, true);
+
+                        mailSender.send(mimeMessage);
+
+                } catch (MessagingException e) {
+                        LOGGER.error("Error sending accepted session request mail: {}", e.getMessage());
+                } catch (Exception e) {
+                        LOGGER.error("Unexpected error (accepted session request mail): {}", e.getMessage());
+                }
+
+        }
+
 
 }
