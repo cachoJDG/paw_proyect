@@ -87,13 +87,6 @@
                     <c:when test="${error == 'notverified'}">
                         <div class="uk-alert-danger" uk-alert>
                             <p><spring:message code="login.form.loginError.isNotVerified"/></p>
-                            <c:url var="resendMailUrl" value="/verify/email/send"/>
-                            <form action="${resendMailUrl}" method="post" class="uk-form-stacked">
-                                <input type="hidden" name="email" value="${email}"/>
-                                <button type="submit" class="uk-button primary-color on-primary-color">
-                                    <spring:message code="login.form.loginError.isNotVerified.resend"/>
-                                </button>
-                            </form>
                         </div>
                     </c:when>
                     <c:when test="${error =='invalid_token'}">
@@ -133,6 +126,15 @@
             </a>
           </div>
         </form>
+        <c:if test="${error == 'notverified'}">
+            <c:url var="resendMailUrl" value="/verify/email/send"/>
+            <form action="${resendMailUrl}" method="post" class="uk-form-stacked uk-margin-top uk-text-center">
+                <input type="hidden" name="email" value="${email}"/>
+                <button type="submit" class="uk-button primary-color on-primary-color">
+                    <spring:message code="login.form.loginError.isNotVerified.resend"/>
+                </button>
+            </form>
+        </c:if>
     </div>
 </div>
 </body>
