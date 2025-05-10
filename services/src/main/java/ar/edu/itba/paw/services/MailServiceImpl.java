@@ -258,9 +258,9 @@ public class MailServiceImpl implements MailService {
                                                         new Object[] { totalParticipants },
                                                         locale));
                         context.setVariable("statsViewDashboard",
+                                        messageSource.getMessage("stats.email.dashboardText", null, locale));
+                        context.setVariable("newStatsButton",
                                         messageSource.getMessage("stats.email.viewDashboard", null, locale));
-                        context.setVariable("newEventViewEventsButton",
-                                        messageSource.getMessage("newevent.email.view.events.button", null, locale));
                         context.setVariable("statsTeam", messageSource.getMessage("stats.email.team", null, locale));
                         context.setVariable("statsFooter",
                                         messageSource.getMessage("stats.email.footer", null, locale));
