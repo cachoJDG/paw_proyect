@@ -21,7 +21,7 @@ public class SessionDaoImpl implements SessionDao {
     private final SimpleJdbcInsert insertSession;
     private final SimpleJdbcInsert joinSession;
     private final JdbcTemplate jdbcTemplate;
-    private final EnumMap<Sports, SportsDatabaseHelper> sportsHelperMap;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionDaoImpl.class);
 
     private static final RowMapper<SessionDetails> SESSION_DETAILS_MAPPER = ((rs,
@@ -240,7 +240,7 @@ public class SessionDaoImpl implements SessionDao {
 
     @Override
     public List<SessionStats> getSessionStats(long sessionId, Sports sport) {
-        SportsDatabaseHelper helper = sportsHelperMap.get(sport);
+        SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sport);
         String tableName = helper.getSessionStatTableName();
         String sql = String.format("SELECT * FROM %s WHERE s_id = ?", tableName);
 
@@ -250,7 +250,7 @@ public class SessionDaoImpl implements SessionDao {
 
     @Override
     public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport) {
-        SportsDatabaseHelper helper = sportsHelperMap.get(sport);
+        SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sport);
         String tableName = helper.getSessionStatTableName();
 
         String sql = String.format("SELECT * FROM %s as s join user_accounts as u on s.u_id = u.u_id WHERE s.s_id = ?",
@@ -302,7 +302,7 @@ public class SessionDaoImpl implements SessionDao {
         joinSession = new SimpleJdbcInsert(jdbcTemplate);
         joinSession.withTableName("users_per_session")
                 .usingColumns("u_id", "s_id");
-        sportsHelperMap = PersistanceUtils.getHelperMap();
+
 
     }
 

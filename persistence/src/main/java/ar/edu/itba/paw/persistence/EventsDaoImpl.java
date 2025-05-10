@@ -22,7 +22,7 @@ public class EventsDaoImpl implements EventsDao {
     private final SimpleJdbcInsert insertEvent;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsDaoImpl.class);
-    private final EnumMap<Sports, SportsDatabaseHelper> sportsHelperMap;
+
 
 
 
@@ -198,7 +198,7 @@ public class EventsDaoImpl implements EventsDao {
 
     @Override
     public boolean isInEvent(long eventId, UUID userId, Sports sports) {
-        SportsDatabaseHelper helper = sportsHelperMap.get(sports);
+        SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sports);
         String sql =String.format("SELECT * FROM %s WHERE ev_id = ? AND u_id = ?",helper.getEventStatTableName());
         List<EventStat> events = jdbcTemplate.query(sql,
                 (ps) -> {
@@ -285,7 +285,7 @@ public class EventsDaoImpl implements EventsDao {
 
     @Override
     public void addUserToEvent(long eventId, UUID userId, Sports sports) {
-        SportsDatabaseHelper helper = sportsHelperMap.get(sports);
+        SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sports);
         String sql =String.format("INSERT INTO %s (ev_id, u_id) VALUES (?, ?)",helper.getEventStatTableName());
         jdbcTemplate.update(sql, eventId, userId);
 
@@ -317,7 +317,7 @@ public class EventsDaoImpl implements EventsDao {
 
     @Override
     public List<User> getEventParticipants(long eventId, long sessionId, Sports sport) {
-        SportsDatabaseHelper helper = sportsHelperMap.get(sport);
+        SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sport);
         String sql = String.format("SELECT ua.u_id, ua.firstname, ua.lastname, ua.mail, ua.password, ua.u_language, ua.image_id, ua.is_guest,ua.is_verified FROM %s es JOIN user_accounts ua ON es.u_id = ua.u_id WHERE es.ev_id = ?",helper.getEventStatTableName());
         return jdbcTemplate.query(sql,new Object[]{eventId}, PersistanceUtils::getUserFromRs);
     }
@@ -325,7 +325,7 @@ public class EventsDaoImpl implements EventsDao {
 
     @Override
     public List<UserWithStats<EventStat>> getEventStatsWithUsers(long eventId, Sports sports) {
-        SportsDatabaseHelper helper = sportsHelperMap.get(sports);
+        SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sports);
         String sql = String.format("SELECT * FROM %s as es JOIN user_accounts ON es.u_id = user_accounts.u_id WHERE ev_id = ?",helper.getEventStatTableName());
                 return jdbcTemplate.query(
                 sql,
@@ -453,7 +453,7 @@ public class EventsDaoImpl implements EventsDao {
 
     @Override
     public void saveTeams(long eventId, Map<Integer, List<UUID>> teams, Sports sports) {
-        SportsDatabaseHelper helper = sportsHelperMap.get(sports);
+        SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sports);
         String sql = String.format("""
         INSERT INTO %s (ev_id, u_id, team) VALUES (?, ?, ?)
         ON CONFLICT (ev_id, u_id) DO UPDATE SET team = EXCLUDED.team
@@ -477,7 +477,7 @@ public class EventsDaoImpl implements EventsDao {
 
     @Override
     public Map<Integer, List<User>> getTeams(long eventId, Sports sports) {
-        SportsDatabaseHelper helper = sportsHelperMap.get(sports);
+        SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sports);
         String sql = String.format("""
                 SELECT
                     ua.u_id,
@@ -632,7 +632,7 @@ public class EventsDaoImpl implements EventsDao {
     @Override
     public List<UserWithStats<? extends EventStat>> getEventUsersWithStats(long eventId, Sports sports){
 
-        SportsDatabaseHelper helper = sportsHelperMap.get(sports);
+        SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sports);
         String sql = String.format("SELECT * FROM %s as es JOIN user_accounts ON es.u_id = user_accounts.u_id WHERE ev_id = ?",helper.getEventStatTableName());
         return jdbcTemplate.query(sql,new Object[]{eventId},(rs, rowNum) -> {
 
@@ -798,7 +798,7 @@ public class EventsDaoImpl implements EventsDao {
     public EventsDaoImpl(final DataSource dataSource) {
         jdbcTemplate = new JdbcTemplate(dataSource);
         insertEvent = new SimpleJdbcInsert(dataSource).withTableName("event_sport").usingGeneratedKeyColumns("ev_id");
-        sportsHelperMap = PersistanceUtils.getHelperMap();
+
     }
 
 

@@ -19,19 +19,6 @@ public final class PersistanceUtils {
     private PersistanceUtils() {}
 
 
-    /// TODO este mapa CAPAZ se puede sacar y hacer lo mismo que hicimo para el StatFormList de webapp
-    /// que habia recomendado sotuyo.
-    private static final EnumMap<Sports, SportsDatabaseHelper> sportsDatabaseHelperMap = new EnumMap<>(Sports.class){
-        {
-            put(Sports.FOOTBALL,new FootballDatabaseHelper());
-            put(Sports.TENNIS, new TennisDatabaseHelper());
-        }
-    };
-
-    public static EnumMap<Sports,SportsDatabaseHelper> getHelperMap(){
-        return sportsDatabaseHelperMap;
-    }
-
 
     public static final RowMapper<User> USER_MAPPER = (rs, rowNum) ->
             new User(rs.getString("mail"), UUID.fromString(rs.getString("u_id")), rs.getString("password"),
