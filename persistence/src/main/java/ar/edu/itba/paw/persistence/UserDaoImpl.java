@@ -92,6 +92,18 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
+    public VerifyRequestModel getVerificationRequest(UUID userId) {
+        String sql = "SELECT * FROM mail_verification_requests WHERE u_id = ?";
+        return jdbcTemplate.query(sql, new Object[]{userId},
+                (rs,rw) -> {
+                    return new VerifyRequestModel(rs.getObject("verification_code", UUID.class),
+                            rs.getObject("u_id", UUID.class),
+                            rs.getString("expires_at")
+                    );
+                }).stream().findFirst().orElse(null);
+    }
+
+    @Override
     public Optional<VerifyRequestModel> findVerificationRequest(UUID requestId) {
         String sql = "SELECT * FROM mail_verification_requests WHERE verification_code = ?";
         return jdbcTemplate.query(sql,new Object[]{requestId},

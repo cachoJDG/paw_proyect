@@ -46,11 +46,7 @@ public class VerifyMailController {
 
     @RequestMapping(value = "/email/send", method = RequestMethod.POST)
     public ModelAndView resendEmail(@RequestParam("email") String email) {
-
-
-        /// TODO: enviar el mail de vuelta
-
-        //mailService.sendVerificationEmail(email);
+        userService.resendVerificationMail(email);
         return new ModelAndView("redirect:/verify/email?email=" + email);
     }
 

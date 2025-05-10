@@ -56,7 +56,6 @@ public class UserServiceImpl implements UserService {
         if (!language.equals("en") && !language.equals("es")) {
             language = "en";
         }
-
         Locale locale = Locale.forLanguageTag(language);
 
         Optional<User> u = userDao.findByUsername(username);
@@ -70,7 +69,6 @@ public class UserServiceImpl implements UserService {
 
         LOGGER.info("Created user {}. Creating verificationRequest", username);
         VerifyRequestModel requestId = userDao.createVerificationRequest(u.get().getU_id());
-
         UUID requestIdUUID = requestId.getRequestId();
 
         // TODO: borrar este LOGGER, es solo para debug en produccion
@@ -106,6 +104,41 @@ public class UserServiceImpl implements UserService {
         userDao.verifyUser(requestId);
         userDao.deleteVerificationRequest(requestId);
     }
+
+    @Override
+    public void resendVerificationMail(String email) {
+        Optional<User> user = userDao.findByEmail(email);
+
+        if (user.isEmpty()) {
+            return;
+        }
+
+        User existingUser = user.get();
+        String userMail = existingUser.getMail();
+        String userLanguage = existingUser.getU_language();
+        Locale locale = Locale.forLanguageTag(userLanguage);
+
+        VerifyRequestModel existingRequest = userDao.getVerificationRequest(existingUser.getU_id());
+        UUID requestId;
+
+        if (existingRequest != null) {
+            if(existingRequest.isExpired()){
+                userDao.deleteVerificationRequest(existingRequest.getRequestId());
+                VerifyRequestModel newRequest = userDao.createVerificationRequest(existingUser.getU_id());
+                requestId = newRequest.getRequestId();
+            }
+            else{
+                requestId = existingRequest.getRequestId();
+            }
+        } else {
+            VerifyRequestModel newRequest = userDao.createVerificationRequest(existingUser.getU_id());
+            requestId = newRequest.getRequestId();
+        }
+
+        mailService.sendVerifyUserEmail(userMail, requestId, locale);
+        LOGGER.info("Resending mail with request ID: {}", requestId);
+    }
+
 
     @Override
     public Optional<User> findUserById(UUID id) {
