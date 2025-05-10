@@ -13,6 +13,8 @@ public interface UserService {
 
     void verifyUser(UUID requestId);
 
+    void resendVerificationMail(String email);
+
     Optional<User> findUserById(UUID id);
 
     Optional<User> findUserByUsername(String username);

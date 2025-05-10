@@ -96,6 +96,31 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void resendVerificationMail(String email) {
+        Optional<User> user = userDao.findByEmail(email);
+        System.out.println("RESENDINGGGGGG verification MAIL to: " + email);
+
+        if (user.isPresent()) {
+            String userMail = user.get().getMail();
+            String userLanguage = user.get().getU_language();
+            Locale locale = Locale.forLanguageTag(userLanguage);
+
+            if (user.get().isVerified()) {
+                System.out.println("El usuario ya esta verificado, REENVIANDO MAIL!!!");
+                VerifyRequestModel requestId = userDao.getVerificationRequest(user.get().getU_id());
+                UUID requestIdUUID = requestId.getRequestId();
+                System.out.println("RequestId al reenviar el MAIL: " + requestIdUUID.toString());
+                mailService.sendVerifyUserEmail(userMail, requestIdUUID, locale);
+            }
+
+            VerifyRequestModel newRequestId = userDao.createVerificationRequest(user.get().getU_id());
+            UUID newRequestIdUUID = newRequestId.getRequestId();
+
+            mailService.sendVerifyUserEmail(userMail, newRequestIdUUID, locale);
+        }
+    }
+
+    @Override
     public Optional<User> findUserById(UUID id) {
         return userDao.findById(id);
     }

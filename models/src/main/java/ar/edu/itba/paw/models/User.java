@@ -55,6 +55,7 @@ public class User {
     public Boolean isGuest() {
         return isGuest;
     }
+
     public Boolean isVerified() {
         return isVerified;
     }
