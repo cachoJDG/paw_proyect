@@ -130,21 +130,4 @@ public class LoginController {
         return new ModelAndView("forgotPassword");
     }
 
-    @ExceptionHandler(UserNotfoundException.class)
-    @ResponseStatus(code = HttpStatus.NOT_FOUND)
-    public ModelAndView my404() {
-        return new ModelAndView("error/404");
-    }
-
-    @ExceptionHandler(UserExistsException.class)
-    public ModelAndView handleUserExistsException(UserExistsException ex) {
-        ModelAndView mav = new ModelAndView("register");
-        UserForm form = new UserForm();
-        form.setUsername(ex.getEmail());
-        mav.addObject("registerForm", form);
-        mav.addObject("error", "user.exists");
-        LOGGER.warn("Attempted to create account with existing email: {}", ex.getEmail());
-        return mav;
-    }
-
 }

@@ -289,7 +289,8 @@
                                                  width="40" height="40"
                                                  onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
                                             <div class="uk-width-expand">
-                                                <h5 class="uk-margin-remove uk-text-truncate" title="${user.mail}"><c:out value="${user.mail}"/></h5>
+                                                <h5 class="uk-margin-remove uk-text-truncate" title="${user.mail}">
+                                                    <c:out value="${user.mail}"/></h5>
                                                 <c:if test="${user.mail == creatorEmail}">
                             <span class="uk-label uk-label-success uk-text-small">
                                 <spring:message code="group.creator"/>

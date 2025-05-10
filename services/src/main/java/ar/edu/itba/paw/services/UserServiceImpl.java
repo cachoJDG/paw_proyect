@@ -9,6 +9,8 @@ import ar.edu.itba.paw.models.VerifyRequestModel;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,6 +26,9 @@ import java.util.UUID;
 
 @Service
 public class UserServiceImpl implements UserService {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
+
 
     private final UserDao userDao;
     private final PasswordEncoder passwordEncoder;
@@ -43,6 +48,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public Optional<User> createUser(String username, String password, String firstName, String lastName) {
+        LOGGER.info("Creating user {}", username);
         Locale requestLocale = LocaleContextHolder.getLocale();
         String language = requestLocale.getLanguage();
         if (!language.equals("en") && !language.equals("es")) {
@@ -60,12 +66,15 @@ public class UserServiceImpl implements UserService {
                 passwordEncoder.encode(password),
                 language, firstName,lastName);
 
+        LOGGER.info("Created user {}. Creating verificationRequest", username);
         VerifyRequestModel requestId = userDao.createVerificationRequest(u.get().getU_id());
 
         UUID requestIdUUID = requestId.getRequestId();
 
-        // imprimir el requestIdUUID
+        // imprimir el requestIdUUID TODO BORRAR SI RESUELTO
         System.out.println("ES NULL??? Request ID: " + requestIdUUID);
+
+        LOGGER.info("Sending verification email to {} with verifID {}", username, requestIdUUID);
 
         mailService.sendVerifyUserEmail(username, requestIdUUID, locale);
 
@@ -75,6 +84,8 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void verifyUser(final UUID requestId) {
+
+        LOGGER.info("Verifying user with request: {}", requestId);
 
         /// TODO custom exception
         VerifyRequestModel request = userDao.findVerificationRequest(requestId)
@@ -143,6 +154,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public boolean registerGuest(UUID userId, String rawPassword,long sessionId) {
 
+        LOGGER.info("Register guest with ID {}", userId);
 
         Optional<User> u = userDao.findById(userId);
 
@@ -156,11 +168,13 @@ public class UserServiceImpl implements UserService {
             throw new IllegalStateException("Not possible to regist " + userId);
         }
         sessionService.joinSession(userId,sessionId);
+        LOGGER.info("Guest with ID {} registered successfully and joined to session {}", userId, sessionId);
 
         return true;
 
     }
 
+    //TODO meterle algunos loggers a alguna cosa más?
     @Override
     public boolean updateUserDetails(UUID id,
                                      String password,
