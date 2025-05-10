@@ -43,15 +43,22 @@ public class EventsDaoImpl implements EventsDao {
     }
 
     public List<Events> findEventsBySessionId(long s_id, int page, int pageSize) {
-
         int offset = page * pageSize;
-
-        String sql = "SELECT *, (SELECT COUNT(*) from (SELECT 1 FROM event_futbol_stats efs WHERE es.ev_id = efs.ev_id UNION ALL SELECT 1 FROM event_tennis_stats ets WHERE ets.ev_id = es.ev_id)as e) as participants  "
-                + "FROM event_sport es "
-                + "WHERE s_id = ? "
-                + "ORDER BY scheduled_at "
-                + "LIMIT ? OFFSET ?";
-
+        String sql =
+                "SELECT " +
+                        "  es.ev_id, es.s_id, es.scheduled_at, es.location, " +
+                        "  es.max_participants, es.win_team, " +
+                        "  es.finished, es.already_uploaded, es.invalid_event, " +
+                        "  ( SELECT COUNT(*) FROM (  " +
+                        "      SELECT 1 AS c FROM event_futbol_stats WHERE ev_id = es.ev_id   " +
+                        "      UNION ALL   " +
+                        "      SELECT 1 AS c FROM event_tennis_stats WHERE ev_id = es.ev_id   " +
+                        "    ) AS u(c)  " +
+                        "  ) AS participants  " +
+                        "FROM event_sport es  " +
+                        "WHERE es.s_id = ?  " +
+                        "ORDER BY es.scheduled_at  " +
+                        "LIMIT ? OFFSET ?";
         return jdbcTemplate.query(
                 sql,
                 ps -> {
@@ -59,9 +66,7 @@ public class EventsDaoImpl implements EventsDao {
                     ps.setInt(2, pageSize);
                     ps.setInt(3, offset);
                 },
-                /// TODO chequear ese 0 ahi. yo asumo que no necesitas la cantidad de participantes
-                /// entonces pongo cualqueir cosa y no la calculo
-                (rs, rowNum) -> new Events(
+                (rs, rn) -> new Events(
                         rs.getLong("ev_id"),
                         rs.getLong("s_id"),
                         rs.getString("scheduled_at"),
@@ -263,10 +268,14 @@ public class EventsDaoImpl implements EventsDao {
 
     @Override
     public int countParticipants(long eventId) {
-        final String sql = "SELECT COUNT(*) from (SELECT 1 FROM event_futbol_stats WHERE ev_id = ? UNION ALL SELECT 1 FROM event_tennis_stats WHERE ev_id = ?) as e";
-        return jdbcTemplate.queryForObject(sql, Integer.class, eventId,eventId);
+        final String sql =
+                "SELECT COUNT(*) FROM (  " +
+                        "  SELECT 1 AS c FROM event_futbol_stats WHERE ev_id = ?  " +
+                        "  UNION ALL  " +
+                        "  SELECT 1 AS c FROM event_tennis_stats WHERE ev_id = ?  " +
+                        ") AS u(c)";
+        return jdbcTemplate.queryForObject(sql, Integer.class, eventId, eventId);
     }
-
     @Override
     public String getEventLocation(long eventId) {
         final String sql = "SELECT location FROM event_sport WHERE ev_id = ?";
@@ -416,11 +425,27 @@ public class EventsDaoImpl implements EventsDao {
     }
 
     @Override
-    public Optional<Events> getEvent(long eventId){
-        final String query = "SELECT *,(SELECT COUNT(*) from (SELECT 1 FROM event_futbol_stats WHERE ev_id = ? UNION ALL SELECT 1 FROM event_tennis_stats WHERE ev_id = ?)as e) as participants" +
-                " FROM event_sport WHERE ev_id = ?";
-        return jdbcTemplate.query(query,new Object[]{eventId,eventId,eventId}, EVENTS_MAPPER).stream().findFirst();
+    public Optional<Events> getEvent(long eventId) {
+        String sql =
+                "SELECT " +
+                        "  es.ev_id, es.s_id, es.scheduled_at, es.location, " +
+                        "  es.max_participants, es.win_team, " +
+                        "  es.finished, es.already_uploaded, es.invalid_event, " +
+                        "  ( SELECT COUNT(*) FROM (  " +
+                        "      SELECT 1 AS c FROM event_futbol_stats WHERE ev_id = ?  " +
+                        "      UNION ALL  " +
+                        "      SELECT 1 AS c FROM event_tennis_stats WHERE ev_id = ?  " +
+                        "    ) AS u(c)  " +
+                        "  ) AS participants  " +
+                        "FROM event_sport es  " +
+                        "WHERE es.ev_id = ?";
+        return jdbcTemplate.query(
+                sql,
+                new Object[]{eventId, eventId, eventId},
+                EVENTS_MAPPER
+        ).stream().findFirst();
     }
+
 
 
 

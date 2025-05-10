@@ -59,7 +59,6 @@ CREATE TABLE event_sport (
                              scheduled_at TIMESTAMP NOT NULL,
                              location VARCHAR(100),
                              max_participants INTEGER DEFAULT 10,
-                             participants INTEGER DEFAULT 0,
                              win_team INTEGER,
                              finished BOOLEAN DEFAULT FALSE,
                              already_uploaded BOOLEAN DEFAULT FALSE,
