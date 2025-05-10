@@ -102,18 +102,18 @@
                                 </div>
                                 <!-- Paginación próximos -->
                                 <c:if test="${not empty upcomingEvents}">
-                                    <c:url var="eventsBaseUrl" value="/session/${sessionId}/events/" />
+<%--                                    <c:url var="eventsBaseUrl" value="/session/${sessionId}/events/" />--%>
                                     <div class="uk-flex uk-flex-center uk-margin-large-top">
                                         <ul class="uk-pagination">
                                             <li class="${currentPage <= 1 ? 'uk-disabled' : ''}">
-                                                <c:url var="prevPageUrl" value="${eventsBaseUrl}">
+                                                <c:url var="prevPageUrl" value="/session/${sessionId}/events/">
                                                     <c:param name="page"     value="${currentPage - 1}" />
                                                     <c:param name="pageSize" value="${pageSize}" />
                                                 </c:url>
                                                 <a href="${prevPageUrl}" uk-pagination-previous></a>
                                             </li>
                                             <li class="${upcomingEvents.size() lt pageSize ? 'uk-disabled' : ''}">
-                                                <c:url var="nextPageUrl" value="${eventsBaseUrl}">
+                                                <c:url var="nextPageUrl" value="/session/${sessionId}/events/">
                                                     <c:param name="page"     value="${currentPage + 1}" />
                                                     <c:param name="pageSize" value="${pageSize}" />
                                                 </c:url>
@@ -145,28 +145,31 @@
 
                                 <!-- Paginación pasados (idéntica a la de próximos) -->
                                 <c:if test="${not empty pastEvents}">
-                                    <c:url var="pastBaseUrl" value="/session/${sessionId}/events/">
-                                        <!-- mantengo pageSize y el parámetro tab -->
-                                        <c:param name="pageSize" value="${pageSize}" />
-                                        <c:param name="tab"      value="past"    />
-                                    </c:url>
                                     <div class="uk-flex uk-flex-center uk-margin-large-top">
                                         <ul class="uk-pagination">
+                                            <!-- Previous Page -->
                                             <li class="${currentPage <= 1 ? 'uk-disabled' : ''}">
-                                                <c:url var="prevPastUrl" value="${pastBaseUrl}">
-                                                    <c:param name="page" value="${currentPage - 1}" />
+                                                <c:url var="prevPastUrl" value="/session/${sessionId}/events/">
+                                                    <c:param name="pageSize" value="${pageSize}" />
+                                                    <c:param name="tab"      value="past"    />
+                                                    <c:param name="page"     value="${currentPage - 1}" />
                                                 </c:url>
                                                 <a href="${prevPastUrl}" uk-pagination-previous></a>
                                             </li>
+
+                                            <!-- Next Page -->
                                             <li class="${pastEvents.size() lt pageSize ? 'uk-disabled' : ''}">
-                                                <c:url var="nextPastUrl" value="${pastBaseUrl}">
-                                                    <c:param name="page" value="${currentPage + 1}" />
+                                                <c:url var="nextPastUrl" value="/session/${sessionId}/events/">
+                                                    <c:param name="pageSize" value="${pageSize}" />
+                                                    <c:param name="tab"      value="past"    />
+                                                    <c:param name="page"     value="${currentPage + 1}" />
                                                 </c:url>
                                                 <a href="${nextPastUrl}" uk-pagination-next></a>
                                             </li>
                                         </ul>
                                     </div>
                                 </c:if>
+
                             </li>
                         </ul>
                     </div>

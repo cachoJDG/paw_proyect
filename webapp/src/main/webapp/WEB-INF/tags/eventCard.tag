@@ -261,7 +261,7 @@
             confirmKey="event.cancel.confirm.accept"
             cancelKey="event.cancel.confirm.cancel"
             method="DELETE"
-            confirmUrl="/session/${sessionId}/events/${event.ev_id}/cancel"/>
+            confirmUrl="${pageContext.request.contextPath}/session/${sessionId}/events/${event.ev_id}/cancel"/>
 
     <%-- FINALIZAR EVENTO --%>
     <components:confirmationModal
@@ -271,7 +271,7 @@
             confirmKey="event.finish.confirm.accept"
             cancelKey="event.finish.confirm.cancel"
             method="POST"
-            confirmUrl="/session/${sessionId}/events/${event.ev_id}/finish"/>
+            confirmUrl="${pageContext.request.contextPath}/session/${sessionId}/events/${event.ev_id}/finish"/>
 
 
 

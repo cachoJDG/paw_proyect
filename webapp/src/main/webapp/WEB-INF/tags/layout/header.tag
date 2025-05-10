@@ -67,7 +67,7 @@
                         id="logout-modal"
                         titleKey="user.logout.confirm.title"
                         messageKey="user.logout.confirm.message"
-                        confirmUrl="/logout"
+                        confirmUrl="${pageContext.request.contextPath}/logout"
                 />
 
             </c:otherwise>
