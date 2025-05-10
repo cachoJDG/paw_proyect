@@ -5,6 +5,7 @@
 <%@ attribute name="session" required="true" type="ar.edu.itba.paw.models.SessionDetails"%>
 <%@ attribute name="userSessions" required="true" type="java.util.List"%>
 <%@ taglib prefix="u" tagdir="/WEB-INF/tags/Utils" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
 
 <a href="#private-session-modal-${session.session.s_id}" class="session-card clickeable-card" id="session-card-${session.session.s_id}" uk-toggle>
 <%--     onclick="window.location.href='${pageContext.request.contextPath}/session/${session.session.s_id}/events/'">--%>
@@ -12,7 +13,7 @@
         <img src="<c:url value='/images/session/${session.session.s_id}'/>"
              alt="Session image"
              width="600" height="300"
-             onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/images/logo.png';"/>
+             onerror="this.onerror=null;this.src='${ctx}/images/logo.png';"/>
     </div>
     <br>
 
@@ -82,7 +83,7 @@
         messageKey="session.private.message"
         confirmKey="session.private.confirm"
         cancelKey="session.private.cancel"
-        confirmUrl="${pageContext.request.contextPath}/session/${session.session.s_id}/request/join"
+        confirmUrl="${ctx}/session/${session.session.s_id}/request/join"
         method="POST" />
 
 <style>
@@ -98,5 +99,6 @@
 
 
 <script>
-
+    window.APP_CTX = "${ctx}";
 </script>
+
