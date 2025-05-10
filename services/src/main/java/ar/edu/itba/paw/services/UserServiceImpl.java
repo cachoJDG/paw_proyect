@@ -54,7 +54,6 @@ public class UserServiceImpl implements UserService {
         if (!language.equals("en") && !language.equals("es")) {
             language = "en";
         }
-
         Locale locale = Locale.forLanguageTag(language);
 
         Optional<User> u =userDao.create(username,
@@ -62,11 +61,7 @@ public class UserServiceImpl implements UserService {
                 language, firstName,lastName);
 
         VerifyRequestModel requestId = userDao.createVerificationRequest(u.get().getU_id());
-
         UUID requestIdUUID = requestId.getRequestId();
-
-        // TODO: borrar este LOGGER, es solo para debug en produccion
-        LOGGER.info("RequestId al crear el usuario: " + requestIdUUID.toString());
 
         mailService.sendVerifyUserEmail(username, requestIdUUID, locale);
         return u;
@@ -98,7 +93,6 @@ public class UserServiceImpl implements UserService {
     @Override
     public void resendVerificationMail(String email) {
         Optional<User> user = userDao.findByEmail(email);
-        System.out.println("RESENDINGGGGGG verification MAIL to: " + email);
 
         if (user.isEmpty()) {
             return;
@@ -127,7 +121,7 @@ public class UserServiceImpl implements UserService {
         }
 
         mailService.sendVerifyUserEmail(userMail, requestId, locale);
-        LOGGER.info("Resending mail request ID: {}", requestId);
+        LOGGER.info("Resending mail with request ID: {}", requestId);
     }
 
 
