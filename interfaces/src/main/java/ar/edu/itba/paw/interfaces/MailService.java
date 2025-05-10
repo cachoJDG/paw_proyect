@@ -36,4 +36,7 @@ public interface MailService {
 
         void sendSessionRequestEmail(String to, String groupName, String user, Long sessionId, Locale locale);
 
+        void sendAcceptedRequestEmail(String to, String groupName, String creator, String sport, String location,
+                                      int maxPlayers, Long sessionId, Locale locale);
+
 }
