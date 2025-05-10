@@ -121,10 +121,6 @@ ALTER TABLE mail_verification_requests
 ALTER TABLE user_accounts ALTER COLUMN u_id DROP DEFAULT;
 ALTER TABLE mail_verification_requests ALTER COLUMN verification_code DROP DEFAULT;
 
-ALTER TABLE event_sport
-    ADD COLUMN IF NOT EXISTS invalid_event BOOLEAN DEFAULT FALSE;
-UPDATE event_sport set invalid_event = false where event_sport.invalid_event IS NULL;
-
 
 -- Aca estoy chequeando si hay un evento que este marcado como terminado, pero es invalido.
 -- en ese caso, pongo que NO esta terminado, pongo que es invalido y por las dudas que no le cargaron estadisticas
@@ -152,3 +148,7 @@ UPDATE event_sport SET invalid_event = true, finished = false, already_uploaded 
 
 -- 9 de mayo
 ALTER TABLE event_sport drop column if exists participants;
+
+ALTER TABLE event_sport
+    ADD COLUMN IF NOT EXISTS invalid_event BOOLEAN DEFAULT FALSE;
+UPDATE event_sport set invalid_event = false where event_sport.invalid_event IS NULL;

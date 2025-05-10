@@ -109,32 +109,32 @@
 ////                1, count);
 //    }
 //
-//    @Test
-//    public void testFindEventsBySessionId() {
-//        // Insert one event
-//        Timestamp eventDate = Timestamp.valueOf(LocalDateTime.now());
-//        jdbcTemplate.update(
-//                "INSERT INTO event_sport " +
-//                        "(ev_id, s_id, scheduled_at, location, max_participants, win_team, participants) " +
-//                        "VALUES (?, ?, ?, ?, ?, ?, ?)",
-//                TEST_EVENT_ID,
-//                TEST_SESSION_ID,
-//                eventDate,
-//                TEST_LOCATION,
-//                MAX_PARTICIPANTS,
-//                WINNER,
-//                PARTICIPANTS
-//        );
-//
-//        // now call the three-arg signature
-//        List<Events> events = eventsDao.findEventsBySessionId(
-//                TEST_SESSION_ID, /* page = */ 0, /* pageSize = */ 10
-//        );
-//
-//        assertNotNull(events);
-//        assertEquals(1, events.size());
-//        assertEquals(TEST_SESSION_ID, events.get(0).getS_id());
-//    }
+////    @Test
+////    public void testFindEventsBySessionId() {
+////        // Insert one event
+////        Timestamp eventDate = Timestamp.valueOf(LocalDateTime.now());
+////        jdbcTemplate.update(
+////                "INSERT INTO event_sport " +
+////                        "(ev_id, s_id, scheduled_at, location, max_participants, win_team, participants) " +
+////                        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+////                TEST_EVENT_ID,
+////                TEST_SESSION_ID,
+////                eventDate,
+////                TEST_LOCATION,
+////                MAX_PARTICIPANTS,
+////                WINNER,
+////                PARTICIPANTS
+////        );
+////
+////        // now call the three-arg signature
+////        List<Events> events = eventsDao.findEventsBySessionId(
+////                TEST_SESSION_ID, /* page = */ 0, /* pageSize = */ 10
+////        );
+////
+////        assertNotNull(events);
+////        assertEquals(1, events.size());
+////        assertEquals(TEST_SESSION_ID, events.get(0).getS_id());
+////    }
 //
 //    @Test
 //    public void testIsInEventTrue() {
@@ -181,56 +181,56 @@
 //                TEST_EVENT_ID, TEST_USER_ID, Sports.FOOTBALL));
 //    }
 //
-//    @Test
-//    public void testGetEvent() {
-//        Timestamp eventDate = Timestamp.valueOf(LocalDateTime.now());
-//        jdbcTemplate.update(
-//                "INSERT INTO event_sport " +
-//                        "(ev_id, s_id, scheduled_at, location, max_participants, win_team, participants) " +
-//                        "VALUES (?, ?, ?, ?, ?, ?, ?)",
-//                TEST_EVENT_ID,
-//                TEST_SESSION_ID,
-//                eventDate,
-//                TEST_LOCATION,
-//                MAX_PARTICIPANTS,
-//                WINNER,
-//                PARTICIPANTS
-//        );
-//
-//        Optional<Events> result = eventsDao.getEvent(TEST_EVENT_ID);
-//        assertTrue(result.isPresent());
-//        assertEquals(TEST_EVENT_ID, result.get().getEv_id());
-//        assertEquals(TEST_SESSION_ID, result.get().getS_id());
-//    }
-//
-//    @Test
-//    public void testAddUserToEvent() {
-//        // Insert base event
-//        Timestamp eventDate = Timestamp.valueOf(LocalDateTime.now());
-//        jdbcTemplate.update(
-//                "INSERT INTO event_sport " +
-//                        "(ev_id, s_id, scheduled_at, location, max_participants, win_team, participants) " +
-//                        "VALUES (?, ?, ?, ?, ?, ?, ?)",
-//                TEST_EVENT_ID,
-//                TEST_SESSION_ID,
-//                eventDate,
-//                TEST_LOCATION,
-//                MAX_PARTICIPANTS,
-//                WINNER,
-//                PARTICIPANTS
-//        );
-//
-//        eventsDao.addUserToEvent(
-//                TEST_EVENT_ID, TEST_USER_ID, Sports.FOOTBALL);
-//
-//        assertTrue(eventsDao.isInEvent(
-//                TEST_EVENT_ID, TEST_USER_ID, Sports.FOOTBALL));
-//
-//        int count = jdbcTemplate.queryForObject(
-//                "SELECT participants FROM event_sport WHERE ev_id = ?",
-//                Integer.class, TEST_EVENT_ID);
-//        assertEquals(1, count);
-//    }
+////    @Test
+////    public void testGetEvent() {
+////        Timestamp eventDate = Timestamp.valueOf(LocalDateTime.now());
+////        jdbcTemplate.update(
+////                "INSERT INTO event_sport " +
+////                        "(ev_id, s_id, scheduled_at, location, max_participants, win_team, participants) " +
+////                        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+////                TEST_EVENT_ID,
+////                TEST_SESSION_ID,
+////                eventDate,
+////                TEST_LOCATION,
+////                MAX_PARTICIPANTS,
+////                WINNER,
+////                PARTICIPANTS
+////        );
+////
+////        Optional<Events> result = eventsDao.getEvent(TEST_EVENT_ID);
+////        assertTrue(result.isPresent());
+////        assertEquals(TEST_EVENT_ID, result.get().getEv_id());
+////        assertEquals(TEST_SESSION_ID, result.get().getS_id());
+////    }
+////
+////    @Test
+////    public void testAddUserToEvent() {
+////        // Insert base event
+////        Timestamp eventDate = Timestamp.valueOf(LocalDateTime.now());
+////        jdbcTemplate.update(
+////                "INSERT INTO event_sport " +
+////                        "(ev_id, s_id, scheduled_at, location, max_participants, win_team, participants) " +
+////                        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+////                TEST_EVENT_ID,
+////                TEST_SESSION_ID,
+////                eventDate,
+////                TEST_LOCATION,
+////                MAX_PARTICIPANTS,
+////                WINNER,
+////                PARTICIPANTS
+////        );
+////
+////        eventsDao.addUserToEvent(
+////                TEST_EVENT_ID, TEST_USER_ID, Sports.FOOTBALL);
+////
+////        assertTrue(eventsDao.isInEvent(
+////                TEST_EVENT_ID, TEST_USER_ID, Sports.FOOTBALL));
+////
+////        int count = jdbcTemplate.queryForObject(
+////                "SELECT participants FROM event_sport WHERE ev_id = ?",
+////                Integer.class, TEST_EVENT_ID);
+////        assertEquals(1, count);
+////    }
 //
 //    @Test
 //    public void testSaveWinningTeam() {

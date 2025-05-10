@@ -118,30 +118,45 @@ public class EventsDaoImpl implements EventsDao {
 
 
 
-    private static final String BASE_SQLForEvents = """
-        SELECT DISTINCT es.ev_id, es.s_id, es.scheduled_at, es.location,
-                        es.max_participants, es.win_team,
-                        es.finished, es.already_uploaded, es.invalid_event, (select count(*)
-                                                                             from(
-                                                                             select 1
-                                                                             from event_futbol_stats eft
-                                                                             where eft.ev_id = es.ev_id
-                                                                                 UNION ALL
-                                                                             select 1
-                                                                             from event_tennis_stats ett
-                                                                             where ett.ev_id = es.ev_id) as e) as es.participants
-          FROM event_sport es
-          JOIN sport_session ss    ON es.s_id = ss.s_id
-          JOIN users_per_session ups ON ss.s_id = ups.s_id
-          LEFT JOIN event_tennis_stats ets ON es.ev_id = ets.ev_id AND ets.u_id = ? AND ets.team IS NOT NULL
-          LEFT JOIN event_futbol_stats efs  ON es.ev_id = efs.ev_id AND efs.u_id = ? AND efs.team IS NOT NULL
-         WHERE ups.u_id = ?
-           AND (ets.u_id IS NOT NULL OR efs.u_id IS NOT NULL)
-    """;
+    private static final String BASE_SQL_FOR_EVENTS = """
+    SELECT DISTINCT
+        es.ev_id,
+        es.s_id,
+        es.scheduled_at,
+        es.location,
+        es.max_participants,
+        es.win_team,
+        es.finished,
+        es.already_uploaded,
+        es.invalid_event,
+        ( SELECT COUNT(*) FROM (
+              SELECT 1
+                FROM event_futbol_stats eft
+               WHERE eft.ev_id = es.ev_id
+               UNION ALL
+              SELECT 1
+                FROM event_tennis_stats ett
+               WHERE ett.ev_id = es.ev_id
+          ) AS e
+        ) AS participants  
+      FROM event_sport es
+      JOIN sport_session ss       ON es.s_id = ss.s_id
+      JOIN users_per_session ups  ON ss.s_id = ups.s_id
+      LEFT JOIN event_tennis_stats ets
+        ON es.ev_id = ets.ev_id
+       AND ets.u_id = ? 
+       AND ets.team IS NOT NULL
+      LEFT JOIN event_futbol_stats efs
+        ON es.ev_id = efs.ev_id
+       AND efs.u_id = ? 
+       AND efs.team IS NOT NULL
+     WHERE ups.u_id = ?
+""";
+
 
     @Override
     public List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize) {
-        String sql = BASE_SQLForEvents + " AND es.finished = FALSE ORDER BY es.scheduled_at ASC LIMIT ? OFFSET ?";
+        String sql = BASE_SQL_FOR_EVENTS + " AND es.finished = FALSE ORDER BY es.scheduled_at ASC LIMIT ? OFFSET ?";
         return jdbcTemplate.query(sql, ps -> {
             ps.setObject(1, u);
             ps.setObject(2, u);
@@ -153,7 +168,7 @@ public class EventsDaoImpl implements EventsDao {
 
     @Override
     public List<Events> getPastEventsByUserId(UUID u, int page, int pageSize) {
-        String sql = BASE_SQLForEvents + " AND es.finished = TRUE AND es.already_uploaded = FALSE ORDER BY es.scheduled_at DESC LIMIT ? OFFSET ?";
+        String sql = BASE_SQL_FOR_EVENTS + " AND es.finished = TRUE AND es.already_uploaded = FALSE ORDER BY es.scheduled_at DESC LIMIT ? OFFSET ?";
         return jdbcTemplate.query(sql, ps -> {
             ps.setObject(1, u);
             ps.setObject(2, u);
@@ -165,7 +180,7 @@ public class EventsDaoImpl implements EventsDao {
 
     @Override
     public List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize) {
-        String sql = BASE_SQLForEvents + " AND es.already_uploaded = TRUE ORDER BY es.scheduled_at DESC LIMIT ? OFFSET ?";
+        String sql = BASE_SQL_FOR_EVENTS + " AND es.already_uploaded = TRUE ORDER BY es.scheduled_at DESC LIMIT ? OFFSET ?";
         return jdbcTemplate.query(sql, ps -> {
             ps.setObject(1, u);
             ps.setObject(2, u);
