@@ -202,7 +202,20 @@
                                  data-is-joined="${userSessions.contains(session.session.s_id)}"
                                  data-is-sessionId="${session.session.s_id}"
                                  data-is-pending="${pendingRequests.contains(session.session.s_id)}"></div>
-                            <s:sessionCard session="${session}" userSessions="${userSessions}"/>
+                            <c:choose>
+                                    <c:when test="${session.session.isPrivate && pendingRequests.contains(session.session.s_id)}">
+                                        <s:sessionCardPending session="${session}" userSessions="${userSessions}"/>
+                                    </c:when>
+                                    <c:when test="${session.session.isPrivate && userSessions.contains(session.session.s_id)}">
+                                        <s:sessionCardPublic session="${session}" userSessions="${userSessions}"/>
+                                    </c:when>
+                                    <c:when test="${session.session.isPrivate}">
+                                        <s:sessionCardPrivate session="${session}" userSessions="${userSessions}"/>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <s:sessionCardPublic session="${session}" userSessions="${userSessions}"/>
+                                    </c:otherwise>
+                            </c:choose>
                         </c:forEach>
                     </div>
                 </c:if>
@@ -344,7 +357,7 @@
                                  data-is-joined="${userSessions.contains(session.session.s_id)}"
                                  data-is-sessionId="${session.session.s_id}"
                                  data-is-pending="${pendingRequests.contains(session.session.s_id)}"></div>
-                            <s:sessionCard session="${session}" userSessions="${userSessions}"/>
+                            <s:sessionCardPublic session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
                     <c:url var="prevMyUrl"  value="/session">
@@ -401,7 +414,7 @@
                                  data-is-joined="${userSessions.contains(session.session.s_id)}"
                                  data-is-sessionId="${session.session.s_id}"
                                  data-is-pending="${pendingRequests.contains(session.session.s_id)}"></div>
-                            <s:sessionCard session="${session}" userSessions="${userSessions}"/>
+                            <s:sessionCardPublic session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
                     <c:url var="prevJoinedUrl" value="/session">
