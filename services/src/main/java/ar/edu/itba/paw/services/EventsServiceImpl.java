@@ -213,12 +213,13 @@ public class EventsServiceImpl implements EventsService {
 
         User competitor = userService.findUserById(userId)
                 .orElseThrow(() -> new UserNotFoundException("USER NOT FOUND"));
+        String competitorMail = competitor.getMail();
 
         // Obtenemos el idioma del usuario y lo formateamos a Locale
         String userLanguage = userService.getLanguage(competitor.getU_id());
         Locale locale = Locale.forLanguageTag(userLanguage);
 
-        mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, participantsAmount, sessionId, locale);
+        mailService.sendEventStatsEmail(competitorMail, eventLocation, participantsAmount, sessionId, locale);
         eventsDao.saveFootballPlayerStats(eventId, userId, goals, assists, teams, card_status, minutes_played);
     }
 
@@ -239,17 +240,23 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     public void saveTennisPlayerStats(long evId, long sessionId, UUID userId, int aces, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int doubleFaults, int team) {
+        Optional<User> u = userService.findUserById(userId);
+        if(u.isEmpty()){
+            return;
+        }
+        User competitor = u.get();
+
         String eventLocation = eventsDao.getEventLocation(evId);
         int participantsAmount = eventsDao.countParticipants(evId);
 
-        User competitor = userService.findUserById(userId)
-                .orElseThrow(() -> new UserNotFoundException("USER NOT FOUND"));
+
+        String competitorMail = competitor.getMail();
 
         // Obtenemos el idioma del usuario y lo formateamos a Locale
         String userLanguage = userService.getLanguage(competitor.getU_id());
         Locale locale = Locale.forLanguageTag(userLanguage);
 
-        mailService.sendEventStatsEmail(competitor.getMail(), eventLocation, participantsAmount, sessionId, locale);
+        mailService.sendEventStatsEmail(competitorMail, eventLocation, participantsAmount, sessionId, locale);
         eventsDao.saveTennisPlayerStats(evId, userId, set1GamesWon, set2GamesWon,set3GamesWon,set4GamesWon,set5GamesWon,aces,doubleFaults,team);
     }
 
@@ -479,8 +486,9 @@ public class EventsServiceImpl implements EventsService {
         for (User competitor : competitors) {
             String userLanguage = userService.getLanguage(competitor.getU_id());
             Locale locale = Locale.forLanguageTag(userLanguage);
+            String competitorMail = competitor.getMail();
 
-            mailService.sendNewEventEmail(competitor.getMail(), groupName, e.getLocation(),
+            mailService.sendNewEventEmail(competitorMail, groupName, e.getLocation(),
                     scheduledAtAsTimestamp, e.getMax_participants(), sessionId, locale);
         }
 

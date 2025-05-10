@@ -16,19 +16,25 @@ document.getElementById('addSetBtn').addEventListener('click', function () {
             </div>
             <div class="set-scores">
                 <div class="player-score">
-                    <label>Team 1</label>
-                    <input type="number" name="stats[0].set${currentSet}GamesWon" min="0" max="7" class="p1-score" />
+                    <label><spring:message code="label.team1"/></label>
+                    <input type="number" name="stats[0].set${currentSet}GamesWon" min="0" max="7" class="p1-score" value="0" />
                     <p class="formError" id="error-set${currentSet}-t1"></p>
                 </div>
                 <div class="player-score">
-                    <label>Team 2</label>
-                    <input type="number" name='stats[1].set${currentSet}GamesWon' min="0" max="7" class="p2-score" />
+                    <label><spring:message code="label.team2"/></label>
+                    <input type="number" name='stats[1].set${currentSet}GamesWon' min="0" max="7" class="p2-score" value="0" />
                     <p class="formError" id='error-set${currentSet}-t2'></p>
                 </div>
             </div>
         `;
 
         setsContainer.appendChild(setDiv);
+        // const inputs = setDiv.querySelectorAll('input[type="number"]');
+        // inputs.forEach(input => {
+        //     input.defaultValue = '0';
+        //     input.value        = '0';
+        // });
+
         currentSet++;
 
         if (currentSet > maxSets) {
