@@ -5,9 +5,7 @@ import ar.edu.itba.paw.models.*;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
 
 
 public interface EventsService {
@@ -24,7 +22,7 @@ public interface EventsService {
 
     List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize);
 
-    Optional<Events> createEvents(long sessionId,UUID creator, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
+    Events createEvents(long sessionId, UUID creator, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
 
     boolean isInEvent(long eventId, UUID userId);
 
@@ -75,7 +73,7 @@ public interface EventsService {
 
     void saveWinningTeam(long eventId, int winner);
 
-    Optional<Events> getEventDetails(long eventId);
+    Events getEventDetails(long eventId);
 
     Map<Long,Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
     List<TennisEventStat> getTennisData(long eventId);

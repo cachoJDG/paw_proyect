@@ -9,33 +9,41 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface UserService {
-    Optional<User> createUser(String username, String password, String firstName, String lastName);
+    void createUser(String username, String password, String firstName, String lastName);
 
     void verifyUser(UUID requestId);
 
-    Optional<User> findUserById(UUID id);
+    User findUserById(UUID id);
 
-    Optional<User> findUserByUsername(String username);
+    Optional<User> findByIdOptional(UUID id);
 
-    Optional<User> findUserByEmail(String email);
+    User findUserByUsername(String username);
 
-    Optional<User> findGuestByMail(String mail);
+    Optional<User> findByUsernameOptional(String username);
 
-    Optional<User> findUserByRequestId(UUID requestId);
+    User findUserByEmail(String email);
+
+    User findGuestByMail(String mail);
+
+    User findUserByRequestId(UUID requestId);
 
     void deleteTokenPasswordChange(UUID requestId);
 
     boolean isTokenValid(UUID requestId);
 
-    boolean registerGuest(UUID userId, String rawPassword, long sessionId);
+    void registerGuest(UUID userId, String rawPassword, long sessionId);
 
-    boolean updateUserDetails(UUID id, String password, String firstName, String lastName);
+    void updateUserDetails(UUID id, String password, String firstName, String lastName);
 
-    /** Actualiza sólo los datos personales (sin contraseña). */
-    boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language);
+    /**
+     * Actualiza sólo los datos personales (sin contraseña).
+     */
+    void updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language);
 
-    /** Cambia la contraseña. */
-    boolean updatePassword(UUID id, String newPassword);
+    /**
+     * Cambia la contraseña.
+     */
+    void updatePassword(UUID id, String newPassword);
 
     boolean updatePassword(String password, String repeatPassword, UUID requestId);
 
@@ -43,10 +51,12 @@ public interface UserService {
 
     void changeUserLocale(String language, HttpServletRequest request);
 
-    Optional<User> createInvitedUser( String email);
+    User createInvitedUser(String email);
 
+    @Deprecated
     UserStats getFootballStatsByUserId(UUID id);
 
+    @Deprecated
     UserTennisStats getTennisStatsByUserId(UUID id);
 
     int getMyTotalSessions(UUID id);

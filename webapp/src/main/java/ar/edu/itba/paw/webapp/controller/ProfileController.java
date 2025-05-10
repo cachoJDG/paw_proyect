@@ -16,7 +16,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
-import java.util.Optional;
 import java.util.UUID;
 
 @Controller
@@ -43,12 +42,10 @@ public class ProfileController {
             @RequestParam(value="pagePast",     defaultValue="1") int pagePast,
             @RequestParam(value="pagePast",     defaultValue="1") int pageUploaded,
             @RequestParam(value="pageSize",     defaultValue="7") int pageSize) {
-        Optional<User> maybeUser = userService.findUserById(id);
-        if (!maybeUser.isPresent()) {
-            return new ModelAndView("error/404");
-        }
+        User user = userService.findUserById(id);
 
-        User user = maybeUser.get();
+
+
         ModelAndView mav = new ModelAndView("profile2");
         mav.addObject("user", user);
 

@@ -17,7 +17,7 @@ public interface UserDao {
 
     Optional<VerifyRequestModel> findVerificationRequest(final UUID requestId);
 
-    boolean deleteVerificationRequest(final UUID requestId);
+    void deleteVerificationRequest(final UUID requestId);
 
     void verifyUser(final UUID requestId);
 
@@ -41,8 +41,10 @@ public interface UserDao {
 
     String getLanguage(UUID id);
 
+    @Deprecated
     UserStats getFootballStatsByUserId(UUID id);
 
+    @Deprecated
     UserTennisStats getTennisStatsByUserId(UUID id);
 
     int getMyTotalSessions(UUID id);

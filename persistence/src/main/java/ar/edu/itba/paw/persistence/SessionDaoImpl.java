@@ -220,10 +220,10 @@ public class SessionDaoImpl implements SessionDao {
     }
 
     @Override
-    public User getSessionCreator(long sessionId) {
+    public Optional<User> getSessionCreator(long sessionId) {
         return jdbcTemplate.query("SELECT * FROM user_accounts as u WHERE EXISTS (" +
                 "SELECT * from sport_session as s WHERE u.u_id = s.creator_id AND s.s_id = ? )",
-                new Object[] { sessionId }, PersistanceUtils.USER_MAPPER).stream().findFirst().orElse(null);
+                new Object[] { sessionId }, PersistanceUtils.USER_MAPPER).stream().findFirst();
     }
 
     @Override
@@ -233,7 +233,7 @@ public class SessionDaoImpl implements SessionDao {
     }
 
     @Override
-    public int getSessionMaxPlayers(long sessionId) {
+    public Integer getSessionMaxPlayers(long sessionId) {
         return jdbcTemplate.query("SELECT max_participants FROM sport_session WHERE s_id = ?",
                 new Object[] { sessionId }, (rs, rowNum) -> rs.getInt("max_participants")).stream().findFirst().orElse(0);
     }

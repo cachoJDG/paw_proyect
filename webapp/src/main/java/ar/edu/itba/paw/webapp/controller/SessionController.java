@@ -43,7 +43,9 @@ public class SessionController {
     }
 
     @RequestMapping(method = RequestMethod.GET)
-    public ModelAndView allSessions(@Valid @ModelAttribute("filterForm") final FilterForm filterForm, BindingResult bindingResult) {
+    public ModelAndView allSessions(@Valid @ModelAttribute("filterForm") final FilterForm filterForm,
+                                    BindingResult bindingResult,
+                                    @ModelAttribute("loggedUser")final User loggedUser ) {
 
         final ModelAndView mav = new ModelAndView("session/allSessions");
         mav.addObject("filterForm", filterForm);
@@ -65,7 +67,7 @@ public class SessionController {
             throw new InvalidPageException(errorPageNumber);
         }
 
-        Optional<PawAuthUser> loggedUser = Utils.getOptionalLoggedUser();
+
         List<SessionDetails> sessions;
 
         String location = filterForm.getLocation();
@@ -79,13 +81,10 @@ public class SessionController {
 
         mav.addObject("sessionCreateForm", new SessionCreateForm());
 
-        if (loggedUser.isPresent()) {
-            UUID uId = loggedUser.get().getU_id();
+        if (loggedUser != null) {
+            UUID uId = loggedUser.getU_id();
             mav.addObject("userSessions", sessionService.getUserSessionsIDs(uId));
             mav.addObject("pendingRequests", requestsService.getUserPendingSessionsIDs(uId));
-            userService.findUserById(uId).ifPresent(u -> mav.addObject("loggedUser", u));
-
-
             long totalCount = sessionService.countFilteredSessions(
                     location, groupName, startDate, endDate,
                     uId, joinedGroups, isMyGroups, isPrivate, sport);
@@ -154,12 +153,13 @@ public class SessionController {
 
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") SessionCreateForm form,
-            BindingResult errors, RedirectAttributes redirectAttributes) {
+            BindingResult errors, RedirectAttributes redirectAttributes,
+                               @ModelAttribute("loggedUser") final User loggedUser) {
 
         if (errors.hasErrors()) {
             // 1) Creamos un FilterForm con valores por defecto
             FilterForm filterForm = new FilterForm();
-            ModelAndView mav = allSessions(filterForm, errors);
+            ModelAndView mav = allSessions(filterForm, errors,loggedUser);
             // Reemplazamos el createForm con el form que vino
             mav.addObject("sessionCreateForm", form);
             // Forzamos apertura de modal
@@ -167,8 +167,8 @@ public class SessionController {
             return mav;
         }
 
-        Optional<Session> s = sessionService.createSession(
-                Utils.getLoggedUser().getU_id(),
+        Session s = sessionService.createSession(
+                loggedUser.getU_id(),
                 form.getDescription(),
                 form.getLocation(),
                 form.getSport(),
@@ -176,14 +176,10 @@ public class SessionController {
                 form.getGroupName(),
                 form.getIsPrivate());
 
-        if (s.isEmpty()) {
-            throw new RuntimeException("Session creation failed");
-        }
 
-        sessionService.joinSession(Utils.getLoggedUser().getU_id(), s.get().getS_id());
-        return s
-                .map(v -> new ModelAndView("redirect:/session/" + v.getS_id() + "/events/"))
-                .orElseGet(() -> createForm(form));
+
+        sessionService.joinSession(Utils.getLoggedUser().getU_id(), s.getS_id());
+        return new ModelAndView("redirect:/session/" + s.getS_id() + "/events/");
     }
 
     @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
@@ -208,17 +204,12 @@ public class SessionController {
                                            ) {
         final ModelAndView mav = new ModelAndView("session/addPeople");
 
-        Optional<Session> sessionOptional = sessionService.findSessionById(sessionId);
-        if (sessionOptional.isEmpty()) {
-            // Manejo de error si no existe la sesión (podrías redirigir o lanzar error)
-            return new ModelAndView("redirect:/session/");
-        }
+        Session session = sessionService.findSessionById(sessionId);
 
         if (errorCode != null) {
             mav.addObject("errorMessage", errorCode);
         }
 
-        Session session = sessionOptional.get();
 
         mav.addObject("userInvitationForm", new UserInvitationForm());
         mav.addObject("sessionId", sessionId);
@@ -249,8 +240,7 @@ public class SessionController {
         // List<UserWithSessionStats> s =
         // sessionService.getSessionStatsWithUser(sessionId);
 
-        mav.addObject("sessionDetails", sessionService.findSessionDetailsById(sessionId)
-                .orElseThrow(UserNotfoundException::new));
+        mav.addObject("sessionDetails", sessionService.findSessionDetailsById(sessionId));
 
         List<SessionStats> stats = sessionService.getSessionStats(sessionId);
         List<User> participants = sessionService.getSesionParticipants(sessionId);
@@ -267,7 +257,7 @@ public class SessionController {
         final ModelAndView mav = new ModelAndView("stats/SessionStats");
         List<SessionStats> stats = sessionService.getSessionStats(sessionId);
         mav.addObject("sessionDetails",
-                sessionService.findSessionDetailsById(sessionId).orElseThrow(UserNotfoundException::new));
+                sessionService.findSessionDetailsById(sessionId));
         List<User> participants = sessionService.getSesionParticipants(sessionId);
         Map<String, SessionStats> emailStatsMap = mapEmailToStats(stats, participants);
         mav.addObject("emailStatsMap", emailStatsMap);

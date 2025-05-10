@@ -56,8 +56,7 @@ public class RequestsServiceImpl implements RequestsService {
     private void sendSessionRequestEmail(long sessionId, UUID userId){
         User creator = sessionService.getSessionCreator(sessionId);
         String creatorMail = creator.getMail();
-        Session session = sessionService.findSessionById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
+        Session session = sessionService.findSessionById(sessionId);
         String groupName = session.getGroupName();
 
         User user = userDao.findById(userId)
@@ -83,8 +82,7 @@ public class RequestsServiceImpl implements RequestsService {
     private void sendAcceptedRequestEmail(long sessionId, UUID userId){
         User creator = sessionService.getSessionCreator(sessionId);
         String creatorMail = creator.getMail();
-        Session session = sessionService.findSessionById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
+        Session session = sessionService.findSessionById(sessionId);
         String groupName = session.getGroupName();
 
         User user = userDao.findById(userId)
@@ -92,9 +90,7 @@ public class RequestsServiceImpl implements RequestsService {
         String userMail = user.getMail();
 
         String sport = sessionService.getSessionSport(sessionId);
-        String location = sessionService.findSessionById(sessionId)
-                .orElseThrow(() -> new IllegalArgumentException("Session not found"))
-                .getLocation();
+        String location = sessionService.findSessionById(sessionId).getLocation();
         int maxPlayers = sessionService.getSessionMaxPlayers(sessionId);
         Locale locale = Locale.forLanguageTag(user.getU_language());
         mailService.sendAcceptedRequestEmail(userMail, groupName, creatorMail, sport, location, maxPlayers, sessionId, locale);

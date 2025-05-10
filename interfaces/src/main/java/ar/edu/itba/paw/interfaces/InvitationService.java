@@ -2,5 +2,5 @@ package ar.edu.itba.paw.interfaces;
 
 public interface InvitationService {
 
-    boolean inviteNewUser(long sessionId, String email);
+    void inviteNewUser(long sessionId, String email);
 }

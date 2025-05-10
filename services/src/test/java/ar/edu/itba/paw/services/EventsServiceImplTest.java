@@ -112,7 +112,7 @@ public class EventsServiceImplTest {
         Session session = new Session(creatorId, "Test Description", "Test Location",
                 Sports.FOOTBALL, sessionId, LocalDate.now(), 10, 2, "Test Group",false);
 
-        Mockito.when(sessionServiceMock.findSessionById(sessionId)).thenReturn(Optional.of(session));
+        Mockito.when(sessionServiceMock.findSessionById(sessionId)).thenReturn(session);
 
         Map<Integer, List<User>> teams = new HashMap<>();
         teams.put(1, List.of(new User("user1", UUID.randomUUID(), null, null, null, null,  0,false,true)));
@@ -137,7 +137,7 @@ public class EventsServiceImplTest {
         Session session = new Session(creatorId, "Test Description", "Test Location",
                 Sports.FOOTBALL, sessionId, LocalDate.now(), 10, 2, "Test Group",false);
 
-        Mockito.when(sessionServiceMock.findSessionById(sessionId)).thenReturn(Optional.of(session));
+        Mockito.when(sessionServiceMock.findSessionById(sessionId)).thenReturn(session);
 
         Map<Integer, List<User>> teams = new HashMap<>();
         teams.put(1, List.of(new User("user1", UUID.randomUUID(), null, null, null, null,
@@ -162,8 +162,10 @@ public class EventsServiceImplTest {
         long eventId = 1;
         long sessionId = 1;
 
+
+        /// TODO capaz rompi esto
         Mockito.when(sessionServiceMock.findSessionById(sessionId))
-                .thenReturn(Optional.empty());
+                .thenReturn(null);
 
         // 2. Execute - should throw SessionNotFoundException
         eventsService.isValidEvent(eventId, sessionId);

@@ -9,9 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.UUID;
 
-import java.util.Arrays;
-
-
 
 @Service
 public class ImageServiceImpl implements ImageService {
@@ -28,8 +25,8 @@ public class ImageServiceImpl implements ImageService {
 
     //TODO alguna excepción acá? ¿Hace falta?
     @Override
-    public boolean uploadProfileImage(UUID userId, MultipartFile image) {
-        return imageDao.uploadProfileImage(userId, image);
+    public void uploadProfileImage(UUID userId, MultipartFile image) {
+        imageDao.uploadProfileImage(userId, image);
     }
 
     @Override
@@ -39,8 +36,8 @@ public class ImageServiceImpl implements ImageService {
     }
 
     @Override
-    public boolean uploadSessionImage(long sessionId, MultipartFile image) {
-        return imageDao.uploadSessionImage(sessionId, image);
+    public void uploadSessionImage(long sessionId, MultipartFile image) {
+        imageDao.uploadSessionImage(sessionId, image);
     }
 
     @Override
@@ -50,8 +47,8 @@ public class ImageServiceImpl implements ImageService {
     }
 
     @Override
-    public boolean uploadUserImage(UUID userId, MultipartFile image) {
-        return imageDao.uploadUserImage(userId,image);
+    public void uploadUserImage(UUID userId, MultipartFile image) {
+        imageDao.uploadUserImage(userId, image);
     }
 
     @Override
