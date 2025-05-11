@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     // DOM Elements
     const matchForm = document.getElementById('matchForm');
     const addSetBtn = document.getElementById('addSetBtn');
@@ -53,9 +53,20 @@ document.addEventListener('DOMContentLoaded', function() {
         removeBtn.style.float = 'right';
     }
 
+    // Disable submit button
+    function disableSubmitButton(form) {
+        const submitButton = form.querySelector('button[type="submit"]');
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.classList.add('uk-disabled');
+        }
+        return true;
+    }
+
     // Save Match
     function saveMatch(e) {
         e.preventDefault();
+        disableSubmitButton(matchForm);
 
         // Get form data
         const date = document.getElementById('date').value;
@@ -193,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Make deleteMatch function global
-    window.deleteMatch = function(id) {
+    window.deleteMatch = function (id) {
         if (confirm('Are you sure you want to delete this match?')) {
             // Remove from localStorage
             let matches = JSON.parse(localStorage.getItem('tennisMatches')) || [];

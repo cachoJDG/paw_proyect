@@ -1,3 +1,11 @@
+function disableSubmitButton(form) {
+    const submitButton = form.querySelector('button[type="submit"]');
+    if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.classList.add('uk-disabled');
+    }
+    return true;
+}
 
 function moveTo(teamId, button) {
     const participantDiv = button.closest(".participant");
@@ -23,6 +31,7 @@ function moveTo(teamId, button) {
 
 function saveTeams() {
     const form = document.getElementById("saveForm");
+    disableSubmitButton(form);
 
     // Clear previous inputs
     form.querySelectorAll("input[type='hidden']").forEach(el => el.remove());
@@ -160,7 +169,7 @@ function showLoading() {
 }
 
 // Hide loading overlay when page is fully loaded
-window.addEventListener('load', function() {
+window.addEventListener('load', function () {
     const overlay = document.getElementById('loadingOverlay');
     overlay.style.visibility = 'hidden';
     overlay.style.opacity = '0';
