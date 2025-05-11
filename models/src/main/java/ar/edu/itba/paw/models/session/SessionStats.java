@@ -4,16 +4,16 @@ import java.util.Objects;
 import java.util.UUID;
 
 public class SessionStats {
-    private long s_id;
-    private UUID u_id;
+    private long sId;
+    private UUID uId;
     private int wins;
     private int defeats;
     private double winrate;
     private int participations;
 
-    public SessionStats(long s_id, UUID u_id, int wins, int defeats, double winrate, int participations) {
-        this.s_id = s_id;
-        this.u_id = u_id;
+    public SessionStats(long sId, UUID uId, int wins, int defeats, double winrate, int participations) {
+        this.sId = sId;
+        this.uId = uId;
         this.wins = wins;
         this.defeats = defeats;
         this.winrate = winrate;
@@ -24,20 +24,20 @@ public class SessionStats {
 
     }
 
-    public long getS_id() {
-        return s_id;
+    public long getsId() {
+        return sId;
     }
 
-    public void setS_id(long s_id) {
-        this.s_id = s_id;
+    public void setsId(long sId) {
+        this.sId = sId;
     }
 
-    public UUID getU_id() {
-        return u_id;
+    public UUID getuId() {
+        return uId;
     }
 
-    public void setU_id(UUID u_id) {
-        this.u_id = u_id;
+    public void setuId(UUID uId) {
+        this.uId = uId;
     }
 
     public int getWins() {
@@ -75,8 +75,8 @@ public class SessionStats {
     @Override
     public String toString() {
         return "SessionStats{" +
-                "s_id=" + s_id +
-                ", u_id=" + u_id +
+                "s_id=" + sId +
+                ", u_id=" + uId +
                 ", wins=" + wins +
                 ", defeats=" + defeats +
                 ", winrate=" + winrate +
@@ -89,12 +89,12 @@ public class SessionStats {
         if (this == o) return true;
         if (!(o instanceof SessionStats that)) return false;
 
-        if(this.s_id != that.s_id) return false;
-        return this.u_id.equals(that.u_id);
+        if(this.sId != that.sId) return false;
+        return this.uId.equals(that.uId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(u_id,s_id);
+        return Objects.hash(uId, sId);
     }
 }

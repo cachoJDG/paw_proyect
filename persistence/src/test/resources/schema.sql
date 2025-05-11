@@ -107,7 +107,7 @@ SELECT
     SUM(CASE WHEN es.win_team <> eft.team THEN 1 ELSE 0 END) AS defeats,
     SUM(CASE WHEN eft.card_status = 'yellow' THEN 1 ELSE 0 END) AS yellow_cards,
     SUM(CASE WHEN eft.card_status = 'red' THEN 1 ELSE 0 END) AS red_cards,
-    CASE WHEN COUNT(*) = 0 THEN 0 ELSE ROUND(100.0 * SUM(CASE WHEN es.win_team = eft.team THEN 1 ELSE 0 END) / COUNT(*), 2) END AS winrate
+    CASE WHEN COUNT(*) = 0 THEN 0 ELSE ROUND(100.0 * SUM(CASE WHEN es.win_team = eft.team THEN 1 ELSE 0 END) / COUNT(*), 2) END AS win_rate
 FROM event_futbol_stats eft
          JOIN event_sport es ON eft.ev_id = es.ev_id
 GROUP BY eft.u_id;
@@ -124,7 +124,7 @@ SELECT
     COUNT(*) AS participations,
     SUM(CASE WHEN eft.team = es.win_team THEN 1 ELSE 0 END) AS wins,
     SUM(CASE WHEN eft.team <> es.win_team THEN 1 ELSE 0 END) AS defeats,
-    CASE WHEN COUNT(*) = 0 THEN 0 ELSE ROUND(100.0 * SUM(CASE WHEN eft.team = es.win_team THEN 1 ELSE 0 END) / COUNT(*), 2) END AS winrate
+    CASE WHEN COUNT(*) = 0 THEN 0 ELSE ROUND(100.0 * SUM(CASE WHEN eft.team = es.win_team THEN 1 ELSE 0 END) / COUNT(*), 2) END AS win_rate
 FROM event_futbol_stats eft
          JOIN event_sport es ON eft.ev_id = es.ev_id
 WHERE es.finished = TRUE AND eft.team <> 0
@@ -173,7 +173,7 @@ SELECT
                  100.0 * SUM(CASE WHEN ets.team = es.win_team THEN 1 ELSE 0 END)
                      / COUNT(*)
              , 2)
-        END AS winrate
+        END AS win_rate
 FROM event_tennis_stats ets
          JOIN event_sport es
               ON ets.ev_id = es.ev_id

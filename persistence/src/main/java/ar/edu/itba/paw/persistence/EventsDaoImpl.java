@@ -441,7 +441,7 @@ public class EventsDaoImpl implements EventsDao {
                sfus.participations,
                sfus.wins,
                sfus.defeats,
-               sfus.winrate
+               sfus.win_rate
         FROM sessionFootball_user_stats sfus
         WHERE sfus.s_id = (
             SELECT s_id

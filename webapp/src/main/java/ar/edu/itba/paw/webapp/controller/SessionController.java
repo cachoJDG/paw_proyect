@@ -269,7 +269,7 @@ public class SessionController {
         Map<String, SessionStats> result = new HashMap<>();
 
         for (SessionStats stats : statsList) {
-            UUID userId = stats.getU_id();
+            UUID userId = stats.getuId();
             String email = uuidToEmail.get(userId);
             if (email != null) {
                 result.put(email, stats);

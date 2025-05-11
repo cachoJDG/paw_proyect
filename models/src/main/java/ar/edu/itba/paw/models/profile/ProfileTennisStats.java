@@ -9,8 +9,8 @@ public class ProfileTennisStats extends ProfileStats {
     private final int setsLost;
 
 
-    public ProfileTennisStats(int totalMatches, float winRate, int aces, int doubleFaults, int gamesWon, int gamesLost, int setsWon, int setsLost) {
-        super(totalMatches, winRate);
+    public ProfileTennisStats(int totalMatches, float winRate, int wins, int losses, int aces, int doubleFaults, int gamesWon, int gamesLost, int setsWon, int setsLost) {
+        super(totalMatches, winRate, wins, losses);
         this.aces = aces;
         this.doubleFaults = doubleFaults;
         this.gamesWon = gamesWon;

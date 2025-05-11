@@ -253,6 +253,12 @@
                                         </div>
                                         <div>
                                             <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="profile.eventswonlost"/></h5>
+                                                <p class="stat-value" id="football-events-winloss"><c:out value="${FootballEvents.wins}"/>/<c:out value="${FootballEvents.losses}"/></p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="stat-card">
                                                 <h5 class="stat-title"><spring:message code="session.stats.winrate"/></h5>
                                                 <p class="stat-value" id="football-winrate"><c:out value="${FootballEvents.winRate}"/></p>
                                             </div>
@@ -307,6 +313,12 @@
                                             <div class="stat-card">
                                                 <h5 class="stat-title"><spring:message code="session.stats.aces"/></h5>
                                                 <p class="stat-value" id="tennis-aces"><c:out value="${TennisEvents.aces}"/></p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="profile.eventswonlost"/></h5>
+                                                <p class="stat-value" id="tennis-events-winloss"><c:out value="${TennisEvents.wins}"/>/<c:out value="${TennisEvents.losses}"/></p>
                                             </div>
                                         </div>
                                         <div>

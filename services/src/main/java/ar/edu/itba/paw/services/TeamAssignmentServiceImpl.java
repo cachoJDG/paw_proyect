@@ -48,7 +48,7 @@ public class TeamAssignmentServiceImpl implements TeamAssignmentService {
 
         List<SessionFootballStats> statsList = eventService.getSessionFootballStatsByEvent(eventId);
         Map<UUID, SessionFootballStats> statsMap = statsList.stream()
-                .collect(Collectors.toMap(SessionFootballStats::getU_id, s -> s));
+                .collect(Collectors.toMap(SessionFootballStats::getuId, s -> s));
 
         List<PlayerInfo> players = allUsers.stream()
                 .map(u -> new PlayerInfo(u,

@@ -9,8 +9,9 @@ public class ProfileFootballStats extends ProfileStats {
     private final int redCards;
     private final int minutesPlayed;
 
-    public ProfileFootballStats(int totalMatches, float winRate, int goals, int assists, int yellowCards, int redCards, int minutesPlayed) {
-        super(totalMatches, winRate);
+
+    public ProfileFootballStats(int totalMatches, float winRate, int wins, int losses, int goals, int assists, int yellowCards, int redCards, int minutesPlayed) {
+        super(totalMatches, winRate, wins, losses);
         this.goals = goals;
         this.assists = assists;
         this.yellowCards = yellowCards;

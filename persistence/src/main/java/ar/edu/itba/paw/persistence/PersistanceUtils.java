@@ -126,7 +126,7 @@ public final class PersistanceUtils {
                 rs.getInt("participations"),
                 rs.getInt("wins"),
                 rs.getInt("defeats"),
-                rs.getInt("winrate")
+                rs.getInt("win_rate")
         );
     };
 
@@ -141,7 +141,7 @@ public final class PersistanceUtils {
                 rs.getObject("u_id", UUID.class),
                 rs.getInt("wins"),
                 rs.getInt("defeats"),
-                rs.getDouble("winrate"),
+                rs.getDouble("win_rate"),
                 rs.getInt("participations")
         );
     };
@@ -158,7 +158,7 @@ public final class PersistanceUtils {
                 rs.getObject("u_id", UUID.class),
                 rs.getInt("wins"),
                 rs.getInt("defeats"),
-                rs.getDouble("winrate"),
+                rs.getDouble("win_rate"),
                 rs.getInt("participations")
         );
     };
@@ -167,6 +167,8 @@ public final class PersistanceUtils {
         return new ProfileFootballStats(
                 rs.getInt("total_matches"),
                 rs.getFloat("win_rate"),
+                rs.getInt("wins"),
+                rs.getInt("defeats"),
                 rs.getInt("goals"),
                 rs.getInt("assists"),
                 rs.getInt("yellow_cards"),
@@ -179,6 +181,8 @@ public final class PersistanceUtils {
         return new ProfileTennisStats(
                 rs.getInt("total_matches"),
                 rs.getFloat("win_rate"),
+                rs.getInt("wins"),
+                rs.getInt("defeats"),
                 rs.getInt("total_aces"),
                 rs.getInt("total_double_faults"),
                 rs.getInt("total_games_won"),
