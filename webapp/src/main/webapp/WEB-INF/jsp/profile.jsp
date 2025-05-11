@@ -46,7 +46,7 @@
 
 
 </head>
-<body>
+<body <c:if test="${openPasswordModal != null && openPasswordModal}">data-open-password-modal="true"</c:if>>
 
 <header class="site-header primary-color">
     <div class="header-content">
