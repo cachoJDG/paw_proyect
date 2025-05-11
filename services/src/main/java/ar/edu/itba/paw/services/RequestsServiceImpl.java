@@ -66,7 +66,7 @@ public class RequestsServiceImpl implements RequestsService {
         mailService.sendSessionRequestEmail(creatorMail, groupName, userMail, sessionId, locale);
     }
 
-    private void sendAcceptedRequestEmail(long sessionId, UUID userId){
+    private void sendAcceptedRequestEmail(long sessionId, UUID userId) {
         User creator = sessionService.getSessionCreator(sessionId);
         String creatorMail = creator.getMail();
         Session session = sessionService.findSessionById(sessionId);
@@ -83,6 +83,18 @@ public class RequestsServiceImpl implements RequestsService {
         mailService.sendAcceptedRequestEmail(userMail, groupName, creatorMail, sport, location, maxPlayers, sessionId, locale);
     }
 
+    private void sendRejectedRequestEmail(long sessionId, UUID userId) {
+        User creator = sessionService.getSessionCreator(sessionId);
+        String creatorMail = creator.getMail();
+        Session session = sessionService.findSessionById(sessionId);
+        String groupName = session.getGroupName();
+
+        User user = userDao.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        String userMail = user.getMail();
+        Locale locale = Locale.forLanguageTag(user.getU_language());
+        mailService.sendRejectedRequestEmail(userMail, groupName, creatorMail, locale);
+    }
 
     @Override
     @Transactional
@@ -97,11 +109,10 @@ public class RequestsServiceImpl implements RequestsService {
     }
 
 
-
     @Override
     @Transactional
     public void rejectJoin(long sessionId, UUID userId) {
-
+        sendRejectedRequestEmail(sessionId, userId);
         requestsDao.cleanUpRequest(sessionId, userId);
         LOGGER.info("Join request for session {} from user {} marked as rejected", sessionId, userId);
     }
@@ -111,7 +122,6 @@ public class RequestsServiceImpl implements RequestsService {
     public List<User> getRequests(long sessionId) {
         return requestsDao.getRequests(sessionId);
     }
-
 
     @Transactional
     @Override
