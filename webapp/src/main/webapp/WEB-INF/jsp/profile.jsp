@@ -524,7 +524,7 @@
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 
-<c:if test="${openPasswordModal != null && openPasswordModal}">data-open-password-modal="true"</c:if>>
+<c:if test="${openPasswordModal != null && openPasswordModal}"><div hidden>data-open-password-modal="true"</div></c:if>
 <script src="${pageContext.request.contextPath}/js/profile.js"></script>
 </body>
 </html>

@@ -52,7 +52,7 @@
         <p class="uk-text-meta"><spring:message code="resetPassword.subtitle"/></p>
     </div>
 
-    <form action="${pageContext.request.contextPath}/verify/changePassword/${requestId}/send" method="post">
+    <form action="${pageContext.request.contextPath}/verify/changePassword/${requestId}/send" method="POST">
         <div class="uk-margin">
             <label class="uk-form-label" for="new-password"><spring:message code="resetPassword.form.password"/> </label>
             <div class="uk-form-controls">

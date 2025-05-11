@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.exceptions.InvalidEmailException;
 import ar.edu.itba.paw.interfaces.exceptions.InvalidRequestId;
 import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
@@ -357,7 +358,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void createTokenPasswordChange(String email){
 
-        User users = userDao.findByEmail(email).orElseThrow(() -> new UserNotFoundException(email));
+        User users = userDao.findByEmail(email).orElseThrow(() -> new InvalidEmailException(email));
 
         UUID id;
         id = users.getU_id();

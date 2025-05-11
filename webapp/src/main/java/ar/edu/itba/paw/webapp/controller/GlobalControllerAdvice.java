@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.exceptions.InvalidEmailException;
 import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
 import ar.edu.itba.paw.webapp.exception.InvalidPageException;
 import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
@@ -129,6 +130,10 @@ public class GlobalControllerAdvice {
         return mav;
     }
 
-
+@ExceptionHandler(InvalidEmailException.class)
+    public ModelAndView handleInvalidEmail(InvalidEmailException ex) {
+        LOGGER.warn("Invalid email: {}", ex.getMessage());
+        return new ModelAndView("login");
+}
 
 }
