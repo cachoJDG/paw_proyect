@@ -52,7 +52,7 @@ public class RequestsServiceImpl implements RequestsService {
 
     }
 
-
+    /// TODO duplicate code, capaz se puede reducir
     private void sendSessionRequestEmail(long sessionId, UUID userId){
         User creator = sessionService.getSessionCreator(sessionId);
         String creatorMail = creator.getMail();
@@ -64,19 +64,6 @@ public class RequestsServiceImpl implements RequestsService {
         String userMail = user.getMail();
         Locale locale = Locale.forLanguageTag(creator.getU_language());
         mailService.sendSessionRequestEmail(creatorMail, groupName, userMail, sessionId, locale);
-    }
-
-
-    @Override
-    @Transactional
-    public void acceptJoin(long sessionId, UUID userId) {
-        if(findRequest(sessionId, userId) == null) {
-            throw new SessionRequestNotExistsException("Session request does not exist");
-        }
-        sessionService.joinSession(userId,sessionId);
-        sendAcceptedRequestEmail(sessionId, userId);
-        requestsDao.cleanUpRequest(sessionId, userId);
-        LOGGER.info("Join request for session {} from user {} marked as handled", sessionId, userId);
     }
 
     private void sendAcceptedRequestEmail(long sessionId, UUID userId){
@@ -95,6 +82,21 @@ public class RequestsServiceImpl implements RequestsService {
         Locale locale = Locale.forLanguageTag(user.getU_language());
         mailService.sendAcceptedRequestEmail(userMail, groupName, creatorMail, sport, location, maxPlayers, sessionId, locale);
     }
+
+
+    @Override
+    @Transactional
+    public void acceptJoin(long sessionId, UUID userId) {
+        if(findRequest(sessionId, userId) == null) {
+            throw new SessionRequestNotExistsException("Session request does not exist");
+        }
+        sessionService.joinSession(userId,sessionId);
+        sendAcceptedRequestEmail(sessionId, userId);
+        requestsDao.cleanUpRequest(sessionId, userId);
+        LOGGER.info("Join request for session {} from user {} marked as handled", sessionId, userId);
+    }
+
+
 
     @Override
     @Transactional
@@ -118,6 +120,7 @@ public class RequestsServiceImpl implements RequestsService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Long> getUserPendingSessionsIDs(UUID uId) {
         return requestsDao.getUserPendingSessionRequests(uId);
     }
