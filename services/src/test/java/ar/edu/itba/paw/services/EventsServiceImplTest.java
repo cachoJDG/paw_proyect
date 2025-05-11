@@ -194,7 +194,6 @@ public class EventsServiceImplTest {
         List<Integer> teamsList = Arrays.asList(1, 2);
 
         // LLamo al metodo
-        /// TODO esto CASI SEGURO no se usa y la voy a borrar
         eventsService.saveTennisPlayerStats(eventId, userIds, set1GamesWon, set2GamesWon,
                 set3GamesWon, set4GamesWon, set5GamesWon, aces, doubleFaults, teamsList);
 
