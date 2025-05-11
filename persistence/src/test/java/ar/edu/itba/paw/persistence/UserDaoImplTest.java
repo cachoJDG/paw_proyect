@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 
+import ar.edu.itba.paw.persistence.config.TestConfig;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
@@ -14,7 +15,6 @@ import org.springframework.test.jdbc.JdbcTestUtils;
 import ar.edu.itba.paw.models.User;
 import javax.sql.DataSource;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 

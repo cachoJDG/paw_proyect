@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.Events;
-import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.persistence.config.TestConfig;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -15,6 +15,7 @@ import org.springframework.test.jdbc.JdbcTestUtils;
 import javax.sql.DataSource;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -247,4 +248,88 @@ public class EventsDaoImplTest {
         assertEquals(winningTeam, result.get("win_team"));
         assertEquals(true,        result.get("finished"));
     }
+
+    @Test
+    public void testGetEventLocation() {
+        Timestamp now = Timestamp.valueOf(LocalDateTime.now());
+        jdbcTemplate.update(
+                "INSERT INTO event_sport (ev_id, s_id, scheduled_at, location, max_participants, win_team) VALUES (?, ?, ?, ?, ?, ?)",
+                TEST_EVENT_ID, TEST_SESSION_ID, now, TEST_LOCATION, MAX_PARTICIPANTS, WINNER
+        );
+
+        String loc = eventsDao.getEventLocation(TEST_EVENT_ID);
+        assertEquals(TEST_LOCATION, loc);
+    }
+
+    @Test
+    public void testGetEventDate() {
+        Timestamp now = Timestamp.valueOf(LocalDateTime.now());
+        jdbcTemplate.update(
+                "INSERT INTO event_sport (ev_id, s_id, scheduled_at, location, max_participants, win_team) VALUES (?, ?, ?, ?, ?, ?)",
+                TEST_EVENT_ID, TEST_SESSION_ID, now, TEST_LOCATION, MAX_PARTICIPANTS, WINNER
+        );
+
+        Timestamp date = eventsDao.getEventDate(TEST_EVENT_ID);
+        // Comparamos solo hasta los minutos
+        LocalDateTime expected = now.toLocalDateTime().truncatedTo(ChronoUnit.MINUTES);
+        LocalDateTime actual   = date.toLocalDateTime().truncatedTo(ChronoUnit.MINUTES);
+        assertEquals(expected, actual);
+    }
+
+    @Test
+    public void testGetPlayersJoined() {
+        // this method currently returns a constant 1
+        int joined = eventsDao.getPlayersJoined(TEST_SESSION_ID);
+        assertEquals(1, joined);
+    }
+
+
+    @Test
+    public void testGetEventStatsWithUsers() {
+        Timestamp now = Timestamp.valueOf(LocalDateTime.now());
+        // Una sola llamada: primero creamos el evento padre, luego la fila de stats
+        jdbcTemplate.execute(
+                "INSERT INTO event_sport " +
+                        "  (ev_id, s_id, scheduled_at, location, max_participants, win_team) " +
+                        "VALUES (" + TEST_EVENT_ID + ", " + TEST_SESSION_ID + ", '" + now + "', '" + TEST_LOCATION + "', " +
+                        MAX_PARTICIPANTS + ", " + WINNER + "); " +
+                        "INSERT INTO event_futbol_stats " +
+                        "  (ev_id, u_id, goals, assists, team, card_status, minutes_played) " +
+                        "VALUES (" + TEST_EVENT_ID + ", '" + TEST_USER_ID + "', 2, 1, 1, 'Y', 90)"
+        );
+
+        List<UserWithStats<EventStat>> list =
+                eventsDao.getEventStatsWithUsers(TEST_EVENT_ID, Sports.FOOTBALL);
+        assertEquals(1, list.size());
+
+        // Asegúrate de que getStat() devuelve un FootballEventStat
+        FootballEventStat stat = (FootballEventStat) list.get(0).getEvent();
+        assertEquals(2, stat.getGoals());
+        assertEquals(1, stat.getAssists());
+    }
+
+    @Test
+    public void testGetEventUsersWithStats() {
+        Timestamp now = Timestamp.valueOf(LocalDateTime.now());
+        jdbcTemplate.execute(
+                "INSERT INTO event_sport " +
+                        "  (ev_id, s_id, scheduled_at, location, max_participants, win_team) " +
+                        "VALUES (" + TEST_EVENT_ID + ", " + TEST_SESSION_ID + ", '" + now + "', '" + TEST_LOCATION + "', " +
+                        MAX_PARTICIPANTS + ", " + WINNER + "); " +
+                        "INSERT INTO event_futbol_stats " +
+                        "  (ev_id, u_id, goals, assists, team, card_status, minutes_played) " +
+                        "VALUES (" + TEST_EVENT_ID + ", '" + TEST_USER_ID + "', 3, 0, 2, 'R', 60)"
+        );
+
+        List<UserWithStats<? extends EventStat>> list =
+                eventsDao.getEventUsersWithStats(TEST_EVENT_ID, Sports.FOOTBALL);
+        assertEquals(1, list.size());
+
+        FootballEventStat stat = (FootballEventStat) list.get(0).getEvent();
+        assertEquals(3, stat.getGoals());
+    }
+
+
+
+
 }

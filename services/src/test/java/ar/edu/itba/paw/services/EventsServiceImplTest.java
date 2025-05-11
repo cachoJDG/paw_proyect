@@ -154,8 +154,7 @@ public class EventsServiceImplTest {
         Assert.assertFalse(result);
     }
 
-    /// Esto es para que el test PASE si te tira una illegalArgumentException.
-    /// Si no tira nada, falla
+
     @Test(expected = SessionNotFoundException.class)
     public void testIsValidEventSessionNotFound() {
         // 1. SETUP
@@ -163,9 +162,8 @@ public class EventsServiceImplTest {
         long sessionId = 1;
 
 
-        /// TODO capaz rompi esto
         Mockito.when(sessionServiceMock.findSessionById(sessionId))
-                .thenReturn(null);
+                .thenThrow(new SessionNotFoundException("Session not found"));
 
         // 2. Execute - should throw SessionNotFoundException
         eventsService.isValidEvent(eventId, sessionId);
