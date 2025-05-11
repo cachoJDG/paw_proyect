@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.Events;
+import ar.edu.itba.paw.models.event.Events;
 import ar.edu.itba.paw.models.Sports;
 import org.junit.After;
 import org.junit.Before;

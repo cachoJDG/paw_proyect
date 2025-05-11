@@ -9,8 +9,10 @@ public non-sealed class TennisDatabaseHelper extends SportsDatabaseHelper{
         super(
                 "event_tennis_stats",
                 "sessionTennis_user_stats",
+                "user_tennis_stats",
                 PersistanceUtils::getSessionTennisStatsFromRs,
-                PersistanceUtils::getTennisMatchFromRs
+                PersistanceUtils::getTennisMatchFromRs,
+                PersistanceUtils::getProfileTennisStatsFromRs
         );
     }
 }

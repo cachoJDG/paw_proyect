@@ -4,6 +4,11 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.event.EventStat;
+import ar.edu.itba.paw.models.event.FootballEventStat;
+import ar.edu.itba.paw.models.event.TennisEventStat;
+import ar.edu.itba.paw.models.event.UserWithEventStats;
+import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.junit.Assert;
 import org.junit.Test;
@@ -39,7 +44,7 @@ public class EventsServiceImplTest {
         UUID userId1 = UUID.randomUUID();
         UUID userId2 = UUID.randomUUID();
 
-        List<UserWithStats<? extends EventStat>> stats = getUserWithStats(userId1, userId2, eventId);
+        List<UserWithEventStats<? extends EventStat>> stats = getUserWithStats(userId1, userId2, eventId);
 
         Mockito.when(eventsDaoMock.getEventUsersWithStats(eventId, sports)).thenReturn(stats);
 
@@ -57,7 +62,7 @@ public class EventsServiceImplTest {
         Assert.assertEquals(userId2, map.getTeam(2).getFirst().getUser().getU_id());
     }
 
-    private static List<UserWithStats<? extends EventStat>> getUserWithStats(UUID userId1, UUID userId2, long eventId) {
+    private static List<UserWithEventStats<? extends EventStat>> getUserWithStats(UUID userId1, UUID userId2, long eventId) {
         User user1 = new User("user1", userId1, null, null, null, null,  0,false,true);
         User user2 = new User("user2", userId2, null, null, null, null,  0,false,true);
 
@@ -65,8 +70,8 @@ public class EventsServiceImplTest {
         FootballEventStat stat2 = new FootballEventStat(eventId, userId2, 1, 0, 2, null, 90);
 
         return List.of(
-                new UserWithStats<>(user1, stat1),
-                new UserWithStats<>(user2, stat2)
+                new UserWithEventStats<>(user1, stat1),
+                new UserWithEventStats<>(user2, stat2)
         );
     }
 
@@ -178,7 +183,7 @@ public class EventsServiceImplTest {
 
         UUID userId1 = UUID.randomUUID();
         UUID userId2 = UUID.randomUUID();
-        List<UserWithStats<? extends EventStat>> statsList = getWithStats(userId1, userId2, eventId);
+        List<UserWithEventStats<? extends EventStat>> statsList = getWithStats(userId1, userId2, eventId);
         Mockito.when(eventsDaoMock.getEventUsersWithStats(eventId, Sports.TENNIS)).thenReturn(statsList);
 
 
@@ -237,7 +242,7 @@ public class EventsServiceImplTest {
         Mockito.verify(eventsDaoMock).saveWinningTeam(eventId, 1);
     }
 
-    private static List<UserWithStats<? extends EventStat>> getWithStats(UUID userId1, UUID userId2, long eventId) {
+    private static List<UserWithEventStats<? extends EventStat>> getWithStats(UUID userId1, UUID userId2, long eventId) {
         User user1 = new User("user1", userId1, null, null, null, null,  0,false,true);
         User user2 = new User("user2", userId2, null, null, null, null,  0,false,true);
 
@@ -246,8 +251,8 @@ public class EventsServiceImplTest {
 
         // Create a list of users with stats that the DAO would return
         return List.of(
-                new UserWithStats<>(user1, stat1),
-                new UserWithStats<>(user2, stat2)
+                new UserWithEventStats<>(user1, stat1),
+                new UserWithEventStats<>(user2, stat2)
         );
     }
 
@@ -262,17 +267,17 @@ public class EventsServiceImplTest {
         UUID userId1 = UUID.randomUUID();
         UUID userId2 = UUID.randomUUID();
 
-        List<UserWithStats<? extends EventStat>> allStats = List.of(
-                new UserWithStats<>(new User("user1", userId1, null, null, null, null,  0,false,true),
+        List<UserWithEventStats<? extends EventStat>> allStats = List.of(
+                new UserWithEventStats<>(new User("user1", userId1, null, null, null, null,  0,false,true),
                         new FootballEventStat(eventId, userId1, 2, 1, 1, "yellow", 90)),
-                new UserWithStats<>(new User("user2", userId2, null, null, null, null,  0,false,true),
+                new UserWithEventStats<>(new User("user2", userId2, null, null, null, null,  0,false,true),
                         new FootballEventStat(eventId, userId2, 1, 2, 2, null, 80))
         );
 
         Mockito.when(eventsDaoMock.getEventUsersWithStats(eventId, sports)).thenReturn(allStats);
 
         // 2. Execute
-        List<UserWithStats<FootballEventStat>> result =
+        List<UserWithEventStats<FootballEventStat>> result =
                 eventsService.getSportEventStatsWithUser(eventId, sessionId, sports);
 
         // 3. Assert

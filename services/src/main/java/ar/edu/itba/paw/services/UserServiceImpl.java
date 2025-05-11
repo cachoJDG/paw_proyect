@@ -5,8 +5,8 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.exceptions.InvalidRequestId;
 import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
-import ar.edu.itba.paw.models.UserStats;
-import ar.edu.itba.paw.models.UserTennisStats;
+import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.models.profile.ProfileStats;
 import ar.edu.itba.paw.models.VerifyRequestModel;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import ar.edu.itba.paw.interfaces.UserService;
@@ -22,8 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
 import javax.servlet.http.HttpServletRequest;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -331,14 +329,14 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserStats getFootballStatsByUserId(UUID id){
-        return userDao.getFootballStatsByUserId(id);
+    public Optional<ProfileStats> getFootballStatsByUserId(UUID id){
+        return userDao.getProfileStatsByUserId(id, Sports.FOOTBALL);
     }
 
     @Override
     @Transactional
-    public UserTennisStats getTennisStatsByUserId(UUID id){
-        return userDao.getTennisStatsByUserId(id);
+    public Optional<ProfileStats> getTennisStatsByUserId(UUID id){
+        return userDao.getProfileStatsByUserId(id,Sports.TENNIS);
     }
 
     @Override

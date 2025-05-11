@@ -157,3 +157,8 @@ UPDATE event_sport set invalid_event = false where event_sport.invalid_event IS 
 
 
 ------ Ya ejecute todo lo q esta arriba de aca
+
+
+-- 11 de mayo, fijate si es necesario, me estaba tirando que no le gustaba que le cambie el nombre
+-- a la vista y que lo haga asi
+ALTER VIEW public.user_futbol_stats RENAME COLUMN winrate to win_rate;

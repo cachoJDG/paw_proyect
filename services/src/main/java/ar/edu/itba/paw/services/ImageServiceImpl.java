@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Optional;
 import java.util.UUID;
 
 
@@ -38,9 +40,9 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     @Transactional(readOnly = true)
-    public byte[] getProfileImage(UUID userId) {
+    public Optional<byte[]> getProfileImage(UUID userId) {
 
-        byte[] user_img = imageDao.getProfileImage(userId);
+        Optional<byte[]> user_img = imageDao.getProfileImage(userId);
         return user_img;
     }
 
@@ -53,7 +55,7 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     @Transactional(readOnly = true)
-    public byte[] getSessionImage(long sessionId) {
+    public Optional<byte[]> getSessionImage(long sessionId) {
 
         return imageDao.getSessionImage(sessionId);
     }
@@ -66,7 +68,7 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     @Transactional(readOnly = true)
-    public byte[] getUserImage(UUID userId) {
+    public Optional<byte[]> getUserImage(UUID userId) {
         return imageDao.getUserImage(userId);
     }
 }

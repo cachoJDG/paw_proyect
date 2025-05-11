@@ -257,6 +257,18 @@
                                                 <p class="stat-value" id="football-winrate"><c:out value="${FootballEvents.winRate}"/></p>
                                             </div>
                                         </div>
+                                        <div>
+                                            <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="session.stats.yellow_card"/></h5>
+                                                <p class="stat-value" id="football-yellow-cards"><c:out value="${FootballEvents.yellowCards}"/></p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="session.stats.red_cards"/></h5>
+                                                <p class="stat-value" id="football-red-cards"><c:out value="${FootballEvents.redCards}"/></p>
+                                            </div>
+                                        </div>
                                     </div>
 
                                     <!-- Additional Football Stats -->
@@ -288,7 +300,7 @@
                                         <div>
                                             <div class="stat-card">
                                                 <h5 class="stat-title"><spring:message code="profile.gameswonlost"/></h5>
-                                                <p class="stat-value" id="tennis-winloss"><c:out value="${TennisEvents.goals}"/>/<c:out value="${TennisEvents.assists}"/></p>
+                                                <p class="stat-value" id="tennis-games-winloss"><c:out value="${TennisEvents.gamesWon}"/>/<c:out value="${TennisEvents.gamesLost}"/></p>
                                             </div>
                                         </div>
                                         <div>
@@ -304,19 +316,17 @@
                                             </div>
                                         </div>
                                     </div>
-
-                                    <!-- Additional Tennis Stats -->
                                     <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@s uk-margin-medium-top" uk-grid>
                                         <div>
                                             <div class="stat-card">
-                                                <h5 class="stat-title"><spring:message code="profile.totalSetsPlayed"/></h5>
-                                                <p class="stat-value" id="tennis-duration"><c:out value="${TennisEvents.minutesPlayed}"/></p>
+                                                <h5 class="stat-title"><spring:message code="profile.setswonlost"/></h5>
+                                                <p class="stat-value" id="tennis-sets-winloss"><c:out value="${TennisEvents.setsWon}"/>/<c:out value="${TennisEvents.setsLost}"/></p>
                                             </div>
                                         </div>
                                         <div>
                                             <div class="stat-card">
                                                 <h5 class="stat-title"><spring:message code="session.stats.doubleFaults"/></h5>
-                                                <p class="stat-value" id="tennis-tournaments"><c:out value="${TennisEvents.doubleFaults}"/></p>
+                                                <p class="stat-value" id="tennis-double-faults"><c:out value="${TennisEvents.doubleFaults}"/></p>
                                             </div>
                                         </div>
                                     </div>

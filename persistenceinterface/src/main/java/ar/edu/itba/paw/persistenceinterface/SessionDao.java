@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistenceinterface;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.session.*;
 
 import java.util.List;
 import java.util.Optional;
@@ -43,12 +44,18 @@ public interface SessionDao {
 
     List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport);
 
+
+    /// TODO estas 4 funciones que estan deprecadas probablemente las puedo hacer genericas
+    @Deprecated
     List<SessionStats> getSessionFootballStats(long sessionId);
 
+    @Deprecated
     List<UserWithSessionStats<SessionFootballStats>> getSessionFootballStatsWithUser(long sessionId);
 
+    @Deprecated
     List<SessionStats> getSessionTennisStats(long sessionId);
 
+    @Deprecated
     List<UserWithSessionStats<SessionTennisStats>> getSessionTennisStatsWithUser(long sessionId);
 
     List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate, String sport,int page, int pagesize);

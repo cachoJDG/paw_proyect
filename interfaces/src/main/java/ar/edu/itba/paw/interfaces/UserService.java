@@ -1,8 +1,7 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserStats;
-import ar.edu.itba.paw.models.UserTennisStats;
+import ar.edu.itba.paw.models.profile.ProfileStats;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.Optional;
@@ -57,10 +56,10 @@ public interface UserService {
     User createInvitedUser(String email);
 
 
-    UserStats getFootballStatsByUserId(UUID id);
+    Optional<ProfileStats> getFootballStatsByUserId(UUID id);
 
 
-    UserTennisStats getTennisStatsByUserId(UUID id);
+    Optional<ProfileStats> getTennisStatsByUserId(UUID id);
 
     int getMyTotalSessions(UUID id);
 

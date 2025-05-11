@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.event.*;
+import ar.edu.itba.paw.models.session.SessionFootballStats;
 import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.slf4j.Logger;
@@ -14,7 +16,7 @@ import java.sql.Timestamp;
 import java.util.*;
 
 import static ar.edu.itba.paw.persistence.PersistanceUtils.EVENTS_MAPPER;
-import static java.util.Arrays.stream;
+
 
 @Repository
 public class EventsDaoImpl implements EventsDao {
@@ -23,8 +25,8 @@ public class EventsDaoImpl implements EventsDao {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsDaoImpl.class);
 
-
-
+    /// TODO hacer las constantes estaticas en vez de escribirlas cada vez.
+    /// eso para TODOS los daos
 
     @Override
     public Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner, int participants) {
@@ -42,7 +44,9 @@ public class EventsDaoImpl implements EventsDao {
         return Optional.of(new Events(key.longValue(), sessionId, eventDate.toString(), eventLocation, maxAttendees, winner, participants,false,false,false));
     }
 
-    public List<Events> findEventsBySessionId(long s_id, int page, int pageSize) {
+
+    /// TODO select * ????
+    public List<Events> findEventsBySessionId(long sId, int page, int pageSize) {
         int offset = page * pageSize;
         String sql =
                 "SELECT " +
@@ -62,24 +66,15 @@ public class EventsDaoImpl implements EventsDao {
         return jdbcTemplate.query(
                 sql,
                 ps -> {
-                    ps.setLong(1, s_id);
+                    ps.setLong(1, sId);
                     ps.setInt(2, pageSize);
                     ps.setInt(3, offset);
                 },
-                (rs, rn) -> new Events(
-                        rs.getLong("ev_id"),
-                        rs.getLong("s_id"),
-                        rs.getString("scheduled_at"),
-                        rs.getString("location"),
-                        rs.getInt("max_participants"),
-                        rs.getInt("win_team"),
-                        rs.getInt("participants"),
-                        rs.getBoolean("finished"),
-                        rs.getBoolean("already_uploaded"),
-                        rs.getBoolean("invalid_event")
-                )
+                EVENTS_MAPPER
         );
     }
+    //Ese EVENTS_MAPPER de ahi arriba esta corriendo la funcion .mapRow con los parametros
+    //rs y rw. es una forma corta de escribir todo
 
     @Override
     public List<Events> findEventsBySessionIdAndFinished(long sessionId,
@@ -89,8 +84,7 @@ public class EventsDaoImpl implements EventsDao {
         // Calcula el offset
         int offset = page * pageSize;
 
-        String sql = ""
-                + "SELECT *,(SELECT COUNT(*) from (SELECT 1 FROM event_futbol_stats efs WHERE es.ev_id = efs.ev_id UNION ALL SELECT 1 FROM event_tennis_stats ets WHERE ets.ev_id = es.ev_id)as e) as participants   "
+        String sql = "SELECT *,(SELECT COUNT(*) from (SELECT 1 FROM event_futbol_stats efs WHERE es.ev_id = efs.ev_id UNION ALL SELECT 1 FROM event_tennis_stats ets WHERE ets.ev_id = es.ev_id)as e) as participants   "
                 + "FROM event_sport es "
                 + "WHERE s_id = ? "
                 + "  AND finished = ? "
@@ -104,25 +98,14 @@ public class EventsDaoImpl implements EventsDao {
                     ps.setBoolean(2, finished);
                     ps.setInt(3, pageSize);
                     ps.setInt(4, offset);
-                },
-
-                (rs, rowNum) -> new Events(
-                        rs.getLong("ev_id"),
-                        rs.getLong("s_id"),
-                        rs.getString("scheduled_at"),
-                        rs.getString("location"),
-                        rs.getInt("max_participants"),
-                        rs.getInt("win_team"),
-                        rs.getInt("participants"),
-                        rs.getBoolean("finished"),
-                        rs.getBoolean("already_uploaded"),
-                        rs.getBoolean("invalid_event")
-                )
+                }, EVENTS_MAPPER
         );
     }
 
 
 
+    /// TODO select *????
+    /// y que es ese DISTINCT
     private static final String BASE_SQL_FOR_EVENTS = """
     SELECT DISTINCT
         es.ev_id,
@@ -159,9 +142,14 @@ public class EventsDaoImpl implements EventsDao {
 """;
 
 
+
     @Override
     public List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize) {
         String sql = BASE_SQL_FOR_EVENTS + " AND es.finished = FALSE ORDER BY es.scheduled_at ASC LIMIT ? OFFSET ?";
+        return getEventsByUserId(u, page, pageSize, sql);
+    }
+
+    private List<Events> getEventsByUserId(UUID u, int page, int pageSize, String sql) {
         return jdbcTemplate.query(sql, ps -> {
             ps.setObject(1, u);
             ps.setObject(2, u);
@@ -174,25 +162,13 @@ public class EventsDaoImpl implements EventsDao {
     @Override
     public List<Events> getPastEventsByUserId(UUID u, int page, int pageSize) {
         String sql = BASE_SQL_FOR_EVENTS + " AND es.finished = TRUE AND es.already_uploaded = FALSE ORDER BY es.scheduled_at DESC LIMIT ? OFFSET ?";
-        return jdbcTemplate.query(sql, ps -> {
-            ps.setObject(1, u);
-            ps.setObject(2, u);
-            ps.setObject(3, u);
-            ps.setInt(4, pageSize);
-            ps.setInt(5, (page-1)*pageSize);
-        }, EVENTS_MAPPER);
+        return getEventsByUserId(u, page, pageSize, sql);
     }
 
     @Override
     public List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize) {
         String sql = BASE_SQL_FOR_EVENTS + " AND es.already_uploaded = TRUE ORDER BY es.scheduled_at DESC LIMIT ? OFFSET ?";
-        return jdbcTemplate.query(sql, ps -> {
-            ps.setObject(1, u);
-            ps.setObject(2, u);
-            ps.setObject(3, u);
-            ps.setInt(4, pageSize);
-            ps.setInt(5, (page-1)*pageSize);
-        }, EVENTS_MAPPER);
+        return getEventsByUserId(u, page, pageSize, sql);
     }
 
 
@@ -201,7 +177,7 @@ public class EventsDaoImpl implements EventsDao {
         SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sports);
         String sql =String.format("SELECT * FROM %s WHERE ev_id = ? AND u_id = ?",helper.getEventStatTableName());
         List<EventStat> events = jdbcTemplate.query(sql,
-                (ps) -> {
+                ps -> {
                     ps.setLong(1, eventId);
                     ps.setObject(2, userId);
                 },
@@ -211,61 +187,8 @@ public class EventsDaoImpl implements EventsDao {
 
     }
 
-    @Deprecated
-    @Override
-    public boolean isInEvent(long eventId, UUID userId) {
-        String sql = "SELECT * FROM event_futbol_stats WHERE ev_id = ? AND u_id = ?";
-        List<FootballEventStat> events = jdbcTemplate.query(
-                sql,
-                (ps) -> {
-                    ps.setLong(1, eventId);
-                    ps.setObject(2, userId);
-                },
-                (rs, rowNum) -> new FootballEventStat(
-                        rs.getLong("ev_id"),
-                        rs.getObject("u_id",UUID.class),
-                        rs.getInt("goals"),
-                        rs.getInt("assists"),
-                        rs.getInt("team"),
-                        rs.getString("card_status"),
-                        rs.getInt("minutes_played")
-                )
-        );
 
-        return !events.isEmpty();
-    }
-    @Deprecated
-    @Override
-    public boolean isInTennisEvent(long eventId, UUID userId) {
-        String sql = "SELECT * FROM event_tennis_stats WHERE ev_id = ? AND u_id = ?";
-        List<TennisEventStat> match= jdbcTemplate.query(
-                sql,
-                (ps) -> {
-                    ps.setLong(1, eventId);
-                    ps.setObject(2, userId);
-                },
-                (rs, rowNum) -> new TennisEventStat(
-                        rs.getLong("ev_id"),
-                        rs.getObject("u_id",UUID.class),
-                        rs.getInt("set_1_games_won"),
-                        rs.getInt("set_2_games_won"),
-                        rs.getInt("set_3_games_won"),
-                        rs.getInt("set_4_games_won"),
-                        rs.getInt("set_5_games_won"),
-                        rs.getInt("aces"),
-                        rs.getInt("double_faults"),
-                        rs.getInt("team")
-                )
-        );
-        return !match.isEmpty();
-    }
-    @Override
-    public Integer getPlayersJoined(long sessionId) { //TENGO QUE CORREGIRLO ESTA MAL PARA QUE ME DIGA LA GENTE POR EVENTO
-       /* String sql = "SELECT COUNT(*) FROM event_futbol_stats WHERE s_id = ?";
-        return jdbcTemplate.queryForObject(sql, new Object[]{sessionId}, Integer.class);*/
-        return 1;
-    }
-
+    /// TODO ojo con nullPointer
     @Override
     public int countParticipants(long eventId) {
         final String sql =
@@ -291,23 +214,6 @@ public class EventsDaoImpl implements EventsDao {
 
     }
 
-    @Deprecated
-    @Override
-    public void addUserToEvent(long eventId, UUID userId) {
-        String sql = "INSERT INTO event_futbol_stats (ev_id, u_id) VALUES (?, ?)";
-        jdbcTemplate.update(sql, eventId, userId);
-
-    }
-
-    @Deprecated
-    @Override
-    public void addUserToTennisEvent(long eventId, UUID userId) {
-        String sql = "INSERT INTO event_tennis_stats (ev_id, u_id) VALUES (?, ?)";
-        jdbcTemplate.update(sql, eventId, userId);
-
-    }
-
-
     @Override
     public Timestamp getEventDate(long eventId) {
         String sql = "SELECT scheduled_at FROM event_sport WHERE ev_id = ?";
@@ -323,28 +229,6 @@ public class EventsDaoImpl implements EventsDao {
     }
 
 
-    @Override
-    public List<UserWithStats<EventStat>> getEventStatsWithUsers(long eventId, Sports sports) {
-        SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sports);
-        String sql = String.format("SELECT * FROM %s as es JOIN user_accounts ON es.u_id = user_accounts.u_id WHERE ev_id = ?",helper.getEventStatTableName());
-                return jdbcTemplate.query(
-                sql,
-                (ps) -> {
-                    ps.setLong(1, eventId);
-                    ps.setLong(2, eventId);
-                },
-                (rs, rowNum) -> new UserWithStats<EventStat>(
-                        PersistanceUtils.getUserFromRs(rs, rowNum),
-                        helper.getEventStat().mapRow(rs,rowNum))
-
-        );
-    }
-
-
-
-    /// TODO capaz se puede hacer generico pero me parece que es mas trabajo de lo que vale en este caso
-    /// y de todas maneras vos en el front esto le pegas desde distintos endpoints con formularios distintos
-    /// asi que por ahora lo voy a dejar asi
     @Override
     public void saveFootballPlayerStats(long eventId, UUID userId, int goals, int assists, int team, String card_status, int minutes_played) {
         final String query = "INSERT INTO event_futbol_stats (ev_id, u_id, goals, assists, team, card_status, minutes_played) " +
@@ -526,111 +410,8 @@ public class EventsDaoImpl implements EventsDao {
         return teams;
     }
 
-
-
-    @Deprecated
     @Override
-    public Map<Integer, List<User>> getTeamsTennis(long eventId) {
-        String sql = """
-                SELECT
-                    ua.u_id AS user_id,
-                    ua.firstname,
-                    ua.lastname,
-                    ua.mail,
-                    ua.password,
-                    ua.is_guest,
-                    ua.is_verified,
-                    ua.u_language,
-                    ua.image_id,
-                    ets.team
-                    FROM event_tennis_stats ets
-                    JOIN user_accounts ua ON ets.u_id = ua.u_id
-                    WHERE ets.ev_id = ?
-                    ORDER BY ets.team
-                """;
-        List<UsersWithTeam> usersWithTeam = jdbcTemplate.query(
-                sql,new Object[]{eventId},(rs,rn) -> {
-                    LOGGER.debug("TENNIS TEAM RESULTSET: {}", rs);
-                    return new UsersWithTeam(
-                            rs.getInt("team"),
-                            PersistanceUtils.getUserFromRs(rs,rn)
-                    );
-                }
-        );
-        LOGGER.debug("TENNIS TEAM LIST: {}", usersWithTeam);
-
-        Map<Integer, List<User>> teams = new HashMap<>();
-        for (UsersWithTeam pair : usersWithTeam) {
-            int team = pair.getTeam();
-            User user = pair.getUser();
-            List<User> teamList = teams.get(team);
-            if (teamList == null) {
-                teamList = new ArrayList<>();
-            }
-            teamList.add(user);
-            teams.put(team, teamList);
-        }
-
-        return teams;
-    }
-
-    @Deprecated
-    @Override
-    public Map<Integer, List<User>> getTeams(long eventId) {
-
-
-        String sql = """
-                SELECT
-                    ua.u_id,
-                    ua.firstname,
-                    ua.lastname,
-                    ua.mail,
-                    ua.password,
-                    ua.u_language,
-                    ua.is_guest,
-                    ua.is_verified,
-                    ua.image_id,
-                    es.team
-                    FROM event_futbol_stats es
-                    JOIN user_accounts ua ON es.u_id = ua.u_id
-                    WHERE es.ev_id = ?
-                    ORDER BY es.team
-                """;
-
-
-        List<UsersWithTeam> usersWithTeam = jdbcTemplate.query(
-                sql,new Object[]{eventId},(rs,rn) -> {
-                    return new UsersWithTeam(
-                            rs.getInt("team"),
-                            PersistanceUtils.getUserFromRs(rs,rn)
-                    );
-                }
-        );
-
-
-        //creo que se puede usar computeIfAbsent pero no entendi del todo como funciona
-        Map<Integer, List<User>> teams = new HashMap<>();
-        for (UsersWithTeam pair : usersWithTeam) {
-            int team = pair.getTeam();
-            User user = pair.getUser();
-            List<User> teamList = teams.get(team);
-            if (teamList == null) {
-                teamList = new ArrayList<>();
-            }
-            teamList.add(user);
-            teams.put(team, teamList);
-        }
-
-        return teams;
-
-
-    }
-
-    //TENGO Q CREAR UNO PARA TENNIS SIN Q SE ROMPA
-
-
-    @Override
-    public List<UserWithStats<? extends EventStat>> getEventUsersWithStats(long eventId, Sports sports){
+    public List<UserWithEventStats<? extends EventStat>> getEventUsersWithStats(long eventId, Sports sports){
 
         SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sports);
         String sql = String.format("SELECT * FROM %s as es JOIN user_accounts ON es.u_id = user_accounts.u_id WHERE ev_id = ?",helper.getEventStatTableName());
@@ -642,7 +423,7 @@ public class EventsDaoImpl implements EventsDao {
 
 
 
-            return new UserWithStats<>(user,stat);
+            return new UserWithEventStats<>(user,stat);
         });
 
     }
@@ -676,53 +457,6 @@ public class EventsDaoImpl implements EventsDao {
         );
     }
 
-
-
-    @Deprecated
-    @Override
-    public List<UserWithStats<FootballEventStat>> getFootballEventUsersWithStats(long eventId) {
-        String sql = "Select * from event_futbol_stats join user_accounts on  event_futbol_stats.u_id = user_accounts.u_id where ev_id = ?";
-        return jdbcTemplate.query(sql, new Object[]{eventId}, (rs, rowNum) -> {
-            FootballEventStat stat = PersistanceUtils.getFootballEventFromRs(rs, rowNum);
-            User user = PersistanceUtils.getUserFromRs(rs, rowNum);
-            return new UserWithStats<>(user, stat);
-        });
-    }
-
-    @Deprecated
-    @Override
-    public List<UserWithStats<TennisEventStat>> getTennisEventUsersWithStats(long eventId) {
-        String sql = "Select * from event_futbol_stats join user_accounts on  event_futbol_stats.u_id = user_accounts.u_id where ev_id = ?";
-        return jdbcTemplate.query(sql, new Object[]{eventId}, (rs, rowNum) -> {
-            TennisEventStat stat = PersistanceUtils.getTennisMatchFromRs(rs, rowNum);
-            User user = PersistanceUtils.getUserFromRs(rs, rowNum);
-            return new UserWithStats<>(user, stat);
-        });
-    }
-
-
-
-
-    /// TODO esto cuando se usa y xq no hay un equivlente para futbol?
-    @Override
-    public List<TennisEventStat> getTennisInfo(long eventId) {
-        final String query = "SELECT ev_id, u_id, set_1_games_won, set_2_games_won, set_3_games_won, " +
-                "set_4_games_won, set_5_games_won, aces, double_faults, team " +
-                "FROM event_tennis_stats WHERE ev_id = ?";
-
-        return jdbcTemplate.query(query, new Object[]{eventId}, (rs, rowNum) -> new TennisEventStat(
-                rs.getLong("ev_id"),
-                UUID.fromString(rs.getString("u_id")),
-                rs.getInt("set_1_games_won"),
-                rs.getInt("set_2_games_won"),
-                rs.getInt("set_3_games_won"),
-                rs.getInt("set_4_games_won"),
-                rs.getInt("set_5_games_won"),
-                rs.getInt("aces"),
-                rs.getInt("double_faults"),
-                rs.getInt("team")
-        ));
-    }
 
     @Override
     public void editEvent(long eventId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants) {

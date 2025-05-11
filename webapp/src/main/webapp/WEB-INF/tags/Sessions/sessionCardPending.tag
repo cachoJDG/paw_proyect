@@ -2,7 +2,7 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%@ taglib uri="http://www.springframework.org/tags" prefix="spring" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
-<%@ attribute name="session" required="true" type="ar.edu.itba.paw.models.SessionDetails"%>
+<%@ attribute name="session" required="true" type="ar.edu.itba.paw.models.session.SessionDetails"%>
 <%@ attribute name="userSessions" required="true" type="java.util.List"%>
 <%@ taglib prefix="u" tagdir="/WEB-INF/tags/Utils" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />

@@ -1,14 +1,18 @@
 package ar.edu.itba.paw.persistence;
 
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserStats;
-import ar.edu.itba.paw.models.UserTennisStats;
+import ar.edu.itba.paw.models.event.EventStat;
+import ar.edu.itba.paw.models.event.UserWithEventStats;
+import ar.edu.itba.paw.models.profile.ProfileFootballStats;
+import ar.edu.itba.paw.models.profile.ProfileStats;
+import ar.edu.itba.paw.models.profile.ProfileTennisStats;
 import ar.edu.itba.paw.models.VerifyRequestModel;
+import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.PropertyResolver;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
@@ -30,11 +34,11 @@ public class UserDaoImpl implements UserDao {
     private final SimpleJdbcInsert insertUser;
     private final SimpleJdbcInsert insertMailVerificationRequest;
     private final JdbcTemplate jdbcTemplate;
-    private final PropertyResolver propertyResolver;
+
 
 
     @Autowired
-    public UserDaoImpl(final DataSource dataSource, PropertyResolver propertyResolver) {
+    public UserDaoImpl(final DataSource dataSource) {
         jdbcTemplate = new JdbcTemplate(dataSource);
         insertUser = new SimpleJdbcInsert(jdbcTemplate)
                 .withTableName("user_accounts");
@@ -42,17 +46,15 @@ public class UserDaoImpl implements UserDao {
 
         insertMailVerificationRequest = new SimpleJdbcInsert(jdbcTemplate)
                 .withTableName("mail_verification_requests");
-                //usingGeneratedKeyColumns("verification_code");
+
                 //.usingColumns("u_id", "expires_at");
 
-        this.propertyResolver = propertyResolver;
+
     }
 
     //Should receive all fields (password... y toda la bola)
     @Override
     public Optional<User> create(final String username, final String password, String language, String firstName, String lastName) {
-
-        /// TODO USAR EL INSERT USER QUE USA LA CLAVE DE LA DB EN VEZ DE UNA QUE CREO EN JAVA
 
         // Generate UUID in Java code instead of relying on database
         UUID userId = UUID.randomUUID();
@@ -122,7 +124,7 @@ public class UserDaoImpl implements UserDao {
         return jdbcTemplate.query(sql, new Object[]{email}, PersistanceUtils.USER_MAPPER).stream().findFirst();
     }
 
-    /// TODO yo aca le estoy poniendo el is_verified en true xq se supone que te mandaron
+    /// yo aca le estoy poniendo el is_verified en true xq se supone que te mandaron
     /// un mail y vas a registrar el usuario desde ese mail. asi que ya deberias estar verified
     @Override
     public Optional<User> createInvitedUser( String email) {
@@ -184,14 +186,7 @@ public class UserDaoImpl implements UserDao {
     @Override
     public boolean updateUserDetails(UUID id, String password, String firstName, String lastName) {
         String sql = "UPDATE user_accounts SET password = ?, firstname = ?, lastname = ? WHERE u_id = ?";
-
-        try {
-            jdbcTemplate.update(sql,password, firstName,lastName,id);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
-
+        return jdbcTemplate.update(sql,password, firstName,lastName,id) == 1;
     }
 
     // Update sin password
@@ -199,7 +194,7 @@ public class UserDaoImpl implements UserDao {
     public boolean updateUserDetailsWithoutPassword(UUID id,
                                                  String firstName,
                                                  String lastName,
-                                                 String u_language) {
+                                                 String uLanguage) {
 
         final String sql =
                 "UPDATE user_accounts " +
@@ -208,18 +203,12 @@ public class UserDaoImpl implements UserDao {
 
         LOGGER.info("Changing details for user {}", id);
 
-        try {
-            jdbcTemplate.update(sql,
-                    firstName,
-                    lastName,
-                    u_language,
-                    id);
-            return true;
-        }
-        catch (Exception e){
-            return false;
-        }
 
+        return jdbcTemplate.update(sql,
+                firstName,
+                lastName,
+                uLanguage,
+                id) == 1;
 
     }
 
@@ -231,71 +220,52 @@ public class UserDaoImpl implements UserDao {
 
     public String getLanguage(UUID id) {
         String sql = "SELECT u_language FROM user_accounts WHERE u_id = ?";
-        String userLanguage = jdbcTemplate.queryForObject(sql, new Object[]{id}, String.class);
-        return userLanguage;
+        return jdbcTemplate.queryForObject(sql, new Object[]{id}, String.class);
     }
 
-    /// TODO hacer generico y que devuelva optional
     @Override
-    public UserStats getFootballStatsByUserId(UUID id){
-        String sql = "SELECT " +
-                "goals AS total_goals, " +
-                "assists AS total_assists, " +
-                "(wins + defeats) AS total_matches, " +
-                "yellow_cards, " +
-                "red_cards, " +
-                "winrate AS win_rate, " +
-                "minutes_played AS total_minutes " +
+    public Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport) {
+        SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sport);
+        String sql =String.format("SELECT * FROM %s WHERE u_id = ?",helper.getProfileStatsTableName());
+        return jdbcTemplate.query(sql,
+                ps -> ps.setObject(1, id),
+                (rs, rowNum) -> helper.getProfileStats().mapRow(rs, rowNum)).stream().findFirst();
+
+    }
+
+    /// TODO ver donde se usa y usar la generica
+    @Override
+    public Optional<ProfileFootballStats> getFootballStatsByUserId(UUID id){
+        String sql = "SELECT * " +
                 "FROM user_futbol_stats " +
                 "WHERE u_id = ?";
         try {
-            return jdbcTemplate.queryForObject(sql, new Object[]{id}, PersistanceUtils.FOOTBALL_STAT_ROW_MAPPER);
+            return Optional.ofNullable(jdbcTemplate.queryForObject(sql, new Object[]{id}, PersistanceUtils.FOOTBALL_STAT_ROW_MAPPER));
         } catch (EmptyResultDataAccessException e) {
-            return null;
+            return Optional.empty();
         }
     }
 
-    /// TODO hacer generico y que devuelva optional
-    public UserTennisStats getTennisStatsByUserId(UUID id) {
-        String sql = "SELECT " +
-                "SUM(COALESCE(ets.set_1_games_won, 0) + COALESCE(ets.set_2_games_won, 0) + COALESCE(ets.set_3_games_won, 0) + COALESCE(ets.set_4_games_won, 0) + COALESCE(ets.set_5_games_won, 0)) AS total_games_won, " +
-                "SUM(COALESCE(opp.set_1_games_won, 0) + COALESCE(opp.set_2_games_won, 0) + COALESCE(opp.set_3_games_won, 0) + COALESCE(opp.set_4_games_won, 0) + COALESCE(opp.set_5_games_won, 0)) AS total_games_lost, " +
-                "SUM(ets.aces) AS total_aces, " +
-                "SUM(ets.double_faults) AS total_double_faults, " +
-                "COUNT(*) AS total_matches, " +
-                "SUM(" +
-                "  (COALESCE(ets.set_1_games_won, -1) > COALESCE(opp.set_1_games_won, -1))::int + " +
-                "  (COALESCE(ets.set_2_games_won, -1) > COALESCE(opp.set_2_games_won, -1))::int + " +
-                "  (COALESCE(ets.set_3_games_won, -1) > COALESCE(opp.set_3_games_won, -1))::int + " +
-                "  (COALESCE(ets.set_4_games_won, -1) > COALESCE(opp.set_4_games_won, -1))::int + " +
-                "  (COALESCE(ets.set_5_games_won, -1) > COALESCE(opp.set_5_games_won, -1))::int " +
-                ") AS total_sets_won, " +
-                "SUM(" +
-                "  (COALESCE(opp.set_1_games_won, -1) > COALESCE(ets.set_1_games_won, -1))::int + " +
-                "  (COALESCE(opp.set_2_games_won, -1) > COALESCE(ets.set_2_games_won, -1))::int + " +
-                "  (COALESCE(opp.set_3_games_won, -1) > COALESCE(ets.set_3_games_won, -1))::int + " +
-                "  (COALESCE(opp.set_4_games_won, -1) > COALESCE(ets.set_4_games_won, -1))::int + " +
-                "  (COALESCE(opp.set_5_games_won, -1) > COALESCE(ets.set_5_games_won, -1))::int " +
-                ") AS total_sets_lost, " +
-                "SUM(CASE WHEN ets.team = es.win_team THEN 1 ELSE 0 END) AS wins, " +
-                "SUM(CASE WHEN ets.team <> es.win_team THEN 1 ELSE 0 END) AS defeats, " +
-                "ROUND(CASE WHEN COUNT(*) = 0 THEN 0 ELSE 100.0 * SUM(CASE WHEN ets.team = es.win_team THEN 1 ELSE 0 END) / COUNT(*) END, 2) AS win_rate " +
-                "FROM event_tennis_stats ets " +
-                "JOIN event_sport es ON ets.ev_id = es.ev_id " +
-                "JOIN event_tennis_stats opp ON ets.ev_id = opp.ev_id AND ets.u_id <> opp.u_id " +
-                "WHERE ets.u_id = ? AND es.finished = true AND ets.team != 0";
+    /// TODO ver donde se usa y usar la generica
+    @Override
+    public Optional<ProfileTennisStats> getTennisStatsByUserId(UUID id) {
+        String sql = "SELECT * FROM user_tennis_stats WHERE u_id = ?";
         try {
-            return jdbcTemplate.queryForObject(sql, new Object[]{id}, PersistanceUtils.TENNIS_STAT_ROW_MAPPER);
+            return Optional.ofNullable(jdbcTemplate.queryForObject(sql, new Object[]{id}, PersistanceUtils.TENNIS_STAT_ROW_MAPPER));
         } catch (EmptyResultDataAccessException e) {
-            return null;
+            return Optional.empty();
         }
     }
 
+    /// TODO te puede tirar nullPointer. yo personalmente prefiero que la funcion
+    /// devuelva Integer y chequear si es null
     @Override
     public int getMyTotalSessions(UUID id) {
         String sql = "SELECT COUNT(*) FROM users_per_session WHERE u_id = ?";
         return jdbcTemplate.queryForObject(sql, new Object[]{id}, Integer.class);
     }
+
+    /// TODO nombre de la funcion no se me hace muy claro que devuelve int.
     @Override
     public int getMyTotalEvents(UUID id) {
         String sql = "SELECT COUNT(*) FROM (" +
