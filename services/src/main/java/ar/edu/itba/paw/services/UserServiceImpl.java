@@ -5,8 +5,8 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.exceptions.InvalidRequestId;
 import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
-import ar.edu.itba.paw.models.UserStats;
-import ar.edu.itba.paw.models.UserTennisStats;
+import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.models.profile.ProfileStats;
 import ar.edu.itba.paw.models.VerifyRequestModel;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import ar.edu.itba.paw.interfaces.UserService;
@@ -22,8 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
 import javax.servlet.http.HttpServletRequest;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -76,7 +74,7 @@ public class UserServiceImpl implements UserService {
             throw new RuntimeException("Error creating user");
         }
 
-        VerifyRequestModel requestId = userDao.createVerificationRequest(u.get().getU_id());
+        VerifyRequestModel requestId = userDao.createVerificationRequest(u.get().getuId());
         UUID requestIdUUID = requestId.getRequestId();
 
         mailService.sendVerifyUserEmail(username, requestIdUUID, locale);
@@ -113,10 +111,10 @@ public class UserServiceImpl implements UserService {
 
         User existingUser = user.get();
         String userMail = existingUser.getMail();
-        String userLanguage = existingUser.getU_language();
+        String userLanguage = existingUser.getuLanguage();
         Locale locale = Locale.forLanguageTag(userLanguage);
 
-        Optional<VerifyRequestModel> existingRequest = userDao.getVerificationRequest(existingUser.getU_id());
+        Optional<VerifyRequestModel> existingRequest = userDao.getVerificationRequest(existingUser.getuId());
         UUID requestId;
 
         /// TODO considerando que createVerificationRequest borra la que ya habia si es que existe
@@ -124,14 +122,14 @@ public class UserServiceImpl implements UserService {
         if (existingRequest.isPresent()) {
             if(existingRequest.get().isExpired()){
                 userDao.deleteVerificationRequest(existingRequest.get().getRequestId());
-                VerifyRequestModel newRequest = userDao.createVerificationRequest(existingUser.getU_id());
+                VerifyRequestModel newRequest = userDao.createVerificationRequest(existingUser.getuId());
                 requestId = newRequest.getRequestId();
             }
             else{
                 requestId = existingRequest.get().getRequestId();
             }
         } else {
-            VerifyRequestModel newRequest = userDao.createVerificationRequest(existingUser.getU_id());
+            VerifyRequestModel newRequest = userDao.createVerificationRequest(existingUser.getuId());
             requestId = newRequest.getRequestId();
         }
 
@@ -288,7 +286,7 @@ public class UserServiceImpl implements UserService {
     public boolean updatePassword(String password, String repeatPassword, UUID requestId) {
         User user = findUserByRequestId(requestId);
         if (password.equals(repeatPassword)) {
-            updatePassword(user.getU_id(), password);
+            updatePassword(user.getuId(), password);
             deleteTokenPasswordChange(requestId);
             return true;
         }
@@ -326,14 +324,14 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public UserStats getFootballStatsByUserId(UUID id){
-        return userDao.getFootballStatsByUserId(id);
+    public Optional<ProfileStats> getFootballStatsByUserId(UUID id){
+        return userDao.getProfileStatsByUserId(id, Sports.FOOTBALL);
     }
 
     @Override
     @Transactional
-    public UserTennisStats getTennisStatsByUserId(UUID id){
-        return userDao.getTennisStatsByUserId(id);
+    public Optional<ProfileStats> getTennisStatsByUserId(UUID id){
+        return userDao.getProfileStatsByUserId(id,Sports.TENNIS);
     }
 
     @Override
@@ -355,11 +353,12 @@ public class UserServiceImpl implements UserService {
         User users = userDao.findByEmail(email).orElseThrow(() -> new UserNotFoundException(email));
 
         UUID id;
-        id = users.getU_id();
+        id = users.getuId();
 
         String userMail = users.getMail();
 
-        Locale locale = Locale.forLanguageTag(users.getU_language());
+        String userLanguage = users.getuLanguage();
+        Locale locale = Locale.forLanguageTag(userLanguage);
 
         VerifyRequestModel requestId = userDao.createVerificationRequest(id);
 

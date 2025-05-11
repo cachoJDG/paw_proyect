@@ -8,7 +8,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -16,8 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.ModelAndView;
 
-import java.io.File;
-import java.util.Arrays;
+import java.util.Optional;
 import java.util.UUID;
 
 @Controller
@@ -51,13 +49,13 @@ public class ImageController {
     @RequestMapping(path = "/session/{sessionId}", method = RequestMethod.GET)
     public ResponseEntity<byte[]> getSessionImage(@PathVariable("sessionId") final long sessionId) {
 
-        final byte[] imageBytes = imageService.getSessionImage(sessionId);
-        if (imageBytes == null) {
+        final Optional<byte[]> imageBytes = imageService.getSessionImage(sessionId);
+        if (imageBytes.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.IMAGE_JPEG);
-        return new ResponseEntity<>(imageBytes, headers, HttpStatus.OK);
+        return new ResponseEntity<>(imageBytes.get(), headers, HttpStatus.OK);
     }
 
     @RequestMapping(path = "/profile/{userId}", method = RequestMethod.POST)
@@ -69,13 +67,13 @@ public class ImageController {
 
     @RequestMapping(path = "/profile/{userId}", method = RequestMethod.GET)
     public ResponseEntity<byte[]> getUserImage(@PathVariable("userId") final UUID userId) {
-        final byte[] imageBytes = imageService.getUserImage(userId);
-        if (imageBytes == null) {
+        final Optional<byte[]> imageBytes = imageService.getUserImage(userId);
+        if (imageBytes.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.IMAGE_JPEG);
-        return new ResponseEntity<>(imageBytes, headers, HttpStatus.OK);
+        return new ResponseEntity<>(imageBytes.get(), headers, HttpStatus.OK);
     }
 
     /// TODO alguien aca puse un try catch, pero no se xq esto podria explotar. hay que chequear
@@ -93,13 +91,13 @@ public class ImageController {
     public ResponseEntity<byte[]> getUserProfileImage(@PathVariable("userId") final UUID userId) {
         try {
 
-            final byte[] imageBytes = imageService.getProfileImage(userId);
-            if (imageBytes == null) {
+            final Optional<byte[]> imageBytes = imageService.getProfileImage(userId);
+            if (imageBytes.isEmpty()) {
                 return ResponseEntity.notFound().build();
             }
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.IMAGE_JPEG);
-            return new ResponseEntity<>(imageBytes, headers, HttpStatus.OK);
+            return new ResponseEntity<>(imageBytes.get(), headers, HttpStatus.OK);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
         }

@@ -1,8 +1,10 @@
 package ar.edu.itba.paw.persistenceinterface;
 
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserStats;
-import ar.edu.itba.paw.models.UserTennisStats;
+import ar.edu.itba.paw.models.profile.ProfileFootballStats;
+import ar.edu.itba.paw.models.profile.ProfileStats;
+import ar.edu.itba.paw.models.profile.ProfileTennisStats;
 import ar.edu.itba.paw.models.VerifyRequestModel;
 
 import java.util.List;
@@ -41,11 +43,14 @@ public interface UserDao {
 
     String getLanguage(UUID id);
 
-    @Deprecated
-    UserStats getFootballStatsByUserId(UUID id);
+
+    Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport);
 
     @Deprecated
-    UserTennisStats getTennisStatsByUserId(UUID id);
+    Optional<ProfileFootballStats> getFootballStatsByUserId(UUID id);
+
+    @Deprecated
+    Optional<ProfileTennisStats> getTennisStatsByUserId(UUID id);
 
     int getMyTotalSessions(UUID id);
 

@@ -34,6 +34,10 @@
     outline: none;
 }
 
+.uk-select-correction{
+    padding-left: 40px !important;
+}
+
 .uk-button:hover {
     background-color: #274690 !important;
     color: white!important;

@@ -239,22 +239,23 @@
 
                                             <!-- Tab Details Content -->
 
-                                            <!-- Tab Details Content - Diseño mejorado -->
-                                            <li>
-                                                <div class="uk-flex uk-flex-row uk-flex-between">
-                                                    <div class="uk-width-2-3 uk-margin-right">
-                                                        <!-- Tarjeta de información del grupo -->
-                                                        <div
-                                                            class="uk-card uk-card-default uk-border-rounded uk-box-shadow-small">
-                                                            <!-- Cabecera de la tarjeta -->
-                                                            <div class="uk-card-header uk-background-muted">
-                                                                <h2
-                                                                    class="uk-card-title uk-margin-remove text-primary-color">
-                                                                    <span uk-icon="icon: info; ratio: 1.2"
-                                                                        class="uk-margin-small-right"></span>
-                                                                    <spring:message code="session.details.title" />
-                                                                </h2>
-                                                            </div>
+        <!-- Tab Details Content - Diseño mejorado -->
+        <li>
+            <div class="uk-flex uk-flex-row uk-flex-between">
+                <div class="uk-width-2-3 uk-margin-right">
+                    <!-- Tarjeta de información del grupo -->
+                    <div class="uk-card uk-card-default uk-border-rounded uk-box-shadow-small">
+                        <!-- Cabecera de la tarjeta -->
+                        <div class="uk-card-header uk-background-muted">
+                            <c:if test="${isCreator}">
+                                <a href="${pageContext.request.contextPath}/session/${sessionId}/edit" class="uk-button uk-button-default uk-button-small uk-float-right">
+                                    <span uk-icon="icon: pencil"></span></a>
+                            </c:if>
+                            <h2 class="uk-card-title uk-margin-remove text-primary-color">
+                                <span uk-icon="icon: info; ratio: 1.2" class="uk-margin-small-right"></span>
+                                <spring:message code="session.details.title"/>
+                            </h2>
+                        </div>
 
                                                             <!-- Contenido principal -->
                                                             <div class="uk-card-body">
@@ -405,7 +406,7 @@
                                                                             class="uk-card uk-card-default uk-card-small uk-card-body uk-flex uk-flex-middle uk-flex-between">
                                                                             <div
                                                                                 class="uk-flex uk-flex-middle uk-width-expand">
-                                                                                <img src="<c:url value='/images/users/${user.u_id}'/>"
+                                                                                <img src="<c:url value='/images/users/${user.uId}'/>"
                                                                                     alt="Usuario"
                                                                                     class="uk-border-circle uk-margin-small-right"
                                                                                     width="40" height="40"
@@ -433,7 +434,7 @@
                                                                                     <button
                                                                                         class="uk-button uk-button-danger uk-button-small remove-user-btn"
                                                                                         data-email="${user.mail}"
-                                                                                        data-userid="${user.u_id}"
+                                                                                        data-userid="${user.uId}"
                                                                                         data-sessionid="${sessionId}"
                                                                                         data-eventid="${eventId}"
                                                                                         title="Eliminar">
@@ -669,7 +670,7 @@
                                                                                 <div class="uk-width-auto">
                                                                                     <img class="uk-border-circle"
                                                                                         width="50" height="50"
-                                                                                        src="${pageContext.request.contextPath}/images/users/${invitation.u_id}"
+                                                                                        src="${pageContext.request.contextPath}/images/users/${invitation.uId}"
                                                                                         alt="Avatar"
                                                                                         onerror="this.src='${pageContext.request.contextPath}/images/logo.png'">
                                                                                 </div>
@@ -694,7 +695,7 @@
                                                                                         class="uk-display-inline">
                                                                                         <input type="hidden"
                                                                                             name="userId"
-                                                                                            value="${invitation.u_id}">
+                                                                                            value="${invitation.uId}">
                                                                                         <button type="submit"
                                                                                             class="uk-button uk-button-small uk-button-primary primary-color primary-color-hover on-primary-color">
                                                                                             <span
@@ -708,7 +709,7 @@
                                                                                         class="uk-display-inline">
                                                                                         <input type="hidden"
                                                                                             name="userId"
-                                                                                            value="${invitation.u_id}">
+                                                                                            value="${invitation.uId}">
                                                                                         <button type="submit"
                                                                                             class="uk-button uk-button-small uk-button-danger">
                                                                                             <span

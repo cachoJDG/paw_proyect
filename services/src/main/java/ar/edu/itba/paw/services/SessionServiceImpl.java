@@ -5,6 +5,10 @@ import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.models.session.SessionDetails;
+import ar.edu.itba.paw.models.session.SessionStats;
+import ar.edu.itba.paw.models.session.UserWithSessionStats;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
@@ -43,7 +47,7 @@ public class SessionServiceImpl implements SessionService {
         User u = userService.findUserByUsername(email);
 
         // 2) Delego al joinSession existente
-        return joinSession(u.getU_id(), sessionId);
+        return joinSession(u.getuId(), sessionId);
     }
 
 
@@ -233,6 +237,16 @@ public class SessionServiceImpl implements SessionService {
         LOGGER.info("USER {} BEING DELETED FROM SESSION WITH ID {}", userId, sessionId);
         sendMailToKickedMember(userId, sessionId);
         sessionDao.deleteUserFromSession(userId, sessionId);
+    }
+
+    @Override
+    @Transactional
+    public void updateSession(long sessionId, String description, String location, int max_players, String groupName) {
+
+        if(findByIdOptional(sessionId).isEmpty()){
+            throw new SessionNotFoundException("SESSION NOT FOUND");
+        }
+        sessionDao.updateSession(sessionId, description, location, max_players, groupName);
     }
 
 }

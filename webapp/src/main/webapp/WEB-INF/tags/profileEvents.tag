@@ -1,7 +1,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
-<%@ attribute name="event" type="ar.edu.itba.paw.models.Events" %>
+<%@ attribute name="event" type="ar.edu.itba.paw.models.event.Events" %>
 <%@ attribute name="type" type="java.lang.String" %>
 
 <div class="event-card-header">

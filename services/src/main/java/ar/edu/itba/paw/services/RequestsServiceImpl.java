@@ -3,9 +3,8 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.SessionRequestNotExistsException;
-import ar.edu.itba.paw.models.Session;
+import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
 import org.slf4j.Logger;
@@ -62,7 +61,7 @@ public class RequestsServiceImpl implements RequestsService {
         User user = userDao.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         String userMail = user.getMail();
-        Locale locale = Locale.forLanguageTag(creator.getU_language());
+        Locale locale = Locale.forLanguageTag(creator.getuLanguage());
         mailService.sendSessionRequestEmail(creatorMail, groupName, userMail, sessionId, locale);
     }
 
@@ -79,7 +78,7 @@ public class RequestsServiceImpl implements RequestsService {
         String sport = sessionService.getSessionSport(sessionId);
         String location = sessionService.findSessionById(sessionId).getLocation();
         int maxPlayers = sessionService.getSessionMaxPlayers(sessionId);
-        Locale locale = Locale.forLanguageTag(user.getU_language());
+        Locale locale = Locale.forLanguageTag(user.getuLanguage());
         mailService.sendAcceptedRequestEmail(userMail, groupName, creatorMail, sport, location, maxPlayers, sessionId, locale);
     }
 
@@ -92,7 +91,7 @@ public class RequestsServiceImpl implements RequestsService {
         User user = userDao.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         String userMail = user.getMail();
-        Locale locale = Locale.forLanguageTag(user.getU_language());
+        Locale locale = Locale.forLanguageTag(user.getuLanguage());
         mailService.sendRejectedRequestEmail(userMail, groupName, creatorMail, locale);
     }
 

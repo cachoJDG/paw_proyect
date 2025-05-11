@@ -1,15 +1,18 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.persistence.helper.FootballDatabaseHelper;
-import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
-import ar.edu.itba.paw.persistence.helper.TennisDatabaseHelper;
+import ar.edu.itba.paw.models.event.Events;
+import ar.edu.itba.paw.models.event.FootballEventStat;
+import ar.edu.itba.paw.models.event.TennisEventStat;
+import ar.edu.itba.paw.models.event.UserWithEventStats;
+import ar.edu.itba.paw.models.profile.ProfileFootballStats;
+import ar.edu.itba.paw.models.profile.ProfileTennisStats;
+import ar.edu.itba.paw.models.session.*;
 import org.springframework.jdbc.core.RowMapper;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.EnumMap;
 import java.util.UUID;
 
 public final class PersistanceUtils {
@@ -107,8 +110,15 @@ public final class PersistanceUtils {
                 rs.getInt("double_faults"),
                 rs.getInt("team")
         );
-
     }
+
+    public static ProfileFootballStats getProfileFootballStatsFromRs(ResultSet rs, int rowNum) throws SQLException {
+        return FOOTBALL_STAT_ROW_MAPPER.mapRow(rs, rowNum);
+    }
+    public static ProfileTennisStats getProfileTennisStatsFromRs(ResultSet rs, int rowNum) throws SQLException {
+        return TENNIS_STAT_ROW_MAPPER.mapRow(rs, rowNum);
+    }
+
     public static final RowMapper<SessionStats> SESSION_STATS_MAPPER = (rs, rowNum) -> {
         return new SessionStats(
                 rs.getLong("s_id"),
@@ -116,11 +126,11 @@ public final class PersistanceUtils {
                 rs.getInt("participations"),
                 rs.getInt("wins"),
                 rs.getInt("defeats"),
-                rs.getInt("winrate")
+                rs.getInt("win_rate")
         );
     };
 
-    public static final RowMapper<SessionFootballStats> SESSION_FOOTBALL_STATS_ROW_MAPPER = (rs,rowNum) -> {
+    public static final RowMapper<SessionFootballStats> SESSION_FOOTBALL_STATS_ROW_MAPPER = (rs, rowNum) -> {
         return new SessionFootballStats(
                 rs.getInt("goals"),
                 rs.getInt("assists"),
@@ -131,7 +141,7 @@ public final class PersistanceUtils {
                 rs.getObject("u_id", UUID.class),
                 rs.getInt("wins"),
                 rs.getInt("defeats"),
-                rs.getDouble("winrate"),
+                rs.getDouble("win_rate"),
                 rs.getInt("participations")
         );
     };
@@ -148,31 +158,38 @@ public final class PersistanceUtils {
                 rs.getObject("u_id", UUID.class),
                 rs.getInt("wins"),
                 rs.getInt("defeats"),
-                rs.getDouble("winrate"),
+                rs.getDouble("win_rate"),
                 rs.getInt("participations")
         );
     };
 
-    public static final RowMapper<UserStats> FOOTBALL_STAT_ROW_MAPPER = (rs, rowNum) -> {
-        UserStats stat = new UserStats();
-        stat.setGoals(rs.getInt("total_goals"));
-        stat.setAssists(rs.getInt("total_assists"));
-        stat.setMinutesPlayed(rs.getInt("total_minutes"));
-        stat.setTotalMatches(rs.getInt("total_matches"));
-        stat.setWinRate(rs.getLong("win_rate"));
-        return stat;
+    public static final RowMapper<ProfileFootballStats> FOOTBALL_STAT_ROW_MAPPER = (rs, rowNum) -> {
+        return new ProfileFootballStats(
+                rs.getInt("total_matches"),
+                rs.getFloat("win_rate"),
+                rs.getInt("wins"),
+                rs.getInt("defeats"),
+                rs.getInt("goals"),
+                rs.getInt("assists"),
+                rs.getInt("yellow_cards"),
+                rs.getInt("red_cards"),
+                rs.getInt("minutes_played"
+        ));
     };
 
-    public static final RowMapper<UserTennisStats> TENNIS_STAT_ROW_MAPPER = (rs, rowNum) -> {
-        UserTennisStats stat = new UserTennisStats();
-        stat.setGoals(rs.getInt("total_games_won"));
-        stat.setAssists(rs.getInt("total_games_lost"));
-        stat.setTotalMatches(rs.getInt("total_matches"));
-        stat.setWinRate(rs.getLong("win_rate"));
-        stat.setMinutesPlayed(rs.getInt("total_sets_lost")+rs.getInt("total_sets_won"));
-        stat.setAces(rs.getInt("total_aces"));
-        stat.setDoubleFaults(rs.getInt("total_double_faults"));
-        return stat;
+    public static final RowMapper<ProfileTennisStats> TENNIS_STAT_ROW_MAPPER = (rs, rowNum) -> {
+        return new ProfileTennisStats(
+                rs.getInt("total_matches"),
+                rs.getFloat("win_rate"),
+                rs.getInt("wins"),
+                rs.getInt("defeats"),
+                rs.getInt("total_aces"),
+                rs.getInt("total_double_faults"),
+                rs.getInt("total_games_won"),
+                rs.getInt("total_games_lost"),
+                rs.getInt("total_sets_won"),
+                rs.getInt("total_sets_lost")
+        );
     };
 
 
@@ -187,11 +204,11 @@ public final class PersistanceUtils {
     public static UserWithSessionStats<SessionStats> getSessionStatsWithUser(ResultSet rs, int rw) throws SQLException {
         return new UserWithSessionStats<SessionStats>(USER_MAPPER.mapRow(rs, rw),SESSION_STATS_MAPPER.mapRow(rs, rw));
     }
-    public static UserWithStats<FootballEventStat> getFootballEventStatWithUser(ResultSet rs, int rw) throws SQLException {
-        return new UserWithStats<FootballEventStat>(USER_MAPPER.mapRow(rs, rw), getFootballEventFromRs(rs,rw));
+    public static UserWithEventStats<FootballEventStat> getFootballEventStatWithUser(ResultSet rs, int rw) throws SQLException {
+        return new UserWithEventStats<FootballEventStat>(USER_MAPPER.mapRow(rs, rw), getFootballEventFromRs(rs,rw));
     }
-    public static UserWithStats<TennisEventStat> getTennisEventStatWithUser(ResultSet rs, int rw) throws SQLException {
-        return new UserWithStats<TennisEventStat>(USER_MAPPER.mapRow(rs, rw), getTennisMatchFromRs(rs,rw));
+    public static UserWithEventStats<TennisEventStat> getTennisEventStatWithUser(ResultSet rs, int rw) throws SQLException {
+        return new UserWithEventStats<TennisEventStat>(USER_MAPPER.mapRow(rs, rw), getTennisMatchFromRs(rs,rw));
     }
     public static SessionFootballStats getSessionFootballStatsFromRs(ResultSet rs, int rw) throws SQLException {
         return SESSION_FOOTBALL_STATS_ROW_MAPPER.mapRow(rs, rw);

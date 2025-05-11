@@ -3,7 +3,6 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.VerifyRequestModel;
 import ar.edu.itba.paw.persistence.config.TestConfig;
-import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -257,7 +256,7 @@ public class UserDaoImplTest {
         assertEquals(USERNAME,    updated.getMail());
         assertEquals(NEW_PASS,    updated.getPassword());
         assertEquals(0,           updated.getImageId());
-        assertEquals(LANGUAGE,    updated.getU_language());
+        assertEquals(LANGUAGE,    updated.getuLanguage());
         assertFalse(updated.isGuest());
         assertTrue(updated.isVerified());
     }

@@ -76,7 +76,7 @@
                 <div id="profile-avatar" class="profile-avatar">
                     <c:choose>
                         <c:when test="${user.imageId > 0}">
-                            <img src="${pageContext.request.contextPath}/images/users/${user.u_id}"
+                            <img src="${pageContext.request.contextPath}/images/users/${user.uId}"
                                  alt="Profile Image" class="profile-image" />
                             <div class="profile-initial" style="display: none;"></div>
                         </c:when>
@@ -99,7 +99,7 @@
                 </div>
             </div>
             <form method="POST"
-                  action="${pageContext.request.contextPath}/images/users/${user.u_id}"
+                  action="${pageContext.request.contextPath}/images/users/${user.uId}"
                   enctype="multipart/form-data" class="image-upload-form">
                 <input type="file" name="image" id="profileImageUpload"
                        onchange="this.form.submit();" accept="image/*" />
@@ -120,8 +120,8 @@
         </div>
     </div>
 
-    <c:url value="/profile/${user.u_id}/password" var="passwordPath" />
-    <c:url value="/profile/${user.u_id}/details" var="detailsPath" />
+    <c:url value="/profile/${user.uId}/password" var="passwordPath" />
+    <c:url value="/profile/${user.uId}/details" var="detailsPath" />
 
     <!-- Tabs -->
     <!-- main tabs: profile / stats / events -->
@@ -253,8 +253,26 @@
                                         </div>
                                         <div>
                                             <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="profile.eventswonlost"/></h5>
+                                                <p class="stat-value" id="football-events-winloss"><c:out value="${FootballEvents.wins}"/>/<c:out value="${FootballEvents.losses}"/></p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="stat-card">
                                                 <h5 class="stat-title"><spring:message code="session.stats.winrate"/></h5>
                                                 <p class="stat-value" id="football-winrate"><c:out value="${FootballEvents.winRate}"/></p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="session.stats.yellow_card"/></h5>
+                                                <p class="stat-value" id="football-yellow-cards"><c:out value="${FootballEvents.yellowCards}"/></p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="session.stats.red_cards"/></h5>
+                                                <p class="stat-value" id="football-red-cards"><c:out value="${FootballEvents.redCards}"/></p>
                                             </div>
                                         </div>
                                     </div>
@@ -288,7 +306,7 @@
                                         <div>
                                             <div class="stat-card">
                                                 <h5 class="stat-title"><spring:message code="profile.gameswonlost"/></h5>
-                                                <p class="stat-value" id="tennis-winloss"><c:out value="${TennisEvents.goals}"/>/<c:out value="${TennisEvents.assists}"/></p>
+                                                <p class="stat-value" id="tennis-games-winloss"><c:out value="${TennisEvents.gamesWon}"/>/<c:out value="${TennisEvents.gamesLost}"/></p>
                                             </div>
                                         </div>
                                         <div>
@@ -299,24 +317,28 @@
                                         </div>
                                         <div>
                                             <div class="stat-card">
+                                                <h5 class="stat-title"><spring:message code="profile.eventswonlost"/></h5>
+                                                <p class="stat-value" id="tennis-events-winloss"><c:out value="${TennisEvents.wins}"/>/<c:out value="${TennisEvents.losses}"/></p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div class="stat-card">
                                                 <h5 class="stat-title"><spring:message code="session.stats.winrate"/></h5>
                                                 <p class="stat-value" id="tennis-winrate"><c:out value="${TennisEvents.winRate}"/>%</p>
                                             </div>
                                         </div>
                                     </div>
-
-                                    <!-- Additional Tennis Stats -->
                                     <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@s uk-margin-medium-top" uk-grid>
                                         <div>
                                             <div class="stat-card">
-                                                <h5 class="stat-title"><spring:message code="profile.totalSetsPlayed"/></h5>
-                                                <p class="stat-value" id="tennis-duration"><c:out value="${TennisEvents.minutesPlayed}"/></p>
+                                                <h5 class="stat-title"><spring:message code="profile.setswonlost"/></h5>
+                                                <p class="stat-value" id="tennis-sets-winloss"><c:out value="${TennisEvents.setsWon}"/>/<c:out value="${TennisEvents.setsLost}"/></p>
                                             </div>
                                         </div>
                                         <div>
                                             <div class="stat-card">
                                                 <h5 class="stat-title"><spring:message code="session.stats.doubleFaults"/></h5>
-                                                <p class="stat-value" id="tennis-tournaments"><c:out value="${TennisEvents.doubleFaults}"/></p>
+                                                <p class="stat-value" id="tennis-double-faults"><c:out value="${TennisEvents.doubleFaults}"/></p>
                                             </div>
                                         </div>
                                     </div>
@@ -368,7 +390,7 @@
                                 <div class="uk-flex uk-flex-center uk-margin-large-top">
                                     <ul class="uk-pagination">
                                         <li class="${currentPageUpcoming <= 1 ? 'uk-disabled':''}">
-                                            <c:url var="prevU" value="/profile/${user.u_id}">
+                                            <c:url var="prevU" value="/profile/${user.uId}">
                                                 <c:param name="pageUpcoming" value="${currentPageUpcoming-1}"/>
                                                 <c:param name="pagePast"     value="${currentPagePast}"/>
                                                 <c:param name="pageSize"     value="${pageSize}"/>
@@ -378,7 +400,7 @@
                                             <a href="${prevU}" uk-pagination-previous></a>
                                         </li>
                                         <li class="${upcomingEvents.size() lt pageSize ? 'uk-disabled':''}">
-                                            <c:url var="nextU" value="/profile/${user.u_id}">
+                                            <c:url var="nextU" value="/profile/${user.uId}">
                                                 <c:param name="pageUpcoming" value="${currentPageUpcoming+1}"/>
                                                 <c:param name="pagePast"     value="${currentPagePast}"/>
                                                 <c:param name="pageSize"     value="${pageSize}"/>
@@ -411,7 +433,7 @@
                                 <div class="uk-flex uk-flex-center uk-margin-large-top">
                                     <ul class="uk-pagination">
                                         <li class="${currentPagePast <= 1 ? 'uk-disabled':''}">
-                                            <c:url var="prevP" value="/profile/${user.u_id}">
+                                            <c:url var="prevP" value="/profile/${user.uId}">
                                                 <c:param name="pageUpcoming" value="${currentPageUpcoming}"/>
                                                 <c:param name="pagePast"     value="${currentPagePast-1}"/>
                                                 <c:param name="pageSize"     value="${pageSize}"/>
@@ -421,7 +443,7 @@
                                             <a href="${prevP}" uk-pagination-previous></a>
                                         </li>
                                         <li class="${pastEvents.size() lt pageSize ? 'uk-disabled':''}">
-                                            <c:url var="nextP" value="/profile/${user.u_id}">
+                                            <c:url var="nextP" value="/profile/${user.uId}">
                                                 <c:param name="pageUpcoming" value="${currentPageUpcoming}"/>
                                                 <c:param name="pagePast"     value="${currentPagePast+1}"/>
                                                 <c:param name="pageSize"     value="${pageSize}"/>
@@ -453,7 +475,7 @@
                                 <div class="uk-flex uk-flex-center uk-margin-large-top">
                                     <ul class="uk-pagination">
                                         <li class="${currentPageUploaded <= 1 ? 'uk-disabled':''}">
-                                            <c:url var="prevUpl" value="/profile/${user.u_id}">
+                                            <c:url var="prevUpl" value="/profile/${user.uId}">
                                                 <c:param name="pageUpcoming"  value="${currentPageUpcoming}"/>
                                                 <c:param name="pagePast"      value="${currentPagePast}"/>
                                                 <c:param name="pageUploaded"  value="${currentPageUploaded - 1}"/>
@@ -464,7 +486,7 @@
                                             <a href="${prevUpl}" uk-pagination-previous></a>
                                         </li>
                                         <li class="${uploadedEvents.size() lt pageSize ? 'uk-disabled':''}">
-                                            <c:url var="nextUpl" value="/profile/${user.u_id}">
+                                            <c:url var="nextUpl" value="/profile/${user.uId}">
                                                 <c:param name="pageUpcoming"  value="${currentPageUpcoming}"/>
                                                 <c:param name="pagePast"      value="${currentPagePast}"/>
                                                 <c:param name="pageUploaded"  value="${currentPageUploaded + 1}"/>

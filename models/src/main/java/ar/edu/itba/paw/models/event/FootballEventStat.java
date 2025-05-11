@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.models;
+package ar.edu.itba.paw.models.event;
 
 import java.util.UUID;
 
@@ -11,9 +11,9 @@ public class FootballEventStat extends EventStat {
     private int minutesPlayed;
 
 
-    public FootballEventStat(long ev_id, UUID u_id, int goals, int assists, int team, String cardStatus, int minutesPlayed) {
+    public FootballEventStat(long evId, UUID uId, int goals, int assists, int team, String cardStatus, int minutesPlayed) {
 
-        super(ev_id, u_id, team);
+        super(evId, uId, team);
         this.goals = goals;
         this.assists = assists;
         this.cardStatus = cardStatus;
@@ -52,8 +52,8 @@ public class FootballEventStat extends EventStat {
     @Override
     public String toString() {
         return "FootballEventStat{" +
-                "ev_id=" + super.getEv_id() +
-                ", u_id=" + super.getU_id() +
+                "ev_id=" + super.getEvId() +
+                ", u_id=" + super.getuId() +
                 ", goals=" + goals +
                 ", assists=" + assists +
                 ", team=" + super.getTeam() +

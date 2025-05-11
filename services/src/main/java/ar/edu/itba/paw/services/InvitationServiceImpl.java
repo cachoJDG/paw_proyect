@@ -5,7 +5,7 @@ import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
-import ar.edu.itba.paw.models.Session;
+import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
 import ar.edu.itba.paw.interfaces.exceptions.UserAlreadyInSessionException;
@@ -65,15 +65,15 @@ public class InvitationServiceImpl implements InvitationService {
             User newUser = userService.createInvitedUser(email);
             boolean added = sessionService.joinSessionByEmail(email, sessionId);
             if (added) {
-                LOGGER.info("User {} added to session: {}", newUser.getU_id(), sessionId);
+                LOGGER.info("User {} added to session: {}", newUser.getuId(), sessionId);
                 // Mail de invitación para completar registro
                 Locale locale = Locale.forLanguageTag("en"); // o tu lógica de idioma
-                UUID userId = newUser.getU_id();
+                UUID userId = newUser.getuId();
                 mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, userId, sessionId,
                         locale);
                 return;
             } else {
-                LOGGER.warn("Could not add user: {} to the session: {}", newUser.getU_id(), sessionId);
+                LOGGER.warn("Could not add user: {} to the session: {}", newUser.getuId(), sessionId);
             }
         }
 
@@ -84,24 +84,24 @@ public class InvitationServiceImpl implements InvitationService {
         if (user.isGuest()) {
             boolean added = sessionService.joinSessionByEmail(email, sessionId);
             if (added) {
-                LOGGER.info("Guest {} added to session: {}", user.getU_id(), sessionId);
+                LOGGER.info("Guest {} added to session: {}", user.getuId(), sessionId);
                 Locale locale = Locale.forLanguageTag("en");
-                UUID userId = user.getU_id();
+                UUID userId = user.getuId();
                 mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, userId, sessionId,
                         locale);
             } else {
-                LOGGER.warn("Couldn't add guest: {} to session: {}", user.getU_id(), sessionId);
+                LOGGER.warn("Couldn't add guest: {} to session: {}", user.getuId(), sessionId);
             }
             return;
         }
 
-        if (sessionService.isUserJoinedInSession(user.getU_id(), sessionId)) {
+        if (sessionService.isUserJoinedInSession(user.getuId(), sessionId)) {
             throw new UserAlreadyInSessionException("This user is already in your group");
         }
 
         // 4) Usuario existe y es esta registrado → lo unimos, enviamos mail de
         // "existentUser"
-        String userLanguage = userService.getLanguage(user.getU_id());
+        String userLanguage = userService.getLanguage(user.getuId());
         Locale locale = Locale.forLanguageTag(userLanguage);
         mailService.sendExistingUserInvitationEmail(
                 email, sessionCreatorEmail, groupName, sport, location, maxPlayers, sessionId, locale);
