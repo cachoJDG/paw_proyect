@@ -73,16 +73,24 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.findSessionDetailsById(id).orElseThrow(() -> new SessionNotFoundException("Session not found"));
     }
 
+    private void sendMailToCreator(long sessionId, User creator, User newMember, Session session) {
+        Locale locale = Locale.forLanguageTag(creator.getU_language());
+        String sessionCreatorMail = creator.getMail();
+        String groupName = session.getGroupName();
+        String location = session.getLocation();
+        String newMemberMail = newMember.getMail();
+
+        mailService.sendNewMemberEmail(sessionCreatorMail, newMemberMail, groupName, location, sessionId, locale);
+    }
+
     @Override
     @Transactional
     public boolean joinSession(UUID userId, long sessionId) {
 
         LOGGER.info("Joining session {} with user {}", sessionId, userId);
-
         if (isUserJoinedInSession(userId, sessionId)) {
             return false;
         }
-
 
         // 2) Compruebo el máximo de jugadores
         Session session = sessionDao.findSessionById(sessionId).orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
@@ -97,15 +105,7 @@ public class SessionServiceImpl implements SessionService {
         User newMember = userDao.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found"));
 
         if (!Objects.equals(sessionCreator.getMail(), newMember.getMail())) {
-            String userLanguage = userDao.getLanguage(userId);
-            Locale locale = Locale.forLanguageTag(userLanguage);
-
-            String sessionCreatorMail = sessionCreator.getMail();
-            String groupName = session.getGroupName();
-            String location = session.getLocation();
-            String newMemberMail = newMember.getMail();
-
-            mailService.sendNewMemberEmail(sessionCreatorMail, newMemberMail, groupName, location, sessionId, locale);
+            sendMailToCreator(sessionId, sessionCreator, newMember, session);
         }
         return sessionDao.joinSession(userId, sessionId);
     }
@@ -206,7 +206,6 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.countFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup,sport ,myGroup,isPrivate);
     }
 
-
     @Override
     @Transactional
     public void deleteSession(long sessionId) {
@@ -214,9 +213,7 @@ public class SessionServiceImpl implements SessionService {
         sessionDao.deleteSession(sessionId);
     }
 
-    @Override
-    @Transactional
-    public void deleteUserFromSession(UUID userId, long sessionId) {
+    private void sendMailToKickedMember(UUID userId, long sessionId) {
         String kickedMember = userDao.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("USER NOT FOUND")).getMail();
         Session session = sessionDao.findSessionById(sessionId)
@@ -227,13 +224,15 @@ public class SessionServiceImpl implements SessionService {
 
         String userLanguage = userDao.getLanguage(userId);
         Locale locale = Locale.forLanguageTag(userLanguage);
-
         mailService.sendKickedOutEmail(kickedMember, groupCreator, groupName, location, locale);
-        LOGGER.info("USER {} BEING DELETED FROM SESSION WITH ID {}", userId, sessionId);
-        sessionDao.deleteUserFromSession(userId, sessionId);
     }
 
-
-
+    @Override
+    @Transactional
+    public void deleteUserFromSession(UUID userId, long sessionId) {
+        LOGGER.info("USER {} BEING DELETED FROM SESSION WITH ID {}", userId, sessionId);
+        sendMailToKickedMember(userId, sessionId);
+        sessionDao.deleteUserFromSession(userId, sessionId);
+    }
 
 }
