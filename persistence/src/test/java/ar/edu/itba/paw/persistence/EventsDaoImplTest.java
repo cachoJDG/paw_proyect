@@ -243,6 +243,83 @@ public class EventsDaoImplTest {
         assertEquals(TEST_USER_ID, participants.get(0).getU_id());
     }
 
+    @Test
+    public void testGetEventParticipantsTennis() {
+        Timestamp now = Timestamp.valueOf(LocalDateTime.now());
+        // preparo el evento
+        jdbcTemplate.update(
+                "INSERT INTO event_sport (ev_id, s_id, scheduled_at, location, max_participants, win_team) VALUES (?, ?, ?, ?, ?, ?)",
+                TEST_EVENT_ID, TEST_SESSION_ID, now, TEST_LOCATION, MAX_PARTICIPANTS, WINNER
+        );
+        // inserto al usuario como participante de tenis
+        jdbcTemplate.update(
+                "INSERT INTO event_tennis_stats (ev_id, u_id) VALUES (?, ?)",
+                TEST_EVENT_ID, TEST_USER_ID
+        );
+        // ejecuto y verifico
+        List<User> participants = eventsDao.getEventParticipants(
+                TEST_EVENT_ID, TEST_SESSION_ID, Sports.TENNIS
+        );
+        assertEquals(1, participants.size());
+        assertEquals(TEST_USER_ID, participants.get(0).getU_id());
+    }
+
+    @Test
+    public void testGetSessionFootballStatsByEvent() {
+        Timestamp now = Timestamp.valueOf(LocalDateTime.now());
+        // inserto evento y asociación sesión–usuario
+        jdbcTemplate.update(
+                "INSERT INTO event_sport " +
+                        "(ev_id, s_id, scheduled_at, location, max_participants, win_team, finished) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                TEST_EVENT_ID, TEST_SESSION_ID, now, TEST_LOCATION, MAX_PARTICIPANTS, WINNER, true
+        );
+        jdbcTemplate.update(
+                "INSERT INTO users_per_session (s_id, u_id) VALUES (?, ?)",
+                TEST_SESSION_ID, TEST_USER_ID
+        );
+        // estatísticas de fútbol para ese usuario
+        jdbcTemplate.update(
+                "INSERT INTO event_futbol_stats (ev_id, u_id, goals, assists, team, card_status, minutes_played) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                TEST_EVENT_ID, TEST_USER_ID, 5, 3, 1, "Y", 80
+        );
+        // ejecuto y verifico
+        List<SessionFootballStats> stats = eventsDao.getSessionFootballStatsByEvent(TEST_EVENT_ID);
+        assertEquals(1, stats.size());
+        SessionFootballStats sfs = stats.get(0);
+        assertEquals(TEST_SESSION_ID, sfs.getS_id());
+        assertEquals(TEST_USER_ID, sfs.getU_id());
+        assertEquals(5, sfs.getGoals());
+        assertEquals(3, sfs.getAssists());
+    }
+
+    @Test
+    public void testGetTennisInfo() {
+        Timestamp now = Timestamp.valueOf(LocalDateTime.now());
+        // preparo el evento
+        jdbcTemplate.update(
+                "INSERT INTO event_sport (ev_id, s_id, scheduled_at, location, max_participants, win_team) VALUES (?, ?, ?, ?, ?, ?)",
+                TEST_EVENT_ID, TEST_SESSION_ID, now, TEST_LOCATION, MAX_PARTICIPANTS, WINNER
+        );
+        // inserto datos de tenis
+        jdbcTemplate.update(
+                "INSERT INTO event_tennis_stats (ev_id, u_id, set_1_games_won, set_2_games_won, set_3_games_won, set_4_games_won, set_5_games_won, aces, double_faults, team) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                TEST_EVENT_ID, TEST_USER_ID,
+                1, 2, 3, 4, 5,
+                6, 2, 1
+        );
+        // ejecuto y verifico
+        List<TennisEventStat> matches = eventsDao.getTennisInfo(TEST_EVENT_ID);
+        assertEquals(1, matches.size());
+        TennisEventStat te = matches.get(0);
+        assertEquals(TEST_EVENT_ID,   te.getEv_id());
+        assertEquals(TEST_USER_ID,    te.getU_id());
+        assertEquals((Integer) 1, te.getSet_1_games_won());
+        assertEquals(6, te.getAces());
+    }
+
+
 
     @Test
     public void testGetEvent() {
