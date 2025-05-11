@@ -52,7 +52,7 @@ public class TeamAssignmentServiceImpl implements TeamAssignmentService {
 
         List<PlayerInfo> players = allUsers.stream()
                 .map(u -> new PlayerInfo(u,
-                        Optional.ofNullable(statsMap.get(u.getU_id()))
+                        Optional.ofNullable(statsMap.get(u.getuId()))
                                 .map(SessionFootballStats::getSkillScore)
                                 .orElse(0.0)))
                 .sorted((a,b) -> Double.compare(b.score, a.score))

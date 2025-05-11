@@ -10,6 +10,7 @@ import ar.edu.itba.paw.models.event.TennisEventStat;
 import ar.edu.itba.paw.models.event.UserWithEventStats;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
+
 import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -58,8 +59,8 @@ public class EventsServiceImplTest {
         Assert.assertTrue(map.getTeamsWithStats().containsKey(2));
         Assert.assertEquals(1, map.getTeam(1).size());
         Assert.assertEquals(1, map.getTeam(2).size());
-        Assert.assertEquals(userId1, map.getTeam(1).getFirst().getUser().getU_id());
-        Assert.assertEquals(userId2, map.getTeam(2).getFirst().getUser().getU_id());
+        Assert.assertEquals(userId1, map.getTeam(1).getFirst().getUser().getuId());
+        Assert.assertEquals(userId2, map.getTeam(2).getFirst().getUser().getuId());
     }
 
     private static List<UserWithEventStats<? extends EventStat>> getUserWithStats(UUID userId1, UUID userId2, long eventId) {
@@ -181,6 +182,7 @@ public class EventsServiceImplTest {
         // 1. SETUP
         long eventId = 1;
 
+
         UUID userId1 = UUID.randomUUID();
         UUID userId2 = UUID.randomUUID();
         List<UserWithEventStats<? extends EventStat>> statsList = getWithStats(userId1, userId2, eventId);
@@ -283,9 +285,9 @@ public class EventsServiceImplTest {
         // 3. Assert
         Assert.assertNotNull(result);
         Assert.assertEquals(2, result.size());
-        Assert.assertEquals(userId1, result.get(0).getUser().getU_id());
+        Assert.assertEquals(userId1, result.get(0).getUser().getuId());
         Assert.assertEquals(2, result.get(0).getEvent().getGoals());
-        Assert.assertEquals(userId2, result.get(1).getUser().getU_id());
+        Assert.assertEquals(userId2, result.get(1).getUser().getuId());
         Assert.assertEquals(1, result.get(1).getEvent().getGoals());
     }
 }

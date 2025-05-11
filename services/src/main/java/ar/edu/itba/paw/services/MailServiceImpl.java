@@ -309,6 +309,8 @@ public class MailServiceImpl implements MailService {
                                         messageSource.getMessage("password.change.email.login", null, locale));
                         context.setVariable("passwordResetDoubts",
                                 messageSource.getMessage("password.reset.email.doubt", null, locale));
+                        context.setVariable("passwordChangeButton",
+                                        messageSource.getMessage("password.change.email.button", null, locale));
 
                         context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
                         context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
@@ -778,5 +780,54 @@ public class MailServiceImpl implements MailService {
 
         }
 
+        @Override
+        @Async
+        public void sendRejectedRequestEmail(String to, String groupName, String creator, Locale locale) {
+                try {
+                        final Context context = new Context(locale);
+                        context.setVariable("competitor", to);
+                        context.setVariable("groupName", groupName);
+                        context.setVariable("creator", creator);
+                        context.setVariable("emailCss", emailCss);
+                        context.setVariable("baseUrl", baseUrl);
+
+                        context.setVariable("rejectedRequestTitle",
+                                messageSource.getMessage("rejected.request.email.title", null, locale));
+                        context.setVariable("mailGreeting",
+                                messageSource.getMessage("mail.greeting", new Object[] {to}, locale));
+                        context.setVariable("rejectedRequestGroup",
+                                messageSource.getMessage("rejected.request.email.group", new Object[] {groupName}, locale));
+                        context.setVariable("rejectedRequestCreator",
+                                messageSource.getMessage("rejected.request.email.creator", new Object[] {creator}, locale));
+                        context.setVariable("rejectedRequestHope",
+                                messageSource.getMessage("rejected.request.email.hope", null, locale));
+                        context.setVariable("rejectedRequestViewGroups",
+                                messageSource.getMessage("rejected.request.email.view.groups", null, locale));
+                        context.setVariable("rejectedRequestJoin",
+                                messageSource.getMessage("rejected.request.email.join", null, locale));
+                        context.setVariable("rejectedRequestButton",
+                                messageSource.getMessage("rejected.request.email.button", null, locale));
+
+                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
+                        context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
+
+                        final String htmlContent = templateEngine.process(
+                                "rejected-request-email", context);
+                        final MimeMessage mimeMessage = mailSender.createMimeMessage();
+                        final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+                        message.setFrom(senderEmail);
+                        message.setTo(to);
+                        message.setSubject(messageSource.getMessage("rejected.request.email.title", null, locale));
+                        message.setText(htmlContent, true);
+
+                        mailSender.send(mimeMessage);
+
+                } catch (MessagingException e) {
+                        LOGGER.error("Error sending rejected session request mail: {}", e.getMessage());
+                } catch (Exception e) {
+                        LOGGER.error("Unexpected error (rejected session request mail): {}", e.getMessage());
+                }
+        }
 
 }

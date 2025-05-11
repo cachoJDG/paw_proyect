@@ -47,7 +47,7 @@ public class SessionServiceImpl implements SessionService {
         User u = userService.findUserByUsername(email);
 
         // 2) Delego al joinSession existente
-        return joinSession(u.getU_id(), sessionId);
+        return joinSession(u.getuId(), sessionId);
     }
 
 

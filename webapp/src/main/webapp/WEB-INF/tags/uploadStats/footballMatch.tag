@@ -77,7 +77,7 @@
                                 <spring:message code="event.form.stats.title" arguments="${userWithStat.user.mail}"/>
                             </h3>
 
-                            <form:hidden path="stats[${playerCounter}].userId" value="${userWithStat.user.u_id}"/>
+                            <form:hidden path="stats[${playerCounter}].userId" value="${userWithStat.user.uId}"/>
                             <form:hidden path="stats[${playerCounter}].team" value="${userWithStat.event.team}"/>
 
                             <!-- Goals -->
@@ -172,7 +172,7 @@
                                 <spring:message code="event.form.stats.title" arguments="${userWithStat.user.mail}"/>
                             </h3>
 
-                            <form:hidden path="stats[${playerCounter}].userId" value="${userWithStat.user.u_id}"/>
+                            <form:hidden path="stats[${playerCounter}].userId" value="${userWithStat.user.uId}"/>
                             <form:hidden path="stats[${playerCounter}].team" value="${userWithStat.event.team}"/>
 
                             <!-- Goals -->

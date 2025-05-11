@@ -84,7 +84,10 @@ public class EventsDaoImpl implements EventsDao {
         // Calcula el offset
         int offset = page * pageSize;
 
-        String sql = "SELECT *,(SELECT COUNT(*) from (SELECT 1 FROM event_futbol_stats efs WHERE es.ev_id = efs.ev_id UNION ALL SELECT 1 FROM event_tennis_stats ets WHERE ets.ev_id = es.ev_id)as e) as participants   "
+        String sql = "SELECT es.ev_id, es.s_id, es.scheduled_at, es.location, " +
+                "    es.max_participants, es.win_team, " +
+                "  es.finished, es.already_uploaded, es.invalid_event, " +
+                "(SELECT COUNT(*) from (SELECT 1 FROM event_futbol_stats efs WHERE es.ev_id = efs.ev_id UNION ALL SELECT 1 FROM event_tennis_stats ets WHERE ets.ev_id = es.ev_id)as e) as participants   "
                 + "FROM event_sport es "
                 + "WHERE s_id = ? "
                 + "  AND finished = ? "

@@ -55,7 +55,7 @@ public class ProfileController {
         UserDetailsForm detailsForm = new UserDetailsForm();
         detailsForm.setFirstName(user.getFirstName());
         detailsForm.setLastName(user.getLastName());
-        detailsForm.setLanguage(user.getU_language());
+        detailsForm.setLanguage(user.getuLanguage());
         mav.addObject("userDetailsForm", detailsForm);
 
         // Formulario de contraseña

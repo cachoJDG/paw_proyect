@@ -15,9 +15,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Optional;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 @Component
 public class PawUserDetailsService implements UserDetailsService {
@@ -55,6 +52,6 @@ public class PawUserDetailsService implements UserDetailsService {
         //el User de spring este, puede tomar mas parametros en el constructor si es necesario
         //cosas como
         //enabled, accountNotExpired, credentialsNotExpired, accountNonLocked
-        return new PawAuthUser(s,user.getPassword(),authorities, user.getU_id());
+        return new PawAuthUser(s,user.getPassword(),authorities, user.getuId());
     }
 }

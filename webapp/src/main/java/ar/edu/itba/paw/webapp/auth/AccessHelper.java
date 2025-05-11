@@ -24,7 +24,7 @@ public class AccessHelper {
         return user.filter(pawAuthUser -> isSessionCreator(pawAuthUser, sessionId)).isPresent();
     }
     public boolean isSessionCreator(PawAuthUser user, long sessionId) {
-        return sessionService.getSessionCreator(sessionId).getU_id().equals(user.getU_id());
+        return sessionService.getSessionCreator(sessionId).getuId().equals(user.getU_id());
     }
 
     public boolean canAccessSession(long sessionId) {

@@ -105,7 +105,7 @@ public class EventsServiceImpl implements EventsService {
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
         String groupName = sessionService.findSessionById(sessionId).getGroupName();
         for (User competitor : competitors) {
-            String userLanguage = userService.getLanguage(competitor.getU_id());
+            String userLanguage = userService.getLanguage(competitor.getuId());
             Locale locale = Locale.forLanguageTag(userLanguage);
 
             mailService.sendNewEventEmail(competitor.getMail(), groupName, eventLocation,
@@ -238,7 +238,7 @@ public class EventsServiceImpl implements EventsService {
         Timestamp eventDate = eventsDao.getEventDate(eventId);
 
         // Obtenemos el idioma del usuario y lo formateamos a Locale
-        String userLanguage = userService.getLanguage(competitor.getU_id());
+        String userLanguage = userService.getLanguage(competitor.getuId());
         Locale locale = Locale.forLanguageTag(userLanguage);
 
         mailService.sendEventStatsEmail(competitorMail, eventLocation, eventDate, participantsAmount, sessionId, eventId, locale);
@@ -282,7 +282,7 @@ public class EventsServiceImpl implements EventsService {
         String competitorMail = competitor.getMail();
 
         // Obtenemos el idioma del usuario y lo formateamos a Locale
-        String userLanguage = userService.getLanguage(competitor.getU_id());
+        String userLanguage = userService.getLanguage(competitor.getuId());
         Locale locale = Locale.forLanguageTag(userLanguage);
 
         mailService.sendEventStatsEmail(competitorMail, eventLocation, eventDate, participantsAmount, sessionId, evId, locale);
@@ -514,7 +514,7 @@ public class EventsServiceImpl implements EventsService {
         String groupName = sessionService.findSessionById(sessionId).getGroupName();
 
         for (User competitor : competitors) {
-            String userLanguage = userService.getLanguage(competitor.getU_id());
+            String userLanguage = userService.getLanguage(competitor.getuId());
             Locale locale = Locale.forLanguageTag(userLanguage);
             String competitorMail = competitor.getMail();
 
@@ -541,7 +541,7 @@ public class EventsServiceImpl implements EventsService {
         for (User competitor : getEventParticipants) {
             String competitorEmail = competitor.getMail();
 
-            String userLanguage = userService.getLanguage(competitor.getU_id());
+            String userLanguage = userService.getLanguage(competitor.getuId());
             Locale locale = Locale.forLanguageTag(userLanguage);
             mailService.sendEditedEventEmail(competitorEmail, groupName, location, scheduledAtAsTimestamp, maxParticipants, creator, locale);
         }
@@ -566,7 +566,7 @@ public class EventsServiceImpl implements EventsService {
         for (User competitor : getEventParticipants) {
             String competitorEmail = competitor.getMail();
 
-            String userLanguage = userService.getLanguage(competitor.getU_id());
+            String userLanguage = userService.getLanguage(competitor.getuId());
             Locale locale = Locale.forLanguageTag(userLanguage);
             mailService.sendCanceledEventEmail(competitorEmail, groupName, eventLocation, eventDate, sessionId, locale);
         }

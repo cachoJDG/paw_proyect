@@ -71,7 +71,7 @@
                             <ul class="uk-list uk-list-divider">
                                 <c:forEach var="player" items="${team1}">
                                     <li class="uk-flex uk-flex-middle">
-                                        <img src="<c:url value='/images/users/${player.u_id}'/>"
+                                        <img src="<c:url value='/images/users/${player.uId}'/>"
                                              alt="Usuario"
                                              class="uk-border-circle uk-margin-small-right"
                                              width="40" height="40"
@@ -96,7 +96,7 @@
                             <ul class="uk-list uk-list-divider">
                                 <c:forEach var="player" items="${team2}">
                                     <li class="uk-flex uk-flex-middle">
-                                        <img src="<c:url value='/images/users/${player.u_id}'/>"
+                                        <img src="<c:url value='/images/users/${player.uId}'/>"
                                              alt="Usuario"
                                              class="uk-border-circle uk-margin-small-right"
                                              width="40" height="40"

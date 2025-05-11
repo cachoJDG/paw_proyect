@@ -69,9 +69,9 @@ public class EventsController {
             mav.addObject("events_joined_by_user", null);
         }
         else{
-            mav.addObject("isCreator", s.getCreator().getU_id().equals(loggedUser.getU_id()));
-            mav.addObject("isUserInSession", sessionService.isUserJoinedInSession(loggedUser.getU_id(),sessionId));
-            mav.addObject("events_joined_by_user", eventsService.getEventsJoinedByUser(sessionId, loggedUser.getU_id()));
+            mav.addObject("isCreator", s.getCreator().getuId().equals(loggedUser.getuId()));
+            mav.addObject("isUserInSession", sessionService.isUserJoinedInSession(loggedUser.getuId(),sessionId));
+            mav.addObject("events_joined_by_user", eventsService.getEventsJoinedByUser(sessionId, loggedUser.getuId()));
         }
         mav.addObject("upcomingEvents", eventsService.findEventsBySessionIdAndFinished(sessionId, page, pageSize, false));
         mav.addObject("pastEvents", eventsService.findEventsBySessionIdAndFinished(sessionId, page, pageSize, true));
@@ -116,7 +116,7 @@ public class EventsController {
 
 
 
-        eventsService.duplicateEvent(eventId, form.getScheduledAtAsTimestamp(), sessionId, loggedUser.getU_id());
+        eventsService.duplicateEvent(eventId, form.getScheduledAtAsTimestamp(), sessionId, loggedUser.getuId());
         return new ModelAndView("redirect:/session/"
                 + sessionId
                 + "/events/?page="
@@ -266,7 +266,7 @@ public class EventsController {
     public ModelAndView joinTeam(@PathVariable long eventId, @PathVariable String sessionId, @RequestParam Sports sport,
                                  @ModelAttribute("loggedUser") final User loggedUser) {
         ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/events/");
-        eventsService.addUserToEvent(eventId, loggedUser.getU_id(), sport);
+        eventsService.addUserToEvent(eventId, loggedUser.getuId(), sport);
         return mav;
     }
 
@@ -330,7 +330,7 @@ public class EventsController {
         if (errors.hasErrors()) {
             return createEventForm(form, sessionId);
         }
-        Events e = eventsService.createEvents(sessionId, loggedUser.getU_id(), form.getScheduledAtAsTimestamp(), form.getLocation(), form.getMax_participants(),
+        Events e = eventsService.createEvents(sessionId, loggedUser.getuId(), form.getScheduledAtAsTimestamp(), form.getLocation(), form.getMax_participants(),
                 NO_WINNERS);
 
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");

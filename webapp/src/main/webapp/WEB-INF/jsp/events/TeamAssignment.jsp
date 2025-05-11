@@ -205,7 +205,7 @@
                                 <label class="uk-flex uk-flex-middle">
                                     <input type="checkbox"
                                            name="newParticipants"
-                                           value="${user.u_id}"
+                                           value="${user.uId}"
                                            class="uk-checkbox uk-margin-small-right"/>
                                     <span><c:out value="${user.mail}"/></span>
                                 </label>
@@ -251,7 +251,7 @@
                 <div id="team1" class="team-box">
                     <c:if test="${not empty team1}">
                         <c:forEach var="user" items="${team1}">
-                            <div class="participant" data-id="${user.u_id}">
+                            <div class="participant" data-id="${user.uId}">
                                 <span><c:out value="${user.mail}" /></span>
                                 <div class="actions">
                                     <button onclick="moveTo('team2', this)">2</button>
@@ -269,7 +269,7 @@
                 <div id="unassigned" class="team-box">
                     <c:if test="${not empty unasigned}">
                         <c:forEach var="user" items="${unasigned}">
-                            <div class="participant" data-id="${user.u_id}">
+                            <div class="participant" data-id="${user.uId}">
                                 <span><c:out value="${user.mail}" /></span>
                                 <div class="actions">
                                     <button onclick="moveTo('team1', this)">1</button>
@@ -287,7 +287,7 @@
                 <div id="team2" class="team-box">
                     <c:if test="${not empty team2}">
                         <c:forEach var="user" items="${team2}">
-                            <div class="participant" data-id="${user.u_id}">
+                            <div class="participant" data-id="${user.uId}">
                                 <span><c:out value="${user.mail}" /></span>
                                 <div class="actions">
                                     <button onclick="moveTo('team1', this)">1</button>
@@ -310,7 +310,7 @@
                 <div id="team1WithStats" class="team-box">
                     <c:if test="${not empty team1WithStats}">
                         <c:forEach var="user" items="${team1WithStats}">
-                            <div class="participant" data-id="${user.u_id}">
+                            <div class="participant" data-id="${user.uId}">
                                 <span><c:out value="${user.mail}" /></span>
                             </div>
                         </c:forEach>
@@ -324,7 +324,7 @@
                 <div id="unassignedWithStats" class="team-box">
                     <c:if test="${not empty unasignedWithStats}">
                         <c:forEach var="user" items="${unasignedWithStats}">
-                            <div class="participant" data-id="${user.u_id}">
+                            <div class="participant" data-id="${user.uId}">
                                 <span><c:out value="${user.mail}" /></span>
                             </div>
                         </c:forEach>
@@ -338,7 +338,7 @@
                 <div id="team2WithStats" class="team-box">
                     <c:if test="${not empty team2WithStats}">
                         <c:forEach var="user" items="${team2WithStats}">
-                            <div class="participant" data-id="${user.u_id}">
+                            <div class="participant" data-id="${user.uId}">
                                 <span><c:out value="${user.mail}" /></span>
                             </div>
                         </c:forEach>

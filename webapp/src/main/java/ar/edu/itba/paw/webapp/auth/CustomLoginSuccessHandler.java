@@ -38,8 +38,8 @@ public class CustomLoginSuccessHandler implements AuthenticationSuccessHandler {
         /// TODO no se xq esto te podria tirar un empty, por las dudas lo dejo asi pero hay que fijarse
         User user = userService.findByUsernameOptional(username).orElse(null);
 
-        if (user != null && user.getU_language() != null) {
-            Locale userLocale = Locale.forLanguageTag(user.getU_language());
+        if (user != null && user.getuLanguage() != null) {
+            Locale userLocale = Locale.forLanguageTag(user.getuLanguage());
             // Set in session
             localeResolver.setLocale(request, response, userLocale);
         }

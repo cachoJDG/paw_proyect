@@ -6,8 +6,6 @@ import ar.edu.itba.paw.models.session.SessionDetails;
 import ar.edu.itba.paw.models.session.SessionStats;
 import ar.edu.itba.paw.webapp.exception.InvalidPageException;
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.webapp.auth.PawAuthUser;
-import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 import ar.edu.itba.paw.webapp.form.EditGroupForm;
 import ar.edu.itba.paw.webapp.form.FilterForm;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
@@ -83,7 +81,7 @@ public class SessionController {
         mav.addObject("sessionCreateForm", new SessionCreateForm());
 
         if (loggedUser != null) {
-            UUID uId = loggedUser.getU_id();
+            UUID uId = loggedUser.getuId();
             mav.addObject("userSessions", sessionService.getUserSessionsIDs(uId));
             mav.addObject("pendingRequests", requestsService.getUserPendingSessionsIDs(uId));
             long totalCount = sessionService.countFilteredSessions(
@@ -169,7 +167,7 @@ public class SessionController {
         }
 
         Session s = sessionService.createSession(
-                loggedUser.getU_id(),
+                loggedUser.getuId(),
                 form.getDescription(),
                 form.getLocation(),
                 form.getSport(),
@@ -179,7 +177,7 @@ public class SessionController {
 
 
 
-        sessionService.joinSession(loggedUser.getU_id(), s.getS_id());
+        sessionService.joinSession(loggedUser.getuId(), s.getS_id());
         return new ModelAndView("redirect:/session/" + s.getS_id() + "/events/");
     }
 
@@ -189,7 +187,7 @@ public class SessionController {
     @ModelAttribute("loggedUser") final User loggedUser) {
 
 
-        sessionService.joinSession(loggedUser.getU_id(), sessionId);
+        sessionService.joinSession(loggedUser.getuId(), sessionId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
@@ -267,7 +265,7 @@ public class SessionController {
     /// TODO sacar mapEmailToStats
     private Map<String, SessionStats> mapEmailToStats(List<SessionStats> statsList, List<User> userList) {
         Map<UUID, String> uuidToEmail = userList.stream()
-                .collect(Collectors.toMap(User::getU_id, User::getMail));
+                .collect(Collectors.toMap(User::getuId, User::getMail));
 
         Map<String, SessionStats> result = new HashMap<>();
 
@@ -286,7 +284,7 @@ public class SessionController {
     @RequestMapping(value = "/{sessionId}/join-from-email", method = RequestMethod.GET)
     public ModelAndView joinFromEmail(@PathVariable("sessionId") final long sessionId
     ,@ModelAttribute("loggedUser") final User loggedUser) {
-        UUID userId = loggedUser.getU_id();
+        UUID userId = loggedUser.getuId();
         sessionService.joinSession(userId, sessionId);
         return new ModelAndView("redirect:/session/");
     }

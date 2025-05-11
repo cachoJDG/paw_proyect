@@ -76,7 +76,7 @@
                 <div id="profile-avatar" class="profile-avatar">
                     <c:choose>
                         <c:when test="${user.imageId > 0}">
-                            <img src="${pageContext.request.contextPath}/images/users/${user.u_id}"
+                            <img src="${pageContext.request.contextPath}/images/users/${user.uId}"
                                  alt="Profile Image" class="profile-image" />
                             <div class="profile-initial" style="display: none;"></div>
                         </c:when>
@@ -99,7 +99,7 @@
                 </div>
             </div>
             <form method="POST"
-                  action="${pageContext.request.contextPath}/images/users/${user.u_id}"
+                  action="${pageContext.request.contextPath}/images/users/${user.uId}"
                   enctype="multipart/form-data" class="image-upload-form">
                 <input type="file" name="image" id="profileImageUpload"
                        onchange="this.form.submit();" accept="image/*" />
@@ -120,8 +120,8 @@
         </div>
     </div>
 
-    <c:url value="/profile/${user.u_id}/password" var="passwordPath" />
-    <c:url value="/profile/${user.u_id}/details" var="detailsPath" />
+    <c:url value="/profile/${user.uId}/password" var="passwordPath" />
+    <c:url value="/profile/${user.uId}/details" var="detailsPath" />
 
     <!-- Tabs -->
     <!-- main tabs: profile / stats / events -->
@@ -390,7 +390,7 @@
                                 <div class="uk-flex uk-flex-center uk-margin-large-top">
                                     <ul class="uk-pagination">
                                         <li class="${currentPageUpcoming <= 1 ? 'uk-disabled':''}">
-                                            <c:url var="prevU" value="/profile/${user.u_id}">
+                                            <c:url var="prevU" value="/profile/${user.uId}">
                                                 <c:param name="pageUpcoming" value="${currentPageUpcoming-1}"/>
                                                 <c:param name="pagePast"     value="${currentPagePast}"/>
                                                 <c:param name="pageSize"     value="${pageSize}"/>
@@ -400,7 +400,7 @@
                                             <a href="${prevU}" uk-pagination-previous></a>
                                         </li>
                                         <li class="${upcomingEvents.size() lt pageSize ? 'uk-disabled':''}">
-                                            <c:url var="nextU" value="/profile/${user.u_id}">
+                                            <c:url var="nextU" value="/profile/${user.uId}">
                                                 <c:param name="pageUpcoming" value="${currentPageUpcoming+1}"/>
                                                 <c:param name="pagePast"     value="${currentPagePast}"/>
                                                 <c:param name="pageSize"     value="${pageSize}"/>
@@ -433,7 +433,7 @@
                                 <div class="uk-flex uk-flex-center uk-margin-large-top">
                                     <ul class="uk-pagination">
                                         <li class="${currentPagePast <= 1 ? 'uk-disabled':''}">
-                                            <c:url var="prevP" value="/profile/${user.u_id}">
+                                            <c:url var="prevP" value="/profile/${user.uId}">
                                                 <c:param name="pageUpcoming" value="${currentPageUpcoming}"/>
                                                 <c:param name="pagePast"     value="${currentPagePast-1}"/>
                                                 <c:param name="pageSize"     value="${pageSize}"/>
@@ -443,7 +443,7 @@
                                             <a href="${prevP}" uk-pagination-previous></a>
                                         </li>
                                         <li class="${pastEvents.size() lt pageSize ? 'uk-disabled':''}">
-                                            <c:url var="nextP" value="/profile/${user.u_id}">
+                                            <c:url var="nextP" value="/profile/${user.uId}">
                                                 <c:param name="pageUpcoming" value="${currentPageUpcoming}"/>
                                                 <c:param name="pagePast"     value="${currentPagePast+1}"/>
                                                 <c:param name="pageSize"     value="${pageSize}"/>
@@ -475,7 +475,7 @@
                                 <div class="uk-flex uk-flex-center uk-margin-large-top">
                                     <ul class="uk-pagination">
                                         <li class="${currentPageUploaded <= 1 ? 'uk-disabled':''}">
-                                            <c:url var="prevUpl" value="/profile/${user.u_id}">
+                                            <c:url var="prevUpl" value="/profile/${user.uId}">
                                                 <c:param name="pageUpcoming"  value="${currentPageUpcoming}"/>
                                                 <c:param name="pagePast"      value="${currentPagePast}"/>
                                                 <c:param name="pageUploaded"  value="${currentPageUploaded - 1}"/>
@@ -486,7 +486,7 @@
                                             <a href="${prevUpl}" uk-pagination-previous></a>
                                         </li>
                                         <li class="${uploadedEvents.size() lt pageSize ? 'uk-disabled':''}">
-                                            <c:url var="nextUpl" value="/profile/${user.u_id}">
+                                            <c:url var="nextUpl" value="/profile/${user.uId}">
                                                 <c:param name="pageUpcoming"  value="${currentPageUpcoming}"/>
                                                 <c:param name="pagePast"      value="${currentPagePast}"/>
                                                 <c:param name="pageUploaded"  value="${currentPageUploaded + 1}"/>
