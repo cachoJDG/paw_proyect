@@ -169,7 +169,7 @@ public final class PersistanceUtils {
         stat.setAssists(rs.getInt("total_games_lost"));
         stat.setTotalMatches(rs.getInt("total_matches"));
         stat.setWinRate(rs.getLong("win_rate"));
-        stat.setMinutesPlayed(rs.getInt("total_sets"));
+        stat.setMinutesPlayed(rs.getInt("total_sets_lost")+rs.getInt("total_sets_won"));
         stat.setAces(rs.getInt("total_aces"));
         stat.setDoubleFaults(rs.getInt("total_double_faults"));
         return stat;
