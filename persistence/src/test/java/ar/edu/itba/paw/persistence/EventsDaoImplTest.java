@@ -17,6 +17,7 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -53,13 +54,11 @@ public class EventsDaoImplTest {
                 "sport_session",
                 "user_accounts");
 
-        // Creo un usuario de prueba
         jdbcTemplate.update(
                 "INSERT INTO user_accounts (u_id, mail, firstname, lastname) VALUES (?, ?, ?, ?)",
                 TEST_USER_ID, "test@example.com", "Test", "User"
         );
 
-        // Creo una sesión sin columna 'participants'
         Timestamp now = Timestamp.valueOf(LocalDateTime.now());
         jdbcTemplate.update(
                 "INSERT INTO sport_session " +
@@ -96,7 +95,7 @@ public class EventsDaoImplTest {
                 TEST_LOCATION,
                 MAX_PARTICIPANTS,
                 WINNER,
-                0            // aunque recibas este parámetro, tu DAO ya no lo usará en el INSERT
+                0
         );
 
         assertTrue(event.isPresent());
