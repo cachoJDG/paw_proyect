@@ -230,17 +230,17 @@ public class UserServiceImpl implements UserService {
                                   String password,
                                   String firstName,
                                   String lastName) {
-        if(userDao.findById(id).isEmpty()){
+        if (userDao.findById(id).isEmpty()) {
             throw new UserNotFoundException(id.toString());
         }
 
         LOGGER.info("User with ID {} updating", id);
-        if(!userDao.updateUserDetails(
+        if (!userDao.updateUserDetails(
                 id,
                 passwordEncoder.encode(password),
                 firstName,
                 lastName
-        )){
+        )) {
          throw new RuntimeException("Error updating user");
         }
 
@@ -252,15 +252,15 @@ public class UserServiceImpl implements UserService {
                                                  String firstName,
                                                  String lastName,
                                                  String language) {
-        if(userDao.findById(id).isEmpty()){
+        if (userDao.findById(id).isEmpty()){
             throw new UserNotFoundException(id.toString());
         }
-        if(!userDao.updateUserDetailsWithoutPassword(
+        if (!userDao.updateUserDetailsWithoutPassword(
                 id,
                 firstName,
                 lastName,
                 language
-        )){
+        )) {
             throw new RuntimeException("Error updating user");
         }
     }
@@ -275,10 +275,8 @@ public class UserServiceImpl implements UserService {
 
         String hashed = passwordEncoder.encode(newPassword);
         if (userDao.updatePassword(id, hashed)) {
-
             String userMail = user.getMail();
-
-            Locale locale = Locale.forLanguageTag(user.getuLanguage());
+            Locale locale = Locale.forLanguageTag(user.getU_language());
             mailService.sendPasswordChangeEmail(userMail, locale);
         }
     }
