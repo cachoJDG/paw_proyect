@@ -23,13 +23,13 @@
         <tr>
             <td class="uk-text-bold uk-text-primary"><c:out value="${stat.user.mail}"/></td>
             <td><spring:message code="event.form.stats.team.option.1"/></td>
-            <td><c:out value="${stat.event.set_1_games_won}"/></td>
-            <td><c:out value="${stat.event.set_2_games_won}"/></td>
-            <td><c:out value="${stat.event.set_3_games_won}"/></td>
-            <td><c:out value="${stat.event.set_4_games_won}"/></td>
-            <td><c:out value="${stat.event.set_5_games_won}"/></td>
+            <td><c:out value="${stat.event.set1GamesWon}"/></td>
+            <td><c:out value="${stat.event.set2GamesWon}"/></td>
+            <td><c:out value="${stat.event.set3GamesWon}"/></td>
+            <td><c:out value="${stat.event.set4GamesWon}"/></td>
+            <td><c:out value="${stat.event.set5GamesWon}"/></td>
             <td><c:out value="${stat.event.aces}"/></td>
-            <td><c:out value="${stat.event.double_faults}"/></td>
+            <td><c:out value="${stat.event.doubleFaults}"/></td>
         </tr>
     </c:forEach>
 
@@ -37,13 +37,13 @@
         <tr>
             <td class="uk-text-bold uk-text-primary"><c:out value="${stat.user.mail}"/></td>
             <td><spring:message code="event.form.stats.team.option.2"/></td>
-            <td><c:out value="${stat.event.set_1_games_won}"/></td>
-            <td><c:out value="${stat.event.set_2_games_won}"/></td>
-            <td><c:out value="${stat.event.set_3_games_won}"/></td>
-            <td><c:out value="${stat.event.set_4_games_won}"/></td>
-            <td><c:out value="${stat.event.set_5_games_won}"/></td>
+            <td><c:out value="${stat.event.set1GamesWon}"/></td>
+            <td><c:out value="${stat.event.set2GamesWon}"/></td>
+            <td><c:out value="${stat.event.set3GamesWon}"/></td>
+            <td><c:out value="${stat.event.set4GamesWon}"/></td>
+            <td><c:out value="${stat.event.set5GamesWon}"/></td>
             <td><c:out value="${stat.event.aces}"/></td>
-            <td><c:out value="${stat.event.double_faults}"/></td>
+            <td><c:out value="${stat.event.doubleFaults}"/></td>
         </tr>
     </c:forEach>
     </tbody>

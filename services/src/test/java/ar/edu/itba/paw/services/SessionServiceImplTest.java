@@ -5,10 +5,11 @@ import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
-import ar.edu.itba.paw.models.Session;
-import ar.edu.itba.paw.models.SessionDetails;
+
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.models.session.SessionDetails;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.junit.Before;

@@ -37,7 +37,7 @@
                     </c:choose>
                     <div>
                         <a href="" class="uk-icon-button">
-                            <img src="<c:url value='/images/users/${user.u_id}'/>"
+                            <img src="<c:url value='/images/users/${user.uId}'/>"
                                  alt="Profile" 
                                  style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;"
                                  onerror="this.style.display='none'; this.parentElement.setAttribute('uk-icon', 'icon: user');">
@@ -45,7 +45,7 @@
                         <div uk-dropdown="mode: click">
                             <ul class="uk-nav uk-dropdown-nav">
                                 <li>
-                                    <a href="<c:url value='/profile/${user.u_id}'/>">
+                                    <a href="<c:url value='/profile/${user.uId}'/>">
                                         <span uk-icon="icon: user" class="uk-margin-small-right"></span>
                                         <spring:message code="profile.title"/>
                                     </a>

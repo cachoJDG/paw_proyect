@@ -1,14 +1,15 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
+import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.models.session.SessionDetails;
+import ar.edu.itba.paw.models.session.SessionStats;
 import ar.edu.itba.paw.webapp.exception.InvalidPageException;
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.webapp.auth.PawAuthUser;
-import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
+import ar.edu.itba.paw.webapp.form.EditGroupForm;
 import ar.edu.itba.paw.webapp.form.FilterForm;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
 import ar.edu.itba.paw.webapp.form.user.UserInvitationForm;
-import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,7 +81,7 @@ public class SessionController {
         mav.addObject("sessionCreateForm", new SessionCreateForm());
 
         if (loggedUser != null) {
-            UUID uId = loggedUser.getU_id();
+            UUID uId = loggedUser.getuId();
             mav.addObject("userSessions", sessionService.getUserSessionsIDs(uId));
             mav.addObject("pendingRequests", requestsService.getUserPendingSessionsIDs(uId));
             long totalCount = sessionService.countFilteredSessions(
@@ -166,7 +167,7 @@ public class SessionController {
         }
 
         Session s = sessionService.createSession(
-                loggedUser.getU_id(),
+                loggedUser.getuId(),
                 form.getDescription(),
                 form.getLocation(),
                 form.getSport(),
@@ -176,7 +177,7 @@ public class SessionController {
 
 
 
-        sessionService.joinSession(loggedUser.getU_id(), s.getS_id());
+        sessionService.joinSession(loggedUser.getuId(), s.getS_id());
         return new ModelAndView("redirect:/session/" + s.getS_id() + "/events/");
     }
 
@@ -186,7 +187,7 @@ public class SessionController {
     @ModelAttribute("loggedUser") final User loggedUser) {
 
 
-        sessionService.joinSession(loggedUser.getU_id(), sessionId);
+        sessionService.joinSession(loggedUser.getuId(), sessionId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
@@ -258,12 +259,12 @@ public class SessionController {
     /// TODO sacar mapEmailToStats
     private Map<String, SessionStats> mapEmailToStats(List<SessionStats> statsList, List<User> userList) {
         Map<UUID, String> uuidToEmail = userList.stream()
-                .collect(Collectors.toMap(User::getU_id, User::getMail));
+                .collect(Collectors.toMap(User::getuId, User::getMail));
 
         Map<String, SessionStats> result = new HashMap<>();
 
         for (SessionStats stats : statsList) {
-            UUID userId = stats.getU_id();
+            UUID userId = stats.getuId();
             String email = uuidToEmail.get(userId);
             if (email != null) {
                 result.put(email, stats);
@@ -277,7 +278,7 @@ public class SessionController {
     @RequestMapping(value = "/{sessionId}/join-from-email", method = RequestMethod.GET)
     public ModelAndView joinFromEmail(@PathVariable("sessionId") final long sessionId
     ,@ModelAttribute("loggedUser") final User loggedUser) {
-        UUID userId = loggedUser.getU_id();
+        UUID userId = loggedUser.getuId();
         sessionService.joinSession(userId, sessionId);
         return new ModelAndView("redirect:/session/");
     }
@@ -286,6 +287,47 @@ public class SessionController {
     public ModelAndView deleteUser(@PathVariable("sessionId") long sessionId,
                                    @RequestParam("userId") UUID userId) {
         sessionService.deleteUserFromSession(userId, sessionId);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+    }
+
+    @RequestMapping(value = "/{sessionId}/edit", method = RequestMethod.GET)
+    public ModelAndView editGroup(
+            @ModelAttribute("editGroupForm") final EditGroupForm form,
+            @PathVariable("sessionId") long sessionId) {
+
+        ModelAndView mav = new ModelAndView("session/editGroup");
+
+        Session session = sessionService.findSessionById(sessionId);
+        form.setDescription(session.getDescription());
+        form.setLocation(session.getLocation());
+        form.setMaxPlayers(session.getMax_players());
+        form.setGroupName(session.getGroupName());
+        mav.addObject("editGroupForm", form);
+        mav.addObject("sessionId", sessionId);
+        return mav;
+    }
+
+    @RequestMapping(value = "/{sessionId}/edit", method = RequestMethod.POST)
+    public ModelAndView editGroup(
+            @PathVariable("sessionId") long sessionId,
+            @Valid @ModelAttribute("editGroupForm") EditGroupForm form,
+            BindingResult errors,
+            RedirectAttributes redirectAttributes) {
+
+        if (errors.hasErrors()) {
+            ModelAndView mav = editGroup(form, sessionId);
+            mav.addObject("editGroupForm", form);
+            mav.addObject("sessionId", sessionId);
+            return mav;
+        }
+
+        sessionService.updateSession(
+                sessionId,
+                form.getDescription(),
+                form.getLocation(),
+                form.getMaxPlayers(),
+                form.getGroupName());
+
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 

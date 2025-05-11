@@ -1,11 +1,11 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" %>
-<%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
-<%@ taglib prefix="l" tagdir="/WEB-INF/tags/layout" %>
+    <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
+        <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+            <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+                <%@ taglib prefix="l" tagdir="/WEB-INF/tags/layout" %>
 
-<!DOCTYPE html>
-<html class="background-color">
+                    <!DOCTYPE html>
+                    <html class="background-color">
 
 <head>
     <meta charset="UTF-8" />
@@ -18,16 +18,16 @@
     <link rel="stylesheet" href="<c:url value='/css/invite-users.css'/>" />
     <link rel="stylesheet" href="<c:url value='/css/Utils/Components/buttons.css'/>" />
 
-    <!-- UIkit CSS -->
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
-</head>
+                        <!-- UIkit CSS -->
+                        <link rel="stylesheet"
+                            href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
+                    </head>
 
-<body>
-<l:header user="${loggedUser}" />
+                    <body>
+                        <l:header user="${loggedUser}" />
 
-<div class="uk-container uk-margin-large-top">
-    <c:url var="sessionsUrl" value="/session/${sessionId}/events/" />
+                        <div class="uk-container uk-margin-large-top">
+                            <c:url var="sessionsUrl" value="/session/${sessionId}/events/" />
 
     <div class="back-button-container">
         <a href="${sessionsUrl}" class="back-button">
@@ -39,9 +39,9 @@
             <spring:message code="invite.users.header" />
         </span></h1>
 
-    <p class="uk-text-center">
-        <spring:message code="invite.users.description" />
-    </p>
+                            <p class="uk-text-center">
+                                <spring:message code="invite.users.description" />
+                            </p>
 
     <!-- NEW USER -->
     <c:url var="inviteNewUrl" value="/session/${sessionId}/invite/new/" />
@@ -60,18 +60,19 @@
             </div>
         </div>
 
-        <div class="uk-text-center uk-margin">
-            <button type="submit"
-                    class="uk-button primary-color on-primary-color primary-color-hover">
-                <spring:message code="invite.users.send" />
-            </button>
-        </div>
-    </form:form>
-</div>
+                                <div class="uk-text-center uk-margin">
+                                    <button type="submit"
+                                        class="uk-button primary-color on-primary-color primary-color-hover">
+                                        <spring:message code="invite.users.send" />
+                                    </button>
+                                </div>
+                            </form:form>
+                        </div>
 
-<!-- UIkit JS -->
-<script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
-</body>
+                        <!-- UIkit JS -->
+                        <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
+                        <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
+                        <script src="<c:url value='/js/inviteUsers.js'/>"></script>
+                    </body>
 
-</html>
+                    </html>

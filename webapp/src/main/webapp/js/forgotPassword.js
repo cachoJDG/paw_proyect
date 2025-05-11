@@ -1,7 +1,15 @@
+function disableSubmitButton(form) {
+    const submitButton = form.querySelector('button[type="submit"]');
+    if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.classList.add('uk-disabled');
+    }
+    return true;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.getElementById("resetForm");
     const emailInput = form.querySelector('input[name="email"]');
-
 
     form.addEventListener("submit", function (e) {
         e.preventDefault(); // Prevent default form submission
@@ -16,6 +24,8 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             return;
         }
+
+        disableSubmitButton(form);
 
         // Get modal reference and ensure it exists
         const modal = UIkit.modal("#emailSentModal");

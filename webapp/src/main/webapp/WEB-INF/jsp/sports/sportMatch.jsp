@@ -33,5 +33,7 @@
     </c:otherwise>
 </c:choose>
 <script src="${pageContext.request.contextPath}/js/components/tennisMatch.js"></script>
+<script src="${pageContext.request.contextPath}/js/sessions/loadingbutton.js"></script>
+
 </body>
 </html>

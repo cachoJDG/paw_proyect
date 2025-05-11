@@ -17,7 +17,7 @@
         <c:forEach items="${team1}" var="player1">
             <div class="player-card" id="player1">
                 <div class="player-image">
-                    <img src="<c:url value='/images/users/${player1.user.u_id}'/>"
+                    <img src="<c:url value='/images/users/${player1.user.uId}'/>"
                          alt="Fallback image"
                          style="width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin-right: 10px"
                          onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
@@ -40,7 +40,7 @@
         <c:forEach items="${team2}" var="player2">
             <div class="player-card" id="player2">
                 <div class="player-image">
-                    <img src="<c:url value='/images/users/${player2.user.u_id}'/>"
+                    <img src="<c:url value='/images/users/${player2.user.uId}'/>"
                          alt="Fallback image"
                          style="width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin-right: 10px"
                          onerror="this.src='${pageContext.request.contextPath}/images/logo.png'"/>
@@ -68,14 +68,14 @@
         <input type="hidden" id="isDoubles" value="${team1.size() > 1}" />
 
         <!-- TEAM 1 PLAYER DATA -->
-        <form:hidden path="stats[0].userId" value="${team1.get(0).user.u_id}"/>
+        <form:hidden path="stats[0].userId" value="${team1.get(0).user.uId}"/>
         <form:hidden path="stats[0].team" value="1"/>
 
-        <form:hidden path="stats[1].userId" value="${team2.get(0).user.u_id}"/>
+        <form:hidden path="stats[1].userId" value="${team2.get(0).user.uId}"/>
         <form:hidden path="stats[1].team" value="2"/>
 
         <c:if test="${team1.size() > 1}">
-            <form:hidden path="stats[2].userId" value="${team1.get(1).user.u_id}"/>
+            <form:hidden path="stats[2].userId" value="${team1.get(1).user.uId}"/>
             <form:hidden path="stats[2].team" value="1"/>
 
 
@@ -95,7 +95,7 @@
 
             <!-- HIDDEN COPIES FOR PLAYER 2’S stats[3] -->
         <c:if test="${team2.size() > 1}">
-            <form:hidden path="stats[3].userId" value="${team2.get(1).user.u_id}"/>
+            <form:hidden path="stats[3].userId" value="${team2.get(1).user.uId}"/>
             <form:hidden path="stats[3].team" value="2"/>
             <form:hidden path="stats[3].set1GamesWon"      id="stats3-set1"      />
             <form:hidden path="stats[3].set2GamesWon"      id="stats3-set2"      />
@@ -110,14 +110,14 @@
 
 <%--        <c:set var="playerCounter" value="0"/>--%>
 <%--        <c:forEach items="${team1}" var="player" varStatus="status">--%>
-<%--            <form:hidden path="stats[${playerCounter}].userId" value="${player.user.u_id}"/>--%>
+<%--            <form:hidden path="stats[${playerCounter}].userId" value="${player.user.uId}"/>--%>
 <%--            <form:hidden path="stats[${playerCounter}].team" value="1"/>--%>
 <%--            <c:set var="playerCounter" value="${playerCounter + 1}"/>--%>
 <%--        </c:forEach>--%>
 
 <%--        <!-- TEAM 2 PLAYER DATA -->--%>
 <%--        <c:forEach items="${team2}" var="player" varStatus="status">--%>
-<%--            <form:hidden path="stats[${playerCounter}].userId" value="${player.user.u_id}"/>--%>
+<%--            <form:hidden path="stats[${playerCounter}].userId" value="${player.user.uId}"/>--%>
 <%--            <form:hidden path="stats[${playerCounter}].team" value="2"/>--%>
 <%--            <c:set var="playerCounter" value="${playerCounter + 1}"/>--%>
 <%--        </c:forEach>--%>

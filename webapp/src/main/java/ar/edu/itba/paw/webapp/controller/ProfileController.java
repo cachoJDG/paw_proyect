@@ -55,14 +55,16 @@ public class ProfileController {
         UserDetailsForm detailsForm = new UserDetailsForm();
         detailsForm.setFirstName(user.getFirstName());
         detailsForm.setLastName(user.getLastName());
-        detailsForm.setLanguage(user.getU_language());
+        detailsForm.setLanguage(user.getuLanguage());
         mav.addObject("userDetailsForm", detailsForm);
 
         // Formulario de contraseña
         PasswordForm pwdForm = new PasswordForm();
         mav.addObject("passForm", pwdForm);
-        mav.addObject("FootballEvents",userService.getFootballStatsByUserId(id));
-        mav.addObject("TennisEvents",userService.getTennisStatsByUserId(id));
+
+        /// TODO esto que sea optional puede estar bien en este caso
+        mav.addObject("FootballEvents",userService.getFootballStatsByUserId(id).orElse(null));
+        mav.addObject("TennisEvents",userService.getTennisStatsByUserId(id).orElse(null));
         mav.addObject("TotalSessions",userService.getMyTotalSessions(id));
         mav.addObject("TotalEvents",userService.getMyTotalEvents(id));
 

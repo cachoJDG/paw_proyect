@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.event.*;
+import ar.edu.itba.paw.models.session.SessionFootballStats;
 
 import java.sql.Timestamp;
 import java.util.List;
@@ -28,7 +30,6 @@ public interface EventsService {
 
     void addParticipantsToEvent(long eventId, List<UUID> uIds, Sports sport);
 
-    Integer getPlayersJoined(long sessionId);
 
     String getEventLocation(long eventId);
 
@@ -45,17 +46,17 @@ public interface EventsService {
 
     Teams getTeams(long eventId, long sessionId);
 
-    List<UserWithStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId);
+    List<UserWithEventStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId);
 
     List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId);
 
-    <T extends EventStat> List<UserWithStats<T>> getSportEventStatsWithUser(long eventId, long sessionId, Sports sports);
+    <T extends EventStat> List<UserWithEventStats<T>> getSportEventStatsWithUser(long eventId, long sessionId, Sports sports);
 
-    List<UserWithStats<FootballEventStat>> getFootballEventStatsWithUser(long eventId, long sessionId);
+    List<UserWithEventStats<FootballEventStat>> getFootballEventStatsWithUser(long eventId, long sessionId);
 
-    List<UserWithStats<TennisEventStat>> getTennisEventStatsWithUser(long eventId, long sessionId);
+    List<UserWithEventStats<TennisEventStat>> getTennisEventStatsWithUser(long eventId, long sessionId);
 
-    <T extends EventStat> List<UserWithStats<T>> getSportEventStatsWithUser(long eventId, long sessionId);
+    <T extends EventStat> List<UserWithEventStats<T>> getSportEventStatsWithUser(long eventId, long sessionId);
 
     TeamsWithStats getTeamsWithStats(long eventId, Sports sports);
 
@@ -75,7 +76,7 @@ public interface EventsService {
     Events getEventDetails(long eventId);
 
     Map<Long,Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
-    List<TennisEventStat> getTennisData(long eventId);
+
 
     void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId);
 

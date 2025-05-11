@@ -137,9 +137,9 @@ public class RequestsDaoImplTest {
         // Assert
         assertEquals(1, users.size());
         User user = users.get(0);
-        assertEquals(USER_ID, user.getU_id());
+        assertEquals(USER_ID, user.getuId());
         assertEquals(USER_MAIL, user.getMail());
-        assertEquals(USER_LANGUAGE, user.getU_language());
+        assertEquals(USER_LANGUAGE, user.getuLanguage());
         assertFalse(user.isGuest());
         assertTrue(user.isVerified());
     }

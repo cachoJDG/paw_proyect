@@ -3,6 +3,9 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.models.session.SessionDetails;
+import ar.edu.itba.paw.models.session.SessionFootballStats;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -106,15 +109,15 @@ public class TeamAssignmentServiceImplTest {
         Mockito.when(sessionServiceMock.findSessionDetailsById(SESSION_ID)).thenReturn(sessionDetails);
 
         // Mock SessionFootballStats using the real model class
-        SessionFootballStats stats1 = Mockito.mock(ar.edu.itba.paw.models.SessionFootballStats.class);
-        SessionFootballStats stats2 = Mockito.mock(ar.edu.itba.paw.models.SessionFootballStats.class);
-        SessionFootballStats stats3 = Mockito.mock(ar.edu.itba.paw.models.SessionFootballStats.class);
+        SessionFootballStats stats1 = Mockito.mock(ar.edu.itba.paw.models.session.SessionFootballStats.class);
+        SessionFootballStats stats2 = Mockito.mock(ar.edu.itba.paw.models.session.SessionFootballStats.class);
+        SessionFootballStats stats3 = Mockito.mock(ar.edu.itba.paw.models.session.SessionFootballStats.class);
 
-        Mockito.when(stats1.getU_id()).thenReturn(user1.getU_id());
+        Mockito.when(stats1.getuId()).thenReturn(user1.getuId());
         Mockito.when(stats1.getSkillScore()).thenReturn(10.0);
-        Mockito.when(stats2.getU_id()).thenReturn(user2.getU_id());
+        Mockito.when(stats2.getuId()).thenReturn(user2.getuId());
         Mockito.when(stats2.getSkillScore()).thenReturn(8.0);
-        Mockito.when(stats3.getU_id()).thenReturn(user3.getU_id());
+        Mockito.when(stats3.getuId()).thenReturn(user3.getuId());
         Mockito.when(stats3.getSkillScore()).thenReturn(6.0);
 
         List<SessionFootballStats> stats = List.of(stats1, stats2, stats3);

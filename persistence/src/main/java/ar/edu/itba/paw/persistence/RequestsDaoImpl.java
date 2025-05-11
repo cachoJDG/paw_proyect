@@ -38,6 +38,7 @@ public class RequestsDaoImpl implements RequestsDao {
         jdbcTemplate.update(sql, sessionId, userId);
     }
 
+    /// TODO nombre de funcion medio raro no me dice que hace
     @Override
     public List<User> getRequests(long sessionId) {
         String sql = "SELECT * FROM user_accounts u WHERE exists(" +

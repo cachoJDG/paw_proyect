@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.session.*;
 import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import org.slf4j.Logger;
@@ -24,8 +25,9 @@ public class SessionDaoImpl implements SessionDao {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionDaoImpl.class);
 
+    /// TODO modularizar el mapper
     private static final RowMapper<SessionDetails> SESSION_DETAILS_MAPPER = ((rs,
-            rowNum) -> new SessionDetails(new Session(
+                                                                              rowNum) -> new SessionDetails(new Session(
                     rs.getObject("creator_id", UUID.class),
                     rs.getString("description"),
                     rs.getString("location"),
@@ -43,6 +45,10 @@ public class SessionDaoImpl implements SessionDao {
     private static final RowMapper<UUID> USER_SESSION_MAPPER = (rs, rowNum) -> rs.getObject("u_id", UUID.class);
 
     private static final RowMapper<Long> SESSION_ID_MAPPER = (rs, rowNum) -> rs.getLong("s_id");
+
+
+    /// TODO Para mi si no encuentra te tiene que devolver un null, no un 0
+    /// funcion repetida
     private int getParticipantCount(long sessionId) {
         Integer count = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM users_per_session WHERE s_id = ?",
@@ -91,6 +97,8 @@ public class SessionDaoImpl implements SessionDao {
                 SESSION_DETAILS_MAPPER);
     }
 
+    /// TODO Para mi si no encuentra te tiene que devolver un null, no un 0
+    /// esta funcion hace lo mismo que la de arriba
     @Override
     public int countParticipants(long sessionId) {
         final String sql = "SELECT COUNT(*) FROM users_per_session WHERE s_id = ?";
@@ -98,6 +106,7 @@ public class SessionDaoImpl implements SessionDao {
         return count != null ? count : 0;
     }
 
+    /// TODO yo esto voy a confiar que esta bien pero miremoslo juntos
     @Override
     public int countFilteredSessions(String location,
                                      String groupName,
@@ -205,7 +214,7 @@ public class SessionDaoImpl implements SessionDao {
                 new Object[] { userId, sessionId }, USER_SESSION_MAPPER).stream().findFirst().isPresent();
     }
 
-    // Not that sure how mapper works
+
     @Override
     public List<Long> getUserSessionsIDs(UUID userId) {
         return jdbcTemplate.query("SELECT s_id FROM users_per_session WHERE u_id = ?", new Object[] { userId },
@@ -262,14 +271,14 @@ public class SessionDaoImpl implements SessionDao {
                         helper.getSessionStats().mapRow(rs, rowNum)));
     }
 
-    @Deprecated
+
     @Override
     public List<SessionStats> getSessionFootballStats(long sessionId) {
         return jdbcTemplate.query("SELECT * FROM sessionfootball_user_stats WHERE s_id = ?", new Object[] { sessionId },
                 PersistanceUtils.SESSION_STATS_MAPPER);
     }
 
-    @Deprecated
+
     @Override
     public List<UserWithSessionStats<SessionFootballStats>> getSessionFootballStatsWithUser(long sessionId) {
         return jdbcTemplate.query(
@@ -277,14 +286,14 @@ public class SessionDaoImpl implements SessionDao {
                 new Object[] { sessionId }, PersistanceUtils::getSessionFootballStatsWithUser);
     }
 
-    @Deprecated
+
     @Override
     public List<SessionStats> getSessionTennisStats(long sessionId) {
         return jdbcTemplate.query("SELECT * FROM sessiontennis_user_stats WHERE s_id = ?", new Object[] { sessionId },
                 PersistanceUtils.SESSION_STATS_MAPPER);
     }
 
-    @Deprecated
+
     @Override
     public List<UserWithSessionStats<SessionTennisStats>> getSessionTennisStatsWithUser(long sessionId) {
         return jdbcTemplate.query(
@@ -306,6 +315,7 @@ public class SessionDaoImpl implements SessionDao {
 
     }
 
+    /// TODO idem la otra de filtros, confio que esta bien pero despues miremosla juntos
     @Override
     public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate,
             UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate,String sport ,int page, int pageSize) {
@@ -396,6 +406,9 @@ public class SessionDaoImpl implements SessionDao {
         }
     }
 
+    /// TODO si borras la session entera, vas a estar sacandole las estadisticas al perfil
+    /// capaz estaria mejor marcar la session como "borrada" en la database
+    /// asi no se pierden las estadisticas / historial o lo que sea
     @Override
     public void deleteSession(long sessionId) {
         // Elimino stats de futbol del grupo entero
@@ -418,6 +431,8 @@ public class SessionDaoImpl implements SessionDao {
         jdbcTemplate.update("DELETE FROM sport_session WHERE s_id = ?", sessionId);
     }
 
+    /// TODO queremos que si borras a alguien de la session te borre las estadisticas?
+    /// no se si deberian quedarse las event_futbol_stats y event_tennis_stats
     @Override
     public void deleteUserFromSession(UUID userId, long sessionId) {
         jdbcTemplate.update("DELETE FROM users_per_session WHERE u_id = ? AND s_id = ?", userId, sessionId);
@@ -425,6 +440,12 @@ public class SessionDaoImpl implements SessionDao {
         jdbcTemplate.update("DELETE FROM event_futbol_stats WHERE ev_id IN (SELECT ev_id FROM event_sport WHERE s_id = ? and finished = false)AND u_id = ?",sessionId,userId);
         jdbcTemplate.update("DELETE FROM session_requests WHERE s_id = ? AND u_id = ?",sessionId,userId);
 
+    }
+
+    @Override
+    public void updateSession(long sessionId, String description, String location, int max_players, String groupName) {
+        jdbcTemplate.update("UPDATE sport_session SET description = ?, location = ?, max_participants = ?, group_name = ? WHERE s_id = ?",
+                description, location, max_players, groupName, sessionId);
     }
 
 }
