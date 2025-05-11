@@ -265,6 +265,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void updatePassword(UUID id, String newPassword) {
+        LOGGER.info("Changing password for user {}", id);
         User user = userDao.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id "+ id.toString()));
 

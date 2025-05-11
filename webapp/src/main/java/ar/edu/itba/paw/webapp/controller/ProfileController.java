@@ -35,6 +35,8 @@ public class ProfileController {
         this.eventsService = eventsService;
     }
 
+    /// TODO, creo que el form deberia estar como @ModelAttribute en los parametros de la funcion,
+    /// y no que lo instancies ahi abajo
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
     public ModelAndView showProfile(
             @PathVariable UUID id,
@@ -46,7 +48,7 @@ public class ProfileController {
 
 
 
-        ModelAndView mav = new ModelAndView("profile2");
+        ModelAndView mav = new ModelAndView("profile");
         mav.addObject("user", user);
 
         // Formulario de datos personales
@@ -79,20 +81,21 @@ public class ProfileController {
         return mav;
     }
 
+
     @RequestMapping(value = "/{id}/password", method = RequestMethod.POST)
     public ModelAndView changePassword(@PathVariable UUID id,
             @Valid @ModelAttribute("passForm") PasswordForm form,
             BindingResult errors, RedirectAttributes redirectAttributes) {
 
         if (errors.hasErrors()) {
-            // Renderizamos de nuevo la vista con errores
+
             ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE);
             mav.addObject("org.springframework.validation.BindingResult.userForm", errors);
             mav.addObject("passForm", form);
             mav.addObject("openPasswordModal", true);
             return mav;
         }
-        LOGGER.error("Changing password for user {}", id);
+
 
         userService.updatePassword(id, form.getPassword());
 
@@ -106,27 +109,29 @@ public class ProfileController {
             HttpServletRequest request) {
 
         if (errors.hasErrors()) {
-            // Renderizamos de nuevo la vista con errores
-            LOGGER.error("Error while updating details for user {}", errors);
+
+
             ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE_SIZE );
             mav.addObject("org.springframework.validation.BindingResult.userDetailsForm", errors);
             mav.addObject("userDetailsForm", form);
             return mav;
         }
 
-        // Actualizar los detalles del usuario
+        /// TODO, hay alguna razon por la que sean 2 llamados distintos al service?
+        /// si el primero ya recibe el language, no se puede hacer todo en uno?
+
         userService.updateUserDetailsWithoutPassword(
                 id,
                 form.getFirstName(),
                 form.getLastName(),
                 form.getLanguage());
 
-        // Actualizar el idioma en la sesión
+
         if (form.getLanguage() != null) {
             userService.changeUserLocale(form.getLanguage(), request);
         }
 
-        // En caso de éxito, redirigimos al GET del perfil
+
         return new ModelAndView("redirect:/profile/" + id);
     }
 }

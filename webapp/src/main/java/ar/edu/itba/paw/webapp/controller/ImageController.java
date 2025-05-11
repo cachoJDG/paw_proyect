@@ -24,6 +24,9 @@ import java.util.UUID;
 @RequestMapping("/images")
 public class ImageController {
 
+    /// TODO, en TODAS las imagenes, sacar el onError y hacer <c:if> imageId o algo asi.
+    /// el onError seguro nos dicen que esta mal
+
     private final ImageService imageService;
 
     @Autowired
@@ -75,26 +78,22 @@ public class ImageController {
         return new ResponseEntity<>(imageBytes, headers, HttpStatus.OK);
     }
 
+    /// TODO alguien aca puse un try catch, pero no se xq esto podria explotar. hay que chequear
+    /// bien si te paso cualquier banana en la imagen
     @RequestMapping(path = "/users/{userId}", method = RequestMethod.POST)
-    public ModelAndView addUserProfileImage(@PathVariable("userId") final String userId,
+    public ModelAndView addUserProfileImage(@PathVariable("userId") final UUID userId,
             @RequestParam("image") final MultipartFile image) {
-        try {
-            UUID userUUID = UUID.fromString(userId);
-            if (image.isEmpty()) {
-                return new ModelAndView("redirect:/profile/" + userId);
-            }
-            imageService.uploadProfileImage(userUUID, image);
+            imageService.uploadProfileImage(userId, image);
             return new ModelAndView("redirect:/profile/" + userId);
-        } catch (IllegalArgumentException e) {
-            return new ModelAndView("redirect:/profile/" + userId);
-        }
     }
 
+    /// TODO esto esta mal seguro pero no se en donde se usa y si esto deberia elevar una excepcion.
+    /// capaz lo estamos usando en los onError pero no se, el que lo hizo que me diga
     @RequestMapping(path = "/users/{userId}", method = RequestMethod.GET)
-    public ResponseEntity<byte[]> getUserProfileImage(@PathVariable("userId") final String userId) {
+    public ResponseEntity<byte[]> getUserProfileImage(@PathVariable("userId") final UUID userId) {
         try {
-            UUID userUUID = UUID.fromString(userId);
-            final byte[] imageBytes = imageService.getProfileImage(userUUID);
+
+            final byte[] imageBytes = imageService.getProfileImage(userId);
             if (imageBytes == null) {
                 return ResponseEntity.notFound().build();
             }

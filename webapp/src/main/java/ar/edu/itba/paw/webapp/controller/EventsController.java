@@ -53,13 +53,14 @@ public class EventsController {
                                    @PathVariable("sessionId") long sessionId,
                                    @RequestParam(value = "page", defaultValue = "1") int page,
                                    @RequestParam(value = "pageSize", defaultValue = "7") int pageSize,
-                                   @RequestParam(value = "error", required = false) String error) {
+                                   @RequestParam(value = "error", required = false) String error,
+                                   @ModelAttribute("loggedUser") final User loggedUser) {
 
         ModelAndView mav = new ModelAndView("events/AllEvents");
         if (error != null) mav.addObject("error", error);
 
-        final Optional<PawAuthUser> authOpt = getPawAuthUser(sessionId, mav);
-        if (authOpt.isEmpty()) {
+
+        if (loggedUser == null) {
             mav.addObject("isCreator", false);
             mav.addObject("isUserInSession", false);
             mav.addObject("events_joined_by_user", null);
@@ -87,6 +88,7 @@ public class EventsController {
 
 
 
+            /// TODO este currentTimeStr creo no se usa mas
         mav.addObject("currentTimeStr", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         mav.addObject("invitations", requestService.getRequests(sessionId));
         return mav;
@@ -97,16 +99,16 @@ public class EventsController {
                                        @Valid @ModelAttribute("duplicateEventForm") DuplicateEventForm form,
                                        BindingResult bindingResult,
                                        @RequestParam(value = "page", defaultValue = "1") int page,
-                                       @RequestParam(value = "pageSize", defaultValue = "10") int pageSize) {
+                                       @RequestParam(value = "pageSize", defaultValue = "10") int pageSize,
+                                       @ModelAttribute("loggedUser") final User loggedUser) {
 
         if (bindingResult.hasErrors()) {
-            return listEvents(form, sessionId,page, pageSize, "event.duplicate.error");
+            return listEvents(form, sessionId,page, pageSize, "event.duplicate.error",loggedUser);
         }
 
-        /// TODO, Se que gago hizo el GlobalControllerAdvice que ya le inyecta el logged User, pero no se
-        /// Como agarrarlo desde aca para pasarselo a la funcion de service
 
-        eventsService.duplicateEvent(eventId, form.getScheduledAtAsTimestamp(), sessionId, Utils.getLoggedUser().getU_id());
+
+        eventsService.duplicateEvent(eventId, form.getScheduledAtAsTimestamp(), sessionId, loggedUser.getU_id());
         return new ModelAndView("redirect:/session/"
                 + sessionId
                 + "/events/?page="
@@ -115,6 +117,7 @@ public class EventsController {
                 + pageSize);
     }
 
+    /// TODO no me gusta esto de crear el form aca a mano,
     @RequestMapping(value = "/{eventId}/edit", method = RequestMethod.GET)
     public ModelAndView editEvent(@PathVariable("sessionId") long sessionId,
                                   @PathVariable("eventId") long eventId) {
@@ -135,7 +138,7 @@ public class EventsController {
             mav.addObject("eventCreateForm", form);
 
 
-        LOGGER.info("SPORTS SSSSSSS {}",sessionService.findSessionById(sessionId).getSport().toString());
+
 
         mav.addObject("sessionId", sessionId);
         mav.addObject("eventId", eventId);
@@ -155,19 +158,6 @@ public class EventsController {
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
-    private Optional<PawAuthUser> getPawAuthUser(long sessionId, ModelAndView mav) {
-        Optional<PawAuthUser> authOpt = Utils.getOptionalLoggedUser();
-        authOpt.ifPresent(auth -> {
-            UUID userId = auth.getU_id();
-            User creator = sessionService.getSessionCreator(sessionId);
-            mav.addObject("isCreator", creator.getU_id().equals(userId));
-            mav.addObject("isUserInSession", sessionService.isUserJoinedInSession(userId, sessionId));
-            mav.addObject("events_joined_by_user", eventsService.getEventsJoinedByUser(sessionId, userId));
-            mav.addObject("creatorEmail", creator.getMail());
-        });
-        return authOpt;
-    }
-
     @RequestMapping(value = "/{eventId}/cancel", method = RequestMethod.DELETE)
     public ModelAndView cancelEvent(@PathVariable("sessionId") long sessionId, @PathVariable long eventId) {
         eventsService.cancelEvent(sessionId,eventId);
@@ -184,6 +174,9 @@ public class EventsController {
     @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.GET)
     public ModelAndView getSubmitStats(@PathVariable("sessionId") long sessionId,
                                        @PathVariable("eventId") long eventId) {
+
+        /// TODO esto para mi sacarlo de aca y meterlo en springSecurity
+        /// o bloquear el submit si no es valido, pero para mi aca no tiene que estar
         if (!eventsService.isValidEvent(eventId, sessionId)) {
             return new ModelAndView("redirect:/session/{sessionId}/events/?error=event.error.invalid");
         }
@@ -197,7 +190,6 @@ public class EventsController {
 
 
         mav.addObject("statsFormList", StatFormList.forSport(s.getSport()));
-        //Map<Integer,List<UserWithStats<? extends EventStat>>> teams = eventsService.getTeamsWithStats(eventId,sessionId);
         TeamsWithStats t = eventsService.getTeamsWithStats(eventId,sessionId);
         mav.addObject("team1", t.getTeam(1));
         mav.addObject("team2", t.getTeam(2));
@@ -206,6 +198,8 @@ public class EventsController {
 
 
 
+    /// TODO idem, el formulario para mi crearlo abajo esta raro.
+    /// pero aca como es el modal ese raro capaz anda
     @RequestMapping(value = "/{eventId}/assignTeams", method = RequestMethod.GET)
     public ModelAndView assignTeams(@PathVariable long sessionId,
                                     @PathVariable long eventId,
@@ -225,6 +219,7 @@ public class EventsController {
 
         SessionDetails detailsOpt = sessionService.findSessionDetailsById(sessionId);
 
+        /// TODO STRING FORMAT !!!!!???????
             Session session = detailsOpt.getSession();
             String addPath = String.format(
                     "/session/%d/events/%d/addPlayersToMatch?sport=%s",
@@ -238,8 +233,6 @@ public class EventsController {
         mav.addObject("unSelected", unSelected);
 
         if (loggedUser != null) {
-//            Session session = detailsOpt.get().getSession();
-//            UUID userId = loggedUserOpt.get().getU_id();
             ta = teamAssignmentService.buildBase(eventId, sessionId);
             taWithTeams = teamAssignmentService.buildFull(eventId, sessionId);
         }
@@ -262,9 +255,10 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/{eventId}/join", method = RequestMethod.POST)
-    public ModelAndView joinTeam(@PathVariable long eventId, @PathVariable String sessionId, @RequestParam Sports sport){
+    public ModelAndView joinTeam(@PathVariable long eventId, @PathVariable String sessionId, @RequestParam Sports sport,
+                                 @ModelAttribute("loggedUser") final User loggedUser) {
         ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/events/");
-        eventsService.addUserToEvent(eventId, Utils.getLoggedUser().getU_id(), sport);
+        eventsService.addUserToEvent(eventId, loggedUser.getU_id(), sport);
         return mav;
     }
 
@@ -276,23 +270,7 @@ public class EventsController {
             @RequestParam("newParticipants") List<UUID> newParticipants,
             @RequestParam Sports sport) {
 
-//        try {
-//            newParticipants.forEach(u ->
-//                    eventsService.addUserToEvent(eventId, u, sport)
-//            );
-//        } catch (ParticipantLimitExceededException ex) {
-//            return new ModelAndView(
-//                    "redirect:/session/" + sessionId
-//                            + "/events/" + eventId + "/assignTeams?error=participant.limit");
-//        }
-//        return new ModelAndView(
-//                "redirect:/session/" + sessionId
-//                        + "/events/" + eventId + "/assignTeams?added=" + newParticipants.size());
-
-        newParticipants.forEach(u ->
-                eventsService.addUserToEvent(eventId, u, sport)
-        );
-
+        eventsService.addUserListToEvent(eventId, newParticipants, sport);
         return new ModelAndView("redirect:/session/" + sessionId
                 + "/events/" + eventId + "/assignTeams?added=" + newParticipants.size());
     }
@@ -339,20 +317,20 @@ public class EventsController {
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     public ModelAndView createEvent(@Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
             final BindingResult errors, RedirectAttributes redirectAttributes,
-            @PathVariable long sessionId) {
+            @PathVariable long sessionId, @ModelAttribute("loggedUser") final User loggedUser) {
 
         if (errors.hasErrors()) {
             return createEventForm(form, sessionId);
         }
-        Events e = eventsService.createEvents(sessionId, Utils.getLoggedUser().getU_id(), form.getScheduledAtAsTimestamp(), form.getLocation(), form.getMax_participants(),
+        Events e = eventsService.createEvents(sessionId, loggedUser.getU_id(), form.getScheduledAtAsTimestamp(), form.getLocation(), form.getMax_participants(),
                 NO_WINNERS);
-            LOGGER.info("Created event for session {} with id {}", sessionId, e.getEv_id());
+
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
 
-    /// TODO no puede ser que se llame uno getDetails y uno submitTENNISStats. tiene que ser consistente
-    @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.POST)
+
+    @RequestMapping(value = "/{eventId}/submitFootballStats", method = RequestMethod.POST)
     public ModelAndView submitFootballStats(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
                                             @Valid @ModelAttribute("fStatsFormList") FStatsFormList form,
                                             BindingResult bindingResult) {

@@ -37,14 +37,7 @@ public class LoginController {
         this.authenticationManager = authenticationManager;
     }
 
-    // lo dejo aca para tenerlo que se puede hacer, para agarrar el usuario
-    // logueado:
-    // String email = (String)
-    // SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-    // User user =
-    // userService.findUserByUsername(email).orElseThrow(UserNotfoundException::new);
-    // orElseThrow es que si esta vacio te tira una exception
-
+    /// TODO ese register form ahi curseadisimo
     @RequestMapping("/")
     public ModelAndView index(@ModelAttribute("registerForm") final UserForm form) {
         return new ModelAndView("redirect:/session/");

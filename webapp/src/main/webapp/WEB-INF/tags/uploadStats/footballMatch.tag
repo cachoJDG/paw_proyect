@@ -30,7 +30,7 @@
         </h1>
     </div>
 
-    <c:url value="/session/${sessionId}/events/${eventId}/submitStats" var="postPath"/>
+    <c:url value="/session/${sessionId}/events/${eventId}/submitFootballStats" var="postPath"/>
 
     <!-- MAIN FORM -->
     <form:form action="${postPath}"

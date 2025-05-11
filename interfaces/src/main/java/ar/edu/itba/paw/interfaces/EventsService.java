@@ -36,6 +36,8 @@ public interface EventsService {
 
     void addUserToEvent(long eventId, UUID uId, Sports sports);
 
+    void addUserListToEvent(long eventId,List<UUID> uIds, Sports sports);
+
 
     void addUserToEvent(long eventId, long sessionId, UUID uId);
 

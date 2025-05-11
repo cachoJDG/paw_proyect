@@ -180,6 +180,13 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
+    public void addUserListToEvent(long eventId, List<UUID> uIds, Sports sports) {
+        for (UUID u : uIds) {
+            addUserToEvent(eventId, u, sports);
+        }
+    }
+
+    @Override
     public void addParticipantsToEvent(long eventId, List<UUID> uIds, Sports sport) {
         // 1) Recupero el evento por su ID
         Events ev = eventsDao.getEvent(eventId)

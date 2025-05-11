@@ -23,14 +23,18 @@ public class ImageServiceImpl implements ImageService {
         this.imageDao = imageDao;
     }
 
-    //TODO alguna excepción acá? ¿Hace falta?
+
     @Override
     public void uploadProfileImage(UUID userId, MultipartFile image) {
+        if(image.isEmpty()){
+            return;
+        }
         imageDao.uploadProfileImage(userId, image);
     }
 
     @Override
     public byte[] getProfileImage(UUID userId) {
+
         byte[] user_img = imageDao.getProfileImage(userId);
         return user_img;
     }
