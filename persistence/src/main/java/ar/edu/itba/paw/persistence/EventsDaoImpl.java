@@ -86,16 +86,23 @@ public class EventsDaoImpl implements EventsDao {
                                                          int page,
                                                          int pageSize,
                                                          boolean finished) {
-        // Calcula el offset
         int offset = page * pageSize;
-
-        String sql = ""
-                + "SELECT *,(SELECT COUNT(*) from (SELECT 1 FROM event_futbol_stats efs WHERE es.ev_id = efs.ev_id UNION ALL SELECT 1 FROM event_tennis_stats ets WHERE ets.ev_id = es.ev_id)as e) as participants   "
-                + "FROM event_sport es "
-                + "WHERE s_id = ? "
-                + "  AND finished = ? "
-                + "ORDER BY scheduled_at "
-                + "LIMIT ? OFFSET ?";
+        String sql =
+                "SELECT es.ev_id, es.s_id, es.scheduled_at, es.location, " +
+                        "       es.max_participants, es.win_team, " +
+                        "       es.finished, es.already_uploaded, es.invalid_event, " +
+                        "       (SELECT COUNT(*) " +
+                        "          FROM ( " +
+                        "                 SELECT 1 AS c FROM event_futbol_stats efs WHERE efs.ev_id = es.ev_id " +
+                        "               UNION ALL " +
+                        "                 SELECT 1 AS c FROM event_tennis_stats ets WHERE ets.ev_id = es.ev_id " +
+                        "               ) AS u(c) " +
+                        "       ) AS participants  " +
+                        "  FROM event_sport es  " +
+                        " WHERE es.s_id = ?  " +
+                        "   AND es.finished = ?  " +
+                        " ORDER BY es.scheduled_at  " +
+                        " LIMIT ? OFFSET ?";
 
         return jdbcTemplate.query(
                 sql,
@@ -105,7 +112,6 @@ public class EventsDaoImpl implements EventsDao {
                     ps.setInt(3, pageSize);
                     ps.setInt(4, offset);
                 },
-
                 (rs, rowNum) -> new Events(
                         rs.getLong("ev_id"),
                         rs.getLong("s_id"),
