@@ -1,3 +1,12 @@
+function disableSubmitButton(form) {
+    const submitButton = form.querySelector('button[type="submit"]');
+    if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.classList.add('uk-disabled');
+    }
+    return true;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     const form = document.querySelector('form');
     const newPassword = document.getElementById('new-password');
@@ -5,7 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const errorMsg = document.getElementById('password-error');
 
     // Remove the input event listeners and only validate on form submission
-    form.addEventListener('submit', function(e) {
+    form.addEventListener('submit', function (e) {
         if (newPassword.value !== confirmPassword.value) {
             e.preventDefault(); // Prevent form submission
 
@@ -21,6 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } else {
             errorMsg.style.display = 'none';
             confirmPassword.classList.remove('uk-form-danger');
+            disableSubmitButton(form);
         }
     });
 });
