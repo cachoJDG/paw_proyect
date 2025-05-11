@@ -442,4 +442,10 @@ public class SessionDaoImpl implements SessionDao {
 
     }
 
+    @Override
+    public void updateSession(long sessionId, String description, String location, int max_players, String groupName) {
+        jdbcTemplate.update("UPDATE sport_session SET description = ?, location = ?, max_participants = ?, group_name = ? WHERE s_id = ?",
+                description, location, max_players, groupName, sessionId);
+    }
+
 }

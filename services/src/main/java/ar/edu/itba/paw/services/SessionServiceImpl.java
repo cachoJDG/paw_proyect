@@ -237,7 +237,14 @@ public class SessionServiceImpl implements SessionService {
         sessionDao.deleteUserFromSession(userId, sessionId);
     }
 
+    @Override
+    @Transactional
+    public void updateSession(long sessionId, String description, String location, int max_players, String groupName) {
 
-
+        if(findByIdOptional(sessionId).isEmpty()){
+            throw new SessionNotFoundException("SESSION NOT FOUND");
+        }
+        sessionDao.updateSession(sessionId, description, location, max_players, groupName);
+    }
 
 }
