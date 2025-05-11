@@ -228,8 +228,7 @@
                                 <!-- Football Stats -->
                                 <div class="uk-margin-medium-top">
                                     <div class="sport-header">
-                                        <i class="fas fa-futbol uk-margin-small-right"></i>
-                                        <h4><spring:message code="session.all.football"/></h4>
+                                        <h4></i><spring:message code="session.all.football"/></h4>
                                     </div>
 
                                     <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-4@s uk-margin-medium-top" uk-grid>
@@ -274,8 +273,9 @@
                             <c:if test="${!empty TennisEvents}">
                                 <div class="uk-margin-large-top">
                                     <div class="sport-header">
-                                        <i class="fas fa-table-tennis-paddle-ball uk-margin-small-right"></i>
-                                        <h4><spring:message code="session.all.tennis"/></h4>
+                                        <h4>
+                                            <spring:message code="session.all.tennis"/>
+                                        </h4>
                                     </div>
 
                                     <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-4@s uk-margin-medium-top" uk-grid>
