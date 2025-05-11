@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/teams.css?v=2"/>
     <jsp:include page="/WEB-INF/fragments/head.jsp"/>
 
-    <link rel="stylesheet" href="<c:url value='/css/global.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/Utils/global.css'/>"/>
     <link rel="stylesheet" href="<c:url value='/css/Layout/header.css'/>"/>
     <link rel="stylesheet" href="<c:url value='/css/Utils/Components/buttons.css'/>"/>
 
@@ -361,6 +361,8 @@
             <button type="button" onclick="saveTeams()" class="details-btn save-btn">
                 ✅ <spring:message code="event.assign.teams.saveChanges"/>
             </button>
+            <form:errors path="team1" cssClass="global-error form-error" element="div" />
+            <form:errors path="team2" cssClass="global-error form-error" element="div" />
         </form:form>
     </div>
 </div>

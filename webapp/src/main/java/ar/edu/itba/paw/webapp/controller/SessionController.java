@@ -5,6 +5,7 @@ import ar.edu.itba.paw.webapp.exception.InvalidPageException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
+import ar.edu.itba.paw.webapp.form.EditGroupForm;
 import ar.edu.itba.paw.webapp.form.FilterForm;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
 import ar.edu.itba.paw.webapp.form.user.UserInvitationForm;
@@ -292,6 +293,47 @@ public class SessionController {
     public ModelAndView deleteUser(@PathVariable("sessionId") long sessionId,
                                    @RequestParam("userId") UUID userId) {
         sessionService.deleteUserFromSession(userId, sessionId);
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+    }
+
+    @RequestMapping(value = "/{sessionId}/edit", method = RequestMethod.GET)
+    public ModelAndView editGroup(
+            @ModelAttribute("editGroupForm") final EditGroupForm form,
+            @PathVariable("sessionId") long sessionId) {
+
+        ModelAndView mav = new ModelAndView("session/editGroup");
+
+        Session session = sessionService.findSessionById(sessionId);
+        form.setDescription(session.getDescription());
+        form.setLocation(session.getLocation());
+        form.setMaxPlayers(session.getMax_players());
+        form.setGroupName(session.getGroupName());
+        mav.addObject("editGroupForm", form);
+        mav.addObject("sessionId", sessionId);
+        return mav;
+    }
+
+    @RequestMapping(value = "/{sessionId}/edit", method = RequestMethod.POST)
+    public ModelAndView editGroup(
+            @PathVariable("sessionId") long sessionId,
+            @Valid @ModelAttribute("editGroupForm") EditGroupForm form,
+            BindingResult errors,
+            RedirectAttributes redirectAttributes) {
+
+        if (errors.hasErrors()) {
+            ModelAndView mav = editGroup(form, sessionId);
+            mav.addObject("editGroupForm", form);
+            mav.addObject("sessionId", sessionId);
+            return mav;
+        }
+
+        sessionService.updateSession(
+                sessionId,
+                form.getDescription(),
+                form.getLocation(),
+                form.getMaxPlayers(),
+                form.getGroupName());
+
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 

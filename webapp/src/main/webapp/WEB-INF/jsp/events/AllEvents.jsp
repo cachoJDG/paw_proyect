@@ -192,6 +192,10 @@
                     <div class="uk-card uk-card-default uk-border-rounded uk-box-shadow-small">
                         <!-- Cabecera de la tarjeta -->
                         <div class="uk-card-header uk-background-muted">
+                            <c:if test="${isCreator}">
+                                <a href="${pageContext.request.contextPath}/session/${sessionId}/edit" class="uk-button uk-button-default uk-button-small uk-float-right">
+                                    <span uk-icon="icon: pencil"></span></a>
+                            </c:if>
                             <h2 class="uk-card-title uk-margin-remove text-primary-color">
                                 <span uk-icon="icon: info; ratio: 1.2" class="uk-margin-small-right"></span>
                                 <spring:message code="session.details.title"/>

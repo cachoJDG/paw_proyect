@@ -83,7 +83,7 @@
 
         <div class="form-group">
             <form:label path="sport" cssClass="form-label">
-                <spring:message code="session.create.form.sport"/>
+                <spring:message code="session.filters.sport"/>
             </form:label>
             <form:select path="sport" cssClass="form-select">
                 <spring:message var="Football" code="session.all.football"/>
@@ -117,7 +117,7 @@
 
         <div class="form-group">
             <form:label path="location" cssClass="form-label">
-                <spring:message code="session.create.form.location"/>
+                <spring:message code="session.filters.location"/>
             </form:label>
             <form:select path="location" cssClass="form-select">
                 <spring:message var="locationHint" code="session.create.form.location"/>
