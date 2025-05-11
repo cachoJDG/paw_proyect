@@ -50,24 +50,26 @@ public class InvitationServiceImpl implements InvitationService {
         String groupName = sessionService.findSessionById(sessionId).getGroupName();
         String sport = sessionService.getSessionSport(sessionId);
         String location = sessionService.findSessionById(sessionId).getLocation();
+
         // 1) Intentamos cargar el usuario si existe
         Optional<User> maybeUser = userService.findByUsernameOptional(email);
+
         // 2) Usuario NO existe → lo creamos como guest
         if (maybeUser.isEmpty()) {
             User newUser = userService.createInvitedUser(email);
-                boolean added = sessionService.joinSessionByEmail(email, sessionId);
-                if (added) {
-                    LOGGER.info("User {} added to session: {}", newUser.getU_id(), sessionId);
-                    // Mail de invitación para completar registro
-                    Locale locale = Locale.forLanguageTag("en"); // o tu lógica de idioma
-                    UUID userId = newUser.getU_id();
-                    mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, userId, sessionId, locale);
-                    return;
-
+            boolean added = sessionService.joinSessionByEmail(email, sessionId);
+            if (added) {
+                LOGGER.info("User {} added to session: {}", newUser.getU_id(), sessionId);
+                // Mail de invitación para completar registro
+                Locale locale = Locale.forLanguageTag("en"); // o tu lógica de idioma
+                UUID userId = newUser.getU_id();
+                mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, userId, sessionId, locale);
+                return;
+            } else {
+                LOGGER.warn("Could not add user: {} to the session: {}", newUser.getU_id(), sessionId);
             }
         }
 
-        // User user = maybeUser.get();
         User user = maybeUser.orElseThrow(() -> new UserNotFoundException("USER NOT FOUND" + email));
 
         // 3) Usuario existe y es guest → lo unimos, enviamos mismo mail de “nuevo”
@@ -92,7 +94,6 @@ public class InvitationServiceImpl implements InvitationService {
         Locale locale = Locale.forLanguageTag(userLanguage);
         mailService.sendExistingUserInvitationEmail(
                 email, sessionCreatorEmail, groupName, sport, location, maxPlayers, sessionId, locale);
-        return;
     }
 
 }
