@@ -28,6 +28,9 @@ import java.util.UUID;
 @Service
 public class MailServiceImpl implements MailService {
 
+        /// TODO es mejor que el autoWired este en el constructor,
+        /// pero no se que hacer con ese loadEmailCss
+
         @Autowired
         private JavaMailSender mailSender;
 

@@ -56,10 +56,10 @@ public interface UserService {
 
     User createInvitedUser(String email);
 
-    @Deprecated
+
     UserStats getFootballStatsByUserId(UUID id);
 
-    @Deprecated
+
     UserTennisStats getTennisStatsByUserId(UUID id);
 
     int getMyTotalSessions(UUID id);

@@ -90,20 +90,10 @@ public class UserDaoImpl implements UserDao {
         return new VerifyRequestModel(verificationRequestId, userId,expiresAt.toString());
     }
 
-    @Override
-    public VerifyRequestModel getVerificationRequest(UUID userId) {
-        String sql = "SELECT * FROM mail_verification_requests WHERE u_id = ?";
-        return jdbcTemplate.query(sql, new Object[]{userId},
-                (rs,rw) -> {
-                    return new VerifyRequestModel(rs.getObject("verification_code", UUID.class),
-                            rs.getObject("u_id", UUID.class),
-                            rs.getString("expires_at")
-                    );
-                }).stream().findFirst().orElse(null);
-    }
+
 
     @Override
-    public Optional<VerifyRequestModel> findVerificationRequest(UUID requestId) {
+    public Optional<VerifyRequestModel> getVerificationRequest(UUID requestId) {
         String sql = "SELECT * FROM mail_verification_requests WHERE verification_code = ?";
         return jdbcTemplate.query(sql,new Object[]{requestId},
                 (rs,rw) -> {
@@ -256,7 +246,7 @@ public class UserDaoImpl implements UserDao {
                 "red_cards, " +
                 "winrate AS win_rate, " +
                 "minutes_played AS total_minutes " +
-                "FROM sessionFootball_user_stats " +
+                "FROM user_futbol_stats " +
                 "WHERE u_id = ?";
         try {
             return jdbcTemplate.queryForObject(sql, new Object[]{id}, PersistanceUtils.FOOTBALL_STAT_ROW_MAPPER);
@@ -266,18 +256,34 @@ public class UserDaoImpl implements UserDao {
     }
 
     /// TODO hacer generico y que devuelva optional
-    @Override
-    public UserTennisStats getTennisStatsByUserId(UUID id){
-        String sql= "SELECT " +
-                "games_won AS total_games_won, " +
-                "games_lost AS total_games_lost, " +
-                "(sets_won + sets_lost) AS total_sets, " +
-                "aces AS total_aces, " +
-                "double_faults AS total_double_faults, " +
-                "(wins + defeats) AS total_matches, " +
-                "winrate AS win_rate " +
-                "FROM sessionTennis_user_stats " +
-                "WHERE u_id = ?";
+    public UserTennisStats getTennisStatsByUserId(UUID id) {
+        String sql = "SELECT " +
+                "SUM(COALESCE(ets.set_1_games_won, 0) + COALESCE(ets.set_2_games_won, 0) + COALESCE(ets.set_3_games_won, 0) + COALESCE(ets.set_4_games_won, 0) + COALESCE(ets.set_5_games_won, 0)) AS total_games_won, " +
+                "SUM(COALESCE(opp.set_1_games_won, 0) + COALESCE(opp.set_2_games_won, 0) + COALESCE(opp.set_3_games_won, 0) + COALESCE(opp.set_4_games_won, 0) + COALESCE(opp.set_5_games_won, 0)) AS total_games_lost, " +
+                "SUM(ets.aces) AS total_aces, " +
+                "SUM(ets.double_faults) AS total_double_faults, " +
+                "COUNT(*) AS total_matches, " +
+                "SUM(" +
+                "  (COALESCE(ets.set_1_games_won, -1) > COALESCE(opp.set_1_games_won, -1))::int + " +
+                "  (COALESCE(ets.set_2_games_won, -1) > COALESCE(opp.set_2_games_won, -1))::int + " +
+                "  (COALESCE(ets.set_3_games_won, -1) > COALESCE(opp.set_3_games_won, -1))::int + " +
+                "  (COALESCE(ets.set_4_games_won, -1) > COALESCE(opp.set_4_games_won, -1))::int + " +
+                "  (COALESCE(ets.set_5_games_won, -1) > COALESCE(opp.set_5_games_won, -1))::int " +
+                ") AS total_sets_won, " +
+                "SUM(" +
+                "  (COALESCE(opp.set_1_games_won, -1) > COALESCE(ets.set_1_games_won, -1))::int + " +
+                "  (COALESCE(opp.set_2_games_won, -1) > COALESCE(ets.set_2_games_won, -1))::int + " +
+                "  (COALESCE(opp.set_3_games_won, -1) > COALESCE(ets.set_3_games_won, -1))::int + " +
+                "  (COALESCE(opp.set_4_games_won, -1) > COALESCE(ets.set_4_games_won, -1))::int + " +
+                "  (COALESCE(opp.set_5_games_won, -1) > COALESCE(ets.set_5_games_won, -1))::int " +
+                ") AS total_sets_lost, " +
+                "SUM(CASE WHEN ets.team = es.win_team THEN 1 ELSE 0 END) AS wins, " +
+                "SUM(CASE WHEN ets.team <> es.win_team THEN 1 ELSE 0 END) AS defeats, " +
+                "ROUND(CASE WHEN COUNT(*) = 0 THEN 0 ELSE 100.0 * SUM(CASE WHEN ets.team = es.win_team THEN 1 ELSE 0 END) / COUNT(*) END, 2) AS win_rate " +
+                "FROM event_tennis_stats ets " +
+                "JOIN event_sport es ON ets.ev_id = es.ev_id " +
+                "JOIN event_tennis_stats opp ON ets.ev_id = opp.ev_id AND ets.u_id <> opp.u_id " +
+                "WHERE ets.u_id = ? AND es.finished = true AND ets.team != 0";
         try {
             return jdbcTemplate.queryForObject(sql, new Object[]{id}, PersistanceUtils.TENNIS_STAT_ROW_MAPPER);
         } catch (EmptyResultDataAccessException e) {
