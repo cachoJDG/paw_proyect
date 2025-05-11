@@ -78,7 +78,6 @@ public class EventsController {
 
         mav.addObject("currentPage", page);
         mav.addObject("pageSize",    pageSize);
-        mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId));
         mav.addObject("playersList", sessionService.getSesionParticipants(sessionId));
 
 

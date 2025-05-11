@@ -122,11 +122,7 @@ public class EventsServiceImpl implements EventsService {
         return eventsDao.isInEvent(eventId, userId, sessionService.findSessionById(sessionId).getSport());
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Integer getPlayersJoined(long sessionId) {
-        return eventsDao.getPlayersJoined(sessionId);
-    }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -153,7 +149,7 @@ public class EventsServiceImpl implements EventsService {
     @Override
     @Transactional
     public void addUserToEvent(long eventId, UUID uId, Sports sport) {
-        if (eventsDao.isInEvent(eventId, uId)) {
+        if (eventsDao.isInEvent(eventId, uId,sport)) {
             LOGGER.warn("User {} already in event {}", uId, eventId);
             return;
         }
@@ -486,8 +482,7 @@ public class EventsServiceImpl implements EventsService {
     }
 
 
-    /// TODO es altamente probable que esto se pueda hacer generico para tenis tambien, pero por ahora
-    /// quiero que esto ande
+
     @Override
     @Transactional
     public void saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam){
@@ -507,11 +502,7 @@ public class EventsServiceImpl implements EventsService {
     }
 
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<TennisEventStat> getTennisData(long eventId){
-        return eventsDao.getTennisInfo(eventId);
-    }
+
 
     @Override
     @Transactional

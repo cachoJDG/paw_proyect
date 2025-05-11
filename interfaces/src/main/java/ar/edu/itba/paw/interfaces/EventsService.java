@@ -30,7 +30,6 @@ public interface EventsService {
 
     void addParticipantsToEvent(long eventId, List<UUID> uIds, Sports sport);
 
-    Integer getPlayersJoined(long sessionId);
 
     String getEventLocation(long eventId);
 
@@ -77,7 +76,7 @@ public interface EventsService {
     Events getEventDetails(long eventId);
 
     Map<Long,Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
-    List<TennisEventStat> getTennisData(long eventId);
+
 
     void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId);
 

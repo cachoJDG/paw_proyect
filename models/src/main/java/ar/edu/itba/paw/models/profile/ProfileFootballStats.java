@@ -5,6 +5,8 @@ public class ProfileFootballStats extends ProfileStats {
 
     private int goals;
     private int assists;
+    private int yellowCards;
+    private int redCards;
 
     public int getGoals() {
         return goals;

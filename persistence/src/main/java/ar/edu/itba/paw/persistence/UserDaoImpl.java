@@ -233,7 +233,7 @@ public class UserDaoImpl implements UserDao {
 
     }
 
-    /// TODO hacer generico y que devuelva optional
+    /// TODO ver donde se usa y usar la generica
     @Override
     public Optional<ProfileFootballStats> getFootballStatsByUserId(UUID id){
         String sql = "SELECT * " +
@@ -246,7 +246,7 @@ public class UserDaoImpl implements UserDao {
         }
     }
 
-    /// TODO hacer generico y que devuelva optional
+    /// TODO ver donde se usa y usar la generica
     @Override
     public Optional<ProfileTennisStats> getTennisStatsByUserId(UUID id) {
         String sql = "SELECT * FROM user_tennis_stats WHERE u_id = ?";
