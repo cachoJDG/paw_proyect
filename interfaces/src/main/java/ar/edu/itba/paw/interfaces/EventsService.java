@@ -24,7 +24,7 @@ public interface EventsService {
 
     Events createEvents(long sessionId, UUID creator, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
 
-    boolean isInEvent(long eventId, UUID userId);
+    boolean isInEvent(long eventId, UUID userId, long sessionId);
 
     void addParticipantsToEvent(long eventId, List<UUID> uIds, Sports sport);
 
@@ -42,9 +42,6 @@ public interface EventsService {
     void addUserToEvent(long eventId, long sessionId, UUID uId);
 
     void saveTeams(long eventId,long sessionId, Map<Integer,List<UUID>> teams);
-
-    //<T> boolean saveTeams(long eventId, List<T> teams, Function<T,Integer> mapper);
-    Teams getTeams(long eventId);
 
     Teams getTeams(long eventId, long sessionId);
 

@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.UUID;
 
@@ -13,7 +14,7 @@ import java.util.UUID;
 @Service
 public class ImageServiceImpl implements ImageService {
 
-    //TODO LOGGER
+
     private static final Logger LOGGER = LoggerFactory.getLogger(ImageServiceImpl.class);
 
     ImageDao imageDao;
@@ -24,15 +25,19 @@ public class ImageServiceImpl implements ImageService {
     }
 
 
+    /// TODO cual es la diferencia entre uploadProfileImage y uploadUserImage?
     @Override
+    @Transactional
     public void uploadProfileImage(UUID userId, MultipartFile image) {
         if(image.isEmpty()){
             return;
         }
         imageDao.uploadProfileImage(userId, image);
+        LOGGER.info("Image uploaded successfully to user {}", userId);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public byte[] getProfileImage(UUID userId) {
 
         byte[] user_img = imageDao.getProfileImage(userId);
@@ -40,22 +45,27 @@ public class ImageServiceImpl implements ImageService {
     }
 
     @Override
+    @Transactional
     public void uploadSessionImage(long sessionId, MultipartFile image) {
         imageDao.uploadSessionImage(sessionId, image);
+        LOGGER.info("Image uploaded successfully to session {}", sessionId);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public byte[] getSessionImage(long sessionId) {
 
         return imageDao.getSessionImage(sessionId);
     }
 
     @Override
+    @Transactional
     public void uploadUserImage(UUID userId, MultipartFile image) {
         imageDao.uploadUserImage(userId, image);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public byte[] getUserImage(UUID userId) {
         return imageDao.getUserImage(userId);
     }

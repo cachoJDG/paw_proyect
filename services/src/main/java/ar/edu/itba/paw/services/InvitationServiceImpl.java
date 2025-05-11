@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
 import java.util.Optional;
@@ -35,11 +36,17 @@ public class InvitationServiceImpl implements InvitationService {
         this.mailService = mailService;
     }
 
+    /// TODO esta funcion es enorme y me da bastante miedo, habria que mirar si no se puede
+    /// modularizar o algo
     @Override
+    @Transactional
     public void inviteNewUser(long sessionId, String email) {
 
-        int maxPlayers = sessionService.getSessionMaxPlayers(sessionId);
-        int currentPlayers = sessionService.countParticipants(sessionId);
+
+        Session s = sessionService.findSessionById(sessionId);
+
+        int maxPlayers = s.getMax_players();
+        int currentPlayers = s.getCurrent_players();
         if (currentPlayers >= maxPlayers) {
             throw new SessionFullException("The Session is already full");
         }
@@ -47,9 +54,10 @@ public class InvitationServiceImpl implements InvitationService {
         // Datos comunes
         User sessionCreator = sessionService.getSessionCreator(sessionId);
         String sessionCreatorEmail = sessionCreator.getMail();
-        String groupName = sessionService.findSessionById(sessionId).getGroupName();
-        String sport = sessionService.getSessionSport(sessionId);
-        String location = sessionService.findSessionById(sessionId).getLocation();
+        String groupName = s.getGroupName();
+        String sport = s.getSport().toString();
+        String location = s.getLocation()
+                ;
         // 1) Intentamos cargar el usuario si existe
         Optional<User> maybeUser = userService.findByUsernameOptional(email);
         // 2) Usuario NO existe → lo creamos como guest
