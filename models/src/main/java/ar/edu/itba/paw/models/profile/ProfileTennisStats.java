@@ -1,10 +1,10 @@
-package ar.edu.itba.paw.models;
+package ar.edu.itba.paw.models.profile;
 
-public class UserTennisStats extends UserStats {
+public class ProfileTennisStats extends ProfileStats {
     private int aces;
     private int doubleFaults;
 
-    public UserTennisStats(){
+    public ProfileTennisStats(){
         super();
     }
 

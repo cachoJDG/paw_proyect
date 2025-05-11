@@ -1,6 +1,10 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.models.session.SessionDetails;
+import ar.edu.itba.paw.models.session.SessionStats;
+import ar.edu.itba.paw.models.session.UserWithSessionStats;
 
 import java.util.List;
 import java.util.Optional;

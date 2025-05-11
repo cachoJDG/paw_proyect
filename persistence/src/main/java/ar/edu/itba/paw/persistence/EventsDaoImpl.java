@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.event.*;
+import ar.edu.itba.paw.models.session.SessionFootballStats;
 import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.slf4j.Logger;
@@ -324,16 +326,15 @@ public class EventsDaoImpl implements EventsDao {
 
 
     @Override
-    public List<UserWithStats<EventStat>> getEventStatsWithUsers(long eventId, Sports sports) {
+    public List<UserWithEventStats<EventStat>> getEventStatsWithUsers(long eventId, Sports sports) {
         SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sports);
         String sql = String.format("SELECT * FROM %s as es JOIN user_accounts ON es.u_id = user_accounts.u_id WHERE ev_id = ?",helper.getEventStatTableName());
                 return jdbcTemplate.query(
                 sql,
                 (ps) -> {
                     ps.setLong(1, eventId);
-                    ps.setLong(2, eventId);
                 },
-                (rs, rowNum) -> new UserWithStats<EventStat>(
+                (rs, rowNum) -> new UserWithEventStats<EventStat>(
                         PersistanceUtils.getUserFromRs(rs, rowNum),
                         helper.getEventStat().mapRow(rs,rowNum))
 
@@ -630,7 +631,7 @@ public class EventsDaoImpl implements EventsDao {
 
 
     @Override
-    public List<UserWithStats<? extends EventStat>> getEventUsersWithStats(long eventId, Sports sports){
+    public List<UserWithEventStats<? extends EventStat>> getEventUsersWithStats(long eventId, Sports sports){
 
         SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sports);
         String sql = String.format("SELECT * FROM %s as es JOIN user_accounts ON es.u_id = user_accounts.u_id WHERE ev_id = ?",helper.getEventStatTableName());
@@ -642,7 +643,7 @@ public class EventsDaoImpl implements EventsDao {
 
 
 
-            return new UserWithStats<>(user,stat);
+            return new UserWithEventStats<>(user,stat);
         });
 
     }
@@ -680,23 +681,23 @@ public class EventsDaoImpl implements EventsDao {
 
     @Deprecated
     @Override
-    public List<UserWithStats<FootballEventStat>> getFootballEventUsersWithStats(long eventId) {
+    public List<UserWithEventStats<FootballEventStat>> getFootballEventUsersWithStats(long eventId) {
         String sql = "Select * from event_futbol_stats join user_accounts on  event_futbol_stats.u_id = user_accounts.u_id where ev_id = ?";
         return jdbcTemplate.query(sql, new Object[]{eventId}, (rs, rowNum) -> {
             FootballEventStat stat = PersistanceUtils.getFootballEventFromRs(rs, rowNum);
             User user = PersistanceUtils.getUserFromRs(rs, rowNum);
-            return new UserWithStats<>(user, stat);
+            return new UserWithEventStats<>(user, stat);
         });
     }
 
     @Deprecated
     @Override
-    public List<UserWithStats<TennisEventStat>> getTennisEventUsersWithStats(long eventId) {
+    public List<UserWithEventStats<TennisEventStat>> getTennisEventUsersWithStats(long eventId) {
         String sql = "Select * from event_futbol_stats join user_accounts on  event_futbol_stats.u_id = user_accounts.u_id where ev_id = ?";
         return jdbcTemplate.query(sql, new Object[]{eventId}, (rs, rowNum) -> {
             TennisEventStat stat = PersistanceUtils.getTennisMatchFromRs(rs, rowNum);
             User user = PersistanceUtils.getUserFromRs(rs, rowNum);
-            return new UserWithStats<>(user, stat);
+            return new UserWithEventStats<>(user, stat);
         });
     }
 

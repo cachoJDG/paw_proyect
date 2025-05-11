@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.session.*;
 import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import org.slf4j.Logger;
@@ -24,8 +25,9 @@ public class SessionDaoImpl implements SessionDao {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionDaoImpl.class);
 
+    /// TODO modularizar el mapper
     private static final RowMapper<SessionDetails> SESSION_DETAILS_MAPPER = ((rs,
-            rowNum) -> new SessionDetails(new Session(
+                                                                              rowNum) -> new SessionDetails(new Session(
                     rs.getObject("creator_id", UUID.class),
                     rs.getString("description"),
                     rs.getString("location"),

@@ -5,9 +5,11 @@ import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.exceptions.EventNotFoundException;
-import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.event.*;
+import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.models.session.SessionFootballStats;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import org.slf4j.Logger;
@@ -254,8 +256,8 @@ public class EventsServiceImpl implements EventsService {
         LOGGER.info("SAVING TENNIS STATS {}",stats);
         for (TennisEventStat s : stats){
             saveTennisPlayerStats(
-                    s.getEv_id(), sessionId, s.getU_id(),s.getAces(),s.getSet_1_games_won(),s.getSet_2_games_won(),
-                    s.getSet_3_games_won(),s.getSet_4_games_won(),s.getSet_5_games_won(),s.getDouble_faults(),s.getTeam()
+                    s.getEvId(), sessionId, s.getuId(),s.getAces(),s.getSet1GamesWon(),s.getSet2GamesWon(),
+                    s.getSet3GamesWon(),s.getSet4GamesWon(),s.getSet5GamesWon(),s.getDoubleFaults(),s.getTeam()
             );
         }
         saveWinningTeam(eventId, winTeam);
@@ -332,7 +334,7 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<UserWithStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId) {
+    public List<UserWithEventStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId) {
         Sports s = sessionService.findSessionById(sessionId).getSport();
         return eventsDao.getEventUsersWithStats(eventId,s);
     }
@@ -346,12 +348,12 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional(readOnly = true)
-    public <T extends EventStat> List<UserWithStats<T>> getSportEventStatsWithUser(long eventId, long sessionId, Sports sports) {
-        List<UserWithStats<? extends EventStat>> allStats = eventsDao.getEventUsersWithStats(eventId, sports);
-        List<UserWithStats<T>> stats = new ArrayList<>();
-        for (UserWithStats<? extends EventStat> stat : allStats) {
+    public <T extends EventStat> List<UserWithEventStats<T>> getSportEventStatsWithUser(long eventId, long sessionId, Sports sports) {
+        List<UserWithEventStats<? extends EventStat>> allStats = eventsDao.getEventUsersWithStats(eventId, sports);
+        List<UserWithEventStats<T>> stats = new ArrayList<>();
+        for (UserWithEventStats<? extends EventStat> stat : allStats) {
             @SuppressWarnings("unchecked")
-            UserWithStats<T> eventStat = (UserWithStats<T>) stat;
+            UserWithEventStats<T> eventStat = (UserWithEventStats<T>) stat;
             stats.add(eventStat);
         }
         return stats;
@@ -359,18 +361,18 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<UserWithStats<FootballEventStat>> getFootballEventStatsWithUser(long eventId, long sessionId) {
+    public List<UserWithEventStats<FootballEventStat>> getFootballEventStatsWithUser(long eventId, long sessionId) {
         return getSportEventStatsWithUser(eventId,sessionId,Sports.FOOTBALL);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<UserWithStats<TennisEventStat>> getTennisEventStatsWithUser(long eventId, long sessionId) {
+    public List<UserWithEventStats<TennisEventStat>> getTennisEventStatsWithUser(long eventId, long sessionId) {
         return getSportEventStatsWithUser(eventId,sessionId,Sports.TENNIS);
     }
     @Override
     @Transactional(readOnly = true)
-    public <T extends EventStat> List<UserWithStats<T>> getSportEventStatsWithUser(long eventId, long sessionId) {
+    public <T extends EventStat> List<UserWithEventStats<T>> getSportEventStatsWithUser(long eventId, long sessionId) {
         Sports s = sessionService.findSessionById(sessionId).getSport();
         return getSportEventStatsWithUser(eventId,sessionId,s);
 
@@ -380,9 +382,9 @@ public class EventsServiceImpl implements EventsService {
     @Transactional(readOnly = true)
     public  TeamsWithStats getTeamsWithStats(long eventId, Sports sports) {
 
-        Map<Integer, List<UserWithStats<? extends EventStat>>> map = new HashMap<>();
-        List<UserWithStats<? extends EventStat>> users = eventsDao.getEventUsersWithStats(eventId, sports);
-        for (UserWithStats<? extends EventStat> u : users) {
+        Map<Integer, List<UserWithEventStats<? extends EventStat>>> map = new HashMap<>();
+        List<UserWithEventStats<? extends EventStat>> users = eventsDao.getEventUsersWithStats(eventId, sports);
+        for (UserWithEventStats<? extends EventStat> u : users) {
             int teamId = u.getEvent().getTeam();
             map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
         }
@@ -491,7 +493,7 @@ public class EventsServiceImpl implements EventsService {
     public void saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam){
         LOGGER.info("Saving footbal stats for event {}, winning team: {}", eventId, winTeam);
         for (FootballEventStat stat : stats) {
-            saveFootballPlayerStats(stat.getEv_id(), sessionId, stat.getU_id(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed());
+            saveFootballPlayerStats(stat.getEvId(), sessionId, stat.getuId(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed());
         }
         saveWinningTeam(eventId, winTeam);
         setAlreadyUploaded(eventId);

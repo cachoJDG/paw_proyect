@@ -1,4 +1,6 @@
-package ar.edu.itba.paw.models;
+package ar.edu.itba.paw.models.session;
+
+import ar.edu.itba.paw.models.User;
 
 public class UserWithSessionStats<T extends SessionStats> {
     private User user;

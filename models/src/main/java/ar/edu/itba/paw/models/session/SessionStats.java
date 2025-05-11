@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.models;
+package ar.edu.itba.paw.models.session;
 
 import java.util.Objects;
 import java.util.UUID;

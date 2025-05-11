@@ -1,13 +1,15 @@
-package ar.edu.itba.paw.models;
+package ar.edu.itba.paw.models.event;
 
-public class UserWithStats<T extends EventStat> {
+import ar.edu.itba.paw.models.User;
+
+public class UserWithEventStats<T extends EventStat> {
     private User user;
     private T event;
 
 
 
 
-    public UserWithStats(User user,T event) {
+    public UserWithEventStats(User user, T event) {
 
         this.user = user;
         this.event = event;
@@ -31,7 +33,7 @@ public class UserWithStats<T extends EventStat> {
 
     @Override
     public String toString() {
-        return "UserWithStats{" +
+        return "UserWithEventStats{" +
                 "user=" + user +
                 ", event=" + event +
                 '}';

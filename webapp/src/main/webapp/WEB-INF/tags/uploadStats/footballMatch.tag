@@ -10,7 +10,7 @@
 <%@ attribute name="team2" required="true" type="java.util.List" %>
 <%@ attribute name="sessionId" required="true" type="java.lang.Long" %>
 <%@ attribute name="eventId" required="true" type="java.lang.Long" %>
-<%@ attribute name="event" required="true" type="ar.edu.itba.paw.models.Events" %>
+<%@ attribute name="event" required="true" type="ar.edu.itba.paw.models.event.Events" %>
 <%@ attribute name="statsFormList" required="true" type="ar.edu.itba.paw.webapp.form.stats.StatFormList" %>
 
 

@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistenceinterface;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.session.*;
 
 import java.util.List;
 import java.util.Optional;
