@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.UserStats;
 import ar.edu.itba.paw.models.UserTennisStats;
@@ -116,9 +115,9 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public boolean deleteVerificationRequest(UUID requestId) {
+    public void deleteVerificationRequest(UUID requestId) {
         String sql = "DELETE FROM mail_verification_requests WHERE verification_code = ?";
-        return jdbcTemplate.update(sql, requestId) == 1;
+        jdbcTemplate.update(sql, requestId);
     }
 
     @Override
@@ -178,14 +177,12 @@ public class UserDaoImpl implements UserDao {
 
     @Override
     public Optional<User> findByUsername(final String username) {
-        Optional<User> u = jdbcTemplate.query("SELECT * FROM user_accounts WHERE mail = ?",new Object[]{username} ,PersistanceUtils.USER_MAPPER).stream().findFirst();
-        return u;
+        return jdbcTemplate.query("SELECT * FROM user_accounts WHERE mail = ?",new Object[]{username} ,PersistanceUtils.USER_MAPPER).stream().findFirst();
     }
 
     @Override
     public Optional<User> findGuestByMail(String mail) {
-        Optional<User> u = jdbcTemplate.query("SELECT * FROM user_accounts WHERE mail = ? AND is_guest = true",new Object[]{mail} ,PersistanceUtils.USER_MAPPER).stream().findFirst();
-        return u;
+        return jdbcTemplate.query("SELECT * FROM user_accounts WHERE mail = ? AND is_guest = true",new Object[]{mail} ,PersistanceUtils.USER_MAPPER).stream().findFirst();
     }
 
     @Override
@@ -210,9 +207,9 @@ public class UserDaoImpl implements UserDao {
     // Update sin password
     @Override
     public boolean updateUserDetailsWithoutPassword(UUID id,
-                                     String firstName,
-                                     String lastName,
-                                     String u_language) {
+                                                 String firstName,
+                                                 String lastName,
+                                                 String u_language) {
 
         final String sql =
                 "UPDATE user_accounts " +
@@ -220,25 +217,26 @@ public class UserDaoImpl implements UserDao {
                         "WHERE u_id = ?";
 
         LOGGER.info("Changing details for user {}", id);
+
+        try {
             jdbcTemplate.update(sql,
                     firstName,
                     lastName,
                     u_language,
                     id);
             return true;
+        }
+        catch (Exception e){
+            return false;
+        }
+
 
     }
 
     @Override
     public boolean updatePassword(UUID id, String password) {
         String sql = "UPDATE user_accounts SET password = ? WHERE u_id = ?";
-
-        try {
-            jdbcTemplate.update(sql,password,id);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+            return jdbcTemplate.update(sql,password,id) > 0;
     }
 
     public String getLanguage(UUID id) {
@@ -247,6 +245,7 @@ public class UserDaoImpl implements UserDao {
         return userLanguage;
     }
 
+    /// TODO hacer generico y que devuelva optional
     @Override
     public UserStats getFootballStatsByUserId(UUID id){
         String sql = "SELECT " +
@@ -266,6 +265,7 @@ public class UserDaoImpl implements UserDao {
         }
     }
 
+    /// TODO hacer generico y que devuelva optional
     @Override
     public UserTennisStats getTennisStatsByUserId(UUID id){
         String sql= "SELECT " +

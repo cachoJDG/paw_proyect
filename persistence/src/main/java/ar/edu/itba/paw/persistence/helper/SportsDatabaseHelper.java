@@ -3,7 +3,7 @@ package ar.edu.itba.paw.persistence.helper;
 import ar.edu.itba.paw.models.*;
 import org.springframework.jdbc.core.RowMapper;
 
-public abstract class SportsDatabaseHelper {
+public sealed abstract class SportsDatabaseHelper permits FootballDatabaseHelper, TennisDatabaseHelper {
     private final String eventStatTableName;
     private final String sessionStatTableName;
     private final RowMapper<SessionStats> sessionStats;
@@ -14,6 +14,13 @@ public abstract class SportsDatabaseHelper {
         this.sessionStatTableName = sessionStatTableName;
         this.sessionStats = sessionStats;
         this.eventStat = eventStat;
+    }
+
+    public static SportsDatabaseHelper forSport(Sports s){
+        return switch (s) {
+            case FOOTBALL -> new FootballDatabaseHelper();
+            case TENNIS -> new TennisDatabaseHelper();
+        };
     }
 
 

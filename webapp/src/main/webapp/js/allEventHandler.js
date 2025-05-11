@@ -28,7 +28,7 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('userIdToRemove').value = userId;
 
             // Update the form action dynamically to match the correct URL
-            const actionUrl = `/session/${sessionId}/removeUser`;  // Update if needed
+            const actionUrl = contextPath+`/session/${sessionId}/removeUser`;  // Update if needed
             document.getElementById('removeUserForm').action = actionUrl;
 
             // Open the modal

@@ -21,7 +21,7 @@ public class SessionDaoImpl implements SessionDao {
     private final SimpleJdbcInsert insertSession;
     private final SimpleJdbcInsert joinSession;
     private final JdbcTemplate jdbcTemplate;
-    private final EnumMap<Sports, SportsDatabaseHelper> sportsHelperMap;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionDaoImpl.class);
 
     private static final RowMapper<SessionDetails> SESSION_DETAILS_MAPPER = ((rs,
@@ -220,10 +220,10 @@ public class SessionDaoImpl implements SessionDao {
     }
 
     @Override
-    public User getSessionCreator(long sessionId) {
+    public Optional<User> getSessionCreator(long sessionId) {
         return jdbcTemplate.query("SELECT * FROM user_accounts as u WHERE EXISTS (" +
                 "SELECT * from sport_session as s WHERE u.u_id = s.creator_id AND s.s_id = ? )",
-                new Object[] { sessionId }, PersistanceUtils.USER_MAPPER).stream().findFirst().orElse(null);
+                new Object[] { sessionId }, PersistanceUtils.USER_MAPPER).stream().findFirst();
     }
 
     @Override
@@ -233,14 +233,14 @@ public class SessionDaoImpl implements SessionDao {
     }
 
     @Override
-    public int getSessionMaxPlayers(long sessionId) {
+    public Integer getSessionMaxPlayers(long sessionId) {
         return jdbcTemplate.query("SELECT max_participants FROM sport_session WHERE s_id = ?",
                 new Object[] { sessionId }, (rs, rowNum) -> rs.getInt("max_participants")).stream().findFirst().orElse(0);
     }
 
     @Override
     public List<SessionStats> getSessionStats(long sessionId, Sports sport) {
-        SportsDatabaseHelper helper = sportsHelperMap.get(sport);
+        SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sport);
         String tableName = helper.getSessionStatTableName();
         String sql = String.format("SELECT * FROM %s WHERE s_id = ?", tableName);
 
@@ -250,7 +250,7 @@ public class SessionDaoImpl implements SessionDao {
 
     @Override
     public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport) {
-        SportsDatabaseHelper helper = sportsHelperMap.get(sport);
+        SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sport);
         String tableName = helper.getSessionStatTableName();
 
         String sql = String.format("SELECT * FROM %s as s join user_accounts as u on s.u_id = u.u_id WHERE s.s_id = ?",
@@ -302,7 +302,7 @@ public class SessionDaoImpl implements SessionDao {
         joinSession = new SimpleJdbcInsert(jdbcTemplate);
         joinSession.withTableName("users_per_session")
                 .usingColumns("u_id", "s_id");
-        sportsHelperMap = PersistanceUtils.getHelperMap();
+
 
     }
 

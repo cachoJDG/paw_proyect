@@ -4,7 +4,7 @@ import ar.edu.itba.paw.persistence.PersistanceUtils;
 
 import java.sql.SQLException;
 
-public class FootballDatabaseHelper extends SportsDatabaseHelper{
+public non-sealed class FootballDatabaseHelper extends SportsDatabaseHelper{
     public FootballDatabaseHelper() {
         super("event_futbol_stats",
                 "sessionFootball_user_stats",

@@ -19,11 +19,11 @@ public interface SessionDao {
 
     int countFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup,String sport,  boolean myGroup,boolean isPrivate);
 
-    User getSessionCreator(long sessionId);
+    Optional<User> getSessionCreator(long sessionId);
 
     String getSessionSport(long sessionId);
 
-    int getSessionMaxPlayers(long sessionId);
+    Integer getSessionMaxPlayers(long sessionId);
 
     boolean joinSession(UUID userId, long sessionId);
 

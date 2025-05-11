@@ -1,20 +1,17 @@
 package ar.edu.itba.paw.webapp.controller;
 
 
-import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.form.user.PasswordForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
-import java.util.Optional;
 import java.util.UUID;
 
 @Controller
@@ -76,10 +73,6 @@ public class VerifyMailController {
             return new ModelAndView("redirect:/login?error=invalid_token");
         }
 
-        Optional<User> user = userService.findUserByRequestId(requestId);
-        if(user.isEmpty()){
-            return mav;
-        }
         if(userService.updatePassword(passwordForm.getPassword(), passwordForm.getRepeatPassword(),requestId)) {
             return new ModelAndView("redirect:/login?success=password_changed");
         }

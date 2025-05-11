@@ -50,31 +50,6 @@ public class LoginController {
         return new ModelAndView("redirect:/session/");
     }
 
-    @RequestMapping(value = "/{id}", method = RequestMethod.GET)
-    public ModelAndView profile(@PathVariable UUID id,
-            @ModelAttribute("UserDetailsForm") final UserDetailsForm form) {
-        final ModelAndView mav = new ModelAndView("profile2");
-        mav.addObject("user", userService.findUserById(id).orElseThrow(UserNotfoundException::new));
-        mav.addObject("userDetailsForm", form);
-        return mav;
-    }
-
-    // @RequestMapping(value = "/{id}/details", method = RequestMethod.POST)
-    // public ModelAndView details(@PathVariable UUID id,
-    // @ModelAttribute("UserDetailsForm") final UserDetailsForm form,
-    // final BindingResult errors) {
-    // if (errors.hasErrors()) {
-    // return profile(id, form);
-    // }
-    //
-    // if (userService.updateUserDetails(id, form.getPassword(),
-    // form.getFirstName(),
-    // form.getLastName(), form.getGender(), form.getBirthDate())) {
-    // return new ModelAndView("redirect:/" + id);
-    // } else {
-    // throw new UserNotfoundException();
-    // }
-    // }
 
     @RequestMapping(value = "/login", method = RequestMethod.GET)
     public ModelAndView loginForm(@RequestParam(value = "error", required = false) String error,
@@ -115,7 +90,7 @@ public class LoginController {
                                           @RequestParam(required = false) Long sessionId){
 
         ModelAndView mav = new ModelAndView("registerGuest");
-        mav.addObject("email",userService.findUserById(userId).orElseThrow(UserNotfoundException::new).getMail());
+        mav.addObject("email",userService.findUserById(userId).getMail());
         mav.addObject("userId", userId);
         mav.addObject("sessionId", sessionId);
         return mav;

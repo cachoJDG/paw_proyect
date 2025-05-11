@@ -25,8 +25,7 @@ public class TeamAssignmentServiceImpl implements TeamAssignmentService {
 
     @Override
     public TeamAssignment buildBase(long eventId, long sessionId) {
-        SessionDetails details = sessionService.findSessionDetailsById(sessionId)
-                .orElseThrow(() -> new IllegalArgumentException("Session not found: " + sessionId));
+        SessionDetails details = sessionService.findSessionDetailsById(sessionId);
 
         Teams teams = eventService.getTeams(eventId,sessionId);
         List<User> team1      = Optional.ofNullable(teams.getTeam(1)).orElse(Collections.emptyList());
@@ -77,7 +76,7 @@ public class TeamAssignmentServiceImpl implements TeamAssignmentService {
     private static TeamAssignment computeBalancedTeams(List<PlayerInfo> players) {
         List<User> unassigned = new ArrayList<>();
         if (players.size() % 2 != 0) {
-            unassigned.add(players.remove(players.size() - 1).user);
+            unassigned.add(players.removeLast().user);
         }
 
         int half = players.size() / 2;

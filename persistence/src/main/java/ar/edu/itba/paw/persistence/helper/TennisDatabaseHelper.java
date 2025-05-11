@@ -4,7 +4,7 @@ import ar.edu.itba.paw.persistence.PersistanceUtils;
 
 import java.sql.SQLException;
 
-public class TennisDatabaseHelper extends SportsDatabaseHelper{
+public non-sealed class TennisDatabaseHelper extends SportsDatabaseHelper{
     public TennisDatabaseHelper(){
         super(
                 "event_tennis_stats",

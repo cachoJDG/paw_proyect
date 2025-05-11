@@ -16,7 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 public class SessionServiceImpl implements SessionService {
@@ -45,8 +44,7 @@ public class SessionServiceImpl implements SessionService {
     @Transactional
     public boolean joinSessionByEmail(String email, long sessionId) {
         // 1) Busco el usuario por email
-        User u = userService.findUserByUsername(email)
-                .orElseThrow(() -> new IllegalArgumentException("User not found for email: " + email));
+        User u = userService.findUserByUsername(email);
 
         // 2) Delego al joinSession existente
         return joinSession(u.getU_id(), sessionId);
@@ -54,43 +52,48 @@ public class SessionServiceImpl implements SessionService {
 
 
     @Override
-    public Optional<Session> createSession(UUID creator_ID, String description, String location, String sport, Integer max_players, String groupName, boolean isPrivate) {
-        return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport),(int) max_players,groupName, isPrivate);
+    public Session createSession(UUID creator_ID, String description, String location, String sport, Integer max_players, String groupName, boolean isPrivate) {
+        return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport),max_players,groupName, isPrivate).orElseThrow();
     }
 
 
 
     @Override
-    public Optional<Session> findSessionById(long id) {
-        return sessionDao.findSessionById(id);
+    public Session findSessionById(long id) {
+        return findByIdOptional(id).orElseThrow(() -> new SessionNotFoundException("Session not found"));
     }
 
     @Override
-    public Optional<SessionDetails> findSessionDetailsById(long id) {
-        return sessionDao.findSessionDetailsById(id);
+    public Optional<Session> findByIdOptional(long id) {
+        return  sessionDao.findSessionById(id);
+    }
+
+    @Override
+    public SessionDetails findSessionDetailsById(long id) {
+        return sessionDao.findSessionDetailsById(id).orElseThrow(() -> new SessionNotFoundException("Session not found"));
     }
 
     @Override
     public boolean joinSession(UUID userId, long sessionId) {
 
         LOGGER.info("Joining session {} with user {}", sessionId, userId);
-        //TODO exception de Already joined?
+
         if (isUserJoinedInSession(userId, sessionId)) {
             return false;
         }
 
+
         // 2) Compruebo el máximo de jugadores
-        Session session = sessionDao.findSessionById(sessionId)
-                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+        Session session = sessionDao.findSessionById(sessionId).orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
+
         int currentCount = sessionDao.countParticipants(sessionId);
         if (currentCount >= session.getMax_players()) {
             LOGGER.warn("Session {} is full", sessionId);
             throw new SessionFullException("The Session Is Full");
         }
 
-        User sessionCreator = sessionDao.getSessionCreator(sessionId);
-        User newMember = userDao.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        User sessionCreator = sessionDao.getSessionCreator(sessionId).orElseThrow(() -> new UserNotFoundException("Creator not found"));
+        User newMember = userDao.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found"));
 
         if (!Objects.equals(sessionCreator.getMail(), newMember.getMail())) {
             String userLanguage = userDao.getLanguage(userId);
@@ -149,23 +152,31 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     public User getSessionCreator(long sessionId) {
-        return sessionDao.getSessionCreator(sessionId);
+        return sessionDao.getSessionCreator(sessionId).orElseThrow(() -> new UserNotFoundException("Session not found"));
     }
 
     @Override
     public String getSessionSport(long sessionId) {
-        return sessionDao.getSessionSport(sessionId);
+        String sport = sessionDao.getSessionSport(sessionId);
+        if(sport == null){
+            throw new SessionNotFoundException("Session not found");
+        }
+        return sport;
     }
 
     @Override
     public int getSessionMaxPlayers(long sessionId) {
-        return sessionDao.getSessionMaxPlayers(sessionId);
+        Integer i =sessionDao.getSessionMaxPlayers(sessionId);
+        if(i == null){
+            throw new SessionNotFoundException("Session not found");
+        }
+        return i;
     }
 
     @Override
     public List<SessionStats> getSessionStats(long sessionId) {
         Sports s = sessionDao.findSessionById(sessionId)
-                .orElseThrow(() -> new IllegalArgumentException("Sesión no encontrada"))
+                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND" + sessionId))
                 .getSport();
         return sessionDao.getSessionStats(sessionId,s);
     }
@@ -173,7 +184,7 @@ public class SessionServiceImpl implements SessionService {
     @Override
     public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId) {
         Sports sport = sessionDao.findSessionById(sessionId)
-                .orElseThrow(() -> new IllegalArgumentException("Sesión no encontrada"))
+                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND" + sessionId))
                 .getSport();
         return sessionDao.getSessionStatsWithUser(sessionId,sport);
     }
@@ -216,7 +227,7 @@ public class SessionServiceImpl implements SessionService {
         Session session = sessionDao.findSessionById(sessionId)
                 .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
         String groupName = session.getGroupName();
-        String groupCreator = sessionDao.getSessionCreator(sessionId).getMail();
+        String groupCreator = sessionDao.getSessionCreator(sessionId).orElseThrow(() -> new UserNotFoundException("CREATOR NOT FOUND")).getMail();
         String location = session.getLocation();
 
         String userLanguage = userDao.getLanguage(userId);

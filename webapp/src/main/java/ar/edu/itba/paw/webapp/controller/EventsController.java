@@ -3,7 +3,6 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
-import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
 
 import ar.edu.itba.paw.webapp.form.*;
 import ar.edu.itba.paw.webapp.form.stats.*;
@@ -12,7 +11,6 @@ import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
@@ -75,19 +73,18 @@ public class EventsController {
         mav.addObject("playersList", sessionService.getSesionParticipants(sessionId));
 
 
-        sessionService.findSessionDetailsById(sessionId).ifPresent(details -> {
-            Session s = details.getSession();
-            mav.addObject("s_location", s.getLocation());
-            mav.addObject("s_date_created", s.getDate_created());
-            mav.addObject("s_maxPlayers", s.getMax_players());
-            mav.addObject("s_description", s.getDescription());
-            mav.addObject("s_players", s.getCurrent_players());
-            mav.addObject("s_name", s.getGroupName());
-            mav.addObject("isSessionFull", s.getCurrent_players() == s.getMax_players());
-            mav.addObject("s_sport",       s.getSport().toString());
-            mav.addObject("s_isPrivate",s.getIsPrivate());
+        SessionDetails s =sessionService.findSessionDetailsById(sessionId);
+            mav.addObject("s_location", s.getSession().getLocation());
+            mav.addObject("s_date_created", s.getSession().getDate_created());
+            mav.addObject("s_maxPlayers", s.getSession().getMax_players());
+            mav.addObject("s_description", s.getSession().getDescription());
+            mav.addObject("s_players", s.getSession().getCurrent_players());
+            mav.addObject("s_name", s.getSession().getGroupName());
+            mav.addObject("isSessionFull", s.getSession().getCurrent_players() == s.getSession().getMax_players());
+            mav.addObject("s_sport",       s.getSession().getSport().toString());
+            mav.addObject("s_isPrivate",s.getSession().getIsPrivate());
             mav.addObject("s_userWithStats", sessionService.getSessionStatsWithUser(sessionId));
-        });
+
 
 
         mav.addObject("currentTimeStr", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
@@ -125,7 +122,7 @@ public class EventsController {
 
         ModelAndView mav = new ModelAndView("events/editEvent");
 
-        eventsService.getEventDetails(eventId).ifPresent(event -> {
+            Events event = eventsService.getEventDetails(eventId);
             EventsCreateForm form = new EventsCreateForm();
             form.setLocation(event.getLocation());
 
@@ -136,13 +133,13 @@ public class EventsController {
             form.setScheduledAt(dateTime);
             form.setMax_participants(event.getMax_participants());
             mav.addObject("eventCreateForm", form);
-        });
 
-        LOGGER.info("SPORTS SSSSSSS {}",sessionService.findSessionById(sessionId).get().getSport().toString());
+
+        LOGGER.info("SPORTS SSSSSSS {}",sessionService.findSessionById(sessionId).getSport().toString());
 
         mav.addObject("sessionId", sessionId);
         mav.addObject("eventId", eventId);
-        mav.addObject("sport", sessionService.findSessionById(sessionId).get().getSport().toString());
+        mav.addObject("sport", sessionService.findSessionById(sessionId).getSport().toString());
         return mav;
     }
 
@@ -192,9 +189,9 @@ public class EventsController {
         }
 
         ModelAndView mav = new ModelAndView("sports/sportMatch");
-        Session s = sessionService.findSessionById(sessionId).get();
+        Session s = sessionService.findSessionById(sessionId);
         mav.addObject("session", s);
-        mav.addObject("event",  eventsService.getEventDetails(eventId).get());
+        mav.addObject("event",  eventsService.getEventDetails(eventId));
         mav.addObject("eventId", eventId);
 
 
@@ -212,7 +209,8 @@ public class EventsController {
     @RequestMapping(value = "/{eventId}/assignTeams", method = RequestMethod.GET)
     public ModelAndView assignTeams(@PathVariable long sessionId,
                                     @PathVariable long eventId,
-                                    @ModelAttribute("assignments") final SaveTeamsForm form
+                                    @ModelAttribute("assignments") final SaveTeamsForm form,
+                                    @ModelAttribute("loggedUser") final User loggedUser
     ) {
 
         ModelAndView mav = new ModelAndView("events/TeamAssignment")
@@ -220,41 +218,33 @@ public class EventsController {
                 .addObject("eventId",   eventId);
 
 
-        Optional<PawAuthUser> loggedUserOpt = Utils.getOptionalLoggedUser();
+
         TeamAssignment ta = null;
         TeamAssignment taWithTeams = null;
         mav.addObject("addParticipantsForm", new AddParticipantsForm());
 
-        Optional<SessionDetails> detailsOpt = sessionService.findSessionDetailsById(sessionId);
-        if (detailsOpt.isPresent()) {
-            Session session = detailsOpt.get().getSession();
+        SessionDetails detailsOpt = sessionService.findSessionDetailsById(sessionId);
+
+            Session session = detailsOpt.getSession();
             String addPath = String.format(
                     "/session/%d/events/%d/addPlayersToMatch?sport=%s",
                     sessionId, eventId,
                     session.getSport().toString()
             );
             mav.addObject("addParticipantsPath", addPath);
-        }
 
 
         List<User> unSelected = teamAssignmentService.getSessionParticipantsNotInMatch(sessionId, eventId);
         mav.addObject("unSelected", unSelected);
 
-        if (detailsOpt.isPresent() && loggedUserOpt.isPresent()) {
+        if (loggedUser != null) {
 //            Session session = detailsOpt.get().getSession();
 //            UUID userId = loggedUserOpt.get().getU_id();
             ta = teamAssignmentService.buildBase(eventId, sessionId);
             taWithTeams = teamAssignmentService.buildFull(eventId, sessionId);
         }
 
-        loggedUserOpt.flatMap(user -> userService.findUserById(user.getU_id()))
-                .ifPresentOrElse(
-                        user -> mav.addObject("loggedUser", user),
-                        ()   -> mav.addObject("loggedUser", null)
-                );
-
-        eventsService.getEventDetails(eventId)
-                .ifPresent(e -> mav.addObject("event", e));
+        mav.addObject("event", eventsService.getEventDetails(eventId));
 
 
         if (ta != null) {
@@ -268,8 +258,6 @@ public class EventsController {
             List<User> all = teamAssignmentService.getSessionParticipantsNotInMatch(sessionId, eventId);
             mav.addObject("notAssignedParticipants", all);
         }
-
-        eventsService.getEventDetails(eventId).ifPresent(e -> mav.addObject("event", e));
         return mav;
     }
 
@@ -313,7 +301,7 @@ public class EventsController {
     public ModelAndView getDetails(@PathVariable("sessionId") long sessionId,
                                    @PathVariable("eventId") long eventId) {
 
-        Session s = sessionService.findSessionById(sessionId).get();
+        Session s = sessionService.findSessionById(sessionId);
         ModelAndView mav = new ModelAndView("events/finishedDetails/sportDetails");
         mav.addObject("sessionId",sessionId);
         mav.addObject("sport", s.getSport());
@@ -326,10 +314,11 @@ public class EventsController {
 
     @RequestMapping(value = "/{eventId}/saveTeams", method = RequestMethod.POST)
     public ModelAndView saveTeams(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
-            @Valid @ModelAttribute("assignments") SaveTeamsForm assignments, final BindingResult errors) {
+            @Valid @ModelAttribute("assignments") SaveTeamsForm assignments, final BindingResult errors,
+                                  @ModelAttribute("loggedUser") final User loggedUser) {
 
         if(errors.hasErrors()) {
-            return assignTeams(sessionId, eventId,assignments);
+            return assignTeams(sessionId, eventId,assignments,loggedUser);
         }
 
 
@@ -342,7 +331,7 @@ public class EventsController {
             @PathVariable("sessionId") long sessionId) {
 
         ModelAndView mav = new ModelAndView("events/createEvents");
-        Session s = sessionService.findSessionById(sessionId).get();
+        Session s = sessionService.findSessionById(sessionId);
         mav.addObject("sport", s.getSport());
         return mav;
     }
@@ -355,39 +344,10 @@ public class EventsController {
         if (errors.hasErrors()) {
             return createEventForm(form, sessionId);
         }
-
-        ModelAndView mav;
-
-        /// TODO esto no se quien lo hizo pero se me hace raro. no lo deberia chequear el form automaticamente?
-        try {
-            if (form.getScheduledAt() == null) {
-                mav = new ModelAndView("events/createEvents");
-                mav.addObject("sessionId", sessionId);
-                mav.addObject("errorMessage", "Event date is required.");
-                return mav;
-            }
-
-            Timestamp eventTimestamp = form.getScheduledAtAsTimestamp();
-            if (eventTimestamp == null) {
-                mav = new ModelAndView("events/createEvents");
-                mav.addObject("sessionId", sessionId);
-                mav.addObject("errorMessage", "Invalid event date format.");
-                return mav;
-            }
-            Optional<Events> e = eventsService.createEvents(sessionId, Utils.getLoggedUser().getU_id(), eventTimestamp, form.getLocation(), form.getMax_participants(),
-                    NO_WINNERS);
-            LOGGER.info("Created event for session {} with id {}", sessionId, e.get().getEv_id());
+        Events e = eventsService.createEvents(sessionId, Utils.getLoggedUser().getU_id(), form.getScheduledAtAsTimestamp(), form.getLocation(), form.getMax_participants(),
+                NO_WINNERS);
+            LOGGER.info("Created event for session {} with id {}", sessionId, e.getEv_id());
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-        }
-
-        /// TODO no me gusta cachear aca
-        catch (Exception e) {
-            LOGGER.error("ERROR CREATING EVENT: ", e);
-            mav = new ModelAndView("events/createEvents");
-            mav.addObject("sessionId", sessionId);
-            mav.addObject("errorMessage", "Error creating event: " + e.getMessage());
-            return mav;
-        }
     }
 
 
@@ -438,11 +398,11 @@ public class EventsController {
                                   @ModelAttribute("loggedUser") final User loggedUser) {
 
         ModelAndView mav = new ModelAndView("events/viewTeams");
-        Events eventOptional = eventsService.getEventDetails(eventId).get();
+        Events event = eventsService.getEventDetails(eventId);
         Teams t = eventsService.getTeams(eventId, sessionId);
         mav.addObject("team1", t.getTeam(1));
         mav.addObject("team2", t.getTeam(2));
-        mav.addObject("event", eventOptional);
+        mav.addObject("event", event);
         mav.addObject("sessionId", sessionId);
         return mav;
     }

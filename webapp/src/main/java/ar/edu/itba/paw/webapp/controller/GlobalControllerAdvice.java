@@ -12,10 +12,8 @@ import ar.edu.itba.paw.webapp.form.user.UserForm;
 import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.ModelAndView;
@@ -44,10 +42,7 @@ public class GlobalControllerAdvice {
     @ModelAttribute(value = "loggedUser", binding = false)
     public User injectLoggedUser() {
         Optional<PawAuthUser> maybeAuth = Utils.getOptionalLoggedUser();
-        if (maybeAuth.isEmpty()) {
-            return null;
-        }
-        return userService.findUserById(maybeAuth.get().getU_id()).orElse(null);
+        return maybeAuth.map(pawAuthUser -> userService.findUserById(pawAuthUser.getU_id())).orElse(null);
     }
 
     @ModelAttribute(value = "isLoggedIn", binding = false)
