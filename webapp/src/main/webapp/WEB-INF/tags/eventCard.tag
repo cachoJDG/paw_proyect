@@ -233,7 +233,7 @@
                 </c:choose>
             </c:when>
             <c:when test="${event.invalid == true && isCreator}">
-                <div uk-alert class="uk-alert-danger uk-margin" uk-alert>
+                <div uk-alert class="uk-alert-warning uk-margin" uk-alert>
                     <!-- Close button -->
                     <a class="uk-alert-close" uk-close></a>
                     <!-- Warning icon and bold title -->
