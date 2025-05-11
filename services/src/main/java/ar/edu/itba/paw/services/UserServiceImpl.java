@@ -49,9 +49,43 @@ public class UserServiceImpl implements UserService {
         this.mailService = mailService;
     }
 
+//    @Override
+//    @Transactional
+//    public void createUser(String username, String password, String firstName, String lastName) {
+//
+//        Locale requestLocale = LocaleContextHolder.getLocale();
+//        String language = requestLocale.getLanguage();
+//        if (!language.equals("en") && !language.equals("es")) {
+//            language = "en";
+//        }
+//
+//        Locale locale = Locale.forLanguageTag(language);
+//
+//        Optional<User> u = userDao.findByUsername(username);
+//        if (u.isPresent()){
+//            throw new UserExistsException(username);
+//        }
+//
+//            u =userDao.create(username,
+//                passwordEncoder.encode(password),
+//                language, firstName,lastName);
+//        if (u.isEmpty()) {
+//            throw new RuntimeException("Error creating user");
+//        }
+//
+//        VerifyRequestModel requestId = userDao.createVerificationRequest(u.get().getU_id());
+//
+//        UUID requestIdUUID = requestId.getRequestId();
+//
+//        mailService.sendVerifyUserEmail(username, requestIdUUID, locale);
+//        LOGGER.info("Created user {}. Creating verificationRequest", username);
+//    }
+
     @Override
     @Transactional
     public void createUser(String username, String password, String firstName, String lastName) {
+        // Paso a minuscula el username (mail en el register)
+        username = username != null ? username.toLowerCase() : null;
 
         Locale requestLocale = LocaleContextHolder.getLocale();
         String language = requestLocale.getLanguage();
@@ -62,25 +96,17 @@ public class UserServiceImpl implements UserService {
         Locale locale = Locale.forLanguageTag(language);
 
         Optional<User> u = userDao.findByUsername(username);
-        if (u.isPresent()){
+        if (u.isPresent()) {
             throw new UserExistsException(username);
         }
 
-            u =userDao.create(username,
-                passwordEncoder.encode(password),
-                language, firstName,lastName);
+        u = userDao.create(username, passwordEncoder.encode(password), language, firstName, lastName);
         if (u.isEmpty()) {
             throw new RuntimeException("Error creating user");
         }
 
-
         VerifyRequestModel requestId = userDao.createVerificationRequest(u.get().getU_id());
-
         UUID requestIdUUID = requestId.getRequestId();
-
-
-
-
 
         mailService.sendVerifyUserEmail(username, requestIdUUID, locale);
         LOGGER.info("Created user {}. Creating verificationRequest", username);
