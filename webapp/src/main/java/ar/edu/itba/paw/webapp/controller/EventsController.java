@@ -48,6 +48,8 @@ public class EventsController {
         this.teamAssignmentService = teamAssignmentService;
     }
 
+    /// no se donde ponerlo lo pongo aca
+    /// TODO SE CALCULAN MAL EL WINRATE EN LA SESSION. SI EMPATAN TE CUENTA COMO QUE PERDISTE
     @RequestMapping(value = "/", method = RequestMethod.GET)
     public ModelAndView listEvents(@ModelAttribute("duplicateEventForm") final DuplicateEventForm duplicateEventForm,
                                    @PathVariable("sessionId") long sessionId,
@@ -60,10 +62,16 @@ public class EventsController {
         if (error != null) mav.addObject("error", error);
 
 
+        SessionDetails s =sessionService.findSessionDetailsById(sessionId);
         if (loggedUser == null) {
             mav.addObject("isCreator", false);
             mav.addObject("isUserInSession", false);
             mav.addObject("events_joined_by_user", null);
+        }
+        else{
+            mav.addObject("isCreator", s.getCreator().getU_id().equals(loggedUser.getU_id()));
+            mav.addObject("isUserInSession", sessionService.isUserJoinedInSession(loggedUser.getU_id(),sessionId));
+            mav.addObject("events_joined_by_user", eventsService.getEventsJoinedByUser(sessionId, loggedUser.getU_id()));
         }
         mav.addObject("upcomingEvents", eventsService.findEventsBySessionIdAndFinished(sessionId, page, pageSize, false));
         mav.addObject("pastEvents", eventsService.findEventsBySessionIdAndFinished(sessionId, page, pageSize, true));
@@ -74,7 +82,7 @@ public class EventsController {
         mav.addObject("playersList", sessionService.getSesionParticipants(sessionId));
 
 
-        SessionDetails s =sessionService.findSessionDetailsById(sessionId);
+
             mav.addObject("s_location", s.getSession().getLocation());
             mav.addObject("s_date_created", s.getSession().getDate_created());
             mav.addObject("s_maxPlayers", s.getSession().getMax_players());
@@ -84,6 +92,7 @@ public class EventsController {
             mav.addObject("isSessionFull", s.getSession().getCurrent_players() == s.getSession().getMax_players());
             mav.addObject("s_sport",       s.getSession().getSport().toString());
             mav.addObject("s_isPrivate",s.getSession().getIsPrivate());
+            mav.addObject("creatorEmail", s.getCreator().getMail());
             mav.addObject("s_userWithStats", sessionService.getSessionStatsWithUser(sessionId));
 
 
