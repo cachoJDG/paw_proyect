@@ -8,6 +8,7 @@ import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import ar.edu.itba.paw.models.Session;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
+import ar.edu.itba.paw.interfaces.exceptions.UserAlreadyInSessionException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,12 +37,12 @@ public class InvitationServiceImpl implements InvitationService {
         this.mailService = mailService;
     }
 
-    /// TODO esta funcion es enorme y me da bastante miedo, habria que mirar si no se puede
+    /// TODO esta funcion es enorme y me da bastante miedo, habria que mirar si no
+    /// se puede
     /// modularizar o algo
     @Override
     @Transactional
     public void inviteNewUser(long sessionId, String email) {
-
 
         Session s = sessionService.findSessionById(sessionId);
 
@@ -56,8 +57,7 @@ public class InvitationServiceImpl implements InvitationService {
         String sessionCreatorEmail = sessionCreator.getMail();
         String groupName = s.getGroupName();
         String sport = s.getSport().toString();
-        String location = s.getLocation()
-                ;
+        String location = s.getLocation();
         // 1) Intentamos cargar el usuario si existe
         Optional<User> maybeUser = userService.findByUsernameOptional(email);
         // 2) Usuario NO existe → lo creamos como guest
@@ -69,7 +69,8 @@ public class InvitationServiceImpl implements InvitationService {
                 // Mail de invitación para completar registro
                 Locale locale = Locale.forLanguageTag("en"); // o tu lógica de idioma
                 UUID userId = newUser.getU_id();
-                mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, userId, sessionId, locale);
+                mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, userId, sessionId,
+                        locale);
                 return;
             } else {
                 LOGGER.warn("Could not add user: {} to the session: {}", newUser.getU_id(), sessionId);
@@ -79,14 +80,15 @@ public class InvitationServiceImpl implements InvitationService {
         // User user = maybeUser.get();
         User user = maybeUser.orElseThrow(() -> new UserNotFoundException("USER NOT FOUND" + email));
 
-        // 3) Usuario existe y es guest → lo unimos, enviamos mismo mail de “nuevo”
+        // 3) Usuario existe y es guest → lo unimos, enviamos mismo mail de "nuevo"
         if (user.isGuest()) {
             boolean added = sessionService.joinSessionByEmail(email, sessionId);
             if (added) {
                 LOGGER.info("Guest {} added to session: {}", user.getU_id(), sessionId);
                 Locale locale = Locale.forLanguageTag("en");
                 UUID userId = user.getU_id();
-                mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, userId, sessionId, locale);
+                mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, userId, sessionId,
+                        locale);
             } else {
                 LOGGER.warn("Couldn't add guest: {} to session: {}", user.getU_id(), sessionId);
             }
@@ -94,10 +96,11 @@ public class InvitationServiceImpl implements InvitationService {
         }
 
         if (sessionService.isUserJoinedInSession(user.getU_id(), sessionId)) {
-            return;
+            throw new UserAlreadyInSessionException("This user is already in your group");
         }
 
-        // 4) Usuario existe y es esta registrado → lo unimos, enviamos mail de “existentUser”
+        // 4) Usuario existe y es esta registrado → lo unimos, enviamos mail de
+        // "existentUser"
         String userLanguage = userService.getLanguage(user.getU_id());
         Locale locale = Locale.forLanguageTag(userLanguage);
         mailService.sendExistingUserInvitationEmail(
