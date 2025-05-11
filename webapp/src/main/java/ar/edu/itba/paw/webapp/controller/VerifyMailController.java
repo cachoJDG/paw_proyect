@@ -61,6 +61,7 @@ public class VerifyMailController {
         return mav;
     }
 
+    /// TODO logica de negocios en controller
     @RequestMapping(value = "/changePassword/{requestId}/send", method = RequestMethod.POST)
     public ModelAndView changePasswordSent(@PathVariable UUID requestId, @ModelAttribute ("passwordForm") PasswordForm passwordForm,final BindingResult errors) {
         if (errors.hasErrors()){

@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.exceptions.InvalidRequestId;
 import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import ar.edu.itba.paw.models.UserStats;
@@ -91,26 +92,21 @@ public class UserServiceImpl implements UserService {
 
         LOGGER.info("Verifying user with request: {}", requestId);
 
-        /// TODO custom exception
-        VerifyRequestModel request = userDao.findVerificationRequest(requestId)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid requestId"));
 
-// With this:
-        String expirationDateString = request.getExpirationDate();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS");
-        LocalDateTime expirationDate = LocalDateTime.parse(expirationDateString, formatter);
+        VerifyRequestModel request = userDao.getVerificationRequest(requestId)
+                .orElseThrow(() -> new InvalidRequestId("Invalid Request Id"));
 
 
-        if(LocalDateTime.now().isAfter(expirationDate)){
-            /// TODO custom exception
+        if(request.isExpired()){
             userDao.deleteVerificationRequest(requestId);
-            throw new IllegalArgumentException("Expired expiration date");
+            throw new InvalidRequestId("Invalid Request Id");
         }
         userDao.verifyUser(requestId);
         userDao.deleteVerificationRequest(requestId);
     }
 
     @Override
+    @Transactional
     public void resendVerificationMail(String email) {
         Optional<User> user = userDao.findByEmail(email);
 
@@ -123,17 +119,19 @@ public class UserServiceImpl implements UserService {
         String userLanguage = existingUser.getU_language();
         Locale locale = Locale.forLanguageTag(userLanguage);
 
-        VerifyRequestModel existingRequest = userDao.getVerificationRequest(existingUser.getU_id());
+        Optional<VerifyRequestModel> existingRequest = userDao.getVerificationRequest(existingUser.getU_id());
         UUID requestId;
 
-        if (existingRequest != null) {
-            if(existingRequest.isExpired()){
-                userDao.deleteVerificationRequest(existingRequest.getRequestId());
+        /// TODO considerando que createVerificationRequest borra la que ya habia si es que existe
+        /// capaz esta cadena de ifs puede ser mas eficiente pero no me da para hacerlo ahora
+        if (existingRequest.isPresent()) {
+            if(existingRequest.get().isExpired()){
+                userDao.deleteVerificationRequest(existingRequest.get().getRequestId());
                 VerifyRequestModel newRequest = userDao.createVerificationRequest(existingUser.getU_id());
                 requestId = newRequest.getRequestId();
             }
             else{
-                requestId = existingRequest.getRequestId();
+                requestId = existingRequest.get().getRequestId();
             }
         } else {
             VerifyRequestModel newRequest = userDao.createVerificationRequest(existingUser.getU_id());
@@ -146,59 +144,66 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
+    @Transactional(readOnly = true)
     public User findUserById(UUID id) {
         return findByIdOptional(id).orElseThrow(() -> new UserNotFoundException(id.toString()));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<User> findByIdOptional(UUID id) {
         return userDao.findById(id);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public User findUserByUsername(String username) {
         return findByUsernameOptional(username).orElseThrow(() -> new UserNotFoundException(username));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<User> findByUsernameOptional(String username) {
         return userDao.findByUsername(username);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public User findUserByEmail(String email) {
         return userDao.findByEmail(email).orElseThrow(() -> new UserNotFoundException(email));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public User findGuestByMail(String mail) {
         return userDao.findGuestByMail(mail).orElseThrow(() -> new UserNotFoundException(mail));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public User findUserByRequestId(UUID requestId) {
-        return userDao.findVerificationRequest(requestId)
+        if(userDao.getVerificationRequest(requestId).isEmpty()){
+            throw new InvalidRequestId("Invalid Request Id");
+        }
+        return userDao.getVerificationRequest(requestId)
                 .map(VerifyRequestModel::getUserId)
                 .flatMap(userDao::findById).orElseThrow(() -> new UserNotFoundException(requestId.toString()));
     }
 
 
     @Override
+    @Transactional
     public void deleteTokenPasswordChange(UUID requestId) {
         userDao.deleteVerificationRequest(requestId);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public boolean isTokenValid(UUID requestId){
-        Optional<VerifyRequestModel> request = userDao.findVerificationRequest(requestId);
-        if(request.isEmpty()){
-            return false;
-        }
-        String expirationDateString = request.get().getExpirationDate();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS");
-        LocalDateTime expirationDate = LocalDateTime.parse(expirationDateString, formatter);
+        Optional<VerifyRequestModel> request = userDao.getVerificationRequest(requestId);
+        return request.filter(verifyRequestModel -> !verifyRequestModel.isExpired()).isPresent();
 
-        return !LocalDateTime.now().isAfter(expirationDate);
+
     }
 
     @Override
@@ -225,6 +230,7 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
+    @Transactional
     public void updateUserDetails(UUID id,
                                   String password,
                                   String firstName,
@@ -246,6 +252,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public void updateUserDetailsWithoutPassword(UUID id,
                                                  String firstName,
                                                  String lastName,
@@ -263,8 +270,11 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    /// TODO xq hay 2 update passwords?
     @Override
+    @Transactional
     public void updatePassword(UUID id, String newPassword) {
+        LOGGER.info("Changing password for user {}", id);
         User user = userDao.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id "+ id.toString()));
 
@@ -279,6 +289,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public boolean updatePassword(String password, String repeatPassword, UUID requestId) {
         User user = findUserByRequestId(requestId);
         if (password.equals(repeatPassword)) {
@@ -290,11 +301,13 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public String getLanguage(UUID id) {
         return userDao.getLanguage(id);
     }
 
     @Override
+    @Transactional
     public void changeUserLocale(String language, HttpServletRequest request) {
         if (language != null) {
             Locale newLocale = Locale.forLanguageTag(language);
@@ -317,26 +330,31 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserStats getFootballStatsByUserId(UUID id){
         return userDao.getFootballStatsByUserId(id);
     }
 
     @Override
+    @Transactional
     public UserTennisStats getTennisStatsByUserId(UUID id){
         return userDao.getTennisStatsByUserId(id);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public int getMyTotalSessions(UUID id){
         return userDao.getMyTotalSessions(id);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public int getMyTotalEvents(UUID id){
         return userDao.getMyTotalEvents(id);
     }
 
     @Override
+    @Transactional
     public void createTokenPasswordChange(String email){
 
         User users = userDao.findByEmail(email).orElseThrow(() -> new UserNotFoundException(email));

@@ -27,17 +27,15 @@ import java.util.stream.Collectors;
 public class SessionController {
 
     private final SessionService sessionService;
-    private final UserService userService;
     private final RequestsService requestsService;
     private final InvitationService invitationService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
 
     @Autowired
-    public SessionController(final SessionService sessionService, final UserService userService, RequestsService requestsService,
+    public SessionController(final SessionService sessionService, RequestsService requestsService,
                              InvitationService invitationService) {
         this.sessionService = sessionService;
-        this.userService = userService;
         this.requestsService = requestsService;
         this.invitationService = invitationService;
     }
@@ -178,16 +176,17 @@ public class SessionController {
 
 
 
-        sessionService.joinSession(Utils.getLoggedUser().getU_id(), s.getS_id());
+        sessionService.joinSession(loggedUser.getU_id(), s.getS_id());
         return new ModelAndView("redirect:/session/" + s.getS_id() + "/events/");
     }
 
     @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
     public ModelAndView joinSession(@PathVariable("id") final long sessionId,
-                                    RedirectAttributes redirectAttributes) {
+                                    RedirectAttributes redirectAttributes,
+    @ModelAttribute("loggedUser") final User loggedUser) {
 
-        // Should work with Exceptions!
-        sessionService.joinSession(Utils.getLoggedUser().getU_id(), sessionId);
+
+        sessionService.joinSession(loggedUser.getU_id(), sessionId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
@@ -231,14 +230,12 @@ public class SessionController {
         return new ModelAndView("redirect:/session/" + sessionId + "/add-people/");
     }
 
+
+
     @RequestMapping(value = "/{sessionId}/stats/", method = RequestMethod.GET)
-    public ModelAndView seeSessionStats(@PathVariable("sessionId") long sessionId, PawAuthUser user) {
+    public ModelAndView seeSessionStats(@PathVariable("sessionId") long sessionId, @ModelAttribute("loggedUser") final User loggedUser) {
 
         final ModelAndView mav = new ModelAndView("stats/SessionStats");
-
-        /// todo usa get sessionWithUserStats en vez de hacer el mapa aca
-        // List<UserWithSessionStats> s =
-        // sessionService.getSessionStatsWithUser(sessionId);
 
         mav.addObject("sessionDetails", sessionService.findSessionDetailsById(sessionId));
 
@@ -251,19 +248,20 @@ public class SessionController {
         return mav;
     }
 
+
     @RequestMapping(value = "/{sessionId}/stats/", method = RequestMethod.POST)
     public ModelAndView seeSessionStatsPost(@PathVariable("sessionId") long sessionId) {
 
         final ModelAndView mav = new ModelAndView("stats/SessionStats");
         List<SessionStats> stats = sessionService.getSessionStats(sessionId);
-        mav.addObject("sessionDetails",
-                sessionService.findSessionDetailsById(sessionId));
+        mav.addObject("sessionDetails", sessionService.findSessionDetailsById(sessionId));
         List<User> participants = sessionService.getSesionParticipants(sessionId);
         Map<String, SessionStats> emailStatsMap = mapEmailToStats(stats, participants);
         mav.addObject("emailStatsMap", emailStatsMap);
         return mav;
     }
 
+    /// TODO sacar mapEmailToStats
     private Map<String, SessionStats> mapEmailToStats(List<SessionStats> statsList, List<User> userList) {
         Map<UUID, String> uuidToEmail = userList.stream()
                 .collect(Collectors.toMap(User::getU_id, User::getMail));
@@ -281,9 +279,11 @@ public class SessionController {
         return result;
     }
 
+    /// TODO espero que esto este protegido por security y que el loggedUser no me de null
     @RequestMapping(value = "/{sessionId}/join-from-email", method = RequestMethod.GET)
-    public ModelAndView joinFromEmail(@PathVariable("sessionId") final long sessionId) {
-        UUID userId = Utils.getLoggedUser().getU_id();
+    public ModelAndView joinFromEmail(@PathVariable("sessionId") final long sessionId
+    ,@ModelAttribute("loggedUser") final User loggedUser) {
+        UUID userId = loggedUser.getU_id();
         sessionService.joinSession(userId, sessionId);
         return new ModelAndView("redirect:/session/");
     }
@@ -295,6 +295,7 @@ public class SessionController {
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
+    /// TODO excepcion comentada
 //    @ExceptionHandler(SessionFullException.class)
 //    public ModelAndView handleSessionFull(
 //            SessionFullException ex,
