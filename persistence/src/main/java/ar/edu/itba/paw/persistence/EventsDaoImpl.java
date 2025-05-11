@@ -86,16 +86,23 @@ public class EventsDaoImpl implements EventsDao {
                                                          int page,
                                                          int pageSize,
                                                          boolean finished) {
-        // Calcula el offset
         int offset = page * pageSize;
-
-        String sql = ""
-                + "SELECT *,(SELECT COUNT(*) from (SELECT 1 FROM event_futbol_stats efs WHERE es.ev_id = efs.ev_id UNION ALL SELECT 1 FROM event_tennis_stats ets WHERE ets.ev_id = es.ev_id)as e) as participants   "
-                + "FROM event_sport es "
-                + "WHERE s_id = ? "
-                + "  AND finished = ? "
-                + "ORDER BY scheduled_at "
-                + "LIMIT ? OFFSET ?";
+        String sql =
+                "SELECT es.ev_id, es.s_id, es.scheduled_at, es.location, " +
+                        "       es.max_participants, es.win_team, " +
+                        "       es.finished, es.already_uploaded, es.invalid_event, " +
+                        "       (SELECT COUNT(*) " +
+                        "          FROM ( " +
+                        "                 SELECT 1 AS c FROM event_futbol_stats efs WHERE efs.ev_id = es.ev_id " +
+                        "               UNION ALL " +
+                        "                 SELECT 1 AS c FROM event_tennis_stats ets WHERE ets.ev_id = es.ev_id " +
+                        "               ) AS u(c) " +
+                        "       ) AS participants  " +
+                        "  FROM event_sport es  " +
+                        " WHERE es.s_id = ?  " +
+                        "   AND es.finished = ?  " +
+                        " ORDER BY es.scheduled_at  " +
+                        " LIMIT ? OFFSET ?";
 
         return jdbcTemplate.query(
                 sql,
@@ -105,7 +112,6 @@ public class EventsDaoImpl implements EventsDao {
                     ps.setInt(3, pageSize);
                     ps.setInt(4, offset);
                 },
-
                 (rs, rowNum) -> new Events(
                         rs.getLong("ev_id"),
                         rs.getLong("s_id"),
@@ -327,16 +333,13 @@ public class EventsDaoImpl implements EventsDao {
     public List<UserWithStats<EventStat>> getEventStatsWithUsers(long eventId, Sports sports) {
         SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sports);
         String sql = String.format("SELECT * FROM %s as es JOIN user_accounts ON es.u_id = user_accounts.u_id WHERE ev_id = ?",helper.getEventStatTableName());
-                return jdbcTemplate.query(
+        return jdbcTemplate.query(
                 sql,
-                (ps) -> {
-                    ps.setLong(1, eventId);
-                    ps.setLong(2, eventId);
-                },
-                (rs, rowNum) -> new UserWithStats<EventStat>(
+                ps -> ps.setLong(1, eventId),
+                (rs, rowNum) -> new UserWithStats<>(
                         PersistanceUtils.getUserFromRs(rs, rowNum),
-                        helper.getEventStat().mapRow(rs,rowNum))
-
+                        helper.getEventStat().mapRow(rs, rowNum)
+                )
         );
     }
 
