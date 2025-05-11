@@ -115,15 +115,7 @@
     </div>
 </div>
 
-<script>
-    function disableSubmitButton(form) {
-        var submitButton = form.querySelector('button[type="submit"]');
-        if (submitButton) {
-            submitButton.disabled = true;
-            submitButton.innerHTML = '<div uk-spinner></div> <spring:message code="form.processing"/>';
-        }
-        return true;
-    }
-</script>
+<script src="${pageContext.request.contextPath}/js/sessions/loadingbutton.js"></script>
+
 </body>
 </html>
