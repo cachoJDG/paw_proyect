@@ -15,6 +15,8 @@ public interface UserDao {
 
     VerifyRequestModel createVerificationRequest(final UUID userId);
 
+    VerifyRequestModel getVerificationRequest(final UUID userId);
+
     Optional<VerifyRequestModel> findVerificationRequest(final UUID requestId);
 
     void deleteVerificationRequest(final UUID requestId);

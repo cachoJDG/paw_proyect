@@ -52,12 +52,8 @@ public class SchedulingServiceImpl implements SchedulingService {
     @Scheduled(cron = "0 0 0 * * *")
     public void deleteOldMailRequests() {
         List<VerifyRequestModel> requests = userDao.getAllMailRequests();
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS");
-
         for (VerifyRequestModel r : requests){
-            LocalDateTime expirationDate = LocalDateTime.parse(r.getExpirationDate(), formatter);
-            if(LocalDateTime.now().isAfter(expirationDate)){
+            if(r.isExpired()){
                 userDao.deleteVerificationRequest(r.getRequestId());
             }
         }

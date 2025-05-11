@@ -16,6 +16,9 @@ public interface UserService {
     User findUserById(UUID id);
 
     Optional<User> findByIdOptional(UUID id);
+    void resendVerificationMail(String email);
+
+
 
     User findUserByUsername(String username);
 

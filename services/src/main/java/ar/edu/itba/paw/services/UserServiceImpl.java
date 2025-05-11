@@ -111,6 +111,41 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public void resendVerificationMail(String email) {
+        Optional<User> user = userDao.findByEmail(email);
+
+        if (user.isEmpty()) {
+            return;
+        }
+
+        User existingUser = user.get();
+        String userMail = existingUser.getMail();
+        String userLanguage = existingUser.getU_language();
+        Locale locale = Locale.forLanguageTag(userLanguage);
+
+        VerifyRequestModel existingRequest = userDao.getVerificationRequest(existingUser.getU_id());
+        UUID requestId;
+
+        if (existingRequest != null) {
+            if(existingRequest.isExpired()){
+                userDao.deleteVerificationRequest(existingRequest.getRequestId());
+                VerifyRequestModel newRequest = userDao.createVerificationRequest(existingUser.getU_id());
+                requestId = newRequest.getRequestId();
+            }
+            else{
+                requestId = existingRequest.getRequestId();
+            }
+        } else {
+            VerifyRequestModel newRequest = userDao.createVerificationRequest(existingUser.getU_id());
+            requestId = newRequest.getRequestId();
+        }
+
+        mailService.sendVerifyUserEmail(userMail, requestId, locale);
+        LOGGER.info("Resending mail with request ID: {}", requestId);
+    }
+
+
+    @Override
     public User findUserById(UUID id) {
         return findByIdOptional(id).orElseThrow(() -> new UserNotFoundException(id.toString()));
     }
@@ -165,8 +200,6 @@ public class UserServiceImpl implements UserService {
 
         return !LocalDateTime.now().isAfter(expirationDate);
     }
-
-
 
     @Override
     @Transactional
