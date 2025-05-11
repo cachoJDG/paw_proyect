@@ -23,10 +23,7 @@ public class SessionServiceImpl implements SessionService {
     private final SessionDao sessionDao;
     private final UserDao userDao;
     private final UserService userService;
-
     private final MailService mailService;
-//    private final TeamAssignmentServiceImpl builder;
-
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
@@ -34,9 +31,8 @@ public class SessionServiceImpl implements SessionService {
         this.sessionDao = sessionDao;
         this.userDao = userDao;
         this.userService = userService;
-
         this.mailService = mailService;
-//        this.builder = builder;
+
     }
 
 
@@ -52,6 +48,7 @@ public class SessionServiceImpl implements SessionService {
 
 
     @Override
+    @Transactional
     public Session createSession(UUID creator_ID, String description, String location, String sport, Integer max_players, String groupName, boolean isPrivate) {
         return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport),max_players,groupName, isPrivate).orElseThrow();
     }
@@ -59,21 +56,25 @@ public class SessionServiceImpl implements SessionService {
 
 
     @Override
+    @Transactional(readOnly = true)
     public Session findSessionById(long id) {
         return findByIdOptional(id).orElseThrow(() -> new SessionNotFoundException("Session not found"));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<Session> findByIdOptional(long id) {
         return  sessionDao.findSessionById(id);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public SessionDetails findSessionDetailsById(long id) {
         return sessionDao.findSessionDetailsById(id).orElseThrow(() -> new SessionNotFoundException("Session not found"));
     }
 
     @Override
+    @Transactional
     public boolean joinSession(UUID userId, long sessionId) {
 
         LOGGER.info("Joining session {} with user {}", sessionId, userId);
@@ -110,52 +111,45 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public boolean isUserJoinedInSession(UUID userId, long sessionId) {
         return sessionDao.isUserJoinedInSession(userId, sessionId);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Long> getUserSessionsIDs(UUID userId) {
         return sessionDao.getUserSessionsIDs(userId);
     }
 
     @Override
+    @Transactional(readOnly = true)
+    /// TODO ???? xq no solo getSesionParticipants?
     public List<User> getSesionParticipants(long sessionId) {
         return Optional.ofNullable(sessionDao.getSesionParticipants(sessionId))
                 .orElse(Collections.emptyList());
     }
 
-//    @Override
-//    public List<User> getSessionParticipantsNotInMatch(long sessionId,
-//                                                       long eventId) {
-//        TeamAssignment base = builder.buildBase(eventId, sessionId);
-//        Set<User> assigned = new HashSet<>();
-//        assigned.addAll(base.getTeam1());
-//        assigned.addAll(base.getTeam2());
-//        assigned.addAll(base.getUnassigned());
-//
-//        return getSesionParticipants(sessionId).stream()
-//                .filter(u -> !assigned.contains(u))
-//                .collect(Collectors.toList());
-//    }
-
-
     @Override
+    @Transactional(readOnly = true)
     public List<SessionDetails> getAllSession() {
         return sessionDao.getAllSession();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public int countParticipants(long sessionId) {
         return sessionDao.countParticipants(sessionId);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public User getSessionCreator(long sessionId) {
         return sessionDao.getSessionCreator(sessionId).orElseThrow(() -> new UserNotFoundException("Session not found"));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public String getSessionSport(long sessionId) {
         String sport = sessionDao.getSessionSport(sessionId);
         if(sport == null){
@@ -165,6 +159,7 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public int getSessionMaxPlayers(long sessionId) {
         Integer i =sessionDao.getSessionMaxPlayers(sessionId);
         if(i == null){
@@ -174,6 +169,7 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<SessionStats> getSessionStats(long sessionId) {
         Sports s = sessionDao.findSessionById(sessionId)
                 .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND" + sessionId))
@@ -182,6 +178,7 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId) {
         Sports sport = sessionDao.findSessionById(sessionId)
                 .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND" + sessionId))
@@ -190,6 +187,7 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate,String sport,int page, int pageSize) {
 
         if (loggedUserId == null) {
@@ -203,17 +201,14 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public long countFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, String sport) {
         return sessionDao.countFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup,sport ,myGroup,isPrivate);
     }
 
-//    @Override
-//    public List<UserWithSessionFootballStats> getSessionFootballStatsWithUser(long sessionId) {
-////        return sessionDao.getSessionFootballStatsWithUser(sessionId);
-//        return null;
-//    }
 
     @Override
+    @Transactional
     public void deleteSession(long sessionId) {
         LOGGER.info("SESSION BEING DELETED WITH ID {}", sessionId);
         sessionDao.deleteSession(sessionId);
