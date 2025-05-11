@@ -12,6 +12,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
+import javax.validation.Valid;
 import java.util.UUID;
 
 @Controller
@@ -63,7 +64,7 @@ public class VerifyMailController {
 
     /// TODO logica de negocios en controller
     @RequestMapping(value = "/changePassword/{requestId}/send", method = RequestMethod.POST)
-    public ModelAndView changePasswordSent(@PathVariable UUID requestId, @ModelAttribute ("passwordForm") PasswordForm passwordForm,final BindingResult errors) {
+    public ModelAndView changePasswordSent(@PathVariable UUID requestId, @Valid @ModelAttribute ("passwordForm") PasswordForm passwordForm, final BindingResult errors) {
         if (errors.hasErrors()){
             return changePassword(requestId, passwordForm);
         }
