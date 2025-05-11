@@ -45,22 +45,6 @@ public class LoginController {
         return new ModelAndView("redirect:/session/");
     }
 
-    // Pasa a minuscula el username (mail en el register) y el email que se ingresan
-//    @InitBinder
-//    public void initBinder(WebDataBinder binder) {
-//        binder.registerCustomEditor(String.class, "username", new PropertyEditorSupport() {
-//            @Override
-//            public void setAsText(String text) {
-//                setValue(text != null ? text.toLowerCase() : null);
-//            }
-//        });
-//        binder.registerCustomEditor(String.class, "email", new PropertyEditorSupport() {
-//            @Override
-//            public void setAsText(String text) {
-//                setValue(text != null ? text.toLowerCase() : null);
-//            }
-//        });
-//    }
 
     @RequestMapping(value = "/login", method = RequestMethod.GET)
     public ModelAndView loginForm(@RequestParam(value = "error", required = false) String error,
