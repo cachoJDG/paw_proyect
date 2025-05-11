@@ -107,8 +107,9 @@ SELECT
             CASE
                 WHEN COUNT(*) = 0 THEN 0
                 ELSE 100.0 * SUM(CASE WHEN es.win_team = eft.team THEN 1 ELSE 0 END) / COUNT(*)
-                END, 2) AS winrate,
-    SUM(eft.minutes_played) AS minutes_played
+                END, 2) AS win_rate,
+    SUM(eft.minutes_played) AS minutes_played,
+    COUNT(*) AS total_matches
 FROM event_futbol_stats eft
          JOIN event_sport es ON eft.ev_id = es.ev_id
 GROUP BY eft.u_id;

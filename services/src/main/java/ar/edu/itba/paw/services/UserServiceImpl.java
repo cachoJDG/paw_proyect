@@ -5,8 +5,8 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.exceptions.InvalidRequestId;
 import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
-import ar.edu.itba.paw.models.profile.ProfileFootballStats;
-import ar.edu.itba.paw.models.profile.ProfileTennisStats;
+import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.models.profile.ProfileStats;
 import ar.edu.itba.paw.models.VerifyRequestModel;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import ar.edu.itba.paw.interfaces.UserService;
@@ -329,14 +329,14 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public Optional<ProfileFootballStats> getFootballStatsByUserId(UUID id){
-        return userDao.getFootballStatsByUserId(id);
+    public Optional<ProfileStats> getFootballStatsByUserId(UUID id){
+        return userDao.getProfileStatsByUserId(id, Sports.FOOTBALL);
     }
 
     @Override
     @Transactional
-    public Optional<ProfileTennisStats> getTennisStatsByUserId(UUID id){
-        return userDao.getTennisStatsByUserId(id);
+    public Optional<ProfileStats> getTennisStatsByUserId(UUID id){
+        return userDao.getProfileStatsByUserId(id,Sports.TENNIS);
     }
 
     @Override

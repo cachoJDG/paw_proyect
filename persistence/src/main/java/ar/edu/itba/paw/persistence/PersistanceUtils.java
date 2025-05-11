@@ -164,23 +164,28 @@ public final class PersistanceUtils {
     };
 
     public static final RowMapper<ProfileFootballStats> FOOTBALL_STAT_ROW_MAPPER = (rs, rowNum) -> {
-        ProfileFootballStats stat = new ProfileFootballStats();
-        stat.setGoals(rs.getInt("total_goals"));
-        stat.setAssists(rs.getInt("total_assists"));
-        stat.setMinutesPlayed(rs.getInt("total_minutes"));
-        stat.setTotalMatches(rs.getInt("total_matches"));
-        stat.setWinRate(rs.getLong("win_rate"));
-        return stat;
+        return new ProfileFootballStats(
+                rs.getInt("total_matches"),
+                rs.getFloat("win_rate"),
+                rs.getInt("goals"),
+                rs.getInt("assists"),
+                rs.getInt("yellow_cards"),
+                rs.getInt("red_cards"),
+                rs.getInt("minutes_played"
+        ));
     };
 
     public static final RowMapper<ProfileTennisStats> TENNIS_STAT_ROW_MAPPER = (rs, rowNum) -> {
-        ProfileTennisStats stat = new ProfileTennisStats();
-        stat.setTotalMatches(rs.getInt("total_matches"));
-        stat.setWinRate(rs.getLong("win_rate"));
-        stat.setMinutesPlayed(rs.getInt("total_sets_lost")+rs.getInt("total_sets_won"));
-        stat.setAces(rs.getInt("total_aces"));
-        stat.setDoubleFaults(rs.getInt("total_double_faults"));
-        return stat;
+        return new ProfileTennisStats(
+                rs.getInt("total_matches"),
+                rs.getFloat("win_rate"),
+                rs.getInt("total_aces"),
+                rs.getInt("total_double_faults"),
+                rs.getInt("total_games_won"),
+                rs.getInt("total_games_lost"),
+                rs.getInt("total_sets_won"),
+                rs.getInt("total_sets_lost")
+        );
     };
 
 
