@@ -31,20 +31,19 @@ public class CustomLoginSuccessHandler implements AuthenticationSuccessHandler {
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request,
-            HttpServletResponse response,
-            Authentication authentication) throws IOException, ServletException {
+                                        HttpServletResponse response,
+                                        Authentication authentication) throws IOException, ServletException {
         String username = authentication.getName();
 
-        /// TODO no se xq esto te podria tirar un empty, por las dudas lo dejo asi pero hay que fijarse
-        User user = userService.findByUsernameOptional(username).orElse(null);
+        User user = userService.findByUsernameOptional(username)
+                .orElseThrow(() -> new ServletException("User not found"));
 
-        if (user != null && user.getuLanguage() != null) {
+        if (user.getuLanguage() != null) {
             Locale userLocale = Locale.forLanguageTag(user.getuLanguage());
             // Set in session
             localeResolver.setLocale(request, response, userLocale);
         }
 
-
-        response.sendRedirect(request.getContextPath()+"/session/");
+        response.sendRedirect(request.getContextPath() + "/session/");
     }
 }
