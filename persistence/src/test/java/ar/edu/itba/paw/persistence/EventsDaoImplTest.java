@@ -52,49 +52,50 @@ public class EventsDaoImplTest {
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
+
+        // 1) Limpiar todas las tablas que usamos en estos tests
         JdbcTestUtils.deleteFromTables(jdbcTemplate,
-                "event_futbol_stats",
                 "event_tennis_stats",
+                "event_futbol_stats",
                 "users_per_session",
                 "event_sport",
                 "sport_session",
-                "user_accounts");
+                "user_accounts"
+        );
 
+        // 2) Sembrar un usuario de pruebas
         jdbcTemplate.update(
                 "INSERT INTO user_accounts (u_id, mail, firstname, lastname) VALUES (?, ?, ?, ?)",
                 TEST_USER_ID, "test@example.com", "Test", "User"
         );
 
-        Timestamp now = Timestamp.valueOf(LocalDateTime.now());
+        // 3) Sembrar una sesión;
         jdbcTemplate.update(
                 "INSERT INTO sport_session " +
                         "(s_id, creator_id, description, sport, location, max_participants, date_created, group_name) " +
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                        "VALUES (?, ?, ?, ?, ?, ?, CURRENT_DATE, ?)",
                 TEST_SESSION_ID,
                 TEST_USER_ID,
                 "Test Session",
                 "FOOTBALL",
                 TEST_LOCATION,
                 MAX_PARTICIPANTS,
-                now,
                 "Test Group"
         );
 
+        // 4) Sembrar un evento;
         jdbcTemplate.update(
                 "INSERT INTO event_sport " +
                         "(ev_id, s_id, scheduled_at, location, max_participants, win_team, finished, already_uploaded, invalid_event) " +
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        "VALUES (?, ?, CURRENT_TIMESTAMP, ?, ?, ?, FALSE, FALSE, FALSE)",
                 TEST_EVENT_ID,
                 TEST_SESSION_ID,
-                now,
                 TEST_LOCATION,
                 MAX_PARTICIPANTS,
-                WINNER,
-                false,
-                false,
-                false
+                WINNER
         );
     }
+
 
     @Test
     public void testCreateEvents() {

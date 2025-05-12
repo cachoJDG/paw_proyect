@@ -131,7 +131,6 @@ public class RequestsDaoImplTest {
 
     @Test
     public void testGetRequestsEmpty() {
-        // Si no hay ningún session_requests
         List<User> users = requestsDao.getRequests(SESSION_ID);
         assertTrue(users.isEmpty());
     }
