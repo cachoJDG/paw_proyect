@@ -5,6 +5,7 @@ import ar.edu.itba.paw.persistenceinterface.ImageDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +32,7 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "profileImage", key = "#userId")
     public void uploadProfileImage(UUID userId, MultipartFile image) {
         if(image.isEmpty() || image.getContentType() == null || !image.getContentType().startsWith("image/")) {
             return;
@@ -50,6 +52,7 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "sessionImage", key = "#sessionId")
     public void uploadSessionImage(long sessionId, MultipartFile image) {
         if(image.isEmpty() || image.getContentType() == null || !image.getContentType().startsWith("image/")){
             return;
@@ -68,6 +71,7 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     @Transactional
+    @CacheEvict(value = "userImage", key = "#userId")
     public void uploadUserImage(UUID userId, MultipartFile image) {
         imageDao.uploadUserImage(userId, image);
     }
