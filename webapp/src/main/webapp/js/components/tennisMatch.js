@@ -48,7 +48,6 @@ document.getElementById('addSetBtn').addEventListener('click', function () {
 // For doubles matches, copy stats between team members
 document.addEventListener('DOMContentLoaded', function () {
     const isDoubles = document.getElementById('isDoubles').value === 'true';
-    console.log(isDoubles)
 
     if (isDoubles) {
         // We'll handle synchronizing team member stats on submit
