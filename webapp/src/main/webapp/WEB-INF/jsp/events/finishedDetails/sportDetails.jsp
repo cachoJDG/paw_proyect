@@ -15,6 +15,11 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/Components/buttons.css"/>
+    <jsp:include page="/WEB-INF/fragments/head.jsp" />
+
+    <title>
+        <spring:message code="event.details.title" />
+    </title>
 
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.7.6/dist/js/uikit.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.7.6/dist/js/uikit-icons.min.js"></script>
