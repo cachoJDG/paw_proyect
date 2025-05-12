@@ -173,7 +173,6 @@ public class EventsServiceImpl implements EventsService {
                     "More than " + max + " participants");
         }
 
-        // Todo ver porque esto igualmente lo esta cargando ?
         eventsDao.addUserToEvent(eventId, uId, sport);
         LOGGER.info("User {} added correctly to event {}", uId, eventId);
     }
@@ -220,7 +219,7 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public void saveFootballPlayerStats(long eventId, long sessionId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played) {
+    public void saveFootballPlayerStats(long eventId, long sessionId, UUID userId, int goals, int assists, int teams, String cardStatus, int minutesPlayed) {
 
         Optional<Events> e = eventsDao.getEvent(eventId);
         if(e.isEmpty()){
@@ -240,7 +239,7 @@ public class EventsServiceImpl implements EventsService {
         Timestamp eventDate = eventsDao.getEventDate(eventId);
 
         sendEventStatsEmail(competitor, eventLocation, eventDate, participantsAmount, sessionId, eventId);
-        eventsDao.saveFootballPlayerStats(eventId, userId, goals, assists, teams, card_status, minutes_played);
+        eventsDao.saveFootballPlayerStats(eventId, userId, goals, assists, teams, cardStatus, minutesPlayed);
     }
 
     @Override

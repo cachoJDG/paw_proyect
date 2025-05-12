@@ -12,7 +12,6 @@ import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.session.SessionDetails;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
@@ -64,10 +63,6 @@ public class SessionServiceImplTest {
     private String mailToCreator;
     private String mailToNew;
 
-    @Before
-    public void setUp() {
-//        mailSent = false;
-    }
 
     @Test
     public void testJoinSessionByEmail_Success() {
@@ -82,7 +77,6 @@ public class SessionServiceImplTest {
         when(sessionDao.countParticipants(SESSION_ID)).thenReturn(1);
         when(sessionDao.getSessionCreator(SESSION_ID)).thenReturn(Optional.of(new User(CREATOR_EMAIL, CREATOR_ID, "pwd", "first", "last", "en", 0L, false, false)));
         when(userDao.findById(USER_ID)).thenReturn(Optional.of(user));
-//        when(userDao.getLanguage(USER_ID)).thenReturn("en");
         when(sessionDao.joinSession(USER_ID, SESSION_ID)).thenReturn(true);
 
         // Stub mail inside this test only

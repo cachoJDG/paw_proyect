@@ -28,7 +28,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 
-// TODO revisar que usuarios deberia testear y cuales no tiene sentido
 @RunWith(MockitoJUnitRunner.class)
 public class InvitationServiceImplTest {
 
@@ -46,7 +45,6 @@ public class InvitationServiceImplTest {
     private static final int MAX_PLAYERS = 2;
     private static final int CURRENT_PLAYERS = 1;
     private static final String LOCATION = "TestLocation";
-    private static final String SPORT_STR = Sports.FOOTBALL.toString();
 
     // Flags for mail invocations
     private boolean newUserMailSent;
@@ -57,9 +55,6 @@ public class InvitationServiceImplTest {
     private UUID mailUserId;
     private long mailSessionId;
     private Locale mailLocale;
-    private String mailSport;
-    private String mailLocation;
-    private int mailMaxPlayers;
 
     private Session sessionMock;
 

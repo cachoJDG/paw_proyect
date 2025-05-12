@@ -50,7 +50,6 @@ public class RequestsServiceImpl implements RequestsService {
         LOGGER.info("Join request for session {} from user {} saved successfully", sessionId, userId);
     }
 
-    /// TODO duplicate code, capaz se puede reducir
     private void sendSessionRequestEmail(long sessionId, UUID userId) {
         User creator = sessionService.getSessionCreator(sessionId);
         String creatorMail = creator.getMail();
