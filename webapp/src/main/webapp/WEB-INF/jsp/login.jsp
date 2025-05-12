@@ -59,8 +59,10 @@
                     <div class="uk-inline uk-width-1-1">
                         <span class="uk-form-icon" uk-icon="icon: lock"></span>
                         <spring:message var="passwordHint" code="login.form.hint.password"/>
-                        <input class="uk-input custom-focus" type="password" name="password"
+                        <input class="uk-input custom-focus" type="password" id="password" name="password"
                                placeholder="${passwordHint}" required>
+                        <a class="uk-form-icon uk-form-icon-flip" href="#" uk-icon="icon: eye"
+                           onclick="togglePassword(this, 'password'); return false;"></a>
                     </div>
                 </div>
             </div>
@@ -96,10 +98,6 @@
                             <form id="resendForm" action="${pageContext.request.contextPath}/verify/email/send" method="post" style="display:none;">
                                 <input type="hidden" name="email" value="${email}"/>
                             </form>
-                            <a href="#" onclick="document.getElementById('resendForm').submit(); return false;">
-                                <spring:message code="login.form.loginError.isNotVerified.resend"/> <c:out value="${email}"/>
-                            </a>
-
                         </div>
                     </c:when>
                     <c:when test="${error =='invalid_token'}">

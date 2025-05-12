@@ -64,7 +64,9 @@
                 <div class="uk-inline uk-width-1-1">
                     <span class="uk-form-icon" uk-icon="icon: lock"></span>
                     <spring:message var="passwordHint" code="login.form.hint.password"/>
-                    <form:password path="password" id="new-password" cssClass="uk-input" placeholder="${passwordHint}" required="required"/>
+                    <form:password path="password" id="password" cssClass="uk-input" placeholder="${passwordHint}" required="required"/>
+                    <a class="uk-form-icon uk-form-icon-flip" href="#" uk-icon="icon: eye"
+                       onclick="togglePassword(this, 'password', 'confirm-password'); return false;"></a>
                 </div>
                 <form:errors path="password" cssClass="form-error" element="div" />
             </div>
@@ -77,9 +79,8 @@
                     <span class="uk-form-icon" uk-icon="icon: lock"></span>
                     <spring:message var="passwordHint" code="login.form.hint.password"/>
                     <form:password path="repeatPassword" id="confirm-password" cssClass="uk-input" placeholder="${passwordHint}" required="required"/>
-                    <form:errors path="repeatPassword" cssClass="form-error" element="div" />
-
                 </div>
+                <form:errors path="repeatPassword" cssClass="form-error" element="div" />
             </div>
         </div>
         <div id="password-error" class="uk-alert-danger" style="display:none; margin-bottom:10px;"></div>
@@ -97,5 +98,8 @@
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.26/dist/js/uikit.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.26/dist/js/uikit-icons.min.js"></script>
 <script src="${pageContext.request.contextPath}/js/resetPassword.js"></script>
+<script src="${pageContext.request.contextPath}/js/register&login/register.js"></script>
+
+
 </body>
 </html>

@@ -522,16 +522,22 @@
                 <form:label path="password" cssClass="password-label">
                     <spring:message code="profile.password.new" />
                 </form:label>
-                <spring:message var="newPassword" code="placeholder.newPassword" />
-                <form:password path="password" cssClass="uk-input" placeholder="${newPassword}" />
+                <div class="uk-inline uk-width-1-1">
+                    <spring:message var="newPassword" code="placeholder.newPassword" />
+                    <form:password path="password" id="password" cssClass="uk-input" placeholder="${newPassword}" />
+                    <a class="uk-form-icon uk-form-icon-flip" href="#" uk-icon="icon: eye"
+                       onclick="togglePassword(this, 'password', 'repeatPassword'); return false;"></a>
+                </div>
                 <form:errors path="password" cssClass="uk-text-danger" element="p" />
             </div>
             <div class="uk-margin">
                 <form:label path="repeatPassword" cssClass="password-label">
                     <spring:message code="profile.password.repeat" />
                 </form:label>
-                <spring:message var="repeatP" code="placeholder.repeatPassword" />
-                <form:password path="repeatPassword" cssClass="uk-input" placeholder="${repeatP}" />
+                <div class="uk-inline uk-width-1-1">
+                    <spring:message var="repeatP" code="placeholder.repeatPassword" />
+                    <form:password path="repeatPassword" id="repeatPassword" cssClass="uk-input" placeholder="${repeatP}" />
+                </div>
                 <form:errors path="repeatPassword" cssClass="uk-text-danger" element="p" />
             </div>
             <div class="uk-text-right">
@@ -548,5 +554,6 @@
 
 <c:if test="${openPasswordModal != null && openPasswordModal}"><div hidden>data-open-password-modal="true"</div></c:if>
 <script src="${pageContext.request.contextPath}/js/profile.js"></script>
+<script src="${pageContext.request.contextPath}/js/register&login/register.js"></script>
 </body>
 </html>

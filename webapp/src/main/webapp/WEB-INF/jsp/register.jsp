@@ -100,7 +100,9 @@
                                     <div class="uk-inline uk-width-1-1">
                                         <span class="uk-form-icon" uk-icon="icon: lock"></span>
                                         <form:password path="password" cssClass="form-input uk-input"
-                                            placeholder="${passwordHint}" />
+                                                       placeholder="${passwordHint}" />
+                                        <a class="uk-form-icon uk-form-icon-flip" href="#" uk-icon="icon: eye"
+                                           onclick="togglePassword(this, 'password', 'repeatPassword'); return false;"></a>
                                     </div>
                                     <form:errors path="password" cssClass="form-error" element="div" />
                                 </div>
@@ -109,7 +111,7 @@
                                     <div class="uk-inline uk-width-1-1">
                                         <span class="uk-form-icon" uk-icon="icon: lock"></span>
                                         <form:password path="repeatPassword" cssClass="form-input uk-input"
-                                            placeholder="${passwordHint}" />
+                                                       placeholder="${passwordHint}" />
                                     </div>
                                     <form:errors path="repeatPassword" cssClass="form-error" element="div" />
                                 </div>
@@ -138,6 +140,8 @@
 
                         </div>
                     </div>
+
+                    <script src="${pageContext.request.contextPath}/js/register&login/register.js"></script>
                 </body>
 
                 </html>
