@@ -51,13 +51,6 @@ public class GlobalControllerAdvice {
         return LocaleContextHolder.getLocale().toLanguageTag();
     }
 
-    // @ExceptionHandler(ParticipantLimitExceededException.class)
-    // public ModelAndView handleParticipantLimit( ParticipantLimitExceededException
-    // ex, @PathVariable String sessionId, @PathVariable long eventId) {
-    // return new ModelAndView("redirect:/session/" + sessionId
-    // + "/events/" + eventId + "/assignTeams?error=participant.limit");
-    // }
-
     @ExceptionHandler(ParticipantLimitExceededException.class)
     public ModelAndView handleParticipantLimit(
             ParticipantLimitExceededException ex,
@@ -148,6 +141,21 @@ public class GlobalControllerAdvice {
     return new ModelAndView("redirect:/login?error=invalid_mailToken");
 }
 
+@ExceptionHandler(SessionNotFoundException.class)
+public ModelAndView handleSessionNotFound() {
+    LOGGER.error("Session not found");
+    return new ModelAndView("error/404");
+}
 
+@ExceptionHandler(EventNotFoundException.class)
+public ModelAndView handleEventNotFound() {
+    LOGGER.error("Event not found");
+    return new ModelAndView("error/404");
+}
 
+@ExceptionHandler(SessionRequestNotExistsException.class)
+public ModelAndView handleSessionRequestNotExists() {
+  LOGGER.error("Session request not exists");
+  return new ModelAndView("redirect:/session/");
+    }
 }
