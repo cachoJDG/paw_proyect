@@ -1,12 +1,8 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.interfaces.exceptions.InvalidEmailException;
-import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
-import ar.edu.itba.paw.interfaces.exceptions.UserAlreadyInSessionException;
+import ar.edu.itba.paw.interfaces.exceptions.*;
 import ar.edu.itba.paw.webapp.exception.InvalidPageException;
-import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
-import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
@@ -145,5 +141,13 @@ public class GlobalControllerAdvice {
         LOGGER.warn("Invalid email: {}", ex.getMessage());
         return new ModelAndView("login");
 }
+
+@ExceptionHandler(InvalidRequestId.class)
+    public ModelAndView handleInvalidRequestId(InvalidRequestId ex) {
+    LOGGER.warn("Invalid request id: {}", ex.getMessage());
+    return new ModelAndView("redirect:/login?error=invalid_mailToken");
+}
+
+
 
 }
