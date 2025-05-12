@@ -40,19 +40,27 @@
                         </a>
                     </li>
                     <c:if test="${event.finished == false}">
-                    <li class="uk-nav-divider"></li>
-                    <li>
-                        <a href="#finishEvent-modal-${event.evId}" uk-toggle>
-                            <span uk-icon="icon: check; ratio: 0.8" ></span>
-                            <spring:message code="event.finish.confirm.accept"/>
-                        </a>
-                    </li>
+                        <li class="uk-nav-divider"></li>
+                        <li>
+                            <a href="#finishEvent-modal-${event.evId}" uk-toggle>
+                                <span uk-icon="icon: check; ratio: 0.8"></span>
+                                <spring:message code="event.finish.confirm.accept"/>
+                            </a>
+                        </li>
                     </c:if>
                     <li class="uk-nav-divider"></li>
                     <li>
                         <a href="#cancel-modal-${event.evId}" uk-toggle>
                             <span uk-icon="icon: trash; ratio: 0.8"></span>
-                            <spring:message code="event.cancel"/>
+
+                            <c:choose>
+                                <c:when test="${event.finished == false}">
+                                    <spring:message code="event.cancel"/>
+                                </c:when>
+                                <c:otherwise>
+                                    <spring:message code="group.delete.delete"/>
+                                </c:otherwise>
+                            </c:choose>
                         </a>
                     </li>
                 </ul>
@@ -85,16 +93,17 @@
                             </a>
                         </c:when>
                         <c:otherwise>
-                        <button type="submit" class="uk-button disabled-button" disabled>
-                            <spring:message code="event.no.stats"/>
-                        </button>
+                            <button type="submit" class="uk-button disabled-button" disabled>
+                                <spring:message code="event.no.stats"/>
+                            </button>
                         </c:otherwise>
                     </c:choose>
                 </c:when>
                 <c:when test="${event.invalid == true}">
                     <c:choose>
                         <c:when test="${isCreator}">
-                            <a href="<c:url value="/session/${sessionId}/events/${event.evId}/assignTeams"/>" class="join-btn join-match-btn">
+                            <a href="<c:url value="/session/${sessionId}/events/${event.evId}/assignTeams"/>"
+                               class="join-btn join-match-btn">
                                 <spring:message code="event.assign.teams"/>
                             </a>
                         </c:when>
@@ -105,7 +114,8 @@
                                         <button type="submit" class="uk-button already-joined-btn" disabled>
                                             <spring:message code="event.already.joined"/>
                                         </button>
-                                        <a href="<c:url value="/session/${sessionId}/events/${event.evId}/viewTeams"/>" class="uk-button view-teams-btn text-primary-color">
+                                        <a href="<c:url value="/session/${sessionId}/events/${event.evId}/viewTeams"/>"
+                                           class="uk-button view-teams-btn text-primary-color">
                                             <spring:message code="event.view.teams"/>
                                         </a>
                                     </div>
@@ -146,64 +156,65 @@
                     </c:choose>
 
 
-
                 </c:when>
 
                 <c:otherwise>
 
-                        <c:choose>
-                            <c:when test="${isCreator}">
-                                <a href="<c:url value="/session/${sessionId}/events/${event.evId}/assignTeams"/>" class="join-btn join-match-btn">
-                                    <spring:message code="event.assign.teams"/>
-                                </a>
-                            </c:when>
-                            <c:otherwise>
-                                <c:choose>
-                                    <c:when test="${isAlreadyJoined}">
-                                        <div class="uk-width-1-1">
-                                            <button type="submit" class="uk-button already-joined-btn" disabled>
-                                                <spring:message code="event.already.joined"/>
-                                            </button>
-                                            <a href="<c:url value="/session/${sessionId}/events/${event.evId}/viewTeams"/>" class="uk-button view-teams-btn text-primary-color">
-                                                <spring:message code="event.view.teams"/>
-                                            </a>
-                                        </div>
-                                    </c:when>
-                                    <c:otherwise>
-                                        <c:choose>
-                                            <c:when test="${canJoin}">
-                                                <c:choose>
-                                                    <c:when test="${event.participants < event.maxParticipants}">
-                                                        <c:url var="joinUrl"
-                                                               value="/session/${sessionId}/events/${event.evId}/join"/>
-                                                        <form:form action="${joinUrl}" method="post" class="join-form">
-                                                            <label>
-                                                                <input type="hidden" name="sport" value="${sport}"/>
-                                                            </label>
-                                                            <button type="submit" class="join-btn join-match-btn">
-                                                                <spring:message code="event.join.match"/>
-                                                            </button>
-                                                        </form:form>
-                                                    </c:when>
-                                                    <c:otherwise>
-                                                        <button type="submit" class="uk-button disabled-button"
-                                                                disabled>
-                                                            <spring:message code="event.join.match.isFull"/>
+                    <c:choose>
+                        <c:when test="${isCreator}">
+                            <a href="<c:url value="/session/${sessionId}/events/${event.evId}/assignTeams"/>"
+                               class="join-btn join-match-btn">
+                                <spring:message code="event.assign.teams"/>
+                            </a>
+                        </c:when>
+                        <c:otherwise>
+                            <c:choose>
+                                <c:when test="${isAlreadyJoined}">
+                                    <div class="uk-width-1-1">
+                                        <button type="submit" class="uk-button already-joined-btn" disabled>
+                                            <spring:message code="event.already.joined"/>
+                                        </button>
+                                        <a href="<c:url value="/session/${sessionId}/events/${event.evId}/viewTeams"/>"
+                                           class="uk-button view-teams-btn text-primary-color">
+                                            <spring:message code="event.view.teams"/>
+                                        </a>
+                                    </div>
+                                </c:when>
+                                <c:otherwise>
+                                    <c:choose>
+                                        <c:when test="${canJoin}">
+                                            <c:choose>
+                                                <c:when test="${event.participants < event.maxParticipants}">
+                                                    <c:url var="joinUrl"
+                                                           value="/session/${sessionId}/events/${event.evId}/join"/>
+                                                    <form:form action="${joinUrl}" method="post" class="join-form">
+                                                        <label>
+                                                            <input type="hidden" name="sport" value="${sport}"/>
+                                                        </label>
+                                                        <button type="submit" class="join-btn join-match-btn">
+                                                            <spring:message code="event.join.match"/>
                                                         </button>
-                                                    </c:otherwise>
-                                                </c:choose>
-                                            </c:when>
-                                            <c:otherwise>
-                                                <button type="submit" class="uk-button disabled-button" disabled>
-                                                    <spring:message code="event.join.match"/>
-                                                </button>
-                                            </c:otherwise>
-                                        </c:choose>
-                                    </c:otherwise>
-                                </c:choose>
-                            </c:otherwise>
-                        </c:choose>
-<%--                    </form:form>--%>
+                                                    </form:form>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <button type="submit" class="uk-button disabled-button"
+                                                            disabled>
+                                                        <spring:message code="event.join.match.isFull"/>
+                                                    </button>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <button type="submit" class="uk-button disabled-button" disabled>
+                                                <spring:message code="event.join.match"/>
+                                            </button>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </c:otherwise>
+                            </c:choose>
+                        </c:otherwise>
+                    </c:choose>
+                    <%--                    </form:form>--%>
                 </c:otherwise>
 
             </c:choose>
@@ -274,7 +285,6 @@
             confirmUrl="${pageContext.request.contextPath}/session/${sessionId}/events/${event.evId}/finish"/>
 
 
-
     <div id="duplicate-modal-${event.evId}" uk-modal>
         <div class="uk-modal-dialog uk-modal-body uk-border-rounded">
             <h2 class="uk-modal-title text-primary-color"><spring:message code="event.duplicate.title"/></h2>
@@ -286,13 +296,13 @@
                 <!-- Date and Time -->
                 <div class="uk-margin">
                     <form:label path="scheduledAt" cssClass="uk-form-label">
-                        <spring:message code="event.create.form.date" />
+                        <spring:message code="event.create.form.date"/>
                     </form:label>
                     <div class="uk-form-controls">
                         <div class="uk-inline uk-width-1-1">
-                            <form:input type="datetime-local" path="scheduledAt" step="600" cssClass="uk-input" />
+                            <form:input type="datetime-local" path="scheduledAt" step="600" cssClass="uk-input"/>
                         </div>
-                        <form:errors path="scheduledAt" cssClass="uk-text-danger uk-text-small" element="p" />
+                        <form:errors path="scheduledAt" cssClass="uk-text-danger uk-text-small" element="p"/>
                     </div>
                 </div>
 
@@ -305,8 +315,8 @@
                         <spring:message code="event.duplicate.submit"/>
                     </button>
                 </div>
-                <input type="hidden" name="page" value="${currentPage}" />
-                <input type="hidden" name="pageSize" value="${pageSize}" />
+                <input type="hidden" name="page" value="${currentPage}"/>
+                <input type="hidden" name="pageSize" value="${pageSize}"/>
             </form:form>
         </div>
     </div>
