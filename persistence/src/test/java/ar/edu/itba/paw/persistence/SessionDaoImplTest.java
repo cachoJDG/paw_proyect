@@ -252,4 +252,90 @@ public class SessionDaoImplTest {
         // Assert
         assertEquals(SESSION_MAX_PARTICIPANTS, maxPlayers.intValue());
     }
+
+
+
+    @Test
+    public void testCountParticipantsZero() {
+        // Insertamos sesión vacía
+        Long sid = sessionDao.create(creatorId, SESSION_DESCRIPTION, SESSION_LOCATION, Sports.FOOTBALL, 5, "G", false)
+                .get().getsId();
+        assertEquals(0, sessionDao.countParticipants(sid));
+    }
+
+    @Test
+    public void testGetFilteredSessionsNoMatch() {
+        // Creamos una sesión con location="X"
+        sessionDao.create(creatorId, SESSION_DESCRIPTION, "X", Sports.FOOTBALL, 5, "G", false);
+        // Buscamos por location="Y" → lista vacía
+        List<SessionDetails> list = sessionDao.getFilteredSessions("Y", null, null, null,
+                null, false, false, false, null, 0, 10);
+        assertTrue(list.isEmpty());
+    }
+
+    @Test
+    public void testGetFilteredSessionsByGroupNameSubstring() {
+        // Creamos sesiones con distintos group_name
+        sessionDao.create(creatorId, SESSION_DESCRIPTION, SESSION_LOCATION, Sports.FOOTBALL, 5, "AlphaGroup", false);
+        sessionDao.create(creatorId, SESSION_DESCRIPTION, SESSION_LOCATION, Sports.FOOTBALL, 5, "Beta", false);
+        // Filtramos con "pha" → debe devolver la de "AlphaGroup" solamente
+        List<SessionDetails> list = sessionDao.getFilteredSessions(null, "pha", null, null,
+                null, false, false, false, null, 0, 10);
+        assertEquals(1, list.size());
+        assertTrue(list.get(0).getSession().getGroupName().contains("AlphaGroup"));
+    }
+
+    @Test
+    public void testGetUserSessionsIDsEmpty() {
+        List<Long> ids = sessionDao.getUserSessionsIDs(creatorId);
+        assertTrue(ids.isEmpty());
+    }
+
+    @Test
+    public void testGetSesionParticipantsNone() {
+        Long sid = sessionDao.create(creatorId, SESSION_DESCRIPTION, SESSION_LOCATION, Sports.FOOTBALL, 5, "G", false)
+                .get().getsId();
+        List<User> parts = sessionDao.getSesionParticipants(sid);
+        assertTrue(parts.isEmpty());
+    }
+
+    @Test
+    public void testGetSessionCreatorNotExists() {
+        Optional<User> u = sessionDao.getSessionCreator(999L);
+        assertTrue(u.isEmpty());
+    }
+
+    @Test
+    public void testDeleteSessionCascadesStatsAndJoins() {
+        Long sid = sessionDao.create(creatorId, SESSION_DESCRIPTION, SESSION_LOCATION, Sports.FOOTBALL, 5, "G", false)
+                .get().getsId();
+        UUID p = UUID.randomUUID();
+        jdbcTemplate.update("INSERT INTO user_accounts (u_id, mail, firstname, lastname) VALUES (?, ?, ?, ?)",
+                p, "a@b", "A", "B");
+        sessionDao.joinSession(p, sid);
+
+        jdbcTemplate.update("INSERT INTO event_sport (ev_id,s_id,scheduled_at,location,max_participants,win_team) VALUES (?,?,CURRENT_DATE,?,?,?)",
+                1, sid, SESSION_LOCATION, 5, 0);
+        jdbcTemplate.update("INSERT INTO event_futbol_stats (ev_id,u_id) VALUES (?,?)", 1, p);
+
+        sessionDao.deleteSession(sid);
+
+        assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "sport_session",     "s_id=" + sid));
+        assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "users_per_session","s_id=" + sid));
+        assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "event_sport",       "s_id=" + sid));
+        assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "event_futbol_stats","ev_id=1"));
+    }
+
+    @Test
+    public void testDeleteUserFromSessionWhenNotJoined() {
+        Long sid = sessionDao.create(creatorId, SESSION_DESCRIPTION, SESSION_LOCATION, Sports.FOOTBALL, 5, "G", false)
+                .get().getsId();
+        UUID someone = UUID.randomUUID();
+        jdbcTemplate.update("INSERT INTO user_accounts (u_id, mail, firstname, lastname) VALUES (?, ?, ?, ?)",
+                someone, "c@d", "C", "D");
+
+        sessionDao.deleteUserFromSession(someone, sid);
+        assertEquals(0, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "users_per_session","s_id=" + sid));
+    }
+
 }

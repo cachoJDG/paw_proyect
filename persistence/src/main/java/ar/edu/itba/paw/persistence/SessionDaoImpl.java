@@ -27,14 +27,6 @@ public class SessionDaoImpl implements SessionDao {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionDaoImpl.class);
 
-
-
-
-
-
-
-
-
   @Override
   public Optional<SessionDetails> findSessionDetailsById(long s_id) {
       return jdbcTemplate.query("SELECT *, (SELECT COUNT(*) FROM users_per_session ups WHERE ups.s_id = sport_session.s_id) AS current_participants " +
@@ -247,9 +239,6 @@ public class SessionDaoImpl implements SessionDao {
                         PersistanceUtils.getUserFromRs(rs, rowNum),
                         helper.getSessionStats().mapRow(rs, rowNum)));
     }
-
-
-
 
 
     @Autowired

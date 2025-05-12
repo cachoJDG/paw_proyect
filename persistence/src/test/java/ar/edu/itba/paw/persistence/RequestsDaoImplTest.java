@@ -8,7 +8,6 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.jdbc.JdbcTestUtils;
@@ -80,6 +79,7 @@ public class RequestsDaoImplTest {
                 "SeedGroup",        // group_name
                 "SeedLocation"      // location
         );
+
     }
 
     @Test
@@ -187,4 +187,52 @@ public class RequestsDaoImplTest {
         List<Long> pending = requestsDao.getUserPendingSessionRequests(USER_ID);
         assertTrue(pending.isEmpty());
     }
+
+
+    @Test
+    public void testCleanUpRequestNonExisting() {
+        // Tabla vacía
+        int before = JdbcTestUtils.countRowsInTable(jdbc, "session_requests");
+        assertEquals(0, before);
+
+        // Borro un request que no existe → no debe fallar
+        requestsDao.cleanUpRequest(SESSION_ID, USER_ID);
+        int after = JdbcTestUtils.countRowsInTable(jdbc, "session_requests");
+        assertEquals(0, after);
+    }
+
+    @Test
+    public void testGetRequestsMultipleUsers() {
+        // Sembramos dos usuarios distintos
+        UUID u2 = UUID.randomUUID();
+        jdbc.update("INSERT INTO user_accounts (u_id, mail, password, firstname, lastname, u_language, is_guest, is_verified) VALUES (?,?,?,?,?,?,?,?)",
+                u2, "a2@example.com", "", "", "", USER_LANGUAGE, false, true);
+        // Ambos piden unirse
+        jdbc.update("INSERT INTO session_requests (u_id, s_id) VALUES (?,?)", USER_ID, SESSION_ID);
+        jdbc.update("INSERT INTO session_requests (u_id, s_id) VALUES (?,?)", u2,        SESSION_ID);
+
+        List<User> list = requestsDao.getRequests(SESSION_ID);
+        assertEquals(2, list.size());
+        // Deben aparecer ambos IDs
+        assertTrue(list.stream().anyMatch(u -> u.getuId().equals(USER_ID)));
+        assertTrue(list.stream().anyMatch(u -> u.getuId().equals(u2)));
+    }
+
+    @Test
+    public void testFindRequestDifferentSession() {
+        // Inserto request para otra sesión
+        long other = SESSION_ID + 1;
+        jdbc.update(
+                "INSERT INTO sport_session (s_id, sport, creator_id, description, max_participants, date_created, group_name, is_private, location) " +
+                        "VALUES (?, ?, ?, ?, ?, CURRENT_DATE, ?, ?, ?)", other, "FOOTBALL", USER_ID, "X", 5, "G", false, "L"
+        );
+        jdbc.update("INSERT INTO session_requests (u_id, s_id) VALUES (?,?)", USER_ID, other);
+
+        // findRequest en SESSION_ID debe devolver null
+        assertNull(requestsDao.findRequest(SESSION_ID, USER_ID));
+        // findRequest en other sí
+        assertEquals(Long.valueOf(other), requestsDao.findRequest(other, USER_ID));
+    }
+
+
 }
