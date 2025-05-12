@@ -32,7 +32,6 @@ public class UserServiceImpl implements UserService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
 
-
     private final UserDao userDao;
     private final PasswordEncoder passwordEncoder;
     private final SessionService sessionService;
@@ -40,14 +39,13 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     public UserServiceImpl(final UserDao userDao,
-                           final PasswordEncoder passwordEncoder, SessionService sessionService,
-                           final MailService mailService) {
+            final PasswordEncoder passwordEncoder, SessionService sessionService,
+            final MailService mailService) {
         this.userDao = userDao;
         this.passwordEncoder = passwordEncoder;
         this.sessionService = sessionService;
         this.mailService = mailService;
     }
-
 
     @Override
     @Transactional
@@ -78,8 +76,17 @@ public class UserServiceImpl implements UserService {
         VerifyRequestModel requestId = userDao.createVerificationRequest(u.get().getuId());
         UUID requestIdUUID = requestId.getRequestId();
 
-        mailService.sendVerifyUserEmail(username, requestIdUUID, locale);
-        LOGGER.info("Created user {}. Creating verificationRequest", username);
+        sendVerificationEmail(username, requestIdUUID, locale);
+    }
+
+    private void sendVerificationEmail(String email, UUID requestId, Locale locale) {
+        try {
+            mailService.sendVerifyUserEmail(email, requestId, locale);
+            LOGGER.info("Created user {}. Verification email sent successfully", email);
+        } catch (Exception e) {
+            LOGGER.error("Failed to send verification email to {}, trying one more time", email, e);
+            mailService.sendVerifyUserEmail(email, requestId, locale);
+        }
     }
 
     @Override
@@ -88,12 +95,10 @@ public class UserServiceImpl implements UserService {
 
         LOGGER.info("Verifying user with request: {}", requestId);
 
-
         VerifyRequestModel request = userDao.getVerificationRequest(requestId)
                 .orElseThrow(() -> new InvalidRequestId("Invalid Request Id"));
 
-
-        if(request.isExpired()){
+        if (request.isExpired()) {
             userDao.deleteVerificationRequest(requestId);
             throw new InvalidRequestId("Invalid Request Id");
         }
@@ -118,17 +123,15 @@ public class UserServiceImpl implements UserService {
         Optional<VerifyRequestModel> existingRequest = userDao.getVerificationRequest(existingUser.getuId());
         UUID requestId;
 
-        if(existingRequest.isEmpty() || existingRequest.get().isExpired()){
+        if (existingRequest.isEmpty() || existingRequest.get().isExpired()) {
             requestId = userDao.createVerificationRequest(existingUser.getuId()).getRequestId();
-        }
-        else{
+        } else {
             requestId = existingRequest.get().getRequestId();
         }
 
         mailService.sendVerifyUserEmail(userMail, requestId, locale);
         LOGGER.info("Resending mail with request ID: {}", requestId);
     }
-
 
     @Override
     @Transactional(readOnly = true)
@@ -169,14 +172,13 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public User findUserByRequestId(UUID requestId) {
-        if(userDao.getVerificationRequest(requestId).isEmpty()){
+        if (userDao.getVerificationRequest(requestId).isEmpty()) {
             throw new InvalidRequestId("Invalid Request Id");
         }
         return userDao.getVerificationRequest(requestId)
                 .map(VerifyRequestModel::getUserId)
                 .flatMap(userDao::findById).orElseThrow(() -> new UserNotFoundException(requestId.toString()));
     }
-
 
     @Override
     @Transactional
@@ -186,7 +188,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public boolean isTokenValid(UUID requestId){
+    public boolean isTokenValid(UUID requestId) {
         Optional<VerifyRequestModel> request = userDao.getVerificationRequest(requestId);
         return request.filter(verifyRequestModel -> !verifyRequestModel.isExpired()).isPresent();
     }
@@ -195,7 +197,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public boolean isTokenAndPasswordValid(String password, String repeatPassword, UUID requestId) {
         boolean isValid = isTokenValid(requestId);
-        if(!isValid){
+        if (!isValid) {
             deleteTokenPasswordChange(requestId);
             return false;
         }
@@ -210,7 +212,7 @@ public class UserServiceImpl implements UserService {
 
         Optional<User> u = userDao.findById(userId);
 
-        if(u.isPresent() && !u.get().isGuest()) {
+        if (u.isPresent() && !u.get().isGuest()) {
             throw new IllegalStateException("User is not guest");
         }
         String hashed = passwordEncoder.encode(rawPassword);
@@ -219,18 +221,17 @@ public class UserServiceImpl implements UserService {
         if (!updated) {
             throw new IllegalStateException("Not possible to regist " + userId);
         }
-        sessionService.joinSession(userId,sessionId);
+        sessionService.joinSession(userId, sessionId);
         LOGGER.info("Guest with ID {} registered successfully and joined to session {}", userId, sessionId);
 
     }
 
-
     @Override
     @Transactional
     public void updateUserDetails(UUID id,
-                                  String password,
-                                  String firstName,
-                                  String lastName) {
+            String password,
+            String firstName,
+            String lastName) {
         if (userDao.findById(id).isEmpty()) {
             throw new UserNotFoundException(id.toString());
         }
@@ -240,9 +241,8 @@ public class UserServiceImpl implements UserService {
                 id,
                 passwordEncoder.encode(password),
                 firstName,
-                lastName
-        )) {
-         throw new RuntimeException("Error updating user");
+                lastName)) {
+            throw new RuntimeException("Error updating user");
         }
 
     }
@@ -250,29 +250,27 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void updateUserDetailsWithoutPassword(UUID id,
-                                                 String firstName,
-                                                 String lastName,
-                                                 String language) {
-        if (userDao.findById(id).isEmpty()){
+            String firstName,
+            String lastName,
+            String language) {
+        if (userDao.findById(id).isEmpty()) {
             throw new UserNotFoundException(id.toString());
         }
         if (!userDao.updateUserDetailsWithoutPassword(
                 id,
                 firstName,
                 lastName,
-                language
-        )) {
+                language)) {
             throw new RuntimeException("Error updating user");
         }
     }
-
 
     @Override
     @Transactional
     public void updatePassword(UUID id, String newPassword) {
         LOGGER.info("Changing password for user {}", id);
         User user = userDao.findById(id)
-                .orElseThrow(() -> new UserNotFoundException("User not found with id "+ id.toString()));
+                .orElseThrow(() -> new UserNotFoundException("User not found with id " + id.toString()));
 
         String hashed = passwordEncoder.encode(newPassword);
         if (userDao.updatePassword(id, hashed)) {
@@ -300,7 +298,6 @@ public class UserServiceImpl implements UserService {
         return userDao.getLanguage(id);
     }
 
-
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public User createInvitedUser(String email) {
@@ -309,43 +306,42 @@ public class UserServiceImpl implements UserService {
             throw new UserExistsException("USER ALREADY EXISTS" + email);
         }
         // 2) delegamos al DAO, que inserta con contraseña vacía e is_guest = true
-        Optional<User> invited = userDao.createInvitedUser( email);
+        Optional<User> invited = userDao.createInvitedUser(email);
         return invited.orElseThrow(() -> new IllegalStateException("Error creating invited user"));
     }
 
     @Override
     @Transactional
-    public Optional<ProfileStats> getFootballStatsByUserId(UUID id){
+    public Optional<ProfileStats> getFootballStatsByUserId(UUID id) {
         return userDao.getProfileStatsByUserId(id, Sports.FOOTBALL);
     }
 
     @Override
     @Transactional
-    public Optional<ProfileStats> getTennisStatsByUserId(UUID id){
-        return userDao.getProfileStatsByUserId(id,Sports.TENNIS);
+    public Optional<ProfileStats> getTennisStatsByUserId(UUID id) {
+        return userDao.getProfileStatsByUserId(id, Sports.TENNIS);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public int getNumberOfSessionsJoined(UUID id){
+    public int getNumberOfSessionsJoined(UUID id) {
         return userDao.getNumberOfSessionsJoined(id);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public int getNumberOfEventsJoined(UUID id){
+    public int getNumberOfEventsJoined(UUID id) {
         return userDao.getNumberOfEventsJoined(id);
     }
 
     @Override
     @Transactional
-    public void createTokenPasswordChange(String email){
+    public void createTokenPasswordChange(String email) {
 
         User users = userDao.findByEmail(email).orElseThrow(() -> new InvalidEmailException(email));
 
         UUID id;
         id = users.getuId();
-
         String userMail = users.getMail();
 
         String userLanguage = users.getuLanguage();
@@ -355,7 +351,17 @@ public class UserServiceImpl implements UserService {
 
         UUID requestIdUUID = requestId.getRequestId();
 
-        mailService.sendPasswordResetEmail(userMail, requestIdUUID, locale);
+        sendResetPasswordEmail(userMail, requestIdUUID, locale);
+    }
+
+    private void sendResetPasswordEmail(String email, UUID requestId, Locale locale) {
+        try {
+            mailService.sendPasswordResetEmail(email, requestId, locale);
+            LOGGER.info("Password reset email sent successfully to {}", email);
+        } catch (Exception e) {
+            LOGGER.error("Failed to send password reset email to {}, trying one more time", email, e);
+            mailService.sendPasswordResetEmail(email, requestId, locale);
+        }
     }
 
 }
