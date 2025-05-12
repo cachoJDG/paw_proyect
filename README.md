@@ -1,11 +1,11 @@
 # PAW
-Trabajo practico PAW
+Trabajo practico PAW - G7 1C2025
 ## Integrantes:
-- Iker Galante
-- Nicolas Kim
-- Juan Bautista Albertoni Salini
-- Juan Oliva Morroni
-- Juan Gago
+- Iker Galante - 62357
+- Nicolas Kim - 60098
+- Juan Bautista Albertoni Salini - 64189
+- Juan Oliva Morroni - 64105
+- Juan Gago - 64137
 
 # Credenciales con diferentes niveles de acceso:
 ## Creator: 
