@@ -8,6 +8,14 @@ document.addEventListener('DOMContentLoaded', function() {
         modal.style.display = 'none';
     });
 
+    const modalOpener = document.getElementById('modal-opener');
+    if (modalOpener) {
+        const modalId = modalOpener.getAttribute('data-open-modal');
+        if (modalId) {
+            openModal(modalId);
+        }
+    }
+
     // Cierra el modal al hacer clic en el overlay (fuera del contenido)
     modal.addEventListener('click', function(event) {
         if(event.target === modal) {
