@@ -21,10 +21,8 @@
                                     <link rel="stylesheet" href="<c:url value='/css/Layout/header.css'/>" />
                                     <link rel="stylesheet" href="<c:url value='/css/Utils/Components/buttons.css'/>" />
 
-                                    <!-- UIkit CSS -->
                                     <link rel="stylesheet"
                                         href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
-                                    <!-- UIkit JS -->
                                     <script
                                         src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
                                     <script
@@ -61,9 +59,7 @@
                                             </li>
                                         </ul>
 
-                                        <!-- Tab Content Switcher -->
                                         <ul class="uk-switcher">
-                                            <!-- Tab Matches Content -->
                                             <li>
                                                 <div class="uk-flex uk-flex-row uk-flex-between">
                                                     <!-- Eventos -->
@@ -126,8 +122,6 @@
                                                                     </div>
                                                                     <!-- Paginación próximos -->
                                                                     <c:if test="${not empty upcomingEvents}">
-                                                                        <%-- <c:url var="eventsBaseUrl"
-                                                                            value="/session/${sessionId}/events/" />--%>
                                                                         <div
                                                                             class="uk-flex uk-flex-center uk-margin-large-top">
                                                                             <ul class="uk-pagination">
@@ -182,12 +176,11 @@
                                                                         </c:forEach>
                                                                     </div>
 
-                                                                    <!-- Paginación pasados (idéntica a la de próximos) -->
+                                                                    <!-- Paginación pasados -->
                                                                     <c:if test="${not empty pastEvents}">
                                                                         <div
                                                                             class="uk-flex uk-flex-center uk-margin-large-top">
                                                                             <ul class="uk-pagination">
-                                                                                <!-- Previous Page -->
                                                                                 <li
                                                                                     class="${currentPage <= 1 ? 'uk-disabled' : ''}">
                                                                                     <c:url var="prevPastUrl"
@@ -203,7 +196,6 @@
                                                                                         uk-pagination-previous></a>
                                                                                 </li>
 
-                                                                                <!-- Next Page -->
                                                                                 <li
                                                                                     class="${pastEvents.size() lt pageSize ? 'uk-disabled' : ''}">
                                                                                     <c:url var="nextPastUrl"
@@ -226,7 +218,6 @@
                                                             </ul>
                                                         </div>
                                                     </div>
-                                                    <!-- Fixed group component -->
                                                     <div class="group-component-container">
                                                         <t:groupComponent creatorEmail="${creatorEmail}"
                                                             sessionId="${sessionId}"
@@ -237,9 +228,8 @@
                                                 </div>
                                             </li>
 
-                                            <!-- Tab Details Content -->
 
-        <!-- Tab Details Content - Diseño mejorado -->
+        <!-- Tab Details Content  -->
         <li>
             <div class="uk-flex uk-flex-row uk-flex-between">
                 <div class="uk-width-2-3 uk-margin-right">
@@ -635,7 +625,7 @@
                                                     </div>
                                                 </div>
                                             </li>
-                                            <!-- Tab Stats Content -->
+                                            <!-- Tab Stats  -->
                                             <li>
                                                 <div class="uk-overflow-auto">
                                                     <h2 class="stats-title">

@@ -7,9 +7,7 @@
 <html class="background-color">
 <head>
     <jsp:include page="/WEB-INF/fragments/head.jsp"/>
-    <!-- UIKit CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.16.19/dist/css/uikit.min.css"/>
-    <!-- Estilos personalizados -->
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Login&Register/login.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
@@ -17,7 +15,6 @@
 </head>
 
 <body>
-<!-- Emojis deportivos decorativos -->
 <div class="sport-emoji emoji-1">🎾</div>
 <div class="sport-emoji emoji-2">⚽</div>
 <div class="sport-emoji emoji-3">🏀</div>

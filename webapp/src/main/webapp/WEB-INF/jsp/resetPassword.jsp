@@ -8,7 +8,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><spring:message code="resetPassword.title"/></title>
     <link rel="icon" type="image/x-icon" href="<c:url value='/images/logo.png' />" />
-    <!-- UI Kit CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.16.26/dist/css/uikit.min.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/resetPassword.css" />
@@ -64,7 +63,6 @@
     </form:form>
 </div>
 
-<!-- UI Kit JS -->
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.26/dist/js/uikit.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.26/dist/js/uikit-icons.min.js"></script>
 <script src="${pageContext.request.contextPath}/js/resetPassword.js"></script>
