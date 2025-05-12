@@ -38,6 +38,10 @@ public class EventsController {
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsController.class);
 
 
+    private static final String DEFAULT_PAGE_SIZE_PARAM = "7";
+    private static final String DEFAULT_PAGE_PARAM = "1";
+
+
     @Autowired
     public EventsController(EventsService eventsService, SessionService sessionService, UserService userService,
                             RequestsService requestService, TeamAssignmentService teamAssignmentService) {
@@ -51,13 +55,16 @@ public class EventsController {
     @RequestMapping(value = "/", method = RequestMethod.GET)
     public ModelAndView listEvents(@ModelAttribute("duplicateEventForm") final DuplicateEventForm duplicateEventForm,
                                    @PathVariable("sessionId") long sessionId,
-                                   @RequestParam(value = "page", defaultValue = "1") int page,
-                                   @RequestParam(value = "pageSize", defaultValue = "7") int pageSize,
+                                   @RequestParam(value = "page", defaultValue = DEFAULT_PAGE_PARAM) int page,
+                                   @RequestParam(value = "pageSize", defaultValue = DEFAULT_PAGE_SIZE_PARAM) int pageSize,
                                    @RequestParam(value = "error", required = false) String error,
                                    @ModelAttribute("loggedUser") final User loggedUser) {
 
         ModelAndView mav = new ModelAndView("events/AllEvents");
         if (error != null) mav.addObject("error", error);
+
+        pageSize = Math.min(pageSize, 7);
+
 
 
         SessionDetails s =sessionService.findSessionDetailsById(sessionId);
