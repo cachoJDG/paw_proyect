@@ -7,19 +7,26 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.Resource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.SimpleDriverDataSource;
 import org.springframework.jdbc.datasource.init.DataSourceInitializer;
 import org.springframework.jdbc.datasource.init.DatabasePopulator;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 import javax.sql.DataSource;
 
 @ComponentScan({ "ar.edu.itba.paw.persistence",})
 @Configuration
+@EnableTransactionManagement
 public class TestConfig {
 
     @Value("classpath:schema.sql")
     private Resource schemaSql;
+
+    @Value("classpath:insert.sql")
+    private Resource insertSql;
 
     @Bean
     public DataSource dataSource() {
@@ -40,9 +47,16 @@ public class TestConfig {
         return dsi;
     }
 
+    @Bean
+    public PlatformTransactionManager transactionManager(DataSource ds) {
+        return new DataSourceTransactionManager(ds);
+    }
+
     private DatabasePopulator databasePopulator() {
         ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
+        populator.setContinueOnError(true); // es para que el schema.sql corra por mas q drop no exista
         populator.addScript(schemaSql);
+        populator.addScript(insertSql);
         return populator;
     }
 }

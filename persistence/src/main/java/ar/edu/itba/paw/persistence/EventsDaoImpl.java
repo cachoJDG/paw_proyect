@@ -233,54 +233,67 @@ public class EventsDaoImpl implements EventsDao {
 
 
     @Override
-    public void saveFootballPlayerStats(long eventId, UUID userId, int goals, int assists, int team, String card_status, int minutes_played) {
-        final String query = "INSERT INTO event_futbol_stats (ev_id, u_id, goals, assists, team, card_status, minutes_played) " +
-                "VALUES (?, ?, ?, ?, ?, ?, ?) " +
-                "ON CONFLICT (ev_id, u_id) DO UPDATE SET " +
-                "goals = EXCLUDED.goals, " +
-                "assists = EXCLUDED.assists, " +
-                "team = EXCLUDED.team, " +
-                "card_status = EXCLUDED.card_status, " +
-                "minutes_played = EXCLUDED.minutes_played";
-
-
-
-        jdbcTemplate.update(query, eventId, userId, goals, assists, team, card_status, minutes_played);
+    public void saveFootballPlayerStats(long eventId,
+                                        UUID userId,
+                                        int goals,
+                                        int assists,
+                                        int team,
+                                        String card_status,
+                                        int minutes_played) {
+        // 1) Intento UPDATE
+        final String updateSql =
+                "UPDATE event_futbol_stats SET " +
+                        "  goals = ?, assists = ?, team = ?, card_status = ?, minutes_played = ? " +
+                        "WHERE ev_id = ? AND u_id = ?";
+        int rows = jdbcTemplate.update(updateSql,
+                goals, assists, team, card_status, minutes_played,
+                eventId, userId
+        );
+        if (rows == 0) {
+            // 2) Si no existía, hago INSERT
+            final String insertSql =
+                    "INSERT INTO event_futbol_stats " +
+                            "(ev_id, u_id, goals, assists, team, card_status, minutes_played) " +
+                            "VALUES (?, ?, ?, ?, ?, ?, ?)";
+            jdbcTemplate.update(insertSql,
+                    eventId, userId, goals, assists, team, card_status, minutes_played
+            );
+        }
     }
 
     @Override
-    public void saveTennisPlayerStats(
-            long eventId,
-            UUID userId,
-            Integer set1,
-            Integer set2,
-            Integer set3,
-            Integer set4,
-            Integer set5,
-            int aces,
-            int doubleFaults,
-            int team
-    ) {
-        jdbcTemplate.update("""
-        INSERT INTO event_tennis_stats (
-            ev_id, u_id,
-            set_1_games_won, set_2_games_won, set_3_games_won,
-            set_4_games_won, set_5_games_won,
-            aces, double_faults, team
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT (ev_id, u_id)
-        DO UPDATE SET
-            set_1_games_won = EXCLUDED.set_1_games_won,
-            set_2_games_won = EXCLUDED.set_2_games_won,
-            set_3_games_won = EXCLUDED.set_3_games_won,
-            set_4_games_won = EXCLUDED.set_4_games_won,
-            set_5_games_won = EXCLUDED.set_5_games_won,
-            aces = EXCLUDED.aces,
-            double_faults = EXCLUDED.double_faults,
-            team = EXCLUDED.team
-    """, eventId, userId, set1, set2, set3, set4, set5, aces, doubleFaults, team);
+    public void saveTennisPlayerStats(long eventId,
+                                      UUID userId,
+                                      Integer set1,
+                                      Integer set2,
+                                      Integer set3,
+                                      Integer set4,
+                                      Integer set5,
+                                      int aces,
+                                      int doubleFaults,
+                                      int team) {
+        // 1) UPDATE
+        final String updateSql =
+                "UPDATE event_tennis_stats SET " +
+                        "  set_1_games_won = ?, set_2_games_won = ?, set_3_games_won = ?, " +
+                        "  set_4_games_won = ?, set_5_games_won = ?, aces = ?, double_faults = ?, team = ? " +
+                        "WHERE ev_id = ? AND u_id = ?";
+        int rows = jdbcTemplate.update(updateSql,
+                set1, set2, set3, set4, set5, aces, doubleFaults, team,
+                eventId, userId
+        );
+        if (rows == 0) {
+            // 2) INSERT
+            final String insertSql =
+                    "INSERT INTO event_tennis_stats " +
+                            "(ev_id, u_id, set_1_games_won, set_2_games_won, set_3_games_won, " +
+                            " set_4_games_won, set_5_games_won, aces, double_faults, team) " +
+                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            jdbcTemplate.update(insertSql,
+                    eventId, userId, set1, set2, set3, set4, set5, aces, doubleFaults, team
+            );
+        }
     }
-
     @Override
     public void saveWinningTeam(long eventId, int winner) {
         final String query = "UPDATE event_sport SET win_team = ?,finished = true WHERE ev_id = ?";
@@ -340,18 +353,23 @@ public class EventsDaoImpl implements EventsDao {
 
     @Override
     public void saveTeams(long eventId, Map<Integer, List<UUID>> teams, Sports sports) {
-        SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sports);
-        String sql = String.format("""
-        INSERT INTO %s (ev_id, u_id, team) VALUES (?, ?, ?)
-        ON CONFLICT (ev_id, u_id) DO UPDATE SET team = EXCLUDED.team
-        """,helper.getEventStatTableName());
-            for (Integer teamId : teams.keySet()) {
-                List<UUID> teamMembers = teams.get(teamId);
-                for (UUID userId : teamMembers) {
-                    jdbcTemplate.update(sql, eventId, userId, teamId);
+        String table = SportsDatabaseHelper.forSport(sports).getEventStatTableName();
+        String updateSql = String.format(
+                "UPDATE %s SET team = ? WHERE ev_id = ? AND u_id = ?", table);
+        String insertSql = String.format(
+                "INSERT INTO %s (ev_id, u_id, team) VALUES (?, ?, ?)", table);
+
+        for (var entry : teams.entrySet()) {
+            int teamId = entry.getKey();
+            for (UUID userId : entry.getValue()) {
+                int rows = jdbcTemplate.update(updateSql, teamId, eventId, userId);
+                if (rows == 0) {
+                    jdbcTemplate.update(insertSql, eventId, userId, teamId);
                 }
             }
+        }
     }
+
 
 
     //On conflict es lo que se corre si el insert me tira un error de que la key (ev_id, u_id) ya existe

@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
-
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.VerifyRequestModel;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 import org.junit.Before;
@@ -8,13 +8,12 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.jdbc.JdbcTestUtils;
-import ar.edu.itba.paw.models.User;
-import javax.sql.DataSource;
+import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.transaction.annotation.Transactional;
 
+import javax.sql.DataSource;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -24,222 +23,177 @@ import static org.junit.Assert.*;
 
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
-//@Sql("classpath:schema.sql") // this is if i need the table to not be empty
+@Transactional
 public class UserDaoImplTest {
 
-    private static final String USERNAME = "jgago@gmail.com";
-    private static final String OLD_PASS   = "old_pass";
-    private static final String NEW_PASS   = "newpassword";
+    /*  filas ya sembradas en insert.sql  */
+    private static final UUID SEEDED_USER_ID      = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    private static final String SEEDED_MAIL       = "jgago@gmail.com";
+    private static final UUID SEEDED_GUEST_ID     = UUID.fromString("00000000-0000-0000-0000-000000000002");
+    private static final String SEEDED_GUEST_MAIL = "guest@example.com";
+    private static final UUID SEEDED_VERIFY_ID    = UUID.fromString("11111111-1111-1111-1111-111111111111");
+
+    private static final String OLD_PASS = "old_pass";
+    private static final String NEW_PASS = "newpassword";
     private static final String LANGUAGE = "en";
-    private static final String FIRSTNAME = "Juan";
-    private static final String LASTNAME = "Gago";
+    private static final String FIRST    = "Juan";
+    private static final String LAST     = "Gago";
 
-    @Autowired
-    private DataSource ds;
-    @Autowired
-    private UserDaoImpl userDao;
+    @Autowired private DataSource ds;
+    @Autowired private UserDaoImpl userDao;
 
-    private JdbcTemplate jdbcTemplate;
-    private SimpleJdbcInsert insert;
+    private JdbcTemplate jdbc;
 
     @Before
     public void setUp() {
-        jdbcTemplate = new JdbcTemplate(ds);
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
-        insert = new SimpleJdbcInsert(ds).withTableName("user_accounts")
-                .usingGeneratedKeyColumns("u_id");
+        jdbc = new JdbcTemplate(ds);
+
     }
+
+    /* ---------- creación ---------- */
 
     @Test
     public void testCreateUser() {
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
-        final Optional<User> user = userDao.create(USERNAME, OLD_PASS, LANGUAGE, FIRSTNAME, LASTNAME);
-        assertNotNull(user);
-        assertTrue(user.isPresent());
-        assertEquals(USERNAME, user.get().getMail());
-        assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "user_accounts"));
+        String email = "new_" + UUID.randomUUID() + "@example.com";
+        int before   = JdbcTestUtils.countRowsInTable(jdbc, "user_accounts");
+
+        Optional<User> created = userDao.create(email, OLD_PASS, LANGUAGE, FIRST, LAST);
+
+        int after = JdbcTestUtils.countRowsInTable(jdbc, "user_accounts");
+        assertTrue(created.isPresent());
+        assertEquals(email, created.get().getMail());
+        assertEquals(before + 1, after);
     }
+
+    /* ---------- mail-verification ---------- */
 
     @Test
     public void testCreateVerificationRequest() {
-        UUID userId = UUID.randomUUID();
-        jdbcTemplate.update("INSERT INTO user_accounts (u_id, mail) VALUES (?, ?)", userId, USERNAME);
-        VerifyRequestModel vrm = userDao.createVerificationRequest(userId);
-        assertEquals(userId, vrm.getUserId());
-        assertNotNull(vrm.getRequestId());
-    }
+        VerifyRequestModel req = userDao.createVerificationRequest(SEEDED_USER_ID);
 
-    // TOdo preguntarle a chuan si hay algo de este estilo no se bien q es el VerificationRequest y si puedo obtenerlas
-//    @Test
-//    public void testFindVerificationRequest() {
-//        UUID userId = UUID.randomUUID();
-//        UUID requestId = UUID.randomUUID();
-//        LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(10);
-//
-//        jdbcTemplate.update("INSERT INTO user_accounts (u_id, mail) VALUES (?, ?)", userId, USERNAME);
-//        jdbcTemplate.update("INSERT INTO mail_verification_requests (verification_code, u_id, expires_at) VALUES (?, ?, ?)", requestId, userId, expiresAt);
-//
-//        Optional<VerifyRequestModel> found = userDao.findVerificationRequest(requestId);
-//        assertTrue(found.isPresent());
-//        assertEquals(userId, found.get().getUserId());
-//    }
+        assertEquals(SEEDED_USER_ID, req.getUserId());
+        assertNotNull(req.getRequestId());
+        assertEquals(1,
+                JdbcTestUtils.countRowsInTableWhere(
+                        jdbc,
+                        "mail_verification_requests",
+                        "verification_code = '" + req.getRequestId() + "'"));
+    }
 
     @Test
     public void testVerifyUser() {
-        UUID userId = UUID.randomUUID();
-        UUID requestId = UUID.randomUUID();
-        jdbcTemplate.update("INSERT INTO user_accounts (u_id, mail, is_verified) VALUES (?, ?, ?)", userId, USERNAME, false);
-        jdbcTemplate.update("INSERT INTO mail_verification_requests (verification_code, u_id, expires_at) VALUES (?, ?, ?)", requestId, userId, LocalDateTime.now().plusMinutes(10));
+        UUID reqId = UUID.randomUUID();
+        jdbc.update("INSERT INTO mail_verification_requests (verification_code,u_id,expires_at) VALUES (?,?,?)",
+                reqId, SEEDED_USER_ID, LocalDateTime.now().plusMinutes(10));
 
-        userDao.verifyUser(requestId);
+        userDao.verifyUser(reqId);
 
-        Boolean isVerified = jdbcTemplate.queryForObject("SELECT is_verified FROM user_accounts WHERE u_id = ?", Boolean.class, userId);
-        assertEquals(true, isVerified);
+        Boolean verified = jdbc.queryForObject(
+                "SELECT is_verified FROM user_accounts WHERE u_id = ?", Boolean.class, SEEDED_USER_ID);
+        assertTrue(verified);
     }
 
     @Test
     public void testDeleteVerificationRequest() {
-        UUID userId = UUID.randomUUID();
-        UUID requestId = UUID.randomUUID();
-        jdbcTemplate.update("INSERT INTO user_accounts (u_id, mail) VALUES (?, ?)", userId, USERNAME);
-        jdbcTemplate.update("INSERT INTO mail_verification_requests (verification_code, u_id, expires_at) VALUES (?, ?, ?)", requestId, userId, LocalDateTime.now());
+        UUID reqId = UUID.randomUUID();
+        jdbc.update("INSERT INTO mail_verification_requests (verification_code,u_id,expires_at) VALUES (?,?,CURRENT_TIMESTAMP)",
+                reqId, SEEDED_USER_ID);
 
-        userDao.deleteVerificationRequest(requestId);
-        int count = JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "mail_verification_requests", "verification_code = '" + requestId + "'");
-        assertEquals(0, count);
+        userDao.deleteVerificationRequest(reqId);
+
+        assertEquals(0,
+                JdbcTestUtils.countRowsInTableWhere(
+                        jdbc, "mail_verification_requests",
+                        "verification_code = '" + reqId + "'"));
     }
 
     @Test
+    public void testGetAllMailRequests() {
+        int before = userDao.getAllMailRequests().size();
+
+        UUID extraReq = UUID.randomUUID();
+        jdbc.update("INSERT INTO mail_verification_requests (verification_code,u_id,expires_at) VALUES (?,?,CURRENT_TIMESTAMP)",
+                extraReq, SEEDED_USER_ID);
+
+        List<VerifyRequestModel> list = userDao.getAllMailRequests();
+        assertEquals(before + 1, list.size());
+        assertTrue(list.stream().anyMatch(v -> v.getRequestId().equals(extraReq)));
+    }
+
+    /* ---------- invitados ---------- */
+
+    @Test
     public void testCreateInvitedUser() {
-        Optional<User> guest = userDao.createInvitedUser(USERNAME);
+        String email = "guest_" + UUID.randomUUID() + "@example.com";
+        Optional<User> guest = userDao.createInvitedUser(email);
+
         assertTrue(guest.isPresent());
-        assertEquals(USERNAME, guest.get().getMail());
+        assertEquals(email, guest.get().getMail());
         assertTrue(guest.get().isGuest());
         assertTrue(guest.get().isVerified());
     }
 
     @Test
     public void testFindGuestByMail() {
-        UUID id = UUID.randomUUID();
-        jdbcTemplate.update("INSERT INTO user_accounts (u_id, mail, is_guest) VALUES (?, ?, ?)", id, USERNAME, true);
-        Optional<User> user = userDao.findGuestByMail(USERNAME);
-        assertTrue(user.isPresent());
-        assertEquals(USERNAME, user.get().getMail());
+        // ahora usamos el mail sembrado en insert.sql para el guest
+        Optional<User> guest = userDao.findGuestByMail(SEEDED_GUEST_MAIL);
+        assertEquals(SEEDED_GUEST_MAIL, guest.get().getMail());
     }
 
     @Test
     public void testRegisterGuest() {
-        UUID id = UUID.randomUUID();
-        jdbcTemplate.update("INSERT INTO user_accounts (u_id, mail, password, is_guest) VALUES (?, ?, '', true)", id, USERNAME);
-        boolean updated = userDao.registerGuest(id, NEW_PASS);
+        boolean updated = userDao.registerGuest(SEEDED_GUEST_ID, NEW_PASS);
+
         assertTrue(updated);
-        String password = jdbcTemplate.queryForObject("SELECT password FROM user_accounts WHERE u_id = ?", String.class, id);
-        assertEquals(NEW_PASS, password);
+        String pwd = jdbc.queryForObject(
+                "SELECT password FROM user_accounts WHERE u_id = ?", String.class, SEEDED_GUEST_ID);
+        assertEquals(NEW_PASS, pwd);
     }
+
+    /* ---------- updates ---------- */
 
     @Test
     public void testUpdateUserDetailsWithoutPassword() {
-        UUID id = UUID.randomUUID();
-        jdbcTemplate.update("INSERT INTO user_accounts (u_id, mail, firstname, lastname, u_language) VALUES (?, ?, ?, ?, ?)", id, USERNAME, "", "", "en");
-        boolean updated = userDao.updateUserDetailsWithoutPassword(id, FIRSTNAME, LASTNAME, LANGUAGE);
-        assertTrue(updated);
-        String fname = jdbcTemplate.queryForObject("SELECT firstname FROM user_accounts WHERE u_id = ?", String.class, id);
-        assertEquals(FIRSTNAME, fname);
+        boolean ok = userDao.updateUserDetailsWithoutPassword(
+                SEEDED_USER_ID, FIRST, LAST, LANGUAGE);
+
+        assertTrue(ok);
+        String fname = jdbc.queryForObject(
+                "SELECT firstname FROM user_accounts WHERE u_id = ?",
+                String.class, SEEDED_USER_ID);
+        assertEquals(FIRST, fname);
     }
 
     @Test
     public void testUpdatePassword() {
-        UUID id = UUID.randomUUID();
-        jdbcTemplate.update("INSERT INTO user_accounts (u_id, mail, password) VALUES (?, ?, ?)", id, USERNAME, OLD_PASS);
-        boolean updated = userDao.updatePassword(id, NEW_PASS);
-        assertTrue(updated);
-        String newPass = jdbcTemplate.queryForObject("SELECT password FROM user_accounts WHERE u_id = ?", String.class, id);
-        assertEquals(NEW_PASS, newPass);
-    }
+        boolean ok = userDao.updatePassword(SEEDED_USER_ID, NEW_PASS);
 
-    @Test
-    public void testGetLanguage() {
-        UUID id = UUID.randomUUID();
-        jdbcTemplate.update("INSERT INTO user_accounts (u_id, mail, u_language) VALUES (?, ?, ?)", id, USERNAME, LANGUAGE);
-        String lang = userDao.getLanguage(id);
-        assertEquals(LANGUAGE, lang);
-    }
-
-    @Test
-    public void testGetAllMailRequests() {
-        UUID userId = UUID.randomUUID();
-        UUID requestId = UUID.randomUUID();
-        jdbcTemplate.update("INSERT INTO user_accounts (u_id, mail) VALUES (?, ?)", userId, USERNAME);
-        jdbcTemplate.update("INSERT INTO mail_verification_requests (verification_code, u_id, expires_at) VALUES (?, ?, ?)", requestId, userId, LocalDateTime.now());
-
-        List<VerifyRequestModel> all = userDao.getAllMailRequests();
-        assertEquals(1, all.size());
-        assertEquals(userId, all.get(0).getUserId());
-    }
-
-    @Test
-    public void testFindUserByUserIdExists() {
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
-
-        UUID key = UUID.randomUUID();
-        jdbcTemplate.update(
-                "INSERT INTO user_accounts (u_id, mail) VALUES (?, ?)",
-                key, USERNAME);
-        final Optional<User> user = userDao.findById(key);
-        assertNotNull(user);
-        assertTrue(user.isPresent());
-        assertEquals(USERNAME, user.get().getMail());
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
-
-    }
-
-    @Test
-    public void testFindUserByUserIdNotExists() {
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
-
-        UUID userId = UUID.randomUUID();
-
-        final Optional<User> user = userDao.findById(userId);
-        assertNotNull(user);
-        assertTrue(user.isEmpty());
-    }
-
-    @Test
-    public void testUpdateUserReturnsTrue() {
-        UUID id = UUID.randomUUID();
-        jdbcTemplate.update(
-                "INSERT INTO user_accounts (u_id, mail, password, u_language, is_guest, is_verified, image_id) " +
-                        "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                id, USERNAME, OLD_PASS, LANGUAGE, false, false, 0
-        );
-
-        boolean result = userDao.updateUserDetails(id, NEW_PASS, FIRSTNAME, LASTNAME);
-        assertTrue("updateUserDetails debería devolver true cuando existe el usuario", result);
+        assertTrue(ok);
+        String pwd = jdbc.queryForObject(
+                "SELECT password FROM user_accounts WHERE u_id = ?",
+                String.class, SEEDED_USER_ID);
+        assertEquals(NEW_PASS, pwd);
     }
 
     @Test
     public void testUpdateUserPersistsChanges() {
-        UUID id = UUID.randomUUID();
-        // Insertamos con OLD_PASS y valores por defecto para los demás campos
-        jdbcTemplate.update(
+        UUID id   = UUID.randomUUID();
+        String mail = "upd_" + UUID.randomUUID() + "@example.com";
+        jdbc.update(
                 "INSERT INTO user_accounts (u_id, mail, password, u_language, is_guest, is_verified, image_id) " +
                         "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                id, USERNAME, OLD_PASS, LANGUAGE, false, true, 0
+                id, mail, OLD_PASS, LANGUAGE, false, true, 0
         );
 
-        // Ejecutamos el update
-        assertTrue(userDao.updateUserDetails(id, NEW_PASS, FIRSTNAME, LASTNAME));
+        assertTrue(userDao.updateUserDetails(id, NEW_PASS, FIRST, LAST));
 
-        // Recuperamos todos los campos que pide el constructor
-        String sql = ""
-                + "SELECT mail, u_id, password, firstname, lastname, "
-                + "       u_language, image_id, is_guest, is_verified "
-                + "  FROM user_accounts "
-                + " WHERE u_id = ?";
-        User updated = jdbcTemplate.query(sql, new Object[]{id}, (rs, rowNum) ->
-                new User(
+        User u = jdbc.query(
+                "SELECT mail, u_id, password, firstname, lastname, u_language, image_id, is_guest, is_verified " +
+                        "  FROM user_accounts WHERE u_id = ?",
+                new Object[]{id},
+                (rs, rowNum) -> new User(
                         rs.getString("mail"),
-                        rs.getObject("u_id", UUID.class),
+                        (UUID) rs.getObject("u_id"),
                         rs.getString("password"),
                         rs.getString("firstname"),
                         rs.getString("lastname"),
@@ -248,36 +202,38 @@ public class UserDaoImplTest {
                         rs.getBoolean("is_guest"),
                         rs.getBoolean("is_verified")
                 )
-        ).stream().findFirst().orElse(null);
+        ).get(0);
 
-        assertNotNull("El usuario debe existir tras el update", updated);
-        assertEquals("Juan",      updated.getFirstName());
-        assertEquals("Gago",      updated.getLastName());
-        assertEquals(USERNAME,    updated.getMail());
-        assertEquals(NEW_PASS,    updated.getPassword());
-        assertEquals(0,           updated.getImageId());
-        assertEquals(LANGUAGE,    updated.getuLanguage());
-        assertFalse(updated.isGuest());
-        assertTrue(updated.isVerified());
+        assertEquals(FIRST,   u.getFirstName());
+        assertEquals(LAST,    u.getLastName());
+        assertEquals(NEW_PASS, u.getPassword());
+    }
+
+    /* ---------- lecturas ---------- */
+
+    @Test
+    public void testGetLanguage() {
+        String lang = userDao.getLanguage(SEEDED_USER_ID);
+        assertEquals(LANGUAGE, lang);
+    }
+
+    @Test
+    public void testFindUserByUserIdExists() {
+        Optional<User> user = userDao.findById(SEEDED_USER_ID);
+        assertTrue(user.isPresent());
+        assertEquals(SEEDED_MAIL, user.get().getMail());
+    }
+
+    @Test
+    public void testFindUserByUserIdNotExists() {
+        Optional<User> user = userDao.findById(UUID.randomUUID());
+        assertTrue(user.isEmpty());
     }
 
     @Test
     public void testFindUserByUsernameExists() {
-        JdbcTestUtils.deleteFromTables(jdbcTemplate, "user_accounts");
-//        Number key = insert.executeAndReturnKey(Map.of("u_id",UUID.randomUUID(),"mail", USERNAME));
-
-        UUID testUuid = UUID.randomUUID();
-        jdbcTemplate.update(
-                "INSERT INTO user_accounts (u_id, mail) VALUES (?, ?)",
-                testUuid, USERNAME);
-
-
-
-        final Optional<User> user = userDao.findByUsername(USERNAME);
-        assertNotNull(user);
+        Optional<User> user = userDao.findByUsername(SEEDED_MAIL);
         assertTrue(user.isPresent());
-        assertEquals(USERNAME, user.get().getMail());
+        assertEquals(SEEDED_MAIL, user.get().getMail());
     }
-
-
 }

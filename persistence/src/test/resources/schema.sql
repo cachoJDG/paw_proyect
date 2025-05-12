@@ -1,4 +1,8 @@
 
+DROP VIEW IF EXISTS sessionTennis_user_stats;
+DROP VIEW IF EXISTS sessionFootball_user_stats;
+DROP VIEW IF EXISTS user_futbol_stats;
+
 DROP TABLE IF EXISTS event_tennis_stats;
 DROP TABLE IF EXISTS event_futbol_stats;
 DROP TABLE IF EXISTS event_sport;
@@ -6,6 +10,7 @@ DROP TABLE IF EXISTS users_per_session;
 DROP TABLE IF EXISTS sport_session;
 DROP TABLE IF EXISTS images;
 DROP TABLE IF EXISTS user_accounts;
+
 
 -- User accounts table
 CREATE TABLE user_accounts (
