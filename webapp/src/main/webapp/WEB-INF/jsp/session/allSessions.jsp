@@ -20,10 +20,8 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/sessionCard.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/Components/buttons.css"/>
 
-    <!-- UIkit CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css"/>
 
-    <!-- UIkit JS -->
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 </head>
@@ -33,7 +31,6 @@
 <l:header user="${loggedUser}"/>
 
 
-<!-- Sección de bienvenida -->
 <div class="hero-section">
     <div class="hero-content">
         <h1 class="hero-title"><spring:message code="landing.welcome.title"/></h1>
@@ -64,7 +61,6 @@
         </div>
     </div>
 </div>
-<!-- Lista de sesiones con ID para scroll -->
 <div id="available-sessions">
     <div class="container">
 
@@ -76,15 +72,16 @@
             </c:if>
         </ul>
         <ul id="session-tabs" class="uk-switcher">
-            <li> <!-- Pestaña de todos los grupos -->
+            <li>
                 <div class="filter-button-section">
                     <button id="toggle-filters-btn" class="uk-button" type="button">
                     </button>
                 </div>
-                <!-- Sección de filtros -->
+
+                <c:url var="filterAction" value="/session"/>
                 <div class="filter-section uk-animation-slide-top" id="filters-container" style="display: none;">
                     <div class="uk-container">
-                        <form:form action="/session" method="GET"
+                        <form:form action="${filterAction}" method="GET"
                                    modelAttribute="filterForm" cssClass="filter-form" id="filterForm">
                             <div class="uk-grid-medium" uk-grid>
                                 <div class="uk-width-1-2@s uk-width-1-4@m">
@@ -150,7 +147,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Nuevo checkbox para sesiones privadas -->
                                 <div class="uk-width-1-2@s uk-width-1-4@m">
                                     <div class="uk-form-controls uk-flex uk-flex-middle" style="height: 100%;">
                                         <form:checkbox path="isPrivate" id="isPrivate" cssClass="uk-checkbox"/>
@@ -195,7 +191,25 @@
                 <c:if test="${not empty sessions}">
                     <div class="sessions-grid">
                         <c:forEach var="session" items="${sessions}">
-                            <s:sessionCard session="${session}" userSessions="${userSessions}"/>
+                            <div hidden id="session-allgroups"
+                                 data-is-private="${session.session.isPrivate}"
+                                 data-is-joined="${userSessions.contains(session.session.sId)}"
+                                 data-is-sessionId="${session.session.sId}"
+                                 data-is-pending="${pendingRequests.contains(session.session.sId)}"></div>
+                            <c:choose>
+                                    <c:when test="${session.session.isPrivate && pendingRequests.contains(session.session.sId)}">
+                                        <s:sessionCardPending session="${session}" userSessions="${userSessions}"/>
+                                    </c:when>
+                                    <c:when test="${session.session.isPrivate && userSessions.contains(session.session.sId)}">
+                                        <s:sessionCardPublic session="${session}" userSessions="${userSessions}"/>
+                                    </c:when>
+                                    <c:when test="${session.session.isPrivate}">
+                                        <s:sessionCardPrivate session="${session}" userSessions="${userSessions}"/>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <s:sessionCardPublic session="${session}" userSessions="${userSessions}"/>
+                                    </c:otherwise>
+                            </c:choose>
                         </c:forEach>
                     </div>
                 </c:if>
@@ -204,7 +218,6 @@
                 <c:if test="${totalPages > 1}">
                 <div class="pagination uk-margin-medium-top uk-flex uk-flex-center">
                         <ul class="uk-pagination">
-                            <!-- Previous Page Link -->
                             <c:url var="prevUrl" value="/session">
                                 <c:param name="location"     value="${filterForm.location}"/>
                                 <c:param name="groupName"    value="${filterForm.groupName}"/>
@@ -228,11 +241,9 @@
                                 </c:choose>
                             </li>
 
-                            <!-- Compute start/end page -->
                             <c:set var="startPage" value="${filterForm.pageOrDefault > 3 ? filterForm.pageOrDefault - 2 : 1}"/>
                             <c:set var="endPage"   value="${filterForm.pageOrDefault + 2 < totalPages ? filterForm.pageOrDefault + 2 : totalPages}"/>
 
-                            <!-- First page + ellipsis -->
                             <c:if test="${startPage > 1}">
                                 <c:url var="firstPageUrl" value="/session">
                                     <c:param name="location"     value="${filterForm.location}"/>
@@ -250,7 +261,6 @@
                                 <li class="uk-disabled"><span>…</span></li>
                             </c:if>
 
-                            <!-- Numbered Pages -->
                             <c:forEach var="i" begin="${startPage}" end="${endPage}">
                                 <c:url var="pageUrl" value="/session">
                                     <c:param name="location"     value="${filterForm.location}"/>
@@ -275,7 +285,6 @@
                                 </li>
                             </c:forEach>
 
-                            <!-- Ellipsis + Last page -->
                             <c:if test="${endPage < totalPages}">
                                 <li class="uk-disabled"><span>…</span></li>
                                 <c:url var="lastPageUrl" value="/session">
@@ -293,7 +302,6 @@
                                 <li><a href="${lastPageUrl}">${totalPages}</a></li>
                             </c:if>
 
-                            <!-- Next Page Link -->
                             <c:url var="nextUrl" value="/session">
                                 <c:param name="location"     value="${filterForm.location}"/>
                                 <c:param name="groupName"    value="${filterForm.groupName}"/>
@@ -321,7 +329,6 @@
                 </c:if>
                 </c:if>
             </li>
-            <!-- ==================== MY GROUPS ==================== -->
             <li>
                 <c:if test="${empty myGroups}">
                     <p class="no-sessions-message">
@@ -332,7 +339,12 @@
                 <c:if test="${not empty myGroups}">
                     <div class="sessions-grid">
                         <c:forEach var="session" items="${myGroups}">
-                            <s:sessionCard session="${session}" userSessions="${userSessions}"/>
+                            <div hidden id="session-allgroups"
+                                 data-is-private="${session.session.isPrivate}"
+                                 data-is-joined="${userSessions.contains(session.session.sId)}"
+                                 data-is-sessionId="${session.session.sId}"
+                                 data-is-pending="${pendingRequests.contains(session.session.sId)}"></div>
+                            <s:sessionCardPublic session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
                     <c:url var="prevMyUrl"  value="/session">
@@ -373,7 +385,6 @@
                 </c:if>
             </li>
 
-            <!-- ==================== JOINED GROUPS ==================== -->
             <li>
                 <c:if test="${empty myJoinedGroups}">
                     <p class="no-sessions-message">
@@ -384,7 +395,12 @@
                 <c:if test="${not empty myJoinedGroups}">
                     <div class="sessions-grid">
                         <c:forEach var="session" items="${myJoinedGroups}">
-                            <s:sessionCard session="${session}" userSessions="${userSessions}"/>
+                            <div hidden id="session-allgroups"
+                                 data-is-private="${session.session.isPrivate}"
+                                 data-is-joined="${userSessions.contains(session.session.sId)}"
+                                 data-is-sessionId="${session.session.sId}"
+                                 data-is-pending="${pendingRequests.contains(session.session.sId)}"></div>
+                            <s:sessionCardPublic session="${session}" userSessions="${userSessions}"/>
                         </c:forEach>
                     </div>
                     <c:url var="prevJoinedUrl" value="/session">
@@ -427,16 +443,13 @@
         </ul>
     </div>
 
-
-    <!-- Invocación del modal: asigna el id y el título deseado -->
+    <c:if test="${openModal == true}"><div hidden id="modal-opener" data-open-modal="create-session-modal"></div></c:if>
     <t:modal modalId="create-session-modal" title="Crear Grupo">
-        <!-- Aquí puedes incluir tu formulario u otro contenido -->
         <t:createSessionForm modelAttribute="sessionCreateForm"/>
     </t:modal>
-
-    <c:if test="${openModal == true}">data-open-modal="create-session-modal"</c:if>>
 </div>
-
+<script src="${pageContext.request.contextPath}/js/components/sessionCard.js"></script>
+<script src="${pageContext.request.contextPath}/js/components/modal.js"></script>
 <script src="${pageContext.request.contextPath}/js/sessions/allSessions.js">
 </script>
 

@@ -37,11 +37,11 @@
             <div class="uk-flex uk-flex-middle uk-flex-between">
                 <h3 class="uk-card-title uk-margin-remove text-primary-color">
                     <span uk-icon="calendar" class="uk-margin-small-right"></span>
-                    <fmt:parseDate value="${event.scheduled_at}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
+                    <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
                     <fmt:formatDate value="${parsedDate}" type="both" dateStyle="long" timeStyle="short"/>
                 </h3>
                 <span class="uk-badge accent-bg-color on-primary-color">
-                    <c:out value="${event.participants}"/>/<c:out value="${event.max_participants}"/>
+                    <c:out value="${event.participants}"/>/<c:out value="${event.maxParticipants}"/>
                 </span>
             </div>
         </div>
@@ -71,7 +71,7 @@
                             <ul class="uk-list uk-list-divider">
                                 <c:forEach var="player" items="${team1}">
                                     <li class="uk-flex uk-flex-middle">
-                                        <img src="<c:url value='/images/users/${player.u_id}'/>"
+                                        <img src="<c:url value='/images/users/${player.uId}'/>"
                                              alt="Usuario"
                                              class="uk-border-circle uk-margin-small-right"
                                              width="40" height="40"
@@ -96,7 +96,7 @@
                             <ul class="uk-list uk-list-divider">
                                 <c:forEach var="player" items="${team2}">
                                     <li class="uk-flex uk-flex-middle">
-                                        <img src="<c:url value='/images/users/${player.u_id}'/>"
+                                        <img src="<c:url value='/images/users/${player.uId}'/>"
                                              alt="Usuario"
                                              class="uk-border-circle uk-margin-small-right"
                                              width="40" height="40"

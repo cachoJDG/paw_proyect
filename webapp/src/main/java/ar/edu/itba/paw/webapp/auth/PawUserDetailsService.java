@@ -15,9 +15,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Optional;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 @Component
 public class PawUserDetailsService implements UserDetailsService {
@@ -30,7 +27,10 @@ public class PawUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(final String s) throws UsernameNotFoundException {
-        final User user = us.findUserByUsername(s)
+
+        /// Estoy usando optional xq necesito que sean las authentication Exception, y no las que usamos siempre
+        /// entonces la tengo que tirar desde aca
+        final User user = us.findByUsernameOptional(s)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with mail: " + s));
 
         if(user.isGuest()){
@@ -52,6 +52,6 @@ public class PawUserDetailsService implements UserDetailsService {
         //el User de spring este, puede tomar mas parametros en el constructor si es necesario
         //cosas como
         //enabled, accountNotExpired, credentialsNotExpired, accountNonLocked
-        return new PawAuthUser(s,user.getPassword(),authorities, user.getU_id());
+        return new PawAuthUser(s,user.getPassword(),authorities, user.getuId());
     }
 }

@@ -27,7 +27,6 @@ CREATE TABLE IF NOT EXISTS images (
     content BYTEA NOT NULL, -- Acá va el array de bytes de la imagen
     uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-
 -- Tabla principal de sesiones
 CREATE TABLE IF NOT EXISTS sport_session (
     s_id SERIAL PRIMARY KEY,
@@ -55,7 +54,6 @@ CREATE TABLE IF NOT EXISTS event_sport(
     scheduled_at TIMESTAMP NOT NULL,
     location VARCHAR(100),
     max_participants INT DEFAULT 10,
-    participants INT DEFAULT 0,
     win_team INT, -- 1 = Win team 1, 2 = Win team 2
     finished BOOLEAN DEFAULT FALSE,
     already_uploaded BOOLEAN DEFAULT FALSE,
@@ -73,7 +71,6 @@ CREATE TABLE IF NOT EXISTS event_tennis_stats (
     aces INT DEFAULT 0,
     double_faults INT DEFAULT 0,
     team INT DEFAULT 0,
-
     PRIMARY KEY (ev_id, u_id)
     );
 
@@ -87,7 +84,6 @@ CREATE TABLE IF NOT EXISTS event_futbol_stats (
     team  INT DEFAULT 0,
     card_status VARCHAR(10), -- 'none', 'yellow', 'red'
     minutes_played INT DEFAULT 0, -- minutos en cancha
-
     PRIMARY KEY (ev_id, u_id)
 );
 
@@ -98,46 +94,90 @@ CREATE TABLE IF NOT EXISTS session_requests (
     primary key (s_id, u_id)
 );
 
+-- Invitaciones para unirse a una sesion privada
+CREATE TABLE IF NOT EXISTS session_invitations (
+    s_id INT REFERENCES sport_session(s_id) on delete cascade ,
+    u_id UUID REFERENCES user_accounts(u_id) on delete cascade ,
+    primary key (s_id, u_id)
+);
+
+
+
 CREATE OR REPLACE VIEW user_futbol_stats AS
 SELECT
     eft.u_id,
     SUM(eft.goals) AS goals,
     SUM(eft.assists) AS assists,
-    SUM(CASE WHEN es.win_team = eft.team THEN 1 ELSE 0 END) AS wins,
-    SUM(CASE WHEN es.win_team <> eft.team THEN 1 ELSE 0 END) AS defeats,
+    SUM(CASE WHEN es.win_team = eft.team and es.win_team != 0  THEN 1 ELSE 0 END) AS wins,
+    SUM(CASE WHEN es.win_team <> eft.team and es.win_team != 0 THEN 1 ELSE 0 END) AS defeats,
     SUM(CASE WHEN eft.card_status = 'yellow' THEN 1 ELSE 0 END) AS yellow_cards,
     SUM(CASE WHEN eft.card_status = 'red' THEN 1 ELSE 0 END) AS red_cards,
     ROUND(
             CASE
                 WHEN COUNT(*) = 0 THEN 0
-                ELSE 100.0 * SUM(CASE WHEN es.win_team = eft.team THEN 1 ELSE 0 END) / COUNT(*)
-                END, 2) AS winrate,
-    SUM(eft.minutes_played) AS minutes_played
+                ELSE 100.0 * SUM(CASE WHEN eft.team = es.win_team and es.win_team != 0 THEN 1 ELSE 0 END) / COUNT(*)
+                END, 2
+    )                                                           AS win_rate,
+    SUM(eft.minutes_played) AS minutes_played,
+    COUNT(CASE WHEN eft.team != 0 THEN 1 ELSE 0 END) AS total_matches
 FROM event_futbol_stats eft
          JOIN event_sport es ON eft.ev_id = es.ev_id
 GROUP BY eft.u_id;
+
+
+CREATE OR REPLACE VIEW user_tennis_stats AS
+SELECT
+    ets.u_id,
+    SUM(COALESCE(ets.set_1_games_won, 0) + COALESCE(ets.set_2_games_won, 0) + COALESCE(ets.set_3_games_won, 0) + COALESCE(ets.set_4_games_won, 0) + COALESCE(ets.set_5_games_won, 0)) AS total_games_won,
+    SUM(COALESCE(opp.set_1_games_won, 0) + COALESCE(opp.set_2_games_won, 0) + COALESCE(opp.set_3_games_won, 0) + COALESCE(opp.set_4_games_won, 0) + COALESCE(opp.set_5_games_won, 0)) AS total_games_lost,
+    SUM(ets.aces) AS total_aces,
+    SUM(ets.double_faults) AS total_double_faults,
+    COUNT(CASE WHEN ets.team != 0 THEN 1 ELSE 0 END) AS total_matches,
+    SUM(
+            (COALESCE(ets.set_1_games_won, -1) > COALESCE(opp.set_1_games_won, -1))::int +
+            (COALESCE(ets.set_2_games_won, -1) > COALESCE(opp.set_2_games_won, -1))::int +
+            (COALESCE(ets.set_3_games_won, -1) > COALESCE(opp.set_3_games_won, -1))::int +
+            (COALESCE(ets.set_4_games_won, -1) > COALESCE(opp.set_4_games_won, -1))::int +
+            (COALESCE(ets.set_5_games_won, -1) > COALESCE(opp.set_5_games_won, -1))::int
+    ) AS total_sets_won,
+    SUM(
+            (COALESCE(opp.set_1_games_won, -1) > COALESCE(ets.set_1_games_won, -1))::int +
+            (COALESCE(opp.set_2_games_won, -1) > COALESCE(ets.set_2_games_won, -1))::int +
+            (COALESCE(opp.set_3_games_won, -1) > COALESCE(ets.set_3_games_won, -1))::int +
+            (COALESCE(opp.set_4_games_won, -1) > COALESCE(ets.set_4_games_won, -1))::int +
+            (COALESCE(opp.set_5_games_won, -1) > COALESCE(ets.set_5_games_won, -1))::int
+    ) AS total_sets_lost,
+    SUM(CASE WHEN ets.team = es.win_team and es.win_team != 0 THEN 1 ELSE 0 END) AS wins,
+    SUM(CASE WHEN ets.team <> es.win_team and es.win_team != 0 THEN 1 ELSE 0 END) AS defeats,
+
+    ROUND(CASE WHEN COUNT(*) = 0 THEN 0 ELSE 100.0 * SUM(CASE WHEN ets.team = es.win_team and es.win_team != 0 THEN 1 ELSE 0 END) / COUNT(*) END, 2) AS win_rate
+FROM event_tennis_stats ets
+         JOIN event_sport es ON ets.ev_id = es.ev_id
+         JOIN event_tennis_stats opp ON ets.ev_id = opp.ev_id AND ets.u_id <> opp.u_id
+WHERE es.finished = true AND ets.team != 0
+GROUP BY ets.u_id;
 
 CREATE OR REPLACE VIEW sessionFootball_user_stats AS
          -- === FÚTBOL STATS ===
          SELECT
              es.s_id,
              eft.u_id,
-             SUM(eft.goals) AS goals,
-             SUM(eft.assists) AS assists,
-             SUM(eft.minutes_played) AS minutes_played,
+             SUM(eft.goals)                                              AS goals,
+             SUM(eft.assists)                                            AS assists,
+             SUM(eft.minutes_played)                                     AS minutes_played,
              SUM(CASE WHEN eft.card_status = 'yellow' THEN 1 ELSE 0 END) AS yellow_cards,
-             SUM(CASE WHEN eft.card_status = 'red' THEN 1 ELSE 0 END) AS red_cards,
+             SUM(CASE WHEN eft.card_status = 'red' THEN 1 ELSE 0 END)    AS red_cards,
 
-             COUNT(*) AS participations,
-             SUM(CASE WHEN eft.team = es.win_team THEN 1 ELSE 0 END) AS wins,
-             SUM(CASE WHEN eft.team <> es.win_team THEN 1 ELSE 0 END) AS defeats,
+             COUNT(CASE WHEN eft.team != 0 THEN 1  ELSE 0 END)                   AS participations,
+             SUM(CASE WHEN eft.team = es.win_team and es.win_team != 0  THEN 1 ELSE 0 END)     AS wins,
+             SUM(CASE WHEN eft.team <> es.win_team and es.win_team != 0 THEN 1 ELSE 0 END)    AS defeats,
 
              ROUND(
                      CASE
                          WHEN COUNT(*) = 0 THEN 0
-                         ELSE 100.0 * SUM(CASE WHEN eft.team = es.win_team THEN 1 ELSE 0 END) / COUNT(*)
+                         ELSE 100.0 * SUM(CASE WHEN eft.team = es.win_team and es.win_team != 0 THEN 1 ELSE 0 END) / COUNT(*)
                          END, 2
-             ) AS winrate
+             )                                                           AS win_rate
 
          FROM event_futbol_stats eft
                   JOIN event_sport es ON eft.ev_id = es.ev_id WHERE es.finished = true and eft.team != 0
@@ -184,16 +224,16 @@ CREATE OR REPLACE VIEW sessionTennis_user_stats AS
              SUM(ets.aces) AS aces,
              SUM(ets.double_faults) AS double_faults,
 
-             COUNT(*) AS participations,
-             SUM(CASE WHEN ets.team = es.win_team THEN 1 ELSE 0 END) AS wins,
-             SUM(CASE WHEN ets.team <> es.win_team THEN 1 ELSE 0 END) AS defeats,
+             COUNT(CASE WHEN ets.team != 0 THEN 1 ELSE 0 END) AS participations,
+             SUM(CASE WHEN ets.team = es.win_team and es.win_team != 0  THEN 1 ELSE 0 END) AS wins,
+             SUM(CASE WHEN ets.team <> es.win_team and es.win_team != 0 THEN 1 ELSE 0 END) AS defeats,
 
              ROUND(
                      CASE
                          WHEN COUNT(*) = 0 THEN 0
-                         ELSE 100.0 * SUM(CASE WHEN ets.team = es.win_team THEN 1 ELSE 0 END) / COUNT(*)
+                         ELSE 100.0 * SUM(CASE WHEN ets.team = es.win_team and es.win_team != 0 THEN 1 ELSE 0 END) / COUNT(*)
                          END, 2
-             ) AS winrate
+             ) AS win_rate
 
          FROM event_tennis_stats ets
                   JOIN event_sport es ON ets.ev_id = es.ev_id

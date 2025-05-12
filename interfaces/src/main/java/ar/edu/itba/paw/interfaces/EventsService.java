@@ -1,13 +1,13 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.event.*;
+import ar.edu.itba.paw.models.session.SessionFootballStats;
 
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
 
 
 public interface EventsService {
@@ -16,21 +16,19 @@ public interface EventsService {
 
     List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished);
 
-//    Map<String,List<Events>> getAllEventsByUserId(UUID userId);
 
-    public List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize);
+    List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize);
 
-    public List<Events> getPastEventsByUserId(UUID u, int page, int pageSize);
+    List<Events> getPastEventsByUserId(UUID u, int page, int pageSize);
 
     List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize);
 
-    Optional<Events> createEvents(long sessionId,UUID creator, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
+    Events createEvents(long sessionId, UUID creator, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
 
-    boolean isInEvent(long eventId, UUID userId);
+    boolean isInEvent(long eventId, UUID userId, long sessionId);
 
     void addParticipantsToEvent(long eventId, List<UUID> uIds, Sports sport);
 
-    Integer getPlayersJoined(long sessionId);
 
     String getEventLocation(long eventId);
 
@@ -38,27 +36,26 @@ public interface EventsService {
 
     void addUserToEvent(long eventId, UUID uId, Sports sports);
 
+    void addUserListToEvent(long eventId,List<UUID> uIds, long sessionId);
+
 
     void addUserToEvent(long eventId, long sessionId, UUID uId);
 
     void saveTeams(long eventId,long sessionId, Map<Integer,List<UUID>> teams);
 
-    //<T> boolean saveTeams(long eventId, List<T> teams, Function<T,Integer> mapper);
-    Teams getTeams(long eventId);
-
     Teams getTeams(long eventId, long sessionId);
 
-    List<UserWithStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId);
+    List<UserWithEventStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId);
 
     List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId);
 
-    <T extends EventStat> List<UserWithStats<T>> getSportEventStatsWithUser(long eventId, long sessionId, Sports sports);
+    <T extends EventStat> List<UserWithEventStats<T>> getSportEventStatsWithUser(long eventId, long sessionId, Sports sports);
 
-    List<UserWithStats<FootballEventStat>> getFootballEventStatsWithUser(long eventId, long sessionId);
+    List<UserWithEventStats<FootballEventStat>> getFootballEventStatsWithUser(long eventId, long sessionId);
 
-    List<UserWithStats<TennisEventStat>> getTennisEventStatsWithUser(long eventId, long sessionId);
+    List<UserWithEventStats<TennisEventStat>> getTennisEventStatsWithUser(long eventId, long sessionId);
 
-    <T extends EventStat> List<UserWithStats<T>> getSportEventStatsWithUser(long eventId, long sessionId);
+    <T extends EventStat> List<UserWithEventStats<T>> getSportEventStatsWithUser(long eventId, long sessionId);
 
     TeamsWithStats getTeamsWithStats(long eventId, Sports sports);
 
@@ -75,10 +72,10 @@ public interface EventsService {
 
     void saveWinningTeam(long eventId, int winner);
 
-    Optional<Events> getEventDetails(long eventId);
+    Events getEventDetails(long eventId);
 
     Map<Long,Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
-    List<TennisEventStat> getTennisData(long eventId);
+
 
     void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId);
 

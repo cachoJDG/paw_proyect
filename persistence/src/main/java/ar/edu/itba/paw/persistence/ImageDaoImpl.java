@@ -2,7 +2,6 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.persistenceinterface.ImageDao;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.io.Resource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
@@ -11,8 +10,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.sql.DataSource;
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -47,42 +46,20 @@ public class ImageDaoImpl implements ImageDao {
     }
 
     @Override
-    public byte[] getProfileImage(UUID userId) {
-        try {
-            byte[] user_img = jdbcTemplate.query(GET_PROFILE_IMAGE_SQL, new Object[] { userId }, IMAGE_MAPPER).stream()
-                    .findFirst().get();
-            return user_img;
-        } catch (Exception e) {
-            return null;
-        }
+    public Optional<byte[]> getProfileImage(UUID userId) {
+        return  jdbcTemplate.query(GET_PROFILE_IMAGE_SQL, new Object[]{userId}, IMAGE_MAPPER).stream().findFirst();
     }
 
     @Override
     public boolean uploadSessionImage(long sessionId, MultipartFile image) {
-        // insertSessionImage.execute()
-
-        // Number key = insertImage(image);
-        // return jdbcTemplate.query(UPDATE_SESSION_IMAGE_SQL,new Object[]
-        // {key,sessionId},
-        // PersistanceUtils.USER_MAPPER).stream().findFirst().isPresent();
         Number key = insertImage(image);
         int rowsAffected = jdbcTemplate.update(UPDATE_SESSION_IMAGE_SQL, key, sessionId);
         return rowsAffected > 0;
     }
-
-    //no se si esta bien usar try catch xq en muchos casos una sesion no tendria imagen pero bueno
-    // no se si esta bien usar try catch xq en muchos casos una sesion no tendria
-    // imagen pero bueno
     @Override
-    public byte[] getSessionImage(long sessionId) {
-        try {
-
-            byte[] img = jdbcTemplate.query(GET_SESSION_IMAGE_SQL, new Object[] { sessionId }, IMAGE_MAPPER).stream()
-                    .findFirst().get();
-            return img;
-        } catch (Exception e) {
-            return null;
-        }
+    public Optional<byte[]> getSessionImage(long sessionId) {
+            return jdbcTemplate.query(GET_SESSION_IMAGE_SQL, new Object[]{sessionId}, IMAGE_MAPPER).stream()
+                    .findFirst();
 
     }
 
@@ -93,13 +70,8 @@ public class ImageDaoImpl implements ImageDao {
         return rowsAffected > 0;
     }
 
-    public byte[] getUserImage(UUID userId) {
-        try {
-            byte[] img = jdbcTemplate.query(GET_USER_IMAGE_SQL, new Object[]{userId}, IMAGE_MAPPER).stream().findFirst().get();
-            return img;
-        } catch (Exception e) {
-            return null;
-        }
+    public Optional<byte[]> getUserImage(UUID userId) {
+        return jdbcTemplate.query(GET_USER_IMAGE_SQL, new Object[]{userId}, IMAGE_MAPPER).stream().findFirst();
     }
 
     private Number insertImage(MultipartFile image) {

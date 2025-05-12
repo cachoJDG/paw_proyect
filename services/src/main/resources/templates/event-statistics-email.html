@@ -19,22 +19,23 @@
             <p th:text="${statsIntro}"></p>
             <div class="highlight">
                 <p><strong th:text="${statsEventLocation}"> </strong></p>
+                <p><strong th:text="${statsEventDate}"></strong></p>
                 <p><strong th:text="${statsTotalParticipants}"></strong></p>
             </div>
 
             <p th:text="${statsViewDashboard}"></p>
 
             <div class="button-container">
-                <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button"
-                   th:text="${newEventViewEventsButton}"></a>
+                <a th:href="${baseUrl + '/session/' + sessionId + '/events/' + eventId + '/details/'}" class="action-button"
+                   th:text="${newStatsButton}"></a>
             </div>
 
-            <p th:text="${statsTeam}"></p>
+            <p th:text="${mailTeam}"></p>
 
         </div>
 
         <div class="footer">
-            <p th:text="${statsFooter}"></p>
+            <p th:text="${mailFooter}"></p>
         </div>
     </div>
 </body>

@@ -39,7 +39,7 @@ ALTER TABLE event_tennis_stats
 ALTER TABLE event_tennis_stats
     ADD CONSTRAINT event_tennis_stats_u_id_fkey FOREIGN KEY (u_id) REFERENCES user_accounts(u_id) ON DELETE CASCADE;
 
-
+-- Mimso dia desde aca
 
 ALTER TABLE event_sport
     ADD COLUMN already_uploaded BOOLEAN DEFAULT FALSE;
@@ -57,6 +57,8 @@ ALTER TABLE event_futbol_stats
 
 ALTER TABLE event_tennis_stats
     DROP COLUMN IF EXISTS already_uploaded;
+
+-- Hasta aca
 
 UPDATE sport_session
 SET location = '-'
@@ -121,10 +123,6 @@ ALTER TABLE mail_verification_requests
 ALTER TABLE user_accounts ALTER COLUMN u_id DROP DEFAULT;
 ALTER TABLE mail_verification_requests ALTER COLUMN verification_code DROP DEFAULT;
 
-ALTER TABLE event_sport
-    ADD COLUMN IF NOT EXISTS invalid_event BOOLEAN DEFAULT FALSE;
-UPDATE event_sport set invalid_event = false where event_sport.invalid_event IS NULL;
-
 
 -- Aca estoy chequeando si hay un evento que este marcado como terminado, pero es invalido.
 -- en ese caso, pongo que NO esta terminado, pongo que es invalido y por las dudas que no le cargaron estadisticas
@@ -150,3 +148,28 @@ UPDATE event_sport SET invalid_event = true, finished = false, already_uploaded 
                         and ets.team = 2)
         );
 
+-- 9 de mayo
+ALTER TABLE event_sport drop column if exists participants;
+
+ALTER TABLE event_sport
+    ADD COLUMN IF NOT EXISTS invalid_event BOOLEAN DEFAULT FALSE;
+UPDATE event_sport set invalid_event = false where event_sport.invalid_event IS NULL;
+
+
+------ Ya ejecute todo lo q esta arriba de aca
+
+
+-- 11 de mayo, fijate si es necesario, me estaba tirando que no le gustaba que le cambie el nombre
+-- a la vista y que lo haga asi
+ALTER VIEW sessiontennis_user_stats RENAME COLUMN winrate to  win_rate;
+ALTER VIEW sessionfootball_user_stats RENAME COLUMN winrate to  win_rate;
+ALTER VIEW user_futbol_stats RENAME COLUMN winrate to  win_rate;
+ALTER VIEW user_tennis_stats RENAME COLUMN winrate to win_rate;
+
+
+-- 12 de mayo
+CREATE TABLE IF NOT EXISTS session_invitations (
+                                                   s_id INT REFERENCES sport_session(s_id) on delete cascade ,
+                                                   u_id UUID REFERENCES user_accounts(u_id) on delete cascade ,
+                                                   primary key (s_id, u_id)
+);

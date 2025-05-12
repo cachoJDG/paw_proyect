@@ -15,6 +15,11 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/Components/buttons.css"/>
+    <jsp:include page="/WEB-INF/fragments/head.jsp" />
+
+    <title>
+        <spring:message code="event.details.title" />
+    </title>
 
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.7.6/dist/js/uikit.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.7.6/dist/js/uikit-icons.min.js"></script>
@@ -25,8 +30,7 @@
 <div class="uk-container uk-margin-top uk-margin-bottom">
     <div class="uk-card uk-card-default uk-card-body fade-in">
         <div class="back-button-container">
-            <a href="${pageContext.request.contextPath}/session/${sessionId}/events/"
-               class="back-button">
+            <a href="javascript:history.back()" class="back-button">
                 <span uk-icon="icon: arrow-left"></span>
             </a>
             <h1 class="session-title uk-margin-auto">
@@ -79,13 +83,6 @@
                 </div>
             </li>
         </ul>
-
-        <!-- Comment out buttons as in original files -->
-        <%--
-        <div class="uk-margin-top uk-flex uk-flex-right">
-            <button class="uk-button primary-color on-primary-color primary-color-hover"><spring:message code="event.edit.stats"/></button>
-        </div>
-        --%>
     </div>
 </div>
 </body>

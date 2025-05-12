@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.webapp.form.stats;
 
-import ar.edu.itba.paw.models.FootballEventStat;
+import ar.edu.itba.paw.models.event.FootballEventStat;
 
 import javax.validation.constraints.Min;
 
@@ -18,7 +18,7 @@ public class FStatsForm extends SportStatForm{
     private Integer minutesPlayed; // minutos en cancha
 
 
-    /// TODO reusar bien los constructores
+
     public FStatsForm() {
         super();
         this.goals = 0;

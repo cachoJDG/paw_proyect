@@ -2,17 +2,24 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.persistenceinterface.ImageDao;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Optional;
 import java.util.UUID;
-
-import java.util.Arrays;
-
 
 
 @Service
 public class ImageServiceImpl implements ImageService {
+
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(ImageServiceImpl.class);
 
     ImageDao imageDao;
 
@@ -21,35 +28,58 @@ public class ImageServiceImpl implements ImageService {
         this.imageDao = imageDao;
     }
 
+
+
     @Override
-    public boolean uploadProfileImage(UUID userId, MultipartFile image) {
-        return imageDao.uploadProfileImage(userId, image);
+    @Transactional
+    @CacheEvict(value = "profileImage", key = "#userId")
+    public void uploadProfileImage(UUID userId, MultipartFile image) {
+        if(image.isEmpty() || image.getContentType() == null || !image.getContentType().startsWith("image/")) {
+            return;
+        }
+
+        imageDao.uploadProfileImage(userId, image);
+        LOGGER.info("Image uploaded successfully to user {}", userId);
     }
 
     @Override
-    public byte[] getProfileImage(UUID userId) {
-        byte[] user_img = imageDao.getProfileImage(userId);
-        return user_img;
+    @Transactional(readOnly = true)
+    @Cacheable(value = "profileImage", key = "#userId")
+    public Optional<byte[]> getProfileImage(UUID userId) {
+
+        return imageDao.getProfileImage(userId);
     }
 
     @Override
-    public boolean uploadSessionImage(long sessionId, MultipartFile image) {
-        return imageDao.uploadSessionImage(sessionId, image);
+    @Transactional
+    @CacheEvict(value = "sessionImage", key = "#sessionId")
+    public void uploadSessionImage(long sessionId, MultipartFile image) {
+        if(image.isEmpty() || image.getContentType() == null || !image.getContentType().startsWith("image/")){
+            return;
+        }
+        imageDao.uploadSessionImage(sessionId, image);
+        LOGGER.info("Image uploaded successfully to session {}", sessionId);
     }
 
     @Override
-    public byte[] getSessionImage(long sessionId) {
+    @Transactional(readOnly = true)
+    @Cacheable(value = "sessionImage", key = "#sessionId")
+    public Optional<byte[]> getSessionImage(long sessionId) {
 
         return imageDao.getSessionImage(sessionId);
     }
 
     @Override
-    public boolean uploadUserImage(UUID userId, MultipartFile image) {
-        return imageDao.uploadUserImage(userId,image);
+    @Transactional
+    @CacheEvict(value = "userImage", key = "#userId")
+    public void uploadUserImage(UUID userId, MultipartFile image) {
+        imageDao.uploadUserImage(userId, image);
     }
 
     @Override
-    public byte[] getUserImage(UUID userId) {
+    @Transactional(readOnly = true)
+    @Cacheable(value = "userImage", key = "#userId")
+    public Optional<byte[]> getUserImage(UUID userId) {
         return imageDao.getUserImage(userId);
     }
 }

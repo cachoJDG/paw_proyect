@@ -4,6 +4,8 @@ import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.TeamAssignmentService;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.session.SessionDetails;
+import ar.edu.itba.paw.models.session.SessionFootballStats;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -25,8 +27,7 @@ public class TeamAssignmentServiceImpl implements TeamAssignmentService {
 
     @Override
     public TeamAssignment buildBase(long eventId, long sessionId) {
-        SessionDetails details = sessionService.findSessionDetailsById(sessionId)
-                .orElseThrow(() -> new IllegalArgumentException("Session not found: " + sessionId));
+        SessionDetails details = sessionService.findSessionDetailsById(sessionId);
 
         Teams teams = eventService.getTeams(eventId,sessionId);
         List<User> team1      = Optional.ofNullable(teams.getTeam(1)).orElse(Collections.emptyList());
@@ -47,11 +48,11 @@ public class TeamAssignmentServiceImpl implements TeamAssignmentService {
 
         List<SessionFootballStats> statsList = eventService.getSessionFootballStatsByEvent(eventId);
         Map<UUID, SessionFootballStats> statsMap = statsList.stream()
-                .collect(Collectors.toMap(SessionFootballStats::getU_id, s -> s));
+                .collect(Collectors.toMap(SessionFootballStats::getuId, s -> s));
 
         List<PlayerInfo> players = allUsers.stream()
                 .map(u -> new PlayerInfo(u,
-                        Optional.ofNullable(statsMap.get(u.getU_id()))
+                        Optional.ofNullable(statsMap.get(u.getuId()))
                                 .map(SessionFootballStats::getSkillScore)
                                 .orElse(0.0)))
                 .sorted((a,b) -> Double.compare(b.score, a.score))
@@ -77,7 +78,7 @@ public class TeamAssignmentServiceImpl implements TeamAssignmentService {
     private static TeamAssignment computeBalancedTeams(List<PlayerInfo> players) {
         List<User> unassigned = new ArrayList<>();
         if (players.size() % 2 != 0) {
-            unassigned.add(players.remove(players.size() - 1).user);
+            unassigned.add(players.removeLast().user);
         }
 
         int half = players.size() / 2;

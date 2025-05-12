@@ -12,7 +12,6 @@
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css"/>
     <jsp:include page="/WEB-INF/fragments/head.jsp"/>
-    <!-- UIkit JS -->
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Events/eventMatch.css"/>
@@ -36,15 +35,13 @@
         </h1>
     </div>
 
-    <c:url value="/session/${sessionId}/events/${eventId}/submitStats" var="postPath"/>
+    <c:url value="/session/${sessionId}/events/${eventId}/submitFootballStats" var="postPath"/>
 
-    <!-- MAIN FORM -->
     <form:form action="${postPath}"
                method="post"
                modelAttribute="fStatsFormList"
                class="uk-form-stacked">
 
-        <!-- WINNER SELECTION -->
         <div class="uk-margin winner-selection-container">
             <label for="winTeam" class="uk-form-label">
                 <spring:message code="event.stats.selectWinner"/>
@@ -65,9 +62,7 @@
             </div>
         </div>
 
-        <!-- PLAYERS STATS GRID -->
         <div class="uk-grid-small uk-grid-match" uk-grid>
-            <!-- TEAM 1 -->
             <div class="uk-width-1-2@s">
                 <div class="uk-card uk-card-default uk-card-small uk-card-body uk-margin-bottom primary-color">
                     <h2 class="uk-card-title uk-text-center on-primary-color">
@@ -86,7 +81,6 @@
                             <form:hidden path="stats[${playerCounter}].userId" value="${userWithStat.user.u_id}"/>
                             <form:hidden path="stats[${playerCounter}].team" value="${userWithStat.event.team}"/>
 
-                            <!-- Goals -->
                             <div class="uk-margin">
                                 <label class="uk-form-label" for="stats[${playerCounter}].goals">
                                     <spring:message code="label.goals"/>
@@ -102,7 +96,6 @@
                                 </div>
                             </div>
 
-                            <!-- Assists -->
                             <div class="uk-margin">
                                 <label class="uk-form-label" for="stats[${playerCounter}].assists">
                                     <spring:message code="event.form.stats.assists"/>
@@ -118,7 +111,6 @@
                                 </div>
                             </div>
 
-                            <!-- Minutes Played -->
                             <div class="uk-margin">
                                 <label class="uk-form-label" for="stats[${playerCounter}].minutesPlayed">
                                     <spring:message code="event.form.stats.minutesPlayed"/>
@@ -135,7 +127,6 @@
                                 </div>
                             </div>
 
-                            <!-- Card Status -->
                             <div class="uk-margin">
                                 <label class="uk-form-label" for="stats[${playerCounter}].cardStatus">
                                     <spring:message code="event.form.stats.cards"/>
@@ -163,7 +154,6 @@
                 </c:forEach>
             </div>
 
-            <!-- TEAM 2 -->
             <div class="uk-width-1-2@s">
                 <div class="uk-card uk-card-default uk-card-small uk-card-body uk-margin-bottom primary-color">
                     <h2 class="uk-card-title uk-text-center on-primary-color">
@@ -181,7 +171,6 @@
                             <form:hidden path="stats[${playerCounter}].userId" value="${userWithStat.user.u_id}"/>
                             <form:hidden path="stats[${playerCounter}].team" value="${userWithStat.event.team}"/>
 
-                            <!-- Goals -->
                             <div class="uk-margin">
                                 <label class="uk-form-label" for="stats[${playerCounter}].goals">
                                     <spring:message code="label.goals"/>
@@ -197,7 +186,6 @@
                                 </div>
                             </div>
 
-                            <!-- Assists -->
                             <div class="uk-margin">
                                 <label class="uk-form-label" for="stats[${playerCounter}].assists">
                                     <spring:message code="event.form.stats.assists"/>
@@ -213,7 +201,6 @@
                                 </div>
                             </div>
 
-                            <!-- Minutes Played -->
                             <div class="uk-margin">
                                 <label class="uk-form-label" for="stats[${playerCounter}].minutesPlayed">
                                     <spring:message code="event.form.stats.minutesPlayed"/>
@@ -230,7 +217,6 @@
                                 </div>
                             </div>
 
-                            <!-- Card Status -->
                             <div class="uk-margin">
                                 <label class="uk-form-label" for="stats[${playerCounter}].cardStatus">
                                     <spring:message code="event.form.stats.cards"/>
@@ -259,7 +245,6 @@
             </div>
         </div>
 
-        <!-- SUBMIT BUTTON -->
         <div class="uk-margin uk-text-center">
             <button type="submit"
                     class="uk-button uk-button-primary uk-width-1-3@s">

@@ -1,16 +1,15 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.exceptions.*;
 import ar.edu.itba.paw.webapp.exception.InvalidPageException;
-import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
-import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
-import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
+
+import ar.edu.itba.paw.webapp.form.user.UserForm;
 import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.web.bind.annotation.*;
@@ -31,20 +30,15 @@ public class GlobalControllerAdvice {
     private final MessageSource messageSource;
 
     public GlobalControllerAdvice(UserService userService,
-                                  MessageSource messageSource) {
+            MessageSource messageSource) {
         this.userService = userService;
         this.messageSource = messageSource;
     }
 
-
-
     @ModelAttribute(value = "loggedUser", binding = false)
     public User injectLoggedUser() {
         Optional<PawAuthUser> maybeAuth = Utils.getOptionalLoggedUser();
-        if (maybeAuth.isEmpty()) {
-            return null;
-        }
-        return userService.findUserById(maybeAuth.get().getU_id()).orElse(null);
+        return maybeAuth.map(pawAuthUser -> userService.findUserById(pawAuthUser.getU_id())).orElse(null);
     }
 
     @ModelAttribute(value = "isLoggedIn", binding = false)
@@ -52,17 +46,10 @@ public class GlobalControllerAdvice {
         return Utils.getOptionalLoggedUser().isPresent();
     }
 
-    @ModelAttribute(value ="currentLocale", binding = false)
+    @ModelAttribute(value = "currentLocale", binding = false)
     public String currentLocale() {
         return LocaleContextHolder.getLocale().toLanguageTag();
     }
-
-
-//    @ExceptionHandler(ParticipantLimitExceededException.class)
-//    public ModelAndView handleParticipantLimit( ParticipantLimitExceededException ex, @PathVariable String sessionId, @PathVariable long eventId) {
-//        return new ModelAndView("redirect:/session/" + sessionId
-//                + "/events/" + eventId + "/assignTeams?error=participant.limit");
-//    }
 
     @ExceptionHandler(ParticipantLimitExceededException.class)
     public ModelAndView handleParticipantLimit(
@@ -70,30 +57,30 @@ public class GlobalControllerAdvice {
             HttpServletRequest request) {
 
         @SuppressWarnings("unchecked")
-        Map<String, String> pathVars = (Map<String, String>)
-                request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
+        Map<String, String> pathVars = (Map<String, String>) request
+                .getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
 
         String sessionId = pathVars.get("sessionId");
-        String eventId   = pathVars.get("eventId");
+        String eventId = pathVars.get("eventId");
 
         return new ModelAndView("redirect:/session/"
                 + sessionId + "/events/"
-                + eventId  + "/assignTeams?error=participant.limit");
+                + eventId + "/assignTeams?error=participant.limit");
     }
 
     @ExceptionHandler(SessionFullException.class)
     public ModelAndView handleSessionFull(SessionFullException ex, HttpServletRequest request) {
         @SuppressWarnings("unchecked")
-        Map<String, String> pathVars = (Map<String, String>)
-                request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
+        Map<String, String> pathVars = (Map<String, String>) request
+                .getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
 
         String sessionId = pathVars.get("sessionId");
         LOGGER.warn("Sesión {} llena: {}", sessionId, ex.getMessage());
         return new ModelAndView("redirect:/session/" + sessionId + "/add-people?error=session.error.full");
     }
 
-    @ExceptionHandler(UserNotfoundException.class)
-    public ModelAndView handleUserNotFound(UserNotfoundException ex) {
+    @ExceptionHandler(UserNotFoundException.class)
+    public ModelAndView handleUserNotFound(UserNotFoundException ex) {
         LOGGER.error("Usuario no encontrado", ex);
         return new ModelAndView("error/404");
     }
@@ -110,16 +97,66 @@ public class GlobalControllerAdvice {
         // 1) Obtengo el locale actual
         Locale locale = LocaleContextHolder.getLocale();
 
-        // 2) Mensaje internacionalizado (clave "invalid.page" en i18n/messages*.properties)
+        // 2) Mensaje internacionalizado (clave "invalid.page" en
+        // i18n/messages*.properties)
         String errorMessage = messageSource.getMessage(
                 "invalid.page",
-                new Object[]{ ex.getPage() },
-                locale
-        );
+                new Object[] { ex.getPage() },
+                locale);
 
         return new ModelAndView("redirect:/error/400?error=" + errorMessage);
     }
 
+    @ExceptionHandler(UserExistsException.class)
+    public ModelAndView handleUserExistsException(UserExistsException ex) {
+        ModelAndView mav = new ModelAndView("register");
+        UserForm form = new UserForm();
+        form.setUsername(ex.getEmail());
+        mav.addObject("registerForm", form);
+        mav.addObject("error", "user.exists");
+        LOGGER.warn("Attempted to create account with existing email: {}", ex.getEmail());
+        return mav;
+    }
 
+    @ExceptionHandler(UserAlreadyInSessionException.class)
+    public ModelAndView handleUserAlreadyInSession(UserAlreadyInSessionException ex, HttpServletRequest request) {
+        @SuppressWarnings("unchecked")
+        Map<String, String> pathVars = (Map<String, String>) request
+                .getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
 
+        String sessionId = pathVars.get("sessionId");
+        LOGGER.warn("User already in session {}: {}", sessionId, ex.getMessage());
+        return new ModelAndView(
+                "redirect:/session/" + sessionId + "/add-people?error=invite.users.error.alreadyInSession");
+    }
+
+@ExceptionHandler(InvalidEmailException.class)
+    public ModelAndView handleInvalidEmail(InvalidEmailException ex) {
+        LOGGER.warn("Invalid email: {}", ex.getMessage());
+        return new ModelAndView("login");
+}
+
+@ExceptionHandler(InvalidRequestId.class)
+    public ModelAndView handleInvalidRequestId(InvalidRequestId ex) {
+    LOGGER.warn("Invalid request id: {}", ex.getMessage());
+    return new ModelAndView("redirect:/login?error=invalid_mailToken");
+}
+
+@ExceptionHandler(SessionNotFoundException.class)
+public ModelAndView handleSessionNotFound() {
+    LOGGER.error("Session not found");
+    return new ModelAndView("error/404");
+}
+
+@ExceptionHandler(EventNotFoundException.class)
+public ModelAndView handleEventNotFound() {
+    LOGGER.error("Event not found");
+    return new ModelAndView("error/404");
+}
+
+@ExceptionHandler(SessionRequestNotExistsException.class)
+public ModelAndView handleSessionRequestNotExists() {
+  LOGGER.error("Session request not exists");
+  return new ModelAndView("redirect:/session/");
+    }
 }

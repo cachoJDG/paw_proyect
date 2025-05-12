@@ -24,7 +24,7 @@
         <p>
           <spring:message code="404.posmessage" />
         </p>
-        <a href="${pageContext.request.contextPath}/" class="back-home">
+        <a href="javascript:void(0);" onclick="window.history.back();" class="back-home">
           <spring:message code="404.goback" />
         </a>
       </div>

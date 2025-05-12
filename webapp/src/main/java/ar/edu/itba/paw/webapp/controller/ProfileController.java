@@ -8,15 +8,17 @@ import ar.edu.itba.paw.webapp.form.user.UserDetailsForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
-import java.util.Optional;
+import java.util.Locale;
 import java.util.UUID;
 
 @Controller
@@ -25,6 +27,10 @@ public class ProfileController {
 
     private static final int DEFAULT_PAGE = 1;
     private static final int DEFAULT_PAGE_SIZE     = 7;
+
+    private static final String DEFAULT_PAGE_SIZE_PARAM = "7";
+    private static final String DEFAULT_PAGE_PARAM = "1";
+
 
     private final UserService userService;
     private final EventsService eventsService;
@@ -36,36 +42,33 @@ public class ProfileController {
         this.eventsService = eventsService;
     }
 
+
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
     public ModelAndView showProfile(
             @PathVariable UUID id,
-            @RequestParam(value="pageUpcoming", defaultValue="1") int pageUpcoming,
-            @RequestParam(value="pagePast",     defaultValue="1") int pagePast,
-            @RequestParam(value="pagePast",     defaultValue="1") int pageUploaded,
-            @RequestParam(value="pageSize",     defaultValue="7") int pageSize) {
-        Optional<User> maybeUser = userService.findUserById(id);
-        if (!maybeUser.isPresent()) {
-            return new ModelAndView("error/404");
-        }
+            @RequestParam(value="pageUpcoming", defaultValue=DEFAULT_PAGE_PARAM) int pageUpcoming,
+            @RequestParam(value="pagePast",     defaultValue=DEFAULT_PAGE_PARAM) int pagePast,
+            @RequestParam(value="pagePast",     defaultValue=DEFAULT_PAGE_PARAM) int pageUploaded,
+            @RequestParam(value="pageSize",     defaultValue=DEFAULT_PAGE_SIZE_PARAM) int pageSize,
+            @ModelAttribute("userDetailsForm") UserDetailsForm detailsForm,
+            @ModelAttribute("passForm") PasswordForm pwdForm) {
+        User user = userService.findUserById(id);
 
-        User user = maybeUser.get();
-        ModelAndView mav = new ModelAndView("profile2");
+        pageSize = Math.min(pageSize, DEFAULT_PAGE_SIZE);
+
+        ModelAndView mav = new ModelAndView("profile");
         mav.addObject("user", user);
 
-        // Formulario de datos personales
-        UserDetailsForm detailsForm = new UserDetailsForm();
+
         detailsForm.setFirstName(user.getFirstName());
         detailsForm.setLastName(user.getLastName());
-        detailsForm.setLanguage(user.getU_language());
-        mav.addObject("userDetailsForm", detailsForm);
+        detailsForm.setLanguage(user.getuLanguage());
 
-        // Formulario de contraseña
-        PasswordForm pwdForm = new PasswordForm();
-        mav.addObject("passForm", pwdForm);
-        mav.addObject("FootballEvents",userService.getFootballStatsByUserId(id));
-        mav.addObject("TennisEvents",userService.getTennisStatsByUserId(id));
-        mav.addObject("TotalSessions",userService.getMyTotalSessions(id));
-        mav.addObject("TotalEvents",userService.getMyTotalEvents(id));
+
+        mav.addObject("FootballEvents",userService.getFootballStatsByUserId(id).orElse(null));
+        mav.addObject("TennisEvents",userService.getTennisStatsByUserId(id).orElse(null));
+        mav.addObject("TotalSessions",userService.getNumberOfSessionsJoined(id));
+        mav.addObject("TotalEvents",userService.getNumberOfEventsJoined(id));
 
         mav.addObject("upcomingEvents",
                 eventsService.getUpcomingEventsByUserId(id, pageUpcoming, pageSize));
@@ -82,20 +85,19 @@ public class ProfileController {
         return mav;
     }
 
+
     @RequestMapping(value = "/{id}/password", method = RequestMethod.POST)
     public ModelAndView changePassword(@PathVariable UUID id,
             @Valid @ModelAttribute("passForm") PasswordForm form,
-            BindingResult errors, RedirectAttributes redirectAttributes) {
+            BindingResult errors, RedirectAttributes redirectAttributes, @ModelAttribute ("userDetailsForm") UserDetailsForm userDetailsForm) {
 
         if (errors.hasErrors()) {
-            // Renderizamos de nuevo la vista con errores
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE);
+
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE,userDetailsForm,form);
             mav.addObject("org.springframework.validation.BindingResult.userForm", errors);
-            mav.addObject("passForm", form);
             mav.addObject("openPasswordModal", true);
             return mav;
         }
-        LOGGER.error("Changing password for user {}", id);
 
         userService.updatePassword(id, form.getPassword());
 
@@ -104,32 +106,30 @@ public class ProfileController {
 
     @RequestMapping(value = "/{id}/details", method = RequestMethod.POST)
     public ModelAndView updateDetails(@PathVariable UUID id,
-            @Valid @ModelAttribute("userDetailsForm") UserDetailsForm form,
-            BindingResult errors,
-            HttpServletRequest request) {
+            @Valid @ModelAttribute("userDetailsForm") UserDetailsForm form, BindingResult errors,
+            HttpServletRequest request, @ModelAttribute ("passForm") PasswordForm pwdForm, RedirectAttributes redirectAttributes) {
 
         if (errors.hasErrors()) {
-            // Renderizamos de nuevo la vista con errores
-            LOGGER.error("Error while updating details for user {}", errors);
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE_SIZE );
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE_SIZE,form,pwdForm);
             mav.addObject("org.springframework.validation.BindingResult.userDetailsForm", errors);
-            mav.addObject("userDetailsForm", form);
             return mav;
         }
-
-        // Actualizar los detalles del usuario
         userService.updateUserDetailsWithoutPassword(
                 id,
                 form.getFirstName(),
                 form.getLastName(),
                 form.getLanguage());
 
-        // Actualizar el idioma en la sesión
         if (form.getLanguage() != null) {
-            userService.changeUserLocale(form.getLanguage(), request);
+            Locale newLocale = Locale.forLanguageTag(form.getLanguage());
+            changeUserLocale(newLocale, request);
         }
 
-        // En caso de éxito, redirigimos al GET del perfil
         return new ModelAndView("redirect:/profile/" + id);
+    }
+
+    private void changeUserLocale(Locale newLocale, HttpServletRequest request) {
+        LocaleContextHolder.setLocale(newLocale);
+        request.getSession().setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, newLocale);
     }
 }

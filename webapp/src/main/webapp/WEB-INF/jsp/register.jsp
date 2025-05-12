@@ -10,18 +10,14 @@
                         <spring:message code="register.title" />
                     </title>
                     <jsp:include page="/WEB-INF/fragments/head.jsp" />
-                    <!-- UIKit CSS -->
                     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.16.19/dist/css/uikit.min.css" />
-                    <!-- UIKit JS -->
                     <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.19/dist/js/uikit.min.js"></script>
                     <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.19/dist/js/uikit-icons.min.js"></script>
-                    <!-- Estilos personalizados -->
                     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Login&Register/login.css" />
                     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
                 </head>
 
                 <body>
-                    <!-- Emojis deportivos decorativos -->
                     <div class="sport-emoji emoji-1">🎾</div>
                     <div class="sport-emoji emoji-2">⚽</div>
                     <div class="sport-emoji emoji-3">🏀</div>
@@ -43,6 +39,11 @@
                             <c:url value="/register" var="postPath" />
                             <form:form modelAttribute="registerForm" action="${postPath}" method="post">
 
+                                <c:if test="${not empty error}">
+                                    <div class="uk-alert-danger" uk-alert>
+                                        <spring:message code="${error}" />
+                                    </div>
+                                </c:if>
                                 <form:errors cssClass="form-error global-error" element="div" />
 
                                 <input type="hidden" name="sessionId" value="${param.sessionId}" />
@@ -59,7 +60,6 @@
                                     <form:errors path="username" cssClass="form-error" element="div" />
                                 </div>
 
-                                <!-- Nuevo campo: Nombre -->
                                 <div class="form-group">
                                     <form:label path="firstName" cssClass="form-label">
                                         <spring:message code="register.form.firstName" />
@@ -73,7 +73,6 @@
                                     <form:errors path="firstName" cssClass="form-error" element="div" />
                                 </div>
 
-                                <!-- Nuevo campo: Apellido -->
                                 <div class="form-group">
                                     <form:label path="lastName" cssClass="form-label">
                                         <spring:message code="register.form.lastName" />
@@ -95,7 +94,9 @@
                                     <div class="uk-inline uk-width-1-1">
                                         <span class="uk-form-icon" uk-icon="icon: lock"></span>
                                         <form:password path="password" cssClass="form-input uk-input"
-                                            placeholder="${passwordHint}" />
+                                                       placeholder="${passwordHint}" />
+                                        <a class="uk-form-icon uk-form-icon-flip" href="#" uk-icon="icon: eye"
+                                           onclick="togglePassword(this, 'password', 'repeatPassword'); return false;"></a>
                                     </div>
                                     <form:errors path="password" cssClass="form-error" element="div" />
                                 </div>
@@ -104,7 +105,7 @@
                                     <div class="uk-inline uk-width-1-1">
                                         <span class="uk-form-icon" uk-icon="icon: lock"></span>
                                         <form:password path="repeatPassword" cssClass="form-input uk-input"
-                                            placeholder="${passwordHint}" />
+                                                       placeholder="${passwordHint}" />
                                     </div>
                                     <form:errors path="repeatPassword" cssClass="form-error" element="div" />
                                 </div>
@@ -133,6 +134,8 @@
 
                         </div>
                     </div>
+
+                    <script src="${pageContext.request.contextPath}/js/register&login/register.js"></script>
                 </body>
 
                 </html>

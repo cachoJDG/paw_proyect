@@ -1,26 +1,31 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.models.session.SessionDetails;
+import ar.edu.itba.paw.models.session.SessionStats;
+import ar.edu.itba.paw.models.session.UserWithSessionStats;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface SessionService {
 
-     Optional<Session> createSession(
+     Session createSession(
             UUID creator_ID, String description,
-            String location, String sport, int max_players, String groupName,boolean isPrivate
+            String location, String sport, Integer max_players, String groupName,boolean isPrivate
     );
 
-    Optional<Session> findSessionById(long id);
+    Session findSessionById(long id);
+
+    Optional<Session> findByIdOptional(long id);
 
     List<SessionDetails> getAllSession();
 
     int countParticipants(long sessionId);
 
-    Optional<SessionDetails> findSessionDetailsById(long id);
+    SessionDetails findSessionDetailsById(long id);
 
     boolean joinSession(UUID userId, long sessionId);
 
@@ -51,5 +56,8 @@ public interface SessionService {
 
     void deleteUserFromSession(UUID userId, long sessionId);
 
+    void updateSession(long sessionId, String description, String location, int max_players, String groupName);
 
+
+    void exitSession(UUID uuid, long sessionId);
 }

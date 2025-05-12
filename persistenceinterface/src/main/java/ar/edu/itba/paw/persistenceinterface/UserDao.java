@@ -1,8 +1,8 @@
 package ar.edu.itba.paw.persistenceinterface;
 
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserStats;
-import ar.edu.itba.paw.models.UserTennisStats;
+import ar.edu.itba.paw.models.profile.ProfileStats;
 import ar.edu.itba.paw.models.VerifyRequestModel;
 
 import java.util.List;
@@ -15,9 +15,9 @@ public interface UserDao {
 
     VerifyRequestModel createVerificationRequest(final UUID userId);
 
-    Optional<VerifyRequestModel> findVerificationRequest(final UUID requestId);
+    Optional<VerifyRequestModel> getVerificationRequest(final UUID requestId);
 
-    boolean deleteVerificationRequest(final UUID requestId);
+    void deleteVerificationRequest(final UUID requestId);
 
     void verifyUser(final UUID requestId);
 
@@ -41,13 +41,13 @@ public interface UserDao {
 
     String getLanguage(UUID id);
 
-    UserStats getFootballStatsByUserId(UUID id);
 
-    UserTennisStats getTennisStatsByUserId(UUID id);
+    Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport);
 
-    int getMyTotalSessions(UUID id);
 
-    int getMyTotalEvents(UUID id);
+    int getNumberOfSessionsJoined(UUID id);
+
+    int getNumberOfEventsJoined(UUID id);
 
     List<VerifyRequestModel> getAllMailRequests();
 }

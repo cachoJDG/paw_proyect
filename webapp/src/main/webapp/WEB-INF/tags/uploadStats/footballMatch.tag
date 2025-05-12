@@ -10,7 +10,7 @@
 <%@ attribute name="team2" required="true" type="java.util.List" %>
 <%@ attribute name="sessionId" required="true" type="java.lang.Long" %>
 <%@ attribute name="eventId" required="true" type="java.lang.Long" %>
-<%@ attribute name="event" required="true" type="ar.edu.itba.paw.models.Events" %>
+<%@ attribute name="event" required="true" type="ar.edu.itba.paw.models.event.Events" %>
 <%@ attribute name="statsFormList" required="true" type="ar.edu.itba.paw.webapp.form.stats.StatFormList" %>
 
 
@@ -25,12 +25,12 @@
         </a>
         <h1 class="uk-heading-medium text-primary-color">
             <spring:message code="event.stats.title"/>
-            <fmt:parseDate value="${event.scheduled_at}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
+            <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
             <fmt:formatDate value="${parsedDate}" type="Date" dateStyle="long" timeStyle="short"/>
         </h1>
     </div>
 
-    <c:url value="/session/${sessionId}/events/${eventId}/submitStats" var="postPath"/>
+    <c:url value="/session/${sessionId}/events/${eventId}/submitFootballStats" var="postPath"/>
 
     <!-- MAIN FORM -->
     <form:form action="${postPath}"
@@ -77,7 +77,7 @@
                                 <spring:message code="event.form.stats.title" arguments="${userWithStat.user.mail}"/>
                             </h3>
 
-                            <form:hidden path="stats[${playerCounter}].userId" value="${userWithStat.user.u_id}"/>
+                            <form:hidden path="stats[${playerCounter}].userId" value="${userWithStat.user.uId}"/>
                             <form:hidden path="stats[${playerCounter}].team" value="${userWithStat.event.team}"/>
 
                             <!-- Goals -->
@@ -172,7 +172,7 @@
                                 <spring:message code="event.form.stats.title" arguments="${userWithStat.user.mail}"/>
                             </h3>
 
-                            <form:hidden path="stats[${playerCounter}].userId" value="${userWithStat.user.u_id}"/>
+                            <form:hidden path="stats[${playerCounter}].userId" value="${userWithStat.user.uId}"/>
                             <form:hidden path="stats[${playerCounter}].team" value="${userWithStat.event.team}"/>
 
                             <!-- Goals -->
@@ -263,221 +263,3 @@
 
     </form:form>
 </div>
-
-<style>
-    /* Base body and typography */
-    body {
-        background-color: #f5f3f5;
-        color: #302b27;
-        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    }
-
-    /* Header and Footer (if applicable) */
-    .header, .footer {
-        background-color: #1b264f;
-        color: #f5f3f5;
-        padding: 1rem;
-    }
-
-    /* Primary UIkit Card style */
-    .uk-card {
-        background-color: #f5f3f5;
-        border: 1px solid #576ca8;
-        border-radius: 15px;
-        color: #302b27;
-    }
-
-    /* Primary button (override UIkit primary) */
-    .uk-button-primary {
-        background-color: #1b264f;
-        border-color: #1b264f;
-        color: #f5f3f5;
-    }
-
-    /* Secondary button styling */
-    .uk-button-secondary, .secondary-btn {
-        background-color: #274690;
-        border-color: #274690;
-        color: #f5f3f5;
-    }
-
-    /* Default UIkit button override for a cohesive look */
-    .uk-button {
-        border-radius: 4px;
-        transition: background-color 0.3s ease, border-color 0.3s ease;
-    }
-    .uk-button-primary:hover{
-        background-color: #2a6ec9 !important;
-        /*transform: scale(1.05);*/
-        box-shadow: 0 6px 16px rgba(0,0,0,0.4);
-        color: #f5f3f5;
-    }
-
-    /* Hover and active states for primary buttons */
-    .uk-button-primary:hover,
-    .uk-button-primary:active {
-        background-color: #172a59;
-        border-color: #172a59;
-    }
-
-    /* Link styling */
-    a {
-        color: #576ca8;
-        text-decoration: none;
-    }
-
-    a:hover {
-        text-decoration: underline;
-    }
-
-    /* Dropdown styling (UIkit dropdown customization) */
-    .uk-dropdown-nav li a {
-        color: #302b27;
-    }
-    .container {
-        /*width: 100%;*/
-        /*height: 100%;*/
-        /*margin: 30px auto;*/
-        padding: 30px;
-        border-radius: 20px;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-        backdrop-filter: blur(8px);
-    }
-
-    .uk-dropdown-nav li.uk-nav-divider {
-        border-bottom: 1px solid #576ca8;
-    }
-
-    .gap {
-        gap: 2%;
-    }
-
-    /* Example badge or secondary text elements */
-    .badge, .secondary-text {
-        background-color: #274690;
-        color: #f5f3f5;
-        padding: 0.2em 0.6em;
-        border-radius: 4px;
-    }
-
-    .floating-button {
-        position: sticky ;
-        top: 100px;
-        left: 20px;
-        width: 60px;
-        height: 60px;
-        background-color: #1b264f;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-        transition: all 0.3s ease;
-        z-index: 999;
-        color: #f5f3f5;
-    }
-    .floating-button:hover {
-        background-color: #274690;
-        transform: scale(1.05);
-        box-shadow: 0 6px 16px rgba(0,0,0,0.4);
-        color: #f5f3f5;
-    }
-
-
-    /* Accent borders for forms and inputs */
-    input, select, textarea {
-        border: 1px solid #576ca8;
-    }
-
-    /* Override card header (if used) */
-    .uk-card .uk-card-header {
-        background-color: #1b264f;
-        color: #f5f3f5;
-    }
-
-    /* Optional: style for the container holding the event ID section */
-    .primary-color {
-        color: #302b27;
-    }
-
-    /* Example modal header styling */
-    .uk-modal-dialog .uk-modal-title {
-        color: #1b264f;
-    }
-
-    .uk-heading-medium{
-        width: 100%;
-        margin:0 !important;
-    }
-
-    /* Winner selection styles */
-    .winner-selection-container {
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        gap: 30px;
-        margin-bottom: 30px;
-        margin-top: 20px;
-        padding-right: 20px;
-        width: 100%;
-    }
-
-    .winner-dropdown, .winner-submit {
-        display: inline-block;
-    }
-
-    #dropdownButton {
-        min-width: 150px;
-        cursor: default;
-
-    }
-
-    .uk-dropdown-nav {
-        min-width: 150px;
-    }
-
-    .chevron-icon {
-        margin-left: 10px;
-        color: #f5f3f5;
-        background-color: #576ca8;
-        border-radius: 50%;
-        padding: 5px;
-        display: inline-flex;
-        width: 24px;
-        height: 24px;
-        align-items: center;
-        justify-content: center;
-        transition: transform 0.3s ease, background-color 0.3s ease;
-        cursor: pointer;
-    }
-
-    #dropdownButton {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 10px 15px;
-        border-radius: 25px;
-    }
-
-    .chevron-icon:hover {
-        background-color: #2a6ec9;
-        transform: scale(1.1);
-    }
-    .chevron-icon:active {
-        transform: scale(0.95);
-        background-color: #2a6ec9;
-    }
-
-
-    /* Estilos para los botones en el contenedor de selección de ganador */
-    .winner-selection-container .uk-button {
-        border-radius: 25px;
-        border: 2px solid #1b264f;
-        transition: all 0.3s ease;
-    }
-
-    .winner-submit .uk-button-primary {
-        padding: 10px 22px;
-    }
-
-</style>

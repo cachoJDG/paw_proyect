@@ -33,11 +33,12 @@ public class RequestsDaoImpl implements RequestsDao {
     }
 
     @Override
-    public void handleRequest(long sessionId, UUID userId) {
+    public void cleanUpRequest(long sessionId, UUID userId) {
         String sql = "DELETE FROM session_requests WHERE s_id = ? AND u_id = ?";
         jdbcTemplate.update(sql, sessionId, userId);
     }
 
+    /// TODO nombre de funcion medio raro no me dice que hace
     @Override
     public List<User> getRequests(long sessionId) {
         String sql = "SELECT * FROM user_accounts u WHERE exists(" +
@@ -47,8 +48,34 @@ public class RequestsDaoImpl implements RequestsDao {
     }
 
     @Override
+    public Long findRequest(long sessionId, UUID userId) {
+        String sql = "SELECT s_id FROM session_requests WHERE s_id = ? AND u_id = ?";
+        return jdbcTemplate.query(sql, new Object[] { sessionId, userId },(rs,rw)-> rs.getLong("s_id")).stream().findFirst().orElse(null);
+    }
+
+    @Override
     public List<Long> getUserPendingSessionRequests(UUID uId) {
         String sql = "SELECT s_id FROM session_requests WHERE u_id = ?";
         return jdbcTemplate.query(sql, new Object[] { uId }, (rs, rowNum) -> rs.getLong("s_id"));
+    }
+
+    @Override
+    public boolean createInvitation(long sessionId, UUID userId) {
+        String deleteSql = "DELETE FROM session_invitations WHERE s_id = ? AND u_id = ?";
+        String createSql = "INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)";
+        jdbcTemplate.update(deleteSql, sessionId, userId);
+        return jdbcTemplate.update(createSql, sessionId, userId) > 0;
+    }
+
+    @Override
+    public boolean acceptInvitation(long sessionId, UUID userId) {
+        String sql = "DELETE FROM session_invitations WHERE s_id = ? AND u_id = ?";
+        return jdbcTemplate.update(sql, sessionId, userId) > 0;
+    }
+
+    @Override
+    public boolean deleteInvitation(long sessionId, UUID userId) {
+        String sql = "DELETE FROM session_invitations WHERE s_id = ? AND u_id = ?";
+        return jdbcTemplate.update(sql, sessionId, userId) > 0;
     }
 }

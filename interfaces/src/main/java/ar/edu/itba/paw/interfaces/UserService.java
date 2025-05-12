@@ -1,57 +1,66 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.UserStats;
-import ar.edu.itba.paw.models.UserTennisStats;
+import ar.edu.itba.paw.models.profile.ProfileStats;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface UserService {
-    Optional<User> createUser(String username, String password, String firstName, String lastName);
+    void createUser(String username, String password, String firstName, String lastName);
 
     void verifyUser(UUID requestId);
 
-    Optional<User> findUserById(UUID id);
+    User findUserById(UUID id);
 
-    Optional<User> findUserByUsername(String username);
+    Optional<User> findByIdOptional(UUID id);
 
-    Optional<User> findUserByEmail(String email);
+    void resendVerificationMail(String email);
 
-    Optional<User> findGuestByMail(String mail);
+    User findUserByUsername(String username);
 
-    Optional<User> findUserByRequestId(UUID requestId);
+    Optional<User> findByUsernameOptional(String username);
+
+    User findUserByEmail(String email);
+
+    User findGuestByMail(String mail);
+
+    User findUserByRequestId(UUID requestId);
 
     void deleteTokenPasswordChange(UUID requestId);
 
     boolean isTokenValid(UUID requestId);
 
-    boolean registerGuest(UUID userId, String rawPassword, long sessionId);
+    boolean isTokenAndPasswordValid(String password, String repeatPassword, UUID requestId);
 
-    boolean updateUserDetails(UUID id, String password, String firstName, String lastName);
+    void registerGuest(UUID userId, String rawPassword, long sessionId);
 
-    /** Actualiza sólo los datos personales (sin contraseña). */
-    boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language);
+    void updateUserDetails(UUID id, String password, String firstName, String lastName);
 
-    /** Cambia la contraseña. */
-    boolean updatePassword(UUID id, String newPassword);
+    /**
+     * Actualiza sólo los datos personales (sin contraseña).
+     */
+    void updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language);
+
+    /**
+     * Cambia la contraseña.
+     */
+    void updatePassword(UUID id, String newPassword);
 
     boolean updatePassword(String password, String repeatPassword, UUID requestId);
 
     String getLanguage(UUID id);
 
-    void changeUserLocale(String language, HttpServletRequest request);
+    User createInvitedUser(String email);
 
-    Optional<User> createInvitedUser( String email);
+    Optional<ProfileStats> getFootballStatsByUserId(UUID id);
 
-    UserStats getFootballStatsByUserId(UUID id);
+    Optional<ProfileStats> getTennisStatsByUserId(UUID id);
 
-    UserTennisStats getTennisStatsByUserId(UUID id);
+    int getNumberOfSessionsJoined(UUID id);
 
-    int getMyTotalSessions(UUID id);
-
-    int getMyTotalEvents(UUID id);
+    int getNumberOfEventsJoined(UUID id);
 
     void createTokenPasswordChange(String email);
 }

@@ -1,20 +1,18 @@
 package ar.edu.itba.paw.webapp.controller;
 
 
-import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.form.user.PasswordForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
-import java.util.Optional;
+import javax.validation.Valid;
 import java.util.UUID;
 
 @Controller
@@ -46,15 +44,11 @@ public class VerifyMailController {
 
     @RequestMapping(value = "/email/send", method = RequestMethod.POST)
     public ModelAndView resendEmail(@RequestParam("email") String email) {
-
-
-        /// TODO: enviar el mail de vuelta
-
-        //mailService.sendVerificationEmail(email);
+        userService.resendVerificationMail(email);
         return new ModelAndView("redirect:/verify/email?email=" + email);
     }
 
-    /// TODO BUSINESS LOGIC
+
     @RequestMapping(value = "/changePassword", method = RequestMethod.POST)
     public ModelAndView changePassword(@RequestParam("email") String email) {
         userService.createTokenPasswordChange(email);
@@ -68,27 +62,17 @@ public class VerifyMailController {
         return mav;
     }
 
+
     @RequestMapping(value = "/changePassword/{requestId}/send", method = RequestMethod.POST)
-    public ModelAndView changePasswordSent(@PathVariable UUID requestId, @ModelAttribute ("passwordForm") PasswordForm passwordForm,final BindingResult errors) {
-        if (errors.hasErrors()){
+    public ModelAndView changePasswordSent(@PathVariable UUID requestId, @Valid @ModelAttribute ("passwordForm") PasswordForm passwordForm, final BindingResult errors) {
+        if (errors.hasErrors()) {
             return changePassword(requestId, passwordForm);
         }
-        ModelAndView mav = new ModelAndView("redirect:/login");
 
-        if (!userService.isTokenValid(requestId)) {
-            userService.deleteTokenPasswordChange(requestId);
+        if (userService.isTokenAndPasswordValid(passwordForm.getPassword(), passwordForm.getRepeatPassword(), requestId)) {
+            return new ModelAndView("redirect:/login?success=password_changed");
+        } else {
             return new ModelAndView("redirect:/login?error=invalid_token");
         }
-
-        Optional<User> user = userService.findUserByRequestId(requestId);
-        if(user.isEmpty()){
-            return mav;
-        }
-        if(userService.updatePassword(passwordForm.getPassword(), passwordForm.getRepeatPassword(),requestId)) {
-            return new ModelAndView("redirect:/login?success=password_changed");
-        }
-        return mav;
     }
-
-
 }

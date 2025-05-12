@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.session.*;
 import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import org.slf4j.Logger;
@@ -15,48 +16,22 @@ import javax.sql.DataSource;
 import java.time.LocalDate;
 import java.util.*;
 
+
+
 @Repository
 public class SessionDaoImpl implements SessionDao {
 
     private final SimpleJdbcInsert insertSession;
     private final SimpleJdbcInsert joinSession;
     private final JdbcTemplate jdbcTemplate;
-    private final EnumMap<Sports, SportsDatabaseHelper> sportsHelperMap;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionDaoImpl.class);
-
-    private static final RowMapper<SessionDetails> SESSION_DETAILS_MAPPER = ((rs,
-            rowNum) -> new SessionDetails(new Session(
-                    rs.getObject("creator_id", UUID.class),
-                    rs.getString("description"),
-                    rs.getString("location"),
-                    Sports.valueOf(rs.getString("sport")),
-                    rs.getLong("s_id"),
-                    LocalDate.parse(rs.getDate("date_created").toString()),
-                    rs.getShort("max_participants"),
-                    rs.getInt("current_participants"),
-                    rs.getString("group_name"),
-                    rs.getBoolean("is_private")),
-                    new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),
-                            rs.getString("firstname"), rs.getString("lastname"),
-                            rs.getString("u_language"), rs.getLong("image_id"),rs.getBoolean("is_guest"),rs.getBoolean("is_verified"))));
-
-    private static final RowMapper<UUID> USER_SESSION_MAPPER = (rs, rowNum) -> rs.getObject("u_id", UUID.class);
-
-    private static final RowMapper<Long> SESSION_ID_MAPPER = (rs, rowNum) -> rs.getLong("s_id");
-    private int getParticipantCount(long sessionId) {
-        Integer count = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM users_per_session WHERE s_id = ?",
-                new Object[]{sessionId},
-                Integer.class);
-        return count != null ? count : 0;
-    }
-
 
   @Override
   public Optional<SessionDetails> findSessionDetailsById(long s_id) {
       return jdbcTemplate.query("SELECT *, (SELECT COUNT(*) FROM users_per_session ups WHERE ups.s_id = sport_session.s_id) AS current_participants " +
               "FROM sport_session join user_accounts ON sport_session.creator_id = user_accounts.u_id WHERE sport_session.s_id = ? ",
-              new Object[] {s_id}, SESSION_DETAILS_MAPPER).stream().findFirst();
+              new Object[] {s_id}, PersistanceUtils.SESSION_DETAILS_MAPPER).stream().findFirst();
   }
 
  @Override
@@ -88,8 +63,10 @@ public class SessionDaoImpl implements SessionDao {
     public List<SessionDetails> getAllSession() {
         return jdbcTemplate.query(
                 "SELECT * FROM sport_session JOIN user_accounts ON sport_session.creator_id = user_accounts.u_id",
-                SESSION_DETAILS_MAPPER);
+                PersistanceUtils.SESSION_DETAILS_MAPPER);
     }
+
+
 
     @Override
     public int countParticipants(long sessionId) {
@@ -97,6 +74,7 @@ public class SessionDaoImpl implements SessionDao {
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, sessionId);
         return count != null ? count : 0;
     }
+
 
     @Override
     public int countFilteredSessions(String location,
@@ -202,14 +180,14 @@ public class SessionDaoImpl implements SessionDao {
     @Override
     public boolean isUserJoinedInSession(UUID userId, long sessionId) {
         return jdbcTemplate.query("SELECT * FROM users_per_session WHERE u_id = ? AND s_id = ?",
-                new Object[] { userId, sessionId }, USER_SESSION_MAPPER).stream().findFirst().isPresent();
+                new Object[] { userId, sessionId }, PersistanceUtils.USER_SESSION_MAPPER).stream().findFirst().isPresent();
     }
 
-    // Not that sure how mapper works
+
     @Override
     public List<Long> getUserSessionsIDs(UUID userId) {
         return jdbcTemplate.query("SELECT s_id FROM users_per_session WHERE u_id = ?", new Object[] { userId },
-                SESSION_ID_MAPPER);
+                PersistanceUtils.SESSION_ID_MAPPER);
     }
 
     @Override
@@ -220,10 +198,10 @@ public class SessionDaoImpl implements SessionDao {
     }
 
     @Override
-    public User getSessionCreator(long sessionId) {
+    public Optional<User> getSessionCreator(long sessionId) {
         return jdbcTemplate.query("SELECT * FROM user_accounts as u WHERE EXISTS (" +
                 "SELECT * from sport_session as s WHERE u.u_id = s.creator_id AND s.s_id = ? )",
-                new Object[] { sessionId }, PersistanceUtils.USER_MAPPER).stream().findFirst().orElse(null);
+                new Object[] { sessionId }, PersistanceUtils.USER_MAPPER).stream().findFirst();
     }
 
     @Override
@@ -233,14 +211,14 @@ public class SessionDaoImpl implements SessionDao {
     }
 
     @Override
-    public int getSessionMaxPlayers(long sessionId) {
+    public Integer getSessionMaxPlayers(long sessionId) {
         return jdbcTemplate.query("SELECT max_participants FROM sport_session WHERE s_id = ?",
                 new Object[] { sessionId }, (rs, rowNum) -> rs.getInt("max_participants")).stream().findFirst().orElse(0);
     }
 
     @Override
     public List<SessionStats> getSessionStats(long sessionId, Sports sport) {
-        SportsDatabaseHelper helper = sportsHelperMap.get(sport);
+        SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sport);
         String tableName = helper.getSessionStatTableName();
         String sql = String.format("SELECT * FROM %s WHERE s_id = ?", tableName);
 
@@ -250,7 +228,7 @@ public class SessionDaoImpl implements SessionDao {
 
     @Override
     public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport) {
-        SportsDatabaseHelper helper = sportsHelperMap.get(sport);
+        SportsDatabaseHelper helper = SportsDatabaseHelper.forSport(sport);
         String tableName = helper.getSessionStatTableName();
 
         String sql = String.format("SELECT * FROM %s as s join user_accounts as u on s.u_id = u.u_id WHERE s.s_id = ?",
@@ -262,35 +240,6 @@ public class SessionDaoImpl implements SessionDao {
                         helper.getSessionStats().mapRow(rs, rowNum)));
     }
 
-    @Deprecated
-    @Override
-    public List<SessionStats> getSessionFootballStats(long sessionId) {
-        return jdbcTemplate.query("SELECT * FROM sessionfootball_user_stats WHERE s_id = ?", new Object[] { sessionId },
-                PersistanceUtils.SESSION_STATS_MAPPER);
-    }
-
-    @Deprecated
-    @Override
-    public List<UserWithSessionStats<SessionFootballStats>> getSessionFootballStatsWithUser(long sessionId) {
-        return jdbcTemplate.query(
-                "SELECT * FROM sessionfootball_user_stats as s join user_accounts as u on s.u_id = u.u_id WHERE s_id = ?",
-                new Object[] { sessionId }, PersistanceUtils::getSessionFootballStatsWithUser);
-    }
-
-    @Deprecated
-    @Override
-    public List<SessionStats> getSessionTennisStats(long sessionId) {
-        return jdbcTemplate.query("SELECT * FROM sessiontennis_user_stats WHERE s_id = ?", new Object[] { sessionId },
-                PersistanceUtils.SESSION_STATS_MAPPER);
-    }
-
-    @Deprecated
-    @Override
-    public List<UserWithSessionStats<SessionTennisStats>> getSessionTennisStatsWithUser(long sessionId) {
-        return jdbcTemplate.query(
-                "SELECT * FROM sessiontennis_user_stats as s join user_accounts as u on s.u_id = u.u_id WHERE s_id = ?",
-                new Object[] { sessionId }, PersistanceUtils::getSessionTennisStatsWithUser);
-    }
 
     @Autowired
     public SessionDaoImpl(final DataSource dataSource) {
@@ -302,9 +251,10 @@ public class SessionDaoImpl implements SessionDao {
         joinSession = new SimpleJdbcInsert(jdbcTemplate);
         joinSession.withTableName("users_per_session")
                 .usingColumns("u_id", "s_id");
-        sportsHelperMap = PersistanceUtils.getHelperMap();
+
 
     }
+
 
     @Override
     public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate,
@@ -346,13 +296,13 @@ public class SessionDaoImpl implements SessionDao {
             params.add("%" + escapedGroupName + "%");
         }
 
-        // TODO chequear formato fecha (para zafar de CURL)
+
         if (startDate != null && !startDate.trim().isEmpty()) {
             query.append("AND es.scheduled_at::date >= ?::date ");
             params.add(startDate.trim());
         }
 
-        // TODO chequear formato fecha (para zafar de CURL)
+
         if (endDate != null && !endDate.trim().isEmpty()) {
             query.append("AND es.scheduled_at::date <= ?::date ");
             params.add(endDate.trim());
@@ -390,11 +340,12 @@ public class SessionDaoImpl implements SessionDao {
         params.add(page * pageSize);
 
         try {
-            return jdbcTemplate.query(query.toString(), params.toArray(), SESSION_DETAILS_MAPPER);
+            return jdbcTemplate.query(query.toString(), params.toArray(), PersistanceUtils.SESSION_DETAILS_MAPPER);
         } catch (Exception e) {
             return new ArrayList<>();
         }
     }
+
 
     @Override
     public void deleteSession(long sessionId) {
@@ -418,13 +369,20 @@ public class SessionDaoImpl implements SessionDao {
         jdbcTemplate.update("DELETE FROM sport_session WHERE s_id = ?", sessionId);
     }
 
+
     @Override
     public void deleteUserFromSession(UUID userId, long sessionId) {
         jdbcTemplate.update("DELETE FROM users_per_session WHERE u_id = ? AND s_id = ?", userId, sessionId);
-        jdbcTemplate.update("DELETE FROM event_tennis_stats WHERE ev_id IN (SELECT ev_id FROM event_sport WHERE s_id = ?) AND u_id = ?",sessionId,userId);
-        jdbcTemplate.update("DELETE FROM event_futbol_stats WHERE ev_id IN (SELECT ev_id FROM event_sport WHERE s_id = ?)AND u_id = ?",sessionId,userId);
-        jdbcTemplate.update("DELETE FROM session_requests WHERE s_id = ? AND u_id = ?",sessionId,userId);
+//        jdbcTemplate.update("DELETE FROM event_tennis_stats WHERE ev_id IN (SELECT ev_id FROM event_sport WHERE s_id = ? and finished = false) AND u_id = ?",sessionId,userId);
+//        jdbcTemplate.update("DELETE FROM event_futbol_stats WHERE ev_id IN (SELECT ev_id FROM event_sport WHERE s_id = ? and finished = false)AND u_id = ?",sessionId,userId);
+//        jdbcTemplate.update("DELETE FROM session_requests WHERE s_id = ? AND u_id = ?",sessionId,userId);
 
+    }
+
+    @Override
+    public void updateSession(long sessionId, String description, String location, int max_players, String groupName) {
+        jdbcTemplate.update("UPDATE sport_session SET description = ?, location = ?, max_participants = ?, group_name = ? WHERE s_id = ?",
+                description, location, max_players, groupName, sessionId);
     }
 
 }

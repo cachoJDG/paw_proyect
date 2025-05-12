@@ -16,41 +16,70 @@
 
 <div class="group-component">
     <div>
-        <c:if test="${isCreator}">
-            <a href="">
-                <span uk-icon="icon: more-vertical; ratio: 0.8"></span>
-            </a>
-            <div uk-dropdown="mode: click;
-                        offset: 0;
-                        boundary: !.group-component;
-                        pos: top-right;
-                        animation: uk-animation-slide-bottom-small">
-                <ul class="uk-nav uk-dropdown-nav">
-                    <li>
-                        <a href="#delete-group-modal-${sessionId}" uk-toggle>
-                            <span uk-icon="icon: trash; ratio: 0.8"></span>
-                            <spring:message code="group.delete"/>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-
-            <!-- Delete Group Modal -->
-            <div id="delete-group-modal-${sessionId}" uk-modal>
-                <div class="uk-modal-dialog uk-modal-body">
-                    <h2 class="uk-modal-title"><spring:message code="group.delete.confirm"/></h2>
-                    <h5 class="group-delete-warning"><spring:message code="group.delete.warning"/></h5>
-                    <br>
-                    <p class="uk-text-right">
-                        <c:url value='/session/${sessionId}/cancel' var="deleteGroupPath"/>
-                        <form:form action="${deleteGroupPath}" method="delete" class="uk-inline">
-                            <button class="uk-button uk-button-danger group-delete-confirm-button" type="submit"><spring:message code="group.delete.delete"/></button>
-                            <button class="uk-button uk-button-default uk-modal-close" type="button"><spring:message code="group.delete.cancel"/></button>
-                        </form:form>
-                    </p>
+        <c:choose>
+            <c:when test="${isCreator}">
+                <a href="">
+                    <span uk-icon="icon: more-vertical; ratio: 0.8"></span>
+                </a>
+                <div uk-dropdown="mode: click; offset: 0; boundary: !.group-component; pos: top-right; animation: uk-animation-slide-bottom-small">
+                    <ul class="uk-nav uk-dropdown-nav">
+                        <li>
+                            <a href="#delete-group-modal-${sessionId}" uk-toggle>
+                                <span uk-icon="icon: trash; ratio: 0.8"></span>
+                                <spring:message code="group.delete"/>
+                            </a>
+                        </li>
+                    </ul>
                 </div>
-            </div>
-        </c:if>
+
+                <!-- Delete Group Modal -->
+                <div id="delete-group-modal-${sessionId}" uk-modal>
+                    <div class="uk-modal-dialog uk-modal-body">
+                        <h2 class="uk-modal-title"><spring:message code="group.delete.confirm"/></h2>
+                        <h5 class="group-delete-warning"><spring:message code="group.delete.warning"/></h5>
+                        <br>
+                        <p class="uk-text-right">
+                            <c:url value='/session/${sessionId}/cancel' var="deleteGroupPath"/>
+                            <form:form action="${deleteGroupPath}" method="delete" class="uk-inline">
+                                <button class="uk-button uk-button-danger group-delete-confirm-button" type="submit"><spring:message code="group.delete.delete"/></button>
+                                <button class="uk-button uk-button-default uk-modal-close" type="button"><spring:message code="group.delete.cancel"/></button>
+                            </form:form>
+                        </p>
+                    </div>
+                </div>
+            </c:when>
+            <c:when test="${isUserInSession && !isCreator}">
+                <a href="">
+                    <span uk-icon="icon: more-vertical; ratio: 0.8"></span>
+                </a>
+                <div uk-dropdown="mode: click; offset: 0; boundary: !.group-component; pos: top-right; animation: uk-animation-slide-bottom-small">
+                    <ul class="uk-nav uk-dropdown-nav">
+                        <li>
+                            <a href="#exit-group-modal-${sessionId}" uk-toggle>
+                                <span uk-icon="icon: sign-out; ratio: 0.8"></span>
+                                <spring:message code="group.exit"/>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Exit Group Modal -->
+                <div id="exit-group-modal-${sessionId}" uk-modal>
+                    <div class="uk-modal-dialog uk-modal-body">
+                        <h2 class="uk-modal-title"><spring:message code="group.exit.confirm" text="Exit Group?"/></h2>
+                        <p><spring:message code="group.exit.warning"/></p>
+                        <br>
+                        <p class="uk-text-right">
+                            <c:url value='/session/${sessionId}/exit' var="exitGroupPath"/>
+                            <form:form action="${exitGroupPath}" method="post" class="uk-inline">
+                                <button class="uk-button uk-button-danger" type="submit"><spring:message code="group.exit.confirm"/></button>
+                                <button class="uk-button uk-button-default uk-modal-close" type="button"><spring:message code="group.exit.cancel"/></button>
+                            </form:form>
+                        </p>
+                    </div>
+                </div>
+            </c:when>
+        </c:choose>
     </div>
 
     <c:if test="${sport eq 'FOOTBALL'}">

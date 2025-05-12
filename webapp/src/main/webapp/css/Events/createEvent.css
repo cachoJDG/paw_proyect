@@ -34,6 +34,10 @@
     outline: none;
 }
 
+.uk-select-correction{
+    padding-left: 40px !important;
+}
+
 .uk-button:hover {
     background-color: #274690 !important;
     color: white!important;
@@ -48,7 +52,6 @@
 /* Estilo para el input datetime-local */
 input[type="datetime-local"] {
     color: #333;
-    font-family: 'Poppins', sans-serif;
 }
 
 /* Estilo para el título */

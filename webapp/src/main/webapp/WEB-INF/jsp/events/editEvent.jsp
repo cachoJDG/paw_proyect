@@ -12,7 +12,6 @@
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css"/>
     <jsp:include page="/WEB-INF/fragments/head.jsp"/>
-    <!-- UIkit JS -->
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 
@@ -30,7 +29,6 @@
         <c:url value="/session/${sessionId}/events/${eventId}/edit" var="postPath" />
         <form:form modelAttribute="eventCreateForm" action="${postPath}" method="post" onsubmit="disableSubmitButton(this);" class="uk-form-stacked">
 
-            <!-- Location -->
             <div class="uk-margin">
                 <form:label path="location" cssClass="uk-form-label">
                     <spring:message code="event.create.form.location" />
@@ -45,7 +43,6 @@
                 </div>
             </div>
 
-            <!-- Date and Time -->
             <div class="uk-margin">
                 <form:label path="scheduledAt" cssClass="uk-form-label">
                     <spring:message code="event.create.form.date" />
@@ -58,7 +55,6 @@
                 </div>
             </div>
 
-            <!-- Participants -->
             <div class="uk-margin">
                 <c:choose>
                 <c:when test="${sport == 'FOOTBALL'}">
@@ -79,14 +75,13 @@
                         </form:label>
                         <form:select path="max_participants" cssClass="uk-select">
                             <form:option value="2"><spring:message code="event.create.form.tennis_singles" /></form:option>
-                            <form:option value="4">spring:message code="event.create.form.tennis_doubles" /></form:option>
+                            <form:option value="4"><spring:message code="event.create.form.tennis_doubles" /></form:option>
                         </form:select>
                         <form:errors path="max_participants" cssClass="uk-text-danger uk-text-small" element="p" />
                     </c:otherwise>
                 </c:choose>
             </div>
 
-            <!-- Submit -->
             <div class="uk-margin uk-text-center">
                 <button type="submit" class="uk-button primary-color on-primary-color uk-button-large uk-border-pill">
                     <span uk-icon="icon: plus-circle" class="uk-margin-small-right"></span>
@@ -97,51 +92,7 @@
     </div>
 </div>
 
-<script>
-    function disableSubmitButton(form) {
-        const submitButton = form.querySelector('button[type="submit"]');
-        if (submitButton) {
-            submitButton.disabled = true;
-            submitButton.classList.add('uk-disabled');
-        }
-        return true;
-    }
-
-    document.addEventListener('DOMContentLoaded', function() {
-        const dateInput = document.querySelector('input[name="scheduledAt"]');
-
-            const maxPlayersInput = document.querySelector('input[name="max_participants"]');
-            document.querySelector('form').addEventListener('submit', function() {
-                if (!maxPlayersInput.value || maxPlayersInput.value.trim() === '') {
-                    maxPlayersInput.value = '0';
-                }
-            })
-        dateInput.addEventListener('change', () => {
-            const date = new Date(dateInput.value);
-
-            if (!isNaN(date.getTime())) {
-                let minutes = date.getMinutes();
-                let remainder = minutes % 10;
-
-                if (remainder !== 0) {
-                    if (remainder < 5) {
-                        minutes -= remainder;
-                    } else {
-                        minutes += (10 - remainder);
-                    }
-
-                    date.setMinutes(minutes);
-                    date.setSeconds(0);
-                    date.setMilliseconds(0);
-
-                    const offsetMinutes = date.getTimezoneOffset();
-                    date.setMinutes(date.getMinutes() - offsetMinutes);
-                    const iso = date.toISOString().slice(0, 16);
-                    dateInput.value = iso;
-                }
-            }
-        });
-    });
+<script src="${pageContext.request.contextPath}/js/events/editEvent.js">
 </script>
 </body>
 </html>

@@ -14,14 +14,14 @@ public interface MailService {
         void sendNewEventEmail(String to, String groupName, String eventLocation, Timestamp eventDate, int maxPlayers,
                         Long sessionId, Locale locale);
 
-        void sendEventStatsEmail(String to, String eventLocation, int totalParticipants, Long sessionId, Locale locale);
+        void sendEventStatsEmail(String to, String eventLocation, Timestamp eventDate, int totalParticipants, Long sessionId, Long eventId, Locale locale);
 
         void sendPasswordChangeEmail(String to, Locale locale);
 
         void sendPasswordResetEmail(String to, UUID requestId, Locale locale);
 
         void sendExistingUserInvitationEmail(String to, String creatorName, String groupName,
-                        String sport, String location, int maxPlayers, Long sessionId, Locale locale);
+                        String sport, String location, int maxPlayers, Long sessionId, UUID userId, Locale locale);
 
         void sendNewUserInvitationEmail(String to, String creatorName, String groupName, UUID userId, Long sessionId, Locale locale);
 
@@ -32,6 +32,13 @@ public interface MailService {
                         Locale locale);
 
         void sendEditedEventEmail(String to, String groupName, String location, Timestamp eventDate,
-                        int maxPlayers, String creator, Locale locale);
+                        int maxPlayers, String creator, Long sessionId, Locale locale);
+
+        void sendSessionRequestEmail(String to, String groupName, String user, Long sessionId, Locale locale);
+
+        void sendAcceptedRequestEmail(String to, String groupName, String creator, String sport, String location,
+                                      int maxPlayers, Long sessionId, Locale locale);
+
+        void sendRejectedRequestEmail(String to, String groupName, String creator, Locale locale);
 
 }

@@ -1,9 +1,14 @@
 package ar.edu.itba.paw.webapp.auth;
 
+import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.webapp.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @Component
@@ -11,23 +16,48 @@ public class AccessHelper {
 
 
     private final SessionService sessionService;
+    private final EventsService eventsService;
 
     @Autowired
-    public AccessHelper(SessionService sessionService) {
+    public AccessHelper(SessionService sessionService, EventsService eventsService) {
         this.sessionService = sessionService;
+        this.eventsService = eventsService;
     }
 
-    public boolean isSessionCreator(UUID userId, long sessionId) {
-        return sessionService.getSessionCreator(sessionId).getU_id().equals(userId);
+    public boolean isSessionCreator(long sessionId) {
+        Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
+        return user.filter(pawAuthUser -> isSessionCreator(pawAuthUser, sessionId)).isPresent();
+    }
+    public boolean isSessionCreator(PawAuthUser user, long sessionId) {
+        return sessionService.getSessionCreator(sessionId).getuId().equals(user.getU_id());
     }
 
-    public boolean canAccessSession(UUID userId,long sessionId) {
-        if(isSessionCreator(userId, sessionId)) {
+    public boolean isNotCreator(long sessionId) {
+        return !isSessionCreator(sessionId);
+    }
+
+    public boolean canSubmitStats(long eventId, long sessionId) {
+        if(!isSessionCreator(sessionId)) {
+            return false;
+        }
+        return eventsService.isValidEvent(eventId, sessionId);
+    }
+
+    public boolean isYourId(UUID userId){
+        Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
+        return user.filter(pawAuthUser -> pawAuthUser.getU_id().equals(userId)).isPresent();
+    }
+
+    public boolean canAccessSession(long sessionId) {
+        Optional<Session> s = sessionService.findByIdOptional(sessionId);
+
+        /// SI la session no existe, te dejo pasar y va a tirar un 404 o el service te va a tirar una excepcion controlada
+        /// pero no creo que sea responsabilidad de spring security manejar eso
+        if(s.isEmpty() || !s.get().getIsPrivate()){
             return true;
         }
-        if(sessionService.findSessionById(sessionId).get().getIsPrivate()) {
-            return sessionService.isUserJoinedInSession(userId, sessionId);
-        }
-        return true;
+
+        Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
+        return user.filter(pawAuthUser -> sessionService.isUserJoinedInSession(pawAuthUser.getU_id(), sessionId)).isPresent();
     }
 }

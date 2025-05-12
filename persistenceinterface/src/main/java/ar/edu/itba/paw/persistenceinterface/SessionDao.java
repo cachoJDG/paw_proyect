@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistenceinterface;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.session.*;
 
 import java.util.List;
 import java.util.Optional;
@@ -19,11 +20,11 @@ public interface SessionDao {
 
     int countFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup,String sport,  boolean myGroup,boolean isPrivate);
 
-    User getSessionCreator(long sessionId);
+    Optional<User> getSessionCreator(long sessionId);
 
     String getSessionSport(long sessionId);
 
-    int getSessionMaxPlayers(long sessionId);
+    Integer getSessionMaxPlayers(long sessionId);
 
     boolean joinSession(UUID userId, long sessionId);
 
@@ -34,27 +35,19 @@ public interface SessionDao {
     List<User> getSesionParticipants(long sessionId);
 
 
-
-//    List<SessionStats> getFootballSessionStats(long sessionId);
-//
-//    List<UserWithSessionStats> getFootballSessionStatsWithUser(long sessionId);
-
     List<SessionStats> getSessionStats(long sessionId, Sports sport);
 
     List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport);
 
-    List<SessionStats> getSessionFootballStats(long sessionId);
 
-    List<UserWithSessionStats<SessionFootballStats>> getSessionFootballStatsWithUser(long sessionId);
 
-    List<SessionStats> getSessionTennisStats(long sessionId);
-
-    List<UserWithSessionStats<SessionTennisStats>> getSessionTennisStatsWithUser(long sessionId);
 
     List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate, String sport,int page, int pagesize);
 
     void deleteSession(long sessionId);
 
     void deleteUserFromSession(UUID userId, long sessionId);
+
+    void updateSession(long sessionId, String description, String location, int max_players, String groupName);
 
 }

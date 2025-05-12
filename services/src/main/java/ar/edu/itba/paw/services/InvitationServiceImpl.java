@@ -4,13 +4,15 @@ import ar.edu.itba.paw.interfaces.InvitationService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.models.Session;
+import ar.edu.itba.paw.interfaces.exceptions.*;
+import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
+import ar.edu.itba.paw.persistenceinterface.RequestsDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Locale;
 import java.util.Optional;
@@ -24,87 +26,121 @@ public class InvitationServiceImpl implements InvitationService {
     private final UserService userService;
     private final SessionService sessionService;
     private final MailService mailService;
+    private final RequestsDao requestsDao;
 
     @Autowired
     public InvitationServiceImpl(UserService userService,
-            SessionService sessionService,
-            MailService mailService) {
+                                 SessionService sessionService,
+                                 MailService mailService, RequestsDao requestsDao) {
         this.userService = userService;
         this.sessionService = sessionService;
         this.mailService = mailService;
+        this.requestsDao = requestsDao;
     }
 
-    @Override
-    public boolean inviteNewUser(long sessionId, String email) {
 
-        int maxPlayers = sessionService.getSessionMaxPlayers(sessionId);
-        int currentPlayers = sessionService.countParticipants(sessionId);
+    @Override
+    @Transactional
+    public void inviteNewUser(long sessionId, String email) {
+
+        Session s = sessionService.findSessionById(sessionId);
+
+        int maxPlayers = s.getMaxPlayers();
+        int currentPlayers = s.getCurrentPlayers();
         if (currentPlayers >= maxPlayers) {
-            throw new SessionFullException("The Session Is Full");
+            throw new SessionFullException("The Session is already full");
         }
 
         // Datos comunes
         User sessionCreator = sessionService.getSessionCreator(sessionId);
         String sessionCreatorEmail = sessionCreator.getMail();
-        String groupName = sessionService.findSessionById(sessionId)
-                .map(Session::getGroupName)
-                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
-        String sport = sessionService.getSessionSport(sessionId);
-        String location = sessionService.findSessionById(sessionId)
-                .map(Session::getLocation)
-                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
-
+        String groupName = s.getGroupName();
+        String sport = s.getSport().toString();
+        String location = s.getLocation();
         // 1) Intentamos cargar el usuario si existe
-        Optional<User> maybeUser = userService.findUserByUsername(email);
-
-        // 2) Usuario NO existe → lo creamos como guest
+        Optional<User> maybeUser = userService.findByUsernameOptional(email);
         // 2) Usuario NO existe → lo creamos como guest
         if (maybeUser.isEmpty()) {
-            Optional<User> newUserOpt = userService.createInvitedUser(email);
-            if (newUserOpt.isPresent()) {
-                User u = newUserOpt.get();
-                boolean added = sessionService.joinSessionByEmail(email, sessionId);
-                if (added) {
-                    LOGGER.info("Usuario {} agregado a la sesión: {}", u.getU_id(), sessionId);
-                    // Mail de invitación para completar registro
-                    Locale locale = Locale.forLanguageTag("en"); // o tu lógica de idioma
-                    UUID userId = u.getU_id();
-                    mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, userId, sessionId, locale);
-                    return true;
-                } else {
-                    LOGGER.warn("No se pudo agregar al usuario {} a la sesión: {}", u.getU_id(), sessionId);
-                    return false;
-                }
-            }
-        }
-
-        // User user = maybeUser.get();
-        User user = maybeUser.orElseThrow(() -> new IllegalStateException("User not found"));
-
-        // 3) Usuario existe y es guest → lo unimos, enviamos mismo mail de “nuevo”
-        if (userService.findGuestByMail(email).isPresent()) {
+            User newUser = userService.createInvitedUser(email);
             boolean added = sessionService.joinSessionByEmail(email, sessionId);
             if (added) {
-                LOGGER.info("Guest {} agregado a la sesión {}", user.getU_id(), sessionId);
-                Locale locale = Locale.forLanguageTag("en");
-                UUID userId = user.getU_id();
-                mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, userId, sessionId, locale);
-                return true;
+                LOGGER.info("User {} added to session: {}", newUser.getuId(), sessionId);
+                UUID userId = newUser.getuId();
+                String userLanguage = userService.getLanguage(userId);
+                sendInvitationEmailToNewUser(email, sessionCreatorEmail, groupName, userId, sessionId, userLanguage);
+                return;
             } else {
-                LOGGER.warn("No se pudo agregar al guest {} a la sesión {}", user.getU_id(), sessionId);
-                return false;
+                LOGGER.warn("Could not add user: {} to the session: {}", newUser.getuId(), sessionId);
             }
         }
 
-        if (sessionService.isUserJoinedInSession(user.getU_id(), sessionId)) {
-            return false;
+        User user = maybeUser.orElseThrow(() -> new UserNotFoundException("USER NOT FOUND" + email));
+
+        // 3) Usuario existe y es guest → lo unimos, enviamos mismo mail de "nuevo"
+        if (user.isGuest()) {
+            boolean added = sessionService.joinSessionByEmail(email, sessionId);
+            if (added) {
+                LOGGER.info("Guest {} added to session: {}", user.getuId(), sessionId);
+                UUID userId = user.getuId();
+                String userLanguage = userService.getLanguage(userId);
+                sendInvitationEmailToNewUser(email, sessionCreatorEmail, groupName, userId, sessionId, userLanguage);
+            } else {
+                LOGGER.warn("Couldn't add guest: {} to session: {}", user.getuId(), sessionId);
+            }
+            return;
         }
 
-        String userLanguage = userService.getLanguage(user.getU_id());
+        if (sessionService.isUserJoinedInSession(user.getuId(), sessionId)) {
+            throw new UserAlreadyInSessionException("This user is already in your group");
+        }
+        createInvitation(sessionId,user.getuId());
+
+        // 4) Usuario existe y es esta registrado → lo unimos, enviamos mail de
+        // "existentUser"
+        String userLanguage = userService.getLanguage(user.getuId());
+        UUID userId = user.getuId();
+        sendInvitationEmailToExistingUser(email, sessionCreatorEmail, groupName, sport, location, maxPlayers, sessionId, userId, userLanguage);
+    }
+
+    private void sendInvitationEmailToNewUser(String email, String creatorEmail, String groupName, UUID userId,
+                                              long sessionId, String userLanguage) {
         Locale locale = Locale.forLanguageTag(userLanguage);
-        mailService.sendExistingUserInvitationEmail(
-                email, sessionCreatorEmail, groupName, sport, location, maxPlayers, sessionId, locale);
-        return true;
+        try {
+        mailService.sendNewUserInvitationEmail(email, creatorEmail, groupName, userId, sessionId, locale);
+        } catch (Exception e) {
+            LOGGER.error("Failed to send invitation email to new user {}: {}. Retrying one more time.", email, e.getMessage());
+            mailService.sendNewUserInvitationEmail(email, creatorEmail, groupName, userId, sessionId, locale);
+        }
+    }
+
+    private void sendInvitationEmailToExistingUser(String email, String creatorEmail, String groupName, String sport,
+                                                   String location, int maxPlayers, long sessionId, UUID userId, String userLanguage) {
+        Locale locale = Locale.forLanguageTag(userLanguage);
+        try {
+            mailService.sendExistingUserInvitationEmail(email, creatorEmail, groupName, sport, location, maxPlayers, sessionId, userId, locale);
+        } catch (Exception e) {
+            LOGGER.error("Failed to send invitation email to existing user {}: {}. Retrying one more time.", email, e.getMessage());
+            mailService.sendExistingUserInvitationEmail(email, creatorEmail, groupName, sport, location, maxPlayers, sessionId, userId, locale);
+        }
+    }
+
+    @Override
+    public void createInvitation(long sessionId, UUID uuid) {
+        if(requestsDao.createInvitation(sessionId, uuid)) {
+            LOGGER.info("Invitation created for user {} in session {}", uuid, sessionId);
+        } else {
+            LOGGER.warn("Failed to create invitation for user {} in session {}", uuid, sessionId);
+            throw new SessionNotFoundException("SESSION NOT FOUND");
+        }
+    }
+
+    @Override
+    public void acceptInvitation(long sessionId, UUID uuid) {
+        if(!requestsDao.acceptInvitation(sessionId, uuid)){
+            LOGGER.warn("Failed to accept invitation for user {} in session {}", uuid, sessionId);
+            throw new SessionRequestNotExistsException("INVITATION NOT FOUND");
+        }
+        sessionService.joinSession(uuid,sessionId);
     }
 
 }

@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.interfaces;
 
 public interface SchedulingService {
-    public void finishEvents();
+     void finishEvents();
 
-    public void deleteOldMailRequests();
+    void deleteOldMailRequests();
 }

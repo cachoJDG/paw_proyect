@@ -1,40 +1,14 @@
-document.addEventListener("DOMContentLoaded", function () {
-    const modal = document.getElementById(`infoModal-${sessionId}`);
-    const openModalBtn = document.getElementById(`seeDetails-${sessionId}`);
-
-    if (!modal) {
-        console.error(`Modal with id 'infoModal-${sessionId}' not found in the DOM.`);
-        return;
+function disableSubmitButton(form) {
+    const submitButton = form.querySelector('button[type="submit"]');
+    if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.classList.add('uk-disabled');
     }
-
-    const closeModalBtn = modal.querySelector(`.close-btn-${sessionId}`);
-    if (!closeModalBtn) {
-        console.error(`Close button with class 'close-btn-${sessionId}' not found in the modal.`);
-        return;
-    }
-
-    if (!openModalBtn) {
-        console.error(`Open button with id 'seeDetails-${sessionId}' not found in the DOM.`);
-        return;
-    }
-
-    openModalBtn.addEventListener("click", function () {
-        modal.style.display = "block";
-    });
-
-    closeModalBtn.addEventListener("click", function () {
-        modal.style.display = "none";
-    });
-
-    window.addEventListener("click", function (event) {
-        if (event.target === modal) {
-            modal.style.display = "none";
-        }
-    });
-});
+    return true;
+}
 
 // Función para cerrar automáticamente la alerta después de unos segundos
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     const editBtn = document.getElementById('editUsersBtn');
     if (editBtn) {
         editBtn.addEventListener('click', function () {
@@ -46,12 +20,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const alertElement = document.getElementById('error-alert');
     if (alertElement) {
-        setTimeout(function() {
+        setTimeout(function () {
             UIkit.alert(alertElement).close();
         }, 2000); // La alerta se cerrará después de 3 segundos (3000ms)
     }
     document.querySelectorAll('.remove-user-btn').forEach(button => {
-        button.addEventListener('click', function() {
+        button.addEventListener('click', function () {
             // Get user email and userId from the button's data attributes
             const userEmail = button.dataset.email;
             const userId = button.dataset.userid;
@@ -63,11 +37,50 @@ document.addEventListener('DOMContentLoaded', function() {
             document.getElementById('userIdToRemove').value = userId;
 
             // Update the form action dynamically to match the correct URL
-            const actionUrl = `/session/${sessionId}/removeUser`;  // Update if needed
+            const actionUrl = contextPath + `/session/${sessionId}/removeUser`;  // Update if needed
             document.getElementById('removeUserForm').action = actionUrl;
 
             // Open the modal
             UIkit.modal('#removeUserModal').show();
+        });
+    });
+
+    // Add event listener to the remove user form
+    const removeUserForm = document.getElementById('removeUserForm');
+    if (removeUserForm) {
+        removeUserForm.addEventListener('submit', function () {
+            disableSubmitButton(this);
+        });
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    // Attach to all duplicate modals
+    document.querySelectorAll('[id^="duplicate-modal-"]').forEach(function (modal) {
+        const dateInput = modal.querySelector('input[name="scheduledAt"]');
+        dateInput.addEventListener('change', () => {
+            const date = new Date(dateInput.value);
+
+            if (!isNaN(date.getTime())) {
+                let minutes = date.getMinutes();
+                let remainder = minutes % 10;
+
+                if (remainder !== 0) {
+                    if (remainder < 5) {
+                        minutes -= remainder;
+                    } else {
+                        minutes += (10 - remainder);
+                    }
+
+                    date.setMinutes(minutes);
+                    date.setSeconds(0);
+                    date.setMilliseconds(0);
+
+                    const offsetMinutes = date.getTimezoneOffset();
+                    date.setMinutes(date.getMinutes() - offsetMinutes);
+                    dateInput.value = date.toISOString().slice(0, 16);
+                }
+            }
         });
     });
 });
