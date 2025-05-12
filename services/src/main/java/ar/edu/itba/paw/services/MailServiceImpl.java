@@ -28,29 +28,26 @@ import java.util.UUID;
 @Service
 public class MailServiceImpl implements MailService {
 
-        /// TODO NICO es mejor que el autoWired este en el constructor,
-        /// pero no se que hacer con ese loadEmailCss
-
-        @Autowired
-        private JavaMailSender mailSender;
-
-        @Autowired
-        private TemplateEngine templateEngine;
-
-        @Autowired
-        private MessageSource messageSource;
-
-        @Value("${spring.mail.username}")
-        private String senderEmail;
-
-        @Value("${app.base-url:http://localhost:8080}")
-        private String baseUrl;
-
+        private final JavaMailSender mailSender;
+        private final TemplateEngine templateEngine;
+        private final MessageSource messageSource;
+        private final String senderEmail;
+        private final String baseUrl;
         private String emailCss;
 
         private static final Logger LOGGER = LoggerFactory.getLogger(MailServiceImpl.class);
 
-        @Autowired
+        public MailServiceImpl(JavaMailSender mailSender, TemplateEngine templateEngine, MessageSource messageSource,
+                               @Value("${spring.mail.username}") String senderEmail,
+                               @Value("${app.base-url:http://localhost:8080}") String baseUrl) {
+                this.mailSender = mailSender;
+                this.templateEngine = templateEngine;
+                this.messageSource = messageSource;
+                this.senderEmail = senderEmail;
+                this.baseUrl = baseUrl;
+                loadEmailCss();
+        }
+
         private void loadEmailCss() {
                 try {
                         ClassPathResource resource = new ClassPathResource("css/email.css");
