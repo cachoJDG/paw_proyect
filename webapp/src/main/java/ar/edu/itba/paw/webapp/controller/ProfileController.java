@@ -32,7 +32,6 @@ public class ProfileController {
     private static final String DEFAULT_PAGE_PARAM = "1";
 
 
-
     private final UserService userService;
     private final EventsService eventsService;
     private static final Logger LOGGER = LoggerFactory.getLogger(ProfileController.class);
@@ -55,7 +54,6 @@ public class ProfileController {
             @ModelAttribute("passForm") PasswordForm pwdForm) {
         User user = userService.findUserById(id);
 
-
         pageSize = Math.min(pageSize, DEFAULT_PAGE_SIZE);
 
         ModelAndView mav = new ModelAndView("profile");
@@ -65,8 +63,6 @@ public class ProfileController {
         detailsForm.setFirstName(user.getFirstName());
         detailsForm.setLastName(user.getLastName());
         detailsForm.setLanguage(user.getuLanguage());
-
-
 
 
         mav.addObject("FootballEvents",userService.getFootballStatsByUserId(id).orElse(null));
@@ -104,7 +100,6 @@ public class ProfileController {
             return mav;
         }
 
-
         userService.updatePassword(id, form.getPassword());
 
         return new ModelAndView("redirect:/profile/" + id);
@@ -130,10 +125,14 @@ public class ProfileController {
 
         if (form.getLanguage() != null) {
             Locale newLocale = Locale.forLanguageTag(form.getLanguage());
-            LocaleContextHolder.setLocale(newLocale);
-            request.getSession().setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, newLocale);
+            changeUserLocale(newLocale, request);
         }
 
         return new ModelAndView("redirect:/profile/" + id);
+    }
+
+    private void changeUserLocale(Locale newLocale, HttpServletRequest request) {
+        LocaleContextHolder.setLocale(newLocale);
+        request.getSession().setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, newLocale);
     }
 }
