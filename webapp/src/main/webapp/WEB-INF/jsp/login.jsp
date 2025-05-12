@@ -98,6 +98,9 @@
                             <form id="resendForm" action="${pageContext.request.contextPath}/verify/email/send" method="post" style="display:none;">
                                 <input type="hidden" name="email" value="${email}"/>
                             </form>
+                            <a href="#" onclick="document.getElementById('resendForm').submit(); return false;">
+                                <spring:message code="login.form.loginError.isNotVerified.resend"/> <c:out value="${email}"/>
+                            </a>
                         </div>
                     </c:when>
                     <c:when test="${error =='invalid_token'}">
