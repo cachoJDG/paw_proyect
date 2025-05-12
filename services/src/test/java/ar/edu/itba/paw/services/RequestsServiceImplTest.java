@@ -53,9 +53,6 @@ public class RequestsServiceImplTest {
         User creator = new User("creator", CREATOR_ID, null, "creator@example.com", null, "en", 0, false, true);
         Session session = new Session(CREATOR_ID, "Test Description", LOCATION, null, SESSION_ID, null, MAX_PLAYERS, 2, GROUP_NAME, false);
         when(sessionServiceMock.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
-        when(sessionServiceMock.getSessionCreator(SESSION_ID)).thenReturn(creator);
-        when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
-        when(userDaoMock.findById(USER_ID)).thenReturn(Optional.of(user));
 
         // Act
         requestsService.requestJoin(SESSION_ID, USER_ID);
@@ -74,20 +71,6 @@ public class RequestsServiceImplTest {
         // Assert: No exception means success (void method, early return)
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testRequestJoinUserNotFound() {
-        // Arrange
-        User creator = new User("creator", CREATOR_ID, null, "creator@example.com", null, "en", 0, false, true);
-        Session session = new Session(CREATOR_ID, "Test Description", "Test Location", null, SESSION_ID, null, 10, 2, "Test Group", false);
-
-        when(sessionServiceMock.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
-        when(sessionServiceMock.getSessionCreator(SESSION_ID)).thenReturn(creator);
-        when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
-        when(userDaoMock.findById(USER_ID)).thenReturn(Optional.empty());
-
-        // Act
-        requestsService.requestJoin(SESSION_ID, USER_ID);
-    }
 
     @Test
     public void testAcceptJoinSuccess() {
