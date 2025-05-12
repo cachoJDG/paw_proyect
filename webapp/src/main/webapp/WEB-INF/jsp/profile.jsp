@@ -23,26 +23,6 @@
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
-    <style>
-        /* Anular estilos conflictivos de profile.css */
-        header.site-header {
-            display: block !important;
-            padding: 1rem 0 !important;
-        }
-
-        .header-content {
-            display: flex !important;
-            justify-content: space-between !important;
-            align-items: center !important;
-            padding: 0 2rem !important;
-        }
-
-        .uk-margin-auto {
-            margin: 0 auto !important;
-        }
-    </style>
-
-
 </head>
 <body <c:if test="${openPasswordModal != null && openPasswordModal}">data-open-password-modal="true"</c:if>>
 
