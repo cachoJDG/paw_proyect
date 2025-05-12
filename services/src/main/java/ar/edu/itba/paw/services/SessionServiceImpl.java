@@ -59,7 +59,6 @@ public class SessionServiceImpl implements SessionService {
     }
 
 
-
     @Override
     @Transactional(readOnly = true)
     public Session findSessionById(long id) {
@@ -84,8 +83,11 @@ public class SessionServiceImpl implements SessionService {
         String groupName = session.getGroupName();
         String location = session.getLocation();
         String newMemberMail = newMember.getMail();
-
-        mailService.sendNewMemberEmail(sessionCreatorMail, newMemberMail, groupName, location, sessionId, locale);
+        try {
+            mailService.sendNewMemberEmail(sessionCreatorMail, newMemberMail, groupName, location, sessionId, locale);
+        } catch (Exception e) {
+            LOGGER.error("Error sending email to session creator: {}", e.getMessage());
+        }
     }
 
     @Override
@@ -227,7 +229,11 @@ public class SessionServiceImpl implements SessionService {
 
         String userLanguage = userDao.getLanguage(userId);
         Locale locale = Locale.forLanguageTag(userLanguage);
-        mailService.sendKickedOutEmail(kickedMember, groupCreator, groupName, location, locale);
+        try {
+            mailService.sendKickedOutEmail(kickedMember, groupCreator, groupName, location, locale);
+        } catch (Exception e) {
+            LOGGER.error("Error sending email to kicked member: {}", e.getMessage());
+        }
     }
 
     @Override
