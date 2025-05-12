@@ -42,7 +42,7 @@ public class SessionController {
     @RequestMapping(method = RequestMethod.GET)
     public ModelAndView allSessions(@Valid @ModelAttribute("filterForm") final FilterForm filterForm,
                                     BindingResult bindingResult,
-                                    @ModelAttribute("loggedUser")final User loggedUser ) {
+                                    @ModelAttribute("loggedUser")final User loggedUser) {
 
         final ModelAndView mav = new ModelAndView("session/allSessions");
         mav.addObject("filterForm", filterForm);

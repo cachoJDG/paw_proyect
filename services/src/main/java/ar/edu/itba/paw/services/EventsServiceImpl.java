@@ -107,9 +107,13 @@ public class EventsServiceImpl implements EventsService {
         for (User competitor : competitors) {
             String userLanguage = userService.getLanguage(competitor.getuId());
             Locale locale = Locale.forLanguageTag(userLanguage);
-
-            mailService.sendNewEventEmail(competitor.getMail(), groupName, eventLocation,
+            String competitorEmail = competitor.getMail();
+            try {
+                mailService.sendNewEventEmail(competitorEmail, groupName, eventLocation,
                     eventDate, maxAttendees, sessionId, locale);
+            } catch (Exception ex) {
+                LOGGER.error("Failed to send created event email to user: {}.", competitorEmail);
+            }
         }
         Events e = eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner,0).orElseThrow();
         addUserToEvent(e.getEvId(),sessionId,creator);
@@ -417,8 +421,6 @@ public class EventsServiceImpl implements EventsService {
     }
 
 
-
-
     @Override
     @Transactional
     public void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId) {
@@ -432,9 +434,12 @@ public class EventsServiceImpl implements EventsService {
             String userLanguage = userService.getLanguage(competitor.getuId());
             Locale locale = Locale.forLanguageTag(userLanguage);
             String competitorMail = competitor.getMail();
-
+            try {
             mailService.sendNewEventEmail(competitorMail, groupName, e.getLocation(),
                     scheduledAtAsTimestamp, e.getMaxParticipants(), sessionId, locale);
+            } catch (Exception ex) {
+                LOGGER.error("Failed to send duplicated event email to user {}.", competitorMail);
+            }
         }
 
         addUserToEvent(newEvent.getEvId(),sessionId,userId);
@@ -458,7 +463,12 @@ public class EventsServiceImpl implements EventsService {
 
             String userLanguage = userService.getLanguage(competitor.getuId());
             Locale locale = Locale.forLanguageTag(userLanguage);
-            mailService.sendEditedEventEmail(competitorEmail, groupName, location, scheduledAtAsTimestamp, maxParticipants, creator, locale);
+            try {
+                mailService.sendEditedEventEmail(competitorEmail, groupName, location, scheduledAtAsTimestamp,
+                        maxParticipants, creator, sessionId, locale);
+            } catch (Exception ex) {
+                LOGGER.error("Failed to send edited event email to user: {}.", competitorEmail);
+            }
         }
 
         LOGGER.info("EDITING EVENT WITH ID {}", eventId);
@@ -483,7 +493,11 @@ public class EventsServiceImpl implements EventsService {
 
             String userLanguage = userService.getLanguage(competitor.getuId());
             Locale locale = Locale.forLanguageTag(userLanguage);
-            mailService.sendCanceledEventEmail(competitorEmail, groupName, eventLocation, eventDate, sessionId, locale);
+            try {
+                mailService.sendCanceledEventEmail(competitorEmail, groupName, eventLocation, eventDate, sessionId, locale);
+            } catch (Exception ex) {
+                LOGGER.error("Failed to send canceled event email to user: {}.", competitorEmail);
+            }
         }
 
         LOGGER.info("DELETING EVENT WITH ID {}", eventId);
@@ -506,8 +520,6 @@ public class EventsServiceImpl implements EventsService {
         else{
             eventsDao.finishEvent(sessionId,eventId);
         }
-
     }
-
 
 }

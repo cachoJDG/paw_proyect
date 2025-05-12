@@ -18,7 +18,6 @@
     <link rel="stylesheet" href="<c:url value='/css/invite-users.css'/>" />
     <link rel="stylesheet" href="<c:url value='/css/Utils/Components/buttons.css'/>" />
 
-                        <!-- UIkit CSS -->
                         <link rel="stylesheet"
                             href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
                     </head>
@@ -51,7 +50,6 @@
                                 </div>
                             </c:if>
 
-    <!-- NEW USER -->
     <c:url var="inviteNewUrl" value="/session/${sessionId}/invite/new/" />
     <form:form action="${inviteNewUrl}"
                method="POST"
@@ -78,7 +76,6 @@
                             </form:form>
                         </div>
 
-                        <!-- UIkit JS -->
                         <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
                         <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
                         <script src="<c:url value='/js/inviteUsers.js'/>"></script>

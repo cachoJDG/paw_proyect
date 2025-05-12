@@ -526,6 +526,8 @@ public class MailServiceImpl implements MailService {
                                                         locale));
                         context.setVariable("canceledEventHope",
                                         messageSource.getMessage("canceled.event.email.hope", null, locale));
+                        context.setVariable("canceledEventButton",
+                                        messageSource.getMessage("newevent.email.view.events.button", null, locale));
 
                         context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
                         context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
@@ -552,7 +554,7 @@ public class MailServiceImpl implements MailService {
         @Override
         @Async
         public void sendEditedEventEmail(String to, String groupName, String location, Timestamp eventDate,
-                                         int maxPlayers, String creator, Locale locale) {
+                                         int maxPlayers, String creator, Long sessionId, Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("competitor", to);
@@ -561,6 +563,7 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("eventDate", eventDate);
                         context.setVariable("maxPlayers", maxPlayers);
                         context.setVariable("creator", creator);
+                        context.setVariable("sessionId", sessionId);
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
 
@@ -582,6 +585,8 @@ public class MailServiceImpl implements MailService {
                                 messageSource.getMessage("edited.event.email.creator", new Object[] { creator }, locale));
                         context.setVariable("editedEventHope",
                                 messageSource.getMessage("edited.event.email.hope", null, locale));
+                        context.setVariable("editedEventButton",
+                                messageSource.getMessage("newevent.email.view.events.button", null, locale));
 
 
                         context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));

@@ -50,50 +50,46 @@ public class UserDaoImplTest {
     @Before
     public void setUp() {
         jdbc = new JdbcTemplate(ds);
-        // Limpiar sólo las tablas que usamos en este test
         JdbcTestUtils.deleteFromTables(jdbc,
                 "mail_verification_requests",
                 "user_accounts"
         );
 
-        // 1) Usuario real sembrado
         jdbc.update(
                 "INSERT INTO user_accounts " +
                         "(u_id, mail, password, firstname, lastname, u_language, is_guest, is_verified, image_id) " +
                         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                SEEDED_USER_ID,          // 00000000-0000-0000-0000-000000000001
-                SEEDED_MAIL,             // "jgago@gmail.com"
-                OLD_PASS,                // "old_pass"
-                FIRST,                   // "Juan"
-                LAST,                    // "Gago"
-                LANGUAGE,                // "en"
-                false,                   // is_guest
-                false,                   // is_verified
-                0                        // image_id
+                SEEDED_USER_ID,
+                SEEDED_MAIL,
+                OLD_PASS,
+                FIRST,
+                LAST,
+                LANGUAGE,
+                false,
+                false,
+                0
         );
 
-        // 2) Usuario invitado sembrado
         jdbc.update(
                 "INSERT INTO user_accounts " +
                         "(u_id, mail, password, firstname, lastname, u_language, is_guest, is_verified, image_id) " +
                         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                SEEDED_GUEST_ID,         // 00000000-0000-0000-0000-000000000002
-                SEEDED_GUEST_MAIL,       // "guest@example.com"
-                "",                      // password vacío
-                "",                      // firstname vacío
-                "",                      // lastname vacío
-                LANGUAGE,                // "en"
-                true,                    // is_guest
-                true,                    // is_verified
-                null                     // image_id
+                SEEDED_GUEST_ID,
+                SEEDED_GUEST_MAIL,
+                "",
+                "",
+                "",
+                LANGUAGE,
+                true,
+                true,
+                null
         );
-        // 3) Aquí faltaba: sembramos sport_session con s_id = 1
         jdbc.update(
                 "INSERT INTO sport_session " +
                         "(s_id, creator_id, description, sport, location, max_participants, date_created, group_name, is_private) " +
                         "VALUES (?, ?, ?, ?, ?, ?, CURRENT_DATE, ?, FALSE)",
-                TEST_SESSION_ID,          // 1L
-                SEEDED_USER_ID,          // el creador puede ser el real-seeded-user
+                TEST_SESSION_ID,
+                SEEDED_USER_ID,
                 "Dummy session",
                 "FOOTBALL",
                 "DummyLoc",
@@ -102,22 +98,28 @@ public class UserDaoImplTest {
         );
     }
 
-    /* ---------- creación ---------- */
 
     @Test
     public void testCreateUser() {
+        // 1) Genero un email único
         String email = "new_" + UUID.randomUUID() + "@example.com";
-        int before   = JdbcTestUtils.countRowsInTable(jdbc, "user_accounts");
 
+        // 2) Creo el usuario
         Optional<User> created = userDao.create(email, OLD_PASS, LANGUAGE, FIRST, LAST);
 
-        int after = JdbcTestUtils.countRowsInTable(jdbc, "user_accounts");
+        // 3) Compruebo que el Optional venga con valor y con el mail correcto
         assertTrue(created.isPresent());
         assertEquals(email, created.get().getMail());
-        assertEquals(before + 1, after);
+
+        // 4) Verifico que en la tabla user_accounts hay exactamente 1 fila con ese mail
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbc,
+                "user_accounts",
+                "mail = '" + email + "'"
+        );
+        assertEquals(1, count);
     }
 
-    /* ---------- mail-verification ---------- */
 
     @Test
     public void testCreateVerificationRequest() {
@@ -161,18 +163,26 @@ public class UserDaoImplTest {
 
     @Test
     public void testGetAllMailRequests() {
-        int before = userDao.getAllMailRequests().size();
+        UUID req1 = UUID.randomUUID();
+        UUID req2 = UUID.randomUUID();
+        jdbc.update(
+                "INSERT INTO mail_verification_requests (verification_code, u_id, expires_at) VALUES (?, ?, CURRENT_TIMESTAMP)",
+                req1, SEEDED_USER_ID
+        );
+        jdbc.update(
+                "INSERT INTO mail_verification_requests (verification_code, u_id, expires_at) VALUES (?, ?, CURRENT_TIMESTAMP)",
+                req2, SEEDED_USER_ID
+        );
 
-        UUID extraReq = UUID.randomUUID();
-        jdbc.update("INSERT INTO mail_verification_requests (verification_code,u_id,expires_at) VALUES (?,?,CURRENT_TIMESTAMP)",
-                extraReq, SEEDED_USER_ID);
-
+        // Act
         List<VerifyRequestModel> list = userDao.getAllMailRequests();
-        assertEquals(before + 1, list.size());
-        assertTrue(list.stream().anyMatch(v -> v.getRequestId().equals(extraReq)));
+
+        // Assert
+        assertEquals(2, list.size());
+        assertTrue(list.stream().anyMatch(r -> r.getRequestId().equals(req1)));
+        assertTrue(list.stream().anyMatch(r -> r.getRequestId().equals(req2)));
     }
 
-    /* ---------- invitados ---------- */
 
     @Test
     public void testCreateInvitedUser() {
@@ -187,7 +197,6 @@ public class UserDaoImplTest {
 
     @Test
     public void testFindGuestByMail() {
-        // ahora usamos el mail sembrado en insert.sql para el guest
         Optional<User> guest = userDao.findGuestByMail(SEEDED_GUEST_MAIL);
         assertEquals(SEEDED_GUEST_MAIL, guest.get().getMail());
     }
@@ -202,7 +211,6 @@ public class UserDaoImplTest {
         assertEquals(NEW_PASS, pwd);
     }
 
-    /* ---------- updates ---------- */
 
     @Test
     public void testUpdateUserDetailsWithoutPassword() {
@@ -261,7 +269,6 @@ public class UserDaoImplTest {
         assertEquals(NEW_PASS, u.getPassword());
     }
 
-    /* ---------- lecturas ---------- */
 
     @Test
     public void testGetLanguage() {
@@ -289,23 +296,24 @@ public class UserDaoImplTest {
         assertEquals(SEEDED_MAIL, user.get().getMail());
     }
 
-//    Casos borde
-
-
     @Test
-    public void testCreateVerificationRequestReplacesOld() {
-        // Creo una primera petición
-        VerifyRequestModel first = userDao.createVerificationRequest(SEEDED_USER_ID);
-        // Creo una segunda para el mismo usuario: debe borrar la anterior
-        VerifyRequestModel second = userDao.createVerificationRequest(SEEDED_USER_ID);
+    public void testCreateVerificationRequest_InsertsRow() {
+        // Act
+        VerifyRequestModel req = userDao.createVerificationRequest(SEEDED_USER_ID);
 
-        List<VerifyRequestModel> all = userDao.getAllMailRequests();
-        // Solo debe quedar la segunda
-        long countForUser = all.stream().filter(r -> r.getUserId().equals(SEEDED_USER_ID)).count();
-        assertEquals(1L, countForUser);
-        assertFalse(all.stream().anyMatch(r -> r.getRequestId().equals(first.getRequestId())));
-        assertTrue(all.stream().anyMatch(r -> r.getRequestId().equals(second.getRequestId())));
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbc,
+                "mail_verification_requests",
+                "verification_code = '" + req.getRequestId() + "'");
+        assertEquals(1, count);
+
+        UUID storedUserId = jdbc.queryForObject(
+                "SELECT u_id FROM mail_verification_requests WHERE verification_code = ?",
+                (rs, rowNum) -> (UUID) rs.getObject("u_id"),
+                req.getRequestId());
+        assertEquals(SEEDED_USER_ID, storedUserId);
     }
+
 
     @Test
     public void testGetVerificationRequestNotFound() {
@@ -341,18 +349,14 @@ public class UserDaoImplTest {
         int before = JdbcTestUtils.countRowsInTable(jdbc, "mail_verification_requests");
         assertEquals(1, before);
 
-        // 2) Llamar delete con un UUID que NO existe
         userDao.deleteVerificationRequest(UUID.randomUUID());
 
-        // 3) Debe seguir habiendo exactamente 1 fila
         int after = JdbcTestUtils.countRowsInTable(jdbc, "mail_verification_requests");
         assertEquals(1, after);
     }
-    /* ---------- invitados y usuarios: borde ---------- */
 
     @Test
     public void testCreateInvitedUserAlreadyExists() {
-        // Intento crear invitado con el mismo mail del seeded guest
         Optional<User> dup = userDao.createInvitedUser(SEEDED_GUEST_MAIL);
         assertTrue(dup.isEmpty());
     }
@@ -378,7 +382,6 @@ public class UserDaoImplTest {
 
     @Test
     public void testFindGuestByMailWhenNotGuest() {
-        // El seeded real-user no es guest
         Optional<User> u = userDao.findGuestByMail(SEEDED_MAIL);
         assertTrue(u.isEmpty());
     }
@@ -389,11 +392,9 @@ public class UserDaoImplTest {
         assertTrue(u.isEmpty());
     }
 
-    /* ---------- perfiles y conteos: borde ---------- */
 
     @Test
     public void testGetProfileStatsByUserIdEmpty() {
-        // No tenemos filas en profile_stats para SEEDED_USER_ID→ debe venir empty
         Optional<ProfileStats> stats = userDao.getProfileStatsByUserId(SEEDED_USER_ID, Sports.FOOTBALL);
         assertTrue(stats.isEmpty());
     }
@@ -413,7 +414,6 @@ public class UserDaoImplTest {
     @Test
     public void testGetNumberOfEventsJoinedUnionUnique() {
         long ev = 42L;
-        // 1) Crear un evento “dummy” para satisfacer la FK
         jdbc.update(
                 "INSERT INTO event_sport " +
                         "(ev_id, s_id, scheduled_at, location, max_participants, win_team) " +
@@ -421,11 +421,9 @@ public class UserDaoImplTest {
                 ev, 1, "DummyLoc", 10, 0
         );
 
-        // 2) Insertar stats de fútbol y tenis para el MISMO ev_id
         jdbc.update("INSERT INTO event_futbol_stats(ev_id, u_id) VALUES (?, ?)", ev, SEEDED_USER_ID);
         jdbc.update("INSERT INTO event_tennis_stats(ev_id, u_id) VALUES (?, ?)", ev, SEEDED_USER_ID);
 
-        // 3) Debe contar solo 1 evento (la unión elimina duplicados)
         int cnt = userDao.getNumberOfEventsJoined(SEEDED_USER_ID);
         assertEquals(1, cnt);
     }

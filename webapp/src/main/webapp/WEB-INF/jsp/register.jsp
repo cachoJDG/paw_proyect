@@ -10,18 +10,14 @@
                         <spring:message code="register.title" />
                     </title>
                     <jsp:include page="/WEB-INF/fragments/head.jsp" />
-                    <!-- UIKit CSS -->
                     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.16.19/dist/css/uikit.min.css" />
-                    <!-- UIKit JS -->
                     <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.19/dist/js/uikit.min.js"></script>
                     <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.19/dist/js/uikit-icons.min.js"></script>
-                    <!-- Estilos personalizados -->
                     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Login&Register/login.css" />
                     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
                 </head>
 
                 <body>
-                    <!-- Emojis deportivos decorativos -->
                     <div class="sport-emoji emoji-1">🎾</div>
                     <div class="sport-emoji emoji-2">⚽</div>
                     <div class="sport-emoji emoji-3">🏀</div>
@@ -64,7 +60,6 @@
                                     <form:errors path="username" cssClass="form-error" element="div" />
                                 </div>
 
-                                <!-- Nuevo campo: Nombre -->
                                 <div class="form-group">
                                     <form:label path="firstName" cssClass="form-label">
                                         <spring:message code="register.form.firstName" />
@@ -78,7 +73,6 @@
                                     <form:errors path="firstName" cssClass="form-error" element="div" />
                                 </div>
 
-                                <!-- Nuevo campo: Apellido -->
                                 <div class="form-group">
                                     <form:label path="lastName" cssClass="form-label">
                                         <spring:message code="register.form.lastName" />

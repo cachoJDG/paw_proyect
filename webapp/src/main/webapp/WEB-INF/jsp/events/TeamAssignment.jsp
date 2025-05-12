@@ -14,130 +14,14 @@
     <link rel="stylesheet" href="<c:url value='/css/Utils/global.css'/>"/>
     <link rel="stylesheet" href="<c:url value='/css/Layout/header.css'/>"/>
     <link rel="stylesheet" href="<c:url value='/css/Utils/Components/buttons.css'/>"/>
+    <link rel="stylesheet" href="<c:url value='/css/teamAssignment.css'/>"/>
+
 
     <!-- UIkit CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
     <!-- UIkit JS -->
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
-
-    <style>
-        .button-container {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin: 20px 0;
-        }
-
-        .details-btn {
-            padding: 10px 20px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-            border: none;
-            transition: all 0.3s ease;
-        }
-
-        .assign-btn {
-            background-color: #f0f0f0;
-            color: #333;
-        }
-
-        .assign-btn:hover {
-            background-color: #e0e0e0;
-        }
-
-        .save-btn {
-            background-color: #e8f5e9;
-            color: #2e7d32;
-        }
-
-        .save-btn:hover {
-            background-color: #c8e6c9;
-        }
-
-        .loading-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(255, 255, 255, 0.8);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            visibility: hidden;
-            opacity: 0;
-            transition: visibility 0s, opacity 0.3s;
-        }
-
-        .loading-spinner {
-            width: 50px;
-            height: 50px;
-            border: 5px solid #f3f3f3;
-            border-top: 5px solid #3498db;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .team-view {
-            display: block;
-            transition: opacity 0.3s ease;
-        }
-
-        .team-view.hidden {
-            display: none;
-        }
-
-        .toggle-btn {
-            background-color: #e3f2fd;
-            color: #1565c0;
-        }
-
-        .toggle-btn:hover {
-            background-color: #bbdefb;
-        }
-
-        .toggle-btn.active {
-            background-color: #1565c0;
-            color: white;
-        }
-
-        .apply-btn {
-            background-color: #1b264f;
-            color: white;
-        }
-
-        .apply-btn:hover {
-            background-color: #4caf50;
-        }
-
-        .notification {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 15px 20px;
-            background-color: #4caf50;
-            color: white;
-            border-radius: 4px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-            transform: translateY(-100px);
-            opacity: 0;
-            transition: transform 0.3s, opacity 0.3s;
-            z-index: 1001;
-        }
-
-        .notification.show {
-            transform: translateY(0);
-            opacity: 1;
-        }
-    </style>
 </head>
 <body>
 

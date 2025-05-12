@@ -107,7 +107,7 @@ public class ProfileController {
     @RequestMapping(value = "/{id}/details", method = RequestMethod.POST)
     public ModelAndView updateDetails(@PathVariable UUID id,
             @Valid @ModelAttribute("userDetailsForm") UserDetailsForm form, BindingResult errors,
-            HttpServletRequest request, @ModelAttribute ("passForm") PasswordForm pwdForm) {
+            HttpServletRequest request, @ModelAttribute ("passForm") PasswordForm pwdForm, RedirectAttributes redirectAttributes) {
 
         if (errors.hasErrors()) {
             ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE_SIZE,form,pwdForm);

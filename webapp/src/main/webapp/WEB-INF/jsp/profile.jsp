@@ -18,32 +18,10 @@
     <link
             href="https://fonts.googleapis.com/css2?family=Russo+One&family=Orbitron:wght@500&display=swap"
             rel="stylesheet">
-    <!-- UIkit CSS -->
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
-    <!-- Font Awesome -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-
-    <style>
-        /* Anular estilos conflictivos de profile.css */
-        header.site-header {
-            display: block !important;
-            padding: 1rem 0 !important;
-        }
-
-        .header-content {
-            display: flex !important;
-            justify-content: space-between !important;
-            align-items: center !important;
-            padding: 0 2rem !important;
-        }
-
-        .uk-margin-auto {
-            margin: 0 auto !important;
-        }
-    </style>
-
 
 </head>
 <body <c:if test="${openPasswordModal != null && openPasswordModal}">data-open-password-modal="true"</c:if>>
@@ -62,14 +40,12 @@
             </h3>
         </div>
 
-        <!-- Elemento vacío para mantener el equilibrio del flex -->
         <div style="width: 100px;"></div>
     </div>
 </header>
 
 
 <div class="uk-container uk-margin-medium-top">
-    <!-- Profile Header -->
     <div class="uk-flex uk-flex-column uk-flex-middle uk-flex-row@m uk-flex-start@m uk-margin-medium-bottom">
         <div class="profile-avatar-container">
             <div class="profile-image-container">
@@ -123,8 +99,6 @@
     <c:url value="/profile/${user.uId}/password" var="passwordPath" />
     <c:url value="/profile/${user.uId}/details" var="detailsPath" />
 
-    <!-- Tabs -->
-    <!-- main tabs: profile / stats / events -->
     <c:set var="activeMainTab" value="${empty param.activeMainTab ? 'profile' : param.activeMainTab}"/>
     <ul uk-tab class="uk-flex-center" uk-switcher="animation: uk-animation-fade; connect: .switcher-container">
         <li class="${activeMainTab=='profile'?'uk-active':''}"><a><spring:message code="profile.profile"/></a></li>
@@ -132,9 +106,7 @@
         <li class="${activeMainTab=='events' ?'uk-active':''}"><a><spring:message code="profile.events"/></a></li>
     </ul>
 
-    <!-- Tab Content -->
     <div class="switcher-container uk-switcher">
-        <!-- Profile Tab -->
         <div>
             <div class="uk-card uk-card-default uk-card-body">
                 <h3 class="uk-card-title"><spring:message code="profile.editProfile" /></h3>
@@ -148,7 +120,7 @@
                                 <form:label path="firstName" class="uk-form-label">
                                     <spring:message code="label.firstName" />
                                 </form:label>
-                                <spring:message var="firsN" code="placeholder.firstName" /> <!-- Puede que tenga que meterlo donde dice profile value-->
+                                <spring:message var="firsN" code="placeholder.firstName" />
                                 <form:input path="firstName" cssClass="uk-input"
                                             placeholder="${firsN}" />
                             </div>
@@ -198,7 +170,6 @@
             </div>
         </div>
 
-        <!-- Stats Tab -->
         <div>
             <div class="uk-card uk-card-default uk-card-body">
                 <h3 class="uk-card-title"><spring:message code="profile.your"/> <spring:message code="profile.stats"/></h3>
@@ -214,7 +185,6 @@
                         <p class="uk-text-large uk-text-bold"><c:out value="${TotalEvents}"/></p>
                     </div>
                 </div>
-                <!-- Sports Stats -->
                 <c:choose>
                     <c:when test="${empty FootballEvents && empty TennisEvents}">
                         <div class="uk-text-center uk-margin-large-top">
@@ -225,7 +195,6 @@
                         <div class="uk-margin-large-top">
                             <h3 class="uk-heading-line"><span><spring:message code="profile.sportsStatistics"/></span></h3>
                             <c:if test="${!empty FootballEvents}">
-                                <!-- Football Stats -->
                                 <div class="uk-margin-medium-top">
                                     <div class="sport-header">
                                         <h4><spring:message code="session.all.football"/></h4>
@@ -276,7 +245,6 @@
                                         </div>
                                     </div>
 
-                                    <!-- Additional Football Stats -->
                                     <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@s uk-margin-medium-top" uk-grid>
                                         <div>
                                             <div class="stat-card">
@@ -287,7 +255,6 @@
                                     </div>
                                 </div>
                             </c:if>
-                            <!-- Tennis Stats -->
                             <c:if test="${!empty TennisEvents}">
                                 <div class="uk-margin-large-top">
                                     <div class="sport-header">
@@ -350,7 +317,6 @@
             </div>
         </div>
 
-        <!-- Events Tab -->
         <div>
             <div class="uk-card uk-card-default uk-card-body">
                 <h3 class="uk-card-title">
@@ -361,7 +327,6 @@
 
                 <c:set var="activeSubTab" value="${empty param.activeSubTab ? 'upcoming' : param.activeSubTab}"/>
 
-                <!-- Sub-pestañas Futuros / Pasados -->
                 <ul uk-tab class="uk-margin-medium-bottom">
                     <li class="${activeSubTab == 'upcoming' ? 'uk-active' : ''}">
                         <a><spring:message code="profile.upcoming"/></a>
@@ -375,7 +340,6 @@
                 </ul>
 
                 <ul class="uk-switcher">
-                    <!-- Pestaña Futuros -->
                     <li>
                         <div id="upcoming-events" class="uk-margin-medium-top">
                             <c:if test="${empty upcomingEvents}">
@@ -418,7 +382,6 @@
                         </div>
                     </li>
 
-                    <!-- Pestaña Pasados -->
                     <li>
                         <div id="past-events" class="uk-margin-medium-top">
                             <c:if test="${empty pastEvents && empty uploadedEvents}">
@@ -548,7 +511,6 @@
         </form:form>
     </div>
 </div>
-<!-- UIkit JS -->
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 <script src="${pageContext.request.contextPath}/js/profile.js"></script>

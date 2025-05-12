@@ -8,41 +8,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><spring:message code="resetPassword.title"/></title>
     <link rel="icon" type="image/x-icon" href="<c:url value='/images/logo.png' />" />
-    <!-- UI Kit CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.16.26/dist/css/uikit.min.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
-    <style>
-        body {
-            background-color: #f8f8f8;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-        .reset-card {
-            max-width: 500px;
-            width: 90%;
-            border-radius: 8px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
-        }
-        .form-header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-        .lock-icon {
-            background-color: #f0f0f0;
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin: 0 auto 20px;
-        }
-        .password-requirements ul {
-            padding-left: 20px;
-        }
-    </style>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/resetPassword.css" />
+
 </head>
 <body>
 <div class="reset-card uk-card uk-card-default uk-card-body uk-animation-slide-bottom-small">
@@ -94,7 +63,6 @@
     </form:form>
 </div>
 
-<!-- UI Kit JS -->
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.26/dist/js/uikit.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.26/dist/js/uikit-icons.min.js"></script>
 <script src="${pageContext.request.contextPath}/js/resetPassword.js"></script>
