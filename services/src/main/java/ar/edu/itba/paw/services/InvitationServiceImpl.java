@@ -76,7 +76,6 @@ public class InvitationServiceImpl implements InvitationService {
             }
         }
 
-        // User user = maybeUser.get();
         User user = maybeUser.orElseThrow(() -> new UserNotFoundException("USER NOT FOUND" + email));
 
         // 3) Usuario existe y es guest → lo unimos, enviamos mismo mail de "nuevo"
