@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 public class Teams {
-    private Map<Integer, List<User>> teams;
+    private final Map<Integer, List<User>> teams;
 
     public Teams(Map<Integer, List<User>> teams) {
         this.teams = teams;

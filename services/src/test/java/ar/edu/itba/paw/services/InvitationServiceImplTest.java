@@ -68,8 +68,8 @@ public class InvitationServiceImplTest {
         // Arrange common stubs
         sessionMock = mock(Session.class);
         when(sessionService.findSessionById(SESSION_ID)).thenReturn(sessionMock);
-        when(sessionMock.getMax_players()).thenReturn(MAX_PLAYERS);
-        when(sessionMock.getCurrent_players()).thenReturn(CURRENT_PLAYERS);
+        when(sessionMock.getMaxPlayers()).thenReturn(MAX_PLAYERS);
+        when(sessionMock.getCurrentPlayers()).thenReturn(CURRENT_PLAYERS);
         when(sessionMock.getGroupName()).thenReturn(GROUP_NAME);
         when(sessionMock.getLocation()).thenReturn(LOCATION);
         when(sessionMock.getSport()).thenReturn(Sports.FOOTBALL);
@@ -115,7 +115,7 @@ public class InvitationServiceImplTest {
     @Test(expected = SessionFullException.class)
     public void testInviteNewUser_SessionFull() {
         // Arrange
-        when(sessionMock.getCurrent_players()).thenReturn(MAX_PLAYERS);
+        when(sessionMock.getCurrentPlayers()).thenReturn(MAX_PLAYERS);
         // Act
         invitationService.inviteNewUser(SESSION_ID, EMAIL);
         // Assert by exception

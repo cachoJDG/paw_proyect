@@ -25,7 +25,7 @@
         </a>
         <h1 class="uk-heading-medium text-primary-color">
             <spring:message code="event.stats.title"/>
-            <fmt:parseDate value="${event.scheduled_at}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
+            <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
             <fmt:formatDate value="${parsedDate}" type="Date" dateStyle="long" timeStyle="short"/>
         </h1>
     </div>

@@ -16,4 +16,10 @@ public interface RequestsDao {
     Long findRequest(long sessionId, UUID userId);
 
     List<Long> getUserPendingSessionRequests(UUID uId);
+
+    boolean createInvitation(long sessionId, UUID userId);
+
+    boolean acceptInvitation(long sessionId, UUID userId);
+
+    boolean deleteInvitation(long sessionId, UUID userId);
 }

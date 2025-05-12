@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 public class TeamsWithStats {
-    private Map<Integer, List<UserWithEventStats<? extends EventStat>>> teamsWithStats;
+    private final Map<Integer, List<UserWithEventStats<? extends EventStat>>> teamsWithStats;
 
     public TeamsWithStats(Map<Integer, List<UserWithEventStats<? extends EventStat>>> teamsWithStats) {
         this.teamsWithStats = teamsWithStats;

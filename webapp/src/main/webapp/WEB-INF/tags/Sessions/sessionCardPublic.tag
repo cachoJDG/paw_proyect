@@ -9,10 +9,10 @@
 
 <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/tags.css">
 
-<a href="${ctx}/session/${session.session.s_id}/events/" class="session-card clickeable-card" id="session-card-${session.session.s_id}">
+<a href="${ctx}/session/${session.session.sId}/events/" class="session-card clickeable-card" id="session-card-${session.session.sId}">
 <%--     onclick="window.location.href='${pageContext.request.contextPath}/session/${session.session.s_id}/events/'">--%>
     <div class="uk-card-media-top">
-        <img src="<c:url value='/images/session/${session.session.s_id}'/>"
+        <img src="<c:url value='/images/session/${session.session.sId}'/>"
              alt="Session image"
              width="600" height="300"
              onerror="this.onerror=null;this.src='${ctx}/images/logo.png';"/>
@@ -29,7 +29,7 @@
                 </c:if>
                 <spring:message code="session.create.form.sport.${fn:toLowerCase(session.session.sport)}" />
             </h3>
-            <span class="uk-badge"><c:out value ="${session.session.current_players}/${session.session.max_players}"/> <span uk-icon="icon: users; ratio: 0.7"></span></span>
+            <span class="uk-badge"><c:out value ="${session.session.currentPlayers}/${session.session.maxPlayers}"/> <span uk-icon="icon: users; ratio: 0.7"></span></span>
         </div>
     </div>
 
@@ -50,7 +50,7 @@
 
     <div class="session-card-footer">
         <c:choose>
-            <c:when test="${userSessions.contains(session.session.s_id)}">
+            <c:when test="${userSessions.contains(session.session.sId)}">
                 <div class="joined-indicator">
                     <span uk-icon="icon: check; ratio: 0.8"></span>
                     <strong><spring:message code="session.all.alreadyjoined" /></strong>

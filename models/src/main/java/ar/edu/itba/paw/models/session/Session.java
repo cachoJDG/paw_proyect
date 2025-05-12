@@ -6,86 +6,72 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 public class Session {
-    private final long s_id;
+    private final long sId;
     private final Sports sport;
-    private final UUID creator_ID;
-    private String description;
-    private String location;
-    private LocalDate date_created;
-    private int max_players;
-    private int current_players;
-    private String groupName;
-    private boolean isPrivate;
+    private final UUID creatorID;
+    private final String description;
+    private final String location;
+    private final LocalDate dateCreated;
+    private final int maxPlayers;
+    private final int currentPlayers;
+    private final String groupName;
+    private final boolean isPrivate;
 
-    public LocalDate getDate_created() {
-        return date_created;
+    public LocalDate getDateCreated() {
+        return dateCreated;
     }
 
-    public void setDate_created(LocalDate date_created) {
-        this.date_created = date_created;
-    }
+
 
     public String getLocation() {
         return location;
     }
 
-    public void setLocation(String location) {
-        this.location = location;
-    }
+
 
     public String getDescription() {
         return description;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
-    }
 
-    public UUID getCreator_ID() {
-        return creator_ID;
+
+    public UUID getCreatorID() {
+        return creatorID;
     }
 
     public Sports getSport() {
         return sport;
     }
 
-    public long getS_id() {
-        return s_id;
+    public long getsId() {
+        return sId;
     }
-    public int getMax_players() {
-        return max_players;
+    public int getMaxPlayers() {
+        return maxPlayers;
     }
-    public void setMax_players(int max_players) {
-        this.max_players = max_players;
+
+    public int getCurrentPlayers() {
+        return currentPlayers;
     }
-    public int getCurrent_players() {
-        return current_players;
-    }
-    public void setCurrent_players(int current_players) {
-        this.current_players = current_players;
-    }
+
     public String getGroupName() {
         return groupName;
     }
-    public void setGroupName(String groupName) {
-        this.groupName = groupName;
-    }
+
     public boolean getIsPrivate() {
         return isPrivate;
     }
-    public void setIsPrivate(boolean isPrivate) {
-        this.isPrivate = isPrivate;
-    }
 
-    public Session(UUID creator_ID, String description, String location, Sports sport, long s_id, LocalDate date_created, int max_players, int current_players, String groupName, boolean isPrivate) {
-        this.creator_ID = creator_ID;
+
+    public Session(UUID creatorID, String description, String location, Sports sport, long sId, LocalDate dateCreated, int maxPlayers, int currentPlayers, String groupName, boolean isPrivate) {
+        this.creatorID = creatorID;
         this.description = description;
         this.location = location;
         this.sport = sport;
-        this.s_id = s_id;
-        this.date_created = date_created;
-        this.max_players = max_players;
-        this.current_players = current_players;
+        this.sId = sId;
+        this.dateCreated = dateCreated;
+        this.maxPlayers = maxPlayers;
+        this.currentPlayers = currentPlayers;
         this.groupName = groupName;
         this.isPrivate = isPrivate;
     }

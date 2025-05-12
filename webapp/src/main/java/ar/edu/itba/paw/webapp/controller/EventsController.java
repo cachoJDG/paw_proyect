@@ -19,7 +19,6 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
-import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -88,12 +87,12 @@ public class EventsController {
 
 
             mav.addObject("s_location", s.getSession().getLocation());
-            mav.addObject("s_date_created", s.getSession().getDate_created());
-            mav.addObject("s_maxPlayers", s.getSession().getMax_players());
+            mav.addObject("s_date_created", s.getSession().getDateCreated());
+            mav.addObject("s_maxPlayers", s.getSession().getMaxPlayers());
             mav.addObject("s_description", s.getSession().getDescription());
-            mav.addObject("s_players", s.getSession().getCurrent_players());
+            mav.addObject("s_players", s.getSession().getCurrentPlayers());
             mav.addObject("s_name", s.getSession().getGroupName());
-            mav.addObject("isSessionFull", s.getSession().getCurrent_players() == s.getSession().getMax_players());
+            mav.addObject("isSessionFull", s.getSession().getCurrentPlayers() == s.getSession().getMaxPlayers());
             mav.addObject("s_sport",       s.getSession().getSport().toString());
             mav.addObject("s_isPrivate",s.getSession().getIsPrivate());
             mav.addObject("creatorEmail", s.getCreator().getMail());
@@ -136,12 +135,12 @@ public class EventsController {
 
             Events event = eventsService.getEventDetails(eventId);
             form.setLocation(event.getLocation());
-            String dateStr = event.getScheduled_at();
+            String dateStr = event.getScheduledAt();
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             LocalDateTime dateTime = LocalDateTime.parse(dateStr, formatter);
 
             form.setScheduledAt(dateTime);
-            form.setMax_participants(event.getMax_participants());
+            form.setMax_participants(event.getMaxParticipants());
 
         mav.addObject("sessionId", sessionId);
         mav.addObject("eventId", eventId);

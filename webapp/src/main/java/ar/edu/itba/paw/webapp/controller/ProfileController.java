@@ -8,14 +8,17 @@ import ar.edu.itba.paw.webapp.form.user.UserDetailsForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
+import java.util.Locale;
 import java.util.UUID;
 
 @Controller
@@ -27,7 +30,6 @@ public class ProfileController {
 
     private static final String DEFAULT_PAGE_SIZE_PARAM = "7";
     private static final String DEFAULT_PAGE_PARAM = "1";
-
 
 
     private final UserService userService;
@@ -52,7 +54,6 @@ public class ProfileController {
             @ModelAttribute("passForm") PasswordForm pwdForm) {
         User user = userService.findUserById(id);
 
-
         pageSize = Math.min(pageSize, DEFAULT_PAGE_SIZE);
 
         ModelAndView mav = new ModelAndView("profile");
@@ -62,8 +63,6 @@ public class ProfileController {
         detailsForm.setFirstName(user.getFirstName());
         detailsForm.setLastName(user.getLastName());
         detailsForm.setLanguage(user.getuLanguage());
-
-
 
 
         mav.addObject("FootballEvents",userService.getFootballStatsByUserId(id).orElse(null));
@@ -101,7 +100,6 @@ public class ProfileController {
             return mav;
         }
 
-
         userService.updatePassword(id, form.getPassword());
 
         return new ModelAndView("redirect:/profile/" + id);
@@ -125,12 +123,16 @@ public class ProfileController {
                 form.getLastName(),
                 form.getLanguage());
 
-
         if (form.getLanguage() != null) {
-            userService.changeUserLocale(form.getLanguage(), request);
+            Locale newLocale = Locale.forLanguageTag(form.getLanguage());
+            changeUserLocale(newLocale, request);
         }
 
-
         return new ModelAndView("redirect:/profile/" + id);
+    }
+
+    private void changeUserLocale(Locale newLocale, HttpServletRequest request) {
+        LocaleContextHolder.setLocale(newLocale);
+        request.getSession().setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, newLocale);
     }
 }

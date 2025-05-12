@@ -118,7 +118,7 @@
                                                                             <t:eventCard event="${event}"
                                                                                 sessionId="${sessionId}"
                                                                                 canJoin="${isUserInSession}"
-                                                                                isAlreadyJoined="${events_joined_by_user.get(event.ev_id)}"
+                                                                                isAlreadyJoined="${events_joined_by_user.get(event.evId)}"
                                                                                 isCreator="${isCreator}"
                                                                                 sport="${s_sport}"
                                                                                 duplicateEventForm="${duplicateEventForm}" />

@@ -5,10 +5,6 @@ import ar.edu.itba.paw.models.User;
 public class UserWithEventStats<T extends EventStat> {
     private User user;
     private T event;
-
-
-
-
     public UserWithEventStats(User user, T event) {
 
         this.user = user;

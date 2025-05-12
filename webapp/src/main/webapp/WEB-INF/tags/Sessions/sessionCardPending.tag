@@ -7,10 +7,10 @@
 <%@ taglib prefix="u" tagdir="/WEB-INF/tags/Utils" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 
-<div class="session-card clickeable-card" id="session-card-${session.session.s_id}">
+<div class="session-card clickeable-card" id="session-card-${session.session.sId}">
   <%--     onclick="window.location.href='${pageContext.request.contextPath}/session/${session.session.s_id}/events/'">--%>
   <div class="uk-card-media-top">
-    <img src="<c:url value='/images/session/${session.session.s_id}'/>"
+    <img src="<c:url value='/images/session/${session.session.sId}'/>"
          alt="Session image"
          width="600" height="300"
          onerror="this.onerror=null;this.src='${ctx}/images/logo.png';"/>
@@ -25,7 +25,7 @@
           <span uk-icon="icon: lock; ratio: 0.7" class="uk-margin-small-left" uk-tooltip="<spring:message code="session.card.private"/>"></span>
         <spring:message code="session.create.form.sport.${fn:toLowerCase(session.session.sport)}" />
       </h3>
-      <span class="uk-badge"><c:out value ="${session.session.current_players}/${session.session.max_players}"/> <span uk-icon="icon: users; ratio: 0.7"></span></span>
+      <span class="uk-badge"><c:out value ="${session.session.currentPlayers}/${session.session.maxPlayers}"/> <span uk-icon="icon: users; ratio: 0.7"></span></span>
     </div>
   </div>
 

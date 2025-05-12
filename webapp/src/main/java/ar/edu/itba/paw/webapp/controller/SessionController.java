@@ -3,7 +3,6 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.session.SessionDetails;
-import ar.edu.itba.paw.models.session.SessionStats;
 import ar.edu.itba.paw.webapp.exception.InvalidPageException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.form.EditGroupForm;
@@ -21,7 +20,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/session")
@@ -32,13 +30,15 @@ public class SessionController {
     private final InvitationService invitationService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
+    private final UserService userService;
 
     @Autowired
     public SessionController(final SessionService sessionService, RequestsService requestsService,
-                             InvitationService invitationService) {
+                             InvitationService invitationService, UserService userService) {
         this.sessionService = sessionService;
         this.requestsService = requestsService;
         this.invitationService = invitationService;
+        this.userService = userService;
     }
 
     @RequestMapping(method = RequestMethod.GET)
@@ -175,8 +175,8 @@ public class SessionController {
 
 
 
-        sessionService.joinSession(loggedUser.getuId(), s.getS_id());
-        return new ModelAndView("redirect:/session/" + s.getS_id() + "/events/");
+        sessionService.joinSession(loggedUser.getuId(), s.getsId());
+        return new ModelAndView("redirect:/session/" + s.getsId() + "/events/");
     }
 
     @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
@@ -223,13 +223,21 @@ public class SessionController {
         return new ModelAndView("redirect:/session/" + sessionId + "/add-people/");
     }
 
-    /// TODO Hay que ver xq no te une automaticamente si te tenes que loguear
-    @RequestMapping(value = "/{sessionId}/join-from-email", method = RequestMethod.GET)
-    public ModelAndView joinFromEmail(@PathVariable("sessionId") final long sessionId
-    ,@ModelAttribute("loggedUser") final User loggedUser) {
-        UUID userId = loggedUser.getuId();
-        sessionService.joinSession(userId, sessionId);
-        return new ModelAndView("redirect:/session/");
+
+    @RequestMapping(value = "/{sessionId}/join-from-email/{userId}", method = RequestMethod.GET)
+    public ModelAndView joinFromEmail(@PathVariable("sessionId") final long sessionId, @PathVariable("userId") final UUID userId,
+    @ModelAttribute("loggedUser") final User loggedUser) {
+        ModelAndView mav = new ModelAndView("session/confirmJoinFromMail");
+        mav.addObject("sessionId", sessionId);
+        mav.addObject("userMail",loggedUser.getMail());
+        return mav;
+    }
+    @RequestMapping(value = "/{sessionId}/join-from-email/{userId}",method = RequestMethod.POST)
+    public ModelAndView joinFromMailPost(@PathVariable long sessionId,@PathVariable("userId") final UUID userId,
+                                         @ModelAttribute("loggedUser") final User loggedUser) {
+        ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/events/");
+        invitationService.acceptInvitation(sessionId, userId);
+        return mav;
     }
 
     @RequestMapping(value = "/{sessionId}/removeUser", method = RequestMethod.POST)
@@ -249,7 +257,7 @@ public class SessionController {
         Session session = sessionService.findSessionById(sessionId);
         form.setDescription(session.getDescription());
         form.setLocation(session.getLocation());
-        form.setMaxPlayers(session.getMax_players());
+        form.setMaxPlayers(session.getMaxPlayers());
         form.setGroupName(session.getGroupName());
         mav.addObject("sessionId", sessionId);
         return mav;

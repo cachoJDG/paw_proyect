@@ -28,6 +28,7 @@ public class SessionServiceImpl implements SessionService {
     private final UserDao userDao;
     private final UserService userService;
     private final MailService mailService;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
@@ -100,7 +101,7 @@ public class SessionServiceImpl implements SessionService {
         Session session = sessionDao.findSessionById(sessionId).orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
 
         int currentCount = sessionDao.countParticipants(sessionId);
-        if (currentCount >= session.getMax_players()) {
+        if (currentCount >= session.getMaxPlayers()) {
             LOGGER.warn("Session {} is full", sessionId);
             throw new SessionFullException("The Session Is Full");
         }
@@ -246,5 +247,7 @@ public class SessionServiceImpl implements SessionService {
         }
         sessionDao.updateSession(sessionId, description, location, max_players, groupName);
     }
+
+
 
 }
