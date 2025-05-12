@@ -65,11 +65,9 @@ public class InvitationServiceImpl implements InvitationService {
             boolean added = sessionService.joinSessionByEmail(email, sessionId);
             if (added) {
                 LOGGER.info("User {} added to session: {}", newUser.getuId(), sessionId);
-                // Mail de invitación para completar registro
-                Locale locale = Locale.forLanguageTag("en"); // o tu lógica de idioma
                 UUID userId = newUser.getuId();
-                mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, userId, sessionId,
-                        locale);
+                String userLanguage = userService.getLanguage(userId);
+                sendInvitationEmailToNewUser(email, sessionCreatorEmail, groupName, userId, sessionId, userLanguage);
                 return;
             } else {
                 LOGGER.warn("Could not add user: {} to the session: {}", newUser.getuId(), sessionId);
@@ -83,10 +81,9 @@ public class InvitationServiceImpl implements InvitationService {
             boolean added = sessionService.joinSessionByEmail(email, sessionId);
             if (added) {
                 LOGGER.info("Guest {} added to session: {}", user.getuId(), sessionId);
-                Locale locale = Locale.forLanguageTag("en");
                 UUID userId = user.getuId();
-                mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, userId, sessionId,
-                        locale);
+                String userLanguage = userService.getLanguage(userId);
+                sendInvitationEmailToNewUser(email, sessionCreatorEmail, groupName, userId, sessionId, userLanguage);
             } else {
                 LOGGER.warn("Couldn't add guest: {} to session: {}", user.getuId(), sessionId);
             }
@@ -101,10 +98,30 @@ public class InvitationServiceImpl implements InvitationService {
         // 4) Usuario existe y es esta registrado → lo unimos, enviamos mail de
         // "existentUser"
         String userLanguage = userService.getLanguage(user.getuId());
-        Locale locale = Locale.forLanguageTag(userLanguage);
         UUID userId = user.getuId();
-        mailService.sendExistingUserInvitationEmail(
-                email, sessionCreatorEmail, groupName, sport, location, maxPlayers, sessionId, userId, locale);
+        sendInvitationEmailToExistingUser(email, sessionCreatorEmail, groupName, sport, location, maxPlayers, sessionId, userId, userLanguage);
+    }
+
+    private void sendInvitationEmailToNewUser(String email, String creatorEmail, String groupName, UUID userId,
+                                              long sessionId, String userLanguage) {
+        Locale locale = Locale.forLanguageTag(userLanguage);
+        try {
+        mailService.sendNewUserInvitationEmail(email, creatorEmail, groupName, userId, sessionId, locale);
+        } catch (Exception e) {
+            LOGGER.error("Failed to send invitation email to new user {}: {}. Retrying one more time.", email, e.getMessage());
+            mailService.sendNewUserInvitationEmail(email, creatorEmail, groupName, userId, sessionId, locale);
+        }
+    }
+
+    private void sendInvitationEmailToExistingUser(String email, String creatorEmail, String groupName, String sport,
+                                                   String location, int maxPlayers, long sessionId, UUID userId, String userLanguage) {
+        Locale locale = Locale.forLanguageTag(userLanguage);
+        try {
+            mailService.sendExistingUserInvitationEmail(email, creatorEmail, groupName, sport, location, maxPlayers, sessionId, userId, locale);
+        } catch (Exception e) {
+            LOGGER.error("Failed to send invitation email to existing user {}: {}. Retrying one more time.", email, e.getMessage());
+            mailService.sendExistingUserInvitationEmail(email, creatorEmail, groupName, sport, location, maxPlayers, sessionId, userId, locale);
+        }
     }
 
     @Override

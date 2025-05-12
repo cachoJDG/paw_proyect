@@ -1,6 +1,8 @@
 document.addEventListener("DOMContentLoaded", function() {
-    document.getElementById("openResendModal").click();
-});
+    const openResendButton= document.getElementById("openResendModal");
+    if (openResendButton) {
+        openResendButton.click();
+    }});
 
 function togglePassword(icon, fieldId) {
     const field = document.getElementById(fieldId);
