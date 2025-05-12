@@ -118,28 +118,23 @@ public class EventsController {
                 + pageSize);
     }
 
-    /// TODO no me gusta esto de crear el form aca a mano,
+
     @RequestMapping(value = "/{eventId}/edit", method = RequestMethod.GET)
     public ModelAndView editEvent(@PathVariable("sessionId") long sessionId,
-                                  @PathVariable("eventId") long eventId) {
+                                  @PathVariable("eventId") long eventId,
+                                  @ModelAttribute("eventCreateForm")EventsCreateForm form) {
 
 
         ModelAndView mav = new ModelAndView("events/editEvent");
 
             Events event = eventsService.getEventDetails(eventId);
-            EventsCreateForm form = new EventsCreateForm();
             form.setLocation(event.getLocation());
-
             String dateStr = event.getScheduled_at();
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
             LocalDateTime dateTime = LocalDateTime.parse(dateStr, formatter);
 
             form.setScheduledAt(dateTime);
             form.setMax_participants(event.getMax_participants());
-            mav.addObject("eventCreateForm", form);
-
-
-
 
         mav.addObject("sessionId", sessionId);
         mav.addObject("eventId", eventId);
@@ -152,7 +147,7 @@ public class EventsController {
                                   @Valid @ModelAttribute("eventCreateForm") EventsCreateForm form,
                                   BindingResult bindingResult){
         if(bindingResult.hasErrors()){
-            return editEvent(sessionId, eventId);
+            return editEvent(sessionId, eventId,form);
         }
 
         eventsService.editEvent(eventId, sessionId,  form.getScheduledAtAsTimestamp(), form.getLocation(), form.getMax_participants());
@@ -205,7 +200,8 @@ public class EventsController {
     public ModelAndView assignTeams(@PathVariable long sessionId,
                                     @PathVariable long eventId,
                                     @ModelAttribute("assignments") final SaveTeamsForm form,
-                                    @ModelAttribute("loggedUser") final User loggedUser
+                                    @ModelAttribute("loggedUser") final User loggedUser,
+                                    @ModelAttribute("addParticipantsForm") final AddParticipantsForm addParticipantsForm
     ) {
 
         ModelAndView mav = new ModelAndView("events/TeamAssignment")
@@ -216,8 +212,6 @@ public class EventsController {
 
         TeamAssignment ta = null;
         TeamAssignment taWithTeams = null;
-        mav.addObject("addParticipantsForm", new AddParticipantsForm());
-
         SessionDetails detailsOpt = sessionService.findSessionDetailsById(sessionId);
 
         /// TODO STRING FORMAT !!!!!???????
@@ -297,7 +291,7 @@ public class EventsController {
                                   @ModelAttribute("loggedUser") final User loggedUser) {
 
         if(errors.hasErrors()) {
-            return assignTeams(sessionId, eventId,assignments,loggedUser);
+            return assignTeams(sessionId, eventId,assignments,loggedUser, new AddParticipantsForm());
         }
 
 
