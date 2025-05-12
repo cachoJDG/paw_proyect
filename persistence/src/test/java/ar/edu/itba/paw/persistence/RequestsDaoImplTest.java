@@ -8,6 +8,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.jdbc.JdbcTestUtils;
@@ -85,12 +86,12 @@ public class RequestsDaoImplTest {
 
         // Assert:
         assertEquals(1, users.size());
-        User u = users.get(0);
-        assertEquals(USER_ID,      u.getU_id());
-        assertEquals(USER_MAIL,    u.getMail());
-        assertEquals(USER_LANGUAGE,u.getU_language());
-        assertFalse(u.isGuest());
-        assertTrue(u.isVerified());
+        User user = users.get(0);
+        assertEquals(USER_ID, user.getuId());
+        assertEquals(USER_MAIL, user.getMail());
+        assertEquals(USER_LANGUAGE, user.getuLanguage());
+        assertFalse(user.isGuest());
+        assertTrue(user.isVerified());
     }
 
     @Test

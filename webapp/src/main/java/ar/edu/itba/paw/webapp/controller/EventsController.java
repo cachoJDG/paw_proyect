@@ -2,12 +2,13 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.webapp.auth.PawAuthUser;
+import ar.edu.itba.paw.models.event.Events;
 
+import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.models.session.SessionDetails;
 import ar.edu.itba.paw.webapp.form.*;
 import ar.edu.itba.paw.webapp.form.stats.*;
 import ar.edu.itba.paw.webapp.form.user.SaveTeamsForm;
-import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +19,6 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
-import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -69,16 +69,15 @@ public class EventsController {
             mav.addObject("events_joined_by_user", null);
         }
         else{
-            mav.addObject("isCreator", s.getCreator().getU_id().equals(loggedUser.getU_id()));
-            mav.addObject("isUserInSession", sessionService.isUserJoinedInSession(loggedUser.getU_id(),sessionId));
-            mav.addObject("events_joined_by_user", eventsService.getEventsJoinedByUser(sessionId, loggedUser.getU_id()));
+            mav.addObject("isCreator", s.getCreator().getuId().equals(loggedUser.getuId()));
+            mav.addObject("isUserInSession", sessionService.isUserJoinedInSession(loggedUser.getuId(),sessionId));
+            mav.addObject("events_joined_by_user", eventsService.getEventsJoinedByUser(sessionId, loggedUser.getuId()));
         }
         mav.addObject("upcomingEvents", eventsService.findEventsBySessionIdAndFinished(sessionId, page, pageSize, false));
         mav.addObject("pastEvents", eventsService.findEventsBySessionIdAndFinished(sessionId, page, pageSize, true));
 
         mav.addObject("currentPage", page);
         mav.addObject("pageSize",    pageSize);
-        mav.addObject("players_joined", eventsService.getPlayersJoined(sessionId));
         mav.addObject("playersList", sessionService.getSesionParticipants(sessionId));
 
 
@@ -117,7 +116,7 @@ public class EventsController {
 
 
 
-        eventsService.duplicateEvent(eventId, form.getScheduledAtAsTimestamp(), sessionId, loggedUser.getU_id());
+        eventsService.duplicateEvent(eventId, form.getScheduledAtAsTimestamp(), sessionId, loggedUser.getuId());
         return new ModelAndView("redirect:/session/"
                 + sessionId
                 + "/events/?page="
@@ -267,7 +266,7 @@ public class EventsController {
     public ModelAndView joinTeam(@PathVariable long eventId, @PathVariable String sessionId, @RequestParam Sports sport,
                                  @ModelAttribute("loggedUser") final User loggedUser) {
         ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/events/");
-        eventsService.addUserToEvent(eventId, loggedUser.getU_id(), sport);
+        eventsService.addUserToEvent(eventId, loggedUser.getuId(), sport);
         return mav;
     }
 
@@ -331,7 +330,7 @@ public class EventsController {
         if (errors.hasErrors()) {
             return createEventForm(form, sessionId);
         }
-        Events e = eventsService.createEvents(sessionId, loggedUser.getU_id(), form.getScheduledAtAsTimestamp(), form.getLocation(), form.getMax_participants(),
+        Events e = eventsService.createEvents(sessionId, loggedUser.getuId(), form.getScheduledAtAsTimestamp(), form.getLocation(), form.getMax_participants(),
                 NO_WINNERS);
 
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");

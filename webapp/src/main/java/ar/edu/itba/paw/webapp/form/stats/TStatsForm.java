@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.webapp.form.stats;
 
-import ar.edu.itba.paw.models.FootballEventStat;
-import ar.edu.itba.paw.models.TennisEventStat;
+import ar.edu.itba.paw.models.event.TennisEventStat;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;

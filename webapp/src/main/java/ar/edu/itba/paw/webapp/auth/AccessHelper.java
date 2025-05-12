@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.webapp.auth;
 
 import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.models.Session;
+import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -24,7 +24,7 @@ public class AccessHelper {
         return user.filter(pawAuthUser -> isSessionCreator(pawAuthUser, sessionId)).isPresent();
     }
     public boolean isSessionCreator(PawAuthUser user, long sessionId) {
-        return sessionService.getSessionCreator(sessionId).getU_id().equals(user.getU_id());
+        return sessionService.getSessionCreator(sessionId).getuId().equals(user.getU_id());
     }
 
     public boolean canAccessSession(long sessionId) {

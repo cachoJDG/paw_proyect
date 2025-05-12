@@ -10,7 +10,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ tag language="java" pageEncoding="UTF-8" %>
-<%@ attribute name="event" required="true" type="ar.edu.itba.paw.models.Events" %>
+<%@ attribute name="event" required="true" type="ar.edu.itba.paw.models.event.Events" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
@@ -232,8 +232,8 @@
                     </c:when>
                 </c:choose>
             </c:when>
-            <c:when test="${event.invalid == true}">
-                <div uk-alert class="uk-alert-danger uk-margin" uk-alert>
+            <c:when test="${event.invalid == true && isCreator}">
+                <div uk-alert class="uk-alert-warning uk-margin" uk-alert>
                     <!-- Close button -->
                     <a class="uk-alert-close" uk-close></a>
                     <!-- Warning icon and bold title -->

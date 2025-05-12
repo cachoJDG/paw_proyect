@@ -50,11 +50,16 @@
     transform: translateX(-5px);
     box-shadow: 0 2px 8px rgba(0,0,0,0.2);
     text-decoration: none;
+    transition: background-color 0.3s, color 0.3s, box-shadow 0.3s, transform 0.3s;
 }
 
 .back-button span {
     display: flex;
     align-items: center;
+    transition: transform 0.3s;
+}
+.back-button:hover span {
+    transform: translateX(-3px) scale(1.08);
 }
 
 /*Can be placed as a class in the button along uikit button*/

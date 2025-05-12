@@ -3,8 +3,6 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.webapp.auth.PawAuthUser;
-import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +29,7 @@ public class RequestsController {
     @RequestMapping(value = "/join",method = RequestMethod.POST)
     public ModelAndView requestJoin(@PathVariable long sessionId,
                                     @ModelAttribute("loggedUser") final User loggedUser) {
-        requestsService.requestJoin(sessionId, loggedUser.getU_id());
+        requestsService.requestJoin(sessionId, loggedUser.getuId());
         return new ModelAndView("redirect:/session/");
     }
 

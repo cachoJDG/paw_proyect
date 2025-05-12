@@ -6,24 +6,24 @@ import java.util.UUID;
 public class User {
 
     private final String mail;
-    private final UUID u_id;
+    private final UUID uId;
     private final String password;
     private final String firstName;
     private final String lastName;
-    private final String u_language;
+    private final String uLanguage;
     private final long imageId;
     private final Boolean isGuest;
     private final Boolean isVerified;
 
-    public User(String mail, UUID u_id, String password, String firstName,
+    public User(String mail, UUID uId, String password, String firstName,
                 String lastName, String language,
                 long imageId, Boolean isGuest, Boolean isVerified) {
         this.mail = mail;
-        this.u_id = u_id;
+        this.uId = uId;
         this.password = password;
         this.firstName = firstName;
         this.lastName = lastName;
-        this.u_language = language;
+        this.uLanguage = language;
         this.imageId = imageId;
         this.isGuest = isGuest;
         this.isVerified = isVerified;
@@ -43,8 +43,8 @@ public class User {
         return lastName;
     }
 
-    public String getU_language() {
-        return u_language;
+    public String getuLanguage() {
+        return uLanguage;
     }
 
     public long getImageId() {
@@ -60,8 +60,8 @@ public class User {
         return isVerified;
     }
 
-    public UUID getU_id() {
-        return u_id;
+    public UUID getuId() {
+        return uId;
     }
 
 
@@ -81,11 +81,11 @@ public class User {
         if (this == o) return true;               // misma instancia
         if (o == null || getClass() != o.getClass()) return false;
         User other = (User) o;
-        return Objects.equals(u_id, other.u_id);  // misma clave → mismo usuario
+        return Objects.equals(uId, other.uId);  // misma clave → mismo usuario
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(u_id);
+        return Objects.hash(uId);
     }
 }

@@ -25,8 +25,7 @@
 <div class="uk-container uk-margin-top uk-margin-bottom">
     <div class="uk-card uk-card-default uk-card-body fade-in">
         <div class="back-button-container">
-            <a href="${pageContext.request.contextPath}/session/${sessionId}/events/"
-               class="back-button">
+            <a href="javascript:history.back()" class="back-button">
                 <span uk-icon="icon: arrow-left"></span>
             </a>
             <h1 class="session-title uk-margin-auto">

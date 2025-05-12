@@ -39,4 +39,6 @@ public interface MailService {
         void sendAcceptedRequestEmail(String to, String groupName, String creator, String sport, String location,
                                       int maxPlayers, Long sessionId, Locale locale);
 
+        void sendRejectedRequestEmail(String to, String groupName, String creator, Locale locale);
+
 }

@@ -1,6 +1,9 @@
 package ar.edu.itba.paw.persistence;
 
+import ar.edu.itba.paw.models.event.*;
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.session.SessionFootballStats;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 import org.junit.After;
 import org.junit.Before;
@@ -242,7 +245,7 @@ public class EventsDaoImplTest {
                 TEST_EVENT_ID, TEST_SESSION_ID, Sports.FOOTBALL
         );
         assertEquals(1, participants.size());
-        assertEquals(TEST_USER_ID, participants.get(0).getU_id());
+        assertEquals(TEST_USER_ID, participants.get(0).getuId());
     }
 
     @Test
@@ -263,7 +266,7 @@ public class EventsDaoImplTest {
                 TEST_EVENT_ID, TEST_SESSION_ID, Sports.TENNIS
         );
         assertEquals(1, participants.size());
-        assertEquals(TEST_USER_ID, participants.get(0).getU_id());
+        assertEquals(TEST_USER_ID, participants.get(0).getuId());
     }
 
     @Test
@@ -289,37 +292,13 @@ public class EventsDaoImplTest {
         List<SessionFootballStats> stats = eventsDao.getSessionFootballStatsByEvent(TEST_EVENT_ID);
         assertEquals(1, stats.size());
         SessionFootballStats sfs = stats.get(0);
-        assertEquals(TEST_SESSION_ID, sfs.getS_id());
-        assertEquals(TEST_USER_ID, sfs.getU_id());
+        assertEquals(TEST_SESSION_ID, sfs.getsId());
+        assertEquals(TEST_USER_ID, sfs.getuId());
         assertEquals(5, sfs.getGoals());
         assertEquals(3, sfs.getAssists());
     }
 
-    @Test
-    public void testGetTennisInfo() {
-        Timestamp now = Timestamp.valueOf(LocalDateTime.now());
-        // preparo el evento
-        jdbcTemplate.update(
-                "INSERT INTO event_sport (ev_id, s_id, scheduled_at, location, max_participants, win_team) VALUES (?, ?, ?, ?, ?, ?)",
-                TEST_EVENT_ID, TEST_SESSION_ID, now, TEST_LOCATION, MAX_PARTICIPANTS, WINNER
-        );
-        // inserto datos de tenis
-        jdbcTemplate.update(
-                "INSERT INTO event_tennis_stats (ev_id, u_id, set_1_games_won, set_2_games_won, set_3_games_won, set_4_games_won, set_5_games_won, aces, double_faults, team) " +
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                TEST_EVENT_ID, TEST_USER_ID,
-                1, 2, 3, 4, 5,
-                6, 2, 1
-        );
-        // ejecuto y verifico
-        List<TennisEventStat> matches = eventsDao.getTennisInfo(TEST_EVENT_ID);
-        assertEquals(1, matches.size());
-        TennisEventStat te = matches.get(0);
-        assertEquals(TEST_EVENT_ID,   te.getEv_id());
-        assertEquals(TEST_USER_ID,    te.getU_id());
-        assertEquals((Integer) 1, te.getSet_1_games_won());
-        assertEquals(6, te.getAces());
-    }
+
 
     @Test
     public void testAddUserToEventTennis() {
@@ -765,12 +744,7 @@ public class EventsDaoImplTest {
         assertEquals(expected, actual);
     }
 
-    @Test
-    public void testGetPlayersJoined() {
-        // this method currently returns a constant 1
-        int joined = eventsDao.getPlayersJoined(TEST_SESSION_ID);
-        assertEquals(1, joined);
-    }
+
 
 
     @Test
@@ -787,12 +761,11 @@ public class EventsDaoImplTest {
                         "VALUES (" + TEST_EVENT_ID + ", '" + TEST_USER_ID + "', 2, 1, 1, 'Y', 90)"
         );
 
-        List<UserWithStats<EventStat>> list =
-                eventsDao.getEventStatsWithUsers(TEST_EVENT_ID, Sports.FOOTBALL);
+        List<UserWithEventStats<? extends EventStat>> list = eventsDao.getEventUsersWithStats(TEST_EVENT_ID, Sports.FOOTBALL);
         assertEquals(1, list.size());
 
         // Asegúrate de que getStat() devuelve un FootballEventStat
-        FootballEventStat stat = (FootballEventStat) list.get(0).getEvent();
+        FootballEventStat stat = (FootballEventStat) list.getFirst().getEvent();
         assertEquals(2, stat.getGoals());
         assertEquals(1, stat.getAssists());
     }
@@ -811,11 +784,11 @@ public class EventsDaoImplTest {
                         "VALUES (" + TEST_EVENT_ID + ", '" + TEST_USER_ID + "', 3, 0, 2, 'R', 60)"
         );
 
-        List<UserWithStats<? extends EventStat>> list =
+        List<UserWithEventStats<? extends EventStat>> list =
                 eventsDao.getEventUsersWithStats(TEST_EVENT_ID, Sports.FOOTBALL);
         assertEquals(1, list.size());
 
-        FootballEventStat stat = (FootballEventStat) list.get(0).getEvent();
+        FootballEventStat stat = (FootballEventStat) list.getFirst().getEvent();
         assertEquals(3, stat.getGoals());
     }
 
