@@ -228,7 +228,6 @@
                                 <!-- Football Stats -->
                                 <div class="uk-margin-medium-top">
                                     <div class="sport-header">
-                                        <i class="fas fa-futbol uk-margin-small-right"></i>
                                         <h4><spring:message code="session.all.football"/></h4>
                                     </div>
 
@@ -292,8 +291,9 @@
                             <c:if test="${!empty TennisEvents}">
                                 <div class="uk-margin-large-top">
                                     <div class="sport-header">
-                                        <i class="fas fa-table-tennis-paddle-ball uk-margin-small-right"></i>
-                                        <h4><spring:message code="session.all.tennis"/></h4>
+                                        <h4>
+                                            <spring:message code="session.all.tennis"/>
+                                        </h4>
                                     </div>
 
                                     <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-4@s uk-margin-medium-top" uk-grid>
@@ -546,7 +546,7 @@
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 
-<c:if test="${openPasswordModal != null && openPasswordModal}">data-open-password-modal="true"</c:if>>
+<c:if test="${openPasswordModal != null && openPasswordModal}"><div hidden>data-open-password-modal="true"</div></c:if>
 <script src="${pageContext.request.contextPath}/js/profile.js"></script>
 </body>
 </html>

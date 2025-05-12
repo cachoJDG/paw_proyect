@@ -46,7 +46,7 @@
                 </div>
             </div>
             <div class="uk-margin uk-text-center">
-                <button type="submit" class="uk-button uk-button-primary">
+                <button type="submit" class="uk-button primary-color-hover primary-color on-primary-color">
                     <spring:message code="resetpassword.submit"/>
                 </button>
             </div>

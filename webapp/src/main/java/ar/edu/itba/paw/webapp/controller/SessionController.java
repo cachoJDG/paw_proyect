@@ -197,21 +197,13 @@ public class SessionController {
         return new ModelAndView("redirect:/session/");
     }
 
-    // GET para abrir pantalla de invitar personas
     @RequestMapping(value = "/{sessionId}/add-people", method = RequestMethod.GET)
-    public ModelAndView addPeopleToSession(@PathVariable("sessionId") final long sessionId,
-                                           @RequestParam(value = "error", required = false) String errorCode
-                                           ) {
+    public ModelAndView addPeopleToSession(@PathVariable("sessionId") final long sessionId,@ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser) {
         final ModelAndView mav = new ModelAndView("session/addPeople");
 
         Session session = sessionService.findSessionById(sessionId);
 
-        if (errorCode != null) {
-            mav.addObject("errorMessage", errorCode);
-        }
-
-
-        mav.addObject("userInvitationForm", new UserInvitationForm());
+        mav.addObject("userInvitationForm", loggedUser);
         mav.addObject("sessionId", sessionId);
 
         return mav;
@@ -221,12 +213,14 @@ public class SessionController {
     @RequestMapping(value = "/{sessionId}/invite/new/", method = RequestMethod.POST)
     public ModelAndView inviteNewUser(
             @PathVariable("sessionId") long sessionId,
-            @RequestParam("email") String email,
-            RedirectAttributes redirectAttributes) {
+           @Valid @ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser, BindingResult errors, RedirectAttributes redirectAttributes) {
+        if (errors.hasErrors()) {
+            return addPeopleToSession(sessionId,loggedUser);
+        }
 
             invitationService.inviteNewUser(
                     sessionId,
-                    email);
+                    loggedUser.getEmail());
 
         return new ModelAndView("redirect:/session/" + sessionId + "/add-people/");
     }

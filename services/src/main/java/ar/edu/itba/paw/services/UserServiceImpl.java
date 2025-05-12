@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.exceptions.InvalidEmailException;
 import ar.edu.itba.paw.interfaces.exceptions.InvalidRequestId;
 import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
@@ -276,7 +277,7 @@ public class UserServiceImpl implements UserService {
         String hashed = passwordEncoder.encode(newPassword);
         if (userDao.updatePassword(id, hashed)) {
             String userMail = user.getMail();
-            Locale locale = Locale.forLanguageTag(user.getU_language());
+            Locale locale = Locale.forLanguageTag(user.getuLanguage());
             mailService.sendPasswordChangeEmail(userMail, locale);
         }
     }
@@ -350,7 +351,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void createTokenPasswordChange(String email){
 
-        User users = userDao.findByEmail(email).orElseThrow(() -> new UserNotFoundException(email));
+        User users = userDao.findByEmail(email).orElseThrow(() -> new InvalidEmailException(email));
 
         UUID id;
         id = users.getuId();

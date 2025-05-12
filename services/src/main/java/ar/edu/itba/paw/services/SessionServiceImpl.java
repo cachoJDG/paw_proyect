@@ -78,7 +78,7 @@ public class SessionServiceImpl implements SessionService {
     }
 
     private void sendMailToCreator(long sessionId, User creator, User newMember, Session session) {
-        Locale locale = Locale.forLanguageTag(creator.getU_language());
+        Locale locale = Locale.forLanguageTag(creator.getuLanguage());
         String sessionCreatorMail = creator.getMail();
         String groupName = session.getGroupName();
         String location = session.getLocation();

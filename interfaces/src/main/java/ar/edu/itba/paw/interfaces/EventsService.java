@@ -18,9 +18,9 @@ public interface EventsService {
 
 //    Map<String,List<Events>> getAllEventsByUserId(UUID userId);
 
-    public List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize);
+    List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize);
 
-    public List<Events> getPastEventsByUserId(UUID u, int page, int pageSize);
+    List<Events> getPastEventsByUserId(UUID u, int page, int pageSize);
 
     List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize);
 

@@ -1,5 +1,6 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jstl/core_rt" %>
+<%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <html>
 <head>
@@ -9,6 +10,7 @@
     <link rel="icon" type="image/x-icon" href="<c:url value='/images/logo.png' />" />
     <!-- UI Kit CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.16.26/dist/css/uikit.min.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
     <style>
         body {
             background-color: #f8f8f8;
@@ -48,49 +50,52 @@
         <div class="lock-icon">
             <span uk-icon="icon: lock; ratio: 2"></span>
         </div>
-        <h2 class="uk-card-title"><spring:message code="resetPassword.title"/></h2>
-        <p class="uk-text-meta"><spring:message code="resetPassword.subtitle"/></p>
+        <h2 class="uk-card-title text-primary-color"><spring:message code="resetPassword.title"/></h2>
+        <p class="uk-text-meta text-primary-color"><spring:message code="resetPassword.subtitle"/></p>
     </div>
 
-    <form action="${pageContext.request.contextPath}/verify/changePassword/${requestId}/send" method="post">
+    <c:url value="/verify/changePassword/${requestId}/send" var="postPath" />
+    <form:form modelAttribute="passwordForm" method="POST"
+               action="${postPath}">
+        <form:errors cssClass="form-error global-error" element="div" />
         <div class="uk-margin">
-            <label class="uk-form-label" for="new-password"><spring:message code="resetPassword.form.password"/> </label>
+            <form:label class="uk-form-label" path="password" cssClass="form-label"><spring:message code="resetPassword.form.password"/></form:label>
             <div class="uk-form-controls">
                 <div class="uk-inline uk-width-1-1">
                     <span class="uk-form-icon" uk-icon="icon: lock"></span>
                     <spring:message var="passwordHint" code="login.form.hint.password"/>
-                    <input class="uk-input" id="new-password" type="password" name="password" placeholder="${passwordHint}" required>
+                    <form:password path="password" id="new-password" cssClass="uk-input" placeholder="${passwordHint}" required="required"/>
                 </div>
+                <form:errors path="password" cssClass="form-error" element="div" />
             </div>
         </div>
 
         <div class="uk-margin">
-            <label class="uk-form-label" for="confirm-password"><spring:message code="resetPassword.form.repeatPassword"/> </label>
+            <form:label class="uk-form-label" path="repeatPassword" cssClass="form-label"><spring:message code="resetPassword.form.repeatPassword"/> </form:label>
             <div class="uk-form-controls">
                 <div class="uk-inline uk-width-1-1">
                     <span class="uk-form-icon" uk-icon="icon: lock"></span>
                     <spring:message var="passwordHint" code="login.form.hint.password"/>
-                    <input class="uk-input" id="confirm-password" type="password" name="repeatPassword" placeholder="${passwordHint}" required>
+                    <form:password path="repeatPassword" id="confirm-password" cssClass="uk-input" placeholder="${passwordHint}" required="required"/>
+                    <form:errors path="repeatPassword" cssClass="form-error" element="div" />
+
                 </div>
             </div>
         </div>
         <div id="password-error" class="uk-alert-danger" style="display:none; margin-bottom:10px;"></div>
-        <div class="uk-margin">
-            <button class="uk-button uk-button-primary uk-width-1-1" type="submit"><spring:message code="resetPassword.change"/> </button>
+        <div class="uk-margin uk-flex uk-flex-center">
+            <button class="uk-button on-primary-color primary-color primary-color-hover" type="submit"><spring:message code="resetPassword.change"/></button>
         </div>
 
         <div class="uk-text-center uk-margin">
             <a href="${pageContext.request.contextPath}/login" class="uk-link-text"><spring:message code="verification.login"/></a>
         </div>
-    </form>
+    </form:form>
 </div>
 
 <!-- UI Kit JS -->
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.26/dist/js/uikit.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.26/dist/js/uikit-icons.min.js"></script>
-<script>
-    const passwordMismatchMessage = '<spring:message code="resetPassword.error.mismatch" javaScriptEscape="true"/>';
-</script>
 <script src="${pageContext.request.contextPath}/js/resetPassword.js"></script>
 </body>
 </html>

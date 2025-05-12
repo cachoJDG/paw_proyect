@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.exceptions.InvalidEmailException;
 import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
 import ar.edu.itba.paw.interfaces.exceptions.UserAlreadyInSessionException;
 import ar.edu.itba.paw.webapp.exception.InvalidPageException;
@@ -139,5 +140,10 @@ public class GlobalControllerAdvice {
         return new ModelAndView(
                 "redirect:/session/" + sessionId + "/add-people?error=invite.users.error.alreadyInSession");
     }
+@ExceptionHandler(InvalidEmailException.class)
+    public ModelAndView handleInvalidEmail(InvalidEmailException ex) {
+        LOGGER.warn("Invalid email: {}", ex.getMessage());
+        return new ModelAndView("login");
+}
 
 }
