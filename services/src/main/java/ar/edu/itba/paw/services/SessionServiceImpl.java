@@ -28,6 +28,7 @@ public class SessionServiceImpl implements SessionService {
     private final UserDao userDao;
     private final UserService userService;
     private final MailService mailService;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
@@ -246,5 +247,7 @@ public class SessionServiceImpl implements SessionService {
         }
         sessionDao.updateSession(sessionId, description, location, max_players, groupName);
     }
+
+
 
 }

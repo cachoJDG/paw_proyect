@@ -58,4 +58,24 @@ public class RequestsDaoImpl implements RequestsDao {
         String sql = "SELECT s_id FROM session_requests WHERE u_id = ?";
         return jdbcTemplate.query(sql, new Object[] { uId }, (rs, rowNum) -> rs.getLong("s_id"));
     }
+
+    @Override
+    public boolean createInvitation(long sessionId, UUID userId) {
+        String deleteSql = "DELETE FROM session_invitations WHERE s_id = ? AND u_id = ?";
+        String createSql = "INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)";
+        jdbcTemplate.update(deleteSql, sessionId, userId);
+        return jdbcTemplate.update(createSql, sessionId, userId) > 0;
+    }
+
+    @Override
+    public boolean acceptInvitation(long sessionId, UUID userId) {
+        String sql = "DELETE FROM session_invitations WHERE s_id = ? AND u_id = ?";
+        return jdbcTemplate.update(sql, sessionId, userId) > 0;
+    }
+
+    @Override
+    public boolean deleteInvitation(long sessionId, UUID userId) {
+        String sql = "DELETE FROM session_invitations WHERE s_id = ? AND u_id = ?";
+        return jdbcTemplate.update(sql, sessionId, userId) > 0;
+    }
 }

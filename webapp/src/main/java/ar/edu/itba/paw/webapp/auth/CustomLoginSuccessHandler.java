@@ -4,7 +4,7 @@ import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.util.Locale;
 
 @Component
-public class CustomLoginSuccessHandler implements AuthenticationSuccessHandler {
+public class CustomLoginSuccessHandler extends SavedRequestAwareAuthenticationSuccessHandler {
 
 
     private final UserService userService;
@@ -44,6 +44,6 @@ public class CustomLoginSuccessHandler implements AuthenticationSuccessHandler {
             localeResolver.setLocale(request, response, userLocale);
         }
 
-        response.sendRedirect(request.getContextPath() + "/session/");
+        super.onAuthenticationSuccess(request, response, authentication);
     }
 }
