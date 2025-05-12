@@ -32,7 +32,7 @@ public interface MailService {
                         Locale locale);
 
         void sendEditedEventEmail(String to, String groupName, String location, Timestamp eventDate,
-                        int maxPlayers, String creator, Locale locale);
+                        int maxPlayers, String creator, Long sessionId, Locale locale);
 
         void sendSessionRequestEmail(String to, String groupName, String user, Long sessionId, Locale locale);
 
