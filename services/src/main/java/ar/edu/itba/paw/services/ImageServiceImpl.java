@@ -27,13 +27,14 @@ public class ImageServiceImpl implements ImageService {
     }
 
 
-    /// TODO cual es la diferencia entre uploadProfileImage y uploadUserImage?
+
     @Override
     @Transactional
     public void uploadProfileImage(UUID userId, MultipartFile image) {
-        if(image.isEmpty()){
+        if(image.isEmpty() || image.getContentType() == null || !image.getContentType().startsWith("image/")) {
             return;
         }
+
         imageDao.uploadProfileImage(userId, image);
         LOGGER.info("Image uploaded successfully to user {}", userId);
     }
@@ -42,13 +43,15 @@ public class ImageServiceImpl implements ImageService {
     @Transactional(readOnly = true)
     public Optional<byte[]> getProfileImage(UUID userId) {
 
-        Optional<byte[]> user_img = imageDao.getProfileImage(userId);
-        return user_img;
+        return imageDao.getProfileImage(userId);
     }
 
     @Override
     @Transactional
     public void uploadSessionImage(long sessionId, MultipartFile image) {
+        if(image.isEmpty() || image.getContentType() == null || !image.getContentType().startsWith("image/")){
+            return;
+        }
         imageDao.uploadSessionImage(sessionId, image);
         LOGGER.info("Image uploaded successfully to session {}", sessionId);
     }

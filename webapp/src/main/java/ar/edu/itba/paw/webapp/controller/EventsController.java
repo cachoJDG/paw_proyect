@@ -190,8 +190,7 @@ public class EventsController {
 
 
 
-    /// TODO idem, el formulario para mi crearlo abajo esta raro.
-    /// pero aca como es el modal ese raro capaz anda
+
     @RequestMapping(value = "/{eventId}/assignTeams", method = RequestMethod.GET)
     public ModelAndView assignTeams(@PathVariable long sessionId,
                                     @PathVariable long eventId,

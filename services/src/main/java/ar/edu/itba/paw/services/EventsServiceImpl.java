@@ -134,7 +134,7 @@ public class EventsServiceImpl implements EventsService {
         return location;
     }
 
-    /// TODO capaz esto no se usa, ya que la database en si te lo guarda ahora si es invalido
+
     @Override
     @Transactional(readOnly = true)
     public boolean isValidEvent(long eventId, long sessionId) {
