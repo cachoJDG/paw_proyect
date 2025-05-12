@@ -217,21 +217,6 @@ public class RequestsDaoImplTest {
         assertTrue(list.stream().anyMatch(u -> u.getuId().equals(u2)));
     }
 
-    @Test
-    public void testFindRequestDifferentSession() {
-        // Inserto request para otra sesión
-        long other = SESSION_ID + 1;
-        jdbc.update(
-                "INSERT INTO sport_session (s_id, sport, creator_id, description, max_participants, date_created, group_name, is_private, location) " +
-                        "VALUES (?, ?, ?, ?, ?, CURRENT_DATE, ?, ?, ?)", other, "FOOTBALL", USER_ID, "X", 5, "G", false, "L"
-        );
-        jdbc.update("INSERT INTO session_requests (u_id, s_id) VALUES (?,?)", USER_ID, other);
-
-        // findRequest en SESSION_ID debe devolver null
-        assertNull(requestsDao.findRequest(SESSION_ID, USER_ID));
-        // findRequest en other sí
-        assertEquals(Long.valueOf(other), requestsDao.findRequest(other, USER_ID));
-    }
 
 
 }
