@@ -113,6 +113,7 @@ public class EventsDaoImplTest {
         assertEquals(TEST_SESSION_ID, event.get().getsId());
         assertEquals(TEST_LOCATION, event.get().getLocation());
         assertEquals(2, JdbcTestUtils.countRowsInTable(jdbcTemplate, "event_sport"));
+        assertEquals(1,JdbcTestUtils.countRowsInTableWhere(jdbcTemplate,"event_sport" ,"ev_id = " + event.get().getEvId()));
     }
 
     @Test
@@ -148,6 +149,7 @@ public class EventsDaoImplTest {
 
         assertTrue(eventsDao.isInEvent(
                 TEST_EVENT_ID, TEST_USER_ID, Sports.FOOTBALL));
+        assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "event_futbol_stats", "ev_id = " + TEST_EVENT_ID + " AND u_id = '" + TEST_USER_ID + "'"));
     }
 
     @Test
@@ -218,17 +220,18 @@ public class EventsDaoImplTest {
         );
         List<SessionFootballStats> stats = eventsDao.getSessionFootballStatsByEvent(TEST_EVENT_ID);
         assertEquals(1, stats.size());
-        SessionFootballStats sfs = stats.get(0);
+        SessionFootballStats sfs = stats.getFirst();
         assertEquals(TEST_SESSION_ID, sfs.getsId());
         assertEquals(TEST_USER_ID, sfs.getuId());
         assertEquals(5, sfs.getGoals());
         assertEquals(3, sfs.getAssists());
+
     }
 
     @Test
     public void testAddUserToEventTennis() {
         eventsDao.addUserToEvent(TEST_EVENT_ID, TEST_USER_ID, Sports.TENNIS);
-        assertTrue(eventsDao.isInEvent(TEST_EVENT_ID, TEST_USER_ID, Sports.TENNIS));
+        assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "event_tennis_stats", "ev_id = " + TEST_EVENT_ID + " AND u_id = '" + TEST_USER_ID + "'"));
         int count = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM event_tennis_stats WHERE ev_id = ? AND u_id = ?",
                 Integer.class, TEST_EVENT_ID, TEST_USER_ID
@@ -237,7 +240,7 @@ public class EventsDaoImplTest {
     }
 
     @Test
-    public void testSaveFootballPlayerStatsInsertAndUpdate() {
+    public void testSaveFootballPlayerStatsInsert() {
         eventsDao.saveFootballPlayerStats(TEST_EVENT_ID, TEST_USER_ID, 7, 4, 2, "N", 75);
         Map<String, Object> row = jdbcTemplate.queryForMap(
                 "SELECT goals, assists, team, card_status, minutes_played " +
@@ -249,8 +252,19 @@ public class EventsDaoImplTest {
         assertEquals(2, row.get("team"));
         assertEquals("N", row.get("card_status"));
         assertEquals(75, row.get("minutes_played"));
+
+    }
+
+    @Test
+    public void testSaveFootballPlayerStatsUpdate(){
+
+        jdbcTemplate.update(
+                "INSERT INTO event_futbol_stats (ev_id, u_id, goals, assists, team, card_status, minutes_played) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                TEST_EVENT_ID, TEST_USER_ID, 5, 2, 1, "Y", 60
+        );
         eventsDao.saveFootballPlayerStats(TEST_EVENT_ID, TEST_USER_ID, 10, 0, 1, "Y", 90);
-        row = jdbcTemplate.queryForMap(
+        Map<String, Object> row = jdbcTemplate.queryForMap(
                 "SELECT goals, assists, team, card_status, minutes_played " +
                         "FROM event_futbol_stats WHERE ev_id = ? AND u_id = ?",
                 TEST_EVENT_ID, TEST_USER_ID
@@ -263,7 +277,7 @@ public class EventsDaoImplTest {
     }
 
     @Test
-    public void testSaveTennisPlayerStatsInsertAndUpdate() {
+    public void testSaveTennisPlayerStatsInsert() {
         eventsDao.saveTennisPlayerStats(TEST_EVENT_ID, TEST_USER_ID,
                 1, 1, 1, 1, 1, 3, 1, 2
         );
@@ -277,10 +291,22 @@ public class EventsDaoImplTest {
         assertEquals(3, row.get("aces"));
         assertEquals(1, row.get("double_faults"));
         assertEquals(2, row.get("team"));
+
+    }
+
+    @Test
+    public void testSaveTennisPlayerStatsUpdate() {
+
+        jdbcTemplate.update(
+                "INSERT INTO event_tennis_stats (ev_id, u_id, set_1_games_won, set_5_games_won, aces, double_faults, team) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                TEST_EVENT_ID, TEST_USER_ID, 2, 2, 2, 2, 1
+        );
+
         eventsDao.saveTennisPlayerStats(TEST_EVENT_ID, TEST_USER_ID,
                 5, 4, 3, 2, 1, 8, 0, 1
         );
-        row = jdbcTemplate.queryForMap(
+        Map<String, Object> row = jdbcTemplate.queryForMap(
                 "SELECT set_1_games_won, set_5_games_won, aces, double_faults, team " +
                         "FROM event_tennis_stats WHERE ev_id = ? AND u_id = ?",
                 TEST_EVENT_ID, TEST_USER_ID
@@ -293,7 +319,7 @@ public class EventsDaoImplTest {
     }
 
     @Test
-    public void testSaveTeamsFootballInsertAndUpdate() {
+    public void testSaveTeamsFootballInsert() {
         UUID otherUser = UUID.randomUUID();
         jdbcTemplate.update(
                 "INSERT INTO user_accounts (u_id, mail, firstname, lastname) VALUES (?, ?, ?, ?)",
@@ -314,16 +340,34 @@ public class EventsDaoImplTest {
         );
         assertEquals(1, row1.get("team"));
         assertEquals(2, row2.get("team"));
-        teams = Map.of(
+    }
+
+    @Test
+    public void testSaveTeamsFootballUpdate(){
+        UUID otherUser = UUID.randomUUID();
+        jdbcTemplate.update(
+                "INSERT INTO user_accounts (u_id, mail, firstname, lastname) VALUES (?, ?, ?, ?)",
+                otherUser, "o@example.com", "O", "User"
+        );
+        jdbcTemplate.update(
+                "INSERT INTO event_futbol_stats (ev_id, u_id, team) VALUES (?, ?, ?)",
+                TEST_EVENT_ID, TEST_USER_ID, 1
+        );
+        jdbcTemplate.update(
+                "INSERT INTO event_futbol_stats (ev_id, u_id, team) VALUES (?, ?, ?)",
+                TEST_EVENT_ID, otherUser, 2
+        );
+
+        Map<Integer, List<UUID>> teams = Map.of(
                 1, List.of(otherUser),
                 2, List.of(TEST_USER_ID)
         );
         eventsDao.saveTeams(TEST_EVENT_ID, teams, Sports.FOOTBALL);
-        row1 = jdbcTemplate.queryForMap(
+        Map<String, Object>  row1 = jdbcTemplate.queryForMap(
                 "SELECT team FROM event_futbol_stats WHERE ev_id = ? AND u_id = ?",
                 TEST_EVENT_ID, TEST_USER_ID
         );
-        row2 = jdbcTemplate.queryForMap(
+        Map<String, Object> row2 = jdbcTemplate.queryForMap(
                 "SELECT team FROM event_futbol_stats WHERE ev_id = ? AND u_id = ?",
                 TEST_EVENT_ID, otherUser
         );
@@ -332,7 +376,7 @@ public class EventsDaoImplTest {
     }
 
     @Test
-    public void testSaveTeamsTennisInsertAndUpdate() {
+    public void testSaveTeamsTennisInsert() {
         UUID otherUser = UUID.randomUUID();
         jdbcTemplate.update(
                 "INSERT INTO user_accounts (u_id, mail, firstname, lastname) VALUES (?, ?, ?, ?)",
@@ -353,21 +397,41 @@ public class EventsDaoImplTest {
         );
         assertEquals(1, row1.get("team"));
         assertEquals(2, row2.get("team"));
-        teams = Map.of(
+    }
+
+    @Test
+    public void testSaveTeamsTennisUpdate(){
+        UUID otherUser = UUID.randomUUID();
+        jdbcTemplate.update(
+                "INSERT INTO user_accounts (u_id, mail, firstname, lastname) VALUES (?, ?, ?, ?)",
+                otherUser, "o@example.com", "O", "User"
+        );
+        jdbcTemplate.update(
+                "INSERT INTO event_tennis_stats (ev_id, u_id, team) VALUES (?, ?, ?)",
+                TEST_EVENT_ID, TEST_USER_ID, 1
+        );
+        jdbcTemplate.update(
+                "INSERT INTO event_tennis_stats (ev_id, u_id, team) VALUES (?, ?, ?)",
+                TEST_EVENT_ID, otherUser, 2
+        );
+
+
+        Map<Integer, List<UUID>> teams = Map.of(
                 1, List.of(otherUser),
                 2, List.of(TEST_USER_ID)
         );
         eventsDao.saveTeams(TEST_EVENT_ID, teams, Sports.TENNIS);
-        row1 = jdbcTemplate.queryForMap(
+        Map<String, Object> row1 = jdbcTemplate.queryForMap(
                 "SELECT team FROM event_tennis_stats WHERE ev_id = ? AND u_id = ?",
                 TEST_EVENT_ID, TEST_USER_ID
         );
-        row2 = jdbcTemplate.queryForMap(
+        Map<String, Object> row2 = jdbcTemplate.queryForMap(
                 "SELECT team FROM event_tennis_stats WHERE ev_id = ? AND u_id = ?",
                 TEST_EVENT_ID, otherUser
         );
         assertEquals(2, row1.get("team"));
         assertEquals(1, row2.get("team"));
+
     }
 
     @Test
