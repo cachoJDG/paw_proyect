@@ -15,9 +15,8 @@ public interface UserService {
     User findUserById(UUID id);
 
     Optional<User> findByIdOptional(UUID id);
+
     void resendVerificationMail(String email);
-
-
 
     User findUserByUsername(String username);
 
@@ -53,13 +52,9 @@ public interface UserService {
 
     String getLanguage(UUID id);
 
-    void changeUserLocale(String language, HttpServletRequest request);
-
     User createInvitedUser(String email);
 
-
     Optional<ProfileStats> getFootballStatsByUserId(UUID id);
-
 
     Optional<ProfileStats> getTennisStatsByUserId(UUID id);
 

@@ -300,16 +300,6 @@ public class UserServiceImpl implements UserService {
         return userDao.getLanguage(id);
     }
 
-    @Override
-    @Transactional
-    public void changeUserLocale(String language, HttpServletRequest request) {
-        if (language != null) {
-            Locale newLocale = Locale.forLanguageTag(language);
-            LocaleContextHolder.setLocale(newLocale);
-            request.getSession().setAttribute(SessionLocaleResolver.LOCALE_SESSION_ATTRIBUTE_NAME, newLocale);
-        }
-    }
-
 
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
