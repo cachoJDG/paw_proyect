@@ -255,7 +255,6 @@ public class SessionController {
         form.setLocation(session.getLocation());
         form.setMaxPlayers(session.getMax_players());
         form.setGroupName(session.getGroupName());
-        mav.addObject("editGroupForm", form);
         mav.addObject("sessionId", sessionId);
         return mav;
     }
@@ -269,7 +268,6 @@ public class SessionController {
 
         if (errors.hasErrors()) {
             ModelAndView mav = editGroup(form, sessionId);
-            mav.addObject("editGroupForm", form);
             mav.addObject("sessionId", sessionId);
             return mav;
         }
