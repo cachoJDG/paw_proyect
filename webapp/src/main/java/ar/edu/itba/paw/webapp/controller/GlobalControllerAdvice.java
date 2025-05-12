@@ -5,7 +5,7 @@ import ar.edu.itba.paw.interfaces.exceptions.*;
 import ar.edu.itba.paw.webapp.exception.InvalidPageException;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
-import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
+
 import ar.edu.itba.paw.webapp.form.user.UserForm;
 import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
@@ -86,8 +86,8 @@ public class GlobalControllerAdvice {
         return new ModelAndView("redirect:/session/" + sessionId + "/add-people?error=session.error.full");
     }
 
-    @ExceptionHandler(UserNotfoundException.class)
-    public ModelAndView handleUserNotFound(UserNotfoundException ex) {
+    @ExceptionHandler(UserNotFoundException.class)
+    public ModelAndView handleUserNotFound(UserNotFoundException ex) {
         LOGGER.error("Usuario no encontrado", ex);
         return new ModelAndView("error/404");
     }
