@@ -30,6 +30,11 @@
             <p th:text="${editedEventCreator}"></p>
             <p th:text="${editedEventHope}"></p>
 
+            <div class="button-container">
+                <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button"
+                   th:text="${editedEventButton}"></a>
+            </div>
+
             <p th:text="${mailTeam}"></p>
         </div>
 

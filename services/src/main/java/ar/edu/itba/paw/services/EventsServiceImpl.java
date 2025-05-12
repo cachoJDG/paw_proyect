@@ -464,7 +464,8 @@ public class EventsServiceImpl implements EventsService {
             String userLanguage = userService.getLanguage(competitor.getuId());
             Locale locale = Locale.forLanguageTag(userLanguage);
             try {
-                mailService.sendEditedEventEmail(competitorEmail, groupName, location, scheduledAtAsTimestamp, maxParticipants, creator, locale);
+                mailService.sendEditedEventEmail(competitorEmail, groupName, location, scheduledAtAsTimestamp,
+                        maxParticipants, creator, sessionId, locale);
             } catch (Exception ex) {
                 LOGGER.error("Failed to send edited event email to user: {}.", competitorEmail);
             }
