@@ -41,7 +41,7 @@
             </p>
         </div>
 
-        <form action="${pageContext.request.contextPath}/session/${sessionId}/join-from-email" method="post" class="uk-form-stacked">
+        <form action="${pageContext.request.contextPath}/session/${sessionId}/join-from-email/${loggedUser.uId}" method="post" class="uk-form-stacked">
             <div class="uk-margin uk-text-center">
                 <button type="submit" class="uk-button primary-color on-primary-color uk-width-1-1">
                     <spring:message code="join.email.accept" text="Accept Invitation"/>
