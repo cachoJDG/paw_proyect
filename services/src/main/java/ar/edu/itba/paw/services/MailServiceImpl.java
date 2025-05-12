@@ -3,7 +3,6 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.MailService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.core.io.ClassPathResource;
@@ -58,7 +57,6 @@ public class MailServiceImpl implements MailService {
                         emailCss = "";
                 }
         }
-
 
 
         @Override
@@ -382,7 +380,7 @@ public class MailServiceImpl implements MailService {
         @Override
         @Async
         public void sendExistingUserInvitationEmail(String to, String creatorName, String groupName, String sport,
-                        String location, int maxPlayers, Long sessionId,
+                        String location, int maxPlayers, Long sessionId, UUID userId,
                         Locale locale) {
                 try {
                         final Context context = new Context(locale);
@@ -393,6 +391,7 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("location", location);
                         context.setVariable("maxPlayers", maxPlayers);
                         context.setVariable("sessionId", sessionId);
+                        context.setVariable("userId", userId);
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
 
