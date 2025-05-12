@@ -306,7 +306,6 @@ public class EventsServiceImplTest {
         eventsService.getEventLocation(EVENT_ID);
     }
 
-    // Test isValidEvent
     @Test
     public void testIsValidEventTrue() {
         // Arrange
@@ -349,7 +348,6 @@ public class EventsServiceImplTest {
         eventsService.isValidEvent(EVENT_ID, SESSION_ID);
     }
 
-    // Test addUserToEvent (UUID, Sports)
     @Test
     public void testAddUserToEventSuccess() {
         // Arrange
@@ -361,7 +359,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.addUserToEvent(EVENT_ID, USER_ID, SPORT);
 
-        // Assert: Expect no exception, as success is implied by no throw
+        // Assert: Expect no exception
     }
 
     @Test
@@ -372,7 +370,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.addUserToEvent(EVENT_ID, USER_ID, SPORT);
 
-        // Assert: Expect no exception, as method should exit early
+        // Assert: Expect no exception
     }
 
     @Test(expected = EventNotFoundException.class)
@@ -412,7 +410,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.addUserListToEvent(EVENT_ID, userIds, SESSION_ID);
 
-        // Assert: Expect no exception, as success is implied by no throw
+        // Assert: Expect no exception
     }
 
     // Test addParticipantsToEvent
@@ -452,7 +450,6 @@ public class EventsServiceImplTest {
         eventsService.addParticipantsToEvent(EVENT_ID, userIds, SPORT);
     }
 
-    // Test addUserToEvent (sessionId)
     @Test
     public void testAddUserToEventWithSessionIdSuccess() {
         // Arrange
@@ -466,7 +463,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.addUserToEvent(EVENT_ID, SESSION_ID, USER_ID);
 
-        // Assert: Expect no exception, as success is implied by no throw
+        // Assert: Expect no exception
     }
 
     // Test saveFootballPlayerStats (single stat)
@@ -483,7 +480,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.saveFootballPlayerStats(EVENT_ID, SESSION_ID, USER_ID, 2, 1, 1, "yellow", 90);
 
-        // Assert: Expect no exception, as success is implied by no throw
+        // Assert: Expect no exception
     }
 
     @Test(expected = EventNotFoundException.class)
@@ -505,7 +502,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.saveFootballPlayerStats(EVENT_ID, SESSION_ID, USER_ID, 2, 1, 1, "yellow", 90);
 
-        // Assert: Expect no exception, as method should exit early
+        // Assert: Expect no exception
     }
 
     // Test saveTennisPlayerStats (list)
@@ -526,7 +523,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.saveTennisPlayerStats(EVENT_ID, SESSION_ID, stats, winTeam);
 
-        // Assert: Expect no exception, as success is implied by no throw
+        // Assert: Expect no exception
     }
 
     // Test saveTennisPlayerStats (single stat)
@@ -545,7 +542,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.saveTennisPlayerStats(EVENT_ID, SESSION_ID, USER_ID, 3, 6, 6, null, null, null, 2, 1);
 
-        // Assert: Expect no exception, as success is implied by no throw
+        // Assert: Expect no exception
     }
 
     @Test(expected = EventNotFoundException.class)
@@ -571,7 +568,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.saveTennisPlayerStats(EVENT_ID, SESSION_ID, USER_ID, 3, 6, 6, null, null, null, 2, 1);
 
-        // Assert: Expect no exception, as method should exit early
+        // Assert: Expect no exception
     }
 
     // Test saveWinningTeam
@@ -583,7 +580,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.saveWinningTeam(EVENT_ID, winner);
 
-        // Assert: Expect no exception, as success is implied by no throw
+        // Assert: Expect no exception
     }
 
     // Test getEventDetails
@@ -625,7 +622,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.saveTeams(EVENT_ID, SESSION_ID, teams);
 
-        // Assert: Expect no exception, as success is implied by no throw
+        // Assert: Expect no exception
     }
 
     @Test(expected = EventNotFoundException.class)
@@ -633,15 +630,12 @@ public class EventsServiceImplTest {
         // Arrange
         Map<Integer, List<UUID>> teams = new HashMap<>();
 
-        // 1) Stub de sessionService para que no devuelva null
         Session fakeSession = mock(Session.class);
         when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(fakeSession);
         when(fakeSession.getSport()).thenReturn(Sports.FOOTBALL);
 
-        // 2) Stub de eventsDao para que no encuentre el event
         when(eventsDaoMock.getEvent(EVENT_ID)).thenReturn(Optional.empty());
 
-        // Act → debe lanzar EventNotFoundException al ver que getEvent() está vacío
         eventsService.saveTeams(EVENT_ID, SESSION_ID, teams);
     }
 
@@ -661,7 +655,7 @@ public class EventsServiceImplTest {
         // Assert
         assertNotNull(result);
         assertEquals(1, result.getTeams().get(1).size());
-        assertEquals(USER_ID, result.getTeams().get(1).get(0).getuId());
+        assertEquals(USER_ID, result.getTeams().get(1).getFirst().getuId());
     }
 
     // Test getEventStatsWithUser
@@ -686,22 +680,10 @@ public class EventsServiceImplTest {
     @Test
     public void testGetSessionFootballStatsByEventSuccess() {
         // Arrange
-        UUID USER_ID = UUID.randomUUID();
-        long SESSION_ID = 42L;
+        UUID userId = UUID.randomUUID();
+        long sessionId = 42L;
         List<SessionFootballStats> stats = List.of(
-                new SessionFootballStats(
-                        /* goals */          2L,
-                        /* assists */        1L,
-                        /* minutesPlayed */  90L,
-                        /* yellowCards */    0,
-                        /* redCards */       0,
-                        /* sId */            SESSION_ID,
-                        /* uId */            USER_ID,
-                        /* wins */           3,
-                        /* defeats */        1,
-                        /* winrate */        0.75,
-                        /* participations */ 10
-                )
+                new SessionFootballStats(2L, 1L, 90L, 0, 0, sessionId, userId, 3, 1, 0.75, 1)
         );
         when(eventsDaoMock.getSessionFootballStatsByEvent(EVENT_ID)).thenReturn(stats);
 
@@ -726,7 +708,7 @@ public class EventsServiceImplTest {
         // Assert
         assertNotNull(result);
         assertEquals(2, result.size());
-        assertEquals(USER_ID, result.get(0).getUser().getuId());
+        assertEquals(USER_ID, result.getFirst().getUser().getuId());
     }
 
     // Test getFootballEventStatsWithUser
@@ -758,7 +740,7 @@ public class EventsServiceImplTest {
         // Assert
         assertNotNull(result);
         assertEquals(2, result.size());
-        assertEquals(USER_ID, result.get(0).getUser().getuId());
+        assertEquals(USER_ID, result.getFirst().getUser().getuId());
     }
 
     // Test getTeamsWithStats
@@ -776,7 +758,7 @@ public class EventsServiceImplTest {
         assertEquals(2, result.getTeamsWithStats().size());
         assertEquals(1, result.getTeam(1).size());
         assertEquals(1, result.getTeam(2).size());
-        assertEquals(USER_ID, result.getTeam(1).get(0).getUser().getuId());
+        assertEquals(USER_ID, result.getTeam(1).getFirst().getUser().getuId());
     }
 
     // Test saveFootballPlayerStats (list)
@@ -795,7 +777,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.saveFootballPlayerStats(EVENT_ID, SESSION_ID, stats, winTeam);
 
-        // Assert: Expect no exception, as success is implied by no throw
+        // Assert: Expect no exception
     }
 
     // Test setAlreadyUploaded
@@ -805,7 +787,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.setAlreadyUploaded(EVENT_ID);
 
-        // Assert: Expect no exception, as success is implied by no throw
+        // Assert: Expect no exception,
     }
 
     // Test duplicateEvent
@@ -828,7 +810,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.duplicateEvent(EVENT_ID, EVENT_DATE, SESSION_ID, USER_ID);
 
-        // Assert: Expect no exception, as success is implied by no throw
+        // Assert: Expect no exception,
     }
 
     @Test(expected = EventNotFoundException.class)
@@ -855,7 +837,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.editEvent(EVENT_ID, SESSION_ID, EVENT_DATE, LOCATION, MAX_PARTICIPANTS);
 
-        // Assert: Expect no exception, as success is implied by no throw
+        // Assert: Expect no exception
     }
 
     @Test(expected = UserNotFoundException.class)
@@ -884,7 +866,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.cancelEvent(SESSION_ID, EVENT_ID);
 
-        // Assert: Expect no exception, as success is implied by no throw
+        // Assert: Expect no exception
     }
 
     // Test finishScheduledEvents
@@ -894,7 +876,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.finishScheduledEvents();
 
-        // Assert: Expect no exception, as success is implied by no throw
+        // Assert: Expect no exception
     }
 
     // Test finishEvent
@@ -911,7 +893,7 @@ public class EventsServiceImplTest {
         // Act
         eventsService.finishEvent(SESSION_ID, EVENT_ID);
 
-        // Assert: Expect no exception, as success is implied by no throw
+        // Assert: Expect no exception
     }
 
     @Test
@@ -926,6 +908,6 @@ public class EventsServiceImplTest {
         // Act
         eventsService.finishEvent(SESSION_ID, EVENT_ID);
 
-        // Assert: Expect no exception, as method should handle invalid case
+        // Assert: Expect no exception
     }
 }

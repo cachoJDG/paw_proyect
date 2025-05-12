@@ -73,6 +73,8 @@ public class InvitationServiceImplTest {
         when(sessionMock.getGroupName()).thenReturn(GROUP_NAME);
         when(sessionMock.getLocation()).thenReturn(LOCATION);
         when(sessionMock.getSport()).thenReturn(Sports.FOOTBALL);
+        when(userService.getLanguage(any(UUID.class))).thenReturn("en");
+
 
         User creatorMock = mock(User.class);
         when(sessionService.getSessionCreator(SESSION_ID)).thenReturn(creatorMock);
@@ -160,7 +162,6 @@ public class InvitationServiceImplTest {
         assertTrue(newUserMailSent);
         assertEquals(guestId, mailUserId);
     }
-
     @Test
     public void testInviteNewUser_ExistingGuest_JoinFails() {
         // Arrange
@@ -194,29 +195,4 @@ public class InvitationServiceImplTest {
         assertFalse(existingUserMailSent);
     }
 
-//    @Test
-//    public void testInviteNewUser_ExistingRegisteredUser_NotJoined() {
-//        // Arrange
-//        User user = mock(User.class);
-//        UUID uid = UUID.randomUUID();
-//        when(userService.findByUsernameOptional(EMAIL)).thenReturn(Optional.of(user));
-//        when(user.isGuest()).thenReturn(false);
-//        when(user.getuId()).thenReturn(uid);
-//        when(sessionService.isUserJoinedInSession(uid, SESSION_ID)).thenReturn(false);
-//        when(userService.getLanguage(uid)).thenReturn("es");
-//
-//        // Act
-//        invitationService.inviteNewUser(SESSION_ID, EMAIL);
-//
-//        // Assert
-//        assertTrue(existingUserMailSent);
-//        assertEquals(EMAIL, mailEmail);
-//        assertEquals(CREATOR_EMAIL, mailCreator);
-//        assertEquals(GROUP_NAME, mailGroup);
-//        assertEquals(SPORT_STR, mailSport);
-//        assertEquals(LOCATION, mailLocation);
-//        assertEquals(MAX_PLAYERS, mailMaxPlayers);
-//        assertEquals(SESSION_ID, mailSessionId);
-//        assertNotNull(mailLocale);
-//    }
 }
