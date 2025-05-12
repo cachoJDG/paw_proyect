@@ -5,6 +5,7 @@ import ar.edu.itba.paw.persistenceinterface.ImageDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -41,6 +42,7 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "profileImage", key = "#userId")
     public Optional<byte[]> getProfileImage(UUID userId) {
 
         return imageDao.getProfileImage(userId);
@@ -58,6 +60,7 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "sessionImage", key = "#sessionId")
     public Optional<byte[]> getSessionImage(long sessionId) {
 
         return imageDao.getSessionImage(sessionId);
@@ -71,6 +74,7 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(value = "userImage", key = "#userId")
     public Optional<byte[]> getUserImage(UUID userId) {
         return imageDao.getUserImage(userId);
     }
