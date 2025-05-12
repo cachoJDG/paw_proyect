@@ -28,8 +28,8 @@
                     <td class="uk-text-bold uk-text-primary"><c:out value="${stat.user.mail}"/></td>
                     <td><c:out value="${stat.sessionStats.goals}"/></td>
                     <td><c:out value="${stat.sessionStats.assists}"/></td>
-                    <td><c:out value="${stat.sessionStats.yellow_cards}"/></td>
-                    <td><c:out value="${stat.sessionStats.red_cards}"/></td>
+                    <td><c:out value="${stat.sessionStats.yellowCards}"/></td>
+                    <td><c:out value="${stat.sessionStats.redCards}"/></td>
                     <td><c:out value="${stat.sessionStats.wins}"/></td>
                     <td><c:out value="${stat.sessionStats.defeats}"/></td>
                     <td><c:out value="${stat.sessionStats.winrate}"/>%</td>
