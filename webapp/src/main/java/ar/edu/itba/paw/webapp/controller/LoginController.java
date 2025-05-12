@@ -39,9 +39,9 @@ public class LoginController {
         this.authenticationManager = authenticationManager;
     }
 
-    /// TODO ese register form ahi curseadisimo
+
     @RequestMapping("/")
-    public ModelAndView index(@ModelAttribute("registerForm") final UserForm form) {
+    public ModelAndView index() {
         return new ModelAndView("redirect:/session/");
     }
 

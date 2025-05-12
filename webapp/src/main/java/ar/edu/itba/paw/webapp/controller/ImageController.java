@@ -22,9 +22,6 @@ import java.util.UUID;
 @RequestMapping("/images")
 public class ImageController {
 
-    /// TODO, en TODAS las imagenes, sacar el onError y hacer <c:if> imageId o algo asi.
-    /// el onError seguro nos dicen que esta mal
-
     private final ImageService imageService;
 
     @Autowired
@@ -76,8 +73,7 @@ public class ImageController {
         return new ResponseEntity<>(imageBytes.get(), headers, HttpStatus.OK);
     }
 
-    /// TODO alguien aca puse un try catch, pero no se xq esto podria explotar. hay que chequear
-    /// bien si te paso cualquier banana en la imagen
+
     @RequestMapping(path = "/users/{userId}", method = RequestMethod.POST)
     public ModelAndView addUserProfileImage(@PathVariable("userId") final UUID userId,
             @RequestParam("image") final MultipartFile image) {
@@ -85,11 +81,10 @@ public class ImageController {
             return new ModelAndView("redirect:/profile/" + userId);
     }
 
-    /// TODO esto esta mal seguro pero no se en donde se usa y si esto deberia elevar una excepcion.
-    /// capaz lo estamos usando en los onError pero no se, el que lo hizo que me diga
+
     @RequestMapping(path = "/users/{userId}", method = RequestMethod.GET)
     public ResponseEntity<byte[]> getUserProfileImage(@PathVariable("userId") final UUID userId) {
-        try {
+
 
             final Optional<byte[]> imageBytes = imageService.getProfileImage(userId);
             if (imageBytes.isEmpty()) {
@@ -98,8 +93,5 @@ public class ImageController {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.IMAGE_JPEG);
             return new ResponseEntity<>(imageBytes.get(), headers, HttpStatus.OK);
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().build();
-        }
     }
 }

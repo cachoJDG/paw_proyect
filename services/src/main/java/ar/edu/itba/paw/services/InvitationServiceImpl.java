@@ -37,9 +37,7 @@ public class InvitationServiceImpl implements InvitationService {
         this.mailService = mailService;
     }
 
-    /// TODO esta funcion es enorme y me da bastante miedo, habria que mirar si no
-    /// se puede
-    /// modularizar o algo
+
     @Override
     @Transactional
     public void inviteNewUser(long sessionId, String email) {

@@ -18,7 +18,7 @@ public class FStatsForm extends SportStatForm{
     private Integer minutesPlayed; // minutos en cancha
 
 
-    /// TODO reusar bien los constructores
+
     public FStatsForm() {
         super();
         this.goals = 0;
