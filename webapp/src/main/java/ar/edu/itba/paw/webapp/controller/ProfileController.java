@@ -25,6 +25,11 @@ public class ProfileController {
     private static final int DEFAULT_PAGE = 1;
     private static final int DEFAULT_PAGE_SIZE     = 7;
 
+    private static final String DEFAULT_PAGE_SIZE_PARAM = "7";
+    private static final String DEFAULT_PAGE_PARAM = "1";
+
+
+
     private final UserService userService;
     private final EventsService eventsService;
     private static final Logger LOGGER = LoggerFactory.getLogger(ProfileController.class);
@@ -40,13 +45,14 @@ public class ProfileController {
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
     public ModelAndView showProfile(
             @PathVariable UUID id,
-            @RequestParam(value="pageUpcoming", defaultValue="1") int pageUpcoming,
-            @RequestParam(value="pagePast",     defaultValue="1") int pagePast,
-            @RequestParam(value="pagePast",     defaultValue="1") int pageUploaded,
-            @RequestParam(value="pageSize",     defaultValue="7") int pageSize) {
+            @RequestParam(value="pageUpcoming", defaultValue=DEFAULT_PAGE_PARAM) int pageUpcoming,
+            @RequestParam(value="pagePast",     defaultValue=DEFAULT_PAGE_PARAM) int pagePast,
+            @RequestParam(value="pagePast",     defaultValue=DEFAULT_PAGE_PARAM) int pageUploaded,
+            @RequestParam(value="pageSize",     defaultValue=DEFAULT_PAGE_SIZE_PARAM) int pageSize) {
         User user = userService.findUserById(id);
 
 
+        pageSize = Math.min(pageSize, DEFAULT_PAGE_SIZE);
 
         ModelAndView mav = new ModelAndView("profile");
         mav.addObject("user", user);

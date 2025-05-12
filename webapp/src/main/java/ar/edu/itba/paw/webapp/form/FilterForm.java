@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.form;
 
+import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 
 public class FilterForm {
@@ -17,7 +18,7 @@ public class FilterForm {
     @Min(1) private Integer pageMy;
     @Min(1) private Integer pageJoined;
 
-    @Min(1) private Integer pageSize;
+    @Min(1) @Max(12) private Integer pageSize;
 
 
     // getters y setters
@@ -28,7 +29,7 @@ public class FilterForm {
 
     public Integer getPageSize() { return pageSize; }
     public void setPageSize(Integer pageSize) { this.pageSize = pageSize; }
-    public Integer getPageSizeOrDefault() { return pageSize == null ? 18 : pageSize; }
+    public Integer getPageSizeOrDefault() { return pageSize == null ? 6 : pageSize; }
 
     public Integer getPage() { return page; }
     public void setPage(Integer page) { this.page = page; }

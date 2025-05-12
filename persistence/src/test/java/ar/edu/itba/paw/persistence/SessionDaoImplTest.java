@@ -1,9 +1,9 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.Session;
-import ar.edu.itba.paw.models.SessionDetails;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.models.session.SessionDetails;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 import org.junit.Before;
 import org.junit.Test;
@@ -214,7 +214,7 @@ public class SessionDaoImplTest {
         // Assert
         assertNotNull(creator);
         assertTrue(creator.isPresent());
-        assertEquals(creatorId, creator.get().getU_id());
+        assertEquals(creatorId, creator.get().getuId());
         assertEquals(USER_EMAIL, creator.get().getMail());
     }
 

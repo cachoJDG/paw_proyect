@@ -61,6 +61,8 @@ public class SessionController {
             errorPageNumber = filterForm.getPageMy();
         } else if (bindingResult.hasFieldErrors("pageJoined")) {
             errorPageNumber = filterForm.getPageJoined();
+        } else if (bindingResult.hasFieldErrors("pageSize")) {
+            throw new InvalidPageException(filterForm.getPageSize());
         }
         if (errorPageNumber != null) {
             throw new InvalidPageException(errorPageNumber);
