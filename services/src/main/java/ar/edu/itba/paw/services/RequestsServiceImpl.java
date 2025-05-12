@@ -48,11 +48,10 @@ public class RequestsServiceImpl implements RequestsService {
 
         requestsDao.requestJoin(sessionId, userId);
         LOGGER.info("Join request for session {} from user {} saved successfully", sessionId, userId);
-
     }
 
     /// TODO duplicate code, capaz se puede reducir
-    private void sendSessionRequestEmail(long sessionId, UUID userId){
+    private void sendSessionRequestEmail(long sessionId, UUID userId) {
         User creator = sessionService.getSessionCreator(sessionId);
         String creatorMail = creator.getMail();
         Session session = sessionService.findSessionById(sessionId);
@@ -62,7 +61,12 @@ public class RequestsServiceImpl implements RequestsService {
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         String userMail = user.getMail();
         Locale locale = Locale.forLanguageTag(creator.getuLanguage());
-        mailService.sendSessionRequestEmail(creatorMail, groupName, userMail, sessionId, locale);
+        try {
+            mailService.sendSessionRequestEmail(creatorMail, groupName, userMail, sessionId, locale);
+        } catch (Exception e) {
+            LOGGER.error("Error sending session request email, trying one more time", e);
+            mailService.sendSessionRequestEmail(creatorMail, groupName, userMail, sessionId, locale);
+        }
     }
 
     private void sendAcceptedRequestEmail(long sessionId, UUID userId) {
