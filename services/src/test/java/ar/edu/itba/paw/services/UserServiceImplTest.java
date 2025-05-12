@@ -2,13 +2,16 @@
 //
 //import ar.edu.itba.paw.interfaces.MailService;
 //import ar.edu.itba.paw.interfaces.SessionService;
+//import ar.edu.itba.paw.interfaces.exceptions.InvalidEmailException;
 //import ar.edu.itba.paw.interfaces.exceptions.InvalidRequestId;
 //import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
 //import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
+//import ar.edu.itba.paw.models.Sports;
 //import ar.edu.itba.paw.models.User;
-//import ar.edu.itba.paw.models.UserStats;
-//import ar.edu.itba.paw.models.UserTennisStats;
+////import ar.edu.itba.paw.models.UserStats;
+////import ar.edu.itba.paw.models.UserTennisStats;
 //import ar.edu.itba.paw.models.VerifyRequestModel;
+//import ar.edu.itba.paw.models.profile.ProfileStats;
 //import ar.edu.itba.paw.persistenceinterface.UserDao;
 //import org.junit.Before;
 //import org.junit.Test;
@@ -34,16 +37,16 @@
 //@RunWith(MockitoJUnitRunner.class)
 //public class UserServiceImplTest {
 //
-//    private static final String PASSWORD         = "passwordpassword";
-//    private static final String USERNAME         = "username";
-//    private static final String EMAIL           = "user@example.com";
+//    private static final String PASSWORD = "passwordpassword";
+//    private static final String USERNAME = "username";
+//    private static final String EMAIL = "user@example.com";
 //    private static final String ENCODED_PASSWORD = "encoded_password";
-//    private static final String LANGUAGE         = "en";
-//    private static final String FIRSTNAME        = "Juan";
-//    private static final String LASTNAME         = "Gago";
-//    private static final UUID USER_ID           = UUID.randomUUID();
-//    private static final UUID REQUEST_ID        = UUID.randomUUID();
-//    private static final long SESSION_ID         = 123L;
+//    private static final String LANGUAGE = "en";
+//    private static final String FIRSTNAME = "Juan";
+//    private static final String LASTNAME = "Gago";
+//    private static final UUID USER_ID = UUID.randomUUID();
+//    private static final UUID REQUEST_ID = UUID.randomUUID();
+//    private static final long SESSION_ID = 123L;
 //
 //    @InjectMocks
 //    private UserServiceImpl userService;
@@ -118,7 +121,6 @@
 //        // Act
 //        userService.verifyUser(REQUEST_ID);
 //    }
-//
 //
 //
 //    @Test
@@ -320,7 +322,6 @@
 //    }
 //
 //
-//
 //    @Test
 //    public void testIsTokenValidFalse() {
 //        // Arrange
@@ -369,14 +370,6 @@
 //        // Assert: No exception means success (since method is void)
 //    }
 //
-////    @Test(expected = UserNotFoundException.class)
-////    public void testUpdateUserDetailsUserNotFound CDM) {
-////        // Arrange
-////        when(mockDao.findById(USER_ID)).thenReturn(Optional.empty());
-////
-////        // Act
-////        userService.updateUserDetails(USER_ID, PASSWORD, FIRSTNAME, LASTNAME);
-////    }
 //
 //    @Test
 //    public void testUpdateUserDetailsWithoutPasswordSuccess() {
@@ -502,56 +495,86 @@
 //    }
 //
 //    @Test
-//    public void testGetFootballStatsByUserId() {
+//    public void testGetFootballStatsByUserId_Found() {
 //        // Arrange
-//        UserStats stats = new UserStats();
-//        when(mockDao.getFootballStatsByUserId(USER_ID)).thenReturn(stats);
+//        ProfileStats stats = mock(ProfileStats.class);
+//        when(mockDao.getProfileStatsByUserId(USER_ID, Sports.FOOTBALL))
+//                .thenReturn(Optional.of(stats));
 //
 //        // Act
-//        UserStats result = userService.getFootballStatsByUserId(USER_ID);
+//        Optional<ProfileStats> result = userService.getFootballStatsByUserId(USER_ID);
 //
 //        // Assert
-//        assertEquals(stats, result);
+//        assertTrue(result.isPresent());
+//        assertEquals(stats, result.get());
 //    }
 //
 //    @Test
-//    public void testGetTennisStatsByUserId() {
+//    public void testGetFootballStatsByUserId_NotFound() {
 //        // Arrange
-//        UserTennisStats stats = new UserTennisStats();
-//        when(mockDao.getTennisStatsByUserId(USER_ID)).thenReturn(stats);
+//        when(mockDao.getProfileStatsByUserId(USER_ID, Sports.FOOTBALL))
+//                .thenReturn(Optional.empty());
 //
 //        // Act
-//        UserTennisStats result = userService.getTennisStatsByUserId(USER_ID);
+//        Optional<ProfileStats> result = userService.getFootballStatsByUserId(USER_ID);
 //
 //        // Assert
-//        assertEquals(stats, result);
+//        assertFalse(result.isPresent());
 //    }
 //
 //    @Test
-//    public void testGetMyTotalSessions() {
+//    public void testGetTennisStatsByUserId_Found() {
 //        // Arrange
-//        int totalSessions = 10;
-//        when(mockDao.getNumberOfSessionsJoined(USER_ID)).thenReturn(totalSessions);
+//        ProfileStats stats = mock(ProfileStats.class);
+//        when(mockDao.getProfileStatsByUserId(USER_ID, Sports.TENNIS))
+//                .thenReturn(Optional.of(stats));
 //
 //        // Act
-//        int result = userService.getNumberOfSessionsJoined(USER_ID);
+//        Optional<ProfileStats> result = userService.getTennisStatsByUserId(USER_ID);
 //
 //        // Assert
-//        assertEquals(totalSessions, result);
+//        assertTrue(result.isPresent());
+//        assertEquals(stats, result.get());
 //    }
 //
 //    @Test
-//    public void testGetMyTotalEvents() {
+//    public void testGetTennisStatsByUserId_NotFound() {
 //        // Arrange
-//        int totalEvents = 5;
-//        when(mockDao.getNumberOfEventsJoined(USER_ID)).thenReturn(totalEvents);
+//        when(mockDao.getProfileStatsByUserId(USER_ID, Sports.TENNIS))
+//                .thenReturn(Optional.empty());
 //
 //        // Act
-//        int result = userService.getNumberOfEventsJoined(USER_ID);
+//        Optional<ProfileStats> result = userService.getTennisStatsByUserId(USER_ID);
 //
 //        // Assert
-//        assertEquals(totalEvents, result);
+//        assertFalse(result.isPresent());
 //    }
+//
+////    @Test
+////    public void testGetMyTotalSessions() {
+////        // Arrange
+////        int totalSessions = 10;
+////        when(mockDao.getMyTotalSessions(USER_ID)).thenReturn(totalSessions);
+////
+////        // Act
+////        int result = userService.getMyTotalSessions(USER_ID);
+////
+////        // Assert
+////        assertEquals(totalSessions, result);
+////    }
+//
+////    @Test
+////    public void testGetMyTotalEvents() {
+////        // Arrange
+////        int totalEvents = 5;
+////        when(mockDao.getMyTotalEvents(USER_ID)).thenReturn(totalEvents);
+////
+////        // Act
+////        int result = userService.getMyTotalEvents(USER_ID);
+////
+////        // Assert
+////        assertEquals(totalEvents, result);
+////    }
 //
 //    @Test
 //    public void testCreateTokenPasswordChangeSuccess() {
@@ -567,7 +590,7 @@
 //        // Assert: No exception means success (since method is void)
 //    }
 //
-//    @Test(expected = UserNotFoundException.class)
+//    @Test(expected = InvalidEmailException.class)
 //    public void testCreateTokenPasswordChangeUserNotFound() {
 //        // Arrange
 //        when(mockDao.findByEmail(EMAIL)).thenReturn(Optional.empty());
@@ -576,7 +599,7 @@
 //        userService.createTokenPasswordChange(EMAIL);
 //    }
 //
-//
+//    // TODO VER como serian Chuan
 //
 ////    @Test
 ////    public void testVerifyUserSuccess() {

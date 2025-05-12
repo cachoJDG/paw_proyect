@@ -191,7 +191,7 @@ public class EventsDaoImpl implements EventsDao {
     }
 
 
-    /// TODO ojo con nullPointer
+
     @Override
     public int countParticipants(long eventId) {
         final String sql =

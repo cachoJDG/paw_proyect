@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
+import ar.edu.itba.paw.interfaces.exceptions.UserAlreadyInSessionException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
@@ -26,6 +27,8 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+
+// TODO revisar que usuarios deberia testear y cuales no tiene sentido
 @RunWith(MockitoJUnitRunner.class)
 public class InvitationServiceImplTest {
 
@@ -187,7 +190,7 @@ public class InvitationServiceImplTest {
         assertFalse(newUserMailSent);
     }
 
-    @Test
+    @Test(expected = UserAlreadyInSessionException.class)
     public void testInviteNewUser_AlreadyJoined() {
         // Arrange
         User user = mock(User.class);

@@ -5,48 +5,8 @@
 <%@ attribute name="modalClass" required="false" type="java.lang.String" %>
 
 <!-- Estilos internos para el modal -->
-<style>
-    /* Fondo semitransparente para la superposición */
-    .modal-overlay {
-        display: none; /* Se muestra al abrir */
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0,0,0,0.5);
-        z-index: 1000;
-    }
-    /* Estilo por defecto del contenido del modal */
-    .default-modal-style {
-        position: relative;
-        background: #1b264f !important; /* primary-color */
-        color: #f5f3f5 !important;      /* on-primary-color */
-        margin: 10% auto;
-        padding: 20px;
-        width: 35%;
-        border-radius: 20px;
-        box-shadow: 0 0 10px rgba(0,0,0,0.3);
-    }
-    /* Título del modal */
-    .default-modal-title {
-        color: #f5f3f5 !important; /* on-primary-color */
-        display: flex;
-        flex-direction: column;
-        justify-content: center; /* Centrado vertical */
-        align-items: center;
-    }
-    /* Botón de cerrar */
-    .modal-close {
-        position: absolute;
-        top: 10px;
-        right: 15px;
-        font-size: 28px;
-        font-weight: bold;
-        color: #f5f3f5;
-        cursor: pointer;
-    }
-</style>
+<link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/tags.css">
+
 
 <!-- Estructura del modal -->
 <div id="${modalId}" class="modal-overlay">

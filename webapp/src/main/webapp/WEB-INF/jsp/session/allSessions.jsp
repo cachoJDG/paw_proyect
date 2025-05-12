@@ -457,14 +457,12 @@
         </ul>
     </div>
 
-
+    <c:if test="${openModal == true}"><div hidden id="modal-opener" data-open-modal="create-session-modal"></div></c:if>
     <!-- Invocación del modal: asigna el id y el título deseado -->
     <t:modal modalId="create-session-modal" title="Crear Grupo">
         <!-- Aquí puedes incluir tu formulario u otro contenido -->
         <t:createSessionForm modelAttribute="sessionCreateForm"/>
     </t:modal>
-
-    <c:if test="${openModal == true}">data-open-modal="create-session-modal"</c:if>>
 </div>
 <script src="${pageContext.request.contextPath}/js/components/sessionCard.js"></script>
 <script src="${pageContext.request.contextPath}/js/components/modal.js"></script>

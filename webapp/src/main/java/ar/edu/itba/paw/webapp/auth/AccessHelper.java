@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.webapp.auth;
 
+import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,10 +15,12 @@ public class AccessHelper {
 
 
     private final SessionService sessionService;
+    private final EventsService eventsService;
 
     @Autowired
-    public AccessHelper(SessionService sessionService) {
+    public AccessHelper(SessionService sessionService, EventsService eventsService) {
         this.sessionService = sessionService;
+        this.eventsService = eventsService;
     }
 
     public boolean isSessionCreator(long sessionId) {
@@ -25,6 +29,13 @@ public class AccessHelper {
     }
     public boolean isSessionCreator(PawAuthUser user, long sessionId) {
         return sessionService.getSessionCreator(sessionId).getuId().equals(user.getU_id());
+    }
+
+    public boolean canSubmitStats(long eventId, long sessionId) {
+        if(!isSessionCreator(sessionId)) {
+            return false;
+        }
+        return eventsService.isValidEvent(eventId, sessionId);
     }
 
     public boolean canAccessSession(long sessionId) {

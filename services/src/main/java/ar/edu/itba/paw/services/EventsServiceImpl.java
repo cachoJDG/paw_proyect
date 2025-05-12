@@ -134,7 +134,7 @@ public class EventsServiceImpl implements EventsService {
         return location;
     }
 
-    /// TODO capaz esto no se usa, ya que la database en si te lo guarda ahora si es invalido
+
     @Override
     @Transactional(readOnly = true)
     public boolean isValidEvent(long eventId, long sessionId) {
@@ -176,7 +176,8 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public void addUserListToEvent(long eventId, List<UUID> uIds, Sports sports) {
+    public void addUserListToEvent(long eventId, List<UUID> uIds, long sessionId) {
+        Sports sports = sessionService.findSessionById(sessionId).getSport();
         for (UUID u : uIds) {
             addUserToEvent(eventId, u, sports);
         }

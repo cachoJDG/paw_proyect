@@ -54,15 +54,4 @@
 
 </div>
 
-<style>
-  .clickeable-card{
-    color: grey;
-  }
-
-  .clickeable-card:hover{
-    color:grey;
-    text-decoration: none;
-  }
-</style>
-
 

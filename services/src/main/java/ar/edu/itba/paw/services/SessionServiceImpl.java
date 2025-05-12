@@ -128,7 +128,6 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional(readOnly = true)
-    /// TODO TESTEAR ESTO SE USA EN LOS EQUIPOS PROBAR QUE ANDE SI NO HAY NADIE
     public List<User> getSesionParticipants(long sessionId) {
         return sessionDao.getSesionParticipants(sessionId);
     }
