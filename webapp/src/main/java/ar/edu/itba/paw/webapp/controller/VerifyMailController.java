@@ -48,7 +48,7 @@ public class VerifyMailController {
         return new ModelAndView("redirect:/verify/email?email=" + email);
     }
 
-    /// TODO BUSINESS LOGIC
+
     @RequestMapping(value = "/changePassword", method = RequestMethod.POST)
     public ModelAndView changePassword(@RequestParam("email") String email) {
         userService.createTokenPasswordChange(email);
@@ -62,7 +62,7 @@ public class VerifyMailController {
         return mav;
     }
 
-    /// TODO logica de negocios en controller
+
     @RequestMapping(value = "/changePassword/{requestId}/send", method = RequestMethod.POST)
     public ModelAndView changePasswordSent(@PathVariable UUID requestId, @Valid @ModelAttribute ("passwordForm") PasswordForm passwordForm, final BindingResult errors) {
         if (errors.hasErrors()) {

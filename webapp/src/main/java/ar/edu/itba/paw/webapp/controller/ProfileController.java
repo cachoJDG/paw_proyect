@@ -40,15 +40,16 @@ public class ProfileController {
         this.eventsService = eventsService;
     }
 
-    /// TODO, creo que el form deberia estar como @ModelAttribute en los parametros de la funcion,
-    /// y no que lo instancies ahi abajo
+
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
     public ModelAndView showProfile(
             @PathVariable UUID id,
             @RequestParam(value="pageUpcoming", defaultValue=DEFAULT_PAGE_PARAM) int pageUpcoming,
             @RequestParam(value="pagePast",     defaultValue=DEFAULT_PAGE_PARAM) int pagePast,
             @RequestParam(value="pagePast",     defaultValue=DEFAULT_PAGE_PARAM) int pageUploaded,
-            @RequestParam(value="pageSize",     defaultValue=DEFAULT_PAGE_SIZE_PARAM) int pageSize) {
+            @RequestParam(value="pageSize",     defaultValue=DEFAULT_PAGE_SIZE_PARAM) int pageSize,
+            @ModelAttribute("userDetailsForm") UserDetailsForm detailsForm,
+            @ModelAttribute("passForm") PasswordForm pwdForm) {
         User user = userService.findUserById(id);
 
 
@@ -57,18 +58,14 @@ public class ProfileController {
         ModelAndView mav = new ModelAndView("profile");
         mav.addObject("user", user);
 
-        // Formulario de datos personales
-        UserDetailsForm detailsForm = new UserDetailsForm();
+
         detailsForm.setFirstName(user.getFirstName());
         detailsForm.setLastName(user.getLastName());
         detailsForm.setLanguage(user.getuLanguage());
-        mav.addObject("userDetailsForm", detailsForm);
 
-        // Formulario de contraseña
-        PasswordForm pwdForm = new PasswordForm();
-        mav.addObject("passForm", pwdForm);
 
-        /// TODO esto que sea optional puede estar bien en este caso
+
+
         mav.addObject("FootballEvents",userService.getFootballStatsByUserId(id).orElse(null));
         mav.addObject("TennisEvents",userService.getTennisStatsByUserId(id).orElse(null));
         mav.addObject("TotalSessions",userService.getNumberOfSessionsJoined(id));
@@ -97,7 +94,7 @@ public class ProfileController {
 
         if (errors.hasErrors()) {
 
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE);
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE, new UserDetailsForm(),form);
             mav.addObject("org.springframework.validation.BindingResult.userForm", errors);
             mav.addObject("passForm", form);
             mav.addObject("openPasswordModal", true);
@@ -117,17 +114,11 @@ public class ProfileController {
             HttpServletRequest request) {
 
         if (errors.hasErrors()) {
-
-
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE_SIZE );
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE_SIZE,form,new PasswordForm() );
             mav.addObject("org.springframework.validation.BindingResult.userDetailsForm", errors);
             mav.addObject("userDetailsForm", form);
             return mav;
         }
-
-        /// TODO, hay alguna razon por la que sean 2 llamados distintos al service?
-        /// si el primero ya recibe el language, no se puede hacer todo en uno?
-
         userService.updateUserDetailsWithoutPassword(
                 id,
                 form.getFirstName(),
