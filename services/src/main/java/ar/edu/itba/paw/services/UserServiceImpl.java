@@ -128,8 +128,12 @@ public class UserServiceImpl implements UserService {
         } else {
             requestId = existingRequest.get().getRequestId();
         }
-
-        mailService.sendVerifyUserEmail(userMail, requestId, locale);
+        try {
+            mailService.sendVerifyUserEmail(userMail, requestId, locale);
+        } catch (Exception e) {
+            LOGGER.error("Failed to send verification email to {}, trying one more time", userMail, e);
+            mailService.sendVerifyUserEmail(userMail, requestId, locale);
+        }
         LOGGER.info("Resending mail with request ID: {}", requestId);
     }
 
@@ -276,7 +280,11 @@ public class UserServiceImpl implements UserService {
         if (userDao.updatePassword(id, hashed)) {
             String userMail = user.getMail();
             Locale locale = Locale.forLanguageTag(user.getuLanguage());
-            mailService.sendPasswordChangeEmail(userMail, locale);
+            try {
+                mailService.sendPasswordChangeEmail(userMail, locale);
+            } catch (Exception e) {
+                LOGGER.error("Failed to send password change email to: {}", userMail, e);
+            }
         }
     }
 
