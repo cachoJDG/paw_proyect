@@ -7,6 +7,8 @@
 <%@ taglib prefix="u" tagdir="/WEB-INF/tags/Utils" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 
+<link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/tags.css">
+
 <a href="#private-session-modal-${session.session.s_id}" class="session-card clickeable-card" id="session-card-${session.session.s_id}" uk-toggle>
 <%--     onclick="window.location.href='${pageContext.request.contextPath}/session/${session.session.s_id}/events/'">--%>
     <div class="uk-card-media-top">
@@ -85,15 +87,4 @@
         cancelKey="session.private.cancel"
         confirmUrl="${ctx}/session/${session.session.s_id}/request/join"
         method="POST" />
-
-<style>
-    .clickeable-card{
-        color: grey;
-    }
-
-    .clickeable-card:hover{
-        color:grey;
-        text-decoration: none;
-    }
-</style>
 

@@ -7,6 +7,8 @@
 <%@ taglib prefix="u" tagdir="/WEB-INF/tags/Utils" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 
+<link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/tags.css">
+
 <a href="${ctx}/session/${session.session.s_id}/events/" class="session-card clickeable-card" id="session-card-${session.session.s_id}">
 <%--     onclick="window.location.href='${pageContext.request.contextPath}/session/${session.session.s_id}/events/'">--%>
     <div class="uk-card-media-top">
@@ -66,15 +68,4 @@
 
 </a>
 
-
-<style>
-    .clickeable-card{
-        color: grey;
-    }
-
-    .clickeable-card:hover{
-        color:grey;
-        text-decoration: none;
-    }
-</style>
 
