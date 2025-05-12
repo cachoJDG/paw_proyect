@@ -20,10 +20,8 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/sessionCard.css"/>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/Components/buttons.css"/>
 
-    <!-- UIkit CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css"/>
 
-    <!-- UIkit JS -->
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 </head>
@@ -33,7 +31,6 @@
 <l:header user="${loggedUser}"/>
 
 
-<!-- Sección de bienvenida -->
 <div class="hero-section">
     <div class="hero-content">
         <h1 class="hero-title"><spring:message code="landing.welcome.title"/></h1>
@@ -64,7 +61,6 @@
         </div>
     </div>
 </div>
-<!-- Lista de sesiones con ID para scroll -->
 <div id="available-sessions">
     <div class="container">
 
@@ -76,12 +72,11 @@
             </c:if>
         </ul>
         <ul id="session-tabs" class="uk-switcher">
-            <li> <!-- Pestaña de todos los grupos -->
+            <li>
                 <div class="filter-button-section">
                     <button id="toggle-filters-btn" class="uk-button" type="button">
                     </button>
                 </div>
-                <!-- Sección de filtros -->
 
                 <c:url var="filterAction" value="/session"/>
                 <div class="filter-section uk-animation-slide-top" id="filters-container" style="display: none;">
@@ -152,7 +147,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Nuevo checkbox para sesiones privadas -->
                                 <div class="uk-width-1-2@s uk-width-1-4@m">
                                     <div class="uk-form-controls uk-flex uk-flex-middle" style="height: 100%;">
                                         <form:checkbox path="isPrivate" id="isPrivate" cssClass="uk-checkbox"/>
@@ -224,7 +218,6 @@
                 <c:if test="${totalPages > 1}">
                 <div class="pagination uk-margin-medium-top uk-flex uk-flex-center">
                         <ul class="uk-pagination">
-                            <!-- Previous Page Link -->
                             <c:url var="prevUrl" value="/session">
                                 <c:param name="location"     value="${filterForm.location}"/>
                                 <c:param name="groupName"    value="${filterForm.groupName}"/>
@@ -248,11 +241,9 @@
                                 </c:choose>
                             </li>
 
-                            <!-- Compute start/end page -->
                             <c:set var="startPage" value="${filterForm.pageOrDefault > 3 ? filterForm.pageOrDefault - 2 : 1}"/>
                             <c:set var="endPage"   value="${filterForm.pageOrDefault + 2 < totalPages ? filterForm.pageOrDefault + 2 : totalPages}"/>
 
-                            <!-- First page + ellipsis -->
                             <c:if test="${startPage > 1}">
                                 <c:url var="firstPageUrl" value="/session">
                                     <c:param name="location"     value="${filterForm.location}"/>
@@ -270,7 +261,6 @@
                                 <li class="uk-disabled"><span>…</span></li>
                             </c:if>
 
-                            <!-- Numbered Pages -->
                             <c:forEach var="i" begin="${startPage}" end="${endPage}">
                                 <c:url var="pageUrl" value="/session">
                                     <c:param name="location"     value="${filterForm.location}"/>
@@ -295,7 +285,6 @@
                                 </li>
                             </c:forEach>
 
-                            <!-- Ellipsis + Last page -->
                             <c:if test="${endPage < totalPages}">
                                 <li class="uk-disabled"><span>…</span></li>
                                 <c:url var="lastPageUrl" value="/session">
@@ -313,7 +302,6 @@
                                 <li><a href="${lastPageUrl}">${totalPages}</a></li>
                             </c:if>
 
-                            <!-- Next Page Link -->
                             <c:url var="nextUrl" value="/session">
                                 <c:param name="location"     value="${filterForm.location}"/>
                                 <c:param name="groupName"    value="${filterForm.groupName}"/>
@@ -341,7 +329,6 @@
                 </c:if>
                 </c:if>
             </li>
-            <!-- ==================== MY GROUPS ==================== -->
             <li>
                 <c:if test="${empty myGroups}">
                     <p class="no-sessions-message">
@@ -398,7 +385,6 @@
                 </c:if>
             </li>
 
-            <!-- ==================== JOINED GROUPS ==================== -->
             <li>
                 <c:if test="${empty myJoinedGroups}">
                     <p class="no-sessions-message">
@@ -458,9 +444,7 @@
     </div>
 
     <c:if test="${openModal == true}"><div hidden id="modal-opener" data-open-modal="create-session-modal"></div></c:if>
-    <!-- Invocación del modal: asigna el id y el título deseado -->
     <t:modal modalId="create-session-modal" title="Crear Grupo">
-        <!-- Aquí puedes incluir tu formulario u otro contenido -->
         <t:createSessionForm modelAttribute="sessionCreateForm"/>
     </t:modal>
 </div>

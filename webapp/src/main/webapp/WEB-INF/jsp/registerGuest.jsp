@@ -10,18 +10,14 @@
         <spring:message code="register.title" />
     </title>
     <jsp:include page="/WEB-INF/fragments/head.jsp" />
-    <!-- UIKit CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.16.19/dist/css/uikit.min.css" />
-    <!-- UIKit JS -->
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.19/dist/js/uikit.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.16.19/dist/js/uikit-icons.min.js"></script>
-    <!-- Estilos personalizados -->
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Login&Register/login.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
 </head>
 
 <body>
-<!-- Emojis deportivos decorativos -->
 <div class="sport-emoji emoji-1">🎾</div>
 <div class="sport-emoji emoji-2">⚽</div>
 <div class="sport-emoji emoji-3">🏀</div>
@@ -45,7 +41,6 @@
 
             <form:errors cssClass="form-error global-error" element="div" />
 
-            <!-- Hidden fields for userId and sessionId -->
             <form:hidden path="userId" value="${userId}"/>
             <form:hidden path="sessionId" value="${sessionId}" />
             <form:hidden path="email" value="${email}" />

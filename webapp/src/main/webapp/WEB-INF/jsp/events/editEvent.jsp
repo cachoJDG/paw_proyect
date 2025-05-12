@@ -12,7 +12,6 @@
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css"/>
     <jsp:include page="/WEB-INF/fragments/head.jsp"/>
-    <!-- UIkit JS -->
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
 
@@ -30,7 +29,6 @@
         <c:url value="/session/${sessionId}/events/${eventId}/edit" var="postPath" />
         <form:form modelAttribute="eventCreateForm" action="${postPath}" method="post" onsubmit="disableSubmitButton(this);" class="uk-form-stacked">
 
-            <!-- Location -->
             <div class="uk-margin">
                 <form:label path="location" cssClass="uk-form-label">
                     <spring:message code="event.create.form.location" />
@@ -45,7 +43,6 @@
                 </div>
             </div>
 
-            <!-- Date and Time -->
             <div class="uk-margin">
                 <form:label path="scheduledAt" cssClass="uk-form-label">
                     <spring:message code="event.create.form.date" />
@@ -58,7 +55,6 @@
                 </div>
             </div>
 
-            <!-- Participants -->
             <div class="uk-margin">
                 <c:choose>
                 <c:when test="${sport == 'FOOTBALL'}">
@@ -86,7 +82,6 @@
                 </c:choose>
             </div>
 
-            <!-- Submit -->
             <div class="uk-margin uk-text-center">
                 <button type="submit" class="uk-button primary-color on-primary-color uk-button-large uk-border-pill">
                     <span uk-icon="icon: plus-circle" class="uk-margin-small-right"></span>
