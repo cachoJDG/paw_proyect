@@ -16,7 +16,6 @@ public interface EventsService {
 
     List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished);
 
-//    Map<String,List<Events>> getAllEventsByUserId(UUID userId);
 
     List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize);
 
@@ -37,7 +36,7 @@ public interface EventsService {
 
     void addUserToEvent(long eventId, UUID uId, Sports sports);
 
-    void addUserListToEvent(long eventId,List<UUID> uIds, Sports sports);
+    void addUserListToEvent(long eventId,List<UUID> uIds, long sessionId);
 
 
     void addUserToEvent(long eventId, long sessionId, UUID uId);

@@ -208,18 +208,6 @@ public class EventsController {
 
         TeamAssignment ta = null;
         TeamAssignment taWithTeams = null;
-        SessionDetails detailsOpt = sessionService.findSessionDetailsById(sessionId);
-
-        /// TODO STRING FORMAT !!!!!???????
-            Session session = detailsOpt.getSession();
-            String addPath = String.format(
-                    "/session/%d/events/%d/addPlayersToMatch?sport=%s",
-                    sessionId, eventId,
-                    session.getSport().toString()
-            );
-            mav.addObject("addParticipantsPath", addPath);
-
-
         List<User> unSelected = teamAssignmentService.getSessionParticipantsNotInMatch(sessionId, eventId);
         mav.addObject("unSelected", unSelected);
 
@@ -256,12 +244,12 @@ public class EventsController {
     //Todo tiene que estas protegido solo para el creador de la sesion
     @RequestMapping(value = "/{eventId}/addPlayersToMatch", method = RequestMethod.POST)
     public ModelAndView addPlayersToMatch(
-            @PathVariable String sessionId,
+            @PathVariable long sessionId,
             @PathVariable long eventId,
-            @RequestParam("newParticipants") List<UUID> newParticipants,
-            @RequestParam Sports sport) {
+            @RequestParam("newParticipants") List<UUID> newParticipants
+            ) {
 
-        eventsService.addUserListToEvent(eventId, newParticipants, sport);
+        eventsService.addUserListToEvent(eventId, newParticipants,sessionId);
         return new ModelAndView("redirect:/session/" + sessionId
                 + "/events/" + eventId + "/assignTeams?added=" + newParticipants.size());
     }

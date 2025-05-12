@@ -183,7 +183,7 @@
     </button>
 
     <!-- Improved Modal for Unassigned Participants -->
-    <c:url value="${addParticipantsPath}" var="addParticipantsUrl"/>
+    <c:url value="/session/${sessionId}/events/${eventId}/addPlayersToMatch" var="addParticipantsUrl"/>
 
     <div id="addParticipantsModal" uk-modal>
         <div class="uk-modal-dialog uk-modal-body">

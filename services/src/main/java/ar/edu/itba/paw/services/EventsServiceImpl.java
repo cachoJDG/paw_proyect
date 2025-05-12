@@ -176,7 +176,8 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public void addUserListToEvent(long eventId, List<UUID> uIds, Sports sports) {
+    public void addUserListToEvent(long eventId, List<UUID> uIds, long sessionId) {
+        Sports sports = sessionService.findSessionById(sessionId).getSport();
         for (UUID u : uIds) {
             addUserToEvent(eventId, u, sports);
         }
