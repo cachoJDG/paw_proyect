@@ -136,6 +136,7 @@ public class GlobalControllerAdvice {
         return new ModelAndView(
                 "redirect:/session/" + sessionId + "/add-people?error=invite.users.error.alreadyInSession");
     }
+
 @ExceptionHandler(InvalidEmailException.class)
     public ModelAndView handleInvalidEmail(InvalidEmailException ex) {
         LOGGER.warn("Invalid email: {}", ex.getMessage());
