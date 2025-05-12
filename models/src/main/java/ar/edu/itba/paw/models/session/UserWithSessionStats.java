@@ -3,8 +3,8 @@ package ar.edu.itba.paw.models.session;
 import ar.edu.itba.paw.models.User;
 
 public class UserWithSessionStats<T extends SessionStats> {
-    private User user;
-    private T sessionStats;
+    private final User user;
+    private final T sessionStats;
 
     public UserWithSessionStats(User user, T sessionStats) {
         this.user = user;
@@ -13,15 +13,11 @@ public class UserWithSessionStats<T extends SessionStats> {
     public User getUser() {
         return user;
     }
-    public void setUser(User user) {
-        this.user = user;
-    }
+
     public SessionStats getSessionStats() {
         return sessionStats;
     }
-    public void setSessionStats(T sessionStats) {
-        this.sessionStats = sessionStats;
-    }
+
     @Override
     public String toString() {
         return "UserWithSessionStats{" +

@@ -4,7 +4,6 @@ import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.event.Events;
 import ar.edu.itba.paw.models.event.FootballEventStat;
 import ar.edu.itba.paw.models.event.TennisEventStat;
-import ar.edu.itba.paw.models.event.UserWithEventStats;
 import ar.edu.itba.paw.models.profile.ProfileFootballStats;
 import ar.edu.itba.paw.models.profile.ProfileTennisStats;
 import ar.edu.itba.paw.models.session.*;
@@ -56,6 +55,16 @@ public final class PersistanceUtils {
             );
 
 
+    public static final RowMapper<SessionDetails> SESSION_DETAILS_MAPPER =
+            ((rs,
+              rowNum) -> new SessionDetails(
+                      SESSION_MAPPER.mapRow(rs,rowNum),USER_MAPPER.mapRow(rs,rowNum)));
+
+    public static final RowMapper<UUID> USER_SESSION_MAPPER = (rs, rowNum) -> rs.getObject("u_id", UUID.class);
+
+    public static final RowMapper<Long> SESSION_ID_MAPPER = (rs, rowNum) -> rs.getLong("s_id");
+
+
     public static User getUserFromRs(ResultSet rs, int rowNum) throws SQLException {
         return new User(
                 rs.getString("mail"),
@@ -105,17 +114,6 @@ public final class PersistanceUtils {
     public static ProfileTennisStats getProfileTennisStatsFromRs(ResultSet rs, int rowNum) throws SQLException {
         return TENNIS_STAT_ROW_MAPPER.mapRow(rs, rowNum);
     }
-
-    public static final RowMapper<SessionStats> SESSION_STATS_MAPPER = (rs, rowNum) -> {
-        return new SessionStats(
-                rs.getLong("s_id"),
-                rs.getObject("u_id", UUID.class),
-                rs.getInt("participations"),
-                rs.getInt("wins"),
-                rs.getInt("defeats"),
-                rs.getInt("win_rate")
-        );
-    };
 
     public static final RowMapper<SessionFootballStats> SESSION_FOOTBALL_STATS_ROW_MAPPER = (rs, rowNum) -> {
         return new SessionFootballStats(

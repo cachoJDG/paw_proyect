@@ -9,10 +9,10 @@
 
 <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/tags.css">
 
-<a href="#private-session-modal-${session.session.s_id}" class="session-card clickeable-card" id="session-card-${session.session.s_id}" uk-toggle>
+<a href="#private-session-modal-${session.session.sId}" class="session-card clickeable-card" id="session-card-${session.session.sId}" uk-toggle>
 <%--     onclick="window.location.href='${pageContext.request.contextPath}/session/${session.session.s_id}/events/'">--%>
     <div class="uk-card-media-top">
-        <img src="<c:url value='/images/session/${session.session.s_id}'/>"
+        <img src="<c:url value='/images/session/${session.session.sId}'/>"
              alt="Session image"
              width="600" height="300"
              onerror="this.onerror=null;this.src='${ctx}/images/logo.png';"/>
@@ -29,7 +29,7 @@
                 </c:if>
                 <spring:message code="session.create.form.sport.${fn:toLowerCase(session.session.sport)}" />
             </h3>
-            <span class="uk-badge"><c:out value ="${session.session.current_players}/${session.session.max_players}"/> <span uk-icon="icon: users; ratio: 0.7"></span></span>
+            <span class="uk-badge"><c:out value ="${session.session.currentPlayers}/${session.session.maxPlayers}"/> <span uk-icon="icon: users; ratio: 0.7"></span></span>
         </div>
     </div>
 
@@ -50,7 +50,7 @@
 
     <div class="session-card-footer">
         <c:choose>
-            <c:when test="${userSessions.contains(session.session.s_id)}">
+            <c:when test="${userSessions.contains(session.session.sId)}">
                 <div class="joined-indicator">
                     <span uk-icon="icon: check; ratio: 0.8"></span>
                     <strong><spring:message code="session.all.alreadyjoined" /></strong>
@@ -58,7 +58,7 @@
             </c:when>
             <c:otherwise>
                 <c:choose>
-                    <c:when test="${pendingRequests.contains(session.session.s_id)}">
+                    <c:when test="${pendingRequests.contains(session.session.sId)}">
                         <div class="details-indicator">
                             <strong class="text-primary-color ">
                                 <spring:message code="session.all.requestpending" /> <span uk-icon="icon: check; ratio: 0.8"></span>
@@ -80,11 +80,11 @@
 </a>
 
 <u:confirmationModal
-        id="private-session-modal-${session.session.s_id}"
+        id="private-session-modal-${session.session.sId}"
         titleKey="session.private.title"
         messageKey="session.private.message"
         confirmKey="session.private.confirm"
         cancelKey="session.private.cancel"
-        confirmUrl="${ctx}/session/${session.session.s_id}/request/join"
+        confirmUrl="${ctx}/session/${session.session.sId}/request/join"
         method="POST" />
 

@@ -4,12 +4,12 @@ import java.util.Objects;
 import java.util.UUID;
 
 public class SessionStats {
-    private long sId;
-    private UUID uId;
-    private int wins;
-    private int defeats;
-    private double winrate;
-    private int participations;
+    private final long sId;
+    private final UUID uId;
+    private final int wins;
+    private final int defeats;
+    private final double winrate;
+    private final int participations;
 
     public SessionStats(long sId, UUID uId, int wins, int defeats, double winrate, int participations) {
         this.sId = sId;
@@ -20,56 +20,31 @@ public class SessionStats {
         this.participations = participations;
     }
 
-    public SessionStats() {
 
-    }
 
     public long getsId() {
         return sId;
     }
 
-    public void setsId(long sId) {
-        this.sId = sId;
-    }
 
     public UUID getuId() {
         return uId;
-    }
-
-    public void setuId(UUID uId) {
-        this.uId = uId;
     }
 
     public int getWins() {
         return wins;
     }
 
-    public void setWins(int wins) {
-        this.wins = wins;
-    }
-
     public int getDefeats() {
         return defeats;
-    }
-
-    public void setDefeats(int defeats) {
-        this.defeats = defeats;
     }
 
     public double getWinrate() {
         return winrate;
     }
 
-    public void setWinrate(double winrate) {
-        this.winrate = winrate;
-    }
-
     public int getParticipations() {
         return participations;
-    }
-
-    public void setParticipations(int participations) {
-        this.participations = participations;
     }
 
     @Override

@@ -28,13 +28,13 @@
                         animation: uk-animation-slide-bottom-small">
                 <ul class="uk-nav uk-dropdown-nav">
                     <li>
-                        <a href="<c:url value='/session/${sessionId}/events/${event.ev_id}/edit'/>">
+                        <a href="<c:url value='/session/${sessionId}/events/${event.evId}/edit'/>">
                             <span uk-icon="icon: pencil; ratio: 0.8"></span>
                             <spring:message code="event.edit"/>
                         </a>
                     </li>
                     <li>
-                        <a href="#duplicate-modal-${event.ev_id}" uk-toggle>
+                        <a href="#duplicate-modal-${event.evId}" uk-toggle>
                             <span uk-icon="icon: copy; ratio: 0.8"></span>
                             <spring:message code="event.duplicate"/>
                         </a>
@@ -42,7 +42,7 @@
                     <c:if test="${event.finished == false}">
                     <li class="uk-nav-divider"></li>
                     <li>
-                        <a href="#finishEvent-modal-${event.ev_id}"  uk-toggle>
+                        <a href="#finishEvent-modal-${event.evId}" uk-toggle>
                             <span uk-icon="icon: check; ratio: 0.8" ></span>
                             <spring:message code="event.finish.confirm.accept"/>
                         </a>
@@ -50,7 +50,7 @@
                     </c:if>
                     <li class="uk-nav-divider"></li>
                     <li>
-                        <a href="#cancel-modal-${event.ev_id}"  uk-toggle>
+                        <a href="#cancel-modal-${event.evId}" uk-toggle>
                             <span uk-icon="icon: trash; ratio: 0.8"></span>
                             <spring:message code="event.cancel"/>
                         </a>
@@ -62,14 +62,14 @@
     </div>
     <div class="event-card-header">
         <h2>
-            <fmt:parseDate value="${event.scheduled_at}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
+            <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
             <fmt:formatDate value="${parsedDate}" type="date" dateStyle="long"/></h2>
         <div class="event-card-actions">
             <c:choose>
 
                 <c:when test="${event.alreadyUploaded == true}">
                     <c:url var="detailsUrl"
-                           value="/session/${sessionId}/events/${event.ev_id}/details"/>
+                           value="/session/${sessionId}/events/${event.evId}/details"/>
                     <a href="${detailsUrl}" class="join-btn">
                         <spring:message code="event.see.details"/>
                     </a>
@@ -79,7 +79,7 @@
                     <c:choose>
                         <c:when test="${isCreator}">
                             <c:url var="uploadUrl"
-                                   value="/session/${sessionId}/events/${event.ev_id}/submitStats"/>
+                                   value="/session/${sessionId}/events/${event.evId}/submitStats"/>
                             <a href="${uploadUrl}" class="join-btn">
                                 <spring:message code="event.upload.stats"/>
                             </a>
@@ -94,7 +94,7 @@
                 <c:when test="${event.invalid == true}">
                     <c:choose>
                         <c:when test="${isCreator}">
-                            <a href="<c:url value="/session/${sessionId}/events/${event.ev_id}/assignTeams"/>" class="join-btn join-match-btn">
+                            <a href="<c:url value="/session/${sessionId}/events/${event.evId}/assignTeams"/>" class="join-btn join-match-btn">
                                 <spring:message code="event.assign.teams"/>
                             </a>
                         </c:when>
@@ -105,7 +105,7 @@
                                         <button type="submit" class="uk-button already-joined-btn" disabled>
                                             <spring:message code="event.already.joined"/>
                                         </button>
-                                        <a href="<c:url value="/session/${sessionId}/events/${event.ev_id}/viewTeams"/>" class="uk-button view-teams-btn text-primary-color">
+                                        <a href="<c:url value="/session/${sessionId}/events/${event.evId}/viewTeams"/>" class="uk-button view-teams-btn text-primary-color">
                                             <spring:message code="event.view.teams"/>
                                         </a>
                                     </div>
@@ -114,9 +114,9 @@
                                     <c:choose>
                                         <c:when test="${canJoin}">
                                             <c:choose>
-                                                <c:when test="${event.participants < event.max_participants}">
+                                                <c:when test="${event.participants < event.maxParticipants}">
                                                     <c:url var="joinUrl"
-                                                           value="/session/${sessionId}/events/${event.ev_id}/join"/>
+                                                           value="/session/${sessionId}/events/${event.evId}/join"/>
                                                     <form:form action="${joinUrl}" method="post" class="join-form">
                                                         <label>
                                                             <input type="hidden" name="sport" value="${sport}"/>
@@ -153,7 +153,7 @@
 
                         <c:choose>
                             <c:when test="${isCreator}">
-                                <a href="<c:url value="/session/${sessionId}/events/${event.ev_id}/assignTeams"/>" class="join-btn join-match-btn">
+                                <a href="<c:url value="/session/${sessionId}/events/${event.evId}/assignTeams"/>" class="join-btn join-match-btn">
                                     <spring:message code="event.assign.teams"/>
                                 </a>
                             </c:when>
@@ -164,7 +164,7 @@
                                             <button type="submit" class="uk-button already-joined-btn" disabled>
                                                 <spring:message code="event.already.joined"/>
                                             </button>
-                                            <a href="<c:url value="/session/${sessionId}/events/${event.ev_id}/viewTeams"/>" class="uk-button view-teams-btn text-primary-color">
+                                            <a href="<c:url value="/session/${sessionId}/events/${event.evId}/viewTeams"/>" class="uk-button view-teams-btn text-primary-color">
                                                 <spring:message code="event.view.teams"/>
                                             </a>
                                         </div>
@@ -173,9 +173,9 @@
                                         <c:choose>
                                             <c:when test="${canJoin}">
                                                 <c:choose>
-                                                    <c:when test="${event.participants < event.max_participants}">
+                                                    <c:when test="${event.participants < event.maxParticipants}">
                                                         <c:url var="joinUrl"
-                                                               value="/session/${sessionId}/events/${event.ev_id}/join"/>
+                                                               value="/session/${sessionId}/events/${event.evId}/join"/>
                                                         <form:form action="${joinUrl}" method="post" class="join-form">
                                                             <label>
                                                                 <input type="hidden" name="sport" value="${sport}"/>
@@ -214,19 +214,19 @@
 
     <div class="event-details">
         <p><strong>🕒</strong>
-            <fmt:parseDate value="${event.scheduled_at}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
+            <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
             <fmt:formatDate value="${parsedDate}" type="time" timeStyle="short"/>
         </p>
         <p><strong>📍</strong> <c:out value="${event.location}"/></p>
-        <p><strong>👥</strong> <c:out value="${event.participants}"/>/<c:out value="${event.max_participants}"/></p>
+        <p><strong>👥</strong> <c:out value="${event.participants}"/>/<c:out value="${event.maxParticipants}"/></p>
         <c:choose>
             <c:when test="${event.finished == true and event.alreadyUploaded == true}">
                 <c:choose>
-                    <c:when test="${event.win_team > 0}">
+                    <c:when test="${event.winTeam > 0}">
                         <p class="on-background"><strong class="on-background"><spring:message
-                                code="event.winning.team"/>: </strong><c:out value="${event.win_team}"/></p>
+                                code="event.winning.team"/>: </strong><c:out value="${event.winTeam}"/></p>
                     </c:when>
-                    <c:when test="${event.win_team == 0}">
+                    <c:when test="${event.winTeam == 0}">
                         <p class="on-background"><strong class="on-background"><spring:message
                                 code="event.form.stats.team.option.0"/> </strong></p>
                     </c:when>
@@ -255,31 +255,31 @@
 
     <%-- CANCELAR EVENTO --%>
     <components:confirmationModal
-            id="cancel-modal-${event.ev_id}"
+            id="cancel-modal-${event.evId}"
             titleKey="event.cancel.confirm.title"
             messageKey="event.cancel.confirm.message"
             confirmKey="event.cancel.confirm.accept"
             cancelKey="event.cancel.confirm.cancel"
             method="DELETE"
-            confirmUrl="${pageContext.request.contextPath}/session/${sessionId}/events/${event.ev_id}/cancel"/>
+            confirmUrl="${pageContext.request.contextPath}/session/${sessionId}/events/${event.evId}/cancel"/>
 
     <%-- FINALIZAR EVENTO --%>
     <components:confirmationModal
-            id="finishEvent-modal-${event.ev_id}"
+            id="finishEvent-modal-${event.evId}"
             titleKey="event.finish.confirm.title"
             messageKey="event.finish.confirm.message"
             confirmKey="event.finish.confirm.accept"
             cancelKey="event.finish.confirm.cancel"
             method="POST"
-            confirmUrl="${pageContext.request.contextPath}/session/${sessionId}/events/${event.ev_id}/finish"/>
+            confirmUrl="${pageContext.request.contextPath}/session/${sessionId}/events/${event.evId}/finish"/>
 
 
 
-    <div id="duplicate-modal-${event.ev_id}" uk-modal>
+    <div id="duplicate-modal-${event.evId}" uk-modal>
         <div class="uk-modal-dialog uk-modal-body uk-border-rounded">
             <h2 class="uk-modal-title text-primary-color"><spring:message code="event.duplicate.title"/></h2>
             <p><spring:message code="event.duplicate.specify.date"/></p>
-            <c:url value="/session/${sessionId}/events/${event.ev_id}/duplicate" var="postPath"/>
+            <c:url value="/session/${sessionId}/events/${event.evId}/duplicate" var="postPath"/>
             <form:form modelAttribute="duplicateEventForm" method="post" action="${postPath}">
 
 

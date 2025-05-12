@@ -112,7 +112,7 @@ public class EventsServiceImpl implements EventsService {
                     eventDate, maxAttendees, sessionId, locale);
         }
         Events e = eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner,0).orElseThrow();
-        addUserToEvent(e.getEv_id(),sessionId,creator);
+        addUserToEvent(e.getEvId(),sessionId,creator);
         return e;
     }
 
@@ -157,7 +157,7 @@ public class EventsServiceImpl implements EventsService {
 
         Events ev = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
 
-        int max = ev.getMax_participants();
+        int max = ev.getMaxParticipants();
 
         // 2) Cuento cuántos ya hay
         int current = eventsDao.countParticipants(eventId);
@@ -190,7 +190,7 @@ public class EventsServiceImpl implements EventsService {
         Events ev = eventsDao.getEvent(eventId)
                 .orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
 
-        int max       = ev.getMax_participants();
+        int max       = ev.getMaxParticipants();
         int current   = ev.getParticipants();
 
         // 2) Validación de cupo
@@ -421,7 +421,7 @@ public class EventsServiceImpl implements EventsService {
     @Transactional
     public void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId) {
         Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
-        Events newEvent = createEvents(sessionId,userId,scheduledAtAsTimestamp,e.getLocation(),e.getMax_participants(),0);
+        Events newEvent = createEvents(sessionId,userId,scheduledAtAsTimestamp,e.getLocation(),e.getMaxParticipants(),0);
 
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
         String groupName = sessionService.findSessionById(sessionId).getGroupName();
@@ -432,10 +432,10 @@ public class EventsServiceImpl implements EventsService {
             String competitorMail = competitor.getMail();
 
             mailService.sendNewEventEmail(competitorMail, groupName, e.getLocation(),
-                    scheduledAtAsTimestamp, e.getMax_participants(), sessionId, locale);
+                    scheduledAtAsTimestamp, e.getMaxParticipants(), sessionId, locale);
         }
 
-        addUserToEvent(newEvent.getEv_id(),sessionId,userId);
+        addUserToEvent(newEvent.getEvId(),sessionId,userId);
     }
 
     @Override

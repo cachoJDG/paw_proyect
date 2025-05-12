@@ -44,8 +44,8 @@ public class InvitationServiceImpl implements InvitationService {
 
         Session s = sessionService.findSessionById(sessionId);
 
-        int maxPlayers = s.getMax_players();
-        int currentPlayers = s.getCurrent_players();
+        int maxPlayers = s.getMaxPlayers();
+        int currentPlayers = s.getCurrentPlayers();
         if (currentPlayers >= maxPlayers) {
             throw new SessionFullException("The Session is already full");
         }

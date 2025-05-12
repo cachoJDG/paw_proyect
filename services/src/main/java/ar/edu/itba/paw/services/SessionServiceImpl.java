@@ -100,7 +100,7 @@ public class SessionServiceImpl implements SessionService {
         Session session = sessionDao.findSessionById(sessionId).orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
 
         int currentCount = sessionDao.countParticipants(sessionId);
-        if (currentCount >= session.getMax_players()) {
+        if (currentCount >= session.getMaxPlayers()) {
             LOGGER.warn("Session {} is full", sessionId);
             throw new SessionFullException("The Session Is Full");
         }

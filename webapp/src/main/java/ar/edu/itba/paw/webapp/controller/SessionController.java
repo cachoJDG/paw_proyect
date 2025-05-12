@@ -3,7 +3,6 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.session.SessionDetails;
-import ar.edu.itba.paw.models.session.SessionStats;
 import ar.edu.itba.paw.webapp.exception.InvalidPageException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.form.EditGroupForm;
@@ -21,7 +20,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.validation.Valid;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/session")
@@ -175,8 +173,8 @@ public class SessionController {
 
 
 
-        sessionService.joinSession(loggedUser.getuId(), s.getS_id());
-        return new ModelAndView("redirect:/session/" + s.getS_id() + "/events/");
+        sessionService.joinSession(loggedUser.getuId(), s.getsId());
+        return new ModelAndView("redirect:/session/" + s.getsId() + "/events/");
     }
 
     @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
@@ -249,7 +247,7 @@ public class SessionController {
         Session session = sessionService.findSessionById(sessionId);
         form.setDescription(session.getDescription());
         form.setLocation(session.getLocation());
-        form.setMaxPlayers(session.getMax_players());
+        form.setMaxPlayers(session.getMaxPlayers());
         form.setGroupName(session.getGroupName());
         mav.addObject("sessionId", sessionId);
         return mav;

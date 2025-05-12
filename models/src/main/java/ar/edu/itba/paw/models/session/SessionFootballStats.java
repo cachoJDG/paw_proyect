@@ -3,20 +3,20 @@ package ar.edu.itba.paw.models.session;
 import java.util.UUID;
 
 public class SessionFootballStats extends SessionStats{
-    private long goals;
-    private long assists;
-    private long minutes_played;
-    private int yellow_cards;
-    private int red_cards;
+    private final long goals;
+    private final long assists;
+    private final long minutesPlayed;
+    private final int yellowCards;
+    private final int redCards;
 
-    public SessionFootballStats(long goals, long assists, long minutes_played, int yellow_cards, int red_cards,
-                                long s_id, UUID u_id, int wins, int defeats, double winrate, int participations) {
-        super(s_id, u_id, wins, defeats, winrate, participations);
+    public SessionFootballStats(long goals, long assists, long minutesPlayed, int yellowCards, int redCards,
+                                long sId, UUID uId, int wins, int defeats, double winrate, int participations) {
+        super(sId, uId, wins, defeats, winrate, participations);
         this.goals = goals;
         this.assists = assists;
-        this.minutes_played = minutes_played;
-        this.yellow_cards = yellow_cards;
-        this.red_cards = red_cards;
+        this.minutesPlayed = minutesPlayed;
+        this.yellowCards = yellowCards;
+        this.redCards = redCards;
     }
 
     @Override
@@ -24,9 +24,9 @@ public class SessionFootballStats extends SessionStats{
         return super.toString() +"SessionFootballStats{" +
                 "goals=" + goals +
                 ", assists=" + assists +
-                ", minutes_played=" + minutes_played +
-                ", yellow_cards=" + yellow_cards +
-                ", red_cards=" + red_cards +
+                ", minutes_played=" + minutesPlayed +
+                ", yellow_cards=" + yellowCards +
+                ", red_cards=" + redCards +
                 '}';
     }
 
@@ -34,8 +34,8 @@ public class SessionFootballStats extends SessionStats{
         return getWinrate() * 0.8 +
                 goals * 0.1 +
                 assists * 0.05 -
-                yellow_cards * 0.5 -
-                red_cards * 1.5;
+                yellowCards * 0.5 -
+                redCards * 1.5;
     }
 
 
@@ -43,39 +43,20 @@ public class SessionFootballStats extends SessionStats{
         return goals;
     }
 
-    public void setGoals(long goals) {
-        this.goals = goals;
-    }
-
     public long getAssists() {
         return assists;
     }
 
-    public void setAssists(long assists) {
-        this.assists = assists;
+    public long getMinutesPlayed() {
+        return minutesPlayed;
     }
 
-    public long getMinutes_played() {
-        return minutes_played;
+    public int getYellowCards() {
+        return yellowCards;
     }
 
-    public void setMinutes_played(long minutes_played) {
-        this.minutes_played = minutes_played;
+    public int getRedCards() {
+        return redCards;
     }
 
-    public int getYellow_cards() {
-        return yellow_cards;
-    }
-
-    public void setYellow_cards(int yellow_cards) {
-        this.yellow_cards = yellow_cards;
-    }
-
-    public int getRed_cards() {
-        return red_cards;
-    }
-
-    public void setRed_cards(int red_cards) {
-        this.red_cards = red_cards;
-    }
 }

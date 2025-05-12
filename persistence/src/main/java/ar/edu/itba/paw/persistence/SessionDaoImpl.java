@@ -16,6 +16,8 @@ import javax.sql.DataSource;
 import java.time.LocalDate;
 import java.util.*;
 
+
+
 @Repository
 public class SessionDaoImpl implements SessionDao {
 
@@ -25,26 +27,7 @@ public class SessionDaoImpl implements SessionDao {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionDaoImpl.class);
 
-    /// TODO modularizar el mapper
-    private static final RowMapper<SessionDetails> SESSION_DETAILS_MAPPER = ((rs,
-                                                                              rowNum) -> new SessionDetails(new Session(
-                    rs.getObject("creator_id", UUID.class),
-                    rs.getString("description"),
-                    rs.getString("location"),
-                    Sports.valueOf(rs.getString("sport")),
-                    rs.getLong("s_id"),
-                    LocalDate.parse(rs.getDate("date_created").toString()),
-                    rs.getShort("max_participants"),
-                    rs.getInt("current_participants"),
-                    rs.getString("group_name"),
-                    rs.getBoolean("is_private")),
-                    new User(rs.getString("mail"), rs.getObject("u_id", UUID.class), rs.getString("password"),
-                            rs.getString("firstname"), rs.getString("lastname"),
-                            rs.getString("u_language"), rs.getLong("image_id"),rs.getBoolean("is_guest"),rs.getBoolean("is_verified"))));
 
-    private static final RowMapper<UUID> USER_SESSION_MAPPER = (rs, rowNum) -> rs.getObject("u_id", UUID.class);
-
-    private static final RowMapper<Long> SESSION_ID_MAPPER = (rs, rowNum) -> rs.getLong("s_id");
 
 
 
@@ -56,7 +39,7 @@ public class SessionDaoImpl implements SessionDao {
   public Optional<SessionDetails> findSessionDetailsById(long s_id) {
       return jdbcTemplate.query("SELECT *, (SELECT COUNT(*) FROM users_per_session ups WHERE ups.s_id = sport_session.s_id) AS current_participants " +
               "FROM sport_session join user_accounts ON sport_session.creator_id = user_accounts.u_id WHERE sport_session.s_id = ? ",
-              new Object[] {s_id}, SESSION_DETAILS_MAPPER).stream().findFirst();
+              new Object[] {s_id}, PersistanceUtils.SESSION_DETAILS_MAPPER).stream().findFirst();
   }
 
  @Override
@@ -88,7 +71,7 @@ public class SessionDaoImpl implements SessionDao {
     public List<SessionDetails> getAllSession() {
         return jdbcTemplate.query(
                 "SELECT * FROM sport_session JOIN user_accounts ON sport_session.creator_id = user_accounts.u_id",
-                SESSION_DETAILS_MAPPER);
+                PersistanceUtils.SESSION_DETAILS_MAPPER);
     }
 
 
@@ -205,14 +188,14 @@ public class SessionDaoImpl implements SessionDao {
     @Override
     public boolean isUserJoinedInSession(UUID userId, long sessionId) {
         return jdbcTemplate.query("SELECT * FROM users_per_session WHERE u_id = ? AND s_id = ?",
-                new Object[] { userId, sessionId }, USER_SESSION_MAPPER).stream().findFirst().isPresent();
+                new Object[] { userId, sessionId }, PersistanceUtils.USER_SESSION_MAPPER).stream().findFirst().isPresent();
     }
 
 
     @Override
     public List<Long> getUserSessionsIDs(UUID userId) {
         return jdbcTemplate.query("SELECT s_id FROM users_per_session WHERE u_id = ?", new Object[] { userId },
-                SESSION_ID_MAPPER);
+                PersistanceUtils.SESSION_ID_MAPPER);
     }
 
     @Override
@@ -368,7 +351,7 @@ public class SessionDaoImpl implements SessionDao {
         params.add(page * pageSize);
 
         try {
-            return jdbcTemplate.query(query.toString(), params.toArray(), SESSION_DETAILS_MAPPER);
+            return jdbcTemplate.query(query.toString(), params.toArray(), PersistanceUtils.SESSION_DETAILS_MAPPER);
         } catch (Exception e) {
             return new ArrayList<>();
         }

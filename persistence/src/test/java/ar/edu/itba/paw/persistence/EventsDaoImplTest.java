@@ -105,7 +105,7 @@ public class EventsDaoImplTest {
         );
 
         assertTrue(event.isPresent());
-        assertEquals(TEST_SESSION_ID, event.get().getS_id());
+        assertEquals(TEST_SESSION_ID, event.get().getsId());
         assertEquals(TEST_LOCATION,   event.get().getLocation());
         // sólo compruebo que haya 1 fila en event_sport
         assertEquals(1, JdbcTestUtils.countRowsInTable(jdbcTemplate, "event_sport"));
@@ -132,7 +132,7 @@ public class EventsDaoImplTest {
 
         assertNotNull(events);
         assertEquals(1, events.size());
-        assertEquals(TEST_SESSION_ID, events.get(0).getS_id());
+        assertEquals(TEST_SESSION_ID, events.get(0).getsId());
     }
 
     @Test
@@ -657,8 +657,8 @@ public class EventsDaoImplTest {
 
         Optional<Events> result = eventsDao.getEvent(TEST_EVENT_ID);
         assertTrue(result.isPresent());
-        assertEquals(TEST_EVENT_ID, result.get().getEv_id());
-        assertEquals(TEST_SESSION_ID, result.get().getS_id());
+        assertEquals(TEST_EVENT_ID, result.get().getEvId());
+        assertEquals(TEST_SESSION_ID, result.get().getsId());
     }
 
     @Test

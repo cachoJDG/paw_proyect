@@ -4,11 +4,11 @@ import java.util.UUID;
 
 public class FootballEventStat extends EventStat {
 
-    private int goals;
-    private int assists;
+    private final int goals;
+    private final int assists;
 
-    private String cardStatus;
-    private int minutesPlayed;
+    private final String cardStatus;
+    private final int minutesPlayed;
 
 
     public FootballEventStat(long evId, UUID uId, int goals, int assists, int team, String cardStatus, int minutesPlayed) {
@@ -25,27 +25,14 @@ public class FootballEventStat extends EventStat {
     public int getGoals() {
         return goals;
     }
-    public void setGoals(int goals) {
-        this.goals = goals;
-    }
     public int getAssists() {
         return assists;
     }
-    public void setAssists(int assists) {
-        this.assists = assists;
-    }
-
     public String getCardStatus() {
         return cardStatus;
     }
-    public void setCardStatus(String cardStatus) {
-        this.cardStatus = cardStatus;
-    }
     public int getMinutesPlayed() {
         return minutesPlayed;
-    }
-    public void setMinutesPlayed(int minutesPlayed) {
-        this.minutesPlayed = minutesPlayed;
     }
 
 
