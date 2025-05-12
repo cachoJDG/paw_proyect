@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
+import java.util.UUID;
 
 @Component
 public class AccessHelper {
@@ -36,6 +37,11 @@ public class AccessHelper {
             return false;
         }
         return eventsService.isValidEvent(eventId, sessionId);
+    }
+
+    public boolean isYourId(UUID userId){
+        Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
+        return user.filter(pawAuthUser -> pawAuthUser.getU_id().equals(userId)).isPresent();
     }
 
     public boolean canAccessSession(long sessionId) {

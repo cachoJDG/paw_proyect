@@ -47,4 +47,12 @@ public class RequestsController {
         requestsService.rejectJoin(sessionId, userId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
+
+    @RequestMapping(value = "/confirm",method = RequestMethod.GET)
+    public ModelAndView confirmGet(@PathVariable long sessionId) {
+        ModelAndView mav = new ModelAndView("confirmRequest");
+        mav.addObject("sessionId", sessionId);
+        return mav;
+    }
+
 }

@@ -115,6 +115,10 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .access("@accessHelper.canSubmitStats(#eventId,#id)")
 
 
+                .antMatchers("/session/{id}/join-from-email/{userId}")
+                .access("@accessHelper.isYourId(#userId)")
+
+
                 .antMatchers("/session/{id}/request/accept", "/session/{id}/request/reject")
                 .access("@accessHelper.isSessionCreator(#id)")
 

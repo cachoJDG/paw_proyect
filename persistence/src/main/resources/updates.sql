@@ -165,3 +165,11 @@ ALTER VIEW sessiontennis_user_stats RENAME COLUMN winrate to  win_rate;
 ALTER VIEW sessionfootball_user_stats RENAME COLUMN winrate to  win_rate;
 ALTER VIEW user_futbol_stats RENAME COLUMN winrate to  win_rate;
 ALTER VIEW user_tennis_stats RENAME COLUMN winrate to win_rate;
+
+
+-- 12 de mayo
+CREATE TABLE IF NOT EXISTS session_invitations (
+                                                   s_id INT REFERENCES sport_session(s_id) on delete cascade ,
+                                                   u_id UUID REFERENCES user_accounts(u_id) on delete cascade ,
+                                                   primary key (s_id, u_id)
+);
