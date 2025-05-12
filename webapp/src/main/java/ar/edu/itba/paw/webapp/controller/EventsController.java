@@ -171,11 +171,7 @@ public class EventsController {
     public ModelAndView getSubmitStats(@PathVariable("sessionId") long sessionId,
                                        @PathVariable("eventId") long eventId) {
 
-        /// TODO esto para mi sacarlo de aca y meterlo en springSecurity
-        /// o bloquear el submit si no es valido, pero para mi aca no tiene que estar
-        if (!eventsService.isValidEvent(eventId, sessionId)) {
-            return new ModelAndView("redirect:/session/{sessionId}/events/?error=event.error.invalid");
-        }
+
 
         ModelAndView mav = new ModelAndView("sports/sportMatch");
         Session s = sessionService.findSessionById(sessionId);

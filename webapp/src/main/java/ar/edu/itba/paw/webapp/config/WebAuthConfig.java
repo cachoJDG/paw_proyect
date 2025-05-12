@@ -103,14 +103,18 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .access("@accessHelper.isSessionCreator(#id)")
                 .antMatchers("/session/{id}/events/{eventId}/assignTeams")
                 .access("@accessHelper.isSessionCreator(#id)")
+
+                /// Subir estadisticas. creador Y evento valido
                 .antMatchers("/session/{id}/events/{eventId}/submitStats")
-                .access("@accessHelper.isSessionCreator(#id)")
+                .access("@accessHelper.canSubmitStats(#eventId, #id)")
                 .antMatchers("/session/{id}/events/{eventId}/submitWinner")
-                .access("@accessHelper.isSessionCreator(#id)")
+                .access("@accessHelper.canSubmitStats(#eventId,#id)")
                 .antMatchers("/session/{id}/events/{eventId}/submitTennisStats")
-                .access("@accessHelper.isSessionCreator(#id)")
+                .access("@accessHelper.canSubmitStats(#eventId,#id)")
                 .antMatchers("/session/{id}/events/{eventId}/submitFootballStats")
-                .access("@accessHelper.isSessionCreator(#id)")
+                .access("@accessHelper.canSubmitStats(#eventId,#id)")
+
+
                 .antMatchers("/session/{id}/request/accept", "/session/{id}/request/reject")
                 .access("@accessHelper.isSessionCreator(#id)")
 
