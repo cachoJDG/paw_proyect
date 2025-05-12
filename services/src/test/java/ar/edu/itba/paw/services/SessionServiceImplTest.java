@@ -66,8 +66,7 @@ public class SessionServiceImplTest {
 
     @Before
     public void setUp() {
-        // Reset mail flag
-        mailSent = false;
+//        mailSent = false;
     }
 
     @Test
