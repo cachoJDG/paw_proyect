@@ -177,73 +177,73 @@ public class EventsServiceImplTest {
         eventsService.isValidEvent(eventId, sessionId);
     }
 
-
-    @Test
-    public void testSaveTennisPlayerStats() {
-        // 1. SETUP
-        long eventId = 1;
-
-
-        UUID userId1 = UUID.randomUUID();
-        UUID userId2 = UUID.randomUUID();
-        List<UserWithEventStats<? extends EventStat>> statsList = getWithStats(userId1, userId2, eventId);
-        when(eventsDaoMock.getEventUsersWithStats(eventId, Sports.TENNIS)).thenReturn(statsList);
-
-
-        //parametros que recibe el metodo de service
-        List<String> userIds = Arrays.asList(userId1.toString(), userId2.toString());
-        List<Integer> set1GamesWon = Arrays.asList(6, 4);
-        List<Integer> set2GamesWon = Arrays.asList(6, 2);
-        List<Integer> set3GamesWon = Arrays.asList(null, null);
-        List<Integer> set4GamesWon = Arrays.asList(null, null);
-        List<Integer> set5GamesWon = Arrays.asList(null, null);
-        List<Integer> aces = Arrays.asList(3, 1);
-        List<Integer> doubleFaults = Arrays.asList(2, 4);
-        List<Integer> teamsList = Arrays.asList(1, 2);
-
-        // LLamo al metodo
-        eventsService.saveTennisPlayerStats(eventId, userIds, set1GamesWon, set2GamesWon,
-                set3GamesWon, set4GamesWon, set5GamesWon, aces, doubleFaults, teamsList);
-
-        // 3. Assert
-
-
-        /// Mockito.verify
-        //Mockito.verify se fija que en el metodo que estoy testeando, efectivamente
-        //se llamo al metodo saveTennisPlayerStats del dao con los argumentos que espero que use.
-        //pensa que esto es un metodo del service. yo puedo ver que llame la funcion del dao que tenia que llamar.
-        //si el dao dsp las guarda bien o no, no es problema mio
-
-        Mockito.verify(eventsDaoMock).saveTennisPlayerStats(
-                Mockito.eq(eventId),
-                Mockito.eq(userId1),
-                Mockito.eq(6),
-                Mockito.eq(6),
-                Mockito.isNull(),
-                Mockito.isNull(),
-                Mockito.isNull(),
-                Mockito.eq(3),
-                Mockito.eq(2),
-                Mockito.eq(1)
-        );
-
-        // Verify team 2 player stats were saved
-        Mockito.verify(eventsDaoMock).saveTennisPlayerStats(
-                Mockito.eq(eventId),
-                Mockito.eq(userId2),
-                Mockito.eq(4),
-                Mockito.eq(2),
-                Mockito.isNull(),
-                Mockito.isNull(),
-                Mockito.isNull(),
-                Mockito.eq(1),
-                Mockito.eq(4),
-                Mockito.eq(2)
-        );
-
-        // Verify winner was saved (team 1 won both sets)
-        Mockito.verify(eventsDaoMock).saveWinningTeam(eventId, 1);
-    }
+/// TODO GAGO BORRE LA FUNCION TE LO DEJO PERO PROBABLEMENTE NO LO NECESITES
+//    @Test
+//    public void testSaveTennisPlayerStats() {
+//        // 1. SETUP
+//        long eventId = 1;
+//
+//
+//        UUID userId1 = UUID.randomUUID();
+//        UUID userId2 = UUID.randomUUID();
+//        List<UserWithEventStats<? extends EventStat>> statsList = getWithStats(userId1, userId2, eventId);
+//        when(eventsDaoMock.getEventUsersWithStats(eventId, Sports.TENNIS)).thenReturn(statsList);
+//
+//
+//        //parametros que recibe el metodo de service
+//        List<String> userIds = Arrays.asList(userId1.toString(), userId2.toString());
+//        List<Integer> set1GamesWon = Arrays.asList(6, 4);
+//        List<Integer> set2GamesWon = Arrays.asList(6, 2);
+//        List<Integer> set3GamesWon = Arrays.asList(null, null);
+//        List<Integer> set4GamesWon = Arrays.asList(null, null);
+//        List<Integer> set5GamesWon = Arrays.asList(null, null);
+//        List<Integer> aces = Arrays.asList(3, 1);
+//        List<Integer> doubleFaults = Arrays.asList(2, 4);
+//        List<Integer> teamsList = Arrays.asList(1, 2);
+//
+//        // LLamo al metodo
+//        eventsService.saveTennisPlayerStats(eventId, userIds, set1GamesWon, set2GamesWon,
+//                set3GamesWon, set4GamesWon, set5GamesWon, aces, doubleFaults, teamsList);
+//
+//        // 3. Assert
+//
+//
+//        /// Mockito.verify
+//        //Mockito.verify se fija que en el metodo que estoy testeando, efectivamente
+//        //se llamo al metodo saveTennisPlayerStats del dao con los argumentos que espero que use.
+//        //pensa que esto es un metodo del service. yo puedo ver que llame la funcion del dao que tenia que llamar.
+//        //si el dao dsp las guarda bien o no, no es problema mio
+//
+//        Mockito.verify(eventsDaoMock).saveTennisPlayerStats(
+//                Mockito.eq(eventId),
+//                Mockito.eq(userId1),
+//                Mockito.eq(6),
+//                Mockito.eq(6),
+//                Mockito.isNull(),
+//                Mockito.isNull(),
+//                Mockito.isNull(),
+//                Mockito.eq(3),
+//                Mockito.eq(2),
+//                Mockito.eq(1)
+//        );
+//
+//        // Verify team 2 player stats were saved
+//        Mockito.verify(eventsDaoMock).saveTennisPlayerStats(
+//                Mockito.eq(eventId),
+//                Mockito.eq(userId2),
+//                Mockito.eq(4),
+//                Mockito.eq(2),
+//                Mockito.isNull(),
+//                Mockito.isNull(),
+//                Mockito.isNull(),
+//                Mockito.eq(1),
+//                Mockito.eq(4),
+//                Mockito.eq(2)
+//        );
+//
+//        // Verify winner was saved (team 1 won both sets)
+//        Mockito.verify(eventsDaoMock).saveWinningTeam(eventId, 1);
+//    }
 
     private static List<UserWithEventStats<? extends EventStat>> getWithStats(UUID userId1, UUID userId2, long eventId) {
         User user1 = new User("user1", userId1, null, null, null, null,  0,false,true);
