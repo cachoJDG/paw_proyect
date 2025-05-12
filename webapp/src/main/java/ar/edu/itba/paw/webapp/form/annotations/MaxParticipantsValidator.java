@@ -22,8 +22,8 @@ public class MaxParticipantsValidator implements ConstraintValidator <MaxPartici
         if(form == null || form.getSessionID() == null || form.getMaxPlayers() == null){
             return false;
         }
-        int current_participants = sessionService.countParticipants(form.getSessionID());
+        int currentParticipants = sessionService.countParticipants(form.getSessionID());
 
-        return current_participants <= form.getMaxPlayers();
+        return currentParticipants <= form.getMaxPlayers();
     }
 }

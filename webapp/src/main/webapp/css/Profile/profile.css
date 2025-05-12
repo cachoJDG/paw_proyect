@@ -136,7 +136,6 @@
     background: #3a4c7a;
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    /*color: #ffffff;*/
     text-decoration: none;
 }
 
@@ -389,7 +388,6 @@
 /* Modal Styling */
 .uk-modal-dialog {
     background: #2d3e6f;
-    /*color: #f5f3f5;*/
     border-radius: 10px;
 }
 
@@ -406,20 +404,15 @@
 }
 
 .uk-input {
-    /*background-color: rgba(255, 255, 255, 0.9);*/
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: #333;
 }
 
 .uk-button-primary {
-    /*background-color: #f5f3f5;*/
     color: #1b264f;
     font-weight: bold;
 }
 
-.uk-button-primary:hover {
-    /*background-color: #ffffff;*/
-}
 
 .uk-text-danger {
     color: #ff6b6b !important;

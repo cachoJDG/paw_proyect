@@ -30,11 +30,9 @@ import java.util.stream.Collectors;
 public class EventsController {
     private final EventsService eventsService;
     private final SessionService sessionService;
-    private final UserService userService;
     private final RequestsService requestService;
     private final TeamAssignmentService teamAssignmentService;
     private static final int NO_WINNERS = 0;
-    private static final Logger LOGGER = LoggerFactory.getLogger(EventsController.class);
 
 
     private static final String DEFAULT_PAGE_SIZE_PARAM = "7";
@@ -42,11 +40,10 @@ public class EventsController {
 
 
     @Autowired
-    public EventsController(EventsService eventsService, SessionService sessionService, UserService userService,
+    public EventsController(EventsService eventsService, SessionService sessionService,
                             RequestsService requestService, TeamAssignmentService teamAssignmentService) {
         this.eventsService = eventsService;
         this.sessionService = sessionService;
-        this.userService = userService;
         this.requestService = requestService;
         this.teamAssignmentService = teamAssignmentService;
     }
@@ -246,7 +243,6 @@ public class EventsController {
         return mav;
     }
 
-    //Todo tiene que estas protegido solo para el creador de la sesion
     @RequestMapping(value = "/{eventId}/addPlayersToMatch", method = RequestMethod.POST)
     public ModelAndView addPlayersToMatch(
             @PathVariable long sessionId,

@@ -106,7 +106,7 @@
 .group-image-container img {
     width: 600px;
     height: 250px;
-    object-fit: cover;;
+    object-fit: cover;
     border-radius: 8px;
     transition: all 0.3s ease;
 }

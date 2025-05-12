@@ -5,8 +5,6 @@ import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.webapp.form.user.PasswordForm;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.form.user.UserDetailsForm;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
@@ -34,7 +32,6 @@ public class ProfileController {
 
     private final UserService userService;
     private final EventsService eventsService;
-    private static final Logger LOGGER = LoggerFactory.getLogger(ProfileController.class);
 
     @Autowired
     public ProfileController(final UserService userService, EventsService eventsService) {

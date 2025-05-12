@@ -8,7 +8,6 @@ import javax.validation.constraints.*;
 
 public class SessionCreateForm {
 
-    //private Sports sport;
     @SportCheck
     private String sport;
 

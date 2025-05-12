@@ -107,21 +107,6 @@
         </c:if>
 
 
-
-<%--        <c:set var="playerCounter" value="0"/>--%>
-<%--        <c:forEach items="${team1}" var="player" varStatus="status">--%>
-<%--            <form:hidden path="stats[${playerCounter}].userId" value="${player.user.uId}"/>--%>
-<%--            <form:hidden path="stats[${playerCounter}].team" value="1"/>--%>
-<%--            <c:set var="playerCounter" value="${playerCounter + 1}"/>--%>
-<%--        </c:forEach>--%>
-
-<%--        <!-- TEAM 2 PLAYER DATA -->--%>
-<%--        <c:forEach items="${team2}" var="player" varStatus="status">--%>
-<%--            <form:hidden path="stats[${playerCounter}].userId" value="${player.user.uId}"/>--%>
-<%--            <form:hidden path="stats[${playerCounter}].team" value="2"/>--%>
-<%--            <c:set var="playerCounter" value="${playerCounter + 1}"/>--%>
-<%--        </c:forEach>--%>
-
         <!-- WINNER SELECTION -->
         <div class="winner-selection">
             <h3><spring:message code="event.form.stats.winner"/></h3>

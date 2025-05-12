@@ -29,7 +29,6 @@ public class SessionController {
     private final RequestsService requestsService;
     private final InvitationService invitationService;
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
 
     @Autowired
     public SessionController(final SessionService sessionService, RequestsService requestsService,
@@ -100,7 +99,6 @@ public class SessionController {
                     null, null, null, null, uId, false, true, false, null ,pageMy, pageSize);
             mav.addObject("myGroups", myGroups);
             mav.addObject("pageMy", pageMy);
-//            mav.addObject("sizeMy", sizeMy);
             mav.addObject("hasNextMy", myGroups.size() >= pageSize);
 
             // JOINED GROUPS
@@ -108,7 +106,6 @@ public class SessionController {
                     null, null, null, null, uId, true, false, false,null, pageJ, pageSize);
             mav.addObject("myJoinedGroups", joined);
             mav.addObject("pageJoined", pageJ);
-//            mav.addObject("sizeJoined", sizeJ);
             mav.addObject("hasNextJoined", joined.size() >= pageSize);
 
         } else {

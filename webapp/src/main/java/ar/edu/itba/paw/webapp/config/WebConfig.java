@@ -18,16 +18,14 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
-import org.springframework.web.filter.CharacterEncodingFilter;
-import org.springframework.web.filter.HiddenHttpMethodFilter;
+
 import org.springframework.web.multipart.support.StandardServletMultipartResolver;
 import org.springframework.web.servlet.ViewResolver;
 import org.springframework.web.servlet.config.annotation.*;
 import org.springframework.web.servlet.view.InternalResourceViewResolver;
 import org.springframework.web.servlet.view.JstlView;
 
-import javax.servlet.ServletContext;
-import javax.servlet.ServletException;
+
 import javax.sql.DataSource;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.web.servlet.handler.SimpleMappingExceptionResolver;
@@ -35,7 +33,6 @@ import java.util.Properties;
 
 import java.nio.charset.StandardCharsets;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
-import java.util.Locale;
 
 @EnableWebMvc
 @ComponentScan({ "ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.services", "ar.edu.itba.paw.persistence",
@@ -133,7 +130,6 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        // super.addResourceHandlers(registry);
         registry.addResourceHandler("/css/**").addResourceLocations("/css/");
         registry.addResourceHandler("/js/**").addResourceLocations("/js/");
         registry.addResourceHandler("/images/**").addResourceLocations("/images/");
@@ -148,11 +144,9 @@ public class WebConfig implements WebMvcConfigurer {
     public SimpleMappingExceptionResolver exceptionResolver() {
         SimpleMappingExceptionResolver exceptionResolver = new SimpleMappingExceptionResolver();
         Properties exceptionMappings = new Properties();
-        // exceptionMappings.setProperty("java.lang.Exception", "500");
         exceptionMappings.setProperty("org.springframework.web.servlet.NoHandlerFoundException", "404");
         exceptionMappings.setProperty("org.springframework.web.HttpRequestMethodNotSupportedException", "400");
         exceptionResolver.setExceptionMappings(exceptionMappings);
-        // exceptionResolver.setDefaultErrorView("500");
         return exceptionResolver;
     }
 

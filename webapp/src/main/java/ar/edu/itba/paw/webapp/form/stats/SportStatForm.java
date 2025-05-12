@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.form.stats;
 
-import ar.edu.itba.paw.models.Sports;
 
 import java.util.UUID;
 

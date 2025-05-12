@@ -29,11 +29,7 @@ document.getElementById('addSetBtn').addEventListener('click', function () {
         `;
 
         setsContainer.appendChild(setDiv);
-        // const inputs = setDiv.querySelectorAll('input[type="number"]');
-        // inputs.forEach(input => {
-        //     input.defaultValue = '0';
-        //     input.value        = '0';
-        // });
+
 
         currentSet++;
 

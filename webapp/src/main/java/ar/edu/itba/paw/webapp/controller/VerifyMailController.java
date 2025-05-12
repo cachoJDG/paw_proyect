@@ -2,7 +2,6 @@ package ar.edu.itba.paw.webapp.controller;
 
 
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.form.user.PasswordForm;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,7 +17,6 @@ import java.util.UUID;
 @Controller
 @RequestMapping("/verify")
 public class VerifyMailController {
-    private static final Logger LOGGER = LoggerFactory.getLogger(VerifyMailController.class);
     private final UserService userService;
 
     @Autowired
@@ -34,7 +32,6 @@ public class VerifyMailController {
     }
 
 
-    /// TODO PREGUNTAR  esto deberia ser un POST pero no se como acceder con una URL
     @RequestMapping(value = "/email/{requestId}")
     public ModelAndView verifyEmail(@PathVariable UUID requestId){
         ModelAndView mav = new ModelAndView("verifyMailSuccess");

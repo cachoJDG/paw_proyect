@@ -36,13 +36,6 @@
     justify-content: center;
 }
 
-/*!* Not working not-allowed *!*/
-/*.uk-disabled {*/
-/*    opacity: 0.6;*/
-/*    pointer-events: none;*/
-/*    cursor: not-allowed !important;*/
-/*}*/
-
 
 .back-button:hover {
     background-color: #274690;

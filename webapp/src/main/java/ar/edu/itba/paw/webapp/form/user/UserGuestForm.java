@@ -1,10 +1,8 @@
 package ar.edu.itba.paw.webapp.form.user;
 
 import javax.validation.Valid;
-import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
-import java.util.Locale;
 import java.util.UUID;
 
 public class UserGuestForm {
