@@ -10,7 +10,7 @@
 
 /* Reset mínimo */
 body, h1, h2, h3, ul { margin: 0; padding: 0; }
-body { font-family: Arial, sans-serif; background: var(--bg); color: var(--on-bg); }
+body { background: var(--bg); color: var(--on-bg); }
 
 /* Navegación */
 .nav-bar { padding: 12px 16px; }

@@ -136,10 +136,6 @@ public class SessionController {
         return mav;
     }
 
-    @RequestMapping(value = "/create", method = RequestMethod.GET)
-    public ModelAndView createForm(@ModelAttribute("sessionCreateForm") final SessionCreateForm form) {
-        return new ModelAndView("createSession");
-    }
 
     @ModelAttribute("locations")
     public Location[] getLocations() {
