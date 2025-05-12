@@ -227,56 +227,7 @@ public class SessionController {
         return new ModelAndView("redirect:/session/" + sessionId + "/add-people/");
     }
 
-
-
-    @RequestMapping(value = "/{sessionId}/stats/", method = RequestMethod.GET)
-    public ModelAndView seeSessionStats(@PathVariable("sessionId") long sessionId, @ModelAttribute("loggedUser") final User loggedUser) {
-
-        final ModelAndView mav = new ModelAndView("stats/SessionStats");
-
-        mav.addObject("sessionDetails", sessionService.findSessionDetailsById(sessionId));
-
-        List<SessionStats> stats = sessionService.getSessionStats(sessionId);
-        List<User> participants = sessionService.getSesionParticipants(sessionId);
-        Map<String, SessionStats> emailStatsMap = mapEmailToStats(stats, participants);
-
-        mav.addObject("emailStatsMap", emailStatsMap);
-
-        return mav;
-    }
-
-
-    @RequestMapping(value = "/{sessionId}/stats/", method = RequestMethod.POST)
-    public ModelAndView seeSessionStatsPost(@PathVariable("sessionId") long sessionId) {
-
-        final ModelAndView mav = new ModelAndView("stats/SessionStats");
-        List<SessionStats> stats = sessionService.getSessionStats(sessionId);
-        mav.addObject("sessionDetails", sessionService.findSessionDetailsById(sessionId));
-        List<User> participants = sessionService.getSesionParticipants(sessionId);
-        Map<String, SessionStats> emailStatsMap = mapEmailToStats(stats, participants);
-        mav.addObject("emailStatsMap", emailStatsMap);
-        return mav;
-    }
-
-    /// TODO sacar mapEmailToStats
-    private Map<String, SessionStats> mapEmailToStats(List<SessionStats> statsList, List<User> userList) {
-        Map<UUID, String> uuidToEmail = userList.stream()
-                .collect(Collectors.toMap(User::getuId, User::getMail));
-
-        Map<String, SessionStats> result = new HashMap<>();
-
-        for (SessionStats stats : statsList) {
-            UUID userId = stats.getuId();
-            String email = uuidToEmail.get(userId);
-            if (email != null) {
-                result.put(email, stats);
-            }
-        }
-
-        return result;
-    }
-
-    /// TODO espero que esto este protegido por security y que el loggedUser no me de null
+    /// TODO Hay que ver xq no te une automaticamente si te tenes que loguear
     @RequestMapping(value = "/{sessionId}/join-from-email", method = RequestMethod.GET)
     public ModelAndView joinFromEmail(@PathVariable("sessionId") final long sessionId
     ,@ModelAttribute("loggedUser") final User loggedUser) {
@@ -333,15 +284,6 @@ public class SessionController {
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
-    /// TODO excepcion comentada
-//    @ExceptionHandler(SessionFullException.class)
-//    public ModelAndView handleSessionFull(
-//            SessionFullException ex,
-//            @PathVariable("sessionId") long sessionId) {
-//
-//        ModelAndView mav = addPeopleToSession(sessionId, "false");
-//        mav.addObject("error", ex.getMessage());
-//        return mav;
-//    }
+
 
 }

@@ -531,10 +531,10 @@
 //    public void testGetMyTotalSessions() {
 //        // Arrange
 //        int totalSessions = 10;
-//        when(mockDao.getMyTotalSessions(USER_ID)).thenReturn(totalSessions);
+//        when(mockDao.getNumberOfSessionsJoined(USER_ID)).thenReturn(totalSessions);
 //
 //        // Act
-//        int result = userService.getMyTotalSessions(USER_ID);
+//        int result = userService.getNumberOfSessionsJoined(USER_ID);
 //
 //        // Assert
 //        assertEquals(totalSessions, result);
@@ -544,10 +544,10 @@
 //    public void testGetMyTotalEvents() {
 //        // Arrange
 //        int totalEvents = 5;
-//        when(mockDao.getMyTotalEvents(USER_ID)).thenReturn(totalEvents);
+//        when(mockDao.getNumberOfEventsJoined(USER_ID)).thenReturn(totalEvents);
 //
 //        // Act
-//        int result = userService.getMyTotalEvents(USER_ID);
+//        int result = userService.getNumberOfEventsJoined(USER_ID);
 //
 //        // Assert
 //        assertEquals(totalEvents, result);
@@ -576,7 +576,7 @@
 //        userService.createTokenPasswordChange(EMAIL);
 //    }
 //
-//    // TODO VER como serian Chuan
+//
 //
 ////    @Test
 ////    public void testVerifyUserSuccess() {

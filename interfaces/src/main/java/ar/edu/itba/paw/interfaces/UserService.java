@@ -63,9 +63,9 @@ public interface UserService {
 
     Optional<ProfileStats> getTennisStatsByUserId(UUID id);
 
-    int getMyTotalSessions(UUID id);
+    int getNumberOfSessionsJoined(UUID id);
 
-    int getMyTotalEvents(UUID id);
+    int getNumberOfEventsJoined(UUID id);
 
     void createTokenPasswordChange(String email);
 }

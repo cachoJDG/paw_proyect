@@ -118,20 +118,11 @@ public class UserServiceImpl implements UserService {
         Optional<VerifyRequestModel> existingRequest = userDao.getVerificationRequest(existingUser.getuId());
         UUID requestId;
 
-        /// TODO considerando que createVerificationRequest borra la que ya habia si es que existe
-        /// capaz esta cadena de ifs puede ser mas eficiente pero no me da para hacerlo ahora
-        if (existingRequest.isPresent()) {
-            if(existingRequest.get().isExpired()){
-                userDao.deleteVerificationRequest(existingRequest.get().getRequestId());
-                VerifyRequestModel newRequest = userDao.createVerificationRequest(existingUser.getuId());
-                requestId = newRequest.getRequestId();
-            }
-            else{
-                requestId = existingRequest.get().getRequestId();
-            }
-        } else {
-            VerifyRequestModel newRequest = userDao.createVerificationRequest(existingUser.getuId());
-            requestId = newRequest.getRequestId();
+        if(existingRequest.isEmpty() || existingRequest.get().isExpired()){
+            requestId = userDao.createVerificationRequest(existingUser.getuId()).getRequestId();
+        }
+        else{
+            requestId = existingRequest.get().getRequestId();
         }
 
         mailService.sendVerifyUserEmail(userMail, requestId, locale);
@@ -275,7 +266,7 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    /// TODO xq hay 2 update passwords?
+
     @Override
     @Transactional
     public void updatePassword(UUID id, String newPassword) {
@@ -346,14 +337,14 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public int getMyTotalSessions(UUID id){
-        return userDao.getMyTotalSessions(id);
+    public int getNumberOfSessionsJoined(UUID id){
+        return userDao.getNumberOfSessionsJoined(id);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public int getMyTotalEvents(UUID id){
-        return userDao.getMyTotalEvents(id);
+    public int getNumberOfEventsJoined(UUID id){
+        return userDao.getNumberOfEventsJoined(id);
     }
 
     @Override

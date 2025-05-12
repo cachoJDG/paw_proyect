@@ -48,8 +48,6 @@ public class EventsController {
         this.teamAssignmentService = teamAssignmentService;
     }
 
-    /// no se donde ponerlo lo pongo aca
-    /// TODO SE CALCULAN MAL EL WINRATE EN LA SESSION. SI EMPATAN TE CUENTA COMO QUE PERDISTE
     @RequestMapping(value = "/", method = RequestMethod.GET)
     public ModelAndView listEvents(@ModelAttribute("duplicateEventForm") final DuplicateEventForm duplicateEventForm,
                                    @PathVariable("sessionId") long sessionId,
@@ -93,11 +91,6 @@ public class EventsController {
             mav.addObject("s_isPrivate",s.getSession().getIsPrivate());
             mav.addObject("creatorEmail", s.getCreator().getMail());
             mav.addObject("s_userWithStats", sessionService.getSessionStatsWithUser(sessionId));
-
-
-
-            /// TODO este currentTimeStr creo no se usa mas
-        mav.addObject("currentTimeStr", new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()));
         mav.addObject("invitations", requestService.getRequests(sessionId));
         return mav;
     }

@@ -28,7 +28,7 @@ import java.util.UUID;
 @Service
 public class MailServiceImpl implements MailService {
 
-        /// TODO es mejor que el autoWired este en el constructor,
+        /// TODO NICO es mejor que el autoWired este en el constructor,
         /// pero no se que hacer con ese loadEmailCss
 
         @Autowired
@@ -61,6 +61,8 @@ public class MailServiceImpl implements MailService {
                         emailCss = "";
                 }
         }
+
+
 
         @Override
         @Async
