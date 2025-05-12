@@ -198,8 +198,17 @@ public class UserServiceImpl implements UserService {
     public boolean isTokenValid(UUID requestId){
         Optional<VerifyRequestModel> request = userDao.getVerificationRequest(requestId);
         return request.filter(verifyRequestModel -> !verifyRequestModel.isExpired()).isPresent();
+    }
 
-
+    @Override
+    @Transactional
+    public boolean isTokenAndPasswordValid(String password, String repeatPassword, UUID requestId) {
+        boolean isValid = isTokenValid(requestId);
+        if(!isValid){
+            deleteTokenPasswordChange(requestId);
+            return false;
+        }
+        return updatePassword(password, repeatPassword, requestId);
     }
 
     @Override
