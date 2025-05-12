@@ -191,11 +191,18 @@ public class SessionController {
     }
 
     @RequestMapping(value = "/{sessionId}/add-people", method = RequestMethod.GET)
-    public ModelAndView addPeopleToSession(@PathVariable("sessionId") final long sessionId,@ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser) {
+    public ModelAndView addPeopleToSession(@PathVariable("sessionId") final long sessionId,
+                                           @ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser,
+                                           @RequestParam(required = false) String error) {
+
         final ModelAndView mav = new ModelAndView("session/addPeople");
 
         mav.addObject("userInvitationForm", loggedUser);
         mav.addObject("sessionId", sessionId);
+
+        if (error != null) {
+            mav.addObject("error", error);
+        }
 
         return mav;
     }
@@ -206,7 +213,7 @@ public class SessionController {
             @PathVariable("sessionId") long sessionId,
            @Valid @ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser, BindingResult errors, RedirectAttributes redirectAttributes) {
         if (errors.hasErrors()) {
-            return addPeopleToSession(sessionId,loggedUser);
+            return addPeopleToSession(sessionId, loggedUser, null);
         }
 
             invitationService.inviteNewUser(
