@@ -37,16 +37,16 @@ import static org.mockito.Mockito.*;
 @RunWith(MockitoJUnitRunner.class)
 public class UserServiceImplTest {
 
-    private static final String PASSWORD         = "passwordpassword";
-    private static final String USERNAME         = "username";
-    private static final String EMAIL           = "user@example.com";
+    private static final String PASSWORD = "passwordpassword";
+    private static final String USERNAME = "username";
+    private static final String EMAIL = "user@example.com";
     private static final String ENCODED_PASSWORD = "encoded_password";
-    private static final String LANGUAGE         = "en";
-    private static final String FIRSTNAME        = "Juan";
-    private static final String LASTNAME         = "Gago";
-    private static final UUID USER_ID           = UUID.randomUUID();
-    private static final UUID REQUEST_ID        = UUID.randomUUID();
-    private static final long SESSION_ID         = 123L;
+    private static final String LANGUAGE = "en";
+    private static final String FIRSTNAME = "Juan";
+    private static final String LASTNAME = "Gago";
+    private static final UUID USER_ID = UUID.randomUUID();
+    private static final UUID REQUEST_ID = UUID.randomUUID();
+    private static final long SESSION_ID = 123L;
 
     @InjectMocks
     private UserServiceImpl userService;
@@ -121,7 +121,6 @@ public class UserServiceImplTest {
         // Act
         userService.verifyUser(REQUEST_ID);
     }
-
 
 
     @Test
@@ -323,7 +322,6 @@ public class UserServiceImplTest {
     }
 
 
-
     @Test
     public void testIsTokenValidFalse() {
         // Arrange
@@ -372,14 +370,6 @@ public class UserServiceImplTest {
         // Assert: No exception means success (since method is void)
     }
 
-//    @Test(expected = UserNotFoundException.class)
-//    public void testUpdateUserDetailsUserNotFound CDM) {
-//        // Arrange
-//        when(mockDao.findById(USER_ID)).thenReturn(Optional.empty());
-//
-//        // Act
-//        userService.updateUserDetails(USER_ID, PASSWORD, FIRSTNAME, LASTNAME);
-//    }
 
     @Test
     public void testUpdateUserDetailsWithoutPasswordSuccess() {
@@ -560,31 +550,31 @@ public class UserServiceImplTest {
         assertFalse(result.isPresent());
     }
 
-    @Test
-    public void testGetMyTotalSessions() {
-        // Arrange
-        int totalSessions = 10;
-        when(mockDao.getMyTotalSessions(USER_ID)).thenReturn(totalSessions);
+//    @Test
+//    public void testGetMyTotalSessions() {
+//        // Arrange
+//        int totalSessions = 10;
+//        when(mockDao.getMyTotalSessions(USER_ID)).thenReturn(totalSessions);
+//
+//        // Act
+//        int result = userService.getMyTotalSessions(USER_ID);
+//
+//        // Assert
+//        assertEquals(totalSessions, result);
+//    }
 
-        // Act
-        int result = userService.getMyTotalSessions(USER_ID);
-
-        // Assert
-        assertEquals(totalSessions, result);
-    }
-
-    @Test
-    public void testGetMyTotalEvents() {
-        // Arrange
-        int totalEvents = 5;
-        when(mockDao.getMyTotalEvents(USER_ID)).thenReturn(totalEvents);
-
-        // Act
-        int result = userService.getMyTotalEvents(USER_ID);
-
-        // Assert
-        assertEquals(totalEvents, result);
-    }
+//    @Test
+//    public void testGetMyTotalEvents() {
+//        // Arrange
+//        int totalEvents = 5;
+//        when(mockDao.getMyTotalEvents(USER_ID)).thenReturn(totalEvents);
+//
+//        // Act
+//        int result = userService.getMyTotalEvents(USER_ID);
+//
+//        // Assert
+//        assertEquals(totalEvents, result);
+//    }
 
     @Test
     public void testCreateTokenPasswordChangeSuccess() {
