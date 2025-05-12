@@ -105,11 +105,12 @@ public class InvitationServiceImplTest {
             mailLocation = invocation.getArgument(4);
             mailMaxPlayers = invocation.getArgument(5);
             mailSessionId = invocation.getArgument(6);
-            mailLocale = invocation.getArgument(7);
+            mailUserId = invocation.getArgument(7); // Agregue esto
+            mailLocale = invocation.getArgument(8);
             return null;
         }).when(mailService).sendExistingUserInvitationEmail(
-                anyString(), anyString(), anyString(), anyString(), anyString(), anyInt(), anyLong(), any(Locale.class)
-        );
+                anyString(), anyString(), anyString(), anyString(), anyString(), anyInt(), anyLong(), any(UUID.class), any(Locale.class)
+        ); // Tira error al agregar el UUID (userId)
     }
 
     @Test(expected = SessionFullException.class)
@@ -231,6 +232,7 @@ public class InvitationServiceImplTest {
         assertEquals(LOCATION, mailLocation);
         assertEquals(MAX_PLAYERS, mailMaxPlayers);
         assertEquals(SESSION_ID, mailSessionId);
+        assertEquals(uid, mailUserId);
         assertNotNull(mailLocale);
     }
 }

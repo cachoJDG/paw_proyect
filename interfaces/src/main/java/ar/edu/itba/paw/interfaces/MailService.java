@@ -21,7 +21,7 @@ public interface MailService {
         void sendPasswordResetEmail(String to, UUID requestId, Locale locale);
 
         void sendExistingUserInvitationEmail(String to, String creatorName, String groupName,
-                        String sport, String location, int maxPlayers, Long sessionId, Locale locale);
+                        String sport, String location, int maxPlayers, Long sessionId, UUID userId, Locale locale);
 
         void sendNewUserInvitationEmail(String to, String creatorName, String groupName, UUID userId, Long sessionId, Locale locale);
 

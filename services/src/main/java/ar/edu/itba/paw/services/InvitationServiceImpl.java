@@ -103,8 +103,9 @@ public class InvitationServiceImpl implements InvitationService {
         // "existentUser"
         String userLanguage = userService.getLanguage(user.getuId());
         Locale locale = Locale.forLanguageTag(userLanguage);
+        UUID userId = user.getuId();
         mailService.sendExistingUserInvitationEmail(
-                email, sessionCreatorEmail, groupName, sport, location, maxPlayers, sessionId, locale);
+                email, sessionCreatorEmail, groupName, sport, location, maxPlayers, sessionId, userId, locale);
     }
 
     @Override
