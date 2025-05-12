@@ -28,6 +28,7 @@ public class EventsDaoImpl implements EventsDao {
     /// TODO hacer las constantes estaticas en vez de escribirlas cada vez.
     /// eso para TODOS los daos
 
+
     @Override
     public Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner, int participants) {
         Map<String,Object> values= Map.of(
@@ -45,7 +46,7 @@ public class EventsDaoImpl implements EventsDao {
     }
 
 
-    /// TODO select * ????
+
     public List<Events> findEventsBySessionId(long sId, int page, int pageSize) {
         int offset = page * pageSize;
         String sql =
@@ -107,8 +108,7 @@ public class EventsDaoImpl implements EventsDao {
 
 
 
-    /// TODO select *????
-    /// y que es ese DISTINCT
+    /// TODO GAGO
     private static final String BASE_SQL_FOR_EVENTS = """
     SELECT DISTINCT
         es.ev_id,
@@ -129,7 +129,7 @@ public class EventsDaoImpl implements EventsDao {
                 FROM event_tennis_stats ett
                WHERE ett.ev_id = es.ev_id
           ) AS e
-        ) AS participants  
+        ) AS participants
       FROM event_sport es
       JOIN sport_session ss       ON es.s_id = ss.s_id
       JOIN users_per_session ups  ON ss.s_id = ups.s_id
@@ -191,7 +191,7 @@ public class EventsDaoImpl implements EventsDao {
     }
 
 
-    /// TODO ojo con nullPointer
+
     @Override
     public int countParticipants(long eventId) {
         final String sql =
