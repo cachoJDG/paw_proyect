@@ -132,14 +132,6 @@ public class RequestsServiceImplTest {
         requestsService.acceptJoin(SESSION_ID, USER_ID);
     }
 
-//    @Test
-//    public void testRejectJoinSuccess() {
-//        //        sendRejectedRequestEmail(sessionId, userId); Me lo rompe
-//        // Act
-//        requestsService.rejectJoin(SESSION_ID, USER_ID);
-//
-//        // Assert: no exception significa éxito
-//    }
 
     @Test
     public void testGetRequests() {

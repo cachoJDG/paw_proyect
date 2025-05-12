@@ -89,13 +89,12 @@ public class ProfileController {
     @RequestMapping(value = "/{id}/password", method = RequestMethod.POST)
     public ModelAndView changePassword(@PathVariable UUID id,
             @Valid @ModelAttribute("passForm") PasswordForm form,
-            BindingResult errors, RedirectAttributes redirectAttributes) {
+            BindingResult errors, RedirectAttributes redirectAttributes, @ModelAttribute ("userDetailsForm") UserDetailsForm userDetailsForm) {
 
         if (errors.hasErrors()) {
 
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE, new UserDetailsForm(),form);
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE,userDetailsForm,form);
             mav.addObject("org.springframework.validation.BindingResult.userForm", errors);
-            mav.addObject("passForm", form);
             mav.addObject("openPasswordModal", true);
             return mav;
         }
@@ -107,14 +106,12 @@ public class ProfileController {
 
     @RequestMapping(value = "/{id}/details", method = RequestMethod.POST)
     public ModelAndView updateDetails(@PathVariable UUID id,
-            @Valid @ModelAttribute("userDetailsForm") UserDetailsForm form,
-            BindingResult errors,
-            HttpServletRequest request) {
+            @Valid @ModelAttribute("userDetailsForm") UserDetailsForm form, BindingResult errors,
+            HttpServletRequest request, @ModelAttribute ("passForm") PasswordForm pwdForm) {
 
         if (errors.hasErrors()) {
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE_SIZE,form,new PasswordForm() );
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE_SIZE,form,pwdForm);
             mav.addObject("org.springframework.validation.BindingResult.userDetailsForm", errors);
-            mav.addObject("userDetailsForm", form);
             return mav;
         }
         userService.updateUserDetailsWithoutPassword(

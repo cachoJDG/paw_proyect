@@ -43,6 +43,14 @@
                                 <spring:message code="invite.users.description" />
                             </p>
 
+                            <c:if test="${not empty error}">
+                                <div class="uk-alert-danger" uk-alert>
+                                    <p class="uk-text-center">
+                                        <spring:message code="${error}" />
+                                    </p>
+                                </div>
+                            </c:if>
+
     <!-- NEW USER -->
     <c:url var="inviteNewUrl" value="/session/${sessionId}/invite/new/" />
     <form:form action="${inviteNewUrl}"
@@ -50,15 +58,16 @@
                modelAttribute="userInvitationForm"
                cssClass="uk-form-stacked uk-width-1-2@m uk-align-center">
 
-        <div class="uk-margin">
-            <label class="uk-form-label" for="newEmail">
-                <spring:message code="invite.users.email" />
-            </label>
-            <div class="uk-form-controls">
-                <form:input path="email" id="newEmail" type="text" cssClass="uk-input"/>
-                <form:errors path="email" cssClass="form-error" element="div" />
+            <div class="uk-margin">
+                <label class="uk-form-label" for="newEmail">
+                    <spring:message code="invite.users.email" />
+                </label>
+                <div class="uk-form-controls">
+                    <form:input path="email" id="newEmail" type="text" cssClass="uk-input"/>
+                    <form:errors path="email" cssClass="form-error" element="div" />
+                </div>
             </div>
-        </div>
+
 
                                 <div class="uk-text-center uk-margin">
                                     <button type="submit"
@@ -74,5 +83,6 @@
                         <script src="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/js/uikit-icons.min.js"></script>
                         <script src="<c:url value='/js/inviteUsers.js'/>"></script>
                     </body>
+
 
                     </html>

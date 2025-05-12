@@ -1,11 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
-import ar.edu.itba.paw.webapp.exception.UserNotfoundException;
 
-
-import ar.edu.itba.paw.webapp.form.user.UserDetailsForm;
 import ar.edu.itba.paw.webapp.form.user.UserForm;
 import ar.edu.itba.paw.webapp.form.user.UserGuestForm;
 import ar.edu.itba.paw.webapp.utils.Utils;
@@ -13,16 +9,16 @@ import ar.edu.itba.paw.webapp.form.user.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
+
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.WebDataBinder;
+
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
 
 import javax.validation.Valid;
-import java.beans.PropertyEditorSupport;
+
 import java.util.UUID;
 
 @Controller

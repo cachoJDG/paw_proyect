@@ -31,7 +31,7 @@
             <p th:text="${existingUserConfirm}"></p>
 
             <div class="button-container">
-                <a th:href="${baseUrl + '/session/' + sessionId + '/join-from-email'}" class="action-button"
+                <a th:href="${baseUrl + '/session/' + sessionId + '/join-from-email/' + userId}" class="action-button"
                     th:text="${existingUserConfirmButton}"></a>
             </div>
 

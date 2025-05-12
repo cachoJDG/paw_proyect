@@ -338,16 +338,6 @@ public class SessionServiceImplTest {
         sessionService.getSessionMaxPlayers(SESSION_ID);
     }
 
-    @Test
-    public void testDeleteSession() {
-        // Arrange
-        // no stub needed
-
-        // Act
-        sessionService.deleteSession(SESSION_ID);
-
-        // Assert: no exception means success
-    }
 
     @Test
     public void testDeleteUserFromSession_Success() {

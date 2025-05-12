@@ -43,14 +43,49 @@ public class RequestsDaoImplTest {
     public void setUp() {
         jdbc = new JdbcTemplate(ds);
 
+        // 1) Limpio en orden inverso de dependencias:
+        JdbcTestUtils.deleteFromTables(jdbc,
+                "session_requests",
+                "users_per_session",
+                "sport_session",
+                "user_accounts"
+        );
+
+        // 2) Si tu tabla de user_accounts tiene más columnas NOT NULL, ajusta este INSERT
+        jdbc.update(
+                "INSERT INTO user_accounts " +
+                        " (u_id, mail, password, firstname, lastname, u_language, is_guest, is_verified, image_id) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                USER_ID,            // 00000000-0000-0000-0000-000000000003
+                USER_MAIL,          // testrequest@example.com
+                "",                 // password vacío
+                "",                 // firstname vacío
+                "",                 // lastname vacío
+                USER_LANGUAGE,      // "en"
+                false,              // is_guest
+                true,               // is_verified
+                null                // image_id
+        );
+
+        // 3) Sembrar la sesión con s_id = 1
+        jdbc.update(
+                "INSERT INTO sport_session " +
+                        " (s_id, sport, creator_id, description, max_participants, date_created, group_name, is_private, location) " +
+                        "VALUES (?, ?, ?, ?, ?, CURRENT_DATE, ?, FALSE, ?)",
+                SESSION_ID,         // 1L
+                "FOOTBALL",         // sport arbitrario
+                USER_ID,            // creador = nuestro user
+                "Seeded session",   // descripción
+                20,                 // max_participants
+                "SeedGroup",        // group_name
+                "SeedLocation"      // location
+        );
     }
 
     @Test
     public void testRequestJoin() {
-        // Act: pedimos unirnos a la sesión 1 con el user 000...003
         requestsDao.requestJoin(SESSION_ID, USER_ID);
 
-        // Assert: la fila en session_requests
         int count = JdbcTestUtils.countRowsInTableWhere(
                 jdbc,
                 "session_requests",

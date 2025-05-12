@@ -25,9 +25,6 @@ public class TestConfig {
     @Value("classpath:schema.sql")
     private Resource schemaSql;
 
-    @Value("classpath:insert.sql")
-    private Resource insertSql;
-
     @Bean
     public DataSource dataSource() {
         final SimpleDriverDataSource ds = new SimpleDriverDataSource();
@@ -56,7 +53,6 @@ public class TestConfig {
         ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
         populator.setContinueOnError(true); // es para que el schema.sql corra por mas q drop no exista
         populator.addScript(schemaSql);
-        populator.addScript(insertSql);
         return populator;
     }
 }

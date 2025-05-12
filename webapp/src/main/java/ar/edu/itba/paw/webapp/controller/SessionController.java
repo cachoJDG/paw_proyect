@@ -30,15 +30,13 @@ public class SessionController {
     private final InvitationService invitationService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
-    private final UserService userService;
 
     @Autowired
     public SessionController(final SessionService sessionService, RequestsService requestsService,
-                             InvitationService invitationService, UserService userService) {
+                             InvitationService invitationService) {
         this.sessionService = sessionService;
         this.requestsService = requestsService;
         this.invitationService = invitationService;
-        this.userService = userService;
     }
 
     @RequestMapping(method = RequestMethod.GET)
@@ -67,7 +65,6 @@ public class SessionController {
         if (errorPageNumber != null) {
             throw new InvalidPageException(errorPageNumber);
         }
-
 
         List<SessionDetails> sessions;
 
@@ -174,7 +171,6 @@ public class SessionController {
                 form.getIsPrivate());
 
 
-
         sessionService.joinSession(loggedUser.getuId(), s.getsId());
         return new ModelAndView("redirect:/session/" + s.getsId() + "/events/");
     }
@@ -183,7 +179,6 @@ public class SessionController {
     public ModelAndView joinSession(@PathVariable("id") final long sessionId,
                                     RedirectAttributes redirectAttributes,
     @ModelAttribute("loggedUser") final User loggedUser) {
-
 
         sessionService.joinSession(loggedUser.getuId(), sessionId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
@@ -196,13 +191,18 @@ public class SessionController {
     }
 
     @RequestMapping(value = "/{sessionId}/add-people", method = RequestMethod.GET)
-    public ModelAndView addPeopleToSession(@PathVariable("sessionId") final long sessionId,@ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser) {
-        final ModelAndView mav = new ModelAndView("session/addPeople");
+    public ModelAndView addPeopleToSession(@PathVariable("sessionId") final long sessionId,
+                                           @ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser,
+                                           @RequestParam(required = false) String error) {
 
-        Session session = sessionService.findSessionById(sessionId);
+        final ModelAndView mav = new ModelAndView("session/addPeople");
 
         mav.addObject("userInvitationForm", loggedUser);
         mav.addObject("sessionId", sessionId);
+
+        if (error != null) {
+            mav.addObject("error", error);
+        }
 
         return mav;
     }
@@ -213,7 +213,7 @@ public class SessionController {
             @PathVariable("sessionId") long sessionId,
            @Valid @ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser, BindingResult errors, RedirectAttributes redirectAttributes) {
         if (errors.hasErrors()) {
-            return addPeopleToSession(sessionId,loggedUser);
+            return addPeopleToSession(sessionId, loggedUser, null);
         }
 
             invitationService.inviteNewUser(
@@ -232,6 +232,7 @@ public class SessionController {
         mav.addObject("userMail",loggedUser.getMail());
         return mav;
     }
+
     @RequestMapping(value = "/{sessionId}/join-from-email/{userId}",method = RequestMethod.POST)
     public ModelAndView joinFromMailPost(@PathVariable long sessionId,@PathVariable("userId") final UUID userId,
                                          @ModelAttribute("loggedUser") final User loggedUser) {
@@ -285,7 +286,5 @@ public class SessionController {
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
-
-
 
 }
