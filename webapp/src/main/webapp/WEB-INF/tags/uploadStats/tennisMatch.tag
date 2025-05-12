@@ -181,7 +181,7 @@
                 <!-- Additional sets will be added here -->
             </div>
 
-            <button type="button" id="addSetBtn">+ Add Set</button>
+            <button type="button" id="addSetBtn"><spring:message code="tennis.add.set"/></button>
 
             <!-- ADDITIONAL STATS -->
             <div class="stats-container">
