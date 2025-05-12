@@ -1,8 +1,12 @@
 -- Clear all tables to ensure a clean state
 DELETE FROM session_requests;
 DELETE FROM users_per_session;
+DELETE FROM event_futbol_stats;
+DELETE FROM event_tennis_stats;
+DELETE FROM event_sport;
 DELETE FROM sport_session;
 DELETE FROM mail_verification_requests;
+DELETE FROM images;
 DELETE FROM user_accounts;
 
 -- User accounts
@@ -17,6 +21,10 @@ VALUES ('00000000-0000-0000-0000-000000000002', 'guest@example.com', TRUE, TRUE)
 
 INSERT INTO user_accounts (u_id, mail, password, firstname, lastname, u_language, is_guest, is_verified, image_id)
 VALUES ('00000000-0000-0000-0000-000000000003', 'testrequest@example.com', '', '', '', 'en', FALSE, TRUE, NULL);
+
+INSERT INTO user_accounts (u_id, mail, password, firstname, lastname, u_language, is_guest, is_verified, image_id)
+VALUES ('98510031-237a-4b31-9e4a-ee5a7766b238', 'participant@example.com', NULL, NULL, NULL, 'en', FALSE, TRUE, NULL);
+
 
 -- Mail verification request
 INSERT INTO mail_verification_requests (verification_code, u_id, expires_at)
