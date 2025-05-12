@@ -32,6 +32,10 @@ public class AccessHelper {
         return sessionService.getSessionCreator(sessionId).getuId().equals(user.getU_id());
     }
 
+    public boolean isNotCreator(long sessionId) {
+        return !isSessionCreator(sessionId);
+    }
+
     public boolean canSubmitStats(long eventId, long sessionId) {
         if(!isSessionCreator(sessionId)) {
             return false;

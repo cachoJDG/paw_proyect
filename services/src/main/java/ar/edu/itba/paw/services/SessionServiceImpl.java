@@ -248,6 +248,11 @@ public class SessionServiceImpl implements SessionService {
         sessionDao.updateSession(sessionId, description, location, max_players, groupName);
     }
 
+    @Override
+    public void exitSession(UUID uuid, long sessionId) {
+        sessionDao.deleteUserFromSession(uuid, sessionId);
+        LOGGER.info("USER {} BEING EXITING SESSION WITH ID {}", uuid, sessionId);
+    }
 
 
 }

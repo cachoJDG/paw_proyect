@@ -264,6 +264,13 @@ public class SessionController {
         return mav;
     }
 
+    @RequestMapping(value = "/{sessionId}/exit", method = RequestMethod.POST)
+    public ModelAndView exitGroup(@PathVariable("sessionId") long sessionId,
+                                  @ModelAttribute("loggedUser") final User loggedUser) {
+        sessionService.exitSession(loggedUser.getuId(), sessionId);
+        return new ModelAndView("redirect:/session/");
+    }
+
     @RequestMapping(value = "/{sessionId}/edit", method = RequestMethod.POST)
     public ModelAndView editGroup(
             @PathVariable("sessionId") long sessionId,
