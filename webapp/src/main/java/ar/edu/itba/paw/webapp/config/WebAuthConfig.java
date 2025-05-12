@@ -75,18 +75,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         auth.userDetailsService(userDetailsService).passwordEncoder(passwordEncoder);
     }
 
-    // POR LO QUE ENTIENDO DE ESTE SETUP:
 
-    // los antMatchers son reglas que cuando vos intentas pegarle a un endpoint, se
-    // fija si matchea con alguna
-    // POR DEFAULT Y ACA NO ESTA ESCRITO spring te va a patear a la pagina
-    // configurada como LoginPage
-    // el invalidSessionUrl es cuando estas "logueado" pero la sesion es invalida
-    // por algun motivo (ej: expirada)
-    // Y el AccessDeniedPage te lo tira cuando vos estas logueado con una sesion
-    // valida, pero no tenes
-    // permiso para acceder a ese recurso (ejemplo un rol USER intenta entrar a
-    // /admin que le pide rol ADMIN)
     @Override
     protected void configure(final HttpSecurity http) throws Exception {
         HttpSecurity disable = http.userDetailsService(userDetailsService)
@@ -114,8 +103,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/session/{id}/events/{eventId}/submitFootballStats")
                 .access("@accessHelper.canSubmitStats(#eventId,#id)")
 
-
-                /// Que sea tu ID para unirte a la sesion desde el mail
                 .antMatchers("/session/{id}/join-from-email/{userId}")
                 .access("@accessHelper.isYourId(#userId)")
 
@@ -131,10 +118,8 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
 
                 .antMatchers("/session/create", "/session/join/**", "/session/*/stats/**").authenticated()
-                .antMatchers("/session/", "/session").permitAll()// por ahora esto esta para que los invitados puedan
-                                                                 // ver las
-                .antMatchers("/session/{id:[\\d+]}").permitAll() // y temporalmente unirse a ellas, este tendriamos que
-                                                                 // chequear para las privadas como hacemos
+                .antMatchers("/session/", "/session").permitAll()
+                .antMatchers("/session/{id:[\\d+]}").permitAll()
                 .antMatchers("/").permitAll()
                 .antMatchers("/**").authenticated()
                 .and().formLogin()
