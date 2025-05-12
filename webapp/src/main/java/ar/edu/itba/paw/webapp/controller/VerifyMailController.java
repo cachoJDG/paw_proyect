@@ -65,21 +65,14 @@ public class VerifyMailController {
     /// TODO logica de negocios en controller
     @RequestMapping(value = "/changePassword/{requestId}/send", method = RequestMethod.POST)
     public ModelAndView changePasswordSent(@PathVariable UUID requestId, @Valid @ModelAttribute ("passwordForm") PasswordForm passwordForm, final BindingResult errors) {
-        if (errors.hasErrors()){
+        if (errors.hasErrors()) {
             return changePassword(requestId, passwordForm);
         }
-        ModelAndView mav = new ModelAndView("redirect:/login");
 
-        if (!userService.isTokenValid(requestId)) {
-            userService.deleteTokenPasswordChange(requestId);
+        if (userService.isTokenAndPasswordValid(passwordForm.getPassword(), passwordForm.getRepeatPassword(), requestId)) {
+            return new ModelAndView("redirect:/login?success=password_changed");
+        } else {
             return new ModelAndView("redirect:/login?error=invalid_token");
         }
-
-        if(userService.updatePassword(passwordForm.getPassword(), passwordForm.getRepeatPassword(),requestId)) {
-            return new ModelAndView("redirect:/login?success=password_changed");
-        }
-        return mav;
     }
-
-
 }

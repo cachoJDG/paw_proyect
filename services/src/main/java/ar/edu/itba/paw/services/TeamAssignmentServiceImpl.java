@@ -56,7 +56,7 @@ public class TeamAssignmentServiceImpl implements TeamAssignmentService {
                                 .map(SessionFootballStats::getSkillScore)
                                 .orElse(0.0)))
                 .sorted((a,b) -> Double.compare(b.score, a.score))
-                .collect(Collectors.toList());
+                .toList();
 
         return computeBalancedTeams(players);
     }
@@ -71,7 +71,7 @@ public class TeamAssignmentServiceImpl implements TeamAssignmentService {
 
         return sessionService.getSesionParticipants(sessionId).stream()
                 .filter(u -> !assigned.contains(u))
-                .collect(Collectors.toList());
+                .toList();
 
     }
 

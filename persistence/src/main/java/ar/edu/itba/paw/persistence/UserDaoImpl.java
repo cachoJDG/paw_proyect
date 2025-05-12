@@ -2,18 +2,13 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.event.EventStat;
-import ar.edu.itba.paw.models.event.UserWithEventStats;
-import ar.edu.itba.paw.models.profile.ProfileFootballStats;
 import ar.edu.itba.paw.models.profile.ProfileStats;
-import ar.edu.itba.paw.models.profile.ProfileTennisStats;
 import ar.edu.itba.paw.models.VerifyRequestModel;
 import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
@@ -233,41 +228,16 @@ public class UserDaoImpl implements UserDao {
 
     }
 
-    /// TODO ver donde se usa y usar la generica
-    @Override
-    public Optional<ProfileFootballStats> getFootballStatsByUserId(UUID id){
-        String sql = "SELECT * " +
-                "FROM user_futbol_stats " +
-                "WHERE u_id = ?";
-        try {
-            return Optional.ofNullable(jdbcTemplate.queryForObject(sql, new Object[]{id}, PersistanceUtils.FOOTBALL_STAT_ROW_MAPPER));
-        } catch (EmptyResultDataAccessException e) {
-            return Optional.empty();
-        }
-    }
 
-    /// TODO ver donde se usa y usar la generica
     @Override
-    public Optional<ProfileTennisStats> getTennisStatsByUserId(UUID id) {
-        String sql = "SELECT * FROM user_tennis_stats WHERE u_id = ?";
-        try {
-            return Optional.ofNullable(jdbcTemplate.queryForObject(sql, new Object[]{id}, PersistanceUtils.TENNIS_STAT_ROW_MAPPER));
-        } catch (EmptyResultDataAccessException e) {
-            return Optional.empty();
-        }
-    }
-
-    /// TODO te puede tirar nullPointer. yo personalmente prefiero que la funcion
-    /// devuelva Integer y chequear si es null
-    @Override
-    public int getMyTotalSessions(UUID id) {
+    public int getNumberOfSessionsJoined(UUID id) {
         String sql = "SELECT COUNT(*) FROM users_per_session WHERE u_id = ?";
         return jdbcTemplate.queryForObject(sql, new Object[]{id}, Integer.class);
     }
 
-    /// TODO nombre de la funcion no se me hace muy claro que devuelve int.
+
     @Override
-    public int getMyTotalEvents(UUID id) {
+    public int getNumberOfEventsJoined(UUID id) {
         String sql = "SELECT COUNT(*) FROM (" +
                 "SELECT ev_id FROM event_tennis_stats WHERE u_id = ? " +
                 "UNION " +

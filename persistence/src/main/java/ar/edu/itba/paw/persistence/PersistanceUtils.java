@@ -17,7 +17,7 @@ import java.util.UUID;
 
 public final class PersistanceUtils {
 
-    /// TODO LIMPIAR LOS MAPERS NO USADOS
+
 
     private PersistanceUtils() {}
 
@@ -70,19 +70,6 @@ public final class PersistanceUtils {
         );
     }
 
-
-    public static Session getSessionFromRs(ResultSet rs, int rowNum) throws SQLException {
-        return new Session(rs.getObject("creator_id", UUID.class),
-                rs.getString("description"),
-                rs.getString("location"),
-                Sports.valueOf(rs.getString("sport")),
-                rs.getLong("s_id"),
-                LocalDate.parse(rs.getDate("date_created").toString()),
-                rs.getShort("max_participants"),
-                rs.getInt("current_participants"),
-                rs.getString("group_name"),
-                rs.getBoolean("is_private"));
-    }
 
     public static FootballEventStat getFootballEventFromRs(ResultSet rs, int rowNum) throws SQLException {
         return new FootballEventStat(
@@ -192,34 +179,10 @@ public final class PersistanceUtils {
         );
     };
 
-
-
-    public static UserWithSessionStats<SessionFootballStats> getSessionFootballStatsWithUser(ResultSet rs, int rw) throws SQLException {
-        return new UserWithSessionStats<SessionFootballStats>(USER_MAPPER.mapRow(rs, rw), SESSION_FOOTBALL_STATS_ROW_MAPPER.mapRow(rs, rw));
-    }
-    public static UserWithSessionStats<SessionTennisStats> getSessionTennisStatsWithUser(ResultSet rs, int rw) throws SQLException {
-        return new UserWithSessionStats<SessionTennisStats>(USER_MAPPER.mapRow(rs, rw), SESSION_TENNIS_STATS_MAPPER.mapRow(rs, rw));
-    }
-
-    public static UserWithSessionStats<SessionStats> getSessionStatsWithUser(ResultSet rs, int rw) throws SQLException {
-        return new UserWithSessionStats<SessionStats>(USER_MAPPER.mapRow(rs, rw),SESSION_STATS_MAPPER.mapRow(rs, rw));
-    }
-    public static UserWithEventStats<FootballEventStat> getFootballEventStatWithUser(ResultSet rs, int rw) throws SQLException {
-        return new UserWithEventStats<FootballEventStat>(USER_MAPPER.mapRow(rs, rw), getFootballEventFromRs(rs,rw));
-    }
-    public static UserWithEventStats<TennisEventStat> getTennisEventStatWithUser(ResultSet rs, int rw) throws SQLException {
-        return new UserWithEventStats<TennisEventStat>(USER_MAPPER.mapRow(rs, rw), getTennisMatchFromRs(rs,rw));
-    }
     public static SessionFootballStats getSessionFootballStatsFromRs(ResultSet rs, int rw) throws SQLException {
         return SESSION_FOOTBALL_STATS_ROW_MAPPER.mapRow(rs, rw);
     }
     public static SessionTennisStats getSessionTennisStatsFromRs(ResultSet rs, int rw) throws SQLException {
         return SESSION_TENNIS_STATS_MAPPER.mapRow(rs, rw);
     }
-    public static SessionStats getSessionStatsFromRs(ResultSet rs, int rw) throws SQLException {
-        return SESSION_STATS_MAPPER.mapRow(rs, rw);
-    }
-
-
-
 }

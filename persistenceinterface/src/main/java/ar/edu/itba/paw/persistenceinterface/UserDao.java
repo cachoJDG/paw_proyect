@@ -2,9 +2,7 @@ package ar.edu.itba.paw.persistenceinterface;
 
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.profile.ProfileFootballStats;
 import ar.edu.itba.paw.models.profile.ProfileStats;
-import ar.edu.itba.paw.models.profile.ProfileTennisStats;
 import ar.edu.itba.paw.models.VerifyRequestModel;
 
 import java.util.List;
@@ -46,15 +44,10 @@ public interface UserDao {
 
     Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport);
 
-    @Deprecated
-    Optional<ProfileFootballStats> getFootballStatsByUserId(UUID id);
 
-    @Deprecated
-    Optional<ProfileTennisStats> getTennisStatsByUserId(UUID id);
+    int getNumberOfSessionsJoined(UUID id);
 
-    int getMyTotalSessions(UUID id);
-
-    int getMyTotalEvents(UUID id);
+    int getNumberOfEventsJoined(UUID id);
 
     List<VerifyRequestModel> getAllMailRequests();
 }

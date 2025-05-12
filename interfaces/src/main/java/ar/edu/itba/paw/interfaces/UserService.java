@@ -33,6 +33,8 @@ public interface UserService {
 
     boolean isTokenValid(UUID requestId);
 
+    boolean isTokenAndPasswordValid(String password, String repeatPassword, UUID requestId);
+
     void registerGuest(UUID userId, String rawPassword, long sessionId);
 
     void updateUserDetails(UUID id, String password, String firstName, String lastName);
@@ -61,9 +63,9 @@ public interface UserService {
 
     Optional<ProfileStats> getTennisStatsByUserId(UUID id);
 
-    int getMyTotalSessions(UUID id);
+    int getNumberOfSessionsJoined(UUID id);
 
-    int getMyTotalEvents(UUID id);
+    int getNumberOfEventsJoined(UUID id);
 
     void createTokenPasswordChange(String email);
 }

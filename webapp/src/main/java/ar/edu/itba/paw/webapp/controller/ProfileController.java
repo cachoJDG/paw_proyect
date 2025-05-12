@@ -71,8 +71,8 @@ public class ProfileController {
         /// TODO esto que sea optional puede estar bien en este caso
         mav.addObject("FootballEvents",userService.getFootballStatsByUserId(id).orElse(null));
         mav.addObject("TennisEvents",userService.getTennisStatsByUserId(id).orElse(null));
-        mav.addObject("TotalSessions",userService.getMyTotalSessions(id));
-        mav.addObject("TotalEvents",userService.getMyTotalEvents(id));
+        mav.addObject("TotalSessions",userService.getNumberOfSessionsJoined(id));
+        mav.addObject("TotalEvents",userService.getNumberOfEventsJoined(id));
 
         mav.addObject("upcomingEvents",
                 eventsService.getUpcomingEventsByUserId(id, pageUpcoming, pageSize));
