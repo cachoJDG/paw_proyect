@@ -277,7 +277,7 @@ public class UserServiceImpl implements UserService {
         String hashed = passwordEncoder.encode(newPassword);
         if (userDao.updatePassword(id, hashed)) {
             String userMail = user.getMail();
-            Locale locale = Locale.forLanguageTag(user.getU_language());
+            Locale locale = Locale.forLanguageTag(user.getuLanguage());
             mailService.sendPasswordChangeEmail(userMail, locale);
         }
     }
