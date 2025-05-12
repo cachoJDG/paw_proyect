@@ -41,7 +41,7 @@ public class RequestsServiceImpl implements RequestsService {
     @Transactional
     public void requestJoin(long sessionId, UUID userId) {
         LOGGER.info("Request to join session {}, by user {}",sessionId, userId);
-        if(sessionService.isUserJoinedInSession(userId, sessionId)) {
+        if(sessionService.isUserJoinedInSession(userId, sessionId) || requestsDao.findRequest(sessionId, userId) != null) {
             return;
         }
         sendSessionRequestEmail(sessionId, userId);
