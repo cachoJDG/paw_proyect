@@ -111,7 +111,7 @@ public class RequestsServiceImpl implements RequestsService {
     @Override
     @Transactional
     public void rejectJoin(long sessionId, UUID userId) {
-//        sendRejectedRequestEmail(sessionId, userId);
+        sendRejectedRequestEmail(sessionId, userId);
         requestsDao.cleanUpRequest(sessionId, userId);
         LOGGER.info("Join request for session {} from user {} marked as rejected", sessionId, userId);
     }
