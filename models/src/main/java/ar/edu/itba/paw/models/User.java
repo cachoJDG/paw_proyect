@@ -1,35 +1,80 @@
 package ar.edu.itba.paw.models;
 
+import javax.persistence.*;
 import java.util.Objects;
 import java.util.UUID;
 
+@Entity
+@Table(name = "user_accounts")
 public class User {
+// Si quiero tener una sequencia
+//    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "users_user_id_seq")
+//    @SequenceGenerator(sequenceName = "users_user_id_seq", name = "users_user_id_seq", allocationSize = 1)
+    @Id
+    @Column(name = "u_id", columnDefinition = "UUID", updatable = false, nullable = false)
+    private UUID uId;
 
-    private final String mail;
-    private final UUID uId;
-    private final String password;
-    private final String firstName;
-    private final String lastName;
-    private final String uLanguage;
-    private final long imageId;
-    private final Boolean isGuest;
-    private final Boolean isVerified;
+    @Column(name = "mail", nullable = false, unique = true)
+    private String mail;
 
-    public User(String mail, UUID uId, String password, String firstName,
-                String lastName, String language,
-                long imageId, Boolean isGuest, Boolean isVerified) {
+    @Column(name = "password", length = 100, nullable = false)
+    private String password;
+
+    @Column(name = "u_language", length = 10)
+    private String uLanguage;
+
+    @Column(name = "firstname", length = 50)
+    private String firstName;
+
+    @Column(name = "lastname", length = 50)
+    private String lastName;
+
+    @Column(name = "image_id")
+    private Long imageId;
+
+    @Column(name = "is_guest", nullable = false)
+    private Boolean isGuest;
+
+    @Column(name = "is_verified", nullable = false)
+    private Boolean isVerified;
+
+
+    protected User() {
+    }
+
+
+    public User(UUID id,
+                String mail,
+                String password,
+                String firstName,
+                String lastName,
+                String uLanguage,
+                Long imageId,
+                Boolean isGuest,
+                Boolean isVerified) {
+        this.uId = id;
         this.mail = mail;
-        this.uId = uId;
         this.password = password;
         this.firstName = firstName;
         this.lastName = lastName;
-        this.uLanguage = language;
+        this.uLanguage = uLanguage;
         this.imageId = imageId;
         this.isGuest = isGuest;
         this.isVerified = isVerified;
     }
 
+    // constructor para la generacion
+    public User(String mail, String password, String uLanguage, String firstName, String lastName) {
+        this(UUID.randomUUID(), mail, password, firstName, lastName, uLanguage, 0L, false, false);
+    }
 
+    public UUID getuId() {
+        return uId;
+    }
+
+    public String getMail() {
+        return mail;
+    }
 
     public String getPassword() {
         return password;
@@ -51,22 +96,25 @@ public class User {
         return imageId;
     }
 
-
-    public Boolean isGuest() {
+    public boolean isGuest() {
         return isGuest;
     }
 
-    public Boolean isVerified() {
+    public boolean isVerified() {
         return isVerified;
     }
 
-    public UUID getuId() {
-        return uId;
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof User)) return false;
+        User user = (User) o;
+        return Objects.equals(uId, user.uId);
     }
 
-
-    public String getMail() {
-        return mail;
+    @Override
+    public int hashCode() {
+        return Objects.hash(uId);
     }
 
     @Override
@@ -74,18 +122,5 @@ public class User {
         return "User{" +
                 "mail='" + mail + '\'' +
                 '}';
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;               // misma instancia
-        if (o == null || getClass() != o.getClass()) return false;
-        User other = (User) o;
-        return Objects.equals(uId, other.uId);  // misma clave → mismo usuario
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(uId);
     }
 }
