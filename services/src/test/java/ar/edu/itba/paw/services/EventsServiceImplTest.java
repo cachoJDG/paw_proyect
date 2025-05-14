@@ -59,8 +59,8 @@ public class EventsServiceImplTest {
 
     // Helper method to create UserWithEventStats list
     private static List<UserWithEventStats<? extends EventStat>> getUserWithStats(UUID userId1, UUID userId2, long eventId) {
-        User user1 = new User("user1", userId1, null, null, null, null, 0, false, true);
-        User user2 = new User("user2", userId2, null, null, null, null, 0, false, true);
+        User user1 = new User("user1", userId1, null, null, null, null, 0L, false, true);
+        User user2 = new User("user2", userId2, null, null, null, null, 0L, false, true);
 
         FootballEventStat stat1 = new FootballEventStat(eventId, userId1, 2, 1, 1, "yellow", 90);
         FootballEventStat stat2 = new FootballEventStat(eventId, userId2, 1, 0, 2, null, 90);
@@ -73,8 +73,8 @@ public class EventsServiceImplTest {
 
     // Helper method to create Tennis UserWithEventStats list
     private static List<UserWithEventStats<? extends EventStat>> getTennisUserWithStats(UUID userId1, UUID userId2, long eventId) {
-        User user1 = new User("user1", userId1, null, null, null, null, 0, false, true);
-        User user2 = new User("user2", userId2, null, null, null, null, 0, false, true);
+        User user1 = new User("user1", userId1, null, null, null, null, 0L, false, true);
+        User user2 = new User("user2", userId2, null, null, null, null, 0L, false, true);
 
         TennisEventStat stat1 = new TennisEventStat(eventId, userId1, 6, 6, null, null, null, 3, 2, 1);
         TennisEventStat stat2 = new TennisEventStat(eventId, userId2, 4, 2, null, null, null, 1, 4, 2);
@@ -225,7 +225,7 @@ public class EventsServiceImplTest {
         // Arrange
         int winner = 0;
         Session session = new Session(CREATOR_ID, "Test Description", "Test Location", SPORT, SESSION_ID, LocalDate.now(), 10, 2, GROUP_NAME, false);
-        User user = new User("user", USER_ID, null, null, null, "en", 0, false, true);
+        User user = new User("user", USER_ID, null, null, null, "en", 0L, false, true);
         Events event = new Events(EVENT_ID, SESSION_ID, SCHEDULED_AT, LOCATION, MAX_PARTICIPANTS, winner, 0, false, false, false);
         when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
         when(sessionServiceMock.getSesionParticipants(SESSION_ID)).thenReturn(List.of(user));
@@ -311,8 +311,8 @@ public class EventsServiceImplTest {
         // Arrange
         Session session = new Session(CREATOR_ID, "Test Description", "Test Location", SPORT, SESSION_ID, LocalDate.now(), 10, 2, GROUP_NAME, false);
         Map<Integer, List<User>> teams = new HashMap<>();
-        teams.put(1, List.of(new User("user1", UUID.randomUUID(), null, null, null, null, 0, false, true)));
-        teams.put(2, List.of(new User("user2", UUID.randomUUID(), null, null, null, null, 0, false, true)));
+        teams.put(1, List.of(new User("user1", UUID.randomUUID(), null, null, null, null, 0L, false, true)));
+        teams.put(2, List.of(new User("user2", UUID.randomUUID(), null, null, null, null, 0L, false, true)));
         when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
         when(eventsDaoMock.getTeams(EVENT_ID, SPORT)).thenReturn(teams);
 
@@ -328,7 +328,7 @@ public class EventsServiceImplTest {
         // Arrange
         Session session = new Session(CREATOR_ID, "Test Description", "Test Location", SPORT, SESSION_ID, LocalDate.now(), 10, 2, GROUP_NAME, false);
         Map<Integer, List<User>> teams = new HashMap<>();
-        teams.put(1, List.of(new User("user1", UUID.randomUUID(), null, null, null, null, 0, false, true)));
+        teams.put(1, List.of(new User("user1", UUID.randomUUID(), null, null, null, null, 0L, false, true)));
         when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
         when(eventsDaoMock.getTeams(EVENT_ID, SPORT)).thenReturn(teams);
 
@@ -470,7 +470,7 @@ public class EventsServiceImplTest {
     @Test
     public void testSaveFootballPlayerStatsSuccess() {
         // Arrange
-        User user = new User("user", USER_ID, null, null, null, "en", 0, false, true);
+        User user = new User("user", USER_ID, null, null, null, "en", 0L, false, true);
         Events event = new Events(EVENT_ID, SESSION_ID, SCHEDULED_AT, LOCATION, MAX_PARTICIPANTS, 0, 5, false, false, false);
         when(eventsDaoMock.getEvent(EVENT_ID)).thenReturn(Optional.of(event));
         when(userServiceMock.findByIdOptional(USER_ID)).thenReturn(Optional.of(user));
@@ -511,7 +511,7 @@ public class EventsServiceImplTest {
         // Arrange
         List<TennisEventStat> stats = List.of(new TennisEventStat(EVENT_ID, USER_ID, 6, 6, null, null, null, 3, 2, 1));
         int winTeam = 1;
-        User user = new User("user", USER_ID, null, null, null, "en", 0, false, true);
+        User user = new User("user", USER_ID, null, null, null, "en", 0L, false, true);
         Events event = new Events(EVENT_ID, SESSION_ID, SCHEDULED_AT, LOCATION, MAX_PARTICIPANTS, 0, 5, false, true, false);
         when(userServiceMock.findByIdOptional(USER_ID)).thenReturn(Optional.of(user));
         when(eventsDaoMock.getEvent(EVENT_ID)).thenReturn(Optional.of(event));
@@ -530,7 +530,7 @@ public class EventsServiceImplTest {
     @Test
     public void testSaveTennisPlayerStatsSuccess() {
         // Arrange
-        User user = new User("user", USER_ID, null, null, null, "en", 0, false, true);
+        User user = new User("user", USER_ID, null, null, null, "en", 0L, false, true);
         Events event = new Events(EVENT_ID, SESSION_ID, SCHEDULED_AT, LOCATION, MAX_PARTICIPANTS, 0, 5, false, false, false);
         when(userServiceMock.findByIdOptional(USER_ID)).thenReturn(Optional.of(user));
         when(eventsDaoMock.getEvent(EVENT_ID)).thenReturn(Optional.of(event));
@@ -549,7 +549,7 @@ public class EventsServiceImplTest {
     public void testSaveTennisPlayerStatsEventNotFound() {
         // Arrange
         // 1) Stub de userService para que devuelva un usuario válido
-        User fakeUser = new User("u@example.com", USER_ID, "pw", "First", "Last", "en", 0, false, true);
+        User fakeUser = new User("u@example.com", USER_ID, "pw", "First", "Last", "en", 0L, false, true);
         when(userServiceMock.findByIdOptional(USER_ID)).thenReturn(Optional.of(fakeUser));
 
         // 2) Stub de eventsDao para que NO encuentre el evento
@@ -645,7 +645,7 @@ public class EventsServiceImplTest {
         // Arrange
         Session session = new Session(CREATOR_ID, "Test Description", "Test Location", SPORT, SESSION_ID, LocalDate.now(), 10, 2, GROUP_NAME, false);
         Map<Integer, List<User>> teamsMap = new HashMap<>();
-        teamsMap.put(1, List.of(new User("user1", USER_ID, null, null, null, null, 0, false, true)));
+        teamsMap.put(1, List.of(new User("user1", USER_ID, null, null, null, null, 0L, false, true)));
         when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
         when(eventsDaoMock.getTeams(EVENT_ID, SPORT)).thenReturn(teamsMap);
 
@@ -767,7 +767,7 @@ public class EventsServiceImplTest {
         // Arrange
         List<FootballEventStat> stats = List.of(new FootballEventStat(EVENT_ID, USER_ID, 2, 1, 1, "yellow", 90));
         int winTeam = 1;
-        User user = new User("user", USER_ID, null, null, null, "en", 0, false, true);
+        User user = new User("user", USER_ID, null, null, null, "en", 0L, false, true);
         Events event = new Events(EVENT_ID, SESSION_ID, SCHEDULED_AT, LOCATION, MAX_PARTICIPANTS, 0, 5, false, true, false);
         when(eventsDaoMock.getEvent(EVENT_ID)).thenReturn(Optional.of(event));
         when(userServiceMock.findByIdOptional(USER_ID)).thenReturn(Optional.of(user));
@@ -797,7 +797,7 @@ public class EventsServiceImplTest {
         Events existingEvent = new Events(EVENT_ID, SESSION_ID, SCHEDULED_AT, LOCATION, MAX_PARTICIPANTS, 0, 0, false, false, false);
         Events newEvent = new Events(2L, SESSION_ID, SCHEDULED_AT, LOCATION, MAX_PARTICIPANTS, 0, 0, false, false, false);
         Session session = new Session(CREATOR_ID, "Test Description", "Test Location", SPORT, SESSION_ID, LocalDate.now(), 10, 2, GROUP_NAME, false);
-        User user = new User("user", USER_ID, null, null, null, "en", 0, false, true);
+        User user = new User("user", USER_ID, null, null, null, "en", 0L, false, true);
         when(eventsDaoMock.getEvent(EVENT_ID)).thenReturn(Optional.of(existingEvent));
         when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
         when(sessionServiceMock.getSesionParticipants(SESSION_ID)).thenReturn(List.of(user));
@@ -827,8 +827,8 @@ public class EventsServiceImplTest {
     public void testEditEventSuccess() {
         // Arrange
         Session session = new Session(CREATOR_ID, "Test Description", "Test Location", SPORT, SESSION_ID, LocalDate.now(), 10, 2, GROUP_NAME, false);
-        User creator = new User("creator", CREATOR_ID, null, null, null, "en", 0, false, true);
-        User participant = new User("user", USER_ID, null, null, null, "en", 0, false, true);
+        User creator = new User("creator", CREATOR_ID, null, null, null, "en", 0L, false, true);
+        User participant = new User("user", USER_ID, null, null, null, "en", 0L, false, true);
         when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
         when(sessionDaoMock.getSessionCreator(SESSION_ID)).thenReturn(Optional.of(creator));
         when(eventsDaoMock.getEventParticipants(EVENT_ID, SESSION_ID, SPORT)).thenReturn(List.of(participant));
@@ -856,7 +856,7 @@ public class EventsServiceImplTest {
     public void testCancelEventSuccess() {
         // Arrange
         Session session = new Session(CREATOR_ID, "Test Description", "Test Location", SPORT, SESSION_ID, LocalDate.now(), 10, 2, GROUP_NAME, false);
-        User participant = new User("user", USER_ID, null, null, null, "en", 0, false, true);
+        User participant = new User("user", USER_ID, null, null, null, "en", 0L, false, true);
         when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
         when(eventsDaoMock.getEventParticipants(EVENT_ID, SESSION_ID, SPORT)).thenReturn(List.of(participant));
         when(eventsDaoMock.getEventLocation(EVENT_ID)).thenReturn(LOCATION);
@@ -885,8 +885,8 @@ public class EventsServiceImplTest {
         // Arrange
         Session session = new Session(CREATOR_ID, "Test Description", "Test Location", SPORT, SESSION_ID, LocalDate.now(), 10, 2, GROUP_NAME, false);
         Map<Integer, List<User>> teams = new HashMap<>();
-        teams.put(1, List.of(new User("user1", UUID.randomUUID(), null, null, null, null, 0, false, true)));
-        teams.put(2, List.of(new User("user2", UUID.randomUUID(), null, null, null, null, 0, false, true)));
+        teams.put(1, List.of(new User("user1", UUID.randomUUID(), null, null, null, null, 0L, false, true)));
+        teams.put(2, List.of(new User("user2", UUID.randomUUID(), null, null, null, null, 0L, false, true)));
         when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
         when(eventsDaoMock.getTeams(EVENT_ID, SPORT)).thenReturn(teams);
 
@@ -901,7 +901,7 @@ public class EventsServiceImplTest {
         // Arrange
         Session session = new Session(CREATOR_ID, "Test Description", "Test Location", SPORT, SESSION_ID, LocalDate.now(), 10, 2, GROUP_NAME, false);
         Map<Integer, List<User>> teams = new HashMap<>();
-        teams.put(1, List.of(new User("user1", UUID.randomUUID(), null, null, null, null, 0, false, true)));
+        teams.put(1, List.of(new User("user1", UUID.randomUUID(), null, null, null, null, 0L, false, true)));
         when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
         when(eventsDaoMock.getTeams(EVENT_ID, SPORT)).thenReturn(teams);
 

@@ -30,7 +30,7 @@ public class User {
     private String lastName;
 
     @Column(name = "image_id")
-    private Long imageId;
+    private long imageId;
 
     @Column(name = "is_guest", nullable = false)
     private Boolean isGuest;
@@ -43,13 +43,13 @@ public class User {
     }
 
 
-    public User(UUID id,
-                String mail,
+    public User(String mail,
+                UUID id,
                 String password,
                 String firstName,
                 String lastName,
                 String uLanguage,
-                Long imageId,
+                long imageId,
                 Boolean isGuest,
                 Boolean isVerified) {
         this.uId = id;
@@ -65,7 +65,7 @@ public class User {
 
     // constructor para la generacion
     public User(String mail, String password, String uLanguage, String firstName, String lastName) {
-        this(UUID.randomUUID(), mail, password, firstName, lastName, uLanguage, 0L, false, false);
+        this(mail, UUID.randomUUID(), password, firstName, lastName, uLanguage, 0L, false, false);
     }
 
     public UUID getuId() {

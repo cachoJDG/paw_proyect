@@ -69,7 +69,7 @@ public class UserDaoImpl implements UserDao {
         insertUser.execute(values);
 
         // Return the new user with the UUID we generated
-        return Optional.of(new User(username, userId, password, firstName, lastName, language, 0,false,false));
+        return Optional.of(new User(username, userId, password, firstName, lastName, language, 0L,false,false));
     }
 
     @Override
@@ -148,7 +148,7 @@ public class UserDaoImpl implements UserDao {
                 email,
                 null,
                 "en",
-                0,
+                0L,
                 true,
                 true
         ));

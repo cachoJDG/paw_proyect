@@ -36,9 +36,9 @@ public class TeamAssignmentServiceImplTest {
     @Test
     public void testBuildBase() {
         // Arrange
-        User user1 = new User("user1", UUID.randomUUID(), null, null, null, "en", 0, false, true);
-        User user2 = new User("user2", UUID.randomUUID(), null, null, null, "en", 0, false, true);
-        User user3 = new User("user3", UUID.randomUUID(), null, null, null, "en", 0, false, true);
+        User user1 = new User("user1", UUID.randomUUID(), null, null, null, "en", 0L, false, true);
+        User user2 = new User("user2", UUID.randomUUID(), null, null, null, "en", 0L, false, true);
+        User user3 = new User("user3", UUID.randomUUID(), null, null, null, "en", 0L, false, true);
 
         Teams teams = Mockito.mock(Teams.class);
         Mockito.when(teams.getTeam(1)).thenReturn(List.of(user1));
@@ -65,7 +65,7 @@ public class TeamAssignmentServiceImplTest {
     @Test
     public void testBuildBaseWithNullTeams() {
         // Arrange
-        User user2 = new User("user2", UUID.randomUUID(), null, null, null, "en", 0, false, true);
+        User user2 = new User("user2", UUID.randomUUID(), null, null, null, "en", 0L, false, true);
 
         Teams teams = Mockito.mock(Teams.class);
         Mockito.when(teams.getTeam(1)).thenReturn(null);
@@ -92,9 +92,9 @@ public class TeamAssignmentServiceImplTest {
     @Test
     public void testBuildFull() {
         // Arrange
-        User user1 = new User("user1", UUID.randomUUID(), null, null, null, "en", 0, false, true);
-        User user2 = new User("user2", UUID.randomUUID(), null, null, null, "en", 0, false, true);
-        User user3 = new User("user3", UUID.randomUUID(), null, null, null, "en", 0, false, true);
+        User user1 = new User("user1", UUID.randomUUID(), null, null, null, "en", 0L, false, true);
+        User user2 = new User("user2", UUID.randomUUID(), null, null, null, "en", 0L, false, true);
+        User user3 = new User("user3", UUID.randomUUID(), null, null, null, "en", 0L, false, true);
 
         Teams teams = Mockito.mock(Teams.class);
         Mockito.when(teams.getTeam(1)).thenReturn(Collections.emptyList());
@@ -136,10 +136,10 @@ public class TeamAssignmentServiceImplTest {
     @Test
     public void testGetSessionParticipantsNotInMatch() {
         // Arrange
-        User user1 = new User("user1", UUID.randomUUID(), null, null, null, "en", 0, false, true);
-        User user2 = new User("user2", UUID.randomUUID(), null, null, null, "en", 0, false, true);
-        User user3 = new User("user3", UUID.randomUUID(), null, null, null, "en", 0, false, true);
-        User user4 = new User("user4", UUID.randomUUID(), null, null, null, "en", 0, false, true);
+        User user1 = new User("user1", UUID.randomUUID(), null, null, null, "en", 0L, false, true);
+        User user2 = new User("user2", UUID.randomUUID(), null, null, null, "en", 0L, false, true);
+        User user3 = new User("user3", UUID.randomUUID(), null, null, null, "en", 0L, false, true);
+        User user4 = new User("user4", UUID.randomUUID(), null, null, null, "en", 0L, false, true);
 
         List<User> participants = List.of(user1, user2, user3, user4);
 
@@ -167,8 +167,8 @@ public class TeamAssignmentServiceImplTest {
     @Test
     public void testGetSessionParticipantsNotInMatchAllAssigned() {
         // Arrange
-        User user1 = new User("user1", UUID.randomUUID(), null, null, null, "en", 0, false, true);
-        User user2 = new User("user2", UUID.randomUUID(), null, null, null, "en", 0, false, true);
+        User user1 = new User("user1", UUID.randomUUID(), null, null, null, "en", 0L, false, true);
+        User user2 = new User("user2", UUID.randomUUID(), null, null, null, "en", 0L, false, true);
 
         List<User> participants = List.of(user1, user2);
 
