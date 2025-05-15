@@ -29,16 +29,8 @@ public class UserJpaDao implements UserDao {
                                  String firstName,
                                  String lastName) {
 
-        User user = new User(
-                mail,
-                password,
-                firstName,
-                lastName,
-                language
-        );
-
+        User user = new User(mail,password,firstName,lastName,language);
         em.persist(user);
-
         return Optional.of(user);
     }
 

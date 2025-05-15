@@ -2,7 +2,6 @@ package ar.edu.itba.paw.models.event;
 
 public class Events {
 
-    /// TODO CAMEL CASE
     private final long evId;
     private final long sId;
     private final String scheduledAt;
