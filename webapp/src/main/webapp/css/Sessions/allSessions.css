@@ -308,6 +308,24 @@ html {
     color: #1b264f;
 }
 
+.uk-pagination > .uk-active > span {
+    background-color: #1b264f !important;
+    color: #f5f3f5 !important;
+    border-color: #1b264f !important;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(27, 38, 79, 0.2);
+}
+
+.uk-pagination > li > a {
+    color: #576ca8;
+    transition: all 0.3s ease;
+}
+
+.uk-pagination > li > a:hover {
+    background-color: rgba(87, 108, 168, 0.1);
+    color: #1b264f;
+}
+
 /* Añade estilos para mensaje cuando no hay grupos */
 .no-sessions-message {
     text-align: center;
