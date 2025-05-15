@@ -33,7 +33,7 @@ public class SessionController {
 
     @Autowired
     public SessionController(final SessionService sessionService, RequestsService requestsService,
-                             InvitationService invitationService) {
+            InvitationService invitationService) {
         this.sessionService = sessionService;
         this.requestsService = requestsService;
         this.invitationService = invitationService;
@@ -41,8 +41,8 @@ public class SessionController {
 
     @RequestMapping(method = RequestMethod.GET)
     public ModelAndView allSessions(@Valid @ModelAttribute("filterForm") final FilterForm filterForm,
-                                    BindingResult bindingResult,
-                                    @ModelAttribute("loggedUser")final User loggedUser) {
+            BindingResult bindingResult,
+            @ModelAttribute("loggedUser") final User loggedUser) {
 
         final ModelAndView mav = new ModelAndView("session/allSessions");
         mav.addObject("filterForm", filterForm);
@@ -93,29 +93,29 @@ public class SessionController {
 
             sessions = sessionService.getFilteredSessions(
                     location, groupName, startDate, endDate,
-                    uId, joinedGroups, isMyGroups, isPrivate,sport,
+                    uId, joinedGroups, isMyGroups, isPrivate, sport,
                     pageNumber, pageSize);
             // MY GROUPS
             List<SessionDetails> myGroups = sessionService.getFilteredSessions(
-                    null, null, null, null, uId, false, true, false, null ,pageMy, pageSize);
+                    null, null, null, null, uId, false, true, false, null, pageMy, pageSize);
             mav.addObject("myGroups", myGroups);
             mav.addObject("pageMy", pageMy);
-//            mav.addObject("sizeMy", sizeMy);
+            // mav.addObject("sizeMy", sizeMy);
             mav.addObject("hasNextMy", myGroups.size() >= pageSize);
 
             // JOINED GROUPS
             List<SessionDetails> joined = sessionService.getFilteredSessions(
-                    null, null, null, null, uId, true, false, false,null, pageJ, pageSize);
+                    null, null, null, null, uId, true, false, false, null, pageJ, pageSize);
             mav.addObject("myJoinedGroups", joined);
             mav.addObject("pageJoined", pageJ);
-//            mav.addObject("sizeJoined", sizeJ);
+            // mav.addObject("sizeJoined", sizeJ);
             mav.addObject("hasNextJoined", joined.size() >= pageSize);
 
         } else {
-            //  Paginacion para anonimos
+            // Paginacion para anonimos
             long totalCount = sessionService.countFilteredSessions(
                     location, groupName, startDate, endDate,
-                    /*uId*/ null, /*joined*/ false, /*my*/ false, isPrivate, sport);
+                    /* uId */ null, /* joined */ false, /* my */ false, isPrivate, sport);
             int totalPages = (int) Math.ceil((double) totalCount / pageSize);
 
             mav.addObject("totalPages", totalPages);
@@ -125,14 +125,13 @@ public class SessionController {
             mav.addObject("loggedUser", null);
             sessions = sessionService.getFilteredSessions(
                     location, groupName, startDate, endDate,
-                    null, false, false, isPrivate,sport,
+                    null, false, false, isPrivate, sport,
                     pageNumber, pageSize);
         }
 
         mav.addObject("sessions", sessions);
         return mav;
     }
-
 
     @ModelAttribute("locations")
     public Location[] getLocations() {
@@ -144,16 +143,15 @@ public class SessionController {
         return Sports.values();
     }
 
-
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") SessionCreateForm form,
             BindingResult errors, RedirectAttributes redirectAttributes,
-                               @ModelAttribute("loggedUser") final User loggedUser) {
+            @ModelAttribute("loggedUser") final User loggedUser) {
 
         if (errors.hasErrors()) {
             // 1) Creamos un FilterForm con valores por defecto
             FilterForm filterForm = new FilterForm();
-            ModelAndView mav = allSessions(filterForm, errors,loggedUser);
+            ModelAndView mav = allSessions(filterForm, errors, loggedUser);
             // Reemplazamos el createForm con el form que vino
             mav.addObject("sessionCreateForm", form);
             // Forzamos apertura de modal
@@ -170,15 +168,14 @@ public class SessionController {
                 form.getGroupName(),
                 form.getIsPrivate());
 
-
         sessionService.joinSession(loggedUser.getuId(), s.getsId());
         return new ModelAndView("redirect:/session/" + s.getsId() + "/events/");
     }
 
     @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
     public ModelAndView joinSession(@PathVariable("id") final long sessionId,
-                                    RedirectAttributes redirectAttributes,
-    @ModelAttribute("loggedUser") final User loggedUser) {
+            RedirectAttributes redirectAttributes,
+            @ModelAttribute("loggedUser") final User loggedUser) {
 
         sessionService.joinSession(loggedUser.getuId(), sessionId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
@@ -192,8 +189,8 @@ public class SessionController {
 
     @RequestMapping(value = "/{sessionId}/add-people", method = RequestMethod.GET)
     public ModelAndView addPeopleToSession(@PathVariable("sessionId") final long sessionId,
-                                           @ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser,
-                                           @RequestParam(required = false) String error) {
+            @ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser,
+            @RequestParam(required = false) String error) {
 
         final ModelAndView mav = new ModelAndView("session/addPeople");
 
@@ -211,31 +208,34 @@ public class SessionController {
     @RequestMapping(value = "/{sessionId}/invite/new/", method = RequestMethod.POST)
     public ModelAndView inviteNewUser(
             @PathVariable("sessionId") long sessionId,
-           @Valid @ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser, BindingResult errors, RedirectAttributes redirectAttributes) {
+            @Valid @ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser, BindingResult errors,
+            RedirectAttributes redirectAttributes) {
         if (errors.hasErrors()) {
             return addPeopleToSession(sessionId, loggedUser, null);
         }
 
-            invitationService.inviteNewUser(
-                    sessionId,
-                    loggedUser.getEmail());
+        invitationService.inviteNewUser(
+                sessionId,
+                loggedUser.getEmail());
 
-        return new ModelAndView("redirect:/session/" + sessionId + "/add-people/");
-    }
-
-
-    @RequestMapping(value = "/{sessionId}/join-from-email/{userId}", method = RequestMethod.GET)
-    public ModelAndView joinFromEmail(@PathVariable("sessionId") final long sessionId, @PathVariable("userId") final UUID userId,
-    @ModelAttribute("loggedUser") final User loggedUser) {
-        ModelAndView mav = new ModelAndView("session/confirmJoinFromMail");
-        mav.addObject("sessionId", sessionId);
-        mav.addObject("userMail",loggedUser.getMail());
+        ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/add-people/");
+        redirectAttributes.addFlashAttribute("success", true);
         return mav;
     }
 
-    @RequestMapping(value = "/{sessionId}/join-from-email/{userId}",method = RequestMethod.POST)
-    public ModelAndView joinFromMailPost(@PathVariable long sessionId,@PathVariable("userId") final UUID userId,
-                                         @ModelAttribute("loggedUser") final User loggedUser) {
+    @RequestMapping(value = "/{sessionId}/join-from-email/{userId}", method = RequestMethod.GET)
+    public ModelAndView joinFromEmail(@PathVariable("sessionId") final long sessionId,
+            @PathVariable("userId") final UUID userId,
+            @ModelAttribute("loggedUser") final User loggedUser) {
+        ModelAndView mav = new ModelAndView("session/confirmJoinFromMail");
+        mav.addObject("sessionId", sessionId);
+        mav.addObject("userMail", loggedUser.getMail());
+        return mav;
+    }
+
+    @RequestMapping(value = "/{sessionId}/join-from-email/{userId}", method = RequestMethod.POST)
+    public ModelAndView joinFromMailPost(@PathVariable long sessionId, @PathVariable("userId") final UUID userId,
+            @ModelAttribute("loggedUser") final User loggedUser) {
         ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/events/");
         invitationService.acceptInvitation(sessionId, userId);
         return mav;
@@ -243,7 +243,7 @@ public class SessionController {
 
     @RequestMapping(value = "/{sessionId}/removeUser", method = RequestMethod.POST)
     public ModelAndView deleteUser(@PathVariable("sessionId") long sessionId,
-                                   @RequestParam("userId") UUID userId) {
+            @RequestParam("userId") UUID userId) {
         sessionService.deleteUserFromSession(userId, sessionId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
@@ -266,7 +266,7 @@ public class SessionController {
 
     @RequestMapping(value = "/{sessionId}/exit", method = RequestMethod.POST)
     public ModelAndView exitGroup(@PathVariable("sessionId") long sessionId,
-                                  @ModelAttribute("loggedUser") final User loggedUser) {
+            @ModelAttribute("loggedUser") final User loggedUser) {
         sessionService.exitSession(loggedUser.getuId(), sessionId);
         return new ModelAndView("redirect:/session/");
     }
