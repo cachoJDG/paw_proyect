@@ -83,10 +83,10 @@
     </div>
 
     <c:if test="${sport eq 'FOOTBALL'}">
-        <div class="group-emoji">⚽</div>
+        <div class="group-emoji" uk-tooltip="<spring:message code='session.all.football'/>">⚽</div>
     </c:if>
     <c:if test="${sport eq 'TENNIS'}">
-        <div class="group-emoji">🎾</div>
+        <div class="group-emoji" uk-tooltip="<spring:message code='session.all.tennis'/>">🎾</div>
     </c:if>
 
     <div class="group-image-container">
