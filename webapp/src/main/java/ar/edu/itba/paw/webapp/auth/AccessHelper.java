@@ -52,7 +52,7 @@ public class AccessHelper {
 
         /// SI la session no existe, te dejo pasar y va a tirar un 404 o el service te va a tirar una excepcion controlada
         /// pero no creo que sea responsabilidad de spring security manejar eso
-        if(s.isEmpty() || !s.get().getIsPrivate()){
+        if(s.isEmpty() || !s.get().isPrivate()){
             return true;
         }
 

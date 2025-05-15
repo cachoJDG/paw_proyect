@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.form;
 
+import ar.edu.itba.paw.models.Location;
 import ar.edu.itba.paw.webapp.form.annotations.LocationConstraint;
 import ar.edu.itba.paw.webapp.form.annotations.MaxParticipantsCheck;
 

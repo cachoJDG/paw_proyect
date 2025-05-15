@@ -14,7 +14,9 @@ import java.util.Set;
 public class Session {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+//    @GeneratedValue(strategy = GenerationType.IDENTITY) porque no le pongo esto y listo
+    @SequenceGenerator(name = "session_seq_gen", sequenceName = "sport_session_s_id_seq", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "session_seq_gen")
     @Column(name = "s_id")
     private long sId;
 
@@ -37,7 +39,7 @@ public class Session {
 
     @Enumerated(EnumType.STRING)
     @Column(name="location", length=100)
-    private Location location;
+    private String location;
 
     @Column(name = "group_name", length = 50)
     private String groupName;
@@ -60,7 +62,7 @@ public class Session {
     public Session(Sports sport,
                    User creator,
                    String description,
-                   Location location,
+                   String location,
                    LocalDateTime dateCreated,
                    int maxPlayers,
                    String groupName,
@@ -79,7 +81,7 @@ public class Session {
     public Sports getSport()             { return sport; }
     public User getCreator()             { return creator; }
     public String getDescription()       { return description; }
-    public Location getLocation()          { return location; }
+    public String getLocation()          { return location; }
     public LocalDateTime getDateCreated(){ return dateCreated; }
     public int getMaxPlayers()           { return maxPlayers; }
     public int getCurrentPlayers()       { return participants.size(); }
