@@ -47,7 +47,7 @@ public final class PersistanceUtils {
             new Events(
                     rs.getLong("ev_id"),
                     rs.getLong("s_id"),
-                    rs.getString("scheduled_at"),
+                    null,
                     rs.getString("location"),
                     rs.getInt("max_participants"),
                     rs.getInt("win_team"),

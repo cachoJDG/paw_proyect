@@ -1,17 +1,35 @@
 package ar.edu.itba.paw.models.event;
 
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Table;
 import java.util.UUID;
 
+
+
+@Entity
+@Table(name = "event_futbol_stats")
 public class TennisEventStat extends EventStat {
 
-    private final Integer set1GamesWon;
-    private final Integer set2GamesWon;
-    private final Integer set3GamesWon;
-    private final Integer set4GamesWon;
-    private final Integer set5GamesWon;
-    private final int aces;
-    private final int doubleFaults;
+    @Column(name = "set_1_games_won")
+    private  Integer set1GamesWon;
 
+    @Column(name = "set_2_games_won")
+    private  Integer set2GamesWon;
+
+    @Column(name = "set_3_games_won")
+    private  Integer set3GamesWon;
+    @Column(name = "set_4_games_won")
+    private  Integer set4GamesWon;
+    @Column(name = "set_5_games_won")
+    private Integer set5GamesWon;
+    @Column(name = "aces")
+    private int aces;
+    @Column(name = "double_faults")
+    private  int doubleFaults;
+
+
+    TennisEventStat(){}
 
     public TennisEventStat(long evId, UUID uId, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int aces, int doubleFaults, int team) {
 
@@ -55,6 +73,34 @@ public class TennisEventStat extends EventStat {
         return doubleFaults;
     }
 
+
+    public void setSet1GamesWon(Integer set1GamesWon) {
+        this.set1GamesWon = set1GamesWon;
+    }
+
+    public void setSet2GamesWon(Integer set2GamesWon) {
+        this.set2GamesWon = set2GamesWon;
+    }
+
+    public void setSet3GamesWon(Integer set3GamesWon) {
+        this.set3GamesWon = set3GamesWon;
+    }
+
+    public void setSet4GamesWon(Integer set4GamesWon) {
+        this.set4GamesWon = set4GamesWon;
+    }
+
+    public void setSet5GamesWon(Integer set5GamesWon) {
+        this.set5GamesWon = set5GamesWon;
+    }
+
+    public void setAces(int aces) {
+        this.aces = aces;
+    }
+
+    public void setDoubleFaults(int doubleFaults) {
+        this.doubleFaults = doubleFaults;
+    }
 
     @Override
     public String toString() {

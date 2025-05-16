@@ -132,11 +132,7 @@ public class EventsController {
 
             Events event = eventsService.getEventDetails(eventId);
             form.setLocation(event.getLocation());
-            String dateStr = event.getScheduledAt();
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-            LocalDateTime dateTime = LocalDateTime.parse(dateStr, formatter);
-
-            form.setScheduledAt(dateTime);
+            form.setScheduledAt(event.getScheduledAt());
             form.setMax_participants(event.getMaxParticipants());
 
         mav.addObject("sessionId", sessionId);

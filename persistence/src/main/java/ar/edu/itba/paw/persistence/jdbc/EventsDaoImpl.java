@@ -42,7 +42,7 @@ public class EventsDaoImpl implements EventsDao {
                 "invalid_event", false
         );
         Number key= insertEvent.executeAndReturnKey(values);
-        return Optional.of(new Events(key.longValue(), sessionId, eventDate.toString(), eventLocation, maxAttendees, winner, participants,false,false,false));
+        return Optional.of(new Events(key.longValue(), sessionId, null, eventLocation, maxAttendees, winner, participants,false,false,false));
     }
 
 

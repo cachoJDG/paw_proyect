@@ -53,7 +53,7 @@ public class EventsServiceImplTest {
     private static final String LOCATION = "Test Location";
     private static final int MAX_PARTICIPANTS = 10;
     private static final Timestamp EVENT_DATE = new Timestamp(System.currentTimeMillis());
-    private static final String SCHEDULED_AT = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
+    private static final LocalDateTime SCHEDULED_AT = LocalDateTime.now();
     private static final String GROUP_NAME = "Test Group";
     private static final Sports SPORT = Sports.FOOTBALL;
 
