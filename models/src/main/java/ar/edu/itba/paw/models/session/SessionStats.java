@@ -1,22 +1,39 @@
 package ar.edu.itba.paw.models.session;
 
-import javax.persistence.Inheritance;
-import javax.persistence.InheritanceType;
-import javax.persistence.MappedSuperclass;
+import ar.edu.itba.paw.models.event.EventStatId;
+
+import javax.persistence.*;
 import java.util.Objects;
 import java.util.UUID;
 
-//JOINED es una tabla por clase concreta. en la tabla esta la info de la clase padre con la clase hija
-// es lo que hacemos actualmente en nuestro schema en todos los casos
-@Inheritance(strategy = InheritanceType.JOINED)
+
+
+
+/// TODO PREGUNTAR no tengo idea si esto esta bien por el tema de las vistas SQL
+/// SUPUESTAMENTE las usas felizmente como si fuera una tabla, pero no se como hacer
+/// con la estrategia, si va o no va.
 @MappedSuperclass
+@IdClass(SessionStatsId.class)
 public abstract class SessionStats {
-    private final long sId;
-    private final UUID uId;
-    private final int wins;
-    private final int defeats;
-    private final double winrate;
-    private final int participations;
+
+    @OneToMany(fetch = FetchType.LAZY)
+    @Column(name = "s_id")
+    @Id
+    private long sId;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @Column(name = "u_id")
+    @Id
+    private UUID uId;
+
+    @Column(name = "wins")
+    private int wins;
+    @Column(name = "defeats")
+    private int defeats;
+    @Column(name = "win_rate")
+    private double winrate;
+    @Column(name = "participations")
+    private int participations;
 
     public SessionStats(long sId, UUID uId, int wins, int defeats, double winrate, int participations) {
         this.sId = sId;
@@ -27,7 +44,31 @@ public abstract class SessionStats {
         this.participations = participations;
     }
 
+    SessionStats() {}
 
+    public void setsId(long sId) {
+        this.sId = sId;
+    }
+
+    public void setuId(UUID uId) {
+        this.uId = uId;
+    }
+
+    public void setWins(int wins) {
+        this.wins = wins;
+    }
+
+    public void setDefeats(int defeats) {
+        this.defeats = defeats;
+    }
+
+    public void setWinrate(double winrate) {
+        this.winrate = winrate;
+    }
+
+    public void setParticipations(int participations) {
+        this.participations = participations;
+    }
 
     public long getsId() {
         return sId;

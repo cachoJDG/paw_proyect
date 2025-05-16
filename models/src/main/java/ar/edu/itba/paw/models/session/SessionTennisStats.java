@@ -1,15 +1,26 @@
 package ar.edu.itba.paw.models.session;
 
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Table;
 import java.util.UUID;
 
+@Entity
+@Table(name = "sessiontennis_user_stats")
 public class SessionTennisStats extends SessionStats {
 
-    private final int gamesWon;
-    private final int setsWon;
-    private final int gamesLost;
-    private final int setsLost;
-    private final int aces;
-    private final int doubleFaults;
+    @Column(name = "games_won")
+    private  int gamesWon;
+    @Column(name = "sets_won")
+    private  int setsWon;
+    @Column(name = "games_lost")
+    private  int gamesLost;
+    @Column(name = "sets_lost")
+    private  int setsLost;
+    @Column(name = "aces")
+    private  int aces;
+    @Column(name = "double_faults")
+    private int doubleFaults;
 
     public SessionTennisStats(int gamesWon,int gamesLost,int setsWon, int setsLost, int aces, int doubleFaults,
             long sId, UUID uId, int wins, int defeats, double winrate, int participations) {
@@ -22,6 +33,8 @@ public class SessionTennisStats extends SessionStats {
         this.doubleFaults = doubleFaults;
     }
 
+    SessionTennisStats() {
+    }
     @Override
     public String toString() {
         return super.toString() + "SessionTennisStats{" +
@@ -56,5 +69,27 @@ public class SessionTennisStats extends SessionStats {
         return doubleFaults;
     }
 
+    public void setGamesWon(int gamesWon) {
+        this.gamesWon = gamesWon;
+    }
 
+    public void setSetsWon(int setsWon) {
+        this.setsWon = setsWon;
+    }
+
+    public void setGamesLost(int gamesLost) {
+        this.gamesLost = gamesLost;
+    }
+
+    public void setSetsLost(int setsLost) {
+        this.setsLost = setsLost;
+    }
+
+    public void setAces(int aces) {
+        this.aces = aces;
+    }
+
+    public void setDoubleFaults(int doubleFaults) {
+        this.doubleFaults = doubleFaults;
+    }
 }

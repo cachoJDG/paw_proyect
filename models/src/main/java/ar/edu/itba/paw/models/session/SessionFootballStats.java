@@ -1,13 +1,24 @@
 package ar.edu.itba.paw.models.session;
 
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Table;
 import java.util.UUID;
 
+@Entity
+@Table(name = "sessionfootball_user_stats")
 public class SessionFootballStats extends SessionStats{
-    private final long goals;
-    private final long assists;
-    private final long minutesPlayed;
-    private final int yellowCards;
-    private final int redCards;
+
+    @Column(name = "goals")
+    private  long goals;
+    @Column(name = "assists")
+    private  long assists;
+    @Column(name = "minutes_played")
+    private  long minutesPlayed;
+    @Column(name = "yellow_cards")
+    private  int yellowCards;
+    @Column(name = "red_cards")
+    private int redCards;
 
     public SessionFootballStats(long goals, long assists, long minutesPlayed, int yellowCards, int redCards,
                                 long sId, UUID uId, int wins, int defeats, double winrate, int participations) {
@@ -18,6 +29,7 @@ public class SessionFootballStats extends SessionStats{
         this.yellowCards = yellowCards;
         this.redCards = redCards;
     }
+    SessionFootballStats() {}
 
     @Override
     public String toString() {
@@ -38,6 +50,25 @@ public class SessionFootballStats extends SessionStats{
                 redCards * 1.5;
     }
 
+    public void setGoals(long goals) {
+        this.goals = goals;
+    }
+
+    public void setAssists(long assists) {
+        this.assists = assists;
+    }
+
+    public void setMinutesPlayed(long minutesPlayed) {
+        this.minutesPlayed = minutesPlayed;
+    }
+
+    public void setYellowCards(int yellowCards) {
+        this.yellowCards = yellowCards;
+    }
+
+    public void setRedCards(int redCards) {
+        this.redCards = redCards;
+    }
 
     public long getGoals() {
         return goals;
