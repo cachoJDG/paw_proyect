@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.persistence;
+package ar.edu.itba.paw.persistence.jdbc;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.session.*;
@@ -8,7 +8,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.SimpleJdbcInsert;
 import org.springframework.stereotype.Repository;
 
@@ -56,7 +55,7 @@ public class SessionDaoImpl implements SessionDao {
                 "group_name", groupName,
                 "is_private", isPrivate);
         Number key = insertSession.executeAndReturnKey(values);
-        return Optional.of(new Session(creatorId,description,location,sport,key.longValue(), LocalDate.now(), maxPlayers,1, groupName,isPrivate));
+        return Optional.of(new Session(null,null,null,null,null,0,null,false));
     }
 
     @Override

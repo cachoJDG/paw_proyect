@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.persistence;
+package ar.edu.itba.paw.persistence.jdbc;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.event.*;
@@ -15,7 +15,7 @@ import javax.sql.DataSource;
 import java.sql.Timestamp;
 import java.util.*;
 
-import static ar.edu.itba.paw.persistence.PersistanceUtils.EVENTS_MAPPER;
+import static ar.edu.itba.paw.persistence.jdbc.PersistanceUtils.EVENTS_MAPPER;
 
 
 @Repository

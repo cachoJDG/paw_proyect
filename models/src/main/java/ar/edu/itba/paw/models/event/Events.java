@@ -1,8 +1,22 @@
 package ar.edu.itba.paw.models.event;
 
+
+import javax.persistence.*;
+
+@Entity
 public class Events {
 
-    private final long evId;
+    /// TODO falta hacer
+
+    @Id
+//    @GeneratedValue(strategy = GenerationType.IDENTITY) porque no le pongo esto y listo
+    @SequenceGenerator(name = "event_seq_gen", sequenceName = "event_sport_ev_id_seq", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "event_seq_gen")
+    @Column(name = "ev_id")
+    private long evId;
+
+
+
     private final long sId;
     private final String scheduledAt;
     private final String location;

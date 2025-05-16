@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.persistence;
+package ar.edu.itba.paw.persistence.jdbc;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.event.Events;
@@ -11,7 +11,6 @@ import org.springframework.jdbc.core.RowMapper;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.util.UUID;
 
 public final class PersistanceUtils {
@@ -28,17 +27,21 @@ public final class PersistanceUtils {
                     rs.getString("u_language"), rs.getLong("image_id"), rs.getBoolean("is_guest"),
                     rs.getBoolean("is_verified"));
 
+//    public static final RowMapper<Session> SESSION_MAPPER = (rs, rowNum) ->
+//            new Session(rs.getObject("creator_id", UUID.class),
+//                    rs.getString("description"),
+//                    rs.getString("location"),
+//                    Sports.valueOf(rs.getString("sport")),
+//                    rs.getLong("s_id"),
+//                    LocalDate.parse(rs.getDate("date_created").toString()),
+//                    rs.getShort("max_participants"),
+//                    rs.getInt("current_participants"),
+//                    rs.getString("group_name"),
+//                    rs.getBoolean("is_private"));
+
     public static final RowMapper<Session> SESSION_MAPPER = (rs, rowNum) ->
-            new Session(rs.getObject("creator_id", UUID.class),
-                    rs.getString("description"),
-                    rs.getString("location"),
-                    Sports.valueOf(rs.getString("sport")),
-                    rs.getLong("s_id"),
-                    LocalDate.parse(rs.getDate("date_created").toString()),
-                    rs.getShort("max_participants"),
-                    rs.getInt("current_participants"),
-                    rs.getString("group_name"),
-                    rs.getBoolean("is_private"));
+        null;
+
 
     public static final RowMapper<Events> EVENTS_MAPPER = (rs, rowNum) ->
             new Events(

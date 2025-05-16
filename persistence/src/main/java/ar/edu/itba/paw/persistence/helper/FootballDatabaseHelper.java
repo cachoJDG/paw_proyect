@@ -1,8 +1,6 @@
 package ar.edu.itba.paw.persistence.helper;
 
-import ar.edu.itba.paw.persistence.PersistanceUtils;
-
-import java.sql.SQLException;
+import ar.edu.itba.paw.persistence.jdbc.PersistanceUtils;
 
 public non-sealed class FootballDatabaseHelper extends SportsDatabaseHelper{
     public FootballDatabaseHelper() {

@@ -5,13 +5,20 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.Sports;
 
 import javax.persistence.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 @Entity
 @Table(name = "sport_session")
 public class Session {
+
+    /// TODO UNUSED
+    private int currentPlayers;
+    private  UUID creatorID;
+
 
     @Id
 //    @GeneratedValue(strategy = GenerationType.IDENTITY) porque no le pongo esto y listo
@@ -35,9 +42,9 @@ public class Session {
     private int maxPlayers;
 
     @Column(name = "date_created", nullable = false, updatable = false)
-    private LocalDateTime dateCreated;
+    private LocalDate dateCreated;
 
-    @Enumerated(EnumType.STRING)
+//    @Enumerated(EnumType.STRING) TODO agregar esto
     @Column(name="location", length=100)
     private String location;
 
@@ -63,7 +70,7 @@ public class Session {
                    User creator,
                    String description,
                    String location,
-                   LocalDateTime dateCreated,
+                   LocalDate dateCreated,
                    int maxPlayers,
                    String groupName,
                    boolean isPrivate) {
@@ -77,12 +84,27 @@ public class Session {
         this.isPrivate   = isPrivate;
     }
 
+
+    @Deprecated
+    public Session(UUID creatorID, String description, String location, Sports sport, long sId, LocalDate dateCreated, int maxPlayers, int currentPlayers, String groupName, boolean isPrivate) {
+        this.creatorID = creatorID;
+        this.description = description;
+        this.location = location;
+        this.sport = sport;
+        this.sId = sId;
+        this.dateCreated = dateCreated;
+        this.maxPlayers = maxPlayers;
+        this.currentPlayers = currentPlayers;
+        this.groupName = groupName;
+        this.isPrivate = isPrivate;
+    }
+
     public long getsId()                 { return sId; }
     public Sports getSport()             { return sport; }
     public User getCreator()             { return creator; }
     public String getDescription()       { return description; }
     public String getLocation()          { return location; }
-    public LocalDateTime getDateCreated(){ return dateCreated; }
+    public LocalDate getDateCreated(){ return dateCreated; }
     public int getMaxPlayers()           { return maxPlayers; }
     public int getCurrentPlayers()       { return participants.size(); }
     public Set<User> getParticipants()   { return participants; }

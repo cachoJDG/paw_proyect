@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.session.SessionFootballStats;
 import ar.edu.itba.paw.persistence.config.TestConfig;
+import ar.edu.itba.paw.persistence.jdbc.EventsDaoImpl;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;

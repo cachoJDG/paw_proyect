@@ -39,12 +39,13 @@ public class User {
     private Boolean isVerified;
 
 
-    protected User() {
+    /* package */ User() {
+        // Just for Hibernate, we love you!
     }
 
 
+    /// TODO si no anda, gago dice que puede ser xq imageId tiene que ser un Long
     public User(String mail,
-                UUID id,
                 String password,
                 String firstName,
                 String lastName,
@@ -52,7 +53,6 @@ public class User {
                 long imageId,
                 Boolean isGuest,
                 Boolean isVerified) {
-        this.uId = id;
         this.mail = mail;
         this.password = password;
         this.firstName = firstName;
@@ -65,7 +65,18 @@ public class User {
 
     // constructor para la generacion
     public User(String mail, String password, String uLanguage, String firstName, String lastName) {
-        this(mail, UUID.randomUUID(), password, firstName, lastName, uLanguage, 0L, false, false);
+        this(mail, password, firstName, lastName, uLanguage, 0L, false, false);
+    }
+
+    public User(String email, UUID id, String s, String email1, Object o, String en, long l, boolean b, boolean b1) {
+    }
+
+    // Esto se deberia correr antes de guardarlo en la database
+    @PrePersist
+    public void generateUuid() {
+        if (uId == null) {
+            uId = UUID.randomUUID();
+        }
     }
 
     public UUID getuId() {

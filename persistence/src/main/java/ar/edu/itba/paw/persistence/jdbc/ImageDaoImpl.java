@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.persistence;
+package ar.edu.itba.paw.persistence.jdbc;
 
 import ar.edu.itba.paw.persistenceinterface.ImageDao;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,9 +1,16 @@
 package ar.edu.itba.paw.models.session;
 
+import javax.persistence.Inheritance;
+import javax.persistence.InheritanceType;
+import javax.persistence.MappedSuperclass;
 import java.util.Objects;
 import java.util.UUID;
 
-public class SessionStats {
+//JOINED es una tabla por clase concreta. en la tabla esta la info de la clase padre con la clase hija
+// es lo que hacemos actualmente en nuestro schema en todos los casos
+@Inheritance(strategy = InheritanceType.JOINED)
+@MappedSuperclass
+public abstract class SessionStats {
     private final long sId;
     private final UUID uId;
     private final int wins;
