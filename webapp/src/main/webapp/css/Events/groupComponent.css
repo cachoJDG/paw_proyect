@@ -73,6 +73,19 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
+.group-btn.delete-btn {
+    background: white;
+    color: #1b264f;
+    border: 1px solid #1b264f;
+    margin-top: 10px !important;
+}
+
+.group-btn.delete-btn:hover {
+    background: #f5f3f5;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
 /* Ensure the main content doesn't overlap with the fixed sidebar */
 .events-content {
     margin-right: 320px;
