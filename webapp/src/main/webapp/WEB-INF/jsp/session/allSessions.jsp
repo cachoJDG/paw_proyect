@@ -444,7 +444,8 @@
     </div>
 
     <c:if test="${openModal == true}"><div hidden id="modal-opener" data-open-modal="create-session-modal"></div></c:if>
-    <t:modal modalId="create-session-modal" title="Crear Grupo">
+    <t:modal modalId="create-session-modal">
+        <spring:message code="create.group" var="modalTitle"/>
         <t:createSessionForm modelAttribute="sessionCreateForm"/>
     </t:modal>
 </div>
