@@ -26,8 +26,11 @@ public class Events {
     @JoinColumn(name="s_id", nullable=false)
     private Session session;
 
-    @OneToMany(orphanRemoval = true,mappedBy = "ev_id", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
-    private Set<EventStat> eventStats;
+    @OneToMany(orphanRemoval = true,mappedBy = "event", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
+
+    private Set<FootballEventStat> footballEventStats;
+    @OneToMany(orphanRemoval = true,mappedBy = "event", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
+    private Set<TennisEventStat> tennisEventStats;
 
 
     @Deprecated

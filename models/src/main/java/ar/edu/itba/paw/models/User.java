@@ -1,10 +1,14 @@
 package ar.edu.itba.paw.models;
 
 import ar.edu.itba.paw.models.event.EventStat;
+import ar.edu.itba.paw.models.event.FootballEventStat;
+import ar.edu.itba.paw.models.event.TennisEventStat;
 import ar.edu.itba.paw.models.profile.ProfileFootballStats;
 import ar.edu.itba.paw.models.profile.ProfileTennisStats;
 import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.models.session.SessionFootballStats;
 import ar.edu.itba.paw.models.session.SessionStats;
+import ar.edu.itba.paw.models.session.SessionTennisStats;
 
 import javax.persistence.*;
 import java.util.HashSet;
@@ -46,19 +50,26 @@ public class User {
     @Column(name = "is_verified", nullable = false)
     private Boolean isVerified;
 
-    @OneToMany(mappedBy = "creator_id", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "creator", fetch = FetchType.LAZY)
     private Set<Session> sessionsCreated;
 
-    @OneToMany(mappedBy = "u_id", fetch = FetchType.LAZY)
-    private Set<EventStat> eventStats;
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private Set<FootballEventStat> eventFootballStats;
 
-    @OneToMany(mappedBy = "u_id", fetch = FetchType.LAZY)
-    private Set<SessionStats> sessionStats;
 
-    @OneToOne(mappedBy = "u_id")
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private Set<TennisEventStat> eventTennisStats;
+
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private Set<SessionFootballStats> sessionFootballStats;
+
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private Set<SessionTennisStats> sessionTennisStats;
+
+    @OneToOne(mappedBy = "user")
     private ProfileFootballStats footballStats;
 
-    @OneToOne(mappedBy = "u_id")
+    @OneToOne(mappedBy = "user")
     private ProfileTennisStats tennisStats;
 
     // TODO preguntar si es correcto hacer esto
@@ -216,20 +227,44 @@ public class User {
         return isVerified;
     }
 
-    public Set<EventStat> getEventStats() {
-        return eventStats;
+    public Set<FootballEventStat> getEventFootballStats() {
+        return eventFootballStats;
     }
 
-    public void setEventStats(Set<EventStat> eventStats) {
-        this.eventStats = eventStats;
+    public void setEventFootballStats(Set<FootballEventStat> eventFootballStats) {
+        this.eventFootballStats = eventFootballStats;
     }
 
-    public Set<SessionStats> getSessionStats() {
-        return sessionStats;
+    public Set<TennisEventStat> getEventTennisStats() {
+        return eventTennisStats;
     }
 
-    public void setSessionStats(Set<SessionStats> sessionStats) {
-        this.sessionStats = sessionStats;
+    public void setEventTennisStats(Set<TennisEventStat> eventTennisStats) {
+        this.eventTennisStats = eventTennisStats;
+    }
+
+    public Set<SessionFootballStats> getSessionFootballStats() {
+        return sessionFootballStats;
+    }
+
+    public void setSessionFootballStats(Set<SessionFootballStats> sessionFootballStats) {
+        this.sessionFootballStats = sessionFootballStats;
+    }
+
+    public Set<SessionTennisStats> getSessionTennisStats() {
+        return sessionTennisStats;
+    }
+
+    public void setSessionTennisStats(Set<SessionTennisStats> sessionTennisStats) {
+        this.sessionTennisStats = sessionTennisStats;
+    }
+
+    public Set<Session> getJoinedSessions() {
+        return joinedSessions;
+    }
+
+    public void setJoinedSessions(Set<Session> joinedSessions) {
+        this.joinedSessions = joinedSessions;
     }
 
     @Override

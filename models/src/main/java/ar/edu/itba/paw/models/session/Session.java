@@ -66,11 +66,14 @@ public class Session {
     )
     private Set<User> participants = new HashSet<>();
 
-    @OneToMany(orphanRemoval = true, mappedBy = "s_id", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OneToMany(orphanRemoval = true, mappedBy = "session", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private Set<Events> events;
 
-    @OneToMany(orphanRemoval = true,mappedBy = "s_id", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
-    private Set<SessionStats> sessionStats;
+    @OneToMany(orphanRemoval = true,mappedBy = "session", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
+    private Set<SessionFootballStats> sessionFootballStats;
+
+    @OneToMany(orphanRemoval = true,mappedBy = "session", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
+    private Set<SessionTennisStats> sessionTennisStats;
 
     Session() { }
 

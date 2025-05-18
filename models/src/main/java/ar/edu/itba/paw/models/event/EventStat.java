@@ -24,6 +24,10 @@ public abstract class EventStat {
     @Column(name = "u_id", columnDefinition = "UUID")
     private UUID uId;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ev_id", insertable = false, updatable = false)
+    private Events event;
+
 
     /// Insertable y updatable en false porque no se puede modificar
     /// es para que no tenga conflictos con los de arriba que tocan los mismos campos
