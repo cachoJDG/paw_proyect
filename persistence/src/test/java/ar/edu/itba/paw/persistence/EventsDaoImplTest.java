@@ -172,7 +172,7 @@
 //        jdbcTemplate.update("INSERT INTO event_sport (ev_id, s_id, scheduled_at, location, max_participants, win_team) VALUES (?, ?, ?, ?, ?, ?)", TEST_2EVENT_ID, TEST_SESSION_ID, eventDate, TEST_LOCATION, MAX_PARTICIPANTS, WINNER);
 //        jdbcTemplate.update("INSERT INTO event_futbol_stats (ev_id, u_id) VALUES (?, ?)", TEST_EVENT_ID, TEST_USER_ID);
 //        jdbcTemplate.update("INSERT INTO event_tennis_stats (ev_id, u_id) VALUES (?, ?)", TEST_2EVENT_ID, TEST_USER_ID);
-//        Map<Long, Boolean> joined = eventsDao.getEventsJoinedByUser(TEST_SESSION_ID, TEST_USER_ID);
+//        Map<Long, Boolean> joined = eventsDao.getEventsJoinedByUserInSession(TEST_SESSION_ID, TEST_USER_ID);
 //        assertEquals(2, joined.size());
 //        assertTrue(joined.get(TEST_EVENT_ID));
 //        assertTrue(joined.get(TEST_2EVENT_ID));

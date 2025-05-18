@@ -11,7 +11,7 @@ import ar.edu.itba.paw.models.event.*;
 import ar.edu.itba.paw.models.session.SessionFootballStats;
 
 public interface EventsDao {
-    Optional<Events> createEvents(Long sessionId, LocalDateTime eventDate, String eventLocation, Long maxAttendees, Long winner, Long participants);
+    Optional<Events> createEvents(Long sessionId, LocalDateTime eventDate, String eventLocation, int maxAttendees, int winner, Long participants);
 
     List<Events> findEventsBySessionId(long sessionId, int page, int pageSize);
 
@@ -61,11 +61,11 @@ public interface EventsDao {
 
     void saveWinningTeam(long eventId, int winner);
 
-    Map<Long, Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
+    Map<Long, Boolean> getEventsJoinedByUserInSession(long sessionId, UUID uId);
 
 
 
-    void editEvent(long eventId, LocalDateTime scheduledAt, Long location, Long maxParticipants);
+    void editEvent(long eventId, LocalDateTime scheduledAt, String location, int maxParticipants);
 
     void cancelEvent(long sessionId, long eventId);
 

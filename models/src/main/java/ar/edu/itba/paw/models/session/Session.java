@@ -187,6 +187,22 @@ public class Session {
         this.events = events;
     }
 
+    public Set<SessionFootballStats> getSessionFootballStats() {
+        return sessionFootballStats;
+    }
+
+    public void setSessionFootballStats(Set<SessionFootballStats> sessionFootballStats) {
+        this.sessionFootballStats = sessionFootballStats;
+    }
+
+    public Set<SessionTennisStats> getSessionTennisStats() {
+        return sessionTennisStats;
+    }
+
+    public void setSessionTennisStats(Set<SessionTennisStats> sessionTennisStats) {
+        this.sessionTennisStats = sessionTennisStats;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Session session)) return false;

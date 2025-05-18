@@ -85,17 +85,17 @@
 //        );
 //    }
 //
-//    // Test getEventsJoinedByUser
+//    // Test getEventsJoinedByUserInSession
 //    @Test
 //    public void testGetEventsJoinedByUserSuccess() {
 //        // Arrange
 //        Map<Long, Boolean> events = new HashMap<>();
 //        events.put(EVENT_ID, true);
 //        when(sessionServiceMock.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(true);
-//        when(eventsDaoMock.getEventsJoinedByUser(SESSION_ID, USER_ID)).thenReturn(events);
+//        when(eventsDaoMock.getEventsJoinedByUserInSession(SESSION_ID, USER_ID)).thenReturn(events);
 //
 //        // Act
-//        Map<Long, Boolean> result = eventsService.getEventsJoinedByUser(SESSION_ID, USER_ID);
+//        Map<Long, Boolean> result = eventsService.getEventsJoinedByUserInSession(SESSION_ID, USER_ID);
 //
 //        // Assert
 //        assertNotNull(result);
@@ -110,7 +110,7 @@
 //        when(sessionServiceMock.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
 //
 //        // Act
-//        Map<Long, Boolean> result = eventsService.getEventsJoinedByUser(SESSION_ID, USER_ID);
+//        Map<Long, Boolean> result = eventsService.getEventsJoinedByUserInSession(SESSION_ID, USER_ID);
 //
 //        // Assert
 //        assertNotNull(result);

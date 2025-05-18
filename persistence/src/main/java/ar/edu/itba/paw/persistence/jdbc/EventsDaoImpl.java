@@ -301,7 +301,7 @@
 //    }
 //
 //    @Override
-//    public Map<Long, Boolean> getEventsJoinedByUser(long sessionId, UUID uId) {
+//    public Map<Long, Boolean> getEventsJoinedByUserInSession(long sessionId, UUID uId) {
 //        final String query = """
 //        SELECT es.ev_id, CASE WHEN (efs.u_id IS NOT NULL OR ets.u_id IS NOT NULL) THEN true ELSE false END as has_joined
 //        FROM event_sport es

@@ -173,8 +173,8 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
-        public void sendNewEventEmail(String to, String groupName, Long eventLocation, LocalDateTime eventDate,
-                                      Long maxPlayers,
+        public void sendNewEventEmail(String to, String groupName, String eventLocation, LocalDateTime eventDate,
+                                      int maxPlayers,
                                       Long sessionId, Locale locale) {
                 try {
                         final Context context = new Context(locale);
@@ -554,8 +554,8 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
-        public void sendEditedEventEmail(String to, String groupName, Long location, LocalDateTime eventDate,
-                                         Long maxPlayers, String creator, Long sessionId, Locale locale) {
+        public void sendEditedEventEmail(String to, String groupName, String location, LocalDateTime eventDate,
+                                         int maxPlayers, String creator, Long sessionId, Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("competitor", to);

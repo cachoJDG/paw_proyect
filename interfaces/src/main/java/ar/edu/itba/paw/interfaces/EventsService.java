@@ -23,7 +23,7 @@ public interface EventsService {
 
     List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize);
 
-    Events createEvents(Long sessionId, UUID creator, LocalDateTime eventDate, Long eventLocation, Long maxAttendees, Long winner);
+    Events createEvents(Long sessionId, UUID creator, LocalDateTime eventDate, String eventLocation, int maxAttendees, Long winner);
 
     boolean isInEvent(long eventId, UUID userId, long sessionId);
 
@@ -79,7 +79,7 @@ public interface EventsService {
 
     void duplicateEvent(long eventId, LocalDateTime scheduledAtAsTimestamp, Long sessionId, UUID userId);
 
-    void editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, Long location, Long maxParticipants);
+    void editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, int maxParticipants);
 
     void cancelEvent(long sessionId,long eventId);
 

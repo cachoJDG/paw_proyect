@@ -44,7 +44,7 @@ public class EventsServiceImpl implements EventsService {
     @Transactional(readOnly = true)
     public Map<Long, Boolean> getEventsJoinedByUser(long sessionId, UUID uId) {
         if(sessionService.isUserJoinedInSession(uId, sessionId)) {
-            return eventsDao.getEventsJoinedByUser(sessionId, uId);
+            return eventsDao.getEventsJoinedByUserInSession(sessionId, uId);
         }
         else{
             return Collections.emptyMap();
@@ -98,7 +98,7 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public Events createEvents(Long sessionId, UUID creator, LocalDateTime eventDate, Long eventLocation, Long maxAttendees, Long winner) {
+    public Events createEvents(Long sessionId, UUID creator, LocalDateTime eventDate, String eventLocation, int maxAttendees, Long winner) {
 
         LOGGER.info("Creating new group for session {} in {}, scheduled for {}, created by {}",
                 sessionId, eventLocation, eventDate, creator);
@@ -163,7 +163,7 @@ public class EventsServiceImpl implements EventsService {
 
         Events ev = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
 
-        Long max = ev.getMaxParticipants();
+        int max = ev.getMaxParticipants();
 
         // 2) Cuento cuántos ya hay
         int current = eventsDao.countParticipants(eventId);
@@ -195,7 +195,7 @@ public class EventsServiceImpl implements EventsService {
         Events ev = eventsDao.getEvent(eventId)
                 .orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
 
-        Long max       = ev.getMaxParticipants();
+        int max       = ev.getMaxParticipants();
         int current   = ev.getParticipantsCount();
 
         // 2) Validación de cupo
@@ -449,7 +449,7 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public void editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, Long location, Long maxParticipants) {
+    public void editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, int maxParticipants) {
 
         Session session = sessionService.findSessionById(sessionId);
 

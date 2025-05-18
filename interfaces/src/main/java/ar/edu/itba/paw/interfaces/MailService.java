@@ -12,7 +12,7 @@ public interface MailService {
         void sendNewMemberEmail(String to, String newMember, String groupName, String location, Long sessionId,
                         Locale locale);
 
-        void sendNewEventEmail(String to, String groupName, Long eventLocation, LocalDateTime eventDate, Long maxPlayers,
+        void sendNewEventEmail(String to, String groupName, String eventLocation, LocalDateTime eventDate, int maxPlayers,
                                Long sessionId, Locale locale);
 
         void sendEventStatsEmail(String to, Long eventLocation, Timestamp eventDate, int totalParticipants, Long sessionId, Long eventId, Locale locale);
@@ -32,8 +32,8 @@ public interface MailService {
         void sendKickedOutEmail(String to, String creatorMail, String groupName, String location,
                         Locale locale);
 
-        void sendEditedEventEmail(String to, String groupName, Long location, LocalDateTime eventDate,
-                                  Long maxPlayers, String creator, Long sessionId, Locale locale);
+        void sendEditedEventEmail(String to, String groupName, String location, LocalDateTime eventDate,
+                                  int maxPlayers, String creator, Long sessionId, Locale locale);
 
         void sendSessionRequestEmail(String to, String groupName, String user, Long sessionId, Locale locale);
 

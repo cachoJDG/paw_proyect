@@ -51,11 +51,11 @@ public class Events {
     private String location;
 
     @Column(name = "max_participants")
-    private Long maxParticipants;
+    private int maxParticipants;
 
 
     @Column(name = "win_team")
-    private Long winTeam;
+    private int winTeam;
     // 1 = Win team 1, 2 = Win team 2
 
     @Column(name = "finished", nullable = false)
@@ -109,11 +109,11 @@ public class Events {
         return location;
     }
 
-    public Long getMaxParticipants() {
+    public int getMaxParticipants() {
         return maxParticipants;
     }
 
-    public Long getWinTeam() {
+    public int getWinTeam() {
         return winTeam;
     }
 
@@ -143,13 +143,13 @@ public class Events {
         this.location = location;
     }
 
-    public void setMaxParticipants(Long maxParticipants) {
+    public void setMaxParticipants(int maxParticipants) {
         this.maxParticipants = maxParticipants;
     }
 
 
 
-    public void setWinTeam(Long winTeam) {
+    public void setWinTeam(int winTeam) {
         this.winTeam = winTeam;
     }
 
@@ -177,7 +177,7 @@ public class Events {
 
     }
 
-    public Events(long sId, LocalDateTime scheduledAt, String location, Long maxParticipants, Long winTeam, boolean finished, boolean alreadyUploaded, boolean invalid) {
+    public Events(long sId, LocalDateTime scheduledAt, String location, int maxParticipants, int winTeam, boolean finished, boolean alreadyUploaded, boolean invalid) {
         this.sId = sId;
         this.scheduledAt = scheduledAt;
         this.location = location;
@@ -191,7 +191,7 @@ public class Events {
 
 
     @Deprecated
-    public Events(long evId, long sId, LocalDateTime scheduledAt, Long location, Long maxParticipants, Long winTeam, Long participants, boolean finished, boolean alreadyUploaded, boolean invalid) {
+    public Events(long evId, long sId, LocalDateTime scheduledAt, Long location, int maxParticipants, int winTeam, Long participants, boolean finished, boolean alreadyUploaded, boolean invalid) {
         this.evId = evId;
         this.sId = sId;
         this.scheduledAt = scheduledAt;

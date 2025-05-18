@@ -27,7 +27,7 @@ public class EventsJpaDao implements EventsDao {
 
 
     @Override
-    public Optional<Events> createEvents(Long sessionId, LocalDateTime eventDate, String eventLocation, Long maxAttendees, Long winner, Long participants) {
+    public Optional<Events> createEvents(Long sessionId, LocalDateTime eventDate, String eventLocation, int maxAttendees, int winner, Long participants) {
         Events e = new Events(sessionId, eventDate, eventLocation, maxAttendees, winner,false,false,false);
         em.persist(e);
         return Optional.of(e);
@@ -187,53 +187,89 @@ public class EventsJpaDao implements EventsDao {
 
     @Override
     public List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId) {
-        return List.of();
+        Session s = em.find(Session.class, eventId);
+        return s.getSessionFootballStats().stream().toList();
     }
 
     @Override
-    public void saveFootballPlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played) {
-
+    public void saveFootballPlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String cardStatus, int minutesPlayed) {
+        FootballEventStat fstat = em.find(FootballEventStat.class, new EventStatId(eventId, userId));
+        fstat.setGoals(goals);
+        fstat.setAssists(assists);
+        fstat.setTeam(teams);
+        fstat.setCardStatus(cardStatus);
+        fstat.setMinutesPlayed(minutesPlayed);
+        em.persist(fstat);
     }
 
     @Override
     public void saveWinningTeam(long eventId, int winner) {
+        Events e = em.find(Events.class, eventId);
+        e.setWinTeam(winner);
+        em.persist(e);
 
     }
 
     @Override
-    public Map<Long, Boolean> getEventsJoinedByUser(long sessionId, UUID uId) {
-        return Map.of();
+    public Map<Long, Boolean> getEventsJoinedByUserInSession(long sessionId, UUID uId) {
+        Map<Long, Boolean> events = new HashMap<>();
+        Session s = em.find(Session.class, sessionId);
+        User u = em.find(User.class, uId);
+        for (Events e : s.getEvents()) {
+            events.put(e.getEvId(),e.getParticipants().contains(u));
+        }
+        return events;
     }
 
     @Override
-    public void editEvent(long eventId, LocalDateTime scheduledAt, Long location, Long maxParticipants) {
-
+    public void editEvent(long eventId, LocalDateTime scheduledAt, String location, int maxParticipants) {
+        Events e = em.find(Events.class, eventId);
+        e.setScheduledAt(scheduledAt);
+        e.setLocation(location);
+        e.setMaxParticipants(maxParticipants);
+        em.persist(e);
     }
 
 
 
     @Override
     public void cancelEvent(long sessionId, long eventId) {
-
+        Events e = em.find(Events.class, eventId);
+        Session s = em.find(Session.class, sessionId);
+        s.getEvents().remove(e);
+        em.remove(e);
     }
 
+    /// TODO esto para mi igual no deberia ser una query complicada aca.
+    /// mepa que el service deberia ser el que se encargue de hacer toda la logica
     @Override
     public void finishScheduledEvents() {
 
+
     }
 
+
+    /// TODO capaz falta chequear todo lo de que sea invalido el evento
     @Override
     public void finishEvent(long sessionId, long eventId) {
+        Events e = em.find(Events.class, eventId);
+        e.setFinished(true);
+        em.persist(e);
 
     }
 
     @Override
     public void setAlreadyUploaded(long eventId) {
+        Events e = em.find(Events.class, eventId);
+        e.setAlreadyUploaded(true);
+        em.persist(e);
 
     }
 
     @Override
     public void setInvalidEvent(long eventId, boolean value) {
-
+        Events e = em.find(Events.class, eventId);
+        e.setInvalid(value);
+        em.persist(e);
     }
 }
