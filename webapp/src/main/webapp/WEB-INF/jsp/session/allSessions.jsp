@@ -444,10 +444,11 @@
     </div>
 
     <c:if test="${openModal == true}"><div hidden id="modal-opener" data-open-modal="create-session-modal"></div></c:if>
-    <t:modal modalId="create-session-modal">
-        <spring:message code="create.group" var="modalTitle"/>
+    <spring:message code="create.group" var="modalTitle"/>
+    <t:modal modalId="create-session-modal" title="${modalTitle}">
         <t:createSessionForm modelAttribute="sessionCreateForm"/>
     </t:modal>
+
 </div>
 <script src="${pageContext.request.contextPath}/js/components/sessionCard.js"></script>
 <script src="${pageContext.request.contextPath}/js/components/modal.js"></script>

@@ -5,6 +5,7 @@
     width: 100% !important;
     margin-top: 20px !important;
 }
+
 /* Tarjeta de evento */
 .events-page .event-card {
     position: relative !important;
@@ -12,13 +13,14 @@
     border-radius: 8px !important;
     padding: 24px !important;
     width: 100% !important;
-    max-width: 800px !important;
+    max-width: 950px !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
     border: 1px solid #576ca8 !important;
     color: #302b27 !important;
     overflow: hidden !important;
     margin-bottom: 20px !important;
 }
+
 /* Encabezado de la tarjeta de evento */
 .events-page .event-card-header {
     display: flex !important;
