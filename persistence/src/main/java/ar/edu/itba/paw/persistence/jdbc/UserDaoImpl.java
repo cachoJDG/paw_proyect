@@ -102,13 +102,13 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public void deleteVerificationRequest(UUID requestId) {
+    public boolean deleteVerificationRequest(UUID requestId) {
         String sql = "DELETE FROM mail_verification_requests WHERE verification_code = ?";
         jdbcTemplate.update(sql, requestId);
     }
 
     @Override
-    public void verifyUser(UUID requestId) {
+    public boolean verifyUser(UUID requestId) {
         String sql = "UPDATE user_accounts SET is_verified = true WHERE u_id = (" +
                 "SELECT u_id FROM mail_verification_requests WHERE verification_code = ?)";
         jdbcTemplate.update(sql, requestId);
@@ -123,7 +123,7 @@ public class UserDaoImpl implements UserDao {
     /// un mail y vas a registrar el usuario desde ese mail. asi que ya deberias estar verified
     @Override
     public Optional<User> createInvitedUser( String email) {
-        if (findByUsername(email).isPresent()) {
+        if (findByEmail(email).isPresent()) {
             return Optional.empty();
         }
         UUID id = UUID.randomUUID();
@@ -162,10 +162,6 @@ public class UserDaoImpl implements UserDao {
                 PersistanceUtils.USER_MAPPER
         ).stream().findFirst();    }
 
-    @Override
-    public Optional<User> findByUsername(final String username) {
-        return jdbcTemplate.query("SELECT * FROM user_accounts WHERE mail = ?",new Object[]{username} ,PersistanceUtils.USER_MAPPER).stream().findFirst();
-    }
 
     @Override
     public Optional<User> findGuestByMail(String mail) {

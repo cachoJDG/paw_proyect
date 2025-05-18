@@ -20,9 +20,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
-import javax.servlet.http.HttpServletRequest;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -63,7 +61,7 @@ public class UserServiceImpl implements UserService {
 
         Locale locale = Locale.forLanguageTag(language);
 
-        Optional<User> u = userDao.findByUsername(username);
+        Optional<User> u = userDao.findByEmail(username);
         if (u.isPresent()) {
             throw new UserExistsException(username);
         }
@@ -158,7 +156,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public Optional<User> findByUsernameOptional(String username) {
-        return userDao.findByUsername(username);
+        return userDao.findByEmail(username);
     }
 
     @Override
@@ -310,7 +308,7 @@ public class UserServiceImpl implements UserService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public User createInvitedUser(String email) {
         // 1) si el mail ya existe, no creamos
-        if (userDao.findByUsername(email).isPresent()) {
+        if (userDao.findByEmail(email).isPresent()) {
             throw new UserExistsException("USER ALREADY EXISTS" + email);
         }
         // 2) delegamos al DAO, que inserta con contraseña vacía e is_guest = true

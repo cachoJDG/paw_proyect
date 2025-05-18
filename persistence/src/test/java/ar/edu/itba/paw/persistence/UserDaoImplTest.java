@@ -290,12 +290,6 @@ public class UserDaoImplTest {
         assertTrue(user.isEmpty());
     }
 
-    @Test
-    public void testFindUserByUsernameExists() {
-        Optional<User> user = userDao.findByUsername(SEEDED_MAIL);
-        assertTrue(user.isPresent());
-        assertEquals(SEEDED_MAIL, user.get().getMail());
-    }
 
     @Test
     public void testCreateVerificationRequest_InsertsRow() {

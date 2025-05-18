@@ -3,11 +3,6 @@ package ar.edu.itba.paw.models.event;
 import java.io.Serializable;
 import java.util.Objects;
 
-
-
-
-
-
 /// [Baeldung composite keys guide](https://www.baeldung.com/jpa-composite-primary-keys)
 public class EventStatId implements Serializable {
 
