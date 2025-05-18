@@ -9,8 +9,6 @@ import ar.edu.itba.paw.models.profile.ProfileTennisStats;
 import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
-
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
@@ -21,16 +19,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-@Transactional
-public class UserJpaDao implements UserDao {
+public class UserDaoJpa implements UserDao {
 
     @PersistenceContext
     private EntityManager em;
 
     @Override
-    public Optional<User> create(String mail,
-                                 String password,
-                                 String language,
+    public Optional<User> create(String mail, String password, String language,
                                  String firstName,
                                  String lastName) {
 
@@ -98,42 +93,47 @@ public class UserJpaDao implements UserDao {
 
     @Override
     public boolean registerGuest(UUID userId, String rawPassword) {
-        int updated = em.createQuery("UPDATE User u SET u.password = :pass, u.isGuest = false WHERE u.uId = :id")
-                .setParameter("pass", rawPassword)
-                .setParameter("id", userId)
-                .executeUpdate();
-        return updated == 1;
+        User user = em.find(User.class, userId);
+        if (user == null) {
+            return false;
+        }
+        user.setPassword(rawPassword);
+        user.setGuest(false);
+        return true;
     }
 
     @Override
     public boolean updateUserDetails(UUID id, String password, String firstName, String lastName) {
-        int updated = em.createQuery("UPDATE User u SET u.password = :pass, u.firstName = :fn, u.lastName = :ln WHERE u.uId = :id")
-                .setParameter("pass", password)
-                .setParameter("fn", firstName)
-                .setParameter("ln", lastName)
-                .setParameter("id", id)
-                .executeUpdate();
-        return updated == 1;
+        User user = em.find(User.class, id);
+        if (user == null) {
+            return false;
+        }
+        user.setPassword(password);
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
+        return true;
     }
 
     @Override
     public boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language) {
-        int updated = em.createQuery("UPDATE User u SET u.firstName = :fn, u.lastName = :ln, u.uLanguage = :lang WHERE u.uId = :id")
-                .setParameter("fn", firstName)
-                .setParameter("ln", lastName)
-                .setParameter("lang", language)
-                .setParameter("id", id)
-                .executeUpdate();
-        return updated == 1;
+        User user = em.find(User.class, id);
+        if (user == null) {
+            return false;
+        }
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
+        user.setuLanguage(language);
+        return true;
     }
 
     @Override
     public boolean updatePassword(UUID id, String rawPassword) {
-        int updated = em.createQuery("UPDATE User u SET u.password = :pass WHERE u.uId = :id")
-                .setParameter("pass", rawPassword)
-                .setParameter("id", id)
-                .executeUpdate();
-        return updated == 1;
+        User user = em.find(User.class, id);
+        if (user == null) {
+            return false;
+        }
+        user.setPassword(rawPassword);
+        return true;
     }
 
     @Override
@@ -154,24 +154,40 @@ public class UserJpaDao implements UserDao {
 
     @Override
     public boolean verifyUser(UUID requestId) {
-        int updated = em.createQuery(
-                        "UPDATE User u SET u.isVerified = true " +
-                                "WHERE u.uId = (" +
-                                "SELECT v.userId FROM VerifyRequestModel v WHERE v.requestId = :code" +
-                                ")"
-                )
-                .setParameter("code", requestId)
-                .executeUpdate();
-        return updated > 0;
+        Optional<VerifyRequestModel> maybeReq = getVerificationRequest(requestId);
+        if (maybeReq.isEmpty()) {
+            return false;
+        }
+        UUID userId = maybeReq.get().getUserId();
+
+        User user = em.find(User.class, userId);
+        if (user == null) {
+            return false;
+        }
+        user.setVerified(true);
+        return true;
     }
+
+    // TOdo Preguntar si es mejor asi con otro llamado a funcion
+//    @Override
+//    public boolean verifyUser(UUID requestId) {
+//        return getVerificationRequest(requestId)
+//                .map(req -> {
+//                    int updated = em.createQuery(
+//                                    "UPDATE User u SET u.isVerified = true WHERE u.uId = :id"
+//                            )
+//                            .setParameter("id", req.getUserId())
+//                            .executeUpdate();
+//                    return updated > 0;
+//                })
+//                .orElse(false);
+//    }
 
     // Todo preguntar porque es muy rara la forma de hacerlo
     @Override
     public Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport) {
-        // 1. El nombre de la vista según el deporte
         String view = SportsDatabaseHelper.forSport(sport).getProfileStatsTableName();
 
-        // 2. Selección explícita de columnas, en el orden que luego mapearemos
         String sql;
         if (sport == Sports.FOOTBALL) {
             sql = "SELECT total_matches, win_rate, wins, defeats, goals, assists, yellow_cards, red_cards, minutes_played " +
@@ -191,7 +207,6 @@ public class UserJpaDao implements UserDao {
         }
         Object[] r = rows.get(0);
 
-        // 3. Mapeo manual, extrayendo en el mismo orden
         int idx = 0;
         int totalMatches = ((Number) r[idx++]).intValue();
         float winRate     = ((Number) r[idx++]).floatValue();

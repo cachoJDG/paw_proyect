@@ -105,6 +105,7 @@ public class UserDaoImpl implements UserDao {
     public boolean deleteVerificationRequest(UUID requestId) {
         String sql = "DELETE FROM mail_verification_requests WHERE verification_code = ?";
         jdbcTemplate.update(sql, requestId);
+        return false;
     }
 
     @Override
@@ -112,6 +113,7 @@ public class UserDaoImpl implements UserDao {
         String sql = "UPDATE user_accounts SET is_verified = true WHERE u_id = (" +
                 "SELECT u_id FROM mail_verification_requests WHERE verification_code = ?)";
         jdbcTemplate.update(sql, requestId);
+        return false;
     }
     @Override
     public Optional<User> findByEmail(String email) {
