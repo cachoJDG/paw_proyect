@@ -4,7 +4,7 @@ import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.event.*;
 import ar.edu.itba.paw.models.session.SessionFootballStats;
 
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -23,7 +23,7 @@ public interface EventsService {
 
     List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize);
 
-    Events createEvents(long sessionId, UUID creator, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
+    Events createEvents(Long sessionId, UUID creator, LocalDateTime eventDate, Long eventLocation, Long maxAttendees, Long winner);
 
     boolean isInEvent(long eventId, UUID userId, long sessionId);
 
@@ -77,9 +77,9 @@ public interface EventsService {
     Map<Long,Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
 
 
-    void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId);
+    void duplicateEvent(long eventId, LocalDateTime scheduledAtAsTimestamp, Long sessionId, UUID userId);
 
-    void editEvent(long eventId, long sessionId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants);
+    void editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, Long location, Long maxParticipants);
 
     void cancelEvent(long sessionId,long eventId);
 

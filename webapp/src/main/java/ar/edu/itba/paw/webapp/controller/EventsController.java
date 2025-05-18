@@ -32,7 +32,7 @@ public class EventsController {
     private final SessionService sessionService;
     private final RequestsService requestService;
     private final TeamAssignmentService teamAssignmentService;
-    private static final int NO_WINNERS = 0;
+    private static final Long NO_WINNERS = 0L;
 
 
     private static final String DEFAULT_PAGE_SIZE_PARAM = "7";
@@ -99,7 +99,7 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/{eventId}/duplicate", method = RequestMethod.POST)
-    public ModelAndView duplicateEvent(@PathVariable("sessionId") long sessionId,@PathVariable("eventId") long eventId,
+    public ModelAndView duplicateEvent(@PathVariable("sessionId") Long sessionId, @PathVariable("eventId") long eventId,
                                        @Valid @ModelAttribute("duplicateEventForm") DuplicateEventForm form,
                                        BindingResult bindingResult,
                                        @RequestParam(value = "page", defaultValue = "1") int page,
@@ -131,7 +131,7 @@ public class EventsController {
         ModelAndView mav = new ModelAndView("events/editEvent");
 
             Events event = eventsService.getEventDetails(eventId);
-            form.setLocation(event.getLocation());
+            ///TODO LONGform.setLocation(event.getLocation());
             form.setScheduledAt(event.getScheduledAt());
             form.setMax_participants(event.getMaxParticipants());
 
@@ -149,7 +149,7 @@ public class EventsController {
             return editEvent(sessionId, eventId,form);
         }
 
-        eventsService.editEvent(eventId, sessionId,  form.getScheduledAtAsTimestamp(), form.getLocation(), form.getMax_participants());
+        eventsService.editEvent(eventId, sessionId, form.getScheduledAtAsTimestamp().toLocalDateTime(), form.getLocation(), form.getMax_participants());
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 
@@ -292,13 +292,13 @@ public class EventsController {
 
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     public ModelAndView createEvent(@Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
-            final BindingResult errors, RedirectAttributes redirectAttributes,
-            @PathVariable long sessionId, @ModelAttribute("loggedUser") final User loggedUser) {
+                                    final BindingResult errors, RedirectAttributes redirectAttributes,
+                                    @PathVariable Long sessionId, @ModelAttribute("loggedUser") final User loggedUser) {
 
         if (errors.hasErrors()) {
             return createEventForm(form, sessionId);
         }
-        Events e = eventsService.createEvents(sessionId, loggedUser.getuId(), form.getScheduledAtAsTimestamp(), form.getLocation(), form.getMax_participants(),
+        Events e = eventsService.createEvents(sessionId, loggedUser.getuId(), form.getScheduledAtAsTimestamp().toLocalDateTime(), form.getLocation(), form.getMax_participants(),
                 NO_WINNERS);
 
             return new ModelAndView("redirect:/session/" + sessionId + "/events/");

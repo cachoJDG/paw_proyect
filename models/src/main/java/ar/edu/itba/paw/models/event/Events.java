@@ -1,11 +1,12 @@
 package ar.edu.itba.paw.models.event;
 
 
-import ar.edu.itba.paw.models.Location;
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.session.Session;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
@@ -45,18 +46,16 @@ public class Events {
     @Column(name = "scheduled_at", nullable = false)
     private LocalDateTime scheduledAt;
 
-    @Enumerated(EnumType.STRING)
+
     @Column(name="location", length=100)
-    private  Location location;
+    private String location;
 
     @Column(name = "max_participants")
-    private  int maxParticipants;
+    private Long maxParticipants;
 
-    /// TODO hay que ver como lo calculo
-    private  int participants;
 
     @Column(name = "win_team")
-    private  int winTeam;
+    private Long winTeam;
     // 1 = Win team 1, 2 = Win team 2
 
     @Column(name = "finished", nullable = false)
@@ -67,6 +66,29 @@ public class Events {
 
     @Column(name = "invalid_event", nullable = false)
     private boolean invalid;
+
+
+    /// Esto lo estoy poniendo transient xq no quiero que la base de datos
+    /// me lo cargue o me lo guarde automaticamente. quiero que JPA lo ignore
+    /// como lo tengo que calcular a partir de otras tabas, no hay una forma feliz de hacerlo.
+    /// en todas las queries tengo que fetchearlo y guardarlo a mano.
+    @Transient
+    private Set<User> participants = new HashSet<>();
+
+    public Set<User> getParticipants() {
+        Set<User> users = new HashSet<>();
+        if (footballEventStats != null) {
+            footballEventStats.forEach(stat -> users.add(stat.getUser()));
+        }
+        if (tennisEventStats != null) {
+            tennisEventStats.forEach(stat -> users.add(stat.getUser()));
+        }
+        return users;
+    }
+
+    public int getParticipantsCount() {
+        return getParticipants().size();
+    }
 
 
     public boolean isAlreadyUploaded() {
@@ -84,20 +106,18 @@ public class Events {
     }
 
     public String getLocation() {
-        return location.toString();
+        return location;
     }
 
-    public int getMaxParticipants() {
+    public Long getMaxParticipants() {
         return maxParticipants;
     }
 
-    public int getWinTeam() {
+    public Long getWinTeam() {
         return winTeam;
     }
 
-    public int getParticipants() {
-        return participants;
-    }
+
 
     public boolean isFinished() {
         return finished;
@@ -119,19 +139,17 @@ public class Events {
         this.scheduledAt = scheduledAt;
     }
 
-    public void setLocation(Location location) {
+    public void setLocation(String location) {
         this.location = location;
     }
 
-    public void setMaxParticipants(int maxParticipants) {
+    public void setMaxParticipants(Long maxParticipants) {
         this.maxParticipants = maxParticipants;
     }
 
-    public void setParticipants(int participants) {
-        this.participants = participants;
-    }
 
-    public void setWinTeam(int winTeam) {
+
+    public void setWinTeam(Long winTeam) {
         this.winTeam = winTeam;
     }
 
@@ -159,13 +177,13 @@ public class Events {
 
     }
 
-    public Events(long sId, LocalDateTime scheduledAt, String location, int maxParticipants, int winTeam, int participants, boolean finished, boolean alreadyUploaded, boolean invalid) {
+    public Events(long sId, LocalDateTime scheduledAt, String location, Long maxParticipants, Long winTeam, boolean finished, boolean alreadyUploaded, boolean invalid) {
         this.sId = sId;
         this.scheduledAt = scheduledAt;
-        this.location = Location.valueOf(location);
+        this.location = location;
         this.maxParticipants = maxParticipants;
         this.winTeam = winTeam;
-        this.participants = participants;
+
         this.finished = finished;
         this.invalid = invalid;
         this.alreadyUploaded = alreadyUploaded;
@@ -173,14 +191,14 @@ public class Events {
 
 
     @Deprecated
-    public Events(long evId, long sId, LocalDateTime scheduledAt, String location, int maxParticipants, int winTeam, int participants, boolean finished, boolean alreadyUploaded, boolean invalid) {
+    public Events(long evId, long sId, LocalDateTime scheduledAt, Long location, Long maxParticipants, Long winTeam, Long participants, boolean finished, boolean alreadyUploaded, boolean invalid) {
         this.evId = evId;
         this.sId = sId;
         this.scheduledAt = scheduledAt;
-        this.location = Location.valueOf(location);
+
         this.maxParticipants = maxParticipants;
         this.winTeam = winTeam;
-        this.participants = participants;
+
         this.finished = finished;
         this.invalid = invalid;
         this.alreadyUploaded = alreadyUploaded;

@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.models.event;
 
+import ar.edu.itba.paw.models.User;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -21,6 +23,8 @@ public class FootballEventStat extends EventStat {
 
     @Column(name = "minutes_played")
     private int minutesPlayed;
+
+
 
     public void setGoals(int goals) {
         this.goals = goals;

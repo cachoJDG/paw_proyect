@@ -21,6 +21,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -172,9 +173,9 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
-        public void sendNewEventEmail(String to, String groupName, String eventLocation, Timestamp eventDate,
-                        int maxPlayers,
-                        Long sessionId, Locale locale) {
+        public void sendNewEventEmail(String to, String groupName, Long eventLocation, LocalDateTime eventDate,
+                                      Long maxPlayers,
+                                      Long sessionId, Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("competitor", to);
@@ -234,8 +235,8 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
-        public void sendEventStatsEmail(String to, String eventLocation, Timestamp eventDate, int totalParticipants, Long sessionId,
-                        Long eventId, Locale locale) {
+        public void sendEventStatsEmail(String to, Long eventLocation, Timestamp eventDate, int totalParticipants, Long sessionId,
+                                        Long eventId, Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("competitor", to);
@@ -499,7 +500,7 @@ public class MailServiceImpl implements MailService {
         @Override
         @Async
         public void sendCanceledEventEmail(String to, String groupName, String eventLocation, Timestamp eventDate, Long sessionId,
-                                    Locale locale) {
+                                           Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("competitor", to);
@@ -553,8 +554,8 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
-        public void sendEditedEventEmail(String to, String groupName, String location, Timestamp eventDate,
-                                         int maxPlayers, String creator, Long sessionId, Locale locale) {
+        public void sendEditedEventEmail(String to, String groupName, Long location, LocalDateTime eventDate,
+                                         Long maxPlayers, String creator, Long sessionId, Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("competitor", to);

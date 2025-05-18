@@ -43,19 +43,19 @@ public final class PersistanceUtils {
         null;
 
 
-    public static final RowMapper<Events> EVENTS_MAPPER = (rs, rowNum) ->
-            new Events(
-                    rs.getLong("ev_id"),
-                    rs.getLong("s_id"),
-                    null,
-                    rs.getString("location"),
-                    rs.getInt("max_participants"),
-                    rs.getInt("win_team"),
-                    rs.getInt("participants"),
-                    rs.getBoolean("finished"),
-                    rs.getBoolean("already_uploaded"),
-                    rs.getBoolean("invalid_event")
-            );
+//    public static final RowMapper<Events> EVENTS_MAPPER = (rs, rowNum) ->
+//            new Events(
+//                    rs.getLong("ev_id"),
+//                    rs.getLong("s_id"),
+//                    null,
+//                    rs.getString("location"),
+//                    rs.getInt("max_participants"),
+//                    rs.getInt("win_team"),
+//                    rs.getInt("participants"),
+//                    rs.getBoolean("finished"),
+//                    rs.getBoolean("already_uploaded"),
+//                    rs.getBoolean("invalid_event")
+//            );
 
 
     public static final RowMapper<SessionDetails> SESSION_DETAILS_MAPPER =

@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
 
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.*;
 
 
@@ -97,7 +98,7 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public Events createEvents(long sessionId, UUID creator, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
+    public Events createEvents(Long sessionId, UUID creator, LocalDateTime eventDate, Long eventLocation, Long maxAttendees, Long winner) {
 
         LOGGER.info("Creating new group for session {} in {}, scheduled for {}, created by {}",
                 sessionId, eventLocation, eventDate, creator);
@@ -115,9 +116,10 @@ public class EventsServiceImpl implements EventsService {
                 LOGGER.error("Failed to send created event email to user: {}.", competitorEmail);
             }
         }
-        Events e = eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner,0).orElseThrow();
-        addUserToEvent(e.getEvId(),sessionId,creator);
-        return e;
+        /// TODO LONG Events e = eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner, 0L).orElseThrow();
+       // addUserToEvent(e.getEvId(),sessionId,creator);
+       // return e;
+        return null;
     }
 
     @Override
@@ -161,7 +163,7 @@ public class EventsServiceImpl implements EventsService {
 
         Events ev = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
 
-        int max = ev.getMaxParticipants();
+        Long max = ev.getMaxParticipants();
 
         // 2) Cuento cuántos ya hay
         int current = eventsDao.countParticipants(eventId);
@@ -193,8 +195,8 @@ public class EventsServiceImpl implements EventsService {
         Events ev = eventsDao.getEvent(eventId)
                 .orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
 
-        int max       = ev.getMaxParticipants();
-        int current   = ev.getParticipants();
+        Long max       = ev.getMaxParticipants();
+        int current   = ev.getParticipantsCount();
 
         // 2) Validación de cupo
         if (current + uIds.size() > max) {
@@ -227,7 +229,7 @@ public class EventsServiceImpl implements EventsService {
             throw new EventNotFoundException("Event not found");
         }
         String eventLocation = e.get().getLocation();
-        int participantsAmount = e.get().getParticipants();
+        int participantsAmount = e.get().getParticipantsCount();
 
         Optional<User> u = userService.findByIdOptional(userId);
         if(u.isEmpty()){
@@ -236,9 +238,9 @@ public class EventsServiceImpl implements EventsService {
         }
         User competitor = u.get();
 
-        Timestamp eventDate = eventsDao.getEventDate(eventId);
-
-        sendEventStatsEmail(competitor, eventLocation, eventDate, participantsAmount, sessionId, eventId);
+        LocalDateTime eventDate = eventsDao.getEventDate(eventId);
+/// TODO XQ LA EVENT LOCATION ES UN LONG ????????
+        //sendEventStatsEmail(competitor, eventLocation, Timestamp.valueOf(eventDate), participantsAmount, sessionId, eventId);
         eventsDao.saveFootballPlayerStats(eventId, userId, goals, assists, teams, cardStatus, minutesPlayed);
     }
 
@@ -274,13 +276,14 @@ public class EventsServiceImpl implements EventsService {
 
         String eventLocation = eventsDao.getEventLocation(evId);
         int participantsAmount = eventsDao.countParticipants(evId);
-        Timestamp eventDate = eventsDao.getEventDate(evId);
+        Timestamp eventDate = Timestamp.valueOf(eventsDao.getEventDate(evId));
 
-        sendEventStatsEmail(competitor, eventLocation, eventDate, participantsAmount, sessionId, evId);
+        /// TODO XQ LA EVENT LOCATION ES UN LONG ????????
+        //sendEventStatsEmail(competitor, eventLocation, eventDate, participantsAmount, sessionId, evId);
         eventsDao.saveTennisPlayerStats(evId, userId, set1GamesWon, set2GamesWon,set3GamesWon,set4GamesWon,set5GamesWon,aces,doubleFaults,team);
     }
 
-    private void sendEventStatsEmail(User competitor, String eventLocation, Timestamp eventDate,
+    private void sendEventStatsEmail(User competitor, Long eventLocation, Timestamp eventDate,
                                      int participantsAmount, long sessionId, long evId) {
         String competitorMail = competitor.getMail();
 
@@ -422,9 +425,9 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId) {
+    public void duplicateEvent(long eventId, LocalDateTime scheduledAtAsTimestamp, Long sessionId, UUID userId) {
         Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
-        Events newEvent = createEvents(sessionId,userId,scheduledAtAsTimestamp,e.getLocation(),e.getMaxParticipants(),0);
+        ///TODO LONG Events newEvent = createEvents(sessionId,userId,scheduledAtAsTimestamp,e.getLocation(),e.getMaxParticipants(),0);
 
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
         String groupName = sessionService.findSessionById(sessionId).getGroupName();
@@ -434,19 +437,19 @@ public class EventsServiceImpl implements EventsService {
             Locale locale = Locale.forLanguageTag(userLanguage);
             String competitorMail = competitor.getMail();
             try {
-            mailService.sendNewEventEmail(competitorMail, groupName, e.getLocation(),
-                    scheduledAtAsTimestamp, e.getMaxParticipants(), sessionId, locale);
+           // mailService.sendNewEventEmail(competitorMail, groupName, e.getLocation(),
+                   // scheduledAtAsTimestamp, e.getMaxParticipants(), sessionId, locale);
             } catch (Exception ex) {
                 LOGGER.error("Failed to send duplicated event email to user {}.", competitorMail);
             }
         }
 
-        addUserToEvent(newEvent.getEvId(),sessionId,userId);
+        //addUserToEvent(newEvent.getEvId(),sessionId,userId);
     }
 
     @Override
     @Transactional
-    public void editEvent(long eventId, long sessionId,  Timestamp scheduledAtAsTimestamp, String location, int maxParticipants) {
+    public void editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, Long location, Long maxParticipants) {
 
         Session session = sessionService.findSessionById(sessionId);
 
@@ -484,7 +487,7 @@ public class EventsServiceImpl implements EventsService {
         Sports sport = session.getSport();
 
         String eventLocation = eventsDao.getEventLocation(eventId);
-        Timestamp eventDate = eventsDao.getEventDate(eventId);
+        Timestamp eventDate = Timestamp.valueOf(eventsDao.getEventDate(eventId));
 
         List<User> getEventParticipants = eventsDao.getEventParticipants(eventId, sessionId, sport);
         for (User competitor : getEventParticipants) {

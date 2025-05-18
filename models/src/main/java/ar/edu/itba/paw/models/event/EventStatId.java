@@ -1,9 +1,8 @@
 package ar.edu.itba.paw.models.event;
 
-import ar.edu.itba.paw.models.User;
-
 import java.io.Serializable;
 import java.util.Objects;
+import java.util.UUID;
 
 
 /// [Baeldung composite keys guide](https://www.baeldung.com/jpa-composite-primary-keys)
@@ -11,20 +10,20 @@ public class EventStatId implements Serializable {
 
     private long evId;
 
-    private User uId;
+    private UUID uId;
 
     EventStatId() {}
 
-    public EventStatId(final long evId, final User userId) {
+    public EventStatId(final long evId, final UUID userId) {
         this.evId = evId;
         this.uId = userId;
     }
 
-    public User getUId() {
+    public UUID getUId() {
         return uId;
     }
 
-    public void setUId(User userId) {
+    public void setUId(UUID userId) {
         this.uId= userId;
     }
 
