@@ -2,10 +2,12 @@ package ar.edu.itba.paw.models.event;
 
 
 import ar.edu.itba.paw.models.Location;
+import ar.edu.itba.paw.models.session.Session;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.Set;
 
 @Entity
 @Table(name = "event_sport")
@@ -20,9 +22,23 @@ public class Events {
     private long evId;
 
 
-
-    @Column(name = "s_id")
     @ManyToOne(fetch = FetchType.LAZY , optional = false)
+    @JoinColumn(name="s_id", nullable=false)
+    private Session session;
+
+
+    /// MUY IMPORTANTE. este oneToMany tiene que ser si o si pegarle a la clase concreta, no se
+    /// puede hacer uno solo para la abstracta que agarre a las 2 concretas.
+    /// Y MUY IMPORTANTE el mappedBy TIENE QUE SER EL NOMBRE DE LA VARIABLE JAVA DE LA CLASE HIJA
+    /// NO DE LA BASE DE DATOS.
+    @OneToMany(orphanRemoval = true,mappedBy = "event", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
+
+    private Set<FootballEventStat> footballEventStats;
+    @OneToMany(orphanRemoval = true,mappedBy = "event", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
+    private Set<TennisEventStat> tennisEventStats;
+
+
+    @Deprecated
     private long sId;
 
 
@@ -131,7 +147,14 @@ public class Events {
         this.invalid = invalid;
     }
 
-    
+    public Session getSession() {
+        return session;
+    }
+
+    public void setSession(Session session) {
+        this.session = session;
+    }
+
     Events(){
 
     }

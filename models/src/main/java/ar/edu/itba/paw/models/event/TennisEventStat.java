@@ -8,7 +8,7 @@ import java.util.UUID;
 
 
 @Entity
-@Table(name = "event_futbol_stats")
+@Table(name = "event_tennis_stats")
 public class TennisEventStat extends EventStat {
 
     @Column(name = "set_1_games_won")

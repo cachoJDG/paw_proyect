@@ -3,38 +3,39 @@ package ar.edu.itba.paw.models.session;
 
 import java.io.Serializable;
 import java.util.Objects;
+import java.util.UUID;
 
 /// [Baeldung composite keys guide](https://www.baeldung.com/jpa-composite-primary-keys)
 public class SessionStatsId implements Serializable {
-    private long sessionId;
-    private long userId;
+    private long sId;
+    private UUID uId;
     SessionStatsId() {}
-    public SessionStatsId(final long sessionId, final long userId) {
-        this.sessionId = sessionId;
-        this.userId = userId;
+    public SessionStatsId(final long sId, final UUID uId) {
+        this.sId = sId;
+        this.uId = uId;
     }
 
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof SessionStatsId that)) return false;
-        return getSessionId() == that.getSessionId() && getUserId() == that.getUserId();
+        return getsId() == that.getsId() && getuId() == that.getuId();
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getSessionId(), getUserId());
+        return Objects.hash(getsId(), getuId());
     }
 
-    public long getUserId() {
-        return userId;
+    public UUID getuId() {
+        return uId;
     }
-    public void setUserId(long userId) {
-        this.userId = userId;
+    public void setuId(UUID uId) {
+        this.uId = uId;
     }
-    public long getSessionId() {
-        return sessionId;
+    public long getsId() {
+        return sId;
     }
-    public void setSessionId(long sessionId) {
-        this.sessionId = sessionId;
+    public void setsId(long sId) {
+        this.sId = sId;
     }
 }

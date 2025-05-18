@@ -1,7 +1,19 @@
 package ar.edu.itba.paw.models;
 
+import ar.edu.itba.paw.models.event.EventStat;
+import ar.edu.itba.paw.models.event.FootballEventStat;
+import ar.edu.itba.paw.models.event.TennisEventStat;
+import ar.edu.itba.paw.models.profile.ProfileFootballStats;
+import ar.edu.itba.paw.models.profile.ProfileTennisStats;
+import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.models.session.SessionFootballStats;
+import ar.edu.itba.paw.models.session.SessionStats;
+import ar.edu.itba.paw.models.session.SessionTennisStats;
+
 import javax.persistence.*;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -37,6 +49,43 @@ public class User {
 
     @Column(name = "is_verified", nullable = false)
     private Boolean isVerified;
+
+    /// MUY IMPORTANTE. este oneToMany tiene que ser si o si pegarle a la clase concreta, no se
+    /// puede hacer uno solo para la abstracta que agarre a las 2 concretas.
+    /// Y MUY IMPORTANTE el mappedBy TIENE QUE SER EL NOMBRE DE LA VARIABLE JAVA DE LA CLASE HIJA
+    /// NO DE LA BASE DE DATOS.
+
+    @OneToMany(mappedBy = "creator", fetch = FetchType.LAZY)
+    private Set<Session> sessionsCreated;
+
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private Set<FootballEventStat> eventFootballStats;
+
+
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private Set<TennisEventStat> eventTennisStats;
+
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private Set<SessionFootballStats> sessionFootballStats;
+
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private Set<SessionTennisStats> sessionTennisStats;
+
+    @OneToOne(mappedBy = "user")
+    private ProfileFootballStats footballStats;
+
+    @OneToOne(mappedBy = "user")
+    private ProfileTennisStats tennisStats;
+
+    // TODO preguntar si es correcto hacer esto
+    @ManyToMany
+    @JoinTable(
+            name = "users_per_session",
+            joinColumns = @JoinColumn(name = "u_id"),
+            inverseJoinColumns = @JoinColumn(name = "s_id")
+    )
+    private Set<Session> joinedSessions;
+
 
 
     /* package */ User() {
@@ -79,6 +128,74 @@ public class User {
         }
     }
 
+    public Set<Session> getSessionsCreated() {
+        return sessionsCreated;
+    }
+
+    public void setSessionsCreated(Set<Session> sessionsCreated) {
+        this.sessionsCreated = sessionsCreated;
+    }
+
+    public Boolean getVerified() {
+        return isVerified;
+    }
+
+    public void setVerified(Boolean verified) {
+        isVerified = verified;
+    }
+
+    public Boolean getGuest() {
+        return isGuest;
+    }
+
+    public void setGuest(Boolean guest) {
+        isGuest = guest;
+    }
+
+    public void setImageId(long imageId) {
+        this.imageId = imageId;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public void setuLanguage(String uLanguage) {
+        this.uLanguage = uLanguage;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public void setMail(String mail) {
+        this.mail = mail;
+    }
+
+    public void setuId(UUID uId) {
+        this.uId = uId;
+    }
+
+    public ProfileFootballStats getFootballStats() {
+        return footballStats;
+    }
+
+    public void setFootballStats(ProfileFootballStats footballStats) {
+        this.footballStats = footballStats;
+    }
+
+    public ProfileTennisStats getTennisStats() {
+        return tennisStats;
+    }
+
+    public void setTennisStats(ProfileTennisStats tennisStats) {
+        this.tennisStats = tennisStats;
+    }
+
     public UUID getuId() {
         return uId;
     }
@@ -115,11 +232,50 @@ public class User {
         return isVerified;
     }
 
+    public Set<FootballEventStat> getEventFootballStats() {
+        return eventFootballStats;
+    }
+
+    public void setEventFootballStats(Set<FootballEventStat> eventFootballStats) {
+        this.eventFootballStats = eventFootballStats;
+    }
+
+    public Set<TennisEventStat> getEventTennisStats() {
+        return eventTennisStats;
+    }
+
+    public void setEventTennisStats(Set<TennisEventStat> eventTennisStats) {
+        this.eventTennisStats = eventTennisStats;
+    }
+
+    public Set<SessionFootballStats> getSessionFootballStats() {
+        return sessionFootballStats;
+    }
+
+    public void setSessionFootballStats(Set<SessionFootballStats> sessionFootballStats) {
+        this.sessionFootballStats = sessionFootballStats;
+    }
+
+    public Set<SessionTennisStats> getSessionTennisStats() {
+        return sessionTennisStats;
+    }
+
+    public void setSessionTennisStats(Set<SessionTennisStats> sessionTennisStats) {
+        this.sessionTennisStats = sessionTennisStats;
+    }
+
+    public Set<Session> getJoinedSessions() {
+        return joinedSessions;
+    }
+
+    public void setJoinedSessions(Set<Session> joinedSessions) {
+        this.joinedSessions = joinedSessions;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof User)) return false;
-        User user = (User) o;
+        if (!(o instanceof User user)) return false;
         return Objects.equals(uId, user.uId);
     }
 

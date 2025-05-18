@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.models.event;
 
+import ar.edu.itba.paw.models.User;
+
 import javax.persistence.*;
 import java.util.Objects;
 import java.util.UUID;
@@ -11,15 +13,25 @@ import java.util.UUID;
 @IdClass(EventStatId.class)
 public abstract class EventStat {
 
+    @Id
     @ManyToOne(fetch = FetchType.LAZY)
     @Column(name = "ev_id")
-    @Id
     private long evId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @Column(name = "u_id")
     @Id
+    @Column(name = "u_id", columnDefinition = "UUID")
     private UUID uId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ev_id", insertable = false, updatable = false)
+    private Events event;
+
+
+    /// Insertable y updatable en false porque no se puede modificar
+    /// es para que no tenga conflictos con los de arriba que tocan los mismos campos
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "u_id", insertable = false, updatable = false)
+    private User user;
 
     @Column(name = "team")
     private int team;
@@ -65,6 +77,14 @@ public abstract class EventStat {
         return team;
     }
 
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof EventStat eventStat)) return false;
@@ -75,6 +95,4 @@ public abstract class EventStat {
     public int hashCode() {
         return Objects.hash(getEvId(), getuId());
     }
-
-
 }
