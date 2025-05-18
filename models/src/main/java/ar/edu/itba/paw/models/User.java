@@ -50,6 +50,11 @@ public class User {
     @Column(name = "is_verified", nullable = false)
     private Boolean isVerified;
 
+    /// MUY IMPORTANTE. este oneToMany tiene que ser si o si pegarle a la clase concreta, no se
+    /// puede hacer uno solo para la abstracta que agarre a las 2 concretas.
+    /// Y MUY IMPORTANTE el mappedBy TIENE QUE SER EL NOMBRE DE LA VARIABLE JAVA DE LA CLASE HIJA
+    /// NO DE LA BASE DE DATOS.
+
     @OneToMany(mappedBy = "creator", fetch = FetchType.LAZY)
     private Set<Session> sessionsCreated;
 

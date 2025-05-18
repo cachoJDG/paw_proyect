@@ -26,6 +26,11 @@ public class Events {
     @JoinColumn(name="s_id", nullable=false)
     private Session session;
 
+
+    /// MUY IMPORTANTE. este oneToMany tiene que ser si o si pegarle a la clase concreta, no se
+    /// puede hacer uno solo para la abstracta que agarre a las 2 concretas.
+    /// Y MUY IMPORTANTE el mappedBy TIENE QUE SER EL NOMBRE DE LA VARIABLE JAVA DE LA CLASE HIJA
+    /// NO DE LA BASE DE DATOS.
     @OneToMany(orphanRemoval = true,mappedBy = "event", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
 
     private Set<FootballEventStat> footballEventStats;
