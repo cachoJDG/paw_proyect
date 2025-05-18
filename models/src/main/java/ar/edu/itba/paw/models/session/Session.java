@@ -3,11 +3,13 @@ package ar.edu.itba.paw.models.session;
 import ar.edu.itba.paw.models.Location;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.models.event.Events;
 
 import javax.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -64,7 +66,13 @@ public class Session {
     )
     private Set<User> participants = new HashSet<>();
 
-    protected Session() { }
+    @OneToMany(orphanRemoval = true, mappedBy = "s_id", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    private Set<Events> events;
+
+    @OneToMany(orphanRemoval = true,mappedBy = "s_id", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
+    private Set<SessionStats> sessionStats;
+
+    Session() { }
 
     public Session(Sports sport,
                    User creator,
@@ -110,4 +118,75 @@ public class Session {
     public Set<User> getParticipants()   { return participants; }
     public String getGroupName()         { return groupName; }
     public boolean isPrivate()           { return isPrivate; }
+
+    public void setCurrentPlayers(int currentPlayers) {
+        this.currentPlayers = currentPlayers;
+    }
+
+    public UUID getCreatorID() {
+        return creatorID;
+    }
+
+    public void setCreatorID(UUID creatorID) {
+        this.creatorID = creatorID;
+    }
+
+    public void setsId(long sId) {
+        this.sId = sId;
+    }
+
+    public void setSport(Sports sport) {
+        this.sport = sport;
+    }
+
+    public void setCreator(User creator) {
+        this.creator = creator;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setMaxPlayers(int maxPlayers) {
+        this.maxPlayers = maxPlayers;
+    }
+
+    public void setDateCreated(LocalDate dateCreated) {
+        this.dateCreated = dateCreated;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public void setGroupName(String groupName) {
+        this.groupName = groupName;
+    }
+
+    public void setPrivate(boolean aPrivate) {
+        isPrivate = aPrivate;
+    }
+
+    public void setParticipants(Set<User> participants) {
+        this.participants = participants;
+    }
+
+    public Set<Events> getEvents() {
+        return events;
+    }
+
+    public void setEvents(Set<Events> events) {
+        this.events = events;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Session session)) return false;
+        return getsId() == session.getsId();
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getsId());
+    }
 }

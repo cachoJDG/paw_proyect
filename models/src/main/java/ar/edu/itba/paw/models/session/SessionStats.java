@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models.session;
 
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.event.EventStatId;
 
 import javax.persistence.*;
@@ -16,15 +17,26 @@ import java.util.UUID;
 @IdClass(SessionStatsId.class)
 public abstract class SessionStats {
 
-    @OneToMany(fetch = FetchType.LAZY)
-    @Column(name = "s_id")
+
     @Id
+    @Column(name = "s_id")
     private long sId;
 
-    @OneToOne(fetch = FetchType.LAZY)
-    @Column(name = "u_id")
     @Id
+    @Column(name = "u_id", columnDefinition = "UUID")
     private UUID uId;
+
+
+    /// Insertable y updatable en false porque no se puede modificar
+    /// es para que no tenga conflictos con los de arriba que tocan los mismos campos
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "u_id", insertable = false, updatable = false)
+    private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "s_id", insertable = false, updatable = false)
+    private Session session;
+
 
     @Column(name = "wins")
     private int wins;
@@ -34,6 +46,8 @@ public abstract class SessionStats {
     private double winrate;
     @Column(name = "participations")
     private int participations;
+
+
 
     public SessionStats(long sId, UUID uId, int wins, int defeats, double winrate, int participations) {
         this.sId = sId;
@@ -93,6 +107,22 @@ public abstract class SessionStats {
 
     public int getParticipations() {
         return participations;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public Session getSession() {
+        return session;
+    }
+
+    public void setSession(Session session) {
+        this.session = session;
     }
 
     @Override

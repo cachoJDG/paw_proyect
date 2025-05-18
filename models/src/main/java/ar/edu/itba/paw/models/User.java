@@ -1,7 +1,15 @@
 package ar.edu.itba.paw.models;
 
+import ar.edu.itba.paw.models.event.EventStat;
+import ar.edu.itba.paw.models.profile.ProfileFootballStats;
+import ar.edu.itba.paw.models.profile.ProfileTennisStats;
+import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.models.session.SessionStats;
+
 import javax.persistence.*;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -37,6 +45,31 @@ public class User {
 
     @Column(name = "is_verified", nullable = false)
     private Boolean isVerified;
+
+    @OneToMany(mappedBy = "creator_id", fetch = FetchType.LAZY)
+    private Set<Session> sessionsCreated;
+
+    @OneToMany(mappedBy = "u_id", fetch = FetchType.LAZY)
+    private Set<EventStat> eventStats;
+
+    @OneToMany(mappedBy = "u_id", fetch = FetchType.LAZY)
+    private Set<SessionStats> sessionStats;
+
+    @OneToOne(mappedBy = "u_id")
+    private ProfileFootballStats footballStats;
+
+    @OneToOne(mappedBy = "u_id")
+    private ProfileTennisStats tennisStats;
+
+    // TODO preguntar si es correcto hacer esto
+    @ManyToMany
+    @JoinTable(
+            name = "users_per_session",
+            joinColumns = @JoinColumn(name = "u_id"),
+            inverseJoinColumns = @JoinColumn(name = "s_id")
+    )
+    private Set<Session> joinedSessions;
+
 
 
     /* package */ User() {
@@ -79,6 +112,74 @@ public class User {
         }
     }
 
+    public Set<Session> getSessionsCreated() {
+        return sessionsCreated;
+    }
+
+    public void setSessionsCreated(Set<Session> sessionsCreated) {
+        this.sessionsCreated = sessionsCreated;
+    }
+
+    public Boolean getVerified() {
+        return isVerified;
+    }
+
+    public void setVerified(Boolean verified) {
+        isVerified = verified;
+    }
+
+    public Boolean getGuest() {
+        return isGuest;
+    }
+
+    public void setGuest(Boolean guest) {
+        isGuest = guest;
+    }
+
+    public void setImageId(long imageId) {
+        this.imageId = imageId;
+    }
+
+    public void setLastName(String lastName) {
+        this.lastName = lastName;
+    }
+
+    public void setFirstName(String firstName) {
+        this.firstName = firstName;
+    }
+
+    public void setuLanguage(String uLanguage) {
+        this.uLanguage = uLanguage;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public void setMail(String mail) {
+        this.mail = mail;
+    }
+
+    public void setuId(UUID uId) {
+        this.uId = uId;
+    }
+
+    public ProfileFootballStats getFootballStats() {
+        return footballStats;
+    }
+
+    public void setFootballStats(ProfileFootballStats footballStats) {
+        this.footballStats = footballStats;
+    }
+
+    public ProfileTennisStats getTennisStats() {
+        return tennisStats;
+    }
+
+    public void setTennisStats(ProfileTennisStats tennisStats) {
+        this.tennisStats = tennisStats;
+    }
+
     public UUID getuId() {
         return uId;
     }
@@ -115,11 +216,26 @@ public class User {
         return isVerified;
     }
 
+    public Set<EventStat> getEventStats() {
+        return eventStats;
+    }
+
+    public void setEventStats(Set<EventStat> eventStats) {
+        this.eventStats = eventStats;
+    }
+
+    public Set<SessionStats> getSessionStats() {
+        return sessionStats;
+    }
+
+    public void setSessionStats(Set<SessionStats> sessionStats) {
+        this.sessionStats = sessionStats;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof User)) return false;
-        User user = (User) o;
+        if (!(o instanceof User user)) return false;
         return Objects.equals(uId, user.uId);
     }
 

@@ -2,10 +2,12 @@ package ar.edu.itba.paw.models.event;
 
 
 import ar.edu.itba.paw.models.Location;
+import ar.edu.itba.paw.models.session.Session;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.Set;
 
 @Entity
 @Table(name = "event_sport")
@@ -20,9 +22,15 @@ public class Events {
     private long evId;
 
 
-
-    @Column(name = "s_id")
     @ManyToOne(fetch = FetchType.LAZY , optional = false)
+    @JoinColumn(name="s_id", nullable=false)
+    private Session session;
+
+    @OneToMany(orphanRemoval = true,mappedBy = "ev_id", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
+    private Set<EventStat> eventStats;
+
+
+    @Deprecated
     private long sId;
 
 
@@ -131,7 +139,14 @@ public class Events {
         this.invalid = invalid;
     }
 
-    
+    public Session getSession() {
+        return session;
+    }
+
+    public void setSession(Session session) {
+        this.session = session;
+    }
+
     Events(){
 
     }
