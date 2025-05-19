@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models.session;
 
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.Location;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.Sports;
@@ -55,6 +56,10 @@ public class Session {
 
     @Column(name = "is_private", nullable = false)
     private boolean isPrivate;
+
+    @OneToOne
+    @JoinColumn(name = "image_id", referencedColumnName = "image_id")
+    private Image image;
 
 
     // TODO preguntar si es correcto hacer esto
@@ -201,6 +206,14 @@ public class Session {
 
     public void setSessionTennisStats(Set<SessionTennisStats> sessionTennisStats) {
         this.sessionTennisStats = sessionTennisStats;
+    }
+
+    public Image getImage() {
+        return image;
+    }
+
+    public void setImage(Image image) {
+        this.image = image;
     }
 
     @Override

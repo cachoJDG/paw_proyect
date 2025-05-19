@@ -77,6 +77,10 @@ public class User {
     @OneToOne(mappedBy = "user")
     private ProfileTennisStats tennisStats;
 
+    @OneToOne
+    @JoinColumn(name = "image_id", referencedColumnName = "image_id")
+    private Image profileImg;
+
     // TODO preguntar si es correcto hacer esto
     @ManyToMany
     @JoinTable(
@@ -266,6 +270,14 @@ public class User {
 
     public Set<Session> getJoinedSessions() {
         return joinedSessions;
+    }
+
+    public Image getProfileImg() {
+        return profileImg;
+    }
+
+    public void setProfileImg(Image profileImg) {
+        this.profileImg = profileImg;
     }
 
     public void setJoinedSessions(Set<Session> joinedSessions) {
