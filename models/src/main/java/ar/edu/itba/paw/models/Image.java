@@ -20,7 +20,7 @@ public class Image {
     @Column(name = "uploaded_at")
     private LocalDateTime uploadedAt;
 
-    Image(){
+    public Image(){
         // Just for Hibernate, we love you!
     }
 
