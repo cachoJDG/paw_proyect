@@ -101,7 +101,14 @@ public class SessionDaoJpa implements SessionDao {
 
     @Override
     public List<Long> getUserSessionsIDs(UUID userId) {
-        return List.of();
+        User user = em.find(User.class, userId);
+        if (user == null) {
+            return Collections.emptyList();
+        }
+        return user.getJoinedSessions()
+                .stream()
+                .map(Session::getsId)
+                .collect(Collectors.toList());
     }
 
     @Override
