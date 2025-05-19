@@ -1,0 +1,97 @@
+package ar.edu.itba.paw.persistence;
+
+import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.persistenceinterface.RequestsDao;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.persistence.TypedQuery;
+import java.util.List;
+import java.util.UUID;
+
+
+//TODO handle error?
+public class RequestDaoJpa implements RequestsDao {
+    @PersistenceContext
+    private EntityManager em;
+
+    @Override
+    public void requestJoin(long sessionId, UUID user){
+        RequestModel request = new RequestModel(sessionId, user);
+        em.persist(request);
+    }
+
+    @Override
+    public void cleanUpRequest(long sessionId, UUID userId){
+
+        RequestModel request = em.find(RequestModel.class, new RequestModelId(sessionId, userId));
+        if (request != null) {
+            em.remove(request);
+        }
+    }
+
+    @Override
+    public List<User> getRequests(long sessionId) {
+        TypedQuery<User> query = em.createQuery(
+                "SELECT u FROM User u JOIN RequestModel r ON u.uId = r.uId WHERE r.sId = :sessionId",
+                User.class);
+        query.setParameter("sessionId", sessionId);
+        return query.getResultList();
+    }
+
+    @Override
+    public Long findRequest(long sessionId, UUID userId) {
+        RequestModel request = em.find(RequestModel.class, new RequestModelId(sessionId, userId));
+        return request != null ? request.getsId() : null;
+    }
+
+    @Override
+    public List<Long> getUserPendingSessionRequests(UUID uId) {
+        TypedQuery<Long> query = em.createQuery(
+                "SELECT r.sId FROM RequestModel r WHERE r.uId = :userId",
+                Long.class);
+        query.setParameter("userId", uId);
+        return query.getResultList();
+    }
+
+    @Override
+    public boolean createInvitation(long sessionId, UUID userId) {
+        // Primero eliminamos cualquier invitación existente
+        SessionInvitation existingInvitation = em.find(SessionInvitation.class, new SessionInvitationId(sessionId, userId));
+        if (existingInvitation != null) {
+            em.remove(existingInvitation);
+        }
+        // Luego creamos la nueva invitación
+        SessionInvitation invitation = new SessionInvitation(sessionId, userId);
+        em.persist(invitation);
+        return true;
+    }
+
+    @Override
+    public boolean acceptInvitation(long sessionId, UUID userId) {
+        // Buscamos la invitación usando la clave compuesta
+        SessionInvitation invitation = em.find(SessionInvitation.class, new SessionInvitationId(sessionId, userId));
+
+        if (invitation != null) {
+            em.remove(invitation);
+            return true;
+        }
+
+        return false;
+    }
+
+    //TODO es igual al de arriba pero es cierto que representan cosas diferentes.
+    @Override
+    public boolean deleteInvitation(long sessionId, UUID userId) {
+        SessionInvitation invitation = em.find(SessionInvitation.class, new SessionInvitationId(sessionId, userId));
+
+        if (invitation != null) {
+            em.remove(invitation);
+            return true;
+        }
+
+        return false;
+    }
+
+}

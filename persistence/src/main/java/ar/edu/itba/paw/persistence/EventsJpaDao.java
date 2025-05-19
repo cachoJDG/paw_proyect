@@ -152,8 +152,6 @@ public class EventsJpaDao implements EventsDao {
         em.persist(tstat);
     }
 
-
-
     /// TODO esto no se si esta bien. estoy usando la clase abstracta de manera
     /// totalmente feliz.
     @Override
