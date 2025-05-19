@@ -4,10 +4,6 @@ import ar.edu.itba.paw.models.Location;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.session.*;
-import ar.edu.itba.paw.models.VerifyRequestModel;
-import ar.edu.itba.paw.models.profile.ProfileFootballStats;
-import ar.edu.itba.paw.models.profile.ProfileTennisStats;
-import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +13,6 @@ import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
 import javax.persistence.Query;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -137,7 +132,7 @@ public class SessionDaoJpa implements SessionDao {
     // Helper genérico en la misma clase
     private <T extends SessionStats> List<T> getSessionStatsGeneric(long sessionId, Class<T> statsClass) {
         TypedQuery<T> q = em.createQuery(
-                "FROM " + statsClass.getSimpleName() + " s WHERE s.sId = :sid",
+                "SELECT s FROM " + statsClass.getSimpleName() + " s WHERE s.sId = :sid",
                 statsClass
         );
         q.setParameter("sid", sessionId);

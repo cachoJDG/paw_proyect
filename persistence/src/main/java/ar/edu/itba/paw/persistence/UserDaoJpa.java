@@ -48,17 +48,10 @@ public class UserDaoJpa implements UserDao {
         return req;
     }
 
-    // todo preguntar si funciona asi o hay que meterle un select v antes del createQuery y ver si esta bien lo de la excepcion y el trycatch
     @Override
     public Optional<VerifyRequestModel> getVerificationRequest(UUID requestId) {
-        try {
-            VerifyRequestModel v = em.createQuery("FROM VerifyRequestModel v WHERE v.requestId = :code", VerifyRequestModel.class)
-                    .setParameter("code", requestId)
-                    .getSingleResult();
-            return Optional.of(v);
-        } catch (javax.persistence.NoResultException e) {
-            return Optional.empty();
-        }
+        VerifyRequestModel req = em.find(VerifyRequestModel.class, requestId);
+        return Optional.ofNullable(req);
     }
 
 
@@ -144,12 +137,12 @@ public class UserDaoJpa implements UserDao {
 
     @Override
     public boolean deleteVerificationRequest(UUID requestId) {
-        int deleted = em.createQuery(
-                        "DELETE FROM VerifyRequestModel v WHERE v.requestId = :code"
-                )
-                .setParameter("code", requestId)
-                .executeUpdate();
-        return deleted > 0;
+        VerifyRequestModel req = em.find(VerifyRequestModel.class, requestId);
+        if (req == null) {
+            return false;
+        }
+        em.remove(req);
+        return true;
     }
 
     @Override
