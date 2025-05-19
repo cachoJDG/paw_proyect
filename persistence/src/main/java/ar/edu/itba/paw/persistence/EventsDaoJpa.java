@@ -20,7 +20,7 @@ import java.util.*;
 /// no se si deberia chequear en todos por null y returnear null o tirar excepcion para service
 @Transactional
 @Repository
-public class EventsJpaDao implements EventsDao {
+public class EventsDaoJpa implements EventsDao {
 
     @PersistenceContext
     private EntityManager em;
