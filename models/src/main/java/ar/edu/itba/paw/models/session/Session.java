@@ -18,9 +18,9 @@ import java.util.UUID;
 @Table(name = "sport_session")
 public class Session {
 
-    /// TODO UNUSED
-    private int currentPlayers;
-    private  UUID creatorID;
+    /// TODO UNUSED, los marce como que son redundantes porque me lo tiraba a la hora de compliar
+    @Transient private int currentPlayers;
+    @Transient private UUID creatorID;
 
 
     @Id

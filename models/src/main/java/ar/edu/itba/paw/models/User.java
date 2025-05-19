@@ -41,8 +41,6 @@ public class User {
     @Column(name = "lastname", length = 50)
     private String lastName;
 
-    @Column(name = "image_id")
-    private long imageId;
 
     @Column(name = "is_guest", nullable = false)
     private Boolean isGuest;
@@ -77,9 +75,10 @@ public class User {
     @OneToOne(mappedBy = "user")
     private ProfileTennisStats tennisStats;
 
-    @OneToOne
-    @JoinColumn(name = "image_id", referencedColumnName = "image_id")
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "image_id")
     private Image profileImg;
+
 
     // TODO preguntar si es correcto hacer esto
     @ManyToMany
@@ -89,7 +88,6 @@ public class User {
             inverseJoinColumns = @JoinColumn(name = "s_id")
     )
     private Set<Session> joinedSessions;
-
 
 
     /* package */ User() {
@@ -103,7 +101,6 @@ public class User {
                 String firstName,
                 String lastName,
                 String uLanguage,
-                long imageId,
                 Boolean isGuest,
                 Boolean isVerified) {
         this.mail = mail;
@@ -111,14 +108,13 @@ public class User {
         this.firstName = firstName;
         this.lastName = lastName;
         this.uLanguage = uLanguage;
-        this.imageId = imageId;
         this.isGuest = isGuest;
         this.isVerified = isVerified;
     }
 
     // constructor para la generacion
     public User(String mail, String password, String uLanguage, String firstName, String lastName) {
-        this(mail, password, firstName, lastName, uLanguage, 0L, false, false);
+        this(mail, password, firstName, lastName, uLanguage, false, false);
     }
 
     public User(String email, UUID id, String s, String email1, Object o, String en, long l, boolean b, boolean b1) {
@@ -126,10 +122,13 @@ public class User {
 
     // Esto se deberia correr antes de guardarlo en la database
     @PrePersist
-    public void generateUuid() {
+    private void generateUuid() {
         if (uId == null) {
             uId = UUID.randomUUID();
         }
+        //  Asegura los NOT NULL
+        if (isGuest == null)    isGuest    = false;
+        if (isVerified == null) isVerified = false;
     }
 
     public Set<Session> getSessionsCreated() {
@@ -157,7 +156,7 @@ public class User {
     }
 
     public void setImageId(long imageId) {
-        this.imageId = imageId;
+        profileImg.setImageId(imageId);
     }
 
     public void setLastName(String lastName) {
@@ -225,7 +224,7 @@ public class User {
     }
 
     public long getImageId() {
-        return imageId;
+        return profileImg.getImageId();
     }
 
     public boolean isGuest() {

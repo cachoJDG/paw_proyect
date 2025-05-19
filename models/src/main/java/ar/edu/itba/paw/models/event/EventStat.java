@@ -8,13 +8,12 @@ import java.util.UUID;
 
 
 /// TODO capaz hay que usar JOINED
+@Entity
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
-@MappedSuperclass
 @IdClass(EventStatId.class)
 public abstract class EventStat {
 
     @Id
-    @ManyToOne(fetch = FetchType.LAZY)
     @Column(name = "ev_id")
     private long evId;
 
@@ -22,6 +21,7 @@ public abstract class EventStat {
     @Column(name = "u_id", columnDefinition = "UUID")
     private UUID uId;
 
+    @MapsId("evId")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ev_id", insertable = false, updatable = false)
     private Events event;
@@ -29,6 +29,7 @@ public abstract class EventStat {
 
     /// Insertable y updatable en false porque no se puede modificar
     /// es para que no tenga conflictos con los de arriba que tocan los mismos campos
+    @MapsId("uId")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "u_id", insertable = false, updatable = false)
     private User user;
