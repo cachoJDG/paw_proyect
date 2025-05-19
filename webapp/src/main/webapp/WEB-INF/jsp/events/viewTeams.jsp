@@ -66,7 +66,7 @@
                         <div class="uk-card uk-card-default uk-card-body uk-border-rounded uk-box-shadow-small">
                             <h3 class="uk-card-title text-primary-color">
                                 <span uk-icon="users" class="uk-margin-small-right"></span>
-                                <spring:message code="event.teams.team"/> 1
+                                <spring:message code="label.team1"/>
                             </h3>
                             <ul class="uk-list uk-list-divider">
                                 <c:forEach var="player" items="${team1}">
@@ -91,7 +91,7 @@
                         <div class="uk-card uk-card-default uk-card-body uk-border-rounded uk-box-shadow-small">
                             <h3 class="uk-card-title text-primary-color">
                                 <span uk-icon="users" class="uk-margin-small-right"></span>
-                                <spring:message code="event.teams.team"/> 2
+                                <spring:message code="label.team2"/>
                             </h3>
                             <ul class="uk-list uk-list-divider">
                                 <c:forEach var="player" items="${team2}">
