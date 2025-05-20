@@ -5,19 +5,27 @@ import javax.persistence.Entity;
 import javax.persistence.Table;
 import java.util.UUID;
 
+import org.hibernate.annotations.Immutable;
+import org.hibernate.annotations.Subselect;
+import org.hibernate.annotations.Synchronize;
+
+
 @Entity
-@Table(name = "sessionfootball_user_stats")
+@Immutable                // evita inserts/updates
+@Subselect("SELECT * FROM sessionfootball_user_stats")
+@Synchronize({"sport_session","user_accounts"})
 public class SessionFootballStats extends SessionStats{
 
-    @Column(name = "goals")
+    // TODO preguntar si una vista tiene q ser asi porque el problema es que los setters no se donde van a setear tampoco porque es una vista
+    @Column(name = "goals", updatable = false)
     private  long goals;
-    @Column(name = "assists")
+    @Column(name = "assists", updatable = false)
     private  long assists;
-    @Column(name = "minutes_played")
+    @Column(name = "minutes_played", updatable = false)
     private  long minutesPlayed;
-    @Column(name = "yellow_cards")
+    @Column(name = "yellow_cards", updatable = false)
     private  int yellowCards;
-    @Column(name = "red_cards")
+    @Column(name = "red_cards", updatable = false)
     private int redCards;
 
     public SessionFootballStats(long goals, long assists, long minutesPlayed, int yellowCards, int redCards,
@@ -29,7 +37,7 @@ public class SessionFootballStats extends SessionStats{
         this.yellowCards = yellowCards;
         this.redCards = redCards;
     }
-    SessionFootballStats() {}
+    protected SessionFootballStats() {}
 
     @Override
     public String toString() {

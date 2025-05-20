@@ -14,8 +14,6 @@ import java.util.Set;
 @Table(name = "event_sport")
 public class Events {
 
-
-
     @Id
     @SequenceGenerator(name = "event_seq_gen", sequenceName = "event_sport_ev_id_seq", allocationSize = 1)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "event_seq_gen")
@@ -24,7 +22,7 @@ public class Events {
 
 
     @ManyToOne(fetch = FetchType.LAZY , optional = false)
-    @JoinColumn(name="s_id", nullable=false)
+    @JoinColumn(name="s_id", nullable=true)
     private Session session;
 
 

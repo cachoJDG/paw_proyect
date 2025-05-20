@@ -173,3 +173,7 @@ CREATE TABLE IF NOT EXISTS session_invitations (
                                                    u_id UUID REFERENCES user_accounts(u_id) on delete cascade ,
                                                    primary key (s_id, u_id)
 );
+
+-- 20 de mayo
+
+ALTER TABLE event_sport ALTER COLUMN s_id SET NOT NULL;
