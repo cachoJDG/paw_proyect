@@ -17,7 +17,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Repository
-@Transactional
 public class SessionDaoJpa implements SessionDao {
 
     @PersistenceContext

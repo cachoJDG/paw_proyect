@@ -18,7 +18,6 @@ import java.util.*;
 
 /// TODO en muchos casos yo hago em.find y estoy felizmente esperando que encuentre algo.
 /// no se si deberia chequear en todos por null y returnear null o tirar excepcion para service
-@Transactional
 @Repository
 public class EventsDaoJpa implements EventsDao {
 

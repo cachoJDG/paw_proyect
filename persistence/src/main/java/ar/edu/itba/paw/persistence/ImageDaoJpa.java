@@ -16,7 +16,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-@Transactional
 public class ImageDaoJpa implements ImageDao {
 
     @PersistenceContext

@@ -3,6 +3,7 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
+import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -12,6 +13,7 @@ import java.util.UUID;
 
 
 //TODO handle error?
+@Repository
 public class RequestDaoJpa implements RequestsDao {
     @PersistenceContext
     private EntityManager em;
