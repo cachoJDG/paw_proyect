@@ -6,7 +6,7 @@ import ar.edu.itba.paw.models.VerifyRequestModel;
 import ar.edu.itba.paw.models.profile.ProfileFootballStats;
 import ar.edu.itba.paw.models.profile.ProfileStats;
 import ar.edu.itba.paw.models.profile.ProfileTennisStats;
-import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
+//import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.springframework.stereotype.Repository;
 import javax.persistence.EntityManager;
@@ -179,15 +179,15 @@ public class UserDaoJpa implements UserDao {
     // Todo preguntar porque es muy rara la forma de hacerlo
     @Override
     public Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport) {
-        String view = SportsDatabaseHelper.forSport(sport).getProfileStatsTableName();
+//        String view = SportsDatabaseHelper.forSport(sport).getProfileStatsTableName();
 
         String sql;
         if (sport == Sports.FOOTBALL) {
             sql = "SELECT total_matches, win_rate, wins, defeats, goals, assists, yellow_cards, red_cards, minutes_played " +
-                    "FROM " + view + " WHERE u_id = :uid";
+                    "FROM " + "user_futbol_stats" + " WHERE u_id = :uid";
         } else { // TENNIS
             sql = "SELECT total_matches, win_rate, wins, defeats, aces, double_faults, total_games_won, total_games_lost, total_sets_won, total_sets_lost " +
-                    "FROM " + view + " WHERE u_id = :uid";
+                    "FROM " + "user_tennis_stats" + " WHERE u_id = :uid";
         }
 
         Query q = em.createNativeQuery(sql)

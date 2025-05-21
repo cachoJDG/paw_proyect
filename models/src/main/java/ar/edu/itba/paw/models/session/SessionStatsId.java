@@ -1,41 +1,45 @@
 package ar.edu.itba.paw.models.session;
 
 
+import ar.edu.itba.paw.models.User;
+
 import java.io.Serializable;
 import java.util.Objects;
-import java.util.UUID;
 
 /// [Baeldung composite keys guide](https://www.baeldung.com/jpa-composite-primary-keys)
 public class SessionStatsId implements Serializable {
-    private long sId;
-    private UUID uId;
+    private Session session;
+    private User user;
     SessionStatsId() {}
-    public SessionStatsId(final long sId, final UUID uId) {
-        this.sId = sId;
-        this.uId = uId;
+    public SessionStatsId(final Session session, final User user) {
+        this.session = session;
+        this.user = user;
+    }
+
+    public Session getSession() {
+        return session;
+    }
+
+    public void setSession(Session session) {
+        this.session = session;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof SessionStatsId that)) return false;
-        return getsId() == that.getsId() && getuId() == that.getuId();
+        return Objects.equals(getSession(), that.getSession()) && Objects.equals(getUser(), that.getUser());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getsId(), getuId());
-    }
-
-    public UUID getuId() {
-        return uId;
-    }
-    public void setuId(UUID uId) {
-        this.uId = uId;
-    }
-    public long getsId() {
-        return sId;
-    }
-    public void setsId(long sId) {
-        this.sId = sId;
+        return Objects.hash(getSession(), getUser());
     }
 }

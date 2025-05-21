@@ -1,48 +1,49 @@
 package ar.edu.itba.paw.models.event;
 
+import ar.edu.itba.paw.models.User;
+
 import java.io.Serializable;
 import java.util.Objects;
-import java.util.UUID;
 
 
 /// [Baeldung composite keys guide](https://www.baeldung.com/jpa-composite-primary-keys)
 public class EventStatId implements Serializable {
 
-    private long evId;
+    private Events event;
 
-    private UUID uId;
+    private User user;
 
     EventStatId() {}
 
-    public EventStatId(final long evId, final UUID userId) {
-        this.evId = evId;
-        this.uId = userId;
+    public EventStatId(final Events event, final User userId) {
+        this.event = event;
+        this.user = userId;
     }
 
-    public UUID getUId() {
-        return uId;
+    public User getUser() {
+        return user;
     }
 
-    public void setUId(UUID userId) {
-        this.uId= userId;
+    public void setUser(User user) {
+        this.user = user;
     }
 
-    public long getEvId() {
-        return evId;
+    public Events getEvent() {
+        return event;
     }
 
-    public void setEvId(long evId) {
-        this.evId = evId;
+    public void setEvent(Events event) {
+        this.event = event;
     }
 
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof EventStatId that)) return false;
-        return evId == that.evId && uId == that.uId;
+        return Objects.equals(getEvent(), that.getEvent()) && Objects.equals(getUser(), that.getUser());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(evId,uId);
+        return Objects.hash(getEvent(), getUser());
     }
 }

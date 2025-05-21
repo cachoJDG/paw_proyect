@@ -18,23 +18,19 @@ import java.util.UUID;
 public abstract class SessionStats {
 
 
-    @Id
-    @Column(name = "s_id")
-    private long sId;
 
-    @Id
-    @Column(name = "u_id", columnDefinition = "UUID")
-    private UUID uId;
 
 
     /// Insertable y updatable en false porque no se puede modificar
     /// es para que no tenga conflictos con los de arriba que tocan los mismos campos
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "u_id", insertable = false, updatable = false)
+    @Id
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "s_id", insertable = false, updatable = false)
+    @Id
     private Session session;
 
 
@@ -49,9 +45,8 @@ public abstract class SessionStats {
 
 
 
-    public SessionStats(long sId, UUID uId, int wins, int defeats, double winrate, int participations) {
-        this.sId = sId;
-        this.uId = uId;
+    public SessionStats(Session sId, User uId, int wins, int defeats, double winrate, int participations) {
+
         this.wins = wins;
         this.defeats = defeats;
         this.winrate = winrate;
@@ -60,13 +55,7 @@ public abstract class SessionStats {
 
     SessionStats() {}
 
-    public void setsId(long sId) {
-        this.sId = sId;
-    }
 
-    public void setuId(UUID uId) {
-        this.uId = uId;
-    }
 
     public void setWins(int wins) {
         this.wins = wins;
@@ -84,14 +73,7 @@ public abstract class SessionStats {
         this.participations = participations;
     }
 
-    public long getsId() {
-        return sId;
-    }
 
-
-    public UUID getuId() {
-        return uId;
-    }
 
     public int getWins() {
         return wins;
@@ -128,8 +110,7 @@ public abstract class SessionStats {
     @Override
     public String toString() {
         return "SessionStats{" +
-                "s_id=" + sId +
-                ", u_id=" + uId +
+
                 ", wins=" + wins +
                 ", defeats=" + defeats +
                 ", winrate=" + winrate +
@@ -139,15 +120,12 @@ public abstract class SessionStats {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
         if (!(o instanceof SessionStats that)) return false;
-
-        if(this.sId != that.sId) return false;
-        return this.uId.equals(that.uId);
+        return Objects.equals(getUser(), that.getUser()) && Objects.equals(getSession(), that.getSession());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(uId, sId);
+        return Objects.hash(getUser(), getSession());
     }
 }

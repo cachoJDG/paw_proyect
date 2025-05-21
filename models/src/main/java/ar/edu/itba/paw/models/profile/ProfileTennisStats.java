@@ -1,10 +1,13 @@
 package ar.edu.itba.paw.models.profile;
 
 
+import org.hibernate.annotations.Immutable;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
 
+@Immutable
 @Table(name = "user_tennis_stats")
 @Entity
 public class ProfileTennisStats extends ProfileStats {

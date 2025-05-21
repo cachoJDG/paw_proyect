@@ -1,11 +1,15 @@
 package ar.edu.itba.paw.models.session;
 
+import ar.edu.itba.paw.models.User;
+import org.hibernate.annotations.Immutable;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
 import java.util.UUID;
 
 @Entity
+@Immutable
 @Table(name = "sessiontennis_user_stats")
 public class SessionTennisStats extends SessionStats {
 
@@ -22,8 +26,8 @@ public class SessionTennisStats extends SessionStats {
     @Column(name = "double_faults")
     private int doubleFaults;
 
-    public SessionTennisStats(int gamesWon,int gamesLost,int setsWon, int setsLost, int aces, int doubleFaults,
-            long sId, UUID uId, int wins, int defeats, double winrate, int participations) {
+    public SessionTennisStats(int gamesWon, int gamesLost, int setsWon, int setsLost, int aces, int doubleFaults,
+                              Session sId, User uId, int wins, int defeats, double winrate, int participations) {
         super(sId, uId, wins, defeats, winrate, participations);
         this.gamesWon = gamesWon;
         this.gamesLost = gamesLost;

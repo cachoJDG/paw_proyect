@@ -13,33 +13,29 @@ import java.util.UUID;
 @IdClass(EventStatId.class)
 public abstract class EventStat {
 
-    @Id
-    @Column(name = "ev_id")
-    private long evId;
 
-    @Id
-    @Column(name = "u_id", columnDefinition = "UUID")
-    private UUID uId;
 
-    @MapsId("evId")
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ev_id", insertable = false, updatable = false)
+    @Id
     private Events event;
 
 
     /// Insertable y updatable en false porque no se puede modificar
     /// es para que no tenga conflictos con los de arriba que tocan los mismos campos
-    @MapsId("uId")
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "u_id", insertable = false, updatable = false)
+    @Id
     private User user;
 
     @Column(name = "team")
     private int team;
 
-    protected EventStat(long evId, UUID uId, int team) {
-        this.evId = evId;
-        this.uId = uId;
+    protected EventStat(Events evId, User uId, int team) {
+        this.user = uId;
+        this.event = evId;
         this.team = team;
     }
 
@@ -47,13 +43,6 @@ public abstract class EventStat {
 
     }
 
-    public void setEvId(long evId) {
-        this.evId = evId;
-    }
-
-    public void setuId(UUID uId) {
-        this.uId = uId;
-    }
 
     public void setTeam(int team) {
         this.team = team;
@@ -62,18 +51,12 @@ public abstract class EventStat {
     @Override
     public String toString() {
         return "EventStat{" +
-                "ev_id=" + evId +
-                ", u_id=" + uId +
+
                 ", team=" + team +
                 '}';
     }
 
-    public long getEvId() {
-        return evId;
-    }
-    public UUID getuId() {
-        return uId;
-    }
+
     public int getTeam() {
         return team;
     }
@@ -86,14 +69,22 @@ public abstract class EventStat {
         this.user = user;
     }
 
+    public Events getEvent() {
+        return event;
+    }
+
+    public void setEvent(Events event) {
+        this.event = event;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof EventStat eventStat)) return false;
-        return getEvId() == eventStat.getEvId() && Objects.equals(getuId(), eventStat.getuId());
+        return Objects.equals(getEvent(), eventStat.getEvent()) && Objects.equals(getUser(), eventStat.getUser());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getEvId(), getuId());
+        return Objects.hash(getEvent(), getUser());
     }
 }

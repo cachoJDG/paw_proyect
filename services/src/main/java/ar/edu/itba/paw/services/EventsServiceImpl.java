@@ -251,7 +251,7 @@ public class EventsServiceImpl implements EventsService {
         LOGGER.info("SAVING TENNIS STATS {}",stats);
         for (TennisEventStat s : stats){
             saveTennisPlayerStats(
-                    s.getEvId(), sessionId, s.getuId(),s.getAces(),s.getSet1GamesWon(),s.getSet2GamesWon(),
+                    s.getEvent().getEvId(), sessionId, s.getUser().getuId(),s.getAces(),s.getSet1GamesWon(),s.getSet2GamesWon(),
                     s.getSet3GamesWon(),s.getSet4GamesWon(),s.getSet5GamesWon(),s.getDoubleFaults(),s.getTeam()
             );
         }
@@ -409,7 +409,7 @@ public class EventsServiceImpl implements EventsService {
     public void saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam){
         LOGGER.info("Saving footbal stats for event {}, winning team: {}", eventId, winTeam);
         for (FootballEventStat stat : stats) {
-            saveFootballPlayerStats(stat.getEvId(), sessionId, stat.getuId(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed());
+            saveFootballPlayerStats(stat.getEvent().getEvId(), sessionId, stat.getUser().getuId(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed());
         }
         saveWinningTeam(eventId, winTeam);
         setAlreadyUploaded(eventId);

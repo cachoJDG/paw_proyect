@@ -5,6 +5,8 @@ import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.session.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +23,8 @@ public class SessionDaoJpa implements SessionDao {
 
     @PersistenceContext
     private EntityManager em;
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(SessionDaoJpa.class);
 
     @Override
     public Optional<Session> findSessionById(long sId) {
@@ -176,7 +180,7 @@ public class SessionDaoJpa implements SessionDao {
         // 2) Por cada stat, buscar al User y construir el DTO
         return statsList.stream()
                 .map(stat -> {
-                    User u = em.find(User.class, stat.getuId());
+                    User u = em.find(User.class, stat.getUser().getuId());
                     return new UserWithSessionStats<>(u, stat);
                 })
                 .collect(Collectors.toList());
@@ -278,7 +282,7 @@ public class SessionDaoJpa implements SessionDao {
                                                     int pageSize) {
         // 1) Construir SQL nativo para obtener sólo los IDs paginados
         StringBuilder idSql = new StringBuilder(
-                "SELECT DISTINCT ss.s_id " +
+                "SELECT DISTINCT ss.s_id, ss.group_name " +
                         "FROM sport_session ss "
         );
         if (startDate != null || endDate != null) {
@@ -336,8 +340,9 @@ public class SessionDaoJpa implements SessionDao {
             idQuery.setParameter(i + 1, params.get(i));
         }
 
+        LOGGER.error("ID SQL {}",idSql);
         @SuppressWarnings("unchecked")
-        List<Number> rawIds = (List<Number>) idQuery.getResultList();
+        List<Number> rawIds = idQuery.getResultList();
         if (rawIds.isEmpty()) {
             return Collections.emptyList();
         }

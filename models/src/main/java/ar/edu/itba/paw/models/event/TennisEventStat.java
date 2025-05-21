@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.models.event;
 
+import ar.edu.itba.paw.models.User;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -30,8 +32,11 @@ public class TennisEventStat extends EventStat {
 
 
     TennisEventStat(){}
-
     public TennisEventStat(long evId, UUID uId, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int aces, int doubleFaults, int team) {
+
+    }
+
+    public TennisEventStat(Events evId, User uId, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int aces, int doubleFaults, int team) {
 
         super(evId, uId, team);
         this.set1GamesWon = set1GamesWon;

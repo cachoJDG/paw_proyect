@@ -45,7 +45,12 @@ public class FootballEventStat extends EventStat {
     FootballEventStat() {
     }
 
-    public FootballEventStat(long evId, UUID uId, int goals, int assists, int team, String cardStatus, int minutesPlayed) {
+    @Deprecated
+    public FootballEventStat(long evId, UUID userId, int goals, int assists,int team, String cardStatus, int minutesPlayed) {
+
+    }
+
+    public FootballEventStat(Events evId, User uId, int goals, int assists, int team, String cardStatus, int minutesPlayed) {
 
         super(evId, uId, team);
         this.goals = goals;
@@ -73,8 +78,7 @@ public class FootballEventStat extends EventStat {
     @Override
     public String toString() {
         return "FootballEventStat{" +
-                "ev_id=" + super.getEvId() +
-                ", u_id=" + super.getuId() +
+
                 ", goals=" + goals +
                 ", assists=" + assists +
                 ", team=" + super.getTeam() +
