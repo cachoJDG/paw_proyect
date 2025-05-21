@@ -142,7 +142,7 @@ public class SessionDaoJpa implements SessionDao {
     // Helper genérico en la misma clase
     private <T extends SessionStats> List<T> getSessionStatsGeneric(long sessionId, Class<T> statsClass) {
         TypedQuery<T> q = em.createQuery(
-                "SELECT s FROM " + statsClass.getSimpleName() + " s WHERE s.sId = :sid",
+                "SELECT s FROM " + statsClass.getSimpleName() + " s WHERE s.session.sId = :sid",
                 statsClass
         );
         q.setParameter("sid", sessionId);
@@ -171,7 +171,7 @@ public class SessionDaoJpa implements SessionDao {
     ) {
         // 1) Traer los stats desde la vista mapeada como entidad JPA
         TypedQuery<T> q = em.createQuery(
-                "SELECT s FROM " + statsClass.getSimpleName() + " s WHERE s.sId = :sid",
+                "SELECT s FROM " + statsClass.getSimpleName() + " s WHERE s.session.sId = :sid",
                 statsClass
         );
         q.setParameter("sid", sessionId);
@@ -342,15 +342,17 @@ public class SessionDaoJpa implements SessionDao {
 
 
         @SuppressWarnings("unchecked")
-        List<Number> rawIds = idQuery.getResultList();
-        if (rawIds.isEmpty()) {
+        List<Object[]> rawResults = idQuery.getResultList();
+        if (rawResults.isEmpty()) {
             return Collections.emptyList();
         }
 
-        // 2) Convertir a Long y cargar entidades con JPQL
-        List<Long> ids = rawIds.stream()
-                .map(Number::longValue)
+// 2) Extract session IDs (first column) from results
+        List<Long> ids = rawResults.stream()
+                .map(row -> ((Number)row[0]).longValue())
                 .collect(Collectors.toList());
+
+
         TypedQuery<Session> sessionQ = em.createQuery(
                 "FROM Session s WHERE s.sId IN :ids ORDER BY s.groupName", Session.class
         );

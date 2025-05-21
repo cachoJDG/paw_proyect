@@ -130,7 +130,7 @@ public class Session {
     public int getCurrentPlayers()       { return participants.size(); }
     public Set<User> getParticipants()   { return participants; }
     public String getGroupName()         { return groupName; }
-    public boolean isPrivate()           { return isPrivate; }
+    public boolean getIsPrivate()           { return isPrivate; }
 
     public void setCurrentPlayers(int currentPlayers) {
         this.currentPlayers = currentPlayers;

@@ -234,6 +234,9 @@ public class User {
     }
 
     public long getImageId() {
+        if(profileImg == null) {
+            return 0;
+        }
         return profileImg.getImageId();
     }
 

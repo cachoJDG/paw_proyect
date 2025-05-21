@@ -87,7 +87,7 @@ public class EventsController {
             mav.addObject("s_name", s.getSession().getGroupName());
             mav.addObject("isSessionFull", s.getSession().getCurrentPlayers() == s.getSession().getMaxPlayers());
             mav.addObject("s_sport",       s.getSession().getSport().toString());
-            mav.addObject("s_isPrivate",s.getSession().isPrivate());
+            mav.addObject("s_isPrivate",s.getSession().getIsPrivate());
             mav.addObject("creatorEmail", s.getCreator().getMail());
             mav.addObject("s_userWithStats", sessionService.getSessionStatsWithUser(sessionId));
         mav.addObject("invitations", requestService.getRequests(sessionId));
