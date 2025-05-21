@@ -24,8 +24,6 @@ import java.util.UUID;
 @Controller
 public class LoginController {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(LoginController.class);
-
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
 

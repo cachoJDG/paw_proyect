@@ -50,7 +50,7 @@
                         <div class="uk-margin-medium-top uk-text-center">
                             <div class="uk-child-width-1-2@s uk-grid-small uk-grid">
                                 <div>
-                                    <a href="${pageContext.request.contextPath}/login"
+                                    <a href="${pageContext.request.contextPath}/session"
                                         class="uk-button uk-width-1-1 uk-button-default text-primary-color">
                                         <spring:message code="verification.home" />
                                     </a>
