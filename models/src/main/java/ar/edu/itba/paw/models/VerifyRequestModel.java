@@ -4,6 +4,7 @@ import javax.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Objects;
 import java.util.UUID;
 
 
@@ -15,8 +16,10 @@ public class VerifyRequestModel {
     @Column(name = "verification_code", columnDefinition = "UUID", updatable = false, nullable = false)
     private UUID requestId;
 
-    @Column(name = "u_id", columnDefinition = "UUID", updatable = false, nullable = false)
-    private UUID userId;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "u_id")
+    private User user;
 
     @Column(name = "expires_at", nullable = false)
     private LocalDateTime expirationDate;
@@ -25,14 +28,14 @@ public class VerifyRequestModel {
     private String expirationDateOld;
 
     @Deprecated
-    public VerifyRequestModel(UUID requestId, UUID userId, String expirationDate) {
+    public VerifyRequestModel(UUID requestId, User userId, String expirationDate) {
         this.requestId = requestId;
-        this.userId = userId;
+        this.user = userId;
         this.expirationDateOld = expirationDate;
     }
 
-    public VerifyRequestModel(UUID userId, LocalDateTime expirationDate) {
-        this.userId = userId;
+    public VerifyRequestModel(User userId, LocalDateTime expirationDate) {
+        this.user = userId;
         this.expirationDate = expirationDate;
     }
 
@@ -44,7 +47,7 @@ public class VerifyRequestModel {
         }
     }
 
-    VerifyRequestModel(){
+    public VerifyRequestModel(){
         // Just for Hibernate, we love you!
     }
 
@@ -52,8 +55,27 @@ public class VerifyRequestModel {
         return requestId;
     }
 
-    public UUID getUserId() {
-        return userId;
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public void setRequestId(UUID requestId) {
+        this.requestId = requestId;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof VerifyRequestModel that)) return false;
+        return Objects.equals(getRequestId(), that.getRequestId());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(getRequestId());
     }
 
     @Deprecated

@@ -178,7 +178,7 @@ public class UserServiceImpl implements UserService {
             throw new InvalidRequestId("Invalid Request Id");
         }
         return userDao.getVerificationRequest(requestId)
-                .map(VerifyRequestModel::getUserId)
+                .map((verifyRequestModel -> verifyRequestModel.getUser().getuId()))
                 .flatMap(userDao::findById).orElseThrow(() -> new UserNotFoundException(requestId.toString()));
     }
 

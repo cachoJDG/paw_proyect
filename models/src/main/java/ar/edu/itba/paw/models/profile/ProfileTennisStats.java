@@ -16,13 +16,13 @@ public class ProfileTennisStats extends ProfileStats {
     private  int aces;
     @Column(name = "double_faults")
     private  int doubleFaults;
-    @Column(name = "games_won")
-    private  int gamesWon;
-    @Column(name = "games_lost")
-    private  int gamesLost;
-    @Column(name = "sets_won")
-    private  int setsWon;
-    @Column(name = "sets_lost")
+    @Column(name = "total_games_won")
+    private int gamesWon;
+    @Column(name = "total_games_lost")
+    private int gamesLost;
+    @Column(name = "total_sets_won")
+    private int setsWon;
+    @Column(name = "total_sets_lost")
     private int setsLost;
 
     ProfileTennisStats(){}

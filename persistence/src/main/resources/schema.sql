@@ -130,8 +130,8 @@ SELECT
     ets.u_id,
     SUM(COALESCE(ets.set_1_games_won, 0) + COALESCE(ets.set_2_games_won, 0) + COALESCE(ets.set_3_games_won, 0) + COALESCE(ets.set_4_games_won, 0) + COALESCE(ets.set_5_games_won, 0)) AS total_games_won,
     SUM(COALESCE(opp.set_1_games_won, 0) + COALESCE(opp.set_2_games_won, 0) + COALESCE(opp.set_3_games_won, 0) + COALESCE(opp.set_4_games_won, 0) + COALESCE(opp.set_5_games_won, 0)) AS total_games_lost,
-    SUM(ets.aces) AS total_aces,
-    SUM(ets.double_faults) AS total_double_faults,
+    SUM(ets.aces) AS aces,
+    SUM(ets.double_faults) AS double_faults,
     COUNT(CASE WHEN ets.team != 0 THEN 1 ELSE 0 END) AS total_matches,
     SUM(
             (COALESCE(ets.set_1_games_won, -1) > COALESCE(opp.set_1_games_won, -1))::int +

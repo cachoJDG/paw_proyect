@@ -79,6 +79,8 @@ public class User {
     @JoinColumn(name = "image_id")
     private Image profileImg;
 
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private Set<VerifyRequestModel> verifyRequestModel;
 
     // TODO preguntar si es correcto hacer esto
     @ManyToMany
@@ -181,6 +183,14 @@ public class User {
 
     public void setuId(UUID uId) {
         this.uId = uId;
+    }
+
+    public Set<VerifyRequestModel> getVerifyRequestModel() {
+        return verifyRequestModel;
+    }
+
+    public void setVerifyRequestModel(Set<VerifyRequestModel> verifyRequestModel) {
+        this.verifyRequestModel = verifyRequestModel;
     }
 
     public ProfileFootballStats getFootballStats() {

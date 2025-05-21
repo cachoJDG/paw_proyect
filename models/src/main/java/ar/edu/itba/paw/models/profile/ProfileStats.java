@@ -3,19 +3,18 @@ package ar.edu.itba.paw.models.profile;
 import ar.edu.itba.paw.models.User;
 
 import javax.persistence.*;
+import java.io.Serializable;
 import java.util.Objects;
-import java.util.UUID;
 
 @MappedSuperclass
-public class ProfileStats {
+/// DESDE CUANDO ES SERIALIZABLE???
+public class ProfileStats implements Serializable {
 
 
     @JoinColumn(name = "u_id",insertable = false, updatable = false)
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    private User user;
-
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
     @Id
-    private UUID userId;
+    private User user;
 
     @Column(name = "total_matches")
     private  int totalMatches;
@@ -53,13 +52,6 @@ public class ProfileStats {
         return winRate;
     }
 
-    public UUID getUserId() {
-        return userId;
-    }
-
-    public void setUserId(UUID userId) {
-        this.userId = userId;
-    }
 
     public void setTotalMatches(int totalMatches) {
         this.totalMatches = totalMatches;
@@ -77,14 +69,22 @@ public class ProfileStats {
         this.losses = losses;
     }
 
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof ProfileStats that)) return false;
-        return Objects.equals(getUserId(), that.getUserId());
+        return Objects.equals(getUser(), that.getUser());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hashCode(getUserId());
+        return Objects.hashCode(getUser());
     }
 }

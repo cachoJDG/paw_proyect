@@ -37,13 +37,13 @@ public class UserDaoJpa implements UserDao {
     @Override
     public VerifyRequestModel createVerificationRequest(UUID userId) {
         // Eliminar solicitudes previas
-        em.createQuery("DELETE FROM VerifyRequestModel v WHERE v.userId = :uid")
+        em.createQuery("DELETE FROM VerifyRequestModel v WHERE v.user.uId = :uid")
                 .setParameter("uid", userId)
                 .executeUpdate();
 
         // Crear nueva entidad y persistirla
         LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(10);
-        VerifyRequestModel req = new VerifyRequestModel(userId, expiresAt);
+        VerifyRequestModel req = new VerifyRequestModel(em.find(User.class,userId), expiresAt);
         em.persist(req);
         return req;
     }
@@ -151,9 +151,7 @@ public class UserDaoJpa implements UserDao {
         if (maybeReq.isEmpty()) {
             return false;
         }
-        UUID userId = maybeReq.get().getUserId();
-
-        User user = em.find(User.class, userId);
+        User user = maybeReq.get().getUser();
         if (user == null) {
             return false;
         }

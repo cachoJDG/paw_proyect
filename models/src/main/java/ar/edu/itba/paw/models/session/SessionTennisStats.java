@@ -10,7 +10,7 @@ import java.util.UUID;
 
 @Entity
 @Immutable
-@Table(name = "sessiontennis_user_stats")
+@Table(name = "sessionTennis_user_stats")
 public class SessionTennisStats extends SessionStats {
 
     @Column(name = "games_won")

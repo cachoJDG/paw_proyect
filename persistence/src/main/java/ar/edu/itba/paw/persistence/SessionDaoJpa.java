@@ -340,7 +340,7 @@ public class SessionDaoJpa implements SessionDao {
             idQuery.setParameter(i + 1, params.get(i));
         }
 
-        LOGGER.error("ID SQL {}",idSql);
+
         @SuppressWarnings("unchecked")
         List<Number> rawIds = idQuery.getResultList();
         if (rawIds.isEmpty()) {
