@@ -91,8 +91,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void verifyUser(final UUID requestId) {
-
+    public User verifyUser(final UUID requestId) {
         LOGGER.info("Verifying user with request: {}", requestId);
 
         VerifyRequestModel request = userDao.getVerificationRequest(requestId)
@@ -104,6 +103,8 @@ public class UserServiceImpl implements UserService {
         }
         userDao.verifyUser(requestId);
         userDao.deleteVerificationRequest(requestId);
+        return userDao.findById(request.getUserId())
+                .orElseThrow(() -> new UserNotFoundException(request.getUserId().toString()));
     }
 
     @Override
