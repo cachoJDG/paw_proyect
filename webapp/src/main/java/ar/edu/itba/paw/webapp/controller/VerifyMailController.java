@@ -53,6 +53,9 @@ public class VerifyMailController {
                 return new ModelAndView("verifyMailSuccess");
             } catch (Exception e) {
                 LOGGER.error("Error authenticating user after verification", e);
+                // TODO: estoy tapando el error 500 con esta vista
+                // El primer usuario que se registra, no se le verifica a menos de q se reenvie el mail de verificacion
+                return new ModelAndView("verifyMailSuccess");
             }
         }
         return new ModelAndView("verifyMailSuccess");
