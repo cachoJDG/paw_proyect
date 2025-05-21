@@ -4,11 +4,9 @@ import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.PawUserDetailsService;
 import ar.edu.itba.paw.webapp.form.user.PasswordForm;
-import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -44,21 +42,23 @@ public class VerifyMailController {
     @RequestMapping(value = "/email/{requestId}")
     public ModelAndView verifyEmail(@PathVariable UUID requestId) {
         User user = userService.verifyUser(requestId);
+        ModelAndView mav = new ModelAndView("verifyMailSuccess");
+
         if (user != null) {
             try {
                 var userDetails = userDetailsService.loadUserByUsername(user.getMail());
                 Authentication authentication = new UsernamePasswordAuthenticationToken(
                         userDetails, user.getPassword(), userDetails.getAuthorities());
                 SecurityContextHolder.getContext().setAuthentication(authentication);
-                return new ModelAndView("verifyMailSuccess");
             } catch (Exception e) {
                 LOGGER.error("Error authenticating user after verification", e);
-                // TODO: estoy tapando el error 500 con esta vista
-                // El primer usuario que se registra, no se le verifica a menos de q se reenvie el mail de verificacion
-                return new ModelAndView("verifyMailSuccess");
             }
+            mav.addObject("message", "Your account has been verified. You can now log in.");
+        } else {
+            mav.addObject("message",
+                    "Invalid verification link. Please try again or request a new verification email.");
         }
-        return new ModelAndView("verifyMailSuccess");
+        return mav;
     }
 
     @RequestMapping(value = "/email/send", method = RequestMethod.POST)
