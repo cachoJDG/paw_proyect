@@ -79,7 +79,7 @@
             <c:url value='/session/${sessionId}/exit' var="exitGroupPath"/>
             <form:form action="${exitGroupPath}" method="post" class="group-form">
                 <button type="submit" class="group-btn">
-                    <spring:message code="group.exit"/>
+                    <spring:message code="group.leave"/>
                 </button>
             </form:form>
         </c:when>
