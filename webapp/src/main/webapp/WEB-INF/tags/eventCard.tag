@@ -70,7 +70,7 @@
     </div>
     <div class="event-card-header">
         <h2>
-            <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
+            <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd'T'HH:mm" var="parsedDate" type="both"/>
             <fmt:formatDate value="${parsedDate}" type="date" dateStyle="long"/></h2>
         <div class="event-card-actions">
             <c:choose>
@@ -225,7 +225,7 @@
 
     <div class="event-details">
         <p><strong>🕒</strong>
-            <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
+            <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd'T'HH:mm" var="parsedDate" type="both"/>
             <fmt:formatDate value="${parsedDate}" type="time" timeStyle="short"/>
         </p>
         <p><strong>📍</strong> <c:out value="${event.location}"/></p>

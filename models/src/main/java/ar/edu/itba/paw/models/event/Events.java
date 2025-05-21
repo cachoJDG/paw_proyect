@@ -37,10 +37,6 @@ public class Events {
     private Set<TennisEventStat> tennisEventStats;
 
 
-    @Deprecated
-    private long sId;
-
-
     @Column(name = "scheduled_at", nullable = false)
     private LocalDateTime scheduledAt;
 
@@ -96,9 +92,6 @@ public class Events {
     public long getEvId() {
         return evId;
     }
-    public long getsId() {
-        return sId;
-    }
     public LocalDateTime getScheduledAt() {
         return scheduledAt;
     }
@@ -127,10 +120,6 @@ public class Events {
 
     public void setEvId(long evId) {
         this.evId = evId;
-    }
-
-    public void setsId(long sId) {
-        this.sId = sId;
     }
 
     public void setScheduledAt(LocalDateTime scheduledAt) {
@@ -175,8 +164,8 @@ public class Events {
 
     }
 
-    public Events(long sId, LocalDateTime scheduledAt, String location, int maxParticipants, int winTeam, boolean finished, boolean alreadyUploaded, boolean invalid) {
-        this.sId = sId;
+    public Events(Session sId, LocalDateTime scheduledAt, String location, int maxParticipants, int winTeam, boolean finished, boolean alreadyUploaded, boolean invalid) {
+        this.session = sId;
         this.scheduledAt = scheduledAt;
         this.location = location;
         this.maxParticipants = maxParticipants;
@@ -188,25 +177,12 @@ public class Events {
     }
 
 
-    @Deprecated
-    public Events(long evId, long sId, LocalDateTime scheduledAt, Long location, int maxParticipants, int winTeam, Long participants, boolean finished, boolean alreadyUploaded, boolean invalid) {
-        this.evId = evId;
-        this.sId = sId;
-        this.scheduledAt = scheduledAt;
-
-        this.maxParticipants = maxParticipants;
-        this.winTeam = winTeam;
-
-        this.finished = finished;
-        this.invalid = invalid;
-        this.alreadyUploaded = alreadyUploaded;
-    }
 
     @Override
     public String toString() {
         return "Events{" +
                 "ev_id=" + evId +
-                ", s_id=" + sId +
+                ", s_id=" + session +
                 ", scheduled_at='" + scheduledAt + '\'' +
                 ", location='" + location + '\'' +
                 ", max_participants=" + maxParticipants +

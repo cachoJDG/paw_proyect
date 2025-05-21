@@ -27,7 +27,8 @@ public class EventsDaoJpa implements EventsDao {
 
     @Override
     public Optional<Events> createEvents(Long sessionId, LocalDateTime eventDate, String eventLocation, int maxAttendees, int winner, Long participants) {
-        Events e = new Events(sessionId, eventDate, eventLocation, maxAttendees, winner,false,false,false);
+        Session session = em.find(Session.class, sessionId);
+        Events e = new Events(session, eventDate, eventLocation, maxAttendees, winner,false,false,false);
         em.persist(e);
         return Optional.of(e);
     }

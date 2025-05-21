@@ -116,10 +116,9 @@ public class EventsServiceImpl implements EventsService {
                 LOGGER.error("Failed to send created event email to user: {}.", competitorEmail);
             }
         }
-        /// TODO LONG Events e = eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner, 0L).orElseThrow();
-       // addUserToEvent(e.getEvId(),sessionId,creator);
-       // return e;
-        return null;
+        Events e = eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, 0, 0L).orElseThrow();
+        addUserToEvent(e.getEvId(),sessionId,creator);
+        return e;
     }
 
     @Override
