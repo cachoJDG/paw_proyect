@@ -122,6 +122,11 @@ public class User {
     public User(String email, UUID id, String s, String email1, Object o, String en, long l, boolean b, boolean b1) {
     }
 
+    /// TODO ojo capaz no anda
+    public User(UUID userId) {
+        this.uId = userId;
+    }
+
     // Esto se deberia correr antes de guardarlo en la database
     @PrePersist
     private void generateUuid() {

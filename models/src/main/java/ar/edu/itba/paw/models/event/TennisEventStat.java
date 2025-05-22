@@ -34,6 +34,18 @@ public class TennisEventStat extends EventStat {
     TennisEventStat(){}
     public TennisEventStat(long evId, UUID uId, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int aces, int doubleFaults, int team) {
 
+        this(
+                new Events(evId),
+                new User(uId),
+                set1GamesWon,
+                set2GamesWon,
+                set3GamesWon,
+                set4GamesWon,
+                set5GamesWon,
+                aces,
+                doubleFaults,
+                team
+        );
     }
 
     public TennisEventStat(Events evId, User uId, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int aces, int doubleFaults, int team) {

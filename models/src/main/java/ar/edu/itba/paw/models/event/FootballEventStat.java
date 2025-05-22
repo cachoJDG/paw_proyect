@@ -24,6 +24,17 @@ public class FootballEventStat extends EventStat {
     @Column(name = "minutes_played")
     private int minutesPlayed;
 
+    public FootballEventStat(long eventId, UUID userId, Integer goals, Integer assists, Integer team, String cardStatus, Integer minutesPlayed) {
+        this(
+                new Events(eventId),
+                new User(userId),
+                goals,
+                assists,
+                team,
+                cardStatus,
+                minutesPlayed
+        );
+    }
 
 
     public void setGoals(int goals) {
@@ -45,10 +56,6 @@ public class FootballEventStat extends EventStat {
     FootballEventStat() {
     }
 
-    @Deprecated
-    public FootballEventStat(long evId, UUID userId, int goals, int assists,int team, String cardStatus, int minutesPlayed) {
-
-    }
 
     public FootballEventStat(Events evId, User uId, int goals, int assists, int team, String cardStatus, int minutesPlayed) {
 

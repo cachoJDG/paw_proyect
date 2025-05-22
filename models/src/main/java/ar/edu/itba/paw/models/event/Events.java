@@ -69,6 +69,11 @@ public class Events {
     @Transient
     private Set<User> participants = new HashSet<>();
 
+    /// TODO ojo capaz no anda
+    public Events(long eventId) {
+        this.evId = eventId;
+    }
+
     public Set<User> getParticipants() {
         Set<User> users = new HashSet<>();
         if (footballEventStats != null) {
