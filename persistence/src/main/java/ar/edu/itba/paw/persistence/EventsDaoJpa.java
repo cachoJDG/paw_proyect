@@ -114,6 +114,7 @@ public class EventsDaoJpa implements EventsDao {
 
     /// esto es capaz bastante inteligente. no se si es malo para performance o algo asi
     /// pero con esta tecnica yo puedo bastante felizmente hacer cosas genericas con herencia
+    /// TODO USAR LA ABSTRACTA
     private <T extends EventStat> void saveTeamsGeneric(
             long eventId,
             Map<Integer, List<UUID>> teams,

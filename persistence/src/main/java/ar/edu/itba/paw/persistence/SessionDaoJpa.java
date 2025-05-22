@@ -403,6 +403,7 @@ public class SessionDaoJpa implements SessionDao {
     }
 
     // Todo preguntar como hago para sacar la cuenta de las filtradas, mirar la query normal
+    //TODO usar native query para contar los resultados
     @Override
     public int countFilteredSessions(String location,
                                      String groupName,

@@ -8,7 +8,7 @@ import javax.persistence.Entity;
 import javax.persistence.Table;
 
 @Immutable
-@Table(name = "user_futbol_stats")
+@Table(name = "user_futbol_stats") //Puede ser SUBSELECT (select * from user_futbol_stats)
 @Entity
 public class ProfileFootballStats extends ProfileStats {
 
@@ -24,7 +24,7 @@ public class ProfileFootballStats extends ProfileStats {
     @Column(name = "minutes_played")
     private  int minutesPlayed;
 
-    ProfileFootballStats() {
+    public  ProfileFootballStats() {
 
     }
 

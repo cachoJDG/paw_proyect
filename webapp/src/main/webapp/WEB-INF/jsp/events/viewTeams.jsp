@@ -37,11 +37,11 @@
             <div class="uk-flex uk-flex-middle uk-flex-between">
                 <h3 class="uk-card-title uk-margin-remove text-primary-color">
                     <span uk-icon="calendar" class="uk-margin-small-right"></span>
-                    <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
+                    <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd'T'HH:mm" var="parsedDate" type="both"/>
                     <fmt:formatDate value="${parsedDate}" type="both" dateStyle="long" timeStyle="short"/>
                 </h3>
                 <span class="uk-badge accent-bg-color on-primary-color">
-                    <c:out value="${event.participants}"/>/<c:out value="${event.maxParticipants}"/>
+                    <c:out value="${event.participantsCount}"/>/<c:out value="${event.maxParticipants}"/>
                 </span>
             </div>
         </div>

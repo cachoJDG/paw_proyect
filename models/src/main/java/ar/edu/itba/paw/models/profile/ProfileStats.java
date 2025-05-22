@@ -6,9 +6,10 @@ import javax.persistence.*;
 import java.io.Serializable;
 import java.util.Objects;
 
-@MappedSuperclass
+/// TODO PODEMOS USAR ENTYTY E INHERITANCE COMO EVNET STAT
+@MappedSuperclass //Se
 /// DESDE CUANDO ES SERIALIZABLE???
-public class ProfileStats implements Serializable {
+public abstract class ProfileStats  implements Serializable {
 
 
     @JoinColumn(name = "u_id",insertable = false, updatable = false)
