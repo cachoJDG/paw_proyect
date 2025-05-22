@@ -5,6 +5,8 @@ import ar.edu.itba.paw.models.Location;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.event.Events;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import javax.persistence.*;
 import java.time.LocalDate;
@@ -79,10 +81,15 @@ public class Session {
     @OneToMany(orphanRemoval = true, mappedBy = "session", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private Set<Events> events;
 
-    @OneToMany(orphanRemoval = true,mappedBy = "session", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
+
+    /// OrpahnRemoval = true hace que hibernate
+    /// marque a la tabla hija (session_football_stats o session_tennis_stats)
+    /// y que las intente borrar si su padre (session) deja de existir. esto explota xq son vistas y si intento
+    /// escribirles explota
+    @OneToMany(orphanRemoval = false,mappedBy = "session", fetch = FetchType.LAZY,cascade = CascadeType.DETACH)
     private Set<SessionFootballStats> sessionFootballStats;
 
-    @OneToMany(orphanRemoval = true,mappedBy = "session", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
+    @OneToMany(orphanRemoval = false,mappedBy = "session", fetch = FetchType.LAZY,cascade = CascadeType.DETACH)
     private Set<SessionTennisStats> sessionTennisStats;
 
     Session() { }
