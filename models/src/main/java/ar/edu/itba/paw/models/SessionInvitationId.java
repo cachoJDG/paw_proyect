@@ -1,47 +1,47 @@
 package ar.edu.itba.paw.models;
 
+import ar.edu.itba.paw.models.session.Session;
+
 import java.io.Serializable;
 import java.util.Objects;
-import java.util.UUID;
 
 public class SessionInvitationId implements Serializable {
 
-    private long sId;
-    private UUID uId;
+    private Session session;
+    private User user;
 
     public SessionInvitationId() {
     }
 
-    public SessionInvitationId(long sId, UUID uId) {
-        this.sId = sId;
-        this.uId = uId;
+    public SessionInvitationId(Session session, User user) {
+        this.session = session;
+        this.user = user;
     }
 
-    public long getsId() {
-        return sId;
+    public Session getSession() {
+        return session;
     }
 
-    public void setsId(long sId) {
-        this.sId = sId;
+    public void setSession(Session session) {
+        this.session = session;
     }
 
-    public UUID getuId() {
-        return uId;
+    public User getUser() {
+        return user;
     }
 
-    public void setuId(UUID uId) {
-        this.uId = uId;
+    public void setUser(User user) {
+        this.user = user;
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
         if (!(o instanceof SessionInvitationId that)) return false;
-        return sId == that.sId && Objects.equals(uId, that.uId);
+        return Objects.equals(getSession(), that.getSession()) && Objects.equals(getUser(), that.getUser());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(sId, uId);
+        return Objects.hash(getSession(), getUser());
     }
 }

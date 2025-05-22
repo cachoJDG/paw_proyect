@@ -60,12 +60,14 @@ public class RequestDaoJpa implements RequestsDao {
     @Override
     public boolean createInvitation(long sessionId, UUID userId) {
         // Primero eliminamos cualquier invitación existente
-        SessionInvitation existingInvitation = em.find(SessionInvitation.class, new SessionInvitationId(sessionId, userId));
+        Session s = em.find(Session.class, sessionId);
+        User u = em.find(User.class, userId);
+        SessionInvitation existingInvitation = em.find(SessionInvitation.class, new SessionInvitationId(s, u));
         if (existingInvitation != null) {
             em.remove(existingInvitation);
         }
         // Luego creamos la nueva invitación
-        SessionInvitation invitation = new SessionInvitation(sessionId, userId);
+        SessionInvitation invitation = new SessionInvitation(s,u);
         em.persist(invitation);
         return true;
     }
@@ -73,7 +75,9 @@ public class RequestDaoJpa implements RequestsDao {
     @Override
     public boolean acceptInvitation(long sessionId, UUID userId) {
         // Buscamos la invitación usando la clave compuesta
-        SessionInvitation invitation = em.find(SessionInvitation.class, new SessionInvitationId(sessionId, userId));
+        Session s = em.find(Session.class, sessionId);
+        User u = em.find(User.class, userId);
+        SessionInvitation invitation = em.find(SessionInvitation.class, new SessionInvitationId(s,u));
 
         if (invitation != null) {
             em.remove(invitation);
@@ -86,7 +90,9 @@ public class RequestDaoJpa implements RequestsDao {
     //TODO es igual al de arriba pero es cierto que representan cosas diferentes.
     @Override
     public boolean deleteInvitation(long sessionId, UUID userId) {
-        SessionInvitation invitation = em.find(SessionInvitation.class, new SessionInvitationId(sessionId, userId));
+        Session s = em.find(Session.class, sessionId);
+        User u = em.find(User.class, userId);
+        SessionInvitation invitation = em.find(SessionInvitation.class, new SessionInvitationId(s,u));
 
         if (invitation != null) {
             em.remove(invitation);
