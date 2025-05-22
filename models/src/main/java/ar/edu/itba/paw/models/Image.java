@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.models;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -11,6 +8,8 @@ import java.util.Objects;
 @Table(name = "images")
 public class Image {
     @Id
+    @SequenceGenerator(name = "images_seq_gen", sequenceName = "images_image_id_seq", allocationSize = 1)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "images_seq_gen")
     @Column(name = "image_id")
     private long imageId;
 

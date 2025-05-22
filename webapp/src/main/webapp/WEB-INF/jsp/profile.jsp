@@ -51,7 +51,7 @@
             <div class="profile-image-container">
                 <div id="profile-avatar" class="profile-avatar">
                     <c:choose>
-                        <c:when test="${user.imageId > 0}">
+                        <c:when test="${user.profileImg != null}">
                             <img src="${pageContext.request.contextPath}/images/users/${user.uId}"
                                  alt="Profile Image" class="profile-image" />
                             <div class="profile-initial" style="display: none;"></div>

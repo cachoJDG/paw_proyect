@@ -40,17 +40,17 @@ public class ImageDaoJpa implements ImageDao {
 
         Image img = toImageEntity(file);
         em.persist(img);
-        user.setImageId(img.getImageId());
+        user.setProfileImg(img);
         return true;
     }
 
     @Override
     public Optional<byte[]> getProfileImage(UUID userId) {
         User user = em.find(User.class, userId);
-        if (user == null || user.getImageId() == 0) {
+        if (user == null || user.getProfileImg() == null) {
             return Optional.empty();
         }
-        Image img = em.find(Image.class, user.getImageId());
+        Image img = user.getProfileImg();
         return img != null
                 ? Optional.of(img.getContent())
                 : Optional.empty();
@@ -86,18 +86,17 @@ public class ImageDaoJpa implements ImageDao {
 
         Image img = toImageEntity(file);
         em.persist(img);
-
-        user.setImageId(img.getImageId());
+        user.setProfileImg(img);
         return true;
     }
 
     @Override
     public Optional<byte[]> getUserImage(UUID userId) {
         User user = em.find(User.class, userId);
-        if (user == null || user.getImageId() == 0) {
+        if (user == null || user.getProfileImg() == null) {
             return Optional.empty();
         }
-        Image img = em.find(Image.class, user.getImageId());
+        Image img = user.getProfileImg();
         return img != null
                 ? Optional.of(img.getContent())
                 : Optional.empty();

@@ -162,9 +162,7 @@ public class User {
         isGuest = guest;
     }
 
-    public void setImageId(long imageId) {
-        profileImg.setImageId(imageId);
-    }
+
 
     public void setLastName(String lastName) {
         this.lastName = lastName;
@@ -236,13 +234,6 @@ public class User {
 
     public String getuLanguage() {
         return uLanguage;
-    }
-
-    public long getImageId() {
-        if(profileImg == null) {
-            return 0;
-        }
-        return profileImg.getImageId();
     }
 
     public boolean isGuest() {
