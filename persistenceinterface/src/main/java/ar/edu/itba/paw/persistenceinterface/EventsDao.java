@@ -52,7 +52,7 @@ public interface EventsDao {
 
     List<UserWithEventStats<? extends EventStat>> getEventUsersWithStats(long eventId, Sports sports);
 
-    List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId);
+    List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId,long sessionId);
 
 
     void saveFootballPlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);

@@ -63,7 +63,9 @@ public class EventsDaoJpa implements EventsDao {
 
     @Override
     public boolean isInEvent(long eventId, UUID userId, Sports sports) {
-        return em.contains(em.find(Events.class, eventId));
+
+        Events e = em.find(Events.class, eventId);
+       return e.getParticipants().contains(em.find(User.class, userId));
     }
 
     @Override
@@ -185,8 +187,8 @@ public class EventsDaoJpa implements EventsDao {
     }
 
     @Override
-    public List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId) {
-        Session s = em.find(Session.class, eventId);
+    public List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId,long sessionId) {
+        Session s = em.find(Session.class, sessionId);
         return s.getSessionFootballStats().stream().toList();
     }
 
