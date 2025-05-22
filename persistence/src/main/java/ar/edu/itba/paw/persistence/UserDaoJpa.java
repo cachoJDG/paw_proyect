@@ -67,7 +67,8 @@ public class UserDaoJpa implements UserDao {
         if (findByEmail(email).isPresent()) {
             return Optional.empty();
         }
-        User user = new User(email, "", email, null, "en");
+// Fix the parameter order to match the constructor
+        User user = new User(email, "", "en", null, null);
         em.persist(user);
         return Optional.of(user);
     }
