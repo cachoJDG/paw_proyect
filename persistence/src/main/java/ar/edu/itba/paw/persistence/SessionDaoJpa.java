@@ -418,11 +418,11 @@ public class SessionDaoJpa implements SessionDao {
         jpql.append(" LEFT JOIN s.participants p");
         List<String> where = new ArrayList<>();
         Map<String, Object> params = new HashMap<>();
-        if (location != null) { where.add("s.location = :loc"); params.put("loc", Location.valueOf(location.toUpperCase())); }
+        if (location != null && !location.isEmpty()) { where.add("s.location = :loc"); params.put("loc", Location.fromDisplayName(location).getDisplayName()); }
         if (groupName != null) { where.add("LOWER(s.groupName) LIKE :gn"); params.put("gn", "%" + groupName.toLowerCase() + "%"); }
         if (loggedUserId != null && myGroup) { where.add("s.creator.uId = :uid"); params.put("uid", loggedUserId); }
         if (loggedUserId != null && joinedGroup) { where.add("p.uId = :uid"); params.put("uid", loggedUserId); }
-        if (sport != null)       { where.add("s.sport = :sp"); params.put("sp", Sports.valueOf(sport.toUpperCase())); }
+        if (sport != null && !sport.isEmpty())       { where.add("s.sport = :sp"); params.put("sp", Sports.valueOf(sport)); }
         if (isPrivate)           { where.add("s.isPrivate = true"); }
         if (!where.isEmpty()) {
             jpql.append(" WHERE ").append(String.join(" AND ", where));
