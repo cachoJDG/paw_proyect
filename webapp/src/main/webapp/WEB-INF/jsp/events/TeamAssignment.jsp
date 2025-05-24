@@ -276,12 +276,12 @@
                                                 </p>
                                             </div>
                                         </c:if>
+                                        <form:errors path="team1" cssClass="global-error form-error" element="div" />
+                                        <form:errors path="team2" cssClass="global-error form-error" element="div" />
                                         <button type="button" onclick="saveTeams()" class="details-btn save-btn">
                                             ✅
                                             <spring:message code="event.assign.teams.saveChanges" />
                                         </button>
-                                        <form:errors path="team1" cssClass="global-error form-error" element="div" />
-                                        <form:errors path="team2" cssClass="global-error form-error" element="div" />
                                     </form:form>
                                 </div>
                             </div>
@@ -293,6 +293,9 @@
                             <div id="notification" class="notification">
                                 <spring:message code="event.assign.teams.applied" />
                             </div>
+
+                            <input type="hidden" id="emptyTeamsError"
+                                value="<spring:message code='event.assign.teams.empty'/>" />
 
                             <script src="${pageContext.request.contextPath}/js/events/TeamAssignment.js"></script>
                         </body>
