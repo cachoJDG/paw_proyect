@@ -72,11 +72,10 @@ function saveTeams() {
         form.appendChild(input);
     });
 
-    // Validate teams before submitting
     if (team1Participants.length === 0 || team2Participants.length === 0) {
         const errorDiv = document.createElement("div");
         errorDiv.className = "global-error form-error";
-        errorDiv.textContent = "Both teams must have at least one player";
+        errorDiv.textContent = document.getElementById('emptyTeamsError').value;
         form.insertBefore(errorDiv, form.firstChild);
         hideLoading();
         return;

@@ -294,6 +294,9 @@
                                 <spring:message code="event.assign.teams.applied" />
                             </div>
 
+                            <input type="hidden" id="emptyTeamsError"
+                                value="<spring:message code='event.assign.teams.empty'/>" />
+
                             <script src="${pageContext.request.contextPath}/js/events/TeamAssignment.js"></script>
                         </body>
 
