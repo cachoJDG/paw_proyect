@@ -186,4 +186,30 @@ public class RequestDaoJpa implements RequestsDao {
         }
     }
 
+    //TODO: Se puede separar en dos distinatas que chequeen si existe una solicitud o una amistad y en el service hacer un OR
+    //para no hacer dos queries si no hiciera falta.
+    @Override
+    public boolean existsFriendRequestOrFriendship(UUID senderId, UUID receiverId) {
+        // Verificar si ya existe una solicitud en cualquier dirección
+        TypedQuery<Long> requestQuery = em.createQuery(
+                "SELECT COUNT(fr) FROM FriendRequest fr WHERE " +
+                        "((fr.sender.uId = :senderId AND fr.receiver.uId = :receiverId) OR " +
+                        "(fr.sender.uId = :receiverId AND fr.receiver.uId = :senderId))",
+                Long.class);
+        requestQuery.setParameter("senderId", senderId);
+        requestQuery.setParameter("receiverId", receiverId);
+
+        // Verificar si ya son amigos
+        TypedQuery<Long> friendshipQuery = em.createQuery(
+                "SELECT COUNT(f) FROM Friendship f WHERE " +
+                        "(f.user.uId = :senderId AND f.friend.uId = :receiverId) OR " +
+                        "(f.user.uId = :receiverId AND f.friend.uId = :senderId)",
+                Long.class);
+        friendshipQuery.setParameter("senderId", senderId);
+        friendshipQuery.setParameter("receiverId", receiverId);
+
+        return requestQuery.getSingleResult() > 0 || friendshipQuery.getSingleResult() > 0;
+    }
+
+
 }

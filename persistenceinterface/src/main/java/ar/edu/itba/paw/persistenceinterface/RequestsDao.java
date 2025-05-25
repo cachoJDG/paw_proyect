@@ -37,5 +37,6 @@ public interface RequestsDao {
 
     void removeFriend(UUID userId, UUID friendId);
 
+    boolean existsFriendRequestOrFriendship(UUID sender, UUID receiver);
 
 }

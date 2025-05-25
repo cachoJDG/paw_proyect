@@ -135,11 +135,21 @@ public class RequestsServiceImpl implements RequestsService {
         User receiverUser = userDao.findByEmail(receiver)
                 .orElseThrow(() -> new ReceiverNotFoundException(receiver, sender));
 
+        if (existsFriendRequestOrFriendship(sender, receiverUser.getuId())) {
+            //TODO CUSTOM EXCEPTION NUESTRA
+            return;
+        }
+
         requestsDao.sendFriendRequest(sender, receiverUser.getuId());
 
         //TODO ALGUN MAIL
 
     }
+
+    @Transactional
+    public boolean existsFriendRequestOrFriendship(UUID sender, UUID receiver) {
+        return requestsDao.existsFriendRequestOrFriendship(sender, receiver);
+     }
 
     @Transactional(readOnly = true)
     @Override
