@@ -113,6 +113,50 @@ public class RequestDaoJpa implements RequestsDao {
         em.persist(friendRequest);
     }
 
+    @Override
+    public List<User> getFriendRequests(UUID uId) {
+        TypedQuery<User> query = em.createQuery(
+                "SELECT fr.sender FROM FriendRequest fr WHERE fr.receiver.uId = :userId AND fr.status = 'Pending'",
+                User.class);
+        query.setParameter("userId", uId);
+        return query.getResultList();
+    }
 
+    @Override
+    public List<User> getSentFriendRequests(UUID uId) {
+        TypedQuery<User> query = em.createQuery(
+                "SELECT fr.receiver FROM FriendRequest fr WHERE fr.sender.uId = :userId AND fr.status = 'Pending'",
+                User.class);
+        query.setParameter("userId", uId);
+        return query.getResultList();
+    }
+
+    @Override
+    public void cancelFriendRequest(UUID userId, UUID friendId) {
+        TypedQuery<FriendRequest> query = em.createQuery(
+                "SELECT fr FROM FriendRequest fr WHERE fr.sender.uId = :userId AND fr.status = 'Pending' AND fr.receiver.uId = :friendId",
+                FriendRequest.class);
+        query.setParameter("userId", userId);
+        query.setParameter("friendId", friendId);
+        List<FriendRequest> requests = query.getResultList();
+
+        for (FriendRequest request : requests) {
+            em.remove(request);
+        }
+    }
+
+    @Override
+    public void rejectFriendRequest(UUID userId, UUID friendId) {
+        TypedQuery<FriendRequest> query = em.createQuery(
+                "SELECT fr FROM FriendRequest fr WHERE fr.sender.uId = :friendId AND fr.status = 'Pending' AND fr.receiver.uId = :userId",
+                FriendRequest.class);
+        query.setParameter("userId", userId);
+        query.setParameter("friendId", friendId);
+        List<FriendRequest> requests = query.getResultList();
+
+        for (FriendRequest request : requests) {
+            em.remove(request);
+        }
+    }
 
 }

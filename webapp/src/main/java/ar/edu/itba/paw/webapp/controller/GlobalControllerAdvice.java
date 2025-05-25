@@ -142,6 +142,15 @@ public class GlobalControllerAdvice {
     return new ModelAndView("redirect:/login?error=invalid_mailToken");
 }
 
+//TODO no se que tan buena práctica es guardarme cosas en la exception. NO LOGRO DAR FEEDBACK DE ERROR.
+@ExceptionHandler(ReceiverNotFoundException.class)
+public ModelAndView handleReceiverNotFound(ReceiverNotFoundException ex) {
+    LOGGER.warn("Receiver not found: {}", ex.getEmail());
+    ModelAndView mav = new ModelAndView("redirect:/profile/" + ex.getSenderId());
+    mav.addObject("error", "not found");
+    return mav;
+    }
+
 @ExceptionHandler(SessionNotFoundException.class)
 public ModelAndView handleSessionNotFound() {
     LOGGER.error("Session not found");

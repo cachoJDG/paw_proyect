@@ -36,4 +36,20 @@ public class FriendsController {
         return new ModelAndView("redirect:/profile/" + loggedUser.getuId());
     }
 
+    @RequestMapping(value = "/cancel", method = RequestMethod.POST)
+    public ModelAndView cancelFriendRequest(@ModelAttribute("loggedUser") final User loggedUser, @RequestParam final UUID friendUserId,
+                                    final RedirectAttributes redirectAttributes) {
+        LOG.info("Cancelling friend request to user {}", friendUserId);
+        requestsService.cancelFriendRequest(loggedUser.getuId(), friendUserId);
+        return new ModelAndView("redirect:/profile/" + loggedUser.getuId());
+    }
+
+    @RequestMapping(value = "/reject", method = RequestMethod.POST)
+    public ModelAndView rejectFriendRequest(@ModelAttribute("loggedUser") final User loggedUser, @RequestParam final UUID friendUserId,
+                                    final RedirectAttributes redirectAttributes) {
+        LOG.info("Rejecting friend request from user {}", friendUserId);
+        requestsService.rejectFriendRequest(loggedUser.getuId(), friendUserId);
+        return new ModelAndView("redirect:/profile/" + loggedUser.getuId());
+    }
+
 }

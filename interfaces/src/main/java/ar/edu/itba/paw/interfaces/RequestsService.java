@@ -20,4 +20,12 @@ public interface RequestsService {
     Long findRequest(long sessionId, UUID userId);
 
     List<Long> getUserPendingSessionsIDs(UUID uId);
+
+    List<User> getFriendRequests(UUID uId);
+
+    List<User> getSentFriendRequests(UUID uId);
+
+    void cancelFriendRequest(UUID userId, UUID friendId);
+
+    void rejectFriendRequest(UUID userId, UUID friendId);
 }
