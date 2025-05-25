@@ -15,7 +15,7 @@ public interface RequestsService {
 
     List<User> getRequests(long sessionId);
 
-
+    void sendFriendRequest(UUID sender, String receiver);
 
     Long findRequest(long sessionId, UUID userId);
 

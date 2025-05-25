@@ -127,6 +127,19 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Transactional
     @Override
+    public void sendFriendRequest(UUID sender, String receiver) {
+        User senderUser = userDao.findById(sender)
+                //TODO change to custom exception
+                .orElseThrow(() -> new IllegalArgumentException("Sender user not found"));
+        User receiverUser = userDao.findByEmail(receiver)
+                .orElseThrow(() -> new IllegalArgumentException("Receiver user not found"));
+
+        requestsDao.sendFriendRequest(sender, receiverUser.getuId());
+
+    }
+
+    @Transactional
+    @Override
     public Long findRequest(long sessionId, UUID userId) {
         return requestsDao.findRequest(sessionId, userId);
     }

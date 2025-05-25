@@ -104,6 +104,7 @@
         <li class="${activeMainTab=='profile'?'uk-active':''}"><a><spring:message code="profile.profile"/></a></li>
         <li class="${activeMainTab=='stats'  ?'uk-active':''}"><a><spring:message code="profile.stats"/></a></li>
         <li class="${activeMainTab=='events' ?'uk-active':''}"><a><spring:message code="profile.events"/></a></li>
+        <li class="${activeMainTab=='friends'?'uk-active':''}"><a><spring:message code="profile.friends"/></a></li>
     </ul>
 
     <div class="switcher-container uk-switcher">
@@ -464,6 +465,89 @@
                                 <c:forEach var="event" items="${uploadedEvents}">
                                     <t:profileEvents event="${event}" type="already_uploaded"/>
                                 </c:forEach>
+                            </c:if>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div>
+            <div class="uk-card uk-card-default uk-card-body">
+                <h3 class="uk-card-title">
+                    <spring:message code="profile.your"/>
+                    <spring:message code="profile.friends"/>
+                </h3>
+                <p class="uk-text-muted"><spring:message code="profile.manageFriends"/></p>
+
+                <!-- Formulario para enviar solicitudes -->
+                <div class="uk-margin-medium-top">
+                    <h4><spring:message code="friends.sendRequest"/></h4>
+                    <form action="<c:url value='/profile/friends/send'/>" method="post" class="uk-grid-small" uk-grid>
+                        <div class="uk-width-3-4@s">
+                            <input type="email" name="friendUserMail" class="uk-input"
+                                   placeholder="<spring:message code='placeholder.email'/>" required>
+                        </div>
+                        <div class="uk-width-1-4@s">
+                            <button type="submit" class="uk-button uk-button-primary uk-width-1-1">
+                                <spring:message code="friends.send"/>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Secciones para mostrar amigos, solicitudes, etc. -->
+                <ul uk-tab class="uk-margin-medium-top">
+                    <li class="uk-active"><a><spring:message code="friends.friendsList"/></a></li>
+                    <li><a><spring:message code="friends.pendingRequests"/></a></li>
+                    <li><a><spring:message code="friends.sentRequests"/></a></li>
+                </ul>
+
+                <ul class="uk-switcher uk-margin">
+                    <!-- Lista de amigos -->
+                    <li>
+                        <div id="friends-list" class="uk-margin-medium-top">
+                            <c:if test="${empty friendList}">
+                                <div class="uk-alert-primary" uk-alert>
+                                    <p class="uk-text-center">
+                                        <span uk-icon="icon: info"></span>
+                                        <spring:message code="friends.noFriends"/>
+                                    </p>
+                                </div>
+                            </c:if>
+                            <c:if test="${not empty friendList}">
+                                <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@m uk-child-width-1-4@l" uk-grid>
+                                    <c:forEach var="friend" items="${friendList}">
+                                        <!-- Template para cada amigo -->
+                                    </c:forEach>
+                                </div>
+                            </c:if>
+                        </div>
+                    </li>
+
+                    <!-- Solicitudes pendientes -->
+                    <li>
+                        <div id="pending-requests" class="uk-margin-medium-top">
+                            <c:if test="${empty pendingRequests}">
+                                <div class="uk-alert-primary" uk-alert>
+                                    <p class="uk-text-center">
+                                        <span uk-icon="icon: info"></span>
+                                        <spring:message code="friends.noPendingRequests"/>
+                                    </p>
+                                </div>
+                            </c:if>
+                        </div>
+                    </li>
+
+                    <!-- Solicitudes enviadas -->
+                    <li>
+                        <div id="sent-requests" class="uk-margin-medium-top">
+                            <c:if test="${empty sentRequests}">
+                                <div class="uk-alert-primary" uk-alert>
+                                    <p class="uk-text-center">
+                                        <span uk-icon="icon: info"></span>
+                                        <spring:message code="friends.noSentRequests"/>
+                                    </p>
+                                </div>
                             </c:if>
                         </div>
                     </li>

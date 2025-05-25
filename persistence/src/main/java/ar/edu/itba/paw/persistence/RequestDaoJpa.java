@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.*;
+import ar.edu.itba.paw.models.friends.FriendRequest;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
 import org.springframework.stereotype.Repository;
@@ -101,5 +102,17 @@ public class RequestDaoJpa implements RequestsDao {
 
         return false;
     }
+
+    //Friends requests:
+
+    @Override
+    public void sendFriendRequest(UUID sender, UUID receiver) {
+        User senderUser = em.find(User.class, sender);
+        User receiverUser = em.find(User.class, receiver);
+        FriendRequest friendRequest = new FriendRequest(senderUser, receiverUser, "Pending");
+        em.persist(friendRequest);
+    }
+
+
 
 }
