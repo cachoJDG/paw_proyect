@@ -278,4 +278,13 @@ public class UserDaoJpa implements UserDao {
         return q.getResultList();
     }
 
+    @Override
+    public List<User> getFriends(UUID id) {
+        TypedQuery<User> q = em.createQuery(
+                "SELECT f.friend FROM Friendship f WHERE f.user.uId = :uid",
+                User.class);
+        q.setParameter("uid", id);
+        return q.getResultList();
+    }
+
 }

@@ -77,7 +77,7 @@ public class ProfileController {
         mav.addObject("uploadedEvents",
                 eventsService.getUploadedEventsByUserId(id, pagePast, pageSize));
 
-       // mav.addObject("friendList", requestsService.getFriends(id));
+        mav.addObject("friendList", userService.getFriends(id));
         mav.addObject("pendingRequests", requestsService.getFriendRequests(id));
         mav.addObject("sentRequests", requestsService.getSentFriendRequests(id));
 

@@ -18,7 +18,6 @@ import java.util.UUID;
 @Controller
 @RequestMapping("/profile/friends")
 public class FriendsController {
-    private static final Logger LOG = LoggerFactory.getLogger(FriendsController.class);
 
     private final UserService userService;
     private final RequestsService requestsService;
@@ -31,7 +30,6 @@ public class FriendsController {
     @RequestMapping(value = "/send", method = RequestMethod.POST)
     public ModelAndView sendFriendRequest(@ModelAttribute("loggedUser") final User loggedUser, @RequestParam final String friendUserMail,
                                     final RedirectAttributes redirectAttributes) {
-        LOG.info("Sending friend to user {}", friendUserMail);
         requestsService.sendFriendRequest(loggedUser.getuId(), friendUserMail);
         return new ModelAndView("redirect:/profile/" + loggedUser.getuId());
     }
@@ -39,7 +37,6 @@ public class FriendsController {
     @RequestMapping(value = "/cancel", method = RequestMethod.POST)
     public ModelAndView cancelFriendRequest(@ModelAttribute("loggedUser") final User loggedUser, @RequestParam final UUID friendUserId,
                                     final RedirectAttributes redirectAttributes) {
-        LOG.info("Cancelling friend request to user {}", friendUserId);
         requestsService.cancelFriendRequest(loggedUser.getuId(), friendUserId);
         return new ModelAndView("redirect:/profile/" + loggedUser.getuId());
     }
@@ -47,9 +44,22 @@ public class FriendsController {
     @RequestMapping(value = "/reject", method = RequestMethod.POST)
     public ModelAndView rejectFriendRequest(@ModelAttribute("loggedUser") final User loggedUser, @RequestParam final UUID friendUserId,
                                     final RedirectAttributes redirectAttributes) {
-        LOG.info("Rejecting friend request from user {}", friendUserId);
         requestsService.rejectFriendRequest(loggedUser.getuId(), friendUserId);
         return new ModelAndView("redirect:/profile/" + loggedUser.getuId());
     }
 
+    @RequestMapping(value = "/accept", method = RequestMethod.POST)
+    public ModelAndView acceptFriendRequest(@ModelAttribute("loggedUser") final User loggedUser, @RequestParam final UUID friendUserId,
+                                    final RedirectAttributes redirectAttributes) {
+        requestsService.acceptFriendRequest(loggedUser.getuId(), friendUserId);
+        return new ModelAndView("redirect:/profile/" + loggedUser.getuId());
+    }
+
+
+    @RequestMapping(value = "/remove", method = RequestMethod.POST)
+    public ModelAndView removeFriend(@ModelAttribute("loggedUser") final User loggedUser, @RequestParam final UUID friendUserId,
+                                    final RedirectAttributes redirectAttributes) {
+        requestsService.removeFriend(loggedUser.getuId(), friendUserId);
+        return new ModelAndView("redirect:/profile/" + loggedUser.getuId());
+    }
 }

@@ -168,22 +168,34 @@ public class RequestsServiceImpl implements RequestsService {
     @Override
     @Transactional
     public void cancelFriendRequest(UUID userId, UUID friendId) {
-        deleteSentFriendRequest(userId, friendId);
+        requestsDao.cancelFriendRequest(userId, friendId);
+        LOGGER.info("Friend request for user {} has been deleted", userId);
     }
 
     @Transactional
-    public void deleteSentFriendRequest(UUID userId, UUID friendId) {
-        User user = userDao.findById(userId)
-                //todo custom
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
-        requestsDao.cancelFriendRequest(userId, friendId);
-        LOGGER.info("Friend request for user {} has been deleted", userId);
+    public void deleteReceivedFriendRequest(UUID userId, UUID friendId) {
+        requestsDao.rejectFriendRequest(userId, friendId);
+        LOGGER.info("Friend request from user {} has been deleted", userDao.findById(friendId));
     }
 
 
     @Override
     @Transactional
     public void rejectFriendRequest(UUID userId, UUID friendId) {
-        requestsDao.rejectFriendRequest(userId, friendId);
+        deleteReceivedFriendRequest(userId, friendId);    }
+
+    @Override
+    @Transactional
+    public void acceptFriendRequest(UUID userId, UUID friendId) {
+        requestsDao.acceptFriendRequest(userId, friendId);
+        deleteReceivedFriendRequest(userId, friendId);
+        //TODO ALGUN MAIL diciendole al otro que lo aceptaron
+    }
+
+
+    @Override
+    @Transactional
+    public void removeFriend(UUID userId, UUID friendId) {
+        requestsDao.removeFriend(userId, friendId);
     }
 }

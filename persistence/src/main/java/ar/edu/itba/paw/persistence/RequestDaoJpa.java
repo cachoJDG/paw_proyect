@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.friends.FriendRequest;
+import ar.edu.itba.paw.models.friends.Friendship;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
 import org.springframework.stereotype.Repository;
@@ -156,6 +157,32 @@ public class RequestDaoJpa implements RequestsDao {
 
         for (FriendRequest request : requests) {
             em.remove(request);
+        }
+    }
+
+    @Override
+    public void acceptFriendRequest(UUID userId, UUID friendId) {
+        User receiver = em.find(User.class, userId);
+        User sender = em.find(User.class, friendId);
+
+        //Todo no se si lo mejor es hacerlo así pero lo charlamos.
+        Friendship friendship = new Friendship(sender, receiver);
+        Friendship friendship1 = new Friendship(receiver, sender);
+        em.persist(friendship);
+        em.persist(friendship1);
+    }
+
+    @Override
+    public void removeFriend(UUID userId, UUID friendId) {
+        TypedQuery<Friendship> query = em.createQuery(
+                "SELECT f FROM Friendship f WHERE (f.user.uId = :userId AND f.friend.uId = :friendId) OR (f.friend.uId = :userId AND f.user.uId = :friendId)",
+                Friendship.class);
+        query.setParameter("userId", userId);
+        query.setParameter("friendId", friendId);
+        List<Friendship> friendships = query.getResultList();
+
+        for (Friendship friendship : friendships) {
+            em.remove(friendship);
         }
     }
 

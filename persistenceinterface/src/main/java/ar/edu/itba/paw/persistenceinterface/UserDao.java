@@ -39,13 +39,13 @@ public interface UserDao {
 
     String getLanguage(UUID id);
 
-
     Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport);
-
 
     int getNumberOfSessionsJoined(UUID id);
 
     int getNumberOfEventsJoined(UUID id);
 
     List<VerifyRequestModel> getAllMailRequests();
+
+    List<User> getFriends(UUID id);
 }

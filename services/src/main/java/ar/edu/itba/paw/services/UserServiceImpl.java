@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -368,6 +369,13 @@ public class UserServiceImpl implements UserService {
             LOGGER.error("Failed to send password reset email to {}, trying one more time", email, e);
             mailService.sendPasswordResetEmail(email, requestId, locale);
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<User> getFriends(UUID id) {
+        User user = userDao.findById(id).orElseThrow(() -> new UserNotFoundException(id.toString()));
+        return userDao.getFriends(id);
     }
 
 }

@@ -28,4 +28,9 @@ public interface RequestsService {
     void cancelFriendRequest(UUID userId, UUID friendId);
 
     void rejectFriendRequest(UUID userId, UUID friendId);
+
+    void acceptFriendRequest(UUID userId, UUID friendId);
+
+    void removeFriend(UUID userId, UUID friendId);
+
 }
