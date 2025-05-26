@@ -191,12 +191,9 @@
             </c:when>
             <c:when test="${event.invalid == true && isCreator}">
                 <div uk-alert class="uk-alert-warning uk-margin" uk-alert>
-                    <!-- Close button -->
                     <a class="uk-alert-close" uk-close></a>
-                    <!-- Warning icon and bold title -->
                     <span uk-icon="icon: warning; ratio: 1.0" class="uk-margin-small-right"></span>
                     <strong><spring:message code="event.invalid"/></strong>
-                    <!-- Description -->
                     <p class="uk-margin-small-top">
                         <spring:message code="event.invalid.description"/>
                     </p>
@@ -210,7 +207,7 @@
 
     </div>
 
-    <%-- CANCELAR EVENTO --%>
+    <%-- CANCELAR PARTIDO --%>
     <components:confirmationModal
             id="cancel-modal-${event.evId}"
             titleKey="event.cancel.confirm.title"
@@ -220,7 +217,7 @@
             method="DELETE"
             confirmUrl="${pageContext.request.contextPath}/session/${sessionId}/events/${event.evId}/cancel"/>
 
-    <%-- FINALIZAR EVENTO --%>
+    <%-- FINALIZAR PARTIDO --%>
     <components:confirmationModal
             id="finishEvent-modal-${event.evId}"
             titleKey="event.finish.confirm.title"
