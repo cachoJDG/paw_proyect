@@ -154,7 +154,7 @@ public class EventsController {
     @RequestMapping(value = "/{eventId}/cancel", method = RequestMethod.DELETE)
     public ModelAndView cancelEvent(@PathVariable("sessionId") long sessionId, @PathVariable long eventId) {
         eventsService.cancelEvent(sessionId, eventId);
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/?success=true");
     }
 
     @RequestMapping(value = "/{eventId}/finish", method = RequestMethod.POST)
@@ -181,12 +181,12 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/{eventId}/assignTeams", method = RequestMethod.GET)
-    public ModelAndView assignTeams (@PathVariable long sessionId,
-                                     @PathVariable long eventId,
-                                     @RequestParam(value = "success", required = false) String success,
-                                     @ModelAttribute("assignments") final SaveTeamsForm form,
-                                     @ModelAttribute("loggedUser") final User loggedUser,
-                                     @ModelAttribute("addParticipantsForm") final AddParticipantsForm addParticipantsForm) {
+    public ModelAndView assignTeams(@PathVariable long sessionId,
+            @PathVariable long eventId,
+            @RequestParam(value = "success", required = false) String success,
+            @ModelAttribute("assignments") final SaveTeamsForm form,
+            @ModelAttribute("loggedUser") final User loggedUser,
+            @ModelAttribute("addParticipantsForm") final AddParticipantsForm addParticipantsForm) {
 
         ModelAndView mav = new ModelAndView("events/TeamAssignment")
                 .addObject("sessionId", sessionId)
