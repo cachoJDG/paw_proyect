@@ -12,7 +12,6 @@ import org.hibernate.annotations.Synchronize;
 
 
 @Entity
-@Immutable                // evita inserts/updates
 @Table(name = "sessionFootball_user_stats")
 public class SessionFootballStats extends SessionStats{
 

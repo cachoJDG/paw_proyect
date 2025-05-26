@@ -12,7 +12,7 @@ import java.util.Objects;
 public abstract class ProfileStats  implements Serializable {
 
 
-    @JoinColumn(name = "u_id",insertable = false, updatable = false)
+    @JoinColumn(name = "u_id",insertable = false, updatable = false, foreignKey = @ForeignKey(name = "none"))
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @Id
     private User user;
