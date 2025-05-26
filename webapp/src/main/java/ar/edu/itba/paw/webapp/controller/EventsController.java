@@ -181,11 +181,12 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/{eventId}/assignTeams", method = RequestMethod.GET)
-    public ModelAndView assignTeams(@PathVariable long sessionId,
-            @PathVariable long eventId,
-            @ModelAttribute("assignments") final SaveTeamsForm form,
-            @ModelAttribute("loggedUser") final User loggedUser,
-            @ModelAttribute("addParticipantsForm") final AddParticipantsForm addParticipantsForm) {
+    public ModelAndView assignTeams (@PathVariable long sessionId,
+                                     @PathVariable long eventId,
+                                     @RequestParam(value = "success", required = false) String success,
+                                     @ModelAttribute("assignments") final SaveTeamsForm form,
+                                     @ModelAttribute("loggedUser") final User loggedUser,
+                                     @ModelAttribute("addParticipantsForm") final AddParticipantsForm addParticipantsForm) {
 
         ModelAndView mav = new ModelAndView("events/TeamAssignment")
                 .addObject("sessionId", sessionId)
@@ -214,6 +215,11 @@ public class EventsController {
             List<User> all = teamAssignmentService.getSessionParticipantsNotInMatch(sessionId, eventId);
             mav.addObject("notAssignedParticipants", all);
         }
+
+        if (success != null) {
+            mav.addObject("success", true);
+        }
+
         return mav;
     }
 
@@ -268,7 +274,7 @@ public class EventsController {
 
         eventsService.saveTeams(eventId, sessionId, assignments.toMap());
         redirectAttributes.addFlashAttribute("success", true);
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/assignTeams");
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/assignTeams?success=true");
     }
 
     @RequestMapping(value = "/create", method = RequestMethod.GET)
