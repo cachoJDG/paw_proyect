@@ -29,8 +29,6 @@ public class SessionController {
     private final RequestsService requestsService;
     private final InvitationService invitationService;
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
-
     @Autowired
     public SessionController(final SessionService sessionService, RequestsService requestsService,
             InvitationService invitationService) {
@@ -190,7 +188,9 @@ public class SessionController {
     @RequestMapping(value = "/{sessionId}/add-people", method = RequestMethod.GET)
     public ModelAndView addPeopleToSession(@PathVariable("sessionId") final long sessionId,
             @ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser,
-            @RequestParam(required = false) String error) {
+            @RequestParam(required = false) String error,
+                                           @RequestParam(value = "success", required = false) String success) {
+
 
         final ModelAndView mav = new ModelAndView("session/addPeople");
 
@@ -201,6 +201,10 @@ public class SessionController {
             mav.addObject("error", error);
         }
 
+        if (success != null) {
+            mav.addObject("success", true);
+        }
+
         return mav;
     }
 
@@ -208,18 +212,16 @@ public class SessionController {
     @RequestMapping(value = "/{sessionId}/invite/new/", method = RequestMethod.POST)
     public ModelAndView inviteNewUser(
             @PathVariable("sessionId") long sessionId,
-            @Valid @ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser, BindingResult errors,
-            RedirectAttributes redirectAttributes) {
+            @Valid @ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser, BindingResult errors) {
         if (errors.hasErrors()) {
-            return addPeopleToSession(sessionId, loggedUser, null);
+            return addPeopleToSession(sessionId, loggedUser, null, null);
         }
 
         invitationService.inviteNewUser(
                 sessionId,
                 loggedUser.getEmail());
 
-        ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/add-people/");
-        redirectAttributes.addFlashAttribute("success", true);
+        ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/add-people/?success=true");
         return mav;
     }
 

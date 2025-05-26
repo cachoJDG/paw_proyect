@@ -260,8 +260,7 @@ public class EventsController {
     @RequestMapping(value = "/{eventId}/saveTeams", method = RequestMethod.POST)
     public ModelAndView saveTeams(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
             @Valid @ModelAttribute("assignments") SaveTeamsForm assignments, final BindingResult errors,
-            @ModelAttribute("loggedUser") final User loggedUser,
-            RedirectAttributes redirectAttributes) {
+            @ModelAttribute("loggedUser") final User loggedUser) {
 
         if (errors.hasErrors()) {
             ModelAndView mav = new ModelAndView("events/TeamAssignment");
@@ -273,7 +272,6 @@ public class EventsController {
         }
 
         eventsService.saveTeams(eventId, sessionId, assignments.toMap());
-        redirectAttributes.addFlashAttribute("success", true);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/assignTeams?success=true");
     }
 
