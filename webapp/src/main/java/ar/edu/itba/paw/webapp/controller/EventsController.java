@@ -258,9 +258,12 @@ public class EventsController {
             RedirectAttributes redirectAttributes) {
 
         if (errors.hasErrors()) {
-            redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.assignments", errors);
-            redirectAttributes.addFlashAttribute("assignments", assignments);
-            return new ModelAndView("redirect:/session/" + sessionId + "/events/" + eventId + "/assignTeams");
+            ModelAndView mav = new ModelAndView("events/TeamAssignment");
+            mav.addObject("sessionId", sessionId);
+            mav.addObject("eventId", eventId);
+            mav.addObject("assignments", assignments);
+            mav.addObject("org.springframework.validation.BindingResult.assignments", errors);
+            return mav;
         }
 
         eventsService.saveTeams(eventId, sessionId, assignments.toMap());
