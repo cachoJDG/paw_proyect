@@ -42,7 +42,7 @@
                                             </h1>
                                         </div>
                                         <c:if test="${param.success == true}">
-                                            <div class="uk-width-auto uk-align-center">
+                                            <div class="uk-flex uk-flex-right uk-margin-small-right">
                                                 <div class="uk-alert-success" uk-alert>
                                                     <a class="uk-alert-close" uk-close></a>
                                                     <spring:message code="event.cancel.success"/>
@@ -50,7 +50,7 @@
                                             </div>
                                         </c:if>
                                         <c:if test="${param.finished == true}">
-                                            <div class="uk-width-auto uk-align-center">
+                                            <div class="uk-flex uk-flex-right uk-margin-small-right">
                                                 <div class="uk-alert-success" uk-alert>
                                                     <a class="uk-alert-close" uk-close></a>
                                                     <spring:message code="event.finish.success"/>
