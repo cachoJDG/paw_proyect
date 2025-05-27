@@ -177,3 +177,43 @@ CREATE TABLE IF NOT EXISTS session_invitations (
 -- 20 de mayo
 
 ALTER TABLE event_sport ALTER COLUMN s_id SET NOT NULL;
+
+
+-- 27 de mayo
+
+UPDATE event_sport set finished = true where finished IS NULL and scheduled_at < now();
+
+UPDATE event_sport set finished = false where finished IS NULL and scheduled_at > now();
+
+DELETE FROM event_sport ev where (finished = true or scheduled_at < now()) and
+    (SELECT COUNT(*)
+     FROM (
+              SELECT u_id
+              FROM event_futbol_stats es
+              WHERE ev.ev_id = es.ev_id
+              UNION
+              SELECT u_id
+              FROM event_tennis_stats et
+              WHERE ev.ev_id = et.ev_id
+          ) as participants_subquery) < 2;
+
+
+INSERT INTO event_futbol_stats (ev_id, u_id, goals, assists, team, card_status, minutes_played)
+SELECT ev.ev_id, s.creator_id, 0, 0, 0, 'none', 0
+FROM event_sport ev
+         JOIN sport_session s ON ev.s_id = s.s_id
+WHERE NOT EXISTS (
+    SELECT 1 FROM event_futbol_stats eft WHERE eft.ev_id = ev.ev_id AND eft.u_id = s.creator_id
+    UNION
+    SELECT 1 FROM event_tennis_stats ets WHERE ets.ev_id = ev.ev_id AND ets.u_id = s.creator_id
+) and s.sport = 'FOOTBALL';
+
+INSERT INTO event_tennis_stats (ev_id, u_id, set_1_games_won, set_2_games_won, set_3_games_won, set_4_games_won, set_5_games_won, aces, double_faults, team)
+SELECT ev.ev_id, s.creator_id, 0, 0, 0, 0, 0, 0, 0, 0
+FROM event_sport ev
+         JOIN sport_session s ON ev.s_id = s.s_id
+WHERE NOT EXISTS (
+    SELECT 1 FROM event_futbol_stats eft WHERE eft.ev_id = ev.ev_id AND eft.u_id = s.creator_id
+    UNION
+    SELECT 1 FROM event_tennis_stats ets WHERE ets.ev_id = ev.ev_id AND ets.u_id = s.creator_id
+) AND s.sport = 'TENNIS';
