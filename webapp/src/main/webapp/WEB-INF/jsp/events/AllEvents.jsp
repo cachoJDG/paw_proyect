@@ -49,6 +49,15 @@
                                                 </div>
                                             </div>
                                         </c:if>
+                                        <c:if test="${param.finished == true}">
+                                            <div class="uk-width-auto uk-align-center">
+                                                <div class="uk-alert-success" uk-alert>
+                                                    <a class="uk-alert-close" uk-close></a>
+                                                    <spring:message code="event.finish.success"/>
+                                                </div>
+                                            </div>
+                                        </c:if>
+
                                         <ul uk-tab>
                                             <li class="uk-active"><a href="#">
                                                     <spring:message code="session.details.match" />

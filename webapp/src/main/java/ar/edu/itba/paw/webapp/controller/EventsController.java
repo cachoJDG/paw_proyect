@@ -29,7 +29,6 @@ import java.util.stream.Collectors;
 public class EventsController {
     private final EventsService eventsService;
     private final SessionService sessionService;
-    private final UserService userService;
     private final RequestsService requestService;
     private final TeamAssignmentService teamAssignmentService;
     private static final int NO_WINNERS = 0;
@@ -39,11 +38,10 @@ public class EventsController {
     private static final String DEFAULT_PAGE_PARAM = "1";
 
     @Autowired
-    public EventsController(EventsService eventsService, SessionService sessionService, UserService userService,
+    public EventsController(EventsService eventsService, SessionService sessionService,
             RequestsService requestService, TeamAssignmentService teamAssignmentService) {
         this.eventsService = eventsService;
         this.sessionService = sessionService;
-        this.userService = userService;
         this.requestService = requestService;
         this.teamAssignmentService = teamAssignmentService;
     }
@@ -160,7 +158,7 @@ public class EventsController {
     @RequestMapping(value = "/{eventId}/finish", method = RequestMethod.POST)
     public ModelAndView finishEvent(@PathVariable("sessionId") long sessionId, @PathVariable long eventId) {
         eventsService.finishEvent(sessionId, eventId);
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+        return new ModelAndView("redirect:/session/" + sessionId + "/events/?finished=true");
     }
 
     @RequestMapping(value = "/{eventId}/submitStats", method = RequestMethod.GET)
