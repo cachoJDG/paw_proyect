@@ -472,6 +472,12 @@
             </div>
         </div>
         <div>
+            <c:if test="${not empty friendsFeedback}">
+                <div class="uk-alert uk-alert-${friendsFeedback == 'success' ? 'success' : friendsFeedback == 'NotFound' ? 'danger' : 'warning'}" uk-alert>
+                    <a class="uk-alert-close" uk-close></a>
+                    <p><spring:message code="friends.request.sent.${friendsFeedback}"/></p>
+                </div>
+            </c:if>
             <div class="uk-card uk-card-default uk-card-body">
                 <h3 class="uk-card-title">
                     <spring:message code="profile.your"/>
@@ -505,7 +511,7 @@
                 <ul uk-tab class="uk-margin-medium-top">
                     <li class="uk-active"><a><spring:message code="friends.friendsList"/></a></li>
                     <li><a><spring:message code="friends.pendingRequests"/> (${pendingRequests.size()})</a></li>
-                    <li><a><spring:message code="friends.sentRequests"/> ${sentRequests.size()}</a></li>
+                    <li><a><spring:message code="friends.sentRequests"/> (${sentRequests.size()})</a></li>
                 </ul>
 
                 <ul class="uk-switcher uk-margin">

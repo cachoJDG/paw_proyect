@@ -11,7 +11,6 @@ import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.transaction.Transactional;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -242,12 +241,12 @@ public class EventsDaoJpa implements EventsDao {
         em.remove(e);
     }
 
-    /// TODO esto para mi igual no deberia ser una query complicada aca.
-    /// mepa que el service deberia ser el que se encargue de hacer toda la logica
+
     @Override
-    public void finishScheduledEvents() {
-
-
+    public List<Events> getScheduledEventsToFinish() {
+        return em.createQuery("SELECT e FROM Events e WHERE e.scheduledAt <= :now AND e.finished = false", Events.class)
+                .setParameter("now", LocalDateTime.now())
+                .getResultList();
     }
 
 

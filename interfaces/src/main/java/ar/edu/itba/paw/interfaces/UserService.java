@@ -66,4 +66,6 @@ public interface UserService {
     void createTokenPasswordChange(String email);
 
     List<User> getFriends(UUID id);
+
+    boolean isProfileOwner(UUID profileId, UUID loggedUserId);
 }

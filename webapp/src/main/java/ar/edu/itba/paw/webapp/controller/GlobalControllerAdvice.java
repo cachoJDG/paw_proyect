@@ -142,14 +142,27 @@ public class GlobalControllerAdvice {
     return new ModelAndView("redirect:/login?error=invalid_mailToken");
 }
 
-//TODO no se que tan buena práctica es guardarme cosas en la exception. NO LOGRO DAR FEEDBACK DE ERROR.
+//TODO no se que tan buena práctica es guardarme cosas en la exception. IS FLASH ATTRIBUTE OK HERE?.
 @ExceptionHandler(ReceiverNotFoundException.class)
-public ModelAndView handleReceiverNotFound(ReceiverNotFoundException ex) {
-    LOGGER.warn("Receiver not found: {}", ex.getEmail());
-    ModelAndView mav = new ModelAndView("redirect:/profile/" + ex.getSenderId());
-    mav.addObject("error", "not found");
-    return mav;
-    }
+public ModelAndView handleReceiverNotFound(ReceiverNotFoundException ex, RedirectAttributes redirectAttributes) {
+  LOGGER.warn("Receiver not found: {}", ex.getEmail());
+  redirectAttributes.addFlashAttribute("friendsFeedback", "NotFound");
+  return new ModelAndView("redirect:/profile/" + ex.getSenderId() + "?activeMainTab=friends");
+}
+
+@ExceptionHandler(InvitationToSelfException.class)
+public ModelAndView handleInvitationToSelf(InvitationToSelfException ex, RedirectAttributes redirectAttributes) {
+   LOGGER.warn("Usuario {} intentó enviarse una solicitud de amistad a sí mismo", ex.getUserId());
+   redirectAttributes.addFlashAttribute("friendsFeedback", "SelfInvitation");
+   return new ModelAndView("redirect:/profile/" + ex.getUserId() + "?activeMainTab=friends");
+}
+
+@ExceptionHandler(AlreadySentInvitationException.class)
+public ModelAndView handleAlreadySentInvitation(AlreadySentInvitationException ex, RedirectAttributes redirectAttributes) {
+    LOGGER.warn("Invitación ya enviada: usuario {} a usuario {}", ex.getSenderId(), ex.getReceiverId());
+    redirectAttributes.addFlashAttribute("friendsFeedback", "AlreadySent");
+    return new ModelAndView("redirect:/profile/" + ex.getSenderId() + "?activeMainTab=friends");
+}
 
 @ExceptionHandler(SessionNotFoundException.class)
 public ModelAndView handleSessionNotFound() {
