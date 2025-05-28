@@ -119,8 +119,6 @@ public class User {
         this(mail, password, firstName, lastName, uLanguage, true, true);
     }
 
-    public User(String email, UUID id, String s, String email1, Object o, String en, long l, boolean b, boolean b1) {
-    }
 
     /// TODO ojo capaz no anda
     public User(UUID userId) {

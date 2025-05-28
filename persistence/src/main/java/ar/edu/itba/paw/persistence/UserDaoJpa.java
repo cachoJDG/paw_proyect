@@ -29,7 +29,7 @@ public class UserDaoJpa implements UserDao {
                                  String firstName,
                                  String lastName) {
 
-        User user = new User(mail,password,firstName,lastName,language);
+        User user = new User(mail,password,firstName,lastName,language,false,false);
         em.persist(user);
         return Optional.of(user);
     }
