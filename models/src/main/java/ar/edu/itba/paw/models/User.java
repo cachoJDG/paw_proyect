@@ -114,10 +114,7 @@ public class User {
         this.isVerified = isVerified;
     }
 
-    // constructor para la generacion
-    public User(String mail, String password, String uLanguage, String firstName, String lastName) {
-        this(mail, password, firstName, lastName, uLanguage, true, true);
-    }
+
 
     public User(String email, UUID id, String s, String email1, Object o, String en, long l, boolean b, boolean b1) {
     }
