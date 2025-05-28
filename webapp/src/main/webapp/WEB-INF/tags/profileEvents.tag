@@ -5,14 +5,14 @@
 <%@ attribute name="type" type="java.lang.String" %>
 
 <div class="event-card-header">
-    <h5 class="event-card-title"><fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
+    <h5 class="event-card-title"><fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd'T'HH:mm:ss" var="parsedDate" type="both"/>
         <fmt:formatDate value="${parsedDate}" type="date" dateStyle="long"/></h5>
 </div>
 <div class="event-card-body">
     <div class="event-card-info">
         <div class="event-info-item">
             <div class="event-info-label"><spring:message code="event.time"/></div>
-            <div class="event-info-value"> <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
+            <div class="event-info-value"> <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd'T'HH:mm:ss" var="parsedDate" type="both"/>
                 <fmt:formatDate value="${parsedDate}" type="time" dateStyle="long"/></div>
         </div>
         <div class="event-info-item">

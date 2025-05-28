@@ -11,8 +11,11 @@ import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
+import javax.persistence.TypedQuery;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 /// TODO en muchos casos yo hago em.find y estoy felizmente esperando que encuentre algo.
@@ -38,11 +41,47 @@ public class EventsDaoJpa implements EventsDao {
         return session.getEvents().stream().toList();
     }
 
-    /// TODO paginacion
+    /// TODO probar
     @Override
-    public List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize) {
-        return List.of();
+    public List<Events> getUpcomingEventsByUserId(UUID userId, int page, int pageSize) {
+        // 1) Native query para traer sólo los ev_id de los eventos pendientes del usuario
+        String idSql =
+                "SELECT es.ev_id " +
+                        "FROM event_sport es " +
+                        "  JOIN users_per_session ups ON es.s_id = ups.s_id " +
+                        "WHERE ups.u_id = ?1 " +
+                        "  AND es.finished = FALSE " +
+                        "ORDER BY es.scheduled_at ASC " +
+                        "LIMIT ?2 OFFSET ?3";
+
+        Query idQuery = em.createNativeQuery(idSql);
+        idQuery.setParameter(1, userId);
+        idQuery.setParameter(2, pageSize);
+        idQuery.setParameter(3, 0 * pageSize);
+
+        @SuppressWarnings("unchecked")
+        List<Number> rawIds = idQuery.getResultList();
+        if (rawIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        // Convierte a lista de enteros (o Long si tu PK es Long)
+        List<Long> evIds = rawIds.stream()
+                .map(Number::longValue)
+                .collect(Collectors.toList());
+
+        // 2) JPQL para cargar los Events completos y mantener el mismo orden
+        TypedQuery<Events> q = em.createQuery(
+                "SELECT e FROM Events e " +
+                        "WHERE e.evId IN :ids " +
+                        "ORDER BY e.scheduledAt ASC",
+                Events.class
+        );
+        q.setParameter("ids", evIds);
+
+        return q.getResultList();
     }
+
     /// TODO paginacion
     @Override
     public List<Events> getPastEventsByUserId(UUID u, int page, int pageSize) {
