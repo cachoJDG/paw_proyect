@@ -108,7 +108,9 @@
         <li class="${activeMainTab=='profile'?'uk-active':''}"><a><spring:message code="profile.profile"/></a></li>
         <li class="${activeMainTab=='stats'  ?'uk-active':''}"><a><spring:message code="profile.stats"/></a></li>
         <li class="${activeMainTab=='events' ?'uk-active':''}"><a><spring:message code="profile.events"/></a></li>
+        <c:if test="${isProfileOwner}">
         <li class="${activeMainTab=='friends'?'uk-active':''}"><a><spring:message code="profile.friends"/></a></li>
+        </c:if>
     </ul>
 
     <div class="switcher-container uk-switcher">
@@ -472,6 +474,7 @@
                 </ul>
             </div>
         </div>
+
         <div>
             <c:if test="${not empty friendsFeedback}">
                 <div class="uk-alert uk-alert-${friendsFeedback == 'success' ? 'success' : friendsFeedback == 'NotFound' ? 'danger' : 'warning'}" uk-alert>
