@@ -129,8 +129,6 @@
                                 <form:input path="firstName" cssClass="uk-input"
                                             placeholder="${firsN}" disabled="${!isProfileOwner}"/>
                             </div>
-                            <div class="profile-value">
-                            </div>
                             <div class="uk-form-controls">
                                 <form:errors path="firstName" cssClass="error-message" element="div" />
                             </div>
@@ -139,10 +137,8 @@
                                 <form:label path="lastName" class="uk-form-label">
                                     <spring:message code="label.lastName" />
                                 </form:label>
-                                <div class="profile-value">
-                                    <spring:message var="lastN" code="placeholder.lastName" />
-                                    <form:input path="lastName" cssClass="uk-input" placeholder="${lastN}" disabled="${!isProfileOwner}"/>
-                                </div>
+                                <spring:message var="lastN" code="placeholder.lastName" />
+                                <form:input path="lastName" cssClass="uk-input" placeholder="${lastN}" disabled="${!isProfileOwner}"/>
                                 <div class="uk-form-controls">
                                     <form:errors path="lastName" cssClass="error-message" element="div" />
                                 </div>
