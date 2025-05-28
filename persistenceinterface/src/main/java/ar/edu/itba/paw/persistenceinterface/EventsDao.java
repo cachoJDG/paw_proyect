@@ -69,7 +69,9 @@ public interface EventsDao {
 
     void cancelEvent(long sessionId, long eventId);
 
-    void finishScheduledEvents();
+
+
+    List<Events> getScheduledEventsToFinish();
 
     void finishEvent(long sessionId, long eventId);
 

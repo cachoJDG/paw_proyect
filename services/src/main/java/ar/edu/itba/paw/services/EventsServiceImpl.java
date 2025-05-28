@@ -508,7 +508,10 @@ public class EventsServiceImpl implements EventsService {
     @Override
     @Transactional
     public void finishScheduledEvents() {
-        eventsDao.finishScheduledEvents();
+        List<Events> eventsToFinish = eventsDao.getScheduledEventsToFinish();
+        for (Events event : eventsToFinish) {
+            finishEvent(event.getSession().getsId(), event.getEvId());
+        }
     }
 
     @Override
