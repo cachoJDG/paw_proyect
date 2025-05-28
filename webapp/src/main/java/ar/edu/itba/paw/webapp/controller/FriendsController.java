@@ -31,14 +31,15 @@ public class FriendsController {
     public ModelAndView sendFriendRequest(@ModelAttribute("loggedUser") final User loggedUser, @RequestParam final String friendUserMail,
                                     final RedirectAttributes redirectAttributes) {
         requestsService.sendFriendRequest(loggedUser.getuId(), friendUserMail);
-        return new ModelAndView("redirect:/profile/" + loggedUser.getuId());
+        redirectAttributes.addFlashAttribute("friendsFeedback","success");
+        return new ModelAndView("redirect:/profile/" + loggedUser.getuId() + "?activeMainTab=friends");
     }
 
     @RequestMapping(value = "/cancel", method = RequestMethod.POST)
     public ModelAndView cancelFriendRequest(@ModelAttribute("loggedUser") final User loggedUser, @RequestParam final UUID friendUserId,
                                     final RedirectAttributes redirectAttributes) {
         requestsService.cancelFriendRequest(loggedUser.getuId(), friendUserId);
-        return new ModelAndView("redirect:/profile/" + loggedUser.getuId());
+        return new ModelAndView("redirect:/profile/" + loggedUser.getuId() + "?activeMainTab=friends");
     }
 
     @RequestMapping(value = "/reject", method = RequestMethod.POST)
