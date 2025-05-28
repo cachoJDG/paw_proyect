@@ -3,6 +3,8 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.exceptions.AlreadySentInvitationException;
+import ar.edu.itba.paw.interfaces.exceptions.InvitationToSelfException;
 import ar.edu.itba.paw.interfaces.exceptions.ReceiverNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.SessionRequestNotExistsException;
 import ar.edu.itba.paw.models.session.Session;
@@ -135,9 +137,13 @@ public class RequestsServiceImpl implements RequestsService {
         User receiverUser = userDao.findByEmail(receiver)
                 .orElseThrow(() -> new ReceiverNotFoundException(receiver, sender));
 
+        //TODO es medioe estupio este flow de gets que estoy haciendo pero ahora se me ocurre asi...
+        if(sender == receiverUser.getuId()) {
+            throw new InvitationToSelfException(senderUser.getuId());
+        }
+
         if (existsFriendRequestOrFriendship(sender, receiverUser.getuId())) {
-            //TODO CUSTOM EXCEPTION NUESTRA
-            return;
+            throw new AlreadySentInvitationException(sender, receiverUser.getuId());
         }
 
         requestsDao.sendFriendRequest(sender, receiverUser.getuId());
