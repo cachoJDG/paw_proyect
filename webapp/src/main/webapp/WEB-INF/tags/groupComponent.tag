@@ -53,11 +53,6 @@
                     <spring:message code="event.add.people" />
                 </button>
             </form:form>
-            
-            <!-- Delete Group Button -->
-            <button class="group-btn delete-btn" uk-toggle="target: #delete-group-modal-${sessionId}">
-                <spring:message code="group.delete"/>
-            </button>
 
             <!-- Delete Group Modal -->
             <div id="delete-group-modal-${sessionId}" uk-modal>

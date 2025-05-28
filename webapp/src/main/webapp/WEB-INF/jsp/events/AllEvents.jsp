@@ -603,8 +603,7 @@
 
                                                                     <!-- Acciones rápidas -->
                                                                     <c:if test="${isUserInSession || isCreator}">
-                                                                        <div
-                                                                            class="uk-margin-medium-top uk-flex uk-flex-center">
+                                                                        <div class="uk-margin-medium-top uk-flex uk-flex-center">
                                                                             <c:choose>
                                                                                 <c:when test="${isCreator}">
                                                                                     <a href="${pageContext.request.contextPath}/session/${sessionId}/events/create"
@@ -613,6 +612,7 @@
                                                                                         <spring:message
                                                                                             code="event.create" />
                                                                                     </a>
+
                                                                                 </c:when>
                                                                                 <c:otherwise>
                                                                                     <!-- Acciones para miembros no creadores -->
@@ -635,6 +635,15 @@
                                                                                     code="session.all.stats" />
                                                                             </a>
                                                                         </div>
+                                                                    </c:if>
+
+                                                                    <c:if test="${isCreator}">
+                                                                    <div class="uk-margin-medium-top uk-flex uk-flex-center">
+                                                                        <!-- Delete Group Button -->
+                                                                        <button class="group-btn delete-btn" uk-toggle="target: #delete-group-modal-${sessionId}">
+                                                                            <spring:message code="group.delete"/>
+                                                                        </button>
+                                                                    </div>
                                                                     </c:if>
                                                                 </div>
                                                             </div>
