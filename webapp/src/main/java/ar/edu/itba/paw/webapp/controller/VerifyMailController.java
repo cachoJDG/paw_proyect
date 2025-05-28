@@ -4,9 +4,11 @@ import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.PawUserDetailsService;
 import ar.edu.itba.paw.webapp.form.user.PasswordForm;
+import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -24,12 +26,14 @@ public class VerifyMailController {
     private static final Logger LOGGER = LoggerFactory.getLogger(VerifyMailController.class);
     private final UserService userService;
     private final PawUserDetailsService userDetailsService;
+    private final AuthenticationManager authenticationManager;
 
     @Autowired
     public VerifyMailController(final UserService userService,
-            final PawUserDetailsService userDetailsService) {
+            final PawUserDetailsService userDetailsService, AuthenticationManager authenticationManager) {
         this.userService = userService;
         this.userDetailsService = userDetailsService;
+        this.authenticationManager = authenticationManager;
     }
 
     @RequestMapping(value = "/email", method = RequestMethod.GET)
@@ -45,19 +49,13 @@ public class VerifyMailController {
         User user = userService.verifyUser(requestId);
         ModelAndView mav = new ModelAndView("verifyMailSuccess");
 
+
         if (user != null) {
-            try {
-                var userDetails = userDetailsService.loadUserByUsername(user.getMail());
-                Authentication authentication = new UsernamePasswordAuthenticationToken(
-                        userDetails, user.getPassword(), userDetails.getAuthorities());
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-            } catch (Exception e) {
-                LOGGER.error("Error authenticating user after verification", e);
-            }
+            Utils.loginAfterVerifyMail(user,userDetailsService,authenticationManager);
+           // Utils.customLogin(user.getMail(), user.getPassword(), authenticationManager);
             mav.addObject("message", "Your account has been verified. You can now log in.");
         } else {
-            mav.addObject("message",
-                    "Invalid verification link. Please try again or request a new verification email.");
+            mav.addObject("message", "Invalid verification link. Please try again or request a new verification email.");
         }
         return mav;
     }
