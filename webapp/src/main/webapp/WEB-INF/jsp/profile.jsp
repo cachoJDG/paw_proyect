@@ -104,6 +104,7 @@
         <li class="${activeMainTab=='profile'?'uk-active':''}"><a><spring:message code="profile.profile"/></a></li>
         <li class="${activeMainTab=='stats'  ?'uk-active':''}"><a><spring:message code="profile.stats"/></a></li>
         <li class="${activeMainTab=='events' ?'uk-active':''}"><a><spring:message code="profile.events"/></a></li>
+        <li class="${activeMainTab=='friends'?'uk-active':''}"><a><spring:message code="profile.friends"/></a></li>
     </ul>
 
     <div class="switcher-container uk-switcher">
@@ -467,6 +468,283 @@
                             </c:if>
                         </div>
                     </li>
+                </ul>
+            </div>
+        </div>
+        <div>
+            <div class="uk-card uk-card-default uk-card-body">
+                <h3 class="uk-card-title">
+                    <spring:message code="profile.your"/>
+                    <spring:message code="profile.friends"/>
+                </h3>
+                <p class="uk-text-muted"><spring:message code="profile.manageFriends"/></p>
+
+                <!-- Formulario para enviar solicitudes -->
+                <div class="uk-margin-medium-top">
+                    <h4><spring:message code="friends.sendRequest"/></h4>
+                    <form action="<c:url value='/profile/friends/send'/>" method="post" class="uk-grid-small" uk-grid>
+                        <div class="uk-width-3-4@s">
+                            <input type="email" name="friendUserMail" class="uk-input"
+                                   placeholder="<spring:message code='placeholder.email'/>" required>
+                        </div>
+                        <div class="uk-width-1-4@s">
+                            <button type="submit" class="uk-button uk-button-primary uk-width-1-1">
+                                <spring:message code="friends.send"/>
+                            </button>
+                        </div>
+                    </form>
+                    <c:if test="${not empty error}">
+                        <div class="uk-alert-danger" uk-alert>
+                            <a class="uk-alert-close" uk-close></a>
+                            <p>ERROR</p>
+                        </div>
+                    </c:if>
+                </div>
+
+                <!-- Secciones para mostrar amigos, solicitudes, etc. -->
+                <ul uk-tab class="uk-margin-medium-top">
+                    <li class="uk-active"><a><spring:message code="friends.friendsList"/></a></li>
+                    <li><a><spring:message code="friends.pendingRequests"/> (${pendingRequests.size()})</a></li>
+                    <li><a><spring:message code="friends.sentRequests"/> ${sentRequests.size()}</a></li>
+                </ul>
+
+                <ul class="uk-switcher uk-margin">
+                    <!-- Lista de amigos -->
+                    <li>
+                        <div id="friends-list" class="uk-margin-medium-top">
+                            <c:if test="${empty friendList}">
+                                <div class="uk-alert-primary" uk-alert>
+                                    <p class="uk-text-center">
+                                        <span uk-icon="icon: info"></span>
+                                        <spring:message code="friends.noFriends"/>
+                                    </p>
+                                </div>
+                            </c:if>
+                            <c:if test="${not empty friendList}">
+                                <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@m uk-child-width-1-4@l" uk-grid>
+                                    <c:forEach var="friend" items="${friendList}">
+                                        <div>
+                                            <div class="uk-card uk-card-default uk-card-hover">
+                                                <div class="uk-card-header uk-padding-small">
+                                                    <div class="uk-flex uk-flex-middle">
+                                                        <div class="uk-margin-right">
+                                                            <c:choose>
+                                                                <c:when test="${friend.profileImg != null}">
+                                                                    <img src="${pageContext.request.contextPath}/images/users/${friend.uId}"
+                                                                         class="uk-border-circle" width="60" height="60" alt="Avatar">
+                                                                </c:when>
+                                                                <c:otherwise>
+                                                                    <div class="uk-border-circle uk-background-secondary uk-light uk-flex uk-flex-center uk-flex-middle"
+                                                                         style="width: 60px; height: 60px; font-size: 1.2rem;">
+                                                                        <c:choose>
+                                                                            <c:when test="${empty friend.firstName && empty friend.lastName}">
+                                                                                <c:out value="${fn:substring(friend.mail,0,1)}"/>
+                                                                            </c:when>
+                                                                            <c:otherwise>
+                                                                                <c:out value="${fn:substring(friend.firstName,0,1)}${fn:substring(friend.lastName,0,1)}"/>
+                                                                            </c:otherwise>
+                                                                        </c:choose>
+                                                                    </div>
+                                                                </c:otherwise>
+                                                            </c:choose>
+                                                        </div>
+                                                        <div>
+                                                            <h4 class="uk-card-title uk-margin-remove-bottom">
+                                                                <c:out value="${friend.firstName} ${friend.lastName}" />
+                                                            </h4>
+                                                            <p class="uk-text-meta uk-margin-remove">
+                                                                <c:out value="${friend.mail}" />
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="uk-card-footer uk-padding-small uk-text-center">
+                                                    <div class="uk-inline">
+                                                        <button class="uk-button uk-button-default uk-button-small" type="button">
+                                                            <spring:message code="friends.options" /> <span uk-icon="icon: triangle-down"></span>
+                                                        </button>
+                                                        <div uk-dropdown="mode: click; pos: bottom-right">
+                                                            <ul class="uk-nav uk-dropdown-nav">
+                                                                <li>
+                                                                    <a href="${pageContext.request.contextPath}/profile/${friend.uId}">
+                                                                        <span uk-icon="icon: user" class="uk-margin-small-right"></span>
+                                                                        <spring:message code="friends.viewProfile" />
+                                                                    </a>
+                                                                </li>
+                                                                <li class="uk-nav-divider"></li>
+                                                                <li>
+                                                                    <a href="#confirm-remove-${friend.uId}" uk-toggle class="uk-text-danger">
+                                                                        <span uk-icon="icon: trash" class="uk-margin-small-right"></span>
+                                                                        <spring:message code="friends.remove" />
+                                                                    </a>
+                                                                </li>
+                                                            </ul>
+                                                        </div>
+                                                    </div>
+
+                                                    <!-- Modal de confirmación para eliminar amigo -->
+                                                    <div id="confirm-remove-${friend.uId}" uk-modal>
+                                                        <div class="uk-modal-dialog uk-modal-body uk-text-center">
+                                                            <h4><spring:message code="friends.confirmRemove" /></h4>
+                                                            <p><spring:message code="friends.confirmRemoveDesc" /></p>
+                                                            <p class="uk-text-center">
+                                                                <button class="uk-button uk-button-default uk-modal-close" type="button">
+                                                                    <spring:message code="friends.cancel" />
+                                                                </button>
+                                                            <form action="<c:url value='/profile/friends/remove'/>" method="post" style="display: inline-block;">
+                                                                <input type="hidden" name="friendUserId" value="${friend.uId}">
+                                                                <button type="submit" class="uk-button uk-button-danger">
+                                                                    <spring:message code="friends.remove" />
+                                                                </button>
+                                                            </form>
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </c:forEach>
+                                </div>
+                            </c:if>
+                        </div>
+                    </li>
+
+                    <!-- Solicitudes pendientes -->
+                    <li>
+                        <div id="pending-requests" class="uk-margin-medium-top">
+                            <c:if test="${empty pendingRequests}">
+                                <div class="uk-alert-primary" uk-alert>
+                                    <p class="uk-text-center">
+                                        <span uk-icon="icon: info"></span>
+                                        <spring:message code="friends.noPendingRequests"/>
+                                    </p>
+                                </div>
+                            </c:if>
+                            <c:if test="${not empty pendingRequests}">
+                                <div class="uk-grid-medium uk-child-width-1-1 uk-child-width-1-2@m uk-child-width-1-3@l" uk-grid>
+                                    <c:forEach var="request" items="${pendingRequests}">
+                                        <div>
+                                            <div class="uk-card uk-card-default uk-card-hover">
+                                                <div class="uk-card-body">
+                                                    <div class="uk-flex uk-flex-middle">
+                                                        <div class="uk-margin-right">
+                                                            <c:choose>
+                                                                <c:when test="${request.profileImg != null}">
+                                                                    <img src="${pageContext.request.contextPath}/images/users/${request.uId}"
+                                                                         class="uk-border-circle" width="60" height="60" alt="Avatar">
+                                                                </c:when>
+                                                                <c:otherwise>
+                                                                    <div class="uk-border-circle uk-background-primary uk-light uk-flex uk-flex-center uk-flex-middle"
+                                                                         style="width: 60px; height: 60px; font-size: 1.2rem;">
+                                                                        <c:choose>
+                                                                            <c:when test="${empty request.firstName && empty request.lastName}">
+                                                                                <c:out value="${fn:substring(request.mail,0,1)}"/>
+                                                                            </c:when>
+                                                                            <c:otherwise>
+                                                                                <c:out value="${fn:substring(request.firstName,0,1)}${fn:substring(request.lastName,0,1)}"/>
+                                                                            </c:otherwise>
+                                                                        </c:choose>
+                                                                    </div>
+                                                                </c:otherwise>
+                                                            </c:choose>
+                                                        </div>
+                                                        <div>
+                                                            <h4 class="uk-margin-remove">
+                                                                <c:out value="${request.firstName} ${request.lastName}" />
+                                                            </h4>
+                                                            <p class="uk-text-meta uk-margin-remove-top">
+                                                                <c:out value="${request.mail}" />
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="uk-card-footer uk-text-center">
+                                                    <div class="uk-button-group uk-width-1-1">
+                                                        <form action="<c:url value='/profile/friends/accept'/>" method="post" class="uk-width-1-2">
+                                                            <input type="hidden" name="friendUserId" value="${request.uId}">
+                                                            <button type="submit" class="uk-button uk-button-primary uk-width-1-1">
+                                                                <span uk-icon="check"></span>
+                                                                <spring:message code="friends.accept"/>
+                                                            </button>
+                                                        </form>
+                                                        <form action="<c:url value='/profile/friends/reject'/>" method="post" class="uk-width-1-2">
+                                                            <input type="hidden" name="friendUserId" value="${request.uId}">
+                                                            <button type="submit" class="uk-button uk-button-danger uk-width-1-1">
+                                                                <span uk-icon="close"></span>
+                                                                <spring:message code="friends.reject"/>
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </c:forEach>
+                                </div>
+                            </c:if>
+                        </div>
+                    </li>
+
+                    <!-- Solicitudes enviadas -->
+                    <li>
+                        <div id="sent-requests" class="uk-margin-medium-top">
+                            <c:if test="${empty sentRequests}">
+                                <div class="uk-alert-primary" uk-alert>
+                                    <p class="uk-text-center">
+                                        <span uk-icon="icon: info"></span>
+                                        <spring:message code="friends.noSentRequests"/>
+                                    </p>
+                                </div>
+                            </c:if>
+                            <c:if test="${not empty sentRequests}">
+                                <div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-2@m uk-child-width-1-3@l" uk-grid>
+                                    <c:forEach var="request" items="${sentRequests}">
+                                        <div>
+                                            <div class="uk-card uk-card-default uk-card-hover uk-card-small">
+                                                <div class="uk-card-body uk-flex uk-flex-middle">
+                                                    <div class="uk-margin-right">
+                                                        <c:choose>
+                                                            <c:when test="${request.profileImg != null}">
+                                                                <img src="${pageContext.request.contextPath}/images/users/${request.uId}"
+                                                                     class="uk-border-circle" width="50" height="50" alt="Avatar">
+                                                            </c:when>
+                                                            <c:otherwise>
+                                                                <div class="uk-border-circle uk-background-muted uk-flex uk-flex-center uk-flex-middle"
+                                                                     style="width: 50px; height: 50px; font-size: 1rem;">
+                                                                    <c:choose>
+                                                                        <c:when test="${empty request.firstName && empty request.lastName}">
+                                                                            <c:out value="${fn:substring(request.mail,0,1)}"/>
+                                                                        </c:when>
+                                                                        <c:otherwise>
+                                                                            <c:out value="${fn:substring(request.firstName,0,1)}${fn:substring(request.lastName,0,1)}"/>
+                                                                        </c:otherwise>
+                                                                    </c:choose>
+                                                                </div>
+                                                            </c:otherwise>
+                                                        </c:choose>
+                                                    </div>
+                                                    <div class="uk-flex-1">
+                                                        <h4 class="uk-card-title uk-margin-remove-bottom">
+                                                            <c:out value="${request.firstName} ${request.lastName}" />
+                                                        </h4>
+                                                        <p class="uk-text-meta uk-margin-remove">
+                                                            <c:out value="${request.mail}" />
+                                                        </p>
+                                                    </div>
+                                                    <div>
+                                                        <form action="<c:url value='/profile/friends/cancel'/>" method="post">
+                                                            <input type="hidden" name="friendUserId" value="${request.uId}">
+                                                            <button type="submit" class="uk-icon-button uk-button-danger" uk-icon="close"></button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </c:forEach>
+                                </div>
+                            </c:if>
+                        </div>
+                    </li>
+
                 </ul>
             </div>
         </div>

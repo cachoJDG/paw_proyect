@@ -177,3 +177,181 @@ CREATE TABLE IF NOT EXISTS session_invitations (
 -- 20 de mayo
 
 ALTER TABLE event_sport ALTER COLUMN s_id SET NOT NULL;
+
+
+-- 27 de mayo
+
+UPDATE event_sport set finished = true where finished IS NULL and scheduled_at < now();
+
+UPDATE event_sport set finished = false where finished IS NULL and scheduled_at > now();
+
+DELETE FROM event_sport ev where (finished = true or scheduled_at < now()) and
+    (SELECT COUNT(*)
+     FROM (
+              SELECT u_id
+              FROM event_futbol_stats es
+              WHERE ev.ev_id = es.ev_id
+              UNION
+              SELECT u_id
+              FROM event_tennis_stats et
+              WHERE ev.ev_id = et.ev_id
+          ) as participants_subquery) < 2;
+
+
+INSERT INTO event_futbol_stats (ev_id, u_id, goals, assists, team, card_status, minutes_played)
+SELECT ev.ev_id, s.creator_id, 0, 0, 0, 'none', 0
+FROM event_sport ev
+         JOIN sport_session s ON ev.s_id = s.s_id
+WHERE NOT EXISTS (
+    SELECT 1 FROM event_futbol_stats eft WHERE eft.ev_id = ev.ev_id AND eft.u_id = s.creator_id
+    UNION
+    SELECT 1 FROM event_tennis_stats ets WHERE ets.ev_id = ev.ev_id AND ets.u_id = s.creator_id
+) and s.sport = 'FOOTBALL';
+
+INSERT INTO event_tennis_stats (ev_id, u_id, set_1_games_won, set_2_games_won, set_3_games_won, set_4_games_won, set_5_games_won, aces, double_faults, team)
+SELECT ev.ev_id, s.creator_id, 0, 0, 0, 0, 0, 0, 0, 0
+FROM event_sport ev
+         JOIN sport_session s ON ev.s_id = s.s_id
+WHERE NOT EXISTS (
+    SELECT 1 FROM event_futbol_stats eft WHERE eft.ev_id = ev.ev_id AND eft.u_id = s.creator_id
+    UNION
+    SELECT 1 FROM event_tennis_stats ets WHERE ets.ev_id = ev.ev_id AND ets.u_id = s.creator_id
+) AND s.sport = 'TENNIS';
+
+----28 de mayo cambio vistas tenis para q funcione bien
+DROP VIEW IF EXISTS user_tennis_stats;
+
+CREATE OR REPLACE VIEW user_tennis_stats AS
+SELECT
+    ets.u_id,
+
+    SUM(
+            COALESCE(ets.set_1_games_won, 0) +
+            COALESCE(ets.set_2_games_won, 0) +
+            COALESCE(ets.set_3_games_won, 0) +
+            COALESCE(ets.set_4_games_won, 0) +
+            COALESCE(ets.set_5_games_won, 0)
+    ) AS total_games_won,
+
+    SUM(
+            COALESCE(opp_stats.set_1_games_won, 0) +
+            COALESCE(opp_stats.set_2_games_won, 0) +
+            COALESCE(opp_stats.set_3_games_won, 0) +
+            COALESCE(opp_stats.set_4_games_won, 0) +
+            COALESCE(opp_stats.set_5_games_won, 0)
+    ) AS total_games_lost,
+
+    SUM(ets.aces) AS aces,
+    SUM(ets.double_faults) AS double_faults,
+
+    COUNT(*) AS total_matches,
+
+    SUM(
+            (COALESCE(ets.set_1_games_won, -1) > COALESCE(opp_stats.set_1_games_won, -1))::int +
+                                                                                         (COALESCE(ets.set_2_games_won, -1) > COALESCE(opp_stats.set_2_games_won, -1))::int +
+                                                                                                                                                                      (COALESCE(ets.set_3_games_won, -1) > COALESCE(opp_stats.set_3_games_won, -1))::int +
+                                                                                                                                                                                                                                                   (COALESCE(ets.set_4_games_won, -1) > COALESCE(opp_stats.set_4_games_won, -1))::int +
+                                                                                                                                                                                                                                                                                                                                (COALESCE(ets.set_5_games_won, -1) > COALESCE(opp_stats.set_5_games_won, -1))::int
+    ) AS total_sets_won,
+
+    SUM(
+            (COALESCE(opp_stats.set_1_games_won, -1) > COALESCE(ets.set_1_games_won, -1))::int +
+                                                                                         (COALESCE(opp_stats.set_2_games_won, -1) > COALESCE(ets.set_2_games_won, -1))::int +
+                                                                                                                                                                      (COALESCE(opp_stats.set_3_games_won, -1) > COALESCE(ets.set_3_games_won, -1))::int +
+                                                                                                                                                                                                                                                   (COALESCE(opp_stats.set_4_games_won, -1) > COALESCE(ets.set_4_games_won, -1))::int +
+                                                                                                                                                                                                                                                                                                                                (COALESCE(opp_stats.set_5_games_won, -1) > COALESCE(ets.set_5_games_won, -1))::int
+    ) AS total_sets_lost,
+
+    SUM(CASE WHEN ets.team = es.win_team AND es.win_team != 0 THEN 1 ELSE 0 END) AS wins,
+    SUM(CASE WHEN ets.team <> es.win_team AND es.win_team != 0 THEN 1 ELSE 0 END) AS defeats,
+
+    ROUND(
+            CASE WHEN COUNT(*) = 0 THEN 0
+                 ELSE 100.0 * SUM(CASE WHEN ets.team = es.win_team AND es.win_team != 0 THEN 1 ELSE 0 END) / COUNT(*)
+                END, 2
+    ) AS win_rate
+
+FROM event_tennis_stats ets
+         JOIN event_sport es ON ets.ev_id = es.ev_id
+
+-- Aggregate stats for the opposing team in each event
+         LEFT JOIN (
+    SELECT
+        ev_id,
+        team,
+        AVG(set_1_games_won) AS set_1_games_won,
+        AVG(set_2_games_won) AS set_2_games_won,
+        AVG(set_3_games_won) AS set_3_games_won,
+        AVG(set_4_games_won) AS set_4_games_won,
+        AVG(set_5_games_won) AS set_5_games_won
+    FROM event_tennis_stats
+    WHERE team != 0
+    GROUP BY ev_id, team
+) AS opp_stats ON ets.ev_id = opp_stats.ev_id AND ets.team <> opp_stats.team
+
+WHERE es.finished = TRUE AND ets.team != 0
+GROUP BY ets.u_id;
+
+DROP VIEW IF EXISTS sessionTennis_user_stats;
+
+CREATE OR REPLACE VIEW sessionTennis_user_stats AS
+SELECT
+    es.s_id,
+    ets.u_id,
+
+    SUM(COALESCE(ets.set_1_games_won, 0) +
+        COALESCE(ets.set_2_games_won, 0) +
+        COALESCE(ets.set_3_games_won, 0) +
+        COALESCE(ets.set_4_games_won, 0) +
+        COALESCE(ets.set_5_games_won, 0)) AS games_won,
+
+    SUM(COALESCE(opp_stats.set_1_games_won, 0) +
+        COALESCE(opp_stats.set_2_games_won, 0) +
+        COALESCE(opp_stats.set_3_games_won, 0) +
+        COALESCE(opp_stats.set_4_games_won, 0) +
+        COALESCE(opp_stats.set_5_games_won, 0)) AS games_lost,
+
+    SUM((COALESCE(ets.set_1_games_won, -1) > COALESCE(opp_stats.set_1_games_won, -1))::int +
+                                                                                     (COALESCE(ets.set_2_games_won, -1) > COALESCE(opp_stats.set_2_games_won, -1))::int +
+                                                                                                                                                                  (COALESCE(ets.set_3_games_won, -1) > COALESCE(opp_stats.set_3_games_won, -1))::int +
+                                                                                                                                                                                                                                               (COALESCE(ets.set_4_games_won, -1) > COALESCE(opp_stats.set_4_games_won, -1))::int +
+                                                                                                                                                                                                                                                                                                                            (COALESCE(ets.set_5_games_won, -1) > COALESCE(opp_stats.set_5_games_won, -1))::int) AS sets_won,
+
+    SUM((COALESCE(opp_stats.set_1_games_won, -1) > COALESCE(ets.set_1_games_won, -1))::int +
+                                                                                     (COALESCE(opp_stats.set_2_games_won, -1) > COALESCE(ets.set_2_games_won, -1))::int +
+                                                                                                                                                                  (COALESCE(opp_stats.set_3_games_won, -1) > COALESCE(ets.set_3_games_won, -1))::int +
+                                                                                                                                                                                                                                               (COALESCE(opp_stats.set_4_games_won, -1) > COALESCE(ets.set_4_games_won, -1))::int +
+                                                                                                                                                                                                                                                                                                                            (COALESCE(opp_stats.set_5_games_won, -1) > COALESCE(ets.set_5_games_won, -1))::int) AS sets_lost,
+
+    SUM(ets.aces) AS aces,
+    SUM(ets.double_faults) AS double_faults,
+
+    COUNT(*) AS participations,
+    SUM(CASE WHEN ets.team = es.win_team AND es.win_team != 0 THEN 1 ELSE 0 END) AS wins,
+    SUM(CASE WHEN ets.team <> es.win_team AND es.win_team != 0 THEN 1 ELSE 0 END) AS defeats,
+
+    ROUND(
+            CASE WHEN COUNT(*) = 0 THEN 0
+                 ELSE 100.0 * SUM(CASE WHEN ets.team = es.win_team AND es.win_team != 0 THEN 1 ELSE 0 END) / COUNT(*)
+                END, 2) AS win_rate
+
+FROM event_tennis_stats ets
+         JOIN event_sport es ON ets.ev_id = es.ev_id
+
+-- Aggregate opponent stats by ev_id and opposing team only once
+         LEFT JOIN (
+    SELECT
+        ev_id,
+        team,
+        AVG(set_1_games_won) AS set_1_games_won,
+        AVG(set_2_games_won) AS set_2_games_won,
+        AVG(set_3_games_won) AS set_3_games_won,
+        AVG(set_4_games_won) AS set_4_games_won,
+        AVG(set_5_games_won) AS set_5_games_won
+    FROM event_tennis_stats
+    WHERE team != 0
+    GROUP BY ev_id, team
+) AS opp_stats ON ets.ev_id = opp_stats.ev_id AND ets.team <> opp_stats.team
+
+WHERE es.finished = TRUE AND ets.team != 0
+GROUP BY es.s_id, ets.u_id;

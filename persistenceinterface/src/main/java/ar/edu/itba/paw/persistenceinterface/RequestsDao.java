@@ -22,4 +22,21 @@ public interface RequestsDao {
     boolean acceptInvitation(long sessionId, UUID userId);
 
     boolean deleteInvitation(long sessionId, UUID userId);
+
+    void sendFriendRequest(UUID sender, UUID receiver);
+
+    List<User> getFriendRequests(UUID uId);
+
+    List<User> getSentFriendRequests(UUID uId);
+
+    void cancelFriendRequest(UUID userId, UUID friendId);
+
+    void rejectFriendRequest(UUID userId, UUID friendId);
+
+    void acceptFriendRequest(UUID userId, UUID friendId);
+
+    void removeFriend(UUID userId, UUID friendId);
+
+    boolean existsFriendRequestOrFriendship(UUID sender, UUID receiver);
+
 }

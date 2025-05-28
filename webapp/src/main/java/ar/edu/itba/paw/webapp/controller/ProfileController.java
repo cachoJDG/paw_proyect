@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.EventsService;
+import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.webapp.form.user.PasswordForm;
 import ar.edu.itba.paw.models.User;
@@ -32,11 +33,13 @@ public class ProfileController {
 
     private final UserService userService;
     private final EventsService eventsService;
+    private final RequestsService requestsService;
 
     @Autowired
-    public ProfileController(final UserService userService, EventsService eventsService) {
+    public ProfileController(final UserService userService, EventsService eventsService, RequestsService requestsService) {
         this.userService = userService;
         this.eventsService = eventsService;
+        this.requestsService = requestsService;
     }
 
 
@@ -73,6 +76,10 @@ public class ProfileController {
                 eventsService.getPastEventsByUserId(id, pagePast, pageSize));
         mav.addObject("uploadedEvents",
                 eventsService.getUploadedEventsByUserId(id, pagePast, pageSize));
+
+        mav.addObject("friendList", userService.getFriends(id));
+        mav.addObject("pendingRequests", requestsService.getFriendRequests(id));
+        mav.addObject("sentRequests", requestsService.getSentFriendRequests(id));
 
         mav.addObject("currentPageUpcoming", pageUpcoming);
         mav.addObject("currentPagePast",     pagePast);
