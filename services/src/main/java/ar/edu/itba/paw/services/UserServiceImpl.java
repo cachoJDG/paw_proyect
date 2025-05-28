@@ -294,6 +294,9 @@ public class UserServiceImpl implements UserService {
 
         User user = userDao.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id " + id.toString()));
+
+        /// This checks if the old password, when encoded matches the provided encoded password.
+        /// the encoded password is never decoded
         if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
             LOGGER.warn("Old password does not match for user {}", id);
             return false;
