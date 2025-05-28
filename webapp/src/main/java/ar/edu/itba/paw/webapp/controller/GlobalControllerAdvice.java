@@ -150,6 +150,14 @@ public ModelAndView handleReceiverNotFound(ReceiverNotFoundException ex, Redirec
   return new ModelAndView("redirect:/profile/" + ex.getSenderId() + "?activeMainTab=friends");
 }
 
+/// TODO no se que onda lo de flash attribute, si cambian el de arriba cambien este tambien supongo.
+@ExceptionHandler(ReceiverIsGuestException.class)
+public ModelAndView handleReceiverIsGuest(ReceiverIsGuestException ex, RedirectAttributes redirectAttributes) {
+    LOGGER.warn("Receiver is Guest: {}", ex.getEmail());
+    redirectAttributes.addFlashAttribute("friendsFeedback", "NotFound");
+    return new ModelAndView("redirect:/profile/" + ex.getSenderId() + "?activeMainTab=friends");
+}
+
 @ExceptionHandler(InvitationToSelfException.class)
 public ModelAndView handleInvitationToSelf(InvitationToSelfException ex, RedirectAttributes redirectAttributes) {
    LOGGER.warn("Usuario {} intentó enviarse una solicitud de amistad a sí mismo", ex.getUserId());
