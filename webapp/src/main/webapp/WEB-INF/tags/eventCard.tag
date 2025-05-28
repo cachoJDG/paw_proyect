@@ -14,6 +14,8 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
+<link rel="stylesheet" href="<c:url value='/css/Events/allEvents.css' />" />
+
 <div class="event-card">
     <div class="event-card-header">
         <h2>
@@ -111,7 +113,7 @@
                                     <spring:message code="event.assign.teams"/>
                                 </a>
                                 <c:if test="${event.finished == false}">
-                                    <a href="#finishEvent-modal-${event.evId}" uk-toggle class="join-btn join-match-btn">
+                                    <a href="#finishEvent-modal-${event.evId}" uk-toggle class="finish-match-btn join-match-btn">
                                         <spring:message code="event.finish.confirm.accept"/>
                                     </a>
                                 </c:if>
