@@ -836,11 +836,12 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
-        public void sendFriendRequestEmail(String to, String from, Locale locale) {
+        public void sendFriendRequestEmail(String to, String from, UUID receiverId,  Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("to", to);
                         context.setVariable("from", from);
+                        context.setVariable("receiverId", receiverId);
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
 
