@@ -238,8 +238,7 @@ public class EventsServiceImpl implements EventsService {
         User competitor = u.get();
 
         LocalDateTime eventDate = eventsDao.getEventDate(eventId);
-/// TODO XQ LA EVENT LOCATION ES UN LONG ????????
-        //sendEventStatsEmail(competitor, eventLocation, Timestamp.valueOf(eventDate), participantsAmount, sessionId, eventId);
+        sendEventStatsEmail(competitor, eventLocation, Timestamp.valueOf(eventDate), participantsAmount, sessionId, eventId);
         eventsDao.saveFootballPlayerStats(eventId, userId, goals, assists, teams, cardStatus, minutesPlayed);
     }
 
@@ -277,12 +276,11 @@ public class EventsServiceImpl implements EventsService {
         int participantsAmount = eventsDao.countParticipants(evId);
         Timestamp eventDate = Timestamp.valueOf(eventsDao.getEventDate(evId));
 
-        /// TODO XQ LA EVENT LOCATION ES UN LONG ????????
-        //sendEventStatsEmail(competitor, eventLocation, eventDate, participantsAmount, sessionId, evId);
+        sendEventStatsEmail(competitor, eventLocation, eventDate, participantsAmount, sessionId, evId);
         eventsDao.saveTennisPlayerStats(evId, userId, set1GamesWon, set2GamesWon,set3GamesWon,set4GamesWon,set5GamesWon,aces,doubleFaults,team);
     }
 
-    private void sendEventStatsEmail(User competitor, Long eventLocation, Timestamp eventDate,
+    private void sendEventStatsEmail(User competitor, String eventLocation, Timestamp eventDate,
                                      int participantsAmount, long sessionId, long evId) {
         String competitorMail = competitor.getMail();
 
@@ -436,8 +434,8 @@ public class EventsServiceImpl implements EventsService {
             Locale locale = Locale.forLanguageTag(userLanguage);
             String competitorMail = competitor.getMail();
             try {
-           // mailService.sendNewEventEmail(competitorMail, groupName, e.getLocation(),
-                   // scheduledAtAsTimestamp, e.getMaxParticipants(), sessionId, locale);
+           mailService.sendNewEventEmail(competitorMail, groupName, e.getLocation(),
+                   scheduledAtAsTimestamp, e.getMaxParticipants(), sessionId, locale);
             } catch (Exception ex) {
                 LOGGER.error("Failed to send duplicated event email to user {}.", competitorMail);
             }

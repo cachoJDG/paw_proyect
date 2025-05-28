@@ -235,7 +235,7 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
-        public void sendEventStatsEmail(String to, Long eventLocation, Timestamp eventDate, int totalParticipants, Long sessionId,
+        public void sendEventStatsEmail(String to, String eventLocation, Timestamp eventDate, int totalParticipants, Long sessionId,
                                         Long eventId, Locale locale) {
                 try {
                         final Context context = new Context(locale);
