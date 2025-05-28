@@ -42,4 +42,6 @@ public interface MailService {
 
         void sendRejectedRequestEmail(String to, String groupName, String creator, Locale locale);
 
+        void sendFriendRequestEmail(String to, String from, Locale locale);
+
 }
