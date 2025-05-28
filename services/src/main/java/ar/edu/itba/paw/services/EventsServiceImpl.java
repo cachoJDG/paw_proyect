@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
 
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.*;
 
 
@@ -43,7 +44,7 @@ public class EventsServiceImpl implements EventsService {
     @Transactional(readOnly = true)
     public Map<Long, Boolean> getEventsJoinedByUser(long sessionId, UUID uId) {
         if(sessionService.isUserJoinedInSession(uId, sessionId)) {
-            return eventsDao.getEventsJoinedByUser(sessionId, uId);
+            return eventsDao.getEventsJoinedByUserInSession(sessionId, uId);
         }
         else{
             return Collections.emptyMap();
@@ -97,7 +98,7 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public Events createEvents(long sessionId, UUID creator, Timestamp eventDate, String eventLocation, int maxAttendees, int winner) {
+    public Events createEvents(Long sessionId, UUID creator, LocalDateTime eventDate, String eventLocation, int maxAttendees, Long winner) {
 
         LOGGER.info("Creating new group for session {} in {}, scheduled for {}, created by {}",
                 sessionId, eventLocation, eventDate, creator);
@@ -115,7 +116,7 @@ public class EventsServiceImpl implements EventsService {
                 LOGGER.error("Failed to send created event email to user: {}.", competitorEmail);
             }
         }
-        Events e = eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, winner,0).orElseThrow();
+        Events e = eventsDao.createEvents(sessionId, eventDate, eventLocation, maxAttendees, 0, 0L).orElseThrow();
         addUserToEvent(e.getEvId(),sessionId,creator);
         return e;
     }
@@ -173,7 +174,6 @@ public class EventsServiceImpl implements EventsService {
                     "More than " + max + " participants");
         }
 
-        // Todo ver porque esto igualmente lo esta cargando ?
         eventsDao.addUserToEvent(eventId, uId, sport);
         LOGGER.info("User {} added correctly to event {}", uId, eventId);
     }
@@ -195,7 +195,7 @@ public class EventsServiceImpl implements EventsService {
                 .orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
 
         int max       = ev.getMaxParticipants();
-        int current   = ev.getParticipants();
+        int current   = ev.getParticipantsCount();
 
         // 2) Validación de cupo
         if (current + uIds.size() > max) {
@@ -220,7 +220,7 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public void saveFootballPlayerStats(long eventId, long sessionId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played) {
+    public void saveFootballPlayerStats(long eventId, long sessionId, UUID userId, int goals, int assists, int teams, String cardStatus, int minutesPlayed) {
 
         Optional<Events> e = eventsDao.getEvent(eventId);
         if(e.isEmpty()){
@@ -228,7 +228,7 @@ public class EventsServiceImpl implements EventsService {
             throw new EventNotFoundException("Event not found");
         }
         String eventLocation = e.get().getLocation();
-        int participantsAmount = e.get().getParticipants();
+        int participantsAmount = e.get().getParticipantsCount();
 
         Optional<User> u = userService.findByIdOptional(userId);
         if(u.isEmpty()){
@@ -237,10 +237,10 @@ public class EventsServiceImpl implements EventsService {
         }
         User competitor = u.get();
 
-        Timestamp eventDate = eventsDao.getEventDate(eventId);
-
-        sendEventStatsEmail(competitor, eventLocation, eventDate, participantsAmount, sessionId, eventId);
-        eventsDao.saveFootballPlayerStats(eventId, userId, goals, assists, teams, card_status, minutes_played);
+        LocalDateTime eventDate = eventsDao.getEventDate(eventId);
+/// TODO XQ LA EVENT LOCATION ES UN LONG ????????
+        //sendEventStatsEmail(competitor, eventLocation, Timestamp.valueOf(eventDate), participantsAmount, sessionId, eventId);
+        eventsDao.saveFootballPlayerStats(eventId, userId, goals, assists, teams, cardStatus, minutesPlayed);
     }
 
     @Override
@@ -250,7 +250,7 @@ public class EventsServiceImpl implements EventsService {
         LOGGER.info("SAVING TENNIS STATS {}",stats);
         for (TennisEventStat s : stats){
             saveTennisPlayerStats(
-                    s.getEvId(), sessionId, s.getuId(),s.getAces(),s.getSet1GamesWon(),s.getSet2GamesWon(),
+                    s.getEvent().getEvId(), sessionId, s.getUser().getuId(),s.getAces(),s.getSet1GamesWon(),s.getSet2GamesWon(),
                     s.getSet3GamesWon(),s.getSet4GamesWon(),s.getSet5GamesWon(),s.getDoubleFaults(),s.getTeam()
             );
         }
@@ -275,13 +275,14 @@ public class EventsServiceImpl implements EventsService {
 
         String eventLocation = eventsDao.getEventLocation(evId);
         int participantsAmount = eventsDao.countParticipants(evId);
-        Timestamp eventDate = eventsDao.getEventDate(evId);
+        Timestamp eventDate = Timestamp.valueOf(eventsDao.getEventDate(evId));
 
-        sendEventStatsEmail(competitor, eventLocation, eventDate, participantsAmount, sessionId, evId);
+        /// TODO XQ LA EVENT LOCATION ES UN LONG ????????
+        //sendEventStatsEmail(competitor, eventLocation, eventDate, participantsAmount, sessionId, evId);
         eventsDao.saveTennisPlayerStats(evId, userId, set1GamesWon, set2GamesWon,set3GamesWon,set4GamesWon,set5GamesWon,aces,doubleFaults,team);
     }
 
-    private void sendEventStatsEmail(User competitor, String eventLocation, Timestamp eventDate,
+    private void sendEventStatsEmail(User competitor, Long eventLocation, Timestamp eventDate,
                                      int participantsAmount, long sessionId, long evId) {
         String competitorMail = competitor.getMail();
 
@@ -344,8 +345,8 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId) {
-        return eventsDao.getSessionFootballStatsByEvent(eventId);
+    public List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId,long sessionId) {
+        return eventsDao.getSessionFootballStatsByEvent(eventId,sessionId);
     }
 
 
@@ -407,7 +408,7 @@ public class EventsServiceImpl implements EventsService {
     public void saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam){
         LOGGER.info("Saving footbal stats for event {}, winning team: {}", eventId, winTeam);
         for (FootballEventStat stat : stats) {
-            saveFootballPlayerStats(stat.getEvId(), sessionId, stat.getuId(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed());
+            saveFootballPlayerStats(stat.getEvent().getEvId(), sessionId, stat.getUser().getuId(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed());
         }
         saveWinningTeam(eventId, winTeam);
         setAlreadyUploaded(eventId);
@@ -423,9 +424,9 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId) {
+    public void duplicateEvent(long eventId, LocalDateTime scheduledAtAsTimestamp, Long sessionId, UUID userId) {
         Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
-        Events newEvent = createEvents(sessionId,userId,scheduledAtAsTimestamp,e.getLocation(),e.getMaxParticipants(),0);
+        Events newEvent = createEvents(sessionId,userId,scheduledAtAsTimestamp,e.getLocation(),e.getMaxParticipants(),0L);
 
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
         String groupName = sessionService.findSessionById(sessionId).getGroupName();
@@ -435,19 +436,19 @@ public class EventsServiceImpl implements EventsService {
             Locale locale = Locale.forLanguageTag(userLanguage);
             String competitorMail = competitor.getMail();
             try {
-            mailService.sendNewEventEmail(competitorMail, groupName, e.getLocation(),
-                    scheduledAtAsTimestamp, e.getMaxParticipants(), sessionId, locale);
+           // mailService.sendNewEventEmail(competitorMail, groupName, e.getLocation(),
+                   // scheduledAtAsTimestamp, e.getMaxParticipants(), sessionId, locale);
             } catch (Exception ex) {
                 LOGGER.error("Failed to send duplicated event email to user {}.", competitorMail);
             }
         }
 
-        addUserToEvent(newEvent.getEvId(),sessionId,userId);
+        //addUserToEvent(newEvent.getEvId(),sessionId,userId);
     }
 
     @Override
     @Transactional
-    public void editEvent(long eventId, long sessionId,  Timestamp scheduledAtAsTimestamp, String location, int maxParticipants) {
+    public void editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, int maxParticipants) {
 
         Session session = sessionService.findSessionById(sessionId);
 
@@ -485,7 +486,7 @@ public class EventsServiceImpl implements EventsService {
         Sports sport = session.getSport();
 
         String eventLocation = eventsDao.getEventLocation(eventId);
-        Timestamp eventDate = eventsDao.getEventDate(eventId);
+        Timestamp eventDate = Timestamp.valueOf(eventsDao.getEventDate(eventId));
 
         List<User> getEventParticipants = eventsDao.getEventParticipants(eventId, sessionId, sport);
         for (User competitor : getEventParticipants) {

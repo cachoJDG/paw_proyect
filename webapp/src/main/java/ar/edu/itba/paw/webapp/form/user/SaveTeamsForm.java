@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.form.user;
 
-import ar.edu.itba.paw.models.TeamsByUUID;
 
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;

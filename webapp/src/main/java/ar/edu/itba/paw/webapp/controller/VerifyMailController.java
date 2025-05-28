@@ -39,6 +39,7 @@ public class VerifyMailController {
         return mav;
     }
 
+
     @RequestMapping(value = "/email/{requestId}")
     public ModelAndView verifyEmail(@PathVariable UUID requestId) {
         User user = userService.verifyUser(requestId);
@@ -66,6 +67,7 @@ public class VerifyMailController {
         userService.resendVerificationMail(email);
         return new ModelAndView("redirect:/verify/email?email=" + email);
     }
+
 
     @RequestMapping(value = "/changePassword", method = RequestMethod.POST)
     public ModelAndView changePassword(@RequestParam("email") String email) {

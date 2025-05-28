@@ -1,18 +1,13 @@
 package ar.edu.itba.paw.webapp.utils;
 
-import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
-import ar.edu.itba.paw.webapp.form.stats.FStatsFormList;
-import ar.edu.itba.paw.webapp.form.stats.StatFormList;
-import ar.edu.itba.paw.webapp.form.stats.TStatsFormList;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.*;
-import java.util.function.Function;
-import java.util.function.Supplier;
+
 
 public final class Utils {
 

@@ -1,13 +1,32 @@
 package ar.edu.itba.paw.models.profile;
 
+
+import org.hibernate.annotations.Immutable;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Table;
+
+@Immutable
+@Table(name = "user_futbol_stats") //Puede ser SUBSELECT (select * from user_futbol_stats)
+@Entity
 public class ProfileFootballStats extends ProfileStats {
 
 
-    private final int goals;
-    private final int assists;
-    private final int yellowCards;
-    private final int redCards;
-    private final int minutesPlayed;
+    @Column(name = "goals")
+    private  int goals;
+    @Column(name = "assists")
+    private  int assists;
+    @Column(name = "yellow_cards")
+    private  int yellowCards;
+    @Column(name = "red_cards")
+    private  int redCards;
+    @Column(name = "minutes_played")
+    private  int minutesPlayed;
+
+    public  ProfileFootballStats() {
+
+    }
 
 
     public ProfileFootballStats(int totalMatches, float winRate, int wins, int losses, int goals, int assists, int yellowCards, int redCards, int minutesPlayed) {
@@ -41,6 +60,23 @@ public class ProfileFootballStats extends ProfileStats {
         return minutesPlayed;
     }
 
+    public void setGoals(int goals) {
+        this.goals = goals;
+    }
 
+    public void setAssists(int assists) {
+        this.assists = assists;
+    }
 
+    public void setYellowCards(int yellowCards) {
+        this.yellowCards = yellowCards;
+    }
+
+    public void setRedCards(int redCards) {
+        this.redCards = redCards;
+    }
+
+    public void setMinutesPlayed(int minutesPlayed) {
+        this.minutesPlayed = minutesPlayed;
+    }
 }

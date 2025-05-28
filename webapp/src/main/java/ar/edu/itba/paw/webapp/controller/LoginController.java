@@ -24,6 +24,7 @@ import java.util.UUID;
 @Controller
 public class LoginController {
 
+
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
 

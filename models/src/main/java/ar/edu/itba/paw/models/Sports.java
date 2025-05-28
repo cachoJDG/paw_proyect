@@ -15,6 +15,15 @@ public enum Sports {
         return displayName;
     }
 
+    public static Sports fromDisplayName(String displayName) {
+        for (Sports sports : Sports.values()) {
+            if (sports.getDisplayName().equalsIgnoreCase(displayName)) {
+                return sports;
+            }
+        }
+        throw new IllegalArgumentException("No sport found with display name: " + displayName);
+    }
+
 }
 
 

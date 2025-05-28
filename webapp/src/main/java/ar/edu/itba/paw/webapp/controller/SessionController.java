@@ -29,6 +29,8 @@ public class SessionController {
     private final RequestsService requestsService;
     private final InvitationService invitationService;
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
+
     @Autowired
     public SessionController(final SessionService sessionService, RequestsService requestsService,
             InvitationService invitationService) {
@@ -224,6 +226,7 @@ public class SessionController {
         ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/add-people/?success=true");
         return mav;
     }
+
 
     @RequestMapping(value = "/{sessionId}/join-from-email/{userId}", method = RequestMethod.GET)
     public ModelAndView joinFromEmail(@PathVariable("sessionId") final long sessionId,

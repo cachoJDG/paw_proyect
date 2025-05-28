@@ -125,6 +125,7 @@ public class InvitationServiceImpl implements InvitationService {
     }
 
     @Override
+    @Transactional
     public void createInvitation(long sessionId, UUID uuid) {
         if(requestsDao.createInvitation(sessionId, uuid)) {
             LOGGER.info("Invitation created for user {} in session {}", uuid, sessionId);
@@ -135,6 +136,7 @@ public class InvitationServiceImpl implements InvitationService {
     }
 
     @Override
+    @Transactional
     public void acceptInvitation(long sessionId, UUID uuid) {
         if(!requestsDao.acceptInvitation(sessionId, uuid)){
             LOGGER.warn("Failed to accept invitation for user {} in session {}", uuid, sessionId);

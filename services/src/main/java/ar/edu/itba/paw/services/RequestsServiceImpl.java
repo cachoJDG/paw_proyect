@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.exceptions.ReceiverNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.SessionRequestNotExistsException;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
@@ -41,7 +42,7 @@ public class RequestsServiceImpl implements RequestsService {
     @Transactional
     public void requestJoin(long sessionId, UUID userId) {
         LOGGER.info("Request to join session {}, by user {}",sessionId, userId);
-        if(sessionService.isUserJoinedInSession(userId, sessionId)) {
+        if(sessionService.isUserJoinedInSession(userId, sessionId) || requestsDao.findRequest(sessionId, userId) != null) {
             return;
         }
         sendSessionRequestEmail(sessionId, userId);
@@ -50,7 +51,6 @@ public class RequestsServiceImpl implements RequestsService {
         LOGGER.info("Join request for session {} from user {} saved successfully", sessionId, userId);
     }
 
-    /// TODO duplicate code, capaz se puede reducir
     private void sendSessionRequestEmail(long sessionId, UUID userId) {
         User creator = sessionService.getSessionCreator(sessionId);
         String creatorMail = creator.getMail();
@@ -128,6 +128,37 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Transactional
     @Override
+    public void sendFriendRequest(UUID sender, String receiver) {
+        User senderUser = userDao.findById(sender)
+                //TODO change to custom exception
+                .orElseThrow(() -> new IllegalArgumentException("Sender user not found"));
+        User receiverUser = userDao.findByEmail(receiver)
+                .orElseThrow(() -> new ReceiverNotFoundException(receiver, sender));
+
+        if (existsFriendRequestOrFriendship(sender, receiverUser.getuId())) {
+            //TODO CUSTOM EXCEPTION NUESTRA
+            return;
+        }
+
+        requestsDao.sendFriendRequest(sender, receiverUser.getuId());
+
+        //TODO ALGUN MAIL
+
+    }
+
+    @Transactional
+    public boolean existsFriendRequestOrFriendship(UUID sender, UUID receiver) {
+        return requestsDao.existsFriendRequestOrFriendship(sender, receiver);
+     }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<User> getFriendRequests(UUID uId) {
+        return requestsDao.getFriendRequests(uId);
+    }
+
+    @Transactional
+    @Override
     public Long findRequest(long sessionId, UUID userId) {
         return requestsDao.findRequest(sessionId, userId);
     }
@@ -136,5 +167,45 @@ public class RequestsServiceImpl implements RequestsService {
     @Transactional(readOnly = true)
     public List<Long> getUserPendingSessionsIDs(UUID uId) {
         return requestsDao.getUserPendingSessionRequests(uId);
+    }
+
+    @Override
+    @Transactional
+    public List<User> getSentFriendRequests(UUID uId) {
+        return requestsDao.getSentFriendRequests(uId);
+    }
+
+    @Override
+    @Transactional
+    public void cancelFriendRequest(UUID userId, UUID friendId) {
+        requestsDao.cancelFriendRequest(userId, friendId);
+        LOGGER.info("Friend request for user {} has been deleted", userId);
+    }
+
+    @Transactional
+    public void deleteReceivedFriendRequest(UUID userId, UUID friendId) {
+        requestsDao.rejectFriendRequest(userId, friendId);
+        LOGGER.info("Friend request from user {} has been deleted", userDao.findById(friendId));
+    }
+
+
+    @Override
+    @Transactional
+    public void rejectFriendRequest(UUID userId, UUID friendId) {
+        deleteReceivedFriendRequest(userId, friendId);    }
+
+    @Override
+    @Transactional
+    public void acceptFriendRequest(UUID userId, UUID friendId) {
+        requestsDao.acceptFriendRequest(userId, friendId);
+        deleteReceivedFriendRequest(userId, friendId);
+        //TODO ALGUN MAIL diciendole al otro que lo aceptaron
+    }
+
+
+    @Override
+    @Transactional
+    public void removeFriend(UUID userId, UUID friendId) {
+        requestsDao.removeFriend(userId, friendId);
     }
 }

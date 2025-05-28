@@ -450,7 +450,6 @@
     </t:modal>
 
 </div>
-<script src="${pageContext.request.contextPath}/js/components/sessionCard.js"></script>
 <script src="${pageContext.request.contextPath}/js/components/modal.js"></script>
 <script src="${pageContext.request.contextPath}/js/sessions/allSessions.js">
 </script>

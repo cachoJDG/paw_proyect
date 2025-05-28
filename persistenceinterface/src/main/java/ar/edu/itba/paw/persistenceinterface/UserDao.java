@@ -17,17 +17,15 @@ public interface UserDao {
 
     Optional<VerifyRequestModel> getVerificationRequest(final UUID requestId);
 
-    void deleteVerificationRequest(final UUID requestId);
+    boolean deleteVerificationRequest(final UUID requestId);
 
-    void verifyUser(final UUID requestId);
+    boolean verifyUser(final UUID requestId);
 
     Optional<User> findByEmail(String email);
 
     Optional<User> createInvitedUser( final String email);
 
     Optional<User> findById(final UUID id);
-
-    Optional<User> findByUsername(String username);
 
     Optional<User> findGuestByMail(String mail);
 
@@ -41,13 +39,13 @@ public interface UserDao {
 
     String getLanguage(UUID id);
 
-
     Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport);
-
 
     int getNumberOfSessionsJoined(UUID id);
 
     int getNumberOfEventsJoined(UUID id);
 
     List<VerifyRequestModel> getAllMailRequests();
+
+    List<User> getFriends(UUID id);
 }

@@ -8,7 +8,6 @@
     border-radius: 20px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     backdrop-filter: blur(8px);
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 /* Profile Header Section */
@@ -61,7 +60,6 @@
     font-size: 2em;
     font-weight: bold;
     color: #f5f3f5;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 /* Image Upload Overlay */
@@ -103,14 +101,12 @@
     font-size: 2em;
     margin: 0;
     color: #f5f3f5;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 .user-email {
     color: #a0b0d0;
     margin: 5px 0 0 0;
     font-size: 0.9em;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 /* Password Change Button */
@@ -131,13 +127,13 @@
     font-size: 0.9em;
     transition: all 0.3s ease;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 .change-password-btn:hover {
     background: #3a4c7a;
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    /*color: #ffffff;*/
     text-decoration: none;
 }
 
@@ -155,7 +151,6 @@
     border: 1px solid rgba(39, 70, 144, 0.4);
     transition: all 0.3s ease;
     color: #f5f3f5;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 .form-title {
@@ -164,7 +159,6 @@
     margin: 0 0 20px 0;
     text-align: center;
     font-weight: 600;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 /* Form Fields */
@@ -189,12 +183,14 @@
 .profile-label {
     font-size: 0.85em;
     color: #ffffff;
+    /* Brighter color for better readability */
     margin-bottom: 8px;
     text-transform: uppercase;
     letter-spacing: 1px;
     font-weight: 500;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
+
+
 
 /* Form Inputs */
 .input-field,
@@ -209,7 +205,6 @@
     box-sizing: border-box;
     font-size: 1em;
     transition: all 0.3s ease;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 .input-field:focus,
@@ -245,7 +240,6 @@
     transition: all 0.3s ease;
     font-size: 1em;
     letter-spacing: 0.5px;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 .btn-submit:hover {
@@ -260,14 +254,12 @@
     font-size: 0.85em;
     margin-top: 8px;
     font-weight: 500;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 .profile-value {
     font-size: 1.2em;
     color: #f5f3f5;
     font-weight: 500;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 .event-card {
@@ -288,10 +280,8 @@
 }
 
 .event-card-header {
-    background-color: #1b264f;
-    /* Dark blue for header */
-    color: #f5f3f5;
-    /* Off-white for text */
+    background-color: #1b264f; /* Dark blue for header */
+    color: #f5f3f5; /* Off-white for text */
     padding: 12px 15px;
     display: flex;
     justify-content: space-between;
@@ -299,8 +289,7 @@
 }
 
 .event-card-title {
-    color: #f5f3f5;
-    /* Off-white for text */
+    color: #f5f3f5; /* Off-white for text */
     margin: 0;
     font-size: 16px;
     font-weight: 600;
@@ -323,22 +312,19 @@
 }
 
 .event-info-label {
-    color: #576ca8;
-    /* Light blue for labels */
+    color: #576ca8; /* Light blue for labels */
     font-size: 12px;
     margin-bottom: 3px;
 }
 
 .event-info-value {
-    color: #302b27;
-    /* Dark brown for values */
+    color: #302b27; /* Dark brown for values */
     font-weight: 500;
 }
 
 .event-card-footer {
     padding: 10px 15px;
-    background-color: rgba(87, 108, 168, 0.1);
-    /* Light blue with opacity */
+    background-color: rgba(87, 108, 168, 0.1); /* Light blue with opacity */
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -357,13 +343,11 @@
 }
 
 .status-upcoming {
-    background-color: #274690;
-    /* Medium blue for upcoming */
+    background-color: #274690; /* Medium blue for upcoming */
 }
 
 .status-past {
-    background-color: #576ca8;
-    /* Light blue for past */
+    background-color: #576ca8; /* Light blue for past */
 }
 
 .event-winner {
@@ -372,17 +356,14 @@
     border-radius: 4px;
     font-size: 12px;
     font-weight: 500;
-    background-color: #274690;
-    /* Medium blue for badge */
-    color: #f5f3f5;
-    /* Off-white for text */
+    background-color: #274690; /* Medium blue for badge */
+    color: #f5f3f5; /* Off-white for text */
 }
 
 .event-participants {
     display: flex;
     align-items: center;
-    color: #576ca8;
-    /* Light blue for text */
+    color: #576ca8; /* Light blue for text */
     font-size: 14px;
 }
 
@@ -391,8 +372,7 @@
 }
 
 .event-action {
-    color: #274690;
-    /* Medium blue for action */
+    color: #274690; /* Medium blue for action */
     font-weight: 500;
     text-decoration: none;
     display: flex;
@@ -400,8 +380,7 @@
 }
 
 .event-action:hover {
-    color: #1b264f;
-    /* Dark blue for hover */
+    color: #1b264f; /* Dark blue for hover */
     text-decoration: none;
 }
 
@@ -412,38 +391,39 @@
 /* Modal Styling */
 .uk-modal-dialog {
     background: #2d3e6f;
+    /*color: #f5f3f5;*/
     border-radius: 10px;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 .uk-modal-title {
     color: #000000;
     font-size: 1.5em;
     font-weight: 600;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 .password-label {
     color: #000000;
     font-weight: 500;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 .uk-input {
+    /*background-color: rgba(255, 255, 255, 0.9);*/
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: #333;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 .uk-button-primary {
+    /*background-color: #f5f3f5;*/
     color: #1b264f;
     font-weight: bold;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.uk-button-primary:hover {
+    /*background-color: #ffffff;*/
 }
 
 .uk-text-danger {
     color: #ff6b6b !important;
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 /* Responsive Adjustments */
@@ -457,6 +437,7 @@
         flex-direction: column;
         text-align: center;
         padding-top: 40px;
+        /* Space for the password button */
     }
 
     .profile-avatar {
@@ -474,6 +455,7 @@
         margin-bottom: 15px;
     }
 
+    /* Anular estilos conflictivos de profile.css */
     header.site-header {
         display: block !important;
         padding: 1rem 0 !important;

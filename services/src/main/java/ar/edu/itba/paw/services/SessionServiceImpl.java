@@ -54,8 +54,8 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional
-    public Session createSession(UUID creator_ID, String description, String location, String sport, Integer max_players, String groupName, boolean isPrivate) {
-        return sessionDao.create(creator_ID, description, location, Sports.valueOf(sport),max_players,groupName, isPrivate).orElseThrow();
+    public Session createSession(UUID creatorId, String description, String location, String sport, Integer maxPlayers, String groupName, boolean isPrivate) {
+        return sessionDao.create(creatorId, description, location, Sports.valueOf(sport),maxPlayers,groupName, isPrivate).orElseThrow();
     }
 
 
@@ -246,12 +246,12 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional
-    public void updateSession(long sessionId, String description, String location, int max_players, String groupName) {
+    public void updateSession(long sessionId, String description, String location, int maxPlayers, String groupName) {
 
         if(findByIdOptional(sessionId).isEmpty()){
             throw new SessionNotFoundException("SESSION NOT FOUND");
         }
-        sessionDao.updateSession(sessionId, description, location, max_players, groupName);
+        sessionDao.updateSession(sessionId, description, location, maxPlayers, groupName);
     }
 
     @Override

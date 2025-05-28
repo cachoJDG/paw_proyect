@@ -21,11 +21,11 @@ public class DuplicateEventForm {
         this.scheduledAt = scheduledAt;
     }
 
-    public Timestamp getScheduledAtAsTimestamp() {
+    public LocalDateTime getScheduledAtAsTimestamp() {
         if (scheduledAt == null) {
             return null;
         }
-        return Timestamp.valueOf(scheduledAt);
+        return scheduledAt;
     }
 
 }

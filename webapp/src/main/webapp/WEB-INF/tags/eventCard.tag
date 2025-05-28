@@ -19,7 +19,7 @@
 <div class="event-card">
     <div class="event-card-header">
         <h2>
-            <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
+            <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd'T'HH:mm" var="parsedDate" type="both"/>
             <fmt:formatDate value="${parsedDate}" type="date" dateStyle="long"/></h2>
         <div class="event-card-actions">
             <c:choose>
@@ -72,7 +72,7 @@
                                     <c:choose>
                                         <c:when test="${canJoin}">
                                             <c:choose>
-                                                <c:when test="${event.participants < event.maxParticipants}">
+                                                <c:when test="${event.participantsCount < event.maxParticipants}">
                                                     <c:url var="joinUrl"
                                                            value="/session/${sessionId}/events/${event.evId}/join"/>
                                                     <form:form action="${joinUrl}" method="post" class="join-form">
@@ -136,7 +136,7 @@
                                     <c:choose>
                                         <c:when test="${canJoin}">
                                             <c:choose>
-                                                <c:when test="${event.participants < event.maxParticipants}">
+                                                <c:when test="${event.participantsCount < event.maxParticipants}">
                                                     <c:url var="joinUrl"
                                                            value="/session/${sessionId}/events/${event.evId}/join"/>
                                                     <form:form action="${joinUrl}" method="post" class="join-form">
@@ -173,11 +173,11 @@
 
     <div class="event-details">
         <p><strong>🕒</strong>
-            <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd HH:mm:ss" var="parsedDate" type="both"/>
+            <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd'T'HH:mm" var="parsedDate" type="both"/>
             <fmt:formatDate value="${parsedDate}" type="time" timeStyle="short"/>
         </p>
         <p><strong>📍</strong> <c:out value="${event.location}"/></p>
-        <p><strong>👥</strong> <c:out value="${event.participants}"/>/<c:out value="${event.maxParticipants}"/></p>
+        <p><strong>👥</strong> <c:out value="${event.participantsCount}"/>/<c:out value="${event.maxParticipants}"/></p>
         <c:choose>
             <c:when test="${event.finished == true and event.alreadyUploaded == true}">
                 <c:choose>

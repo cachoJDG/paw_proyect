@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.profile.ProfileStats;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -63,4 +64,6 @@ public interface UserService {
     int getNumberOfEventsJoined(UUID id);
 
     void createTokenPasswordChange(String email);
+
+    List<User> getFriends(UUID id);
 }

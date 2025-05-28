@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.interfaces;
 
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -11,10 +12,10 @@ public interface MailService {
         void sendNewMemberEmail(String to, String newMember, String groupName, String location, Long sessionId,
                         Locale locale);
 
-        void sendNewEventEmail(String to, String groupName, String eventLocation, Timestamp eventDate, int maxPlayers,
-                        Long sessionId, Locale locale);
+        void sendNewEventEmail(String to, String groupName, String eventLocation, LocalDateTime eventDate, int maxPlayers,
+                               Long sessionId, Locale locale);
 
-        void sendEventStatsEmail(String to, String eventLocation, Timestamp eventDate, int totalParticipants, Long sessionId, Long eventId, Locale locale);
+        void sendEventStatsEmail(String to, Long eventLocation, Timestamp eventDate, int totalParticipants, Long sessionId, Long eventId, Locale locale);
 
         void sendPasswordChangeEmail(String to, Locale locale);
 
@@ -26,13 +27,13 @@ public interface MailService {
         void sendNewUserInvitationEmail(String to, String creatorName, String groupName, UUID userId, Long sessionId, Locale locale);
 
         void sendCanceledEventEmail(String to, String groupName, String eventLocation, Timestamp eventDate, Long sessionId,
-                        Locale locale);
+                                    Locale locale);
 
         void sendKickedOutEmail(String to, String creatorMail, String groupName, String location,
                         Locale locale);
 
-        void sendEditedEventEmail(String to, String groupName, String location, Timestamp eventDate,
-                        int maxPlayers, String creator, Long sessionId, Locale locale);
+        void sendEditedEventEmail(String to, String groupName, String location, LocalDateTime eventDate,
+                                  int maxPlayers, String creator, Long sessionId, Locale locale);
 
         void sendSessionRequestEmail(String to, String groupName, String user, Long sessionId, Locale locale);
 
