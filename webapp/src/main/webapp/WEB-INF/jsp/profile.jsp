@@ -43,8 +43,9 @@
         <div style="width: 100px;"></div>
     </div>
 </header>
-
-
+<c:if test="${!isProfileOwner}">
+<a href="javascript:history.back()" class="back-button uk-margin-small-left uk-margin-small-top" uk-icon="icon: arrow-left"></a>
+</c:if>
 <div class="uk-container uk-margin-medium-top">
     <div class="uk-flex uk-flex-column uk-flex-middle uk-flex-row@m uk-flex-start@m uk-margin-medium-bottom">
         <div class="profile-avatar-container">
@@ -88,13 +89,16 @@
             <p class="uk-text-muted" id="user-email"><c:out value="${user.mail}"/></p>
         </div>
 
+        <c:if test="${isProfileOwner}">
         <div class="uk-margin-auto-left uk-margin-top uk-margin-remove-top@m">
             <button class="uk-button primary-color on-primary-color primary-color-hover" uk-toggle="target: #modal-password">
                 <i class="fas fa-lock uk-margin-small-right"></i>
                 <spring:message code="profile.password.change" />
             </button>
         </div>
+        </c:if>
     </div>
+
 
     <c:url value="/profile/${user.uId}/password" var="passwordPath" />
     <c:url value="/profile/${user.uId}/details" var="detailsPath" />
@@ -123,9 +127,7 @@
                                 </form:label>
                                 <spring:message var="firsN" code="placeholder.firstName" />
                                 <form:input path="firstName" cssClass="uk-input"
-                                            placeholder="${firsN}" />
-                            </div>
-                            <div class="profile-value">
+                                            placeholder="${firsN}" disabled="${!isProfileOwner}"/>
                             </div>
                             <div class="uk-form-controls">
                                 <form:errors path="firstName" cssClass="error-message" element="div" />
@@ -135,10 +137,8 @@
                                 <form:label path="lastName" class="uk-form-label">
                                     <spring:message code="label.lastName" />
                                 </form:label>
-                                <div class="profile-value">
-                                    <spring:message var="lastN" code="placeholder.lastName" />
-                                    <form:input path="lastName" cssClass="uk-input" placeholder="${lastN}" />
-                                </div>
+                                <spring:message var="lastN" code="placeholder.lastName" />
+                                <form:input path="lastName" cssClass="uk-input" placeholder="${lastN}" disabled="${!isProfileOwner}"/>
                                 <div class="uk-form-controls">
                                     <form:errors path="lastName" cssClass="error-message" element="div" />
                                 </div>
@@ -151,7 +151,7 @@
                             <spring:message code="label.language" />
                         </form:label>
                         <div class="profile-value">
-                            <form:select path="language" cssClass="uk-form-label">
+                            <form:select path="language" cssClass="uk-form-label" disabled="${!isProfileOwner}">
                                 <spring:message var="esPh" code="language.option.es" />
                                 <spring:message var="enPh" code="language.option.en" />
                                 <form:option value="es" label="${esPh}" />
@@ -162,11 +162,12 @@
                             <form:errors path="language" cssClass="error-message" element="div" />
                         </div>
                     </div>
-
+                    <c:if test="${isProfileOwner}">
                     <div class="uk-margin">
                         <input type="submit" value="<spring:message code='profile.saveChanges'/>"
                                class="btn-submit" />
                     </div>
+                    </c:if>
                 </form:form>
             </div>
         </div>

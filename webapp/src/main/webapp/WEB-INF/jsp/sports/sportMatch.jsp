@@ -31,7 +31,9 @@
         <t:tennisMatch team1="${team1}" team2="${team2}" sessionId="${sessionId}" eventId="${eventId}" statsFormList="${statsFormList}"/>
     </c:otherwise>
 </c:choose>
+<c:if test="${session.sport == 'TENNIS'}">
 <script src="${pageContext.request.contextPath}/js/components/tennisMatch.js"></script>
+</c:if>
 <script src="${pageContext.request.contextPath}/js/sessions/loadingbutton.js"></script>
 
 </body>

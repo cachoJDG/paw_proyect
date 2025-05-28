@@ -3,10 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.interfaces.exceptions.AlreadySentInvitationException;
-import ar.edu.itba.paw.interfaces.exceptions.InvitationToSelfException;
-import ar.edu.itba.paw.interfaces.exceptions.ReceiverNotFoundException;
-import ar.edu.itba.paw.interfaces.exceptions.SessionRequestNotExistsException;
+import ar.edu.itba.paw.interfaces.exceptions.*;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
@@ -134,11 +131,15 @@ public class RequestsServiceImpl implements RequestsService {
         User senderUser = userDao.findById(sender)
                 //TODO change to custom exception
                 .orElseThrow(() -> new IllegalArgumentException("Sender user not found"));
+
         User receiverUser = userDao.findByEmail(receiver)
                 .orElseThrow(() -> new ReceiverNotFoundException(receiver, sender));
+        if(receiverUser.isGuest()){
+            throw new ReceiverIsGuestException(receiver, sender);
+        }
 
         //TODO es medioe estupio este flow de gets que estoy haciendo pero ahora se me ocurre asi...
-        if(sender == receiverUser.getuId()) {
+        if(senderUser.equals(receiverUser)) {
             throw new InvitationToSelfException(senderUser.getuId());
         }
 
