@@ -68,4 +68,6 @@ public interface UserService {
     List<User> getFriends(UUID id);
 
     boolean isProfileOwner(UUID profileId, UUID loggedUserId);
+
+    boolean updatePasswordWithCheck(UUID id, String password, String oldPassword);
 }
