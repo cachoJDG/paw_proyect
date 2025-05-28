@@ -98,6 +98,17 @@ public class RequestsServiceImpl implements RequestsService {
         mailService.sendRejectedRequestEmail(userMail, groupName, creatorMail, locale);
     }
 
+    private void sendFriendRequestEmail(User receiver, String sender, UUID receiverId) {
+        String receiverMail = receiver.getMail();
+        Locale locale = Locale.forLanguageTag(receiver.getuLanguage());
+        try {
+            mailService.sendFriendRequestEmail(receiverMail, sender, receiverId, locale);
+        } catch (Exception e) {
+            LOGGER.error("Error sending friend request email, trying one more time", e);
+            mailService.sendFriendRequestEmail(receiverMail, sender, receiverId, locale);
+        }
+    }
+
     @Override
     @Transactional
     public void acceptJoin(long sessionId, UUID userId) {
@@ -134,12 +145,12 @@ public class RequestsServiceImpl implements RequestsService {
 
         User receiverUser = userDao.findByEmail(receiver)
                 .orElseThrow(() -> new ReceiverNotFoundException(receiver, sender));
-        if(receiverUser.isGuest()){
+        if (receiverUser.isGuest()){
             throw new ReceiverIsGuestException(receiver, sender);
         }
 
         //TODO es medioe estupio este flow de gets que estoy haciendo pero ahora se me ocurre asi...
-        if(senderUser.equals(receiverUser)) {
+        if (senderUser.equals(receiverUser)) {
             throw new InvitationToSelfException(senderUser.getuId());
         }
 
@@ -147,10 +158,10 @@ public class RequestsServiceImpl implements RequestsService {
             throw new AlreadySentInvitationException(sender, receiverUser.getuId());
         }
 
+        String senderMail = senderUser.getMail();
+        sendFriendRequestEmail(receiverUser, senderMail, receiverUser.getuId());
+
         requestsDao.sendFriendRequest(sender, receiverUser.getuId());
-
-        //TODO ALGUN MAIL
-
     }
 
     @Transactional
