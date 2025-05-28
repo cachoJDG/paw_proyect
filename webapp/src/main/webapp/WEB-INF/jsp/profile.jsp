@@ -511,7 +511,7 @@
                 <ul uk-tab class="uk-margin-medium-top">
                     <li class="uk-active"><a><spring:message code="friends.friendsList"/></a></li>
                     <li><a><spring:message code="friends.pendingRequests"/> (${pendingRequests.size()})</a></li>
-                    <li><a><spring:message code="friends.sentRequests"/> ${sentRequests.size()}</a></li>
+                    <li><a><spring:message code="friends.sentRequests"/> (${sentRequests.size()})</a></li>
                 </ul>
 
                 <ul class="uk-switcher uk-margin">
