@@ -852,6 +852,8 @@ public class MailServiceImpl implements MailService {
                                 messageSource.getMessage("friend.request.email.user", new Object[] { from }, locale));
                         context.setVariable("friendRequestMessage",
                                 messageSource.getMessage("friend.request.email.message", null, locale));
+                        context.setVariable("friendRequestAction",
+                                messageSource.getMessage("friend.request.email.action", null, locale));
                         context.setVariable("friendRequestButton",
                                 messageSource.getMessage("friend.request.email.button", null, locale));
 
