@@ -43,8 +43,9 @@
         <div style="width: 100px;"></div>
     </div>
 </header>
-
-
+<c:if test="${!isProfileOwner}">
+<a href="javascript:history.back()" class="back-button uk-margin-small-left uk-margin-small-top" uk-icon="icon: arrow-left"></a>
+</c:if>
 <div class="uk-container uk-margin-medium-top">
     <div class="uk-flex uk-flex-column uk-flex-middle uk-flex-row@m uk-flex-start@m uk-margin-medium-bottom">
         <div class="profile-avatar-container">
