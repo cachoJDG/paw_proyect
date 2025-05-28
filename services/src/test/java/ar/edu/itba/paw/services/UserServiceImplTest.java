@@ -84,7 +84,7 @@
 //                FIRSTNAME,
 //                LASTNAME,
 //                LANGUAGE,
-//                0L, false, false
+//                0, false, false
 //        );
 //
 //        when(mockDao.findByUsername(USERNAME)).thenReturn(Optional.empty());
@@ -104,7 +104,7 @@
 //    public void testCreateUserAlreadyExists() {
 //        // Arrange
 //        when(mockDao.findByUsername(USERNAME)).thenReturn(Optional.of(new User(
-//                USERNAME, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0L, false, false
+//                USERNAME, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false
 //        )));
 //
 //        // Act
@@ -126,7 +126,7 @@
 //    @Test
 //    public void testFindUserByIdSuccess() {
 //        // Arrange
-//        User user = new User(USERNAME, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0L, false, false);
+//        User user = new User(USERNAME, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
 //        when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
 //
 //        // Act
@@ -148,7 +148,7 @@
 //    @Test
 //    public void testFindByIdOptionalSuccess() {
 //        // Arrange
-//        User user = new User(USERNAME, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0L, false, false);
+//        User user = new User(USERNAME, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
 //        when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
 //
 //        // Act
@@ -174,7 +174,7 @@
 //    @Test
 //    public void testFindUserByUsernameSuccess() {
 //        // Arrange
-//        User user = new User(USERNAME, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0L, false, false);
+//        User user = new User(USERNAME, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
 //        when(mockDao.findByUsername(USERNAME)).thenReturn(Optional.of(user));
 //
 //        // Act
@@ -196,7 +196,7 @@
 //    @Test
 //    public void testFindByUsernameOptionalSuccess() {
 //        // Arrange
-//        User user = new User(USERNAME, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0L, false, false);
+//        User user = new User(USERNAME, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
 //        when(mockDao.findByUsername(USERNAME)).thenReturn(Optional.of(user));
 //
 //        // Act
@@ -222,7 +222,7 @@
 //    @Test
 //    public void testFindUserByEmailSuccess() {
 //        // Arrange
-//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0L, false, false);
+//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
 //        when(mockDao.findByEmail(EMAIL)).thenReturn(Optional.of(user));
 //
 //        // Act
@@ -244,7 +244,7 @@
 //    @Test
 //    public void testFindGuestByMailSuccess() {
 //        // Arrange
-//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0L, true, false);
+//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, true, false);
 //        when(mockDao.findGuestByMail(EMAIL)).thenReturn(Optional.of(user));
 //
 //        // Act
@@ -266,7 +266,7 @@
 //    @Test
 //    public void testFindUserByRequestIdSuccess() {
 //        // Arrange
-//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0L, false, false);
+//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
 //        VerifyRequestModel request = new VerifyRequestModel(REQUEST_ID, USER_ID, LocalDateTime.now().toString());
 //        when(mockDao.getVerificationRequest(REQUEST_ID)).thenReturn(Optional.of(request));
 //        when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
@@ -303,7 +303,7 @@
 //    @Test
 //    public void testRegisterGuestSuccess() {
 //        // Arrange
-//        User guest = new User(EMAIL, USER_ID, null, FIRSTNAME, LASTNAME, LANGUAGE, 0L, true, false);
+//        User guest = new User(EMAIL, USER_ID, null, FIRSTNAME, LASTNAME, LANGUAGE, 0, true, false);
 //        when(mockDao.findById(USER_ID)).thenReturn(Optional.of(guest));
 //        when(mockDao.registerGuest(USER_ID, ENCODED_PASSWORD)).thenReturn(true);
 //
@@ -316,7 +316,7 @@
 //    @Test(expected = IllegalStateException.class)
 //    public void testRegisterGuestNotGuest() {
 //        // Arrange
-//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0L, false, false);
+//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
 //        when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
 //
 //        // Act
@@ -326,7 +326,7 @@
 //    @Test
 //    public void testUpdateUserDetailsSuccess() {
 //        // Arrange
-//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0L, false, false);
+//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
 //        when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
 //        when(mockDao.updateUserDetails(USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME)).thenReturn(true);
 //
@@ -340,7 +340,7 @@
 //    @Test
 //    public void testUpdateUserDetailsWithoutPasswordSuccess() {
 //        // Arrange
-//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0L, false, false);
+//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
 //        when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
 //        when(mockDao.updateUserDetailsWithoutPassword(USER_ID, FIRSTNAME, LASTNAME, LANGUAGE)).thenReturn(true);
 //
@@ -362,7 +362,7 @@
 //    @Test
 //    public void testUpdatePasswordByIdSuccess() {
 //        // Arrange
-//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0L, false, false);
+//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
 //        when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
 //        when(mockDao.updatePassword(USER_ID, ENCODED_PASSWORD)).thenReturn(true);
 //
@@ -384,7 +384,7 @@
 //    @Test
 //    public void testUpdatePasswordByRequestIdSuccess() {
 //        // Arrange
-//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0L, false, false);
+//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
 //        VerifyRequestModel request = new VerifyRequestModel(REQUEST_ID, USER_ID, LocalDateTime.now().toString());
 //        when(mockDao.getVerificationRequest(REQUEST_ID)).thenReturn(Optional.of(request));
 //        when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
@@ -400,7 +400,7 @@
 //    @Test
 //    public void testUpdatePasswordByRequestIdPasswordsMismatch() {
 //        // Arrange
-//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0L, false, false);
+//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
 //        VerifyRequestModel request = new VerifyRequestModel(REQUEST_ID, USER_ID, LocalDateTime.now().toString());
 //        when(mockDao.getVerificationRequest(REQUEST_ID)).thenReturn(Optional.of(request));
 //        when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
@@ -429,7 +429,7 @@
 //    @Test
 //    public void testCreateInvitedUserSuccess() {
 //        // Arrange
-//        User invitedUser = new User(EMAIL, USER_ID, null, null, null, LANGUAGE, 0L, true, false);
+//        User invitedUser = new User(EMAIL, USER_ID, null, null, null, LANGUAGE, 0, true, false);
 //        when(mockDao.findByUsername(EMAIL)).thenReturn(Optional.empty());
 //        when(mockDao.createInvitedUser(EMAIL)).thenReturn(Optional.of(invitedUser));
 //
@@ -444,7 +444,7 @@
 //    public void testCreateInvitedUserAlreadyExists() {
 //        // Arrange
 //        when(mockDao.findByUsername(EMAIL)).thenReturn(Optional.of(new User(
-//                EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0L, false, false
+//                EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false
 //        )));
 //
 //        // Act
@@ -536,7 +536,7 @@
 //    @Test
 //    public void testCreateTokenPasswordChangeSuccess() {
 //        // Arrange
-//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0L, false, false);
+//        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
 //        when(mockDao.findByEmail(EMAIL)).thenReturn(Optional.of(user));
 //        when(mockDao.createVerificationRequest(USER_ID))
 //                .thenReturn(new VerifyRequestModel(REQUEST_ID, USER_ID, LocalDateTime.now().toString()));

@@ -1,13 +1,10 @@
-
 /* Profile Container */
 .profile-container {
     width: 80%;
     max-width: 600px;
-    /* Reduced for single column */
     margin: 40px auto;
     padding: 30px;
     background: #111e42;
-    /* Darker blue background */
     border-radius: 20px;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     backdrop-filter: blur(8px);
@@ -136,6 +133,7 @@
     background: #3a4c7a;
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    /*color: #ffffff;*/
     text-decoration: none;
 }
 
@@ -257,6 +255,7 @@
     margin-top: 8px;
     font-weight: 500;
 }
+
 .profile-value {
     font-size: 1.2em;
     color: #f5f3f5;
@@ -264,8 +263,10 @@
 }
 
 .event-card {
-    background-color: #f5f3f5; /* Off-white for background */
-    border: 1px solid #576ca8; /* Light blue for borders */
+    background-color: #f5f3f5;
+    /* Off-white for background */
+    border: 1px solid #576ca8;
+    /* Light blue for borders */
     border-radius: 8px;
     margin-bottom: 15px;
     overflow: hidden;
@@ -274,7 +275,8 @@
 
 .event-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 4px 12px rgba(27, 38, 79, 0.15); /* Dark blue with opacity */
+    box-shadow: 0 4px 12px rgba(27, 38, 79, 0.15);
+    /* Dark blue with opacity */
 }
 
 .event-card-header {
@@ -385,15 +387,16 @@
 .event-action i {
     margin-left: 5px;
 }
+
 /* Modal Styling */
 .uk-modal-dialog {
     background: #2d3e6f;
+    /*color: #f5f3f5;*/
     border-radius: 10px;
 }
 
 .uk-modal-title {
     color: #000000;
-    /* Título negro */
     font-size: 1.5em;
     font-weight: 600;
 }
@@ -404,20 +407,24 @@
 }
 
 .uk-input {
+    /*background-color: rgba(255, 255, 255, 0.9);*/
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: #333;
 }
 
 .uk-button-primary {
+    /*background-color: #f5f3f5;*/
     color: #1b264f;
     font-weight: bold;
 }
 
+.uk-button-primary:hover {
+    /*background-color: #ffffff;*/
+}
 
 .uk-text-danger {
     color: #ff6b6b !important;
 }
-
 
 /* Responsive Adjustments */
 @media (max-width: 768px) {

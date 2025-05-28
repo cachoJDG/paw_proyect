@@ -87,6 +87,6 @@ public interface EventsService {
 
     void setAlreadyUploaded(long eventId);
 
-    void finishEvent(long sessionId, long eventId);
+    boolean finishEvent(long sessionId, long eventId);
 }
 

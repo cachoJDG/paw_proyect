@@ -14,67 +14,15 @@
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
+<link rel="stylesheet" href="<c:url value='/css/Events/allEvents.css' />" />
+
 <div class="event-card">
-    <div>
-        <c:if test="${isCreator}">
-            <!-- Three-dot menu in top right corner -->
-            <a href="">
-                <span uk-icon="icon: more-vertical; ratio: 0.8"></span></a>
-
-            <div uk-dropdown="mode: click;
-                        offset: 0;
-                        boundary: !.event-card;
-                        pos: top-right;
-                        animation: uk-animation-slide-bottom-small">
-                <ul class="uk-nav uk-dropdown-nav">
-                    <li>
-                        <a href="<c:url value='/session/${sessionId}/events/${event.evId}/edit'/>">
-                            <span uk-icon="icon: pencil; ratio: 0.8"></span>
-                            <spring:message code="event.edit"/>
-                        </a>
-                    </li>
-                    <li>
-                        <a href="#duplicate-modal-${event.evId}" uk-toggle>
-                            <span uk-icon="icon: copy; ratio: 0.8"></span>
-                            <spring:message code="event.duplicate"/>
-                        </a>
-                    </li>
-                    <c:if test="${event.finished == false}">
-                        <li class="uk-nav-divider"></li>
-                        <li>
-                            <a href="#finishEvent-modal-${event.evId}" uk-toggle>
-                                <span uk-icon="icon: check; ratio: 0.8"></span>
-                                <spring:message code="event.finish.confirm.accept"/>
-                            </a>
-                        </li>
-                    </c:if>
-                    <li class="uk-nav-divider"></li>
-                    <li>
-                        <a href="#cancel-modal-${event.evId}" uk-toggle>
-                            <span uk-icon="icon: trash; ratio: 0.8"></span>
-
-                            <c:choose>
-                                <c:when test="${event.finished == false}">
-                                    <spring:message code="event.cancel"/>
-                                </c:when>
-                                <c:otherwise>
-                                    <spring:message code="group.delete.delete"/>
-                                </c:otherwise>
-                            </c:choose>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-
-        </c:if>
-    </div>
     <div class="event-card-header">
         <h2>
             <fmt:parseDate value="${event.scheduledAt}" pattern="yyyy-MM-dd'T'HH:mm" var="parsedDate" type="both"/>
             <fmt:formatDate value="${parsedDate}" type="date" dateStyle="long"/></h2>
         <div class="event-card-actions">
             <c:choose>
-
                 <c:when test="${event.alreadyUploaded == true}">
                     <c:url var="detailsUrl"
                            value="/session/${sessionId}/events/${event.evId}/details"/>
@@ -154,18 +102,22 @@
                             </c:choose>
                         </c:otherwise>
                     </c:choose>
-
-
                 </c:when>
 
                 <c:otherwise>
-
                     <c:choose>
                         <c:when test="${isCreator}">
-                            <a href="<c:url value="/session/${sessionId}/events/${event.evId}/assignTeams"/>"
-                               class="join-btn join-match-btn">
-                                <spring:message code="event.assign.teams"/>
-                            </a>
+                            <div class="uk-flex uk-flex-middle">
+                                <a href="<c:url value="/session/${sessionId}/events/${event.evId}/assignTeams"/>"
+                                   class="join-btn join-match-btn uk-margin-small-right">
+                                    <spring:message code="event.assign.teams"/>
+                                </a>
+                                <c:if test="${event.finished == false}">
+                                    <a href="#finishEvent-modal-${event.evId}" uk-toggle class="finish-match-btn join-match-btn">
+                                        <spring:message code="event.finish.confirm.accept"/>
+                                    </a>
+                                </c:if>
+                            </div>
                         </c:when>
                         <c:otherwise>
                             <c:choose>
@@ -214,12 +166,8 @@
                             </c:choose>
                         </c:otherwise>
                     </c:choose>
-                    <%--                    </form:form>--%>
                 </c:otherwise>
-
             </c:choose>
-
-
         </div>
     </div>
 
@@ -245,12 +193,9 @@
             </c:when>
             <c:when test="${event.invalid == true && isCreator}">
                 <div uk-alert class="uk-alert-warning uk-margin" uk-alert>
-                    <!-- Close button -->
                     <a class="uk-alert-close" uk-close></a>
-                    <!-- Warning icon and bold title -->
                     <span uk-icon="icon: warning; ratio: 1.0" class="uk-margin-small-right"></span>
                     <strong><spring:message code="event.invalid"/></strong>
-                    <!-- Description -->
                     <p class="uk-margin-small-top">
                         <spring:message code="event.invalid.description"/>
                     </p>
@@ -264,7 +209,7 @@
 
     </div>
 
-    <%-- CANCELAR EVENTO --%>
+    <%-- CANCELAR PARTIDO --%>
     <components:confirmationModal
             id="cancel-modal-${event.evId}"
             titleKey="event.cancel.confirm.title"
@@ -274,7 +219,7 @@
             method="DELETE"
             confirmUrl="${pageContext.request.contextPath}/session/${sessionId}/events/${event.evId}/cancel"/>
 
-    <%-- FINALIZAR EVENTO --%>
+    <%-- FINALIZAR PARTIDO --%>
     <components:confirmationModal
             id="finishEvent-modal-${event.evId}"
             titleKey="event.finish.confirm.title"
@@ -320,6 +265,49 @@
             </form:form>
         </div>
     </div>
+
+    <c:if test="${isCreator}">
+        <div class="uk-position-top-right uk-margin-small-top uk-margin-small-right">
+            <a href="">
+                <span uk-icon="icon: more-vertical; ratio: 0.8"></span>
+            </a>
+
+            <div uk-dropdown="mode: click;
+                        offset: 0;
+                        boundary: !.event-card;
+                        pos: top-right;
+                        animation: uk-animation-slide-bottom-small">
+                <ul class="uk-nav uk-dropdown-nav">
+                    <li>
+                        <a href="<c:url value='/session/${sessionId}/events/${event.evId}/edit'/>">
+                            <span uk-icon="icon: pencil; ratio: 0.8"></span>
+                            <spring:message code="event.edit"/>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#duplicate-modal-${event.evId}" uk-toggle>
+                            <span uk-icon="icon: copy; ratio: 0.8"></span>
+                            <spring:message code="event.duplicate"/>
+                        </a>
+                    </li>
+                    <li class="uk-nav-divider"></li>
+                    <li>
+                        <a href="#cancel-modal-${event.evId}" uk-toggle>
+                            <span uk-icon="icon: trash; ratio: 0.8"></span>
+                            <c:choose>
+                                <c:when test="${event.finished == false}">
+                                    <spring:message code="event.cancel"/>
+                                </c:when>
+                                <c:otherwise>
+                                    <spring:message code="group.delete.delete"/>
+                                </c:otherwise>
+                            </c:choose>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </c:if>
 
 </div>
 

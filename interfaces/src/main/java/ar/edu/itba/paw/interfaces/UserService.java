@@ -11,7 +11,7 @@ import java.util.UUID;
 public interface UserService {
     void createUser(String username, String password, String firstName, String lastName);
 
-    void verifyUser(UUID requestId);
+    User verifyUser(UUID requestId);
 
     User findUserById(UUID id);
 

@@ -41,7 +41,7 @@
 
             <p class="uk-margin-small-bottom uk-flex uk-flex-middle">
                 <span uk-icon="icon: location; ratio: 0.9" class="uk-margin-small-right location-icon"></span>
-                <span class="location-text" uk-tooltip="${session.session.location}">
+                <span class="location-text">
                     <c:out value="${fn:length(session.session.location) > 30 ? fn:substring(session.session.location, 0, 30).concat('...') : session.session.location}"/>
                 </span>
             </p>

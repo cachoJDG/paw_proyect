@@ -7,16 +7,16 @@
                     <!DOCTYPE html>
                     <html class="background-color">
 
-<head>
-    <meta charset="UTF-8" />
-    <title>
-        <spring:message code="invite.users.title" />
-    </title>
-    <jsp:include page="/WEB-INF/fragments/head.jsp" />
-    <link rel="stylesheet" href="<c:url value="/css/Utils/global.css"/>" />
-    <link rel="stylesheet" href="<c:url value='/css/Layout/header.css'/>" />
-    <link rel="stylesheet" href="<c:url value='/css/invite-users.css'/>" />
-    <link rel="stylesheet" href="<c:url value='/css/Utils/Components/buttons.css'/>" />
+                    <head>
+                        <meta charset="UTF-8" />
+                        <title>
+                            <spring:message code="invite.users.title" />
+                        </title>
+                        <jsp:include page="/WEB-INF/fragments/head.jsp" />
+                        <link rel="stylesheet" href="<c:url value=" /css/Utils/global.css" />" />
+                        <link rel="stylesheet" href="<c:url value='/css/Layout/header.css'/>" />
+                        <link rel="stylesheet" href="<c:url value='/css/invite-users.css'/>" />
+                        <link rel="stylesheet" href="<c:url value='/css/Utils/Components/buttons.css'/>" />
 
                         <link rel="stylesheet"
                             href="https://cdn.jsdelivr.net/npm/uikit@3.23.4/dist/css/uikit.min.css" />
@@ -28,15 +28,15 @@
                         <div class="uk-container uk-margin-large-top">
                             <c:url var="sessionsUrl" value="/session/${sessionId}/events/" />
 
-    <div class="back-button-container">
-        <a href="${sessionsUrl}" class="back-button">
-            <span uk-icon="icon: arrow-left"></span>
-        </a>
-    </div>
+                            <div class="back-button-container">
+                                <a href="${sessionsUrl}" class="back-button">
+                                    <span uk-icon="icon: arrow-left"></span>
+                                </a>
+                            </div>
 
-    <h1 class="uk-heading-line uk-text-center uk-padding-small"><span>
-            <spring:message code="invite.users.header" />
-        </span></h1>
+                            <h1 class="uk-heading-line uk-text-center uk-padding-small"><span>
+                                    <spring:message code="invite.users.header" />
+                                </span></h1>
 
                             <p class="uk-text-center">
                                 <spring:message code="invite.users.description" />
@@ -50,22 +50,27 @@
                                 </div>
                             </c:if>
 
-    <c:url var="inviteNewUrl" value="/session/${sessionId}/invite/new/" />
-    <form:form action="${inviteNewUrl}"
-               method="POST"
-               modelAttribute="userInvitationForm"
-               cssClass="uk-form-stacked uk-width-1-2@m uk-align-center">
+                            <c:url var="inviteNewUrl" value="/session/${sessionId}/invite/new/" />
+                            <form:form action="${inviteNewUrl}" method="POST" modelAttribute="userInvitationForm"
+                                cssClass="uk-form-stacked uk-width-1-2@m uk-align-center">
 
-            <div class="uk-margin">
-                <label class="uk-form-label" for="newEmail">
-                    <spring:message code="invite.users.email" />
-                </label>
-                <div class="uk-form-controls">
-                    <form:input path="email" id="newEmail" type="text" cssClass="uk-input"/>
-                    <form:errors path="email" cssClass="form-error" element="div" />
-                </div>
-            </div>
+                                <div class="uk-margin">
+                                    <label class="uk-form-label" for="newEmail">
+                                        <spring:message code="invite.users.email" />
+                                    </label>
+                                    <div class="uk-form-controls">
+                                        <form:input path="email" id="newEmail" type="text" cssClass="uk-input" />
+                                        <form:errors path="email" cssClass="form-error" element="div" />
+                                    </div>
+                                </div>
 
+                                <c:if test="${not empty success}">
+                                    <div class="uk-alert-success" uk-alert>
+                                        <p class="uk-text-center">
+                                            <spring:message code="invite.users.success" />
+                                        </p>
+                                    </div>
+                                </c:if>
 
                                 <div class="uk-text-center uk-margin">
                                     <button type="submit"

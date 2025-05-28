@@ -5,7 +5,6 @@
 //import ar.edu.itba.paw.models.VerifyRequestModel;
 //import ar.edu.itba.paw.models.profile.ProfileStats;
 //import ar.edu.itba.paw.persistence.config.TestConfig;
-//import ar.edu.itba.paw.persistence.jdbc.UserDaoImpl;
 //import org.junit.Before;
 //import org.junit.Test;
 //import org.junit.runner.RunWith;
@@ -290,6 +289,12 @@
 //        assertTrue(user.isEmpty());
 //    }
 //
+//    @Test
+//    public void testFindUserByUsernameExists() {
+//        Optional<User> user = userDao.findByUsername(SEEDED_MAIL);
+//        assertTrue(user.isPresent());
+//        assertEquals(SEEDED_MAIL, user.get().getMail());
+//    }
 //
 //    @Test
 //    public void testCreateVerificationRequest_InsertsRow() {

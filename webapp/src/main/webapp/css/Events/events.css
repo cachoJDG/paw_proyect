@@ -5,6 +5,7 @@
     width: 100% !important;
     margin-top: 20px !important;
 }
+
 /* Tarjeta de evento */
 .events-page .event-card {
     position: relative !important;
@@ -12,13 +13,14 @@
     border-radius: 8px !important;
     padding: 24px !important;
     width: 100% !important;
-    max-width: 800px !important;
+    max-width: 970px !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
     border: 1px solid #576ca8 !important;
     color: #302b27 !important;
     overflow: hidden !important;
     margin-bottom: 20px !important;
 }
+
 /* Encabezado de la tarjeta de evento */
 .events-page .event-card-header {
     display: flex !important;
@@ -30,6 +32,7 @@
     padding-bottom: 15px !important;
     border-bottom: 1px solid #576ca8 !important;
 }
+
 .events-page .event-card h2 {
     font-size: 1.5rem !important;
     margin: 0 !important;
@@ -38,6 +41,7 @@
     position: relative !important;
     letter-spacing: 1px !important;
 }
+
 .events-page .join-form {
     margin: 0 !important;
     z-index: 1 !important;
@@ -48,6 +52,7 @@
     margin-left: 10px !important;
     z-index: 1 !important;
 }
+
 /* Botón de estadísticas */
 .events-page .stats-btn {
     padding: 12px 28px !important;
@@ -135,6 +140,33 @@
     transform: translateY(-2px) !important;
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
 }
+
+.finish-match-btn {
+    display: inline-block !important;
+    padding: 12px 28px !important;
+    font-size: 1rem !important;
+    line-height: 1.5 !important;
+    cursor: pointer !important;
+    background: #ffffff !important;
+    color: #1b264f !important;
+    border: 1px solid #1b264f !important;
+    border-radius: 12px !important;
+    font-weight: bold !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+    min-width: 120px !important;
+    text-align: center !important;
+    transition: all 0.2s !important;
+    text-decoration: none !important;
+}
+
+.finish-match-btn:hover {
+    background: #f5f3f5 !important;
+    color: #1b264f !important;
+    border-color: #274690 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
 /* Dropdown styles */
 .events-page .dropdown {
     position: relative !important;

@@ -33,8 +33,9 @@ function saveTeams() {
     const form = document.getElementById("saveForm");
     disableSubmitButton(form);
 
-    // Clear previous inputs
+    // Clear previous inputs and error messages
     form.querySelectorAll("input[type='hidden']").forEach(el => el.remove());
+    form.querySelectorAll(".global-error").forEach(el => el.remove());
 
     // Get participants from each team container
     const team1Container = document.getElementById("team1");
@@ -70,6 +71,15 @@ function saveTeams() {
         input.value = p.dataset.id;
         form.appendChild(input);
     });
+
+    if (team1Participants.length === 0 || team2Participants.length === 0) {
+        const errorDiv = document.createElement("div");
+        errorDiv.className = "global-error form-error";
+        errorDiv.textContent = document.getElementById('emptyTeamsError').value;
+        form.insertBefore(errorDiv, form.firstChild);
+        hideLoading();
+        return;
+    }
 
     showLoading();
     form.submit();
@@ -201,7 +211,6 @@ function filterParticipants() {
 // Add selected participants to the event
 function addSelectedParticipants() {
     const form = document.getElementById('addParticipantsForm');
-    // ¿Algún checked?
     const checked = form.querySelectorAll('input[name="newParticipants"]:checked');
     if (checked.length === 0) {
         UIkit.notification({

@@ -35,22 +35,21 @@
     color: #1b264f;
     text-align: center;
     margin-top: 20px !important;
-    margin-bottom: 20px;
+    margin-bottom: 5px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 1px;
 }
 
 .group-creator .creator-label {
-    font-size: 0.9rem;
+    font-size: 1.5rem;
     color: #1b264f;
-    margin-top: 20px;
-    margin: 0 !important;
+    margin: 0;
     font-weight: 500;
 }
 
 .creator-email {
-    font-size: 1rem;
+    font-size: 1.1rem;
     color: #576ca8;
 }
 
@@ -72,6 +71,19 @@
     background: #274690;
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.group-btn.delete-btn {
+    background: white;
+    color: #1b264f;
+    border: 1px solid #1b264f;
+    margin-top: 10px !important;
+}
+
+.group-btn.delete-btn:hover {
+    background: #f5f3f5;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 /* Ensure the main content doesn't overlap with the fixed sidebar */

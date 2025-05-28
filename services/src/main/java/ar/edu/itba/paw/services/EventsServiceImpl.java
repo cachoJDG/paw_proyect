@@ -513,13 +513,14 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public void finishEvent(long sessionId, long eventId) {
-        if(!isValidEvent(eventId,sessionId)){
+    public boolean finishEvent(long sessionId, long eventId) {
+        if (!isValidEvent(eventId, sessionId)) {
             LOGGER.error("Event {} is not valid", eventId);
             eventsDao.setInvalidEvent(eventId, true);
-        }
-        else{
-            eventsDao.finishEvent(sessionId,eventId);
+            return false;
+        } else {
+            eventsDao.finishEvent(sessionId, eventId);
+            return true;
         }
     }
 
