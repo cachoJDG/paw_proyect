@@ -27,7 +27,7 @@ public class EventsController {
     private final SessionService sessionService;
     private final RequestsService requestService;
     private final TeamAssignmentService teamAssignmentService;
-    private static final Long NO_WINNERS = 0L;
+    private static final Integer NO_WINNERS = 0;
 
     private static final String DEFAULT_PAGE_SIZE_PARAM = "7";
     private static final String DEFAULT_PAGE_PARAM = "1";

@@ -89,11 +89,11 @@ public class EventsDaoJpa implements EventsDao {
         }
     }
     private void addUserToFootballEvent(long eventId, UUID userId) {
-        FootballEventStat fstat = new FootballEventStat(em.find(Events.class,eventId), em.find(User.class,userId), 0, 0, 0, "none", 0);
+        FootballEventStat fstat = new FootballEventStat(em.find(Events.class,eventId), em.getReference(User.class,userId), 0, 0, 0, "none", 0);
         em.persist(fstat);
     }
     private void addUserToTennisEvent(long eventId, UUID userId) {
-        TennisEventStat stat = new TennisEventStat(em.find(Events.class,eventId),em.find(User.class,userId), 0, 0, 0, 0, 0, 0, 0,0);
+        TennisEventStat stat = new TennisEventStat(em.find(Events.class,eventId),em.getReference(User.class,userId), 0, 0, 0, 0, 0, 0, 0,0);
         em.persist(stat);
     }
 
