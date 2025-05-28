@@ -43,6 +43,7 @@ public class ProfileController {
     }
 
 
+    /// TODO meti el logged user xq lo necesito pero no se si habia mejor forma de hacerlo
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
     public ModelAndView showProfile(
             @PathVariable UUID id,
@@ -51,7 +52,8 @@ public class ProfileController {
             @RequestParam(value="pagePast",     defaultValue=DEFAULT_PAGE_PARAM) int pageUploaded,
             @RequestParam(value="pageSize",     defaultValue=DEFAULT_PAGE_SIZE_PARAM) int pageSize,
             @ModelAttribute("userDetailsForm") UserDetailsForm detailsForm,
-            @ModelAttribute("passForm") PasswordForm pwdForm) {
+            @ModelAttribute("passForm") PasswordForm pwdForm,
+            @ModelAttribute("loggedUser") final User loggedUser) {
         User user = userService.findUserById(id);
 
         pageSize = Math.min(pageSize, DEFAULT_PAGE_SIZE);
@@ -63,6 +65,8 @@ public class ProfileController {
         detailsForm.setFirstName(user.getFirstName());
         detailsForm.setLastName(user.getLastName());
         detailsForm.setLanguage(user.getuLanguage());
+
+        mav.addObject("isProfileOwner", userService.isProfileOwner(id,loggedUser.getuId()));
 
 
         mav.addObject("FootballEvents",userService.getFootballStatsByUserId(id).orElse(null));
@@ -92,12 +96,13 @@ public class ProfileController {
 
     @RequestMapping(value = "/{id}/password", method = RequestMethod.POST)
     public ModelAndView changePassword(@PathVariable UUID id,
+            @ModelAttribute("loggedUser") final User loggedUser,
             @Valid @ModelAttribute("passForm") PasswordForm form,
             BindingResult errors, RedirectAttributes redirectAttributes, @ModelAttribute ("userDetailsForm") UserDetailsForm userDetailsForm) {
 
         if (errors.hasErrors()) {
 
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE,userDetailsForm,form);
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE,userDetailsForm,form,loggedUser);
             mav.addObject("org.springframework.validation.BindingResult.userForm", errors);
             mav.addObject("openPasswordModal", true);
             return mav;
@@ -110,11 +115,12 @@ public class ProfileController {
 
     @RequestMapping(value = "/{id}/details", method = RequestMethod.POST)
     public ModelAndView updateDetails(@PathVariable UUID id,
+                                      @ModelAttribute("loggedUser") final User loggedUser,
             @Valid @ModelAttribute("userDetailsForm") UserDetailsForm form, BindingResult errors,
             HttpServletRequest request, @ModelAttribute ("passForm") PasswordForm pwdForm, RedirectAttributes redirectAttributes) {
 
         if (errors.hasErrors()) {
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE_SIZE,form,pwdForm);
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE_SIZE,form,pwdForm,loggedUser);
             mav.addObject("org.springframework.validation.BindingResult.userDetailsForm", errors);
             return mav;
         }

@@ -379,4 +379,9 @@ public class UserServiceImpl implements UserService {
         return userDao.getFriends(id);
     }
 
+    @Override
+    public boolean isProfileOwner(UUID profileId, UUID loggedUserId) {
+        return profileId.equals(loggedUserId);
+    }
+
 }
