@@ -88,13 +88,16 @@
             <p class="uk-text-muted" id="user-email"><c:out value="${user.mail}"/></p>
         </div>
 
+        <c:if test="${isProfileOwner}">
         <div class="uk-margin-auto-left uk-margin-top uk-margin-remove-top@m">
             <button class="uk-button primary-color on-primary-color primary-color-hover" uk-toggle="target: #modal-password">
                 <i class="fas fa-lock uk-margin-small-right"></i>
                 <spring:message code="profile.password.change" />
             </button>
         </div>
+        </c:if>
     </div>
+
 
     <c:url value="/profile/${user.uId}/password" var="passwordPath" />
     <c:url value="/profile/${user.uId}/details" var="detailsPath" />
