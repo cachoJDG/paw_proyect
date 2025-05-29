@@ -60,8 +60,8 @@ public class EventsServiceImplTest {
 
     // Helper method to create UserWithEventStats list
     private static List<UserWithEventStats<? extends EventStat>> getUserWithStats(UUID userId1, UUID userId2, long eventId) {
-        User user1 = new User("user1", userId1, null, null, null, null, 0L, false, true);
-        User user2 = new User("user2", userId2, null, null, null, null, 0L, false, true);
+        User user1 = new User(userId1);
+        User user2 = new User(userId2);
 
         FootballEventStat stat1 = new FootballEventStat(eventId, userId1, 2, 1, 1, "yellow", 90);
         FootballEventStat stat2 = new FootballEventStat(eventId, userId2, 1, 0, 2, null, 90);
@@ -74,8 +74,8 @@ public class EventsServiceImplTest {
 
     // Helper method to create Tennis UserWithEventStats list
     private static List<UserWithEventStats<? extends EventStat>> getTennisUserWithStats(UUID userId1, UUID userId2, long eventId) {
-        User user1 = new User("user1", userId1, null, null, null, null, 0L, false, true);
-        User user2 = new User("user2", userId2, null, null, null, null, 0L, false, true);
+        User user1 = new User(userId1);
+        User user2 = new User(userId2);
 
         TennisEventStat stat1 = new TennisEventStat(eventId, userId1, 6, 6, null, null, null, 3, 2, 1);
         TennisEventStat stat2 = new TennisEventStat(eventId, userId2, 4, 2, null, null, null, 1, 4, 2);
@@ -216,10 +216,15 @@ public class EventsServiceImplTest {
                 10, 2, GROUP_NAME, false
         );
         User user = new User(
-                "user@example.com", USER_ID,
-                null, null, null,
-                "en", 0L, false, true
+                "user@example.com",  // mail
+                "pw",                // password (puedes ajustar según necesidad)
+                null,                // firstName
+                null,                // lastName
+                "en",                // uLanguage
+                false,               // isGuest
+                true                 // isVerified
         );
+        user.setuId(USER_ID);
 
         // Construyo el evento con tu ctor de 8 args y le seteo el ID
         Events event = new Events(
@@ -350,8 +355,8 @@ public class EventsServiceImplTest {
         // Arrange
         Session session = new Session(CREATOR_ID, "Test Description", "Test Location", SPORT, SESSION_ID, LocalDate.now(), 10, 2, GROUP_NAME, false);
         Map<Integer, List<User>> teams = new HashMap<>();
-        teams.put(1, List.of(new User("user1", UUID.randomUUID(), null, null, null, null, 0L, false, true)));
-        teams.put(2, List.of(new User("user2", UUID.randomUUID(), null, null, null, null, 0L, false, true)));
+        teams.put(1, List.of(new User(UUID.randomUUID())));
+        teams.put(2, List.of(new User(UUID.randomUUID())));
         when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
         when(eventsDaoMock.getTeams(EVENT_ID, SPORT)).thenReturn(teams);
 
@@ -367,7 +372,7 @@ public class EventsServiceImplTest {
         // Arrange
         Session session = new Session(CREATOR_ID, "Test Description", "Test Location", SPORT, SESSION_ID, LocalDate.now(), 10, 2, GROUP_NAME, false);
         Map<Integer, List<User>> teams = new HashMap<>();
-        teams.put(1, List.of(new User("user1", UUID.randomUUID(), null, null, null, null, 0L, false, true)));
+        teams.put(1, List.of(new User(UUID.randomUUID())));
         when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
         when(eventsDaoMock.getTeams(EVENT_ID, SPORT)).thenReturn(teams);
 
@@ -428,16 +433,16 @@ public class EventsServiceImplTest {
     }
 
 
-//    @Test
-//    public void testAddUserToEventAlreadyInEvent() {
-//        // Arrange
-//        when(eventsDaoMock.isInEvent(EVENT_ID, USER_ID, SPORT)).thenReturn(true);
-//
-//        // Act
-//        eventsService.addUserToEvent(EVENT_ID, USER_ID, SPORT);
-//
-//        // Assert: Expect no exception
-//    }
+    @Test
+    public void testAddUserToEventAlreadyInEvent() {
+        // Arrange
+        when(eventsDaoMock.isInEvent(EVENT_ID, USER_ID, SPORT)).thenReturn(true);
+
+        // Act
+        eventsService.addUserToEvent(EVENT_ID, USER_ID, SPORT);
+
+        // Assert: Expect no exception
+    }
 //
 //    @Test(expected = EventNotFoundException.class)
 //    public void testAddUserToEventNotFound() {

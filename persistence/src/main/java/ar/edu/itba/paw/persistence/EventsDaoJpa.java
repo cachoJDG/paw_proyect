@@ -57,7 +57,7 @@ public class EventsDaoJpa implements EventsDao {
         Query idQuery = em.createNativeQuery(idSql);
         idQuery.setParameter(1, userId);
         idQuery.setParameter(2, pageSize);
-        idQuery.setParameter(3, 0 * pageSize);
+        idQuery.setParameter(3, (page -1) * pageSize);
 
         @SuppressWarnings("unchecked")
         List<Number> rawIds = idQuery.getResultList();
@@ -80,7 +80,10 @@ public class EventsDaoJpa implements EventsDao {
         q.setParameter("ids", evIds);
 
         return q.getResultList();
+//        return List.of();
+
     }
+
 
     /// TODO paginacion
     @Override

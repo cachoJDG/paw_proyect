@@ -9,6 +9,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.annotation.Rollback;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import org.springframework.test.jdbc.JdbcTestUtils;
@@ -29,6 +30,7 @@ import static org.junit.Assert.*;
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration(classes = TestConfig.class)
 @Transactional
+@Rollback
 public class EventsDaoImplTest {
 
     private static final Long TEST_SESSION_ID   = 1L;
@@ -52,16 +54,6 @@ public class EventsDaoImplTest {
     @Before
     public void setUp() {
         jdbcTemplate = new JdbcTemplate(ds);
-
-        // 1) Limpiar tablas
-        JdbcTestUtils.deleteFromTables(jdbcTemplate,
-                "event_tennis_stats",
-                "event_futbol_stats",
-                "users_per_session",
-                "event_sport",
-                "sport_session",
-                "user_accounts"
-        );
 
         // 2) Usuario de prueba (con password para no violar NOT NULL)
         jdbcTemplate.update(
