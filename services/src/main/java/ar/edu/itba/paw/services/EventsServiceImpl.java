@@ -97,7 +97,7 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public Events createEvents(Long sessionId, UUID creator, LocalDateTime eventDate, String eventLocation, int maxAttendees, Long winner) {
+    public Events createEvents(Long sessionId, UUID creator, LocalDateTime eventDate, String eventLocation, int maxAttendees, Integer winner) {
 
         LOGGER.info("Creating new group for session {} in {}, scheduled for {}, created by {}",
                 sessionId, eventLocation, eventDate, creator);
@@ -106,6 +106,9 @@ public class EventsServiceImpl implements EventsService {
         String groupName = sessionService.findSessionById(sessionId).getGroupName();
         for (User competitor : competitors) {
             String userLanguage = userService.getLanguage(competitor.getuId());
+            if (userLanguage == null || userLanguage.isBlank()) {
+                userLanguage = "en";   // o el idioma que consideres predeterminado
+            }
             Locale locale = Locale.forLanguageTag(userLanguage);
             String competitorEmail = competitor.getMail();
             try {
@@ -423,7 +426,7 @@ public class EventsServiceImpl implements EventsService {
     @Transactional
     public void duplicateEvent(long eventId, LocalDateTime scheduledAtAsTimestamp, Long sessionId, UUID userId) {
         Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
-        Events newEvent = createEvents(sessionId,userId,scheduledAtAsTimestamp,e.getLocation(),e.getMaxParticipants(),0L);
+        Events newEvent = createEvents(sessionId,userId,scheduledAtAsTimestamp,e.getLocation(),e.getMaxParticipants(),0);
 
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
         String groupName = sessionService.findSessionById(sessionId).getGroupName();

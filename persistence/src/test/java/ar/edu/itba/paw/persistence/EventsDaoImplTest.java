@@ -1,189 +1,230 @@
-//package ar.edu.itba.paw.persistence;
-//
-//import ar.edu.itba.paw.models.event.*;
-//import ar.edu.itba.paw.models.Sports;
-//import ar.edu.itba.paw.models.*;
-//import ar.edu.itba.paw.models.session.SessionFootballStats;
-//import ar.edu.itba.paw.persistence.config.TestConfig;
-//import ar.edu.itba.paw.persistence.jdbc.EventsDaoImpl;
-//import org.junit.Before;
-//import org.junit.Test;
-//import org.junit.runner.RunWith;
-//import org.springframework.beans.factory.annotation.Autowired;
-//import org.springframework.jdbc.core.JdbcTemplate;
-//import org.springframework.test.context.ContextConfiguration;
-//import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
-//import org.springframework.test.jdbc.JdbcTestUtils;
-//import org.springframework.transaction.annotation.Transactional;
-//
-//import javax.sql.DataSource;
-//import java.sql.Timestamp;
-//import java.time.LocalDateTime;
-//import java.time.temporal.ChronoUnit;
-//import java.util.List;
-//import java.util.Map;
-//import java.util.Optional;
-//import java.util.UUID;
-//
-//import static org.junit.Assert.*;
-//
-//@RunWith(SpringJUnit4ClassRunner.class)
-//@ContextConfiguration(classes = TestConfig.class)
-//@Transactional
-//public class EventsDaoImplTest {
-//
-//    private static final Long TEST_SESSION_ID = 1;
-//    private static final long TEST_EVENT_ID = 1;
-//    private static final long TEST_2EVENT_ID = 2;
-//    private static final long TEST_3EVENT_ID = 3;
-//    private static final long TEST_4EVENT_ID = 4;
-//    private static final UUID TEST_USER_ID = UUID.randomUUID();
-//    private static final Long TEST_LOCATION = "TestLocation";
-//    private static final Long MAX_PARTICIPANTS = 10;
-//    private static final Long WINNER = 0;
-//
-//    @Autowired
-//    private DataSource ds;
-//
-//    @Autowired
-//    private EventsDaoImpl eventsDao;
-//
-//    private JdbcTemplate jdbcTemplate;
-//
-//    @Before
-//    public void setUp() {
-//        jdbcTemplate = new JdbcTemplate(ds);
-//
-//        // 1) Limpiar todas las tablas que usamos en estos tests
-//        JdbcTestUtils.deleteFromTables(jdbcTemplate,
-//                "event_tennis_stats",
-//                "event_futbol_stats",
-//                "users_per_session",
-//                "event_sport",
-//                "sport_session",
-//                "user_accounts"
-//        );
-//
-//        // 2) Sembrar un usuario de pruebas
-//        jdbcTemplate.update(
-//                "INSERT INTO user_accounts (u_id, mail, firstname, lastname) VALUES (?, ?, ?, ?)",
-//                TEST_USER_ID, "test@example.com", "Test", "User"
-//        );
-//
-//        // 3) Sembrar una sesión;
-//        jdbcTemplate.update(
-//                "INSERT INTO sport_session " +
-//                        "(s_id, creator_id, description, sport, location, max_participants, date_created, group_name) " +
-//                        "VALUES (?, ?, ?, ?, ?, ?, CURRENT_DATE, ?)",
-//                TEST_SESSION_ID,
-//                TEST_USER_ID,
-//                "Test Session",
-//                "FOOTBALL",
-//                TEST_LOCATION,
-//                MAX_PARTICIPANTS,
-//                "Test Group"
-//        );
-//
-//        // 4) Sembrar un evento;
-//        jdbcTemplate.update(
-//                "INSERT INTO event_sport " +
-//                        "(ev_id, s_id, scheduled_at, location, max_participants, win_team, finished, already_uploaded, invalid_event) " +
-//                        "VALUES (?, ?, CURRENT_TIMESTAMP, ?, ?, ?, FALSE, FALSE, FALSE)",
-//                TEST_EVENT_ID,
-//                TEST_SESSION_ID,
-//                TEST_LOCATION,
-//                MAX_PARTICIPANTS,
-//                WINNER
-//        );
-//    }
-//
-//
-//    @Test
-//    public void testCreateEvents() {
-//        Optional<Events> event = eventsDao.createEvents(
-//                TEST_SESSION_ID,
-//                LocalDateTime.now(),
-//                TEST_LOCATION,
-//                MAX_PARTICIPANTS,
-//                WINNER,
-//                0
-//        );
-//
-//        assertTrue(event.isPresent());
-//        assertEquals(TEST_SESSION_ID, event.get().getsId());
-//        assertEquals(TEST_LOCATION, event.get().getLocation());
-//        assertEquals(2, JdbcTestUtils.countRowsInTable(jdbcTemplate, "event_sport"));
-//        assertEquals(1,JdbcTestUtils.countRowsInTableWhere(jdbcTemplate,"event_sport" ,"ev_id = " + event.get().getEvId()));
-//    }
-//
-//    @Test
-//    public void testFindEventsBySessionId() {
-//        List<Events> events = eventsDao.findEventsBySessionId(
-//                TEST_SESSION_ID, 0, 10
-//        );
-//
-//        assertNotNull(events);
-//        assertEquals(1, events.size());
-//        assertEquals(TEST_SESSION_ID, events.get(0).getsId());
-//    }
-//
-//    @Test
-//    public void testFindEventsBySessionIdAndFinished() {
-//        Timestamp eventDate = Timestamp.valueOf(LocalDateTime.now());
-//        jdbcTemplate.update(
-//                "INSERT INTO event_sport (ev_id, s_id, scheduled_at, location, max_participants, win_team, finished) " +
-//                        "VALUES (?, ?, ?, ?, ?, ?, ?)",
-//                TEST_2EVENT_ID, TEST_SESSION_ID, eventDate, TEST_LOCATION, MAX_PARTICIPANTS, WINNER, true
-//        );
-//        List<Events> finished = eventsDao.findEventsBySessionIdAndFinished(TEST_SESSION_ID, 0, 10, true);
-//        assertEquals(1, finished.size());
-//        assertTrue(finished.stream().allMatch(Events::isFinished));
-//    }
-//
-//    @Test
-//    public void testIsInEventTrue() {
-//        jdbcTemplate.update(
-//                "INSERT INTO event_futbol_stats (ev_id, u_id) VALUES (?, ?)",
-//                TEST_EVENT_ID, TEST_USER_ID
-//        );
-//
-//        assertTrue(eventsDao.isInEvent(
-//                TEST_EVENT_ID, TEST_USER_ID, Sports.FOOTBALL));
-//        assertEquals(1, JdbcTestUtils.countRowsInTableWhere(jdbcTemplate, "event_futbol_stats", "ev_id = " + TEST_EVENT_ID + " AND u_id = '" + TEST_USER_ID + "'"));
-//    }
+package ar.edu.itba.paw.persistence;
+
+import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.event.Events;
+import ar.edu.itba.paw.persistence.config.TestConfig;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.annotation.Rollback;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.jdbc.JdbcTestUtils;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+import javax.sql.DataSource;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.junit.Assert.*;
+
+@RunWith(SpringJUnit4ClassRunner.class)
+@ContextConfiguration(classes = TestConfig.class)
+@Transactional
+@Rollback
+public class EventsDaoImplTest {
+
+    private static final Long TEST_SESSION_ID   = 1L;
+    private static final long   TEST_EVENT_ID     = 1L;
+    private static final UUID   TEST_USER_ID      = UUID.randomUUID();
+    private static final String TEST_LOCATION     = "TestLocation";
+    private static final int    MAX_PARTICIPANTS  = 10;
+    private static final int    WINNER            = 0;
+
+    @Autowired
+    private DataSource ds;
+
+    @Autowired
+    private EventsDaoJpa eventsDao;
+
+    private JdbcTemplate jdbcTemplate;
+
+    @PersistenceContext
+    private EntityManager em;
+
+    @Before
+    public void setUp() {
+        jdbcTemplate = new JdbcTemplate(ds);
+
+        // 2) Usuario de prueba (con password para no violar NOT NULL)
+        jdbcTemplate.update(
+                "INSERT INTO user_accounts " +
+                        "(u_id, mail, firstname, lastname, password, is_guest, is_verified) " +
+                        "VALUES (?, ?, ?, ?, ?, FALSE, FALSE)",
+                TEST_USER_ID,
+                "test@example.com",
+                "Test",
+                "User",
+                "dummyPassword"
+        );
+
+        // 3) Sesión de prueba
+        jdbcTemplate.update(
+                "INSERT INTO sport_session " +
+                        "(s_id, creator_id, description, sport, location, max_participants, date_created, group_name) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, CURRENT_DATE, ?)",
+                TEST_SESSION_ID,
+                TEST_USER_ID,
+                "Test Session",
+                "FOOTBALL",
+                TEST_LOCATION,
+                MAX_PARTICIPANTS,
+                "Test Group"
+        );
+
+        // 4) Evento inicial — ¡sin ev_id! dejamos que el IDENTITY lo asigne
+        jdbcTemplate.update(
+                "INSERT INTO event_sport " +
+                        "(s_id, scheduled_at, location, max_participants, win_team, finished, already_uploaded, invalid_event) " +
+                        "VALUES (?, CURRENT_TIMESTAMP, ?, ?, ?, FALSE, FALSE, FALSE)",
+                TEST_SESSION_ID,
+                TEST_LOCATION,
+                MAX_PARTICIPANTS,
+                WINNER
+        );
+    }
+
+    @Test
+    public void testCreateEvents() {
+        // Act: creamos el evento
+        Optional<Events> optEvent = eventsDao.createEvents(
+                TEST_SESSION_ID,
+                LocalDateTime.now(),
+                TEST_LOCATION,
+                MAX_PARTICIPANTS,
+                WINNER,
+                0L
+        );
+
+        // Assert básico
+        assertTrue(optEvent.isPresent());
+        em.flush();
+
+        Events event = optEvent.get();
+        // Ahora sí vemos 2 filas en la tabla
+        assertEquals(TEST_SESSION_ID, event.getSession().getsId());
+        assertEquals(TEST_LOCATION,   event.getLocation());
+        assertEquals(2, JdbcTestUtils.countRowsInTable(jdbcTemplate, "event_sport"));
+        assertEquals(1, JdbcTestUtils.countRowsInTableWhere(
+                jdbcTemplate,
+                "event_sport",
+                "ev_id = " + event.getEvId()
+        ));
+    }
+
+
+    @Test
+    public void testFindEventsBySessionId() {
+        List<Events> events = eventsDao.findEventsBySessionId(
+                TEST_SESSION_ID, 0, 10
+        );
+
+        assertNotNull(events);
+        assertEquals(1, events.size());
+        assertEquals(TEST_SESSION_ID, events.get(0).getSession().getsId());
+    }
+
+    @Test
+    public void testFindEventsBySessionIdAndFinished() {
+        // 1) Creo un evento nuevo (por defecto finished = false)
+        Events created = eventsDao.createEvents(
+                TEST_SESSION_ID,
+                LocalDateTime.now(),
+                TEST_LOCATION,
+                MAX_PARTICIPANTS,
+                WINNER,
+                0L
+        ).get();
+
+        // 2) Marco ese evento como finalizado
+        eventsDao.finishEvent(TEST_SESSION_ID, created.getEvId());
+
+        // 3) Fuerzo el flush para que Hibernate sincronice con la BD
+        em.flush();
+
+        // 4) Recupero sólo los eventos finished = true
+        List<Events> finished = eventsDao.findEventsBySessionIdAndFinished(
+                TEST_SESSION_ID, 0, 10, true
+        );
+
+        assertEquals(1, finished.size());
+        assertTrue(finished.stream().allMatch(Events::isFinished));
+    }
+
+    // Todo preguntar que esta mal aca
+    @Test
+    public void testIsInEventTrue() {
+        // 1) Doy de alta al usuario en el evento usando JPA
+        eventsDao.addUserToEvent(TEST_EVENT_ID, TEST_USER_ID, Sports.FOOTBALL);
+        // 2) Force flush para sincronizar
+        em.flush();
+
+        // 3) Compruebo vía DAO
+        assertTrue(eventsDao.isInEvent(TEST_EVENT_ID, TEST_USER_ID, Sports.FOOTBALL));
+        // 4) Y también via countParticipants debería ser 1
+        assertEquals(1, eventsDao.countParticipants(TEST_EVENT_ID));
+    }
 //
 //    @Test
 //    public void testIsInEventFalse() {
-//        assertFalse(eventsDao.isInEvent(
-//                TEST_EVENT_ID, TEST_USER_ID, Sports.FOOTBALL));
+//        // Sin añadir al usuario, isInEvent debe ser falso
+//        assertFalse(eventsDao.isInEvent(TEST_EVENT_ID, TEST_USER_ID, Sports.FOOTBALL));
+//        // countParticipants también a cero
+//        assertEquals(0, eventsDao.countParticipants(TEST_EVENT_ID));
 //    }
 //
 //    @Test
 //    public void testCountParticipants() {
-//        jdbcTemplate.update("INSERT INTO event_futbol_stats (ev_id, u_id) VALUES (?, ?)", TEST_EVENT_ID, TEST_USER_ID);
-//        jdbcTemplate.update("INSERT INTO event_tennis_stats (ev_id, u_id) VALUES (?, ?)", TEST_EVENT_ID, TEST_USER_ID);
+//        // Añadimos al usuario tanto a fútbol como a tenis
+//        eventsDao.addUserToEvent(TEST_EVENT_ID, TEST_USER_ID, Sports.FOOTBALL);
+//        eventsDao.addUserToEvent(TEST_EVENT_ID, TEST_USER_ID, Sports.TENNIS);
+//        em.flush();
+//
+//        // Ahora debe contarlos ambos
 //        int count = eventsDao.countParticipants(TEST_EVENT_ID);
 //        assertEquals(2, count);
 //    }
 //
 //    @Test
 //    public void testGetEventsJoinedByUser() {
-//        Timestamp eventDate = Timestamp.valueOf(LocalDateTime.now());
-//        jdbcTemplate.update("INSERT INTO event_sport (ev_id, s_id, scheduled_at, location, max_participants, win_team) VALUES (?, ?, ?, ?, ?, ?)", TEST_2EVENT_ID, TEST_SESSION_ID, eventDate, TEST_LOCATION, MAX_PARTICIPANTS, WINNER);
-//        jdbcTemplate.update("INSERT INTO event_futbol_stats (ev_id, u_id) VALUES (?, ?)", TEST_EVENT_ID, TEST_USER_ID);
-//        jdbcTemplate.update("INSERT INTO event_tennis_stats (ev_id, u_id) VALUES (?, ?)", TEST_2EVENT_ID, TEST_USER_ID);
+//        // Creamos un segundo evento vía JPA
+//        Events secondEvent = eventsDao.createEvents(
+//                TEST_SESSION_ID,
+//                LocalDateTime.now().plusMinutes(5),
+//                TEST_LOCATION,
+//                MAX_PARTICIPANTS,
+//                WINNER,
+//                0L
+//        ).get();
+//        em.flush();
+//
+//        // Añadimos al usuario a ambos eventos (fútbol en el primero, tenis en el segundo)
+//        eventsDao.addUserToEvent(TEST_EVENT_ID, TEST_USER_ID, Sports.FOOTBALL);
+//        eventsDao.addUserToEvent(secondEvent.getEvId(), TEST_USER_ID, Sports.TENNIS);
+//        em.flush();
+//
+//        // Obtenemos el mapa de joined
 //        Map<Long, Boolean> joined = eventsDao.getEventsJoinedByUserInSession(TEST_SESSION_ID, TEST_USER_ID);
 //        assertEquals(2, joined.size());
 //        assertTrue(joined.get(TEST_EVENT_ID));
-//        assertTrue(joined.get(TEST_2EVENT_ID));
+//        assertTrue(joined.get(secondEvent.getEvId()));
 //    }
 //
 //    @Test
 //    public void testGetEventParticipantsFootball() {
-//        jdbcTemplate.update(
-//                "INSERT INTO event_futbol_stats (ev_id, u_id) VALUES (?, ?)",
-//                TEST_EVENT_ID, TEST_USER_ID
-//        );
+//        // Usamos JPA para inscribir al usuario en fútbol
+//        eventsDao.addUserToEvent(TEST_EVENT_ID, TEST_USER_ID, Sports.FOOTBALL);
+//        em.flush();
+//
 //        List<User> participants = eventsDao.getEventParticipants(
 //                TEST_EVENT_ID, TEST_SESSION_ID, Sports.FOOTBALL
 //        );
@@ -193,16 +234,17 @@
 //
 //    @Test
 //    public void testGetEventParticipantsTennis() {
-//        jdbcTemplate.update(
-//                "INSERT INTO event_tennis_stats (ev_id, u_id) VALUES (?, ?)",
-//                TEST_EVENT_ID, TEST_USER_ID
-//        );
+//        // Usamos JPA para inscribir al usuario en tenis
+//        eventsDao.addUserToEvent(TEST_EVENT_ID, TEST_USER_ID, Sports.TENNIS);
+//        em.flush();
+//
 //        List<User> participants = eventsDao.getEventParticipants(
 //                TEST_EVENT_ID, TEST_SESSION_ID, Sports.TENNIS
 //        );
 //        assertEquals(1, participants.size());
 //        assertEquals(TEST_USER_ID, participants.get(0).getuId());
 //    }
+
 //
 //    @Test
 //    public void testGetSessionFootballStatsByEvent() {
@@ -619,4 +661,4 @@
 //        FootballEventStat stat = (FootballEventStat) list.getFirst().getEvent();
 //        assertEquals(3, stat.getGoals());
 //    }
-//}
+}

@@ -23,7 +23,7 @@ public interface EventsService {
 
     List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize);
 
-    Events createEvents(Long sessionId, UUID creator, LocalDateTime eventDate, String eventLocation, int maxAttendees, Long winner);
+    Events createEvents(Long sessionId, UUID creator, LocalDateTime eventDate, String eventLocation, int maxAttendees, Integer winner);
 
     boolean isInEvent(long eventId, UUID userId, long sessionId);
 

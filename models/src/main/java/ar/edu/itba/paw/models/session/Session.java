@@ -127,7 +127,7 @@ public class Session {
         this.isPrivate = isPrivate;
     }
 
-    public long getsId()                 { return sId; }
+    public Long getsId()                 { return sId; }
     public Sports getSport()             { return sport; }
     public User getCreator()             { return creator; }
     public String getDescription()       { return description; }
