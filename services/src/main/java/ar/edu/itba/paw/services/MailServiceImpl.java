@@ -69,36 +69,6 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
 
-                        context.setVariable("welcomeTitle",
-                                messageSource.getMessage("welcome.email.title", null, locale));
-                        context.setVariable("welcomeGreeting",
-                                messageSource.getMessage("welcome.email.greeting", new Object[] { to },
-                                        locale));
-                        context.setVariable("welcomeThankyou",
-                                messageSource.getMessage("welcome.email.thankyou", null, locale));
-                        context.setVariable("welcomeEntered",
-                                messageSource.getMessage("welcome.email.entered", new Object[] { to },
-                                        locale));
-                        context.setVariable("welcomeYouCan",
-                                messageSource.getMessage("welcome.email.you.can", null, locale));
-                        context.setVariable("welcomeCreateSessions",
-                                messageSource.getMessage("welcome.email.create.sessions", null, locale));
-                        context.setVariable("welcomeTrackStats",
-                                messageSource.getMessage("welcome.email.track.stats", null, locale));
-                        context.setVariable("welcomeConnect",
-                                messageSource.getMessage("welcome.email.connect", null, locale));
-                        context.setVariable("welcomeStep",
-                                messageSource.getMessage("welcome.email.step", null, locale));
-                        context.setVariable("welcomeTakeLook",
-                                messageSource.getMessage("welcome.email.take.look", null, locale));
-                        context.setVariable("welcomeViewSessions",
-                                messageSource.getMessage("welcome.email.view.sessions", null, locale));
-
-                        context.setVariable("mailTeam",
-                                messageSource.getMessage("mail.team", null, locale));
-                        context.setVariable("mailFooter",
-                                messageSource.getMessage("mail.footer", null, locale));
-
                         final String htmlContent = templateEngine.process("register-email", context);
 
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();

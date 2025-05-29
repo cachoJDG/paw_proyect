@@ -1,47 +1,43 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
-    <title th:text="${welcomeTitle}"></title>
-    <style th:utext="${emailCss}">
-    </style>
+    <title th:text="#{welcome.email.title}"></title>
+    <style th:utext="${emailCss}"></style>
 </head>
 
 <body>
     <div class="container">
         <div class="header">
-            <h1 th:text="${welcomeTitle}"></h1>
+            <h1 th:text="#{welcome.email.title}"></h1>
         </div>
 
         <div class="content">
-            <p><span th:text="${welcomeGreeting}"></span></p>
-            <p th:text="${welcomeThankyou}"></p>
-            <p><span th:text="${welcomeEntered}"> </span></p>
-
-            <p th:text="${welcomeYouCan}"></p>
+            <p><span th:text="#{welcome.email.greeting(${email})}"></span></p>
+            <p th:text="#{welcome.email.thankyou}"></p>
+            <p><span th:text="#{welcome.email.entered(${email})}"></span></p>
+            <p th:text="#{welcome.email.you.can}"></p>
             <ul>
-                <li th:text="${welcomeCreateSessions}"></li>
-                <li th:text="${welcomeTrackStats}"></li>
-                <li th:text="${welcomeConnect}"></li>
+                <li th:text="#{welcome.email.create.sessions}"></li>
+                <li th:text="#{welcome.email.track.stats}"></li>
+                <li th:text="#{welcome.email.connect}"></li>
             </ul>
 
-            <p th:text="${welcomeStep}"></p>
-            <p th:text="${welcomeTakeLook}"></p>
+            <p th:text="#{welcome.email.step}"></p>
+            <p th:text="#{welcome.email.take.look}"></p>
 
             <div class="button-container">
                 <a th:href="${baseUrl + '/verify/email/' + requestId}" class="action-button"
-                    th:text="${welcomeViewSessions}"></a>
+                th:text="#{welcome.email.view.sessions}"></a>
             </div>
 
-            <p th:text="${mailTeam}"></p>
+            <p th:text="#{mail.team}"></p>
         </div>
 
         <div class="footer">
-            <p th:text="${mailFooter}"></p>
+            <p th:text="#{mail.footer}"></p>
         </div>
-
     </div>
-</body>
 
+</body>
 </html>
