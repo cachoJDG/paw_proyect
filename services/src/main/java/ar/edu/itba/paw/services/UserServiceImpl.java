@@ -288,6 +288,23 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    @Transactional
+    @Override
+    public boolean updatePasswordWithCheck(UUID id, String password, String oldPassword) {
+
+        User user = userDao.findById(id)
+                .orElseThrow(() -> new UserNotFoundException("User not found with id " + id.toString()));
+
+        /// This checks if the old password, when encoded matches the provided encoded password.
+        /// the encoded password is never decoded
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            LOGGER.warn("Old password does not match for user {}", id);
+            return false;
+        }
+        updatePassword(id,password);
+        return true;
+    }
+
     @Override
     @Transactional
     public boolean updatePassword(String password, String repeatPassword, UUID requestId) {
@@ -383,5 +400,7 @@ public class UserServiceImpl implements UserService {
     public boolean isProfileOwner(UUID profileId, UUID loggedUserId) {
         return profileId.equals(loggedUserId);
     }
+
+
 
 }

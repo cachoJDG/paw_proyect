@@ -16,6 +16,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
+
+
 @Entity
 @Table(name = "user_accounts")
 public class User {
@@ -90,6 +92,26 @@ public class User {
             inverseJoinColumns = @JoinColumn(name = "s_id")
     )
     private Set<Session> joinedSessions;
+
+//    @ManyToMany
+//    @JoinTable(
+//            name = "friendships",
+//            joinColumns = @JoinColumn(name = "user_id", referencedColumnName = "u_id"),
+//            inverseJoinColumns = @JoinColumn(name = "friend_id", referencedColumnName = "u_id")
+//    )
+//    private Set<User> friends;
+
+    /// TODO esto hay que pensar como manejarlo
+//    @ManyToMany
+//    @JoinTable(
+//            name = "friendships",
+//            joinColumns = @JoinColumn(name = "user_id", referencedColumnName = "u_id"),
+//            inverseJoinColumns = @JoinColumn(name = "friend_id", referencedColumnName = "u_id")
+//    )
+//    private Set<User> friendRequests;
+
+
+
 
 
     /* package */ User() {
@@ -293,6 +315,14 @@ public class User {
         if (!(o instanceof User user)) return false;
         return Objects.equals(uId, user.uId);
     }
+
+//    public Set<User> getFriends() {
+//        return friends;
+//    }
+//
+//    public void setFriends(Set<User> friends) {
+//        this.friends = friends;
+//    }
 
     @Override
     public int hashCode() {

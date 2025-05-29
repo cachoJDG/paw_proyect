@@ -3,9 +3,11 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.form.user.PasswordForm;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.form.user.UserDetailsForm;
+import ar.edu.itba.paw.webapp.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
@@ -18,6 +20,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 @Controller
@@ -52,8 +55,7 @@ public class ProfileController {
             @RequestParam(value="pagePast",     defaultValue=DEFAULT_PAGE_PARAM) int pageUploaded,
             @RequestParam(value="pageSize",     defaultValue=DEFAULT_PAGE_SIZE_PARAM) int pageSize,
             @ModelAttribute("userDetailsForm") UserDetailsForm detailsForm,
-            @ModelAttribute("passForm") PasswordForm pwdForm,
-            @ModelAttribute("loggedUser") final User loggedUser) {
+            @ModelAttribute("passForm") PasswordForm pwdForm) {
         User user = userService.findUserById(id);
 
         pageSize = Math.min(pageSize, DEFAULT_PAGE_SIZE);
@@ -66,7 +68,14 @@ public class ProfileController {
         detailsForm.setLastName(user.getLastName());
         detailsForm.setLanguage(user.getuLanguage());
 
-        mav.addObject("isProfileOwner", userService.isProfileOwner(id,loggedUser.getuId()));
+        Optional<PawAuthUser> maybeUser = Utils.getOptionalLoggedUser();
+        if(maybeUser.isPresent()) {
+            mav.addObject("isProfileOwner", userService.isProfileOwner(id,maybeUser.get().getU_id()));
+        }
+        else{
+            mav.addObject("isProfileOwner", false);
+        }
+
 
 
         mav.addObject("FootballEvents",userService.getFootballStatsByUserId(id).orElse(null));
@@ -96,31 +105,37 @@ public class ProfileController {
 
     @RequestMapping(value = "/{id}/password", method = RequestMethod.POST)
     public ModelAndView changePassword(@PathVariable UUID id,
-            @ModelAttribute("loggedUser") final User loggedUser,
             @Valid @ModelAttribute("passForm") PasswordForm form,
             BindingResult errors, RedirectAttributes redirectAttributes, @ModelAttribute ("userDetailsForm") UserDetailsForm userDetailsForm) {
 
         if (errors.hasErrors()) {
-
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE,userDetailsForm,form,loggedUser);
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE,userDetailsForm,form);
             mav.addObject("org.springframework.validation.BindingResult.userForm", errors);
             mav.addObject("openPasswordModal", true);
             return mav;
         }
 
-        userService.updatePassword(id, form.getPassword());
+        if(userService.updatePasswordWithCheck(id, form.getPassword(),form.getOldPassword())){
+            return new ModelAndView("redirect:/profile/" + id);
+        }
+        else{
+            /// TODO esto te tendria que mostrar una alerta de que la contraseña actual no es correcta
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE,userDetailsForm,form);
 
-        return new ModelAndView("redirect:/profile/" + id);
+            mav.addObject("openPasswordModal", true);
+            return mav;
+        }
+
+
     }
 
     @RequestMapping(value = "/{id}/details", method = RequestMethod.POST)
     public ModelAndView updateDetails(@PathVariable UUID id,
-                                      @ModelAttribute("loggedUser") final User loggedUser,
             @Valid @ModelAttribute("userDetailsForm") UserDetailsForm form, BindingResult errors,
             HttpServletRequest request, @ModelAttribute ("passForm") PasswordForm pwdForm, RedirectAttributes redirectAttributes) {
 
         if (errors.hasErrors()) {
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE_SIZE,form,pwdForm,loggedUser);
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE_SIZE,form,pwdForm);
             mav.addObject("org.springframework.validation.BindingResult.userDetailsForm", errors);
             return mav;
         }

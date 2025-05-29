@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.interfaces;
 
-import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.Locale;
 import java.util.UUID;
@@ -15,7 +14,7 @@ public interface MailService {
         void sendNewEventEmail(String to, String groupName, String eventLocation, LocalDateTime eventDate, int maxPlayers,
                                Long sessionId, Locale locale);
 
-        void sendEventStatsEmail(String to, String eventLocation, Timestamp eventDate, int totalParticipants, Long sessionId, Long eventId, Locale locale);
+        void sendEventStatsEmail(String to, String eventLocation, LocalDateTime eventDate, int totalParticipants, Long sessionId, Long eventId, Locale locale);
 
         void sendPasswordChangeEmail(String to, Locale locale);
 
@@ -26,7 +25,7 @@ public interface MailService {
 
         void sendNewUserInvitationEmail(String to, String creatorName, String groupName, UUID userId, Long sessionId, Locale locale);
 
-        void sendCanceledEventEmail(String to, String groupName, String eventLocation, Timestamp eventDate, Long sessionId,
+        void sendCanceledEventEmail(String to, String groupName, String eventLocation, LocalDateTime eventDate, Long sessionId,
                                     Locale locale);
 
         void sendKickedOutEmail(String to, String creatorMail, String groupName, String location,
@@ -42,6 +41,6 @@ public interface MailService {
 
         void sendRejectedRequestEmail(String to, String groupName, String creator, Locale locale);
 
-        void sendFriendRequestEmail(String to, String from, Locale locale);
+        void sendFriendRequestEmail(String to, String from, UUID receiverId, Locale locale);
 
 }

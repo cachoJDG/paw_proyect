@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -28,39 +29,40 @@ public class FriendsController {
     }
 
     @RequestMapping(value = "/send", method = RequestMethod.POST)
-    public ModelAndView sendFriendRequest(@ModelAttribute("loggedUser") final User loggedUser, @RequestParam final String friendUserMail,
+    public ModelAndView sendFriendRequest(@RequestParam final String friendUserMail,
                                     final RedirectAttributes redirectAttributes) {
-        requestsService.sendFriendRequest(loggedUser.getuId(), friendUserMail);
+        requestsService.sendFriendRequest(Utils.getLoggedUser().getU_id(), friendUserMail);
         redirectAttributes.addFlashAttribute("friendsFeedback","success");
-        return new ModelAndView("redirect:/profile/" + loggedUser.getuId() + "?activeMainTab=friends");
+        return new ModelAndView("redirect:/profile/" + Utils.getLoggedUser().getU_id() + "?activeMainTab=friends");
     }
 
     @RequestMapping(value = "/cancel", method = RequestMethod.POST)
-    public ModelAndView cancelFriendRequest(@ModelAttribute("loggedUser") final User loggedUser, @RequestParam final UUID friendUserId,
+    public ModelAndView cancelFriendRequest( @RequestParam final UUID friendUserId,
                                     final RedirectAttributes redirectAttributes) {
-        requestsService.cancelFriendRequest(loggedUser.getuId(), friendUserId);
-        return new ModelAndView("redirect:/profile/" + loggedUser.getuId() + "?activeMainTab=friends");
+        requestsService.cancelFriendRequest(Utils.getLoggedUser().getU_id(), friendUserId);
+        return new ModelAndView("redirect:/profile/" + Utils.getLoggedUser().getU_id() + "?activeMainTab=friends");
     }
 
     @RequestMapping(value = "/reject", method = RequestMethod.POST)
-    public ModelAndView rejectFriendRequest(@ModelAttribute("loggedUser") final User loggedUser, @RequestParam final UUID friendUserId,
+    public ModelAndView rejectFriendRequest( @RequestParam final UUID friendUserId,
                                     final RedirectAttributes redirectAttributes) {
-        requestsService.rejectFriendRequest(loggedUser.getuId(), friendUserId);
-        return new ModelAndView("redirect:/profile/" + loggedUser.getuId());
+        requestsService.rejectFriendRequest(Utils.getLoggedUser().getU_id(), friendUserId);
+        return new ModelAndView("redirect:/profile/" + Utils.getLoggedUser().getU_id());
     }
 
     @RequestMapping(value = "/accept", method = RequestMethod.POST)
-    public ModelAndView acceptFriendRequest(@ModelAttribute("loggedUser") final User loggedUser, @RequestParam final UUID friendUserId,
+    public ModelAndView acceptFriendRequest( @RequestParam final UUID friendUserId,
                                     final RedirectAttributes redirectAttributes) {
-        requestsService.acceptFriendRequest(loggedUser.getuId(), friendUserId);
-        return new ModelAndView("redirect:/profile/" + loggedUser.getuId());
+        requestsService.acceptFriendRequest(Utils.getLoggedUser().getU_id(), friendUserId);
+        return new ModelAndView("redirect:/profile/" + Utils.getLoggedUser().getU_id());
+
     }
 
 
     @RequestMapping(value = "/remove", method = RequestMethod.POST)
-    public ModelAndView removeFriend(@ModelAttribute("loggedUser") final User loggedUser, @RequestParam final UUID friendUserId,
+    public ModelAndView removeFriend( @RequestParam final UUID friendUserId,
                                     final RedirectAttributes redirectAttributes) {
-        requestsService.removeFriend(loggedUser.getuId(), friendUserId);
-        return new ModelAndView("redirect:/profile/" + loggedUser.getuId());
+        requestsService.removeFriend(Utils.getLoggedUser().getU_id(), friendUserId);
+        return new ModelAndView("redirect:/profile/" + Utils.getLoggedUser().getU_id());
     }
 }

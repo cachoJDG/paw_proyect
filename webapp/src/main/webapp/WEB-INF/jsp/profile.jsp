@@ -108,7 +108,9 @@
         <li class="${activeMainTab=='profile'?'uk-active':''}"><a><spring:message code="profile.profile"/></a></li>
         <li class="${activeMainTab=='stats'  ?'uk-active':''}"><a><spring:message code="profile.stats"/></a></li>
         <li class="${activeMainTab=='events' ?'uk-active':''}"><a><spring:message code="profile.events"/></a></li>
+        <c:if test="${isProfileOwner}">
         <li class="${activeMainTab=='friends'?'uk-active':''}"><a><spring:message code="profile.friends"/></a></li>
+        </c:if>
     </ul>
 
     <div class="switcher-container uk-switcher">
@@ -472,6 +474,7 @@
                 </ul>
             </div>
         </div>
+
         <div>
             <c:if test="${not empty friendsFeedback}">
                 <div class="uk-alert uk-alert-${friendsFeedback == 'success' ? 'success' : friendsFeedback == 'NotFound' ? 'danger' : 'warning'}" uk-alert>
@@ -767,14 +770,24 @@
         <form:form action="${passwordPath}" modelAttribute="passForm" method="post">
             <form:errors cssClass="global-error uk-alert-danger" element="p" />
             <div class="uk-margin">
+                <form:label path="oldPassword" cssClass="password-label">
+                    <spring:message code="profile.password.old" />
+                </form:label>
+                <div class="uk-inline uk-width-1-1">
+                    <spring:message var="oldP" code="placeholder.oldPassword" />
+                    <form:password path="oldPassword" id="oldPassword" cssClass="uk-input" placeholder="${oldP}" />
+                    <a class="uk-form-icon uk-form-icon-flip" href="#" uk-icon="icon: eye"
+                       onclick="togglePassword(this,'oldPassword', 'password', 'repeatPassword'); return false;"></a>
+                </div>
+                <form:errors path="oldPassword" cssClass="uk-text-danger" element="p" />
+            </div>
+            <div class="uk-margin">
                 <form:label path="password" cssClass="password-label">
                     <spring:message code="profile.password.new" />
                 </form:label>
                 <div class="uk-inline uk-width-1-1">
                     <spring:message var="newPassword" code="placeholder.newPassword" />
                     <form:password path="password" id="password" cssClass="uk-input" placeholder="${newPassword}" />
-                    <a class="uk-form-icon uk-form-icon-flip" href="#" uk-icon="icon: eye"
-                       onclick="togglePassword(this, 'password', 'repeatPassword'); return false;"></a>
                 </div>
                 <form:errors path="password" cssClass="uk-text-danger" element="p" />
             </div>

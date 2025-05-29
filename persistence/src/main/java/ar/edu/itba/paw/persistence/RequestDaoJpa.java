@@ -15,6 +15,7 @@ import java.util.UUID;
 
 
 //TODO handle error?
+/// TODO para mi usar queries es innecesario y no es la idea
 @Repository
 public class RequestDaoJpa implements RequestsDao {
     @PersistenceContext
@@ -188,6 +189,7 @@ public class RequestDaoJpa implements RequestsDao {
 
     //TODO: Se puede separar en dos distinatas que chequeen si existe una solicitud o una amistad y en el service hacer un OR
     //para no hacer dos queries si no hiciera falta.
+    /// TODO esto hay que usar users.getFriends o users.getFriendsRequests
     @Override
     public boolean existsFriendRequestOrFriendship(UUID senderId, UUID receiverId) {
         // Verificar si ya existe una solicitud en cualquier dirección
