@@ -502,36 +502,13 @@ public class MailServiceImpl implements MailService {
                                            Locale locale) {
                 try {
                         final Context context = new Context(locale);
-                        context.setVariable("competitor", to);
+                        context.setVariable("to", to);
                         context.setVariable("groupName", groupName);
-                        context.setVariable("eventName", eventLocation);
+                        context.setVariable("eventLocation", eventLocation);
                         context.setVariable("eventDate", eventDate);
                         context.setVariable("sessionId", sessionId);
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
-
-                        context.setVariable("canceledEventTitle",
-                                        messageSource.getMessage("canceled.event.email.title", null, locale));
-                        context.setVariable("mailGreeting",
-                                messageSource.getMessage("mail.greeting", new Object[] { to }, locale));
-                        context.setVariable("canceledEventInfo",
-                                        messageSource.getMessage("canceled.event.email.canceled", new Object[] { groupName }, locale));
-                        context.setVariable("canceledEventDetails",
-                                        messageSource.getMessage("canceled.event.email.event.details", null, locale));
-                        context.setVariable("canceledEventLocation",
-                                        messageSource.getMessage("canceled.event.email.location",
-                                                        new Object[] { eventLocation }, locale));
-                        context.setVariable("canceledEventDate",
-                                        messageSource.getMessage("canceled.event.email.date", new Object[] { eventDate },
-                                                        locale));
-                        context.setVariable("canceledEventHope",
-                                        messageSource.getMessage("canceled.event.email.hope", null, locale));
-                        context.setVariable("canceledEventButton",
-                                        messageSource.getMessage("newevent.email.view.events.button", null, locale));
-
-                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
-                        context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
-
 
                         final String htmlContent = templateEngine.process("canceled-event-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
