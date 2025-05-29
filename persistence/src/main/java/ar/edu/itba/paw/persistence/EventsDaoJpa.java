@@ -57,7 +57,8 @@ public class EventsDaoJpa implements EventsDao {
         Query idQuery = em.createNativeQuery(idSql);
         idQuery.setParameter(1, userId);
         idQuery.setParameter(2, pageSize);
-        idQuery.setParameter(3, (page -1) * pageSize);
+        int currentPage = Math.max(page, 1);
+        idQuery.setParameter(3, (currentPage - 1) * pageSize);
 
         @SuppressWarnings("unchecked")
         List<Number> rawIds = idQuery.getResultList();
@@ -85,21 +86,105 @@ public class EventsDaoJpa implements EventsDao {
     }
 
 
-    /// TODO paginacion
     @Override
-    public List<Events> getPastEventsByUserId(UUID u, int page, int pageSize) {
-        return List.of();
+    public List<Events> getPastEventsByUserId(UUID userId, int page, int pageSize) {
+        // 1) Native query para traer sólo los ev_id de los eventos ya finalizados pero no subidos
+        String idSql =
+                "SELECT es.ev_id " +
+                        "FROM event_sport es " +
+                        "  JOIN users_per_session ups ON es.s_id = ups.s_id " +
+                        "WHERE ups.u_id = ?1 " +
+                        "  AND es.finished = TRUE " +
+                        "  AND es.already_uploaded = FALSE " +
+                        "ORDER BY es.scheduled_at DESC " +
+                        "LIMIT ?2 OFFSET ?3";
+
+        Query idQuery = em.createNativeQuery(idSql);
+        idQuery.setParameter(1, userId);
+        idQuery.setParameter(2, pageSize);
+        int currentPage = Math.max(page, 1);
+        idQuery.setParameter(3, (currentPage - 1) * pageSize);
+
+        @SuppressWarnings("unchecked")
+        List<Number> rawIds = idQuery.getResultList();
+        if (rawIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        List<Long> evIds = rawIds.stream()
+                .map(Number::longValue)
+                .collect(Collectors.toList());
+
+        // 2) JPQL para cargar las entidades completas en orden descendente
+        TypedQuery<Events> q = em.createQuery(
+                "SELECT e FROM Events e " +
+                        "WHERE e.evId IN :ids " +
+                        "ORDER BY e.scheduledAt DESC",
+                Events.class
+        );
+        q.setParameter("ids", evIds);
+        return q.getResultList();
+//        return List.of();
     }
-    /// TODO paginacion
+
     @Override
-    public List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize) {
-        return List.of();
+    public List<Events> getUploadedEventsByUserId(UUID userId, int page, int pageSize) {
+        // 1) Native query para traer sólo los ev_id de los eventos ya subidos
+        String idSql =
+                "SELECT es.ev_id " +
+                        "FROM event_sport es " +
+                        "  JOIN users_per_session ups ON es.s_id = ups.s_id " +
+                        "WHERE ups.u_id = ?1 " +
+                        "  AND es.already_uploaded = TRUE " +
+                        "ORDER BY es.scheduled_at DESC " +
+                        "LIMIT ?2 OFFSET ?3";
+
+        Query idQuery = em.createNativeQuery(idSql);
+        idQuery.setParameter(1, userId);
+        idQuery.setParameter(2, pageSize);
+        int currentPage = Math.max(page, 1);
+        idQuery.setParameter(3, (currentPage - 1) * pageSize);
+
+        @SuppressWarnings("unchecked")
+        List<Number> rawIds = idQuery.getResultList();
+        if (rawIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        List<Long> evIds = rawIds.stream()
+                .map(Number::longValue)
+                .collect(Collectors.toList());
+
+        // 2) JPQL para cargar las entidades completas en orden descendente
+        TypedQuery<Events> q = em.createQuery(
+                "SELECT e FROM Events e " +
+                        "WHERE e.evId IN :ids " +
+                        "ORDER BY e.scheduledAt DESC",
+                Events.class
+        );
+        q.setParameter("ids", evIds);
+        return q.getResultList();
+//        return List.of();
     }
-    /// TODO paginacion
+
     @Override
     public List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished) {
-        Session session = em.find(Session.class, sessionId);
-        return session.getEvents().stream().filter(e -> e.isFinished() == finished).toList();
+        // Asegurarnos de que la página arranque en 1 como mínimo
+        int currentPage = Math.max(page, 1);
+        // JPQL con filtro por sesión y estado, ordenado por fecha de evento
+        TypedQuery<Events> q = em.createQuery(
+                "SELECT e FROM Events e " +
+                        " WHERE e.session.sId = :sessionId" +
+                        "   AND e.finished = :finished" +
+                        " ORDER BY e.scheduledAt ASC",
+                Events.class
+        );
+        q.setParameter("sessionId", sessionId);
+        q.setParameter("finished", finished);
+        q.setFirstResult((currentPage - 1) * pageSize);
+        q.setMaxResults(pageSize);
+        return q.getResultList();
+//        return List.of();
     }
 
     @Override

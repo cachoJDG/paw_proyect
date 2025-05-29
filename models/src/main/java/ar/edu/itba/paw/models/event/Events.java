@@ -6,7 +6,9 @@ import ar.edu.itba.paw.models.session.Session;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
 
@@ -39,6 +41,22 @@ public class Events {
 
     @Column(name = "scheduled_at", nullable = false)
     private LocalDateTime scheduledAt;
+
+    @Transient
+    public String getScheduledDateFormatted() {
+        // Por ejemplo: “28 de mayo de 2025”
+        return scheduledAt.format(
+                DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", new Locale("es","AR"))
+        );
+    }
+
+    @Transient
+    public String getScheduledTimeFormatted() {
+        // Por ejemplo: “17:30”
+        return scheduledAt.format(
+                DateTimeFormatter.ofPattern("HH:mm")
+        );
+    }
 
 
     @Column(name="location", length=100)
