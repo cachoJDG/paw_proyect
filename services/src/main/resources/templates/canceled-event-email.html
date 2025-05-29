@@ -1,47 +1,35 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-
 <head>
     <meta charset="UTF-8">
-    <title th:text="${canceledEventTitle}"></title>
+    <title th:text="#{canceled.event.email.title}"></title>
     <style th:utext="${emailCss}"></style>
 </head>
-
 <body>
-    <div class="container">
-        <div class="header">
-            <h1 th:text="${canceledEventTitle}"></h1>
-        </div>
-
-        <div class="content">
-            <p><span th:text="${mailGreeting}"></span></p>
-            <p th:text="${canceledEventInfo}"></p>
-
-
-            <div class="highlight">
-                <p><strong th:text="${canceledEventDetails}"></strong></p>
-                <ul>
-                    <li><span th:text="${canceledEventLocation}"></span></li>
-                    <li><span th:text="${canceledEventDate}"></span></li>
-                </ul>
-
-            </div>
-
-            <p th:text="${canceledEventHope}"></p>
-
-            <div class="button-container">
-                <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button"
-                   th:text="${canceledEventButton}"></a>
-            </div>
-
-            <p th:text="${mailTeam}"></p>
-
-        </div>
-
-        <div class="footer">
-            <p th:text="${mailFooter}"></p>
-        </div>
+<div class="container">
+    <div class="header">
+        <h1 th:text="#{canceled.event.email.title}"></h1>
     </div>
+    <div class="content">
+        <p><span th:text="#{mail.greeting(${to})}"></span></p>
+        <p th:text="#{canceled.event.email.canceled(${groupName})}"></p>
+        <div class="highlight">
+            <p><strong th:text="#{canceled.event.email.event.details}"></strong></p>
+            <ul>
+                <li><span th:text="#{canceled.event.email.location(${eventLocation})}"></span></li>
+                <li><span th:text="#{canceled.event.email.date(${eventDate})}"></span></li>
+            </ul>
+        </div>
+        <p th:text="#{canceled.event.email.hope}"></p>
+        <div class="button-container">
+            <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button"
+               th:text="#{newevent.email.view.events.button}"></a>
+        </div>
+        <p th:text="#{mail.team}"></p>
+    </div>
+    <div class="footer">
+        <p th:text="#{mail.footer}"></p>
+    </div>
+</div>
 </body>
-
 </html>
