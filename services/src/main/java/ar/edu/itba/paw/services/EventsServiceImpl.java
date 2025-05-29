@@ -20,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ar.edu.itba.paw.interfaces.exceptions.ParticipantLimitExceededException;
 
-import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -238,7 +237,7 @@ public class EventsServiceImpl implements EventsService {
         User competitor = u.get();
 
         LocalDateTime eventDate = eventsDao.getEventDate(eventId);
-        sendEventStatsEmail(competitor, eventLocation, Timestamp.valueOf(eventDate), participantsAmount, sessionId, eventId);
+        sendEventStatsEmail(competitor, eventLocation, eventDate, participantsAmount, sessionId, eventId);
         eventsDao.saveFootballPlayerStats(eventId, userId, goals, assists, teams, cardStatus, minutesPlayed);
     }
 
@@ -274,13 +273,13 @@ public class EventsServiceImpl implements EventsService {
 
         String eventLocation = eventsDao.getEventLocation(evId);
         int participantsAmount = eventsDao.countParticipants(evId);
-        Timestamp eventDate = Timestamp.valueOf(eventsDao.getEventDate(evId));
+        LocalDateTime eventDate = eventsDao.getEventDate(evId);
 
         sendEventStatsEmail(competitor, eventLocation, eventDate, participantsAmount, sessionId, evId);
         eventsDao.saveTennisPlayerStats(evId, userId, set1GamesWon, set2GamesWon,set3GamesWon,set4GamesWon,set5GamesWon,aces,doubleFaults,team);
     }
 
-    private void sendEventStatsEmail(User competitor, String eventLocation, Timestamp eventDate,
+    private void sendEventStatsEmail(User competitor, String eventLocation, LocalDateTime eventDate,
                                      int participantsAmount, long sessionId, long evId) {
         String competitorMail = competitor.getMail();
 
@@ -484,7 +483,7 @@ public class EventsServiceImpl implements EventsService {
         Sports sport = session.getSport();
 
         String eventLocation = eventsDao.getEventLocation(eventId);
-        Timestamp eventDate = Timestamp.valueOf(eventsDao.getEventDate(eventId));
+        LocalDateTime eventDate = eventsDao.getEventDate(eventId);
 
         List<User> getEventParticipants = eventsDao.getEventParticipants(eventId, sessionId, sport);
         for (User competitor : getEventParticipants) {
