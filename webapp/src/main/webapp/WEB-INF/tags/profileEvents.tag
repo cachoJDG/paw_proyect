@@ -24,7 +24,7 @@
         </div>
         <div class="event-info-item">
             <div class="event-info-label"><spring:message code="session.details.participants"/></div>
-            <div class="event-info-value"><c:out value="${event.participants}/${event.maxParticipants}"/></div>
+            <div class="event-info-value"><c:out value="${event.participantsCount}/${event.maxParticipants}"/></div>
         </div>
         <div class="event-info-item">
             <div class="event-info-label"><spring:message code="event.winning.team"/></div>
