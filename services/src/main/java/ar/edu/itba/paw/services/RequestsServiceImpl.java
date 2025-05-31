@@ -226,11 +226,12 @@ public class RequestsServiceImpl implements RequestsService {
         User user = userDao.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         String userMail = user.getMail();
-        Locale locale = Locale.forLanguageTag(user.getuLanguage());
 
         User friend = userDao.findById(friendId)
-                .orElseThrow(() -> new IllegalArgumentException("Friend not found"));
+                .orElseThrow(() -> new IllegalArgumentException("Friend user not found"));
         String friendMail = friend.getMail();
+        Locale locale = Locale.forLanguageTag(friend.getuLanguage());
+
         try {
             mailService.sendFriendRequestRejectedEmail(friendMail, userMail, friendId, locale);
         } catch (Exception e) {
@@ -253,9 +254,10 @@ public class RequestsServiceImpl implements RequestsService {
         String userFirstName = user.getFirstName();
 
         User friend = userDao.findById(friendId)
-                .orElseThrow(() -> new IllegalArgumentException("Friend not found"));
+                .orElseThrow(() -> new IllegalArgumentException("Friend user not found"));
         String friendMail = friend.getMail();
         Locale locale = Locale.forLanguageTag(friend.getuLanguage());
+
         try {
             mailService.sendFriendRequestAcceptedEmail(friendMail, userMail, userFirstName, friendId, locale);
         } catch (Exception e) {
@@ -269,4 +271,5 @@ public class RequestsServiceImpl implements RequestsService {
     public void removeFriend(UUID userId, UUID friendId) {
         requestsDao.removeFriend(userId, friendId);
     }
+
 }
