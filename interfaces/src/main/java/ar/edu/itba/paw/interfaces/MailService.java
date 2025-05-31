@@ -45,4 +45,5 @@ public interface MailService {
 
         void sendFriendRequestAcceptedEmail(String to, String from, String userName, UUID userId, Locale locale);
 
+        void sendFriendRequestRejectedEmail(String to, String from, UUID userId, Locale locale);
 }
