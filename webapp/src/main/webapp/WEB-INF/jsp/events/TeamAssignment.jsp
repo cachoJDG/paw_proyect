@@ -292,10 +292,13 @@
                             <div id="notification" class="notification">
                                 <spring:message code="event.assign.teams.applied" />
                             </div>
+                            <div id="maxPlayers" class="maxPlayers">
+                                <spring:message code='event.assign.teams.max.players.exceeded'/>
+                            </div>
 
                             <input type="hidden" id="emptyTeamsError"
                                 value="<spring:message code='event.assign.teams.empty'/>" />
-
+                            <script> const maxPlayers="${event.maxParticipants}"</script>
                             <script src="${pageContext.request.contextPath}/js/events/TeamAssignment.js"></script>
                         </body>
 

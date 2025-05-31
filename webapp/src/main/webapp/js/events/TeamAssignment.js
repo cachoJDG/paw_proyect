@@ -6,6 +6,23 @@ function disableSubmitButton(form) {
     }
     return true;
 }
+function validateTeamSizes() {
+    const team1Container = document.getElementById("team1");
+    const team2Container = document.getElementById("team2");
+
+    const team1Count = team1Container.querySelectorAll(".participant").length;
+    const team2Count = team2Container.querySelectorAll(".participant").length;
+
+    if (team1Count > maxPlayers / 2 || team2Count > maxPlayers / 2) {
+        const maxPlayers = document.getElementById('maxPlayers');
+        maxPlayers.classList.add('show');
+        setTimeout(() => {
+            maxPlayers.classList.remove('show');
+        }, 3000);
+        return false;
+    }
+    return true;
+}
 
 function moveTo(teamId, button) {
     const participantDiv = button.closest(".participant");
@@ -30,6 +47,9 @@ function moveTo(teamId, button) {
 }
 
 function saveTeams() {
+    if (!validateTeamSizes()) {
+        return;
+    }
     const form = document.getElementById("saveForm");
     disableSubmitButton(form);
 
