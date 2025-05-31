@@ -90,8 +90,7 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
-        public void sendNewMemberEmail(String to, String newMember, String groupName, String location, Long sessionId,
-                        Locale locale) {
+        public void sendNewMemberEmail(String to, String newMember, String groupName, String location, Long sessionId, Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("creatorMail", to);
@@ -101,26 +100,6 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("sessionId", sessionId);
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
-
-                        context.setVariable("newMemberTitle",
-                                        messageSource.getMessage("member.email.title", null, locale));
-                        context.setVariable("newMemberGreeting",
-                                        messageSource.getMessage("member.email.greeting", new Object[] { to }, locale));
-                        context.setVariable("newMemberGoodnews",
-                                        messageSource.getMessage("member.email.goodnews", null, locale));
-                        context.setVariable("newMemberNewmember",
-                                        messageSource.getMessage("member.email.newmember", new Object[] { newMember },
-                                                        locale));
-                        context.setVariable("newMemberGroupName", messageSource.getMessage("member.email.group.details",
-                                        new Object[] { groupName, location }, locale));
-                        context.setVariable("newMemberViewSessions",
-                                        messageSource.getMessage("member.email.view.sessions", null, locale));
-                        context.setVariable("newMemberViewSessionsButton",
-                                        messageSource.getMessage("member.email.view.sessions.button", null, locale));
-                        context.setVariable("newMemberTeam",
-                                        messageSource.getMessage("member.email.team", null, locale));
-                        context.setVariable("newMemberFooter",
-                                        messageSource.getMessage("member.email.footer", null, locale));
 
                         final String htmlContent = templateEngine.process("joined-session-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
@@ -143,8 +122,7 @@ public class MailServiceImpl implements MailService {
         @Override
         @Async
         public void sendNewEventEmail(String to, String groupName, String eventLocation, LocalDateTime eventDate,
-                                      int maxPlayers,
-                                      Long sessionId, Locale locale) {
+                                      int maxPlayers, Long sessionId, Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("competitor", to);
@@ -155,34 +133,6 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("sessionId", sessionId);
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
-
-                        context.setVariable("newEventTitle",
-                                        messageSource.getMessage("newevent.email.title", null, locale));
-                        context.setVariable("newEventGreeting",
-                                        messageSource.getMessage("newevent.email.greeting", new Object[] { to },
-                                                        locale));
-                        context.setVariable("newEventNewEvent",
-                                        messageSource.getMessage("newevent.email.new.event", new Object[] { groupName },
-                                                        locale));
-                        context.setVariable("newEventEventDetails",
-                                        messageSource.getMessage("newevent.email.event.details", null, locale));
-                        context.setVariable("newEventLocation",
-                                        messageSource.getMessage("newevent.email.location",
-                                                        new Object[] { eventLocation }, locale));
-                        context.setVariable("newEventDate",
-                                        messageSource.getMessage("newevent.email.date", new Object[] { eventDate },
-                                                        locale));
-                        context.setVariable("newEventMaxParticipants",
-                                        messageSource.getMessage("newevent.email.max.participants",
-                                                        new Object[] { maxPlayers }, locale));
-                        context.setVariable("newEventViewEvents",
-                                        messageSource.getMessage("newevent.email.view.events", null, locale));
-                        context.setVariable("newEventViewEventsButton",
-                                        messageSource.getMessage("newevent.email.view.events.button", null, locale));
-                        context.setVariable("newEventTeam",
-                                        messageSource.getMessage("newevent.email.team", null, locale));
-                        context.setVariable("newEventFooter",
-                                        messageSource.getMessage("newevent.email.footer", null, locale));
 
                         final String htmlContent = templateEngine.process("new-event-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
