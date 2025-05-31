@@ -43,4 +43,6 @@ public interface MailService {
 
         void sendFriendRequestEmail(String to, String from, UUID receiverId, Locale locale);
 
+        void sendFriendRequestAcceptedEmail(String to, String from, String userName, UUID userId, Locale locale);
+
 }
