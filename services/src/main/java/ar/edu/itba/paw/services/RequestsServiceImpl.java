@@ -232,7 +232,7 @@ public class RequestsServiceImpl implements RequestsService {
         String friendMail = friend.getMail();
         Locale locale = Locale.forLanguageTag(friend.getuLanguage());
         try {
-            mailService.sendFriendRequestAcceptedEmail(friendMail, userMail, userFirstName, userId, locale);
+            mailService.sendFriendRequestAcceptedEmail(friendMail, userMail, userFirstName, friendId, locale);
         } catch (Exception e) {
             LOGGER.error("Error sending friend request accepted email", e);
         }

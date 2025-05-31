@@ -3,35 +3,34 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${friendRequestTitle}"></title>
+    <title th:text="#{friend.request.email.title}"></title>
     <style th:utext="${emailCss}"></style>
 </head>
 
 <body>
     <div class="container">
         <div class="header">
-            <h1 th:text="${friendRequestTitle}"></h1>
+            <h1 th:text="#{friend.request.email.title}"></h1>
         </div>
 
         <div class="content">
-            <p><span th:text="${mailGreeting}"></span></p>
+            <p><span th:text="#{mail.greeting(${to})}"></span></p>
 
-            <p th:text="${friendRequestUser}"></p>
-            <p th:text="${friendRequestMessage}"></p>
+            <p th:text="#{friend.request.email.user(${from})}"></p>
+            <p th:text="#{friend.request.email.message}"></p>
 
-            <p th:text="${friendRequestAction}"></p>
+            <p th:text="#{friend.request.email.action}"></p>
 
             <div class="button-container">
                 <a th:href="${baseUrl + '/profile/' + receiverId}" class="action-button"
-                   th:text="${friendRequestButton}"></a>
+                th:text="#{friend.request.email.button}"></a>
             </div>
 
-            <p th:text="${mailTeam}"></p>
-
+            <p th:text="#{mail.team}"></p>
         </div>
 
         <div class="footer">
-            <p th:text="${mailFooter}"></p>
+            <p th:text="#{mail.footer}"></p>
         </div>
 
     </div>
