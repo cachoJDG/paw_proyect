@@ -63,7 +63,7 @@ public class RequestsServiceImpl implements RequestsService {
         try {
             mailService.sendSessionRequestEmail(creatorMail, groupName, userMail, sessionId, locale);
         } catch (Exception e) {
-            LOGGER.error("Error sending session request email, trying one more time", e);
+            LOGGER.error("Error sending session request email, trying one more time...", e);
             mailService.sendSessionRequestEmail(creatorMail, groupName, userMail, sessionId, locale);
         }
     }
@@ -82,7 +82,11 @@ public class RequestsServiceImpl implements RequestsService {
         String location = sessionService.findSessionById(sessionId).getLocation();
         int maxPlayers = sessionService.getSessionMaxPlayers(sessionId);
         Locale locale = Locale.forLanguageTag(user.getuLanguage());
-        mailService.sendAcceptedRequestEmail(userMail, groupName, creatorMail, sport, location, maxPlayers, sessionId, locale);
+        try {
+            mailService.sendAcceptedRequestEmail(userMail, groupName, creatorMail, sport, location, maxPlayers, sessionId, locale);
+        } catch (Exception e) {
+            LOGGER.error("Error sending accepted request email", e);
+        }
     }
 
     private void sendRejectedRequestEmail(long sessionId, UUID userId) {
@@ -95,7 +99,11 @@ public class RequestsServiceImpl implements RequestsService {
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         String userMail = user.getMail();
         Locale locale = Locale.forLanguageTag(user.getuLanguage());
-        mailService.sendRejectedRequestEmail(userMail, groupName, creatorMail, locale);
+        try {
+            mailService.sendRejectedRequestEmail(userMail, groupName, creatorMail, locale);
+        } catch (Exception e) {
+            LOGGER.error("Error sending rejected request email", e);
+        }
     }
 
     private void sendFriendRequestEmail(User receiver, String sender, UUID receiverId) {
@@ -104,7 +112,7 @@ public class RequestsServiceImpl implements RequestsService {
         try {
             mailService.sendFriendRequestEmail(receiverMail, sender, receiverId, locale);
         } catch (Exception e) {
-            LOGGER.error("Error sending friend request email, trying one more time", e);
+            LOGGER.error("Error sending friend request email, trying one more time...", e);
             mailService.sendFriendRequestEmail(receiverMail, sender, receiverId, locale);
         }
     }
@@ -211,6 +219,24 @@ public class RequestsServiceImpl implements RequestsService {
     @Transactional
     public void rejectFriendRequest(UUID userId, UUID friendId) {
         deleteReceivedFriendRequest(userId, friendId);
+        sendFriendRequestRejectedEmail(userId, friendId);
+    }
+
+    private void sendFriendRequestRejectedEmail(UUID userId, UUID friendId) {
+        User user = userDao.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        String userMail = user.getMail();
+
+        User friend = userDao.findById(friendId)
+                .orElseThrow(() -> new IllegalArgumentException("Friend user not found"));
+        String friendMail = friend.getMail();
+        Locale locale = Locale.forLanguageTag(friend.getuLanguage());
+
+        try {
+            mailService.sendFriendRequestRejectedEmail(friendMail, userMail, friendId, locale);
+        } catch (Exception e) {
+            LOGGER.error("Error sending friend request rejected email", e);
+        }
     }
 
     @Override
@@ -228,9 +254,10 @@ public class RequestsServiceImpl implements RequestsService {
         String userFirstName = user.getFirstName();
 
         User friend = userDao.findById(friendId)
-                .orElseThrow(() -> new IllegalArgumentException("Friend not found"));
+                .orElseThrow(() -> new IllegalArgumentException("Friend user not found"));
         String friendMail = friend.getMail();
         Locale locale = Locale.forLanguageTag(friend.getuLanguage());
+
         try {
             mailService.sendFriendRequestAcceptedEmail(friendMail, userMail, userFirstName, friendId, locale);
         } catch (Exception e) {
@@ -244,4 +271,5 @@ public class RequestsServiceImpl implements RequestsService {
     public void removeFriend(UUID userId, UUID friendId) {
         requestsDao.removeFriend(userId, friendId);
     }
+
 }
