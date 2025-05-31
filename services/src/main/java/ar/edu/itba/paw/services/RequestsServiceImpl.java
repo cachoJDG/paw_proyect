@@ -219,6 +219,23 @@ public class RequestsServiceImpl implements RequestsService {
     @Transactional
     public void rejectFriendRequest(UUID userId, UUID friendId) {
         deleteReceivedFriendRequest(userId, friendId);
+        sendFriendRequestRejectedEmail(userId, friendId);
+    }
+
+    private void sendFriendRequestRejectedEmail(UUID userId, UUID friendId) {
+        User user = userDao.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        String userMail = user.getMail();
+        Locale locale = Locale.forLanguageTag(user.getuLanguage());
+
+        User friend = userDao.findById(friendId)
+                .orElseThrow(() -> new IllegalArgumentException("Friend not found"));
+        String friendMail = friend.getMail();
+        try {
+            mailService.sendFriendRequestRejectedEmail(friendMail, userMail, friendId, locale);
+        } catch (Exception e) {
+            LOGGER.error("Error sending friend request rejected email", e);
+        }
     }
 
     @Override
