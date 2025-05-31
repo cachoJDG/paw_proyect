@@ -210,14 +210,32 @@ public class RequestsServiceImpl implements RequestsService {
     @Override
     @Transactional
     public void rejectFriendRequest(UUID userId, UUID friendId) {
-        deleteReceivedFriendRequest(userId, friendId);    }
+        deleteReceivedFriendRequest(userId, friendId);
+    }
 
     @Override
     @Transactional
     public void acceptFriendRequest(UUID userId, UUID friendId) {
         requestsDao.acceptFriendRequest(userId, friendId);
+        sendFriendRequestAcceptedEmail(userId, friendId);
         deleteReceivedFriendRequest(userId, friendId);
-        //TODO ALGUN MAIL diciendole al otro que lo aceptaron
+    }
+
+    private void sendFriendRequestAcceptedEmail(UUID userId, UUID friendId) {
+        User user = userDao.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        String userMail = user.getMail();
+        String userFirstName = user.getFirstName();
+
+        User friend = userDao.findById(friendId)
+                .orElseThrow(() -> new IllegalArgumentException("Friend not found"));
+        String friendMail = friend.getMail();
+        Locale locale = Locale.forLanguageTag(friend.getuLanguage());
+        try {
+            mailService.sendFriendRequestAcceptedEmail(friendMail, userMail, userFirstName, userId, locale);
+        } catch (Exception e) {
+            LOGGER.error("Error sending friend request accepted email", e);
+        }
     }
 
 
