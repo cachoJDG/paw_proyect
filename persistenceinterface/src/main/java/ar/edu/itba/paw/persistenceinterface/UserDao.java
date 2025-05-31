@@ -39,6 +39,8 @@ public interface UserDao {
 
     String getLanguage(UUID id);
 
+    String getFirstName(UUID id);
+
     Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport);
 
     int getNumberOfSessionsJoined(UUID id);

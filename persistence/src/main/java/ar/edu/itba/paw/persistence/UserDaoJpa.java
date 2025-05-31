@@ -136,6 +136,11 @@ public class UserDaoJpa implements UserDao {
         return u != null ? u.getuLanguage() : null;
     }
 
+    @Override
+    public String getFirstName(UUID id) {
+        User u = em.find(User.class, id);
+        return u != null ? u.getFirstName() : null;
+    }
 
 
     @Override

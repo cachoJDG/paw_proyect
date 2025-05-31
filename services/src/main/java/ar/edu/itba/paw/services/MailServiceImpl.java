@@ -782,7 +782,7 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
-        public void sendFriendRequestEmail(String to, String from, UUID receiverId,  Locale locale) {
+        public void sendFriendRequestEmail(String to, String from, UUID receiverId, Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("to", to);
@@ -790,22 +790,6 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("receiverId", receiverId);
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
-
-                        context.setVariable("friendRequestTitle",
-                                messageSource.getMessage("friend.request.email.title", null, locale));
-                        context.setVariable("mailGreeting",
-                                messageSource.getMessage("mail.greeting", new Object[] { to }, locale));
-                        context.setVariable("friendRequestUser",
-                                messageSource.getMessage("friend.request.email.user", new Object[] { from }, locale));
-                        context.setVariable("friendRequestMessage",
-                                messageSource.getMessage("friend.request.email.message", null, locale));
-                        context.setVariable("friendRequestAction",
-                                messageSource.getMessage("friend.request.email.action", null, locale));
-                        context.setVariable("friendRequestButton",
-                                messageSource.getMessage("friend.request.email.button", null, locale));
-
-                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
-                        context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
 
                         final String htmlContent = templateEngine.process("friend-request-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
@@ -822,6 +806,37 @@ public class MailServiceImpl implements MailService {
                         LOGGER.error("Error sending friend request mail: {}", e.getMessage());
                 } catch (Exception e) {
                         LOGGER.error("Unexpected error (friend request mail): {}", e.getMessage());
+                }
+        }
+
+        @Override
+        @Async
+        public void sendFriendRequestAcceptedEmail(String to, String from, String userName, UUID userId, Locale locale) {
+                try {
+                        final Context context = new Context(locale);
+                        context.setVariable("to", to);
+                        context.setVariable("from", from);
+                        context.setVariable("userName", userName);
+                        context.setVariable("userId", userId);
+                        context.setVariable("emailCss", emailCss);
+                        context.setVariable("baseUrl", baseUrl);
+
+                        final String htmlContent = templateEngine.process(
+                                "accepted-friend-email", context);
+                        final MimeMessage mimeMessage = mailSender.createMimeMessage();
+                        final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+                        message.setFrom(senderEmail);
+                        message.setTo(to);
+                        message.setSubject(messageSource.getMessage("friend.accepted.email.title", null, locale));
+                        message.setText(htmlContent, true);
+
+                        mailSender.send(mimeMessage);
+
+                } catch (MessagingException e) {
+                        LOGGER.error("Error sending friend request accepted mail: {}", e.getMessage());
+                } catch (Exception e) {
+                        LOGGER.error("Unexpected error (friend request accepted mail): {}", e.getMessage());
                 }
         }
 
