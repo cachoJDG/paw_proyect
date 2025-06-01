@@ -159,36 +159,13 @@ public class MailServiceImpl implements MailService {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("competitor", to);
-                        context.setVariable("eventName", eventLocation);
+                        context.setVariable("eventLocation", eventLocation);
                         context.setVariable("eventDate", eventDate);
                         context.setVariable("totalParticipants", totalParticipants);
                         context.setVariable("sessionId", sessionId);
                         context.setVariable("eventId", eventId);
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
-
-                        context.setVariable("statsTitle", messageSource.getMessage("stats.email.title", null, locale));
-                        context.setVariable("statsGreeting",
-                                        messageSource.getMessage("stats.email.greeting", new Object[] { to }, locale));
-                        context.setVariable("statsIntro",
-                                        messageSource.getMessage("stats.email.stats.intro", null, locale));
-                        context.setVariable("statsEventLocation",
-                                        messageSource.getMessage("stats.email.eventLocation",
-                                                        new Object[] { eventLocation }, locale));
-                        context.setVariable("statsEventDate",
-                                        messageSource.getMessage("stats.email.eventDate",
-                                                        new Object[] { eventDate }, locale));
-                        context.setVariable("statsTotalParticipants",
-                                        messageSource.getMessage("stats.email.totalParticipants",
-                                                        new Object[] { totalParticipants },
-                                                        locale));
-                        context.setVariable("statsViewDashboard",
-                                        messageSource.getMessage("stats.email.dashboardText", null, locale));
-                        context.setVariable("newStatsButton",
-                                        messageSource.getMessage("stats.email.viewDashboard", null, locale));
-                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
-                        context.setVariable("mailFooter",
-                                        messageSource.getMessage("mail.footer", null, locale));
 
                         final String htmlContent = templateEngine.process("event-statistics-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
@@ -215,22 +192,7 @@ public class MailServiceImpl implements MailService {
                         final Context context = new Context(locale);
                         context.setVariable("user", to);
                         context.setVariable("emailCss", emailCss);
-
-                        context.setVariable("passwordChangeTitle",
-                                        messageSource.getMessage("password.change.email.title", null, locale));
-                        context.setVariable("mailGreeting",
-                                        messageSource.getMessage("mail.greeting", new Object[] { to }, locale));
-                        context.setVariable("passwordChangeIntro",
-                                        messageSource.getMessage("password.change.email.intro", null, locale));
-                        context.setVariable("passwordChangeLogin",
-                                        messageSource.getMessage("password.change.email.login", null, locale));
-                        context.setVariable("passwordResetDoubts",
-                                messageSource.getMessage("password.reset.email.doubt", null, locale));
-                        context.setVariable("passwordChangeButton",
-                                        messageSource.getMessage("password.change.email.button", null, locale));
-
-                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
-                        context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
+                        context.setVariable("baseUrl", baseUrl);
 
                         final String htmlContent = templateEngine.process("password-change-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
@@ -260,25 +222,6 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
 
-                        context.setVariable("passwordResetTitle",
-                                messageSource.getMessage("password.reset.email.title", null, locale));
-                        context.setVariable("mailGreeting",
-                                messageSource.getMessage("mail.greeting", new Object[] { to }, locale));
-                        context.setVariable("passwordResetIntro",
-                                messageSource.getMessage("password.reset.email.intro", null, locale));
-                        context.setVariable("passwordResetInstructions",
-                                messageSource.getMessage("password.reset.email.instructions", null, locale));
-                        context.setVariable("passwordResetButton",
-                                messageSource.getMessage("password.reset.email.button", null, locale));
-                        context.setVariable("passwordResetDoubts",
-                                messageSource.getMessage("password.reset.email.doubt", null, locale));
-                        context.setVariable("passwordResetThankyou",
-                                messageSource.getMessage("password.reset.email.thankyou", null, locale));
-
-
-                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
-                        context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
-
                         final String htmlContent = templateEngine.process("password-reset-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
                         final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
@@ -300,8 +243,8 @@ public class MailServiceImpl implements MailService {
         @Override
         @Async
         public void sendExistingUserInvitationEmail(String to, String creatorName, String groupName, String sport,
-                        String location, int maxPlayers, Long sessionId, UUID userId,
-                        Locale locale) {
+                                                    String location, int maxPlayers, Long sessionId, UUID userId,
+                                                    Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("competitor", to);
@@ -314,36 +257,6 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("userId", userId);
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
-
-                        context.setVariable("existingUserTitle",
-                                        messageSource.getMessage("existinguser.email.title", null, locale));
-                        context.setVariable("existingUserGreeting",
-                                        messageSource.getMessage("existinguser.email.greeting", new Object[] { to },
-                                                        locale));
-                        context.setVariable("existingUserInvitation",
-                                        messageSource.getMessage("existinguser.email.invitation",
-                                                        new Object[] { creatorName }, locale));
-                        context.setVariable("existingUserDetails",
-                                        messageSource.getMessage("existinguser.email.group.details", null, locale));
-                        context.setVariable("existingUserGroupName",
-                                        messageSource.getMessage("existinguser.email.group.name",
-                                                        new Object[] { groupName }, locale));
-                        context.setVariable("existingUserSport",
-                                        messageSource.getMessage("existinguser.email.group.sport",
-                                                        new Object[] { sport }, locale));
-                        context.setVariable("existingUserLocation",
-                                        messageSource.getMessage("existinguser.email.group.location",
-                                                        new Object[] { location }, locale));
-                        context.setVariable("existingUserMaxPlayers",
-                                        messageSource.getMessage("existinguser.email.group.maxplayers",
-                                                        new Object[] { maxPlayers }, locale));
-                        context.setVariable("existingUserConfirm",
-                                        messageSource.getMessage("existinguser.email.confirm", null, locale));
-                        context.setVariable("existingUserConfirmButton",
-                                        messageSource.getMessage("existinguser.email.join.group.button", null, locale));
-
-                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
-                        context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
 
                         final String htmlContent = templateEngine.process("existing-user-invitation-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
@@ -366,7 +279,7 @@ public class MailServiceImpl implements MailService {
         @Override
         @Async
         public void sendNewUserInvitationEmail(String to, String creatorName, String groupName, UUID userId, Long sessionId,
-                        Locale locale) {
+                                               Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("competitor", to);
@@ -377,34 +290,13 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
 
-                        context.setVariable("welcomeTitle",
-                                        messageSource.getMessage("welcome.email.title", null, locale));
-                        context.setVariable("welcomeGreeting",
-                                        messageSource.getMessage("welcome.email.greeting", new Object[] { to },
-                                                        locale));
-                        context.setVariable("newUserInvitation", messageSource.getMessage("newuser.email.invitation",
-                                        new Object[] { creatorName }, locale));
-                        context.setVariable("newUserRegister",
-                                        messageSource.getMessage("newuser.email.register", null, locale));
-                        context.setVariable("newUserIndication",
-                                        messageSource.getMessage("newuser.email.indication", null, locale));
-                        context.setVariable("newUserGroupname", messageSource.getMessage("newuser.email.groupname",
-                                        new Object[] { groupName }, locale));
-                        context.setVariable("welcomeTakeLook",
-                                        messageSource.getMessage("welcome.email.take.look", null, locale));
-                        context.setVariable("newUserRegisterButton",
-                                        messageSource.getMessage("newuser.email.register.button", null, locale));
-
-                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
-                        context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
-
                         final String htmlContent = templateEngine.process("new-user-invitation-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
                         final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
                         message.setFrom(senderEmail);
                         message.setTo(to);
-                        message.setSubject(messageSource.getMessage("existinguser.email.title", null, locale));
+                        message.setSubject(messageSource.getMessage("welcome.email.title", null, locale));
                         message.setText(htmlContent, true);
 
                         mailSender.send(mimeMessage);
