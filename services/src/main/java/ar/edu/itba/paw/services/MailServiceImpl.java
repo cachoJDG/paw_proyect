@@ -356,31 +356,6 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
 
-                        context.setVariable("editedEventTitle",
-                                messageSource.getMessage("edited.event.email.title", null, locale));
-                        context.setVariable("mailGreeting",
-                                messageSource.getMessage("mail.greeting", new Object[] { to }, locale));
-                        context.setVariable("editedEvent",
-                                messageSource.getMessage("edited.event.email.edited", new Object[] { groupName }, locale));
-                        context.setVariable("editedEventDetails",
-                                messageSource.getMessage("edited.event.email.details", null, locale));
-                        context.setVariable("editedEventLocation",
-                                messageSource.getMessage("edited.event.email.location", new Object[] { location }, locale));
-                        context.setVariable("editedEventDate",
-                                messageSource.getMessage("edited.event.email.date", new Object[] { eventDate }, locale));
-                        context.setVariable("editedEventMaxPlayers",
-                                messageSource.getMessage("edited.event.email.max.participants", new Object[] { maxPlayers }, locale));
-                        context.setVariable("editedEventCreator",
-                                messageSource.getMessage("edited.event.email.creator", new Object[] { creator }, locale));
-                        context.setVariable("editedEventHope",
-                                messageSource.getMessage("edited.event.email.hope", null, locale));
-                        context.setVariable("editedEventButton",
-                                messageSource.getMessage("newevent.email.view.events.button", null, locale));
-
-
-                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
-                        context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
-
                         final String htmlContent = templateEngine.process("edited-event-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
                         final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
@@ -411,30 +386,6 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
 
-                        context.setVariable("kickedOutTitle",
-                                messageSource.getMessage("kicked.out.email.title", null, locale));
-                        context.setVariable("mailGreeting",
-                                messageSource.getMessage("mail.greeting", new Object[] { to }, locale));
-                        context.setVariable("kickedOutInfo",
-                                messageSource.getMessage("kicked.out.email.info", null, locale));
-                        context.setVariable("kickedOutGroup",
-                                messageSource.getMessage("kicked.out.email.group", new Object[] { groupName }, locale));
-                        context.setVariable("kickedOutCreator",
-                                messageSource.getMessage("kicked.out.email.creator", new Object[] { creatorMail }, locale));
-                        context.setVariable("kickedOutLocation",
-                                messageSource.getMessage("kicked.out.email.location", new Object[] { location }, locale));
-                        context.setVariable("kickedOutSpirit",
-                                messageSource.getMessage("kicked.out.email.spirit", null, locale));
-                        context.setVariable("kickedOutViewGroups",
-                                messageSource.getMessage("kicked.out.email.view.groups", null, locale));
-                        context.setVariable("kickedOutJoin",
-                                messageSource.getMessage("kicked.out.email.join", null, locale));
-                        context.setVariable("kickedOutButton",
-                                messageSource.getMessage("kicked.out.email.button", null, locale));
-
-                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
-                        context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
-
                         final String htmlContent = templateEngine.process("kicked-out-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
                         final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
@@ -464,25 +415,6 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("sessionId", sessionId);
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
-
-                        context.setVariable("sendRequestTitle",
-                                messageSource.getMessage("send.request.email.title", null, locale));
-                        context.setVariable("mailGreeting",
-                                messageSource.getMessage("mail.greeting", new Object[]{to}, locale));
-                        context.setVariable("sessionRequest",
-                                messageSource.getMessage("send.request.email.request", new Object[]{groupName}, locale));
-                        context.setVariable("sessionRequestUser",
-                                messageSource.getMessage("send.request.email.user",
-                                        new Object[]{user}, locale));
-                        context.setVariable("sessionRequestIf",
-                                messageSource.getMessage("send.request.email.if", null, locale));
-                        context.setVariable("sessionRequestAction",
-                                messageSource.getMessage("send.request.email.action", null, locale));
-                        context.setVariable("sessionRequestButton",
-                                messageSource.getMessage("send.request.email.button", null, locale));
-
-                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
-                        context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
 
                         final String htmlContent = templateEngine.process("session-request-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
@@ -518,42 +450,7 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
 
-                        context.setVariable("acceptedRequestTitle",
-                                messageSource.getMessage("accepted.request.email.title", null, locale));
-                        context.setVariable("mailGreeting",
-                                messageSource.getMessage("mail.greeting", new Object[]{to}, locale));
-                        context.setVariable("acceptedRequestGroup",
-                                messageSource.getMessage("accepted.request.email.group", new Object[]{groupName}, locale));
-                        context.setVariable("acceptedRequestUser",
-                                messageSource.getMessage("accepted.request.email.user", null, locale));
-                        context.setVariable("acceptedRequestDetails",
-                                messageSource.getMessage("accepted.request.email.details", null, locale));
-
-                        context.setVariable("acceptedRequestGroupName",
-                                messageSource.getMessage("accepted.request.email.group.name",
-                                        new Object[]{groupName}, locale));
-                        context.setVariable("acceptedRequestCreator",
-                                messageSource.getMessage("accepted.request.email.group.creator",
-                                        new Object[]{creator}, locale));
-                        context.setVariable("acceptedRequestSport",
-                                messageSource.getMessage("accepted.request.email.group.sport",
-                                        new Object[]{sport}, locale));
-                        context.setVariable("acceptedRequestLocation",
-                                messageSource.getMessage("accepted.request.email.group.location",
-                                        new Object[]{location}, locale));
-                        context.setVariable("acceptedRequestMaxPlayers",
-                                messageSource.getMessage("accepted.request.email.group.maxplayers",
-                                        new Object[]{maxPlayers}, locale));
-                        context.setVariable("acceptedRequestMatches",
-                                messageSource.getMessage("accepted.request.email.matches", null, locale));
-                        context.setVariable("acceptedRequestButton",
-                                messageSource.getMessage("accepted.request.email.button", null, locale));
-
-                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
-                        context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
-
-                        final String htmlContent = templateEngine.process(
-                                "accepted-request-email", context);
+                        final String htmlContent = templateEngine.process("accepted-request-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
                         final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
@@ -569,7 +466,6 @@ public class MailServiceImpl implements MailService {
                 } catch (Exception e) {
                         LOGGER.error("Unexpected error (accepted session request mail): {}", e.getMessage());
                 }
-
         }
 
         @Override
@@ -583,28 +479,7 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
 
-                        context.setVariable("rejectedRequestTitle",
-                                messageSource.getMessage("rejected.request.email.title", null, locale));
-                        context.setVariable("mailGreeting",
-                                messageSource.getMessage("mail.greeting", new Object[] {to}, locale));
-                        context.setVariable("rejectedRequestGroup",
-                                messageSource.getMessage("rejected.request.email.group", new Object[] {groupName}, locale));
-                        context.setVariable("rejectedRequestCreator",
-                                messageSource.getMessage("rejected.request.email.creator", new Object[] {creator}, locale));
-                        context.setVariable("rejectedRequestHope",
-                                messageSource.getMessage("rejected.request.email.hope", null, locale));
-                        context.setVariable("rejectedRequestViewGroups",
-                                messageSource.getMessage("rejected.request.email.view.groups", null, locale));
-                        context.setVariable("rejectedRequestJoin",
-                                messageSource.getMessage("rejected.request.email.join", null, locale));
-                        context.setVariable("rejectedRequestButton",
-                                messageSource.getMessage("rejected.request.email.button", null, locale));
-
-                        context.setVariable("mailTeam", messageSource.getMessage("mail.team", null, locale));
-                        context.setVariable("mailFooter", messageSource.getMessage("mail.footer", null, locale));
-
-                        final String htmlContent = templateEngine.process(
-                                "rejected-request-email", context);
+                        final String htmlContent = templateEngine.process("rejected-request-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
                         final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
