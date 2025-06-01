@@ -3,39 +3,35 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${sendRequestTitle}"></title>
+    <title th:text="#{send.request.email.title}"></title>
     <style th:utext="${emailCss}"></style>
 </head>
 
 <body>
-    <div class="container">
-        <div class="header">
-            <h1 th:text="${sendRequestTitle}"></h1>
-        </div>
-
-        <div class="content">
-            <p><span th:text="${mailGreeting}"></span></p>
-            <p th:text="${sessionRequest}"></p>
-
-            <p th:text="${sessionRequestUser}"></p>
-            <p th:text="${sessionRequestIf}"></p>
-
-            <p th:text="${sessionRequestAction}"></p>
-
-            <div class="button-container">
-                <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button"
-                   th:text="${sessionRequestButton}"></a>
-            </div>
-
-            <p th:text="${mailTeam}"></p>
-
-        </div>
-
-        <div class="footer">
-            <p th:text="${mailFooter}"></p>
-        </div>
+<div class="container">
+    <div class="header">
+        <h1 th:text="#{send.request.email.title}"></h1>
     </div>
 
-</body>
+    <div class="content">
+        <p><span th:text="#{mail.greeting(${creator})}"></span></p>
+        <p th:text="#{send.request.email.request(${groupName})}"></p>
 
+        <p th:text="#{send.request.email.user(${user})}"></p>
+        <p th:text="#{send.request.email.if}"></p>
+        <p th:text="#{send.request.email.action}"></p>
+
+        <div class="button-container">
+            <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button"
+               th:text="#{send.request.email.button}"></a>
+        </div>
+
+        <p th:text="#{mail.team}"></p>
+    </div>
+
+    <div class="footer">
+        <p th:text="#{mail.footer}"></p>
+    </div>
+</div>
+</body>
 </html>
