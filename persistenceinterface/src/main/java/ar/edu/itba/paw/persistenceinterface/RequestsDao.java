@@ -41,4 +41,7 @@ public interface RequestsDao {
 
     boolean existsFriendRequestOrFriendship(UUID sender, UUID receiver);
 
+    boolean existsFriendRequest(UUID senderId, UUID receiverId);
+
+    boolean existsFriendship(UUID senderId, UUID receiverId);
 }

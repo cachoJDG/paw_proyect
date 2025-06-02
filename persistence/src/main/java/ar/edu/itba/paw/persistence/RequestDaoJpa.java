@@ -108,31 +108,48 @@ public class RequestDaoJpa implements RequestsDao {
 
     //Friends requests:
 
+    /// note, even if hibernate will automatically update the getSentFriendRequests and getReceivedFriendRequests
+    /// sets, it wont update for the current transaction, so it is safe to update it manually.
+    /// hibernate will update the database, and the sets will be updated next time the entity is fetched.
+    /// but it wont have them ready for the current transaction, unless we add them manually.
     @Override
     public void sendFriendRequest(UUID sender, UUID receiver) {
         User senderUser = em.find(User.class, sender);
         User receiverUser = em.find(User.class, receiver);
-        senderUser.getSentFriendRequests().add(new FriendRequest(senderUser, receiverUser));
-        receiverUser.getReceivedFriendRequests().add(new FriendRequest(receiverUser, senderUser));
+        FriendRequest fr = new FriendRequest(senderUser, receiverUser);
+        senderUser.getSentFriendRequests().add(fr);
+        receiverUser.getReceivedFriendRequests().add(fr);
+        em.persist(fr);
         em.persist(senderUser);
         em.persist(receiverUser);
+
     }
     @Override
     public void cancelFriendRequest(UUID userId, UUID friendId) {
-        User sender = em.find(User.class, userId);
-        User receiver = em.find(User.class, friendId);
+        removeFriendRequestFromDatabase(userId, friendId);
+    }
 
+    private boolean removeFriendRequestFromDatabase(User sender, User receiver) {
         FriendRequest request = em.find(FriendRequest.class, new FriendRequestId(sender, receiver));
-
-        sender.getSentFriendRequests().remove(sentRequest);
-        receiver.getReceivedFriendRequests().remove(receivedRequest);
-        em.persist(sender);
-        em.persist(receiver);
+        if (request != null) {
+            sender.getSentFriendRequests().remove(request);
+            receiver.getReceivedFriendRequests().remove(request);
+            em.remove(request);
+            em.persist(sender);
+            em.persist(receiver);
+            return true;
+        }
+        return false;
+    }
+    private boolean removeFriendRequestFromDatabase(UUID sender, UUID receiver) {
+        User senderUser = em.find(User.class, sender);
+        User receiverUser = em.find(User.class, receiver);
+        return removeFriendRequestFromDatabase(senderUser, receiverUser);
     }
 
     @Override
     public void rejectFriendRequest(UUID userId, UUID friendId) {
-        cancelFriendRequest(userId, friendId);
+        removeFriendRequestFromDatabase(userId, friendId);
     }
 
     //TODO MODULARIZAR (?)
@@ -141,13 +158,10 @@ public class RequestDaoJpa implements RequestsDao {
         User receiver = em.find(User.class, userId);
         User sender = em.find(User.class, friendId);
 
+        removeFriendRequestFromDatabase(sender, receiver);
+
         receiver.getFriends().add(sender);
         sender.getFriends().add(receiver);
-
-        FriendRequest request = em.find(FriendRequest.class, new FriendRequestId(sender, receiver));
-
-        receiver.getReceivedFriendRequests().remove(request);
-        sender.getSentFriendRequests().remove(request);
         em.persist(receiver);
         em.persist(sender);
     }
@@ -175,18 +189,25 @@ public class RequestDaoJpa implements RequestsDao {
         return user.getSentFriendRequests();
     }
 
-    //TODO: Se puede separar en dos distinatas que chequeen si existe una solicitud o una amistad y en el service hacer un OR
-    //para no hacer dos queries si no hiciera falta.
-    /// TODO esto hay que usar users.getFriends o users.getFriendsRequests
+
     @Override
     public boolean existsFriendRequestOrFriendship(UUID senderId, UUID receiverId) {
-        User receiver = em.find(User.class, senderId);
-        User sender = em.find(User.class, receiverId);
+        return existsFriendRequest(senderId, receiverId) || existsFriendship(senderId, receiverId);
+    }
 
-        boolean isFriend = receiver.getFriends().contains(sender);
-        boolean hasSentRequest = receiver.getSentFriendRequests().contains(sender);
+    @Override
+    public boolean existsFriendRequest(UUID senderId, UUID receiverId) {
+        User sender = em.find(User.class, senderId);
+        User receiver = em.find(User.class, receiverId);
+        return em.find(FriendRequest.class, new FriendRequestId(sender, receiver)) != null ||
+                em.find(FriendRequest.class, new FriendRequestId(receiver, sender)) != null;
+    }
 
-        return isFriend || hasSentRequest;
+    @Override
+    public boolean existsFriendship(UUID senderId, UUID receiverId) {
+        User sender = em.find(User.class, senderId);
+        User receiver = em.find(User.class, receiverId);
+        return receiver.getFriends().contains(sender);
     }
 
 

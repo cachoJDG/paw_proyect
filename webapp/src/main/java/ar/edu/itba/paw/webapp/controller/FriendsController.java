@@ -46,7 +46,7 @@ public class FriendsController {
     @RequestMapping(value = "/reject", method = RequestMethod.POST)
     public ModelAndView rejectFriendRequest( @RequestParam final UUID friendUserId,
                                     final RedirectAttributes redirectAttributes) {
-        requestsService.rejectFriendRequest(Utils.getLoggedUser().getU_id(), friendUserId);
+        requestsService.rejectFriendRequest(friendUserId,Utils.getLoggedUser().getU_id());
         return new ModelAndView("redirect:/profile/" + Utils.getLoggedUser().getU_id());
     }
 

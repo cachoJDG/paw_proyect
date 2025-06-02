@@ -220,7 +220,7 @@ public class RequestsServiceImpl implements RequestsService {
     @Override
     @Transactional
     public void rejectFriendRequest(UUID userId, UUID friendId) {
-        deleteReceivedFriendRequest(userId, friendId);
+        requestsDao.rejectFriendRequest(userId, friendId);
         sendFriendRequestRejectedEmail(userId, friendId);
     }
 
@@ -246,7 +246,6 @@ public class RequestsServiceImpl implements RequestsService {
     public void acceptFriendRequest(UUID userId, UUID friendId) {
         requestsDao.acceptFriendRequest(userId, friendId);
         sendFriendRequestAcceptedEmail(userId, friendId);
-        deleteReceivedFriendRequest(userId, friendId);
     }
 
     private void sendFriendRequestAcceptedEmail(UUID userId, UUID friendId) {
