@@ -1,13 +1,12 @@
 package ar.edu.itba.paw.models;
 
-import ar.edu.itba.paw.models.event.EventStat;
 import ar.edu.itba.paw.models.event.FootballEventStat;
 import ar.edu.itba.paw.models.event.TennisEventStat;
+import ar.edu.itba.paw.models.friends.FriendRequest;
 import ar.edu.itba.paw.models.profile.ProfileFootballStats;
 import ar.edu.itba.paw.models.profile.ProfileTennisStats;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.session.SessionFootballStats;
-import ar.edu.itba.paw.models.session.SessionStats;
 import ar.edu.itba.paw.models.session.SessionTennisStats;
 
 import javax.persistence.*;
@@ -93,28 +92,21 @@ public class User {
     )
     private Set<Session> joinedSessions;
 
-//    @ManyToMany
-//    @JoinTable(
-//            name = "friendships",
-//            joinColumns = @JoinColumn(name = "user_id", referencedColumnName = "u_id"),
-//            inverseJoinColumns = @JoinColumn(name = "friend_id", referencedColumnName = "u_id")
-//    )
-//    private Set<User> friends;
+    @ManyToMany
+    @JoinTable(
+            name = "friendships",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "friend_id")
+    )
+    private Set<User> friends = new HashSet<>();
 
-    /// TODO esto hay que pensar como manejarlo
-//    @ManyToMany
-//    @JoinTable(
-//            name = "friendships",
-//            joinColumns = @JoinColumn(name = "user_id", referencedColumnName = "u_id"),
-//            inverseJoinColumns = @JoinColumn(name = "friend_id", referencedColumnName = "u_id")
-//    )
-//    private Set<User> friendRequests;
+    @OneToMany(mappedBy = "sender")
+    private Set<FriendRequest> sentFriendRequests;
 
+    @OneToMany(mappedBy = "receiver")
+    private Set<FriendRequest> receivedFriendRequests;
 
-
-
-
-    /* package */ User() {
+    User() {
         // Just for Hibernate, we love you!
     }
 
@@ -135,9 +127,6 @@ public class User {
         this.isGuest = isGuest;
         this.isVerified = isVerified;
     }
-
-
-
 
     /// TODO ojo capaz no anda
     public User(UUID userId) {
@@ -335,4 +324,30 @@ public class User {
                 "mail='" + mail + '\'' +
                 '}';
     }
+
+    public Set<User> getFriends() {
+        return friends;
+    }
+
+    public void setFriends(Set<User> friends) {
+        this.friends = friends;
+    }
+
+    public Set<FriendRequest> getSentFriendRequests() {
+        return sentFriendRequests;
+    }
+
+    public void setSentFriendRequests(Set<FriendRequest> friendRequests) {
+        this.sentFriendRequests = friendRequests;
+    }
+
+    public Set<FriendRequest> getReceivedFriendRequests() {
+        return receivedFriendRequests;
+    }
+
+    public void setReceivedFriendRequests(Set<FriendRequest> receivedFriendRequests) {
+        this.receivedFriendRequests = receivedFriendRequests;
 }
+
+
+    }

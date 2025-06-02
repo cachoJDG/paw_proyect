@@ -6,6 +6,7 @@ import ar.edu.itba.paw.models.profile.ProfileStats;
 import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface UserService {
@@ -65,7 +66,7 @@ public interface UserService {
 
     void createTokenPasswordChange(String email);
 
-    List<User> getFriends(UUID id);
+    Set<User> getFriends(UUID id);
 
     boolean isProfileOwner(UUID profileId, UUID loggedUserId);
 

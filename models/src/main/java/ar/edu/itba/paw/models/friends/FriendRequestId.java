@@ -1,16 +1,18 @@
 package ar.edu.itba.paw.models.friends;
 
+import ar.edu.itba.paw.models.User;
+
 import java.io.Serializable;
 import java.util.Objects;
 import java.util.UUID;
 
 public class FriendRequestId implements Serializable {
-    private UUID sender;
-    private UUID receiver;
+    private User sender;
+    private User receiver;
 
     public FriendRequestId() {}
 
-    public FriendRequestId(UUID sender, UUID receiver) {
+    public FriendRequestId(User sender, User receiver) {
         this.sender = sender;
         this.receiver = receiver;
     }

@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.exceptions.*;
+import ar.edu.itba.paw.models.friends.FriendRequest;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 
@@ -179,7 +181,7 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<User> getFriendRequests(UUID uId) {
+    public Set<FriendRequest> getFriendRequests(UUID uId) {
         return requestsDao.getFriendRequests(uId);
     }
 
@@ -197,7 +199,7 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Override
     @Transactional
-    public List<User> getSentFriendRequests(UUID uId) {
+    public Set<FriendRequest> getSentFriendRequests(UUID uId) {
         return requestsDao.getSentFriendRequests(uId);
     }
 
