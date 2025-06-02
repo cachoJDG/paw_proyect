@@ -1,8 +1,10 @@
 package ar.edu.itba.paw.persistenceinterface;
 
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.friends.FriendRequest;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public interface RequestsDao {
@@ -25,9 +27,9 @@ public interface RequestsDao {
 
     void sendFriendRequest(UUID sender, UUID receiver);
 
-    List<User> getFriendRequests(UUID uId);
+    Set<FriendRequest> getFriendRequests(UUID uId);
 
-    List<User> getSentFriendRequests(UUID uId);
+    Set<FriendRequest> getSentFriendRequests(UUID uId);
 
     void cancelFriendRequest(UUID userId, UUID friendId);
 
@@ -39,4 +41,7 @@ public interface RequestsDao {
 
     boolean existsFriendRequestOrFriendship(UUID sender, UUID receiver);
 
+    boolean existsFriendRequest(UUID senderId, UUID receiverId);
+
+    boolean existsFriendship(UUID senderId, UUID receiverId);
 }

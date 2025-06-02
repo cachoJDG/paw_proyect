@@ -18,15 +18,11 @@ public class FriendRequest {
     @JoinColumn(name = "receiver_id", referencedColumnName = "u_id", nullable = false)
     private User receiver;
 
-    @Column(name = "status", nullable = false)
-    private String status; // ejemplo: "PENDING", "ACCEPTED", "REJECTED"
-
     public FriendRequest() {}
 
-    public FriendRequest(User sender, User receiver, String status) {
+    public FriendRequest(User sender, User receiver) {
         this.sender = sender;
         this.receiver = receiver;
-        this.status = status;
     }
 
     public User getSender() {
@@ -43,13 +39,5 @@ public class FriendRequest {
 
     public void setReceiver(User receiver) {
         this.receiver = receiver;
-    }
-
-    public String getStatus() {
-        return status;
-    }
-
-    public void setStatus(String status) {
-        this.status = status;
     }
 }

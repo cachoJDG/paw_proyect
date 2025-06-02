@@ -16,6 +16,7 @@ import javax.persistence.TypedQuery;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 @Repository
@@ -284,12 +285,9 @@ public class UserDaoJpa implements UserDao {
     }
 
     @Override
-    public List<User> getFriends(UUID id) {
-        TypedQuery<User> q = em.createQuery(
-                "SELECT f.friend FROM Friendship f WHERE f.user.uId = :uid",
-                User.class);
-        q.setParameter("uid", id);
-        return q.getResultList();
+    public Set<User> getFriends(UUID id) {
+        User user = em.find(User.class, id);
+        return user.getFriends();
     }
 
 }

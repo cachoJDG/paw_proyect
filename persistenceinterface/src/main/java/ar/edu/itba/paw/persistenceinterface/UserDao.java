@@ -7,6 +7,7 @@ import ar.edu.itba.paw.models.VerifyRequestModel;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface UserDao {
@@ -49,5 +50,5 @@ public interface UserDao {
 
     List<VerifyRequestModel> getAllMailRequests();
 
-    List<User> getFriends(UUID id);
+    Set<User> getFriends(UUID id);
 }

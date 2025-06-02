@@ -2,7 +2,7 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.friends.FriendRequest;
-import ar.edu.itba.paw.models.friends.Friendship;
+import ar.edu.itba.paw.models.friends.FriendRequestId;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
 import org.springframework.stereotype.Repository;
@@ -11,6 +11,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 
@@ -107,110 +108,106 @@ public class RequestDaoJpa implements RequestsDao {
 
     //Friends requests:
 
+    /// note, even if hibernate will automatically update the getSentFriendRequests and getReceivedFriendRequests
+    /// sets, it wont update for the current transaction, so it is safe to update it manually.
+    /// hibernate will update the database, and the sets will be updated next time the entity is fetched.
+    /// but it wont have them ready for the current transaction, unless we add them manually.
     @Override
     public void sendFriendRequest(UUID sender, UUID receiver) {
         User senderUser = em.find(User.class, sender);
         User receiverUser = em.find(User.class, receiver);
-        FriendRequest friendRequest = new FriendRequest(senderUser, receiverUser, "Pending");
-        em.persist(friendRequest);
-    }
+        FriendRequest fr = new FriendRequest(senderUser, receiverUser);
+        senderUser.getSentFriendRequests().add(fr);
+        receiverUser.getReceivedFriendRequests().add(fr);
+        em.persist(fr);
+        em.persist(senderUser);
+        em.persist(receiverUser);
 
-    @Override
-    public List<User> getFriendRequests(UUID uId) {
-        TypedQuery<User> query = em.createQuery(
-                "SELECT fr.sender FROM FriendRequest fr WHERE fr.receiver.uId = :userId AND fr.status = 'Pending'",
-                User.class);
-        query.setParameter("userId", uId);
-        return query.getResultList();
     }
-
-    @Override
-    public List<User> getSentFriendRequests(UUID uId) {
-        TypedQuery<User> query = em.createQuery(
-                "SELECT fr.receiver FROM FriendRequest fr WHERE fr.sender.uId = :userId AND fr.status = 'Pending'",
-                User.class);
-        query.setParameter("userId", uId);
-        return query.getResultList();
-    }
-
     @Override
     public void cancelFriendRequest(UUID userId, UUID friendId) {
-        TypedQuery<FriendRequest> query = em.createQuery(
-                "SELECT fr FROM FriendRequest fr WHERE fr.sender.uId = :userId AND fr.status = 'Pending' AND fr.receiver.uId = :friendId",
-                FriendRequest.class);
-        query.setParameter("userId", userId);
-        query.setParameter("friendId", friendId);
-        List<FriendRequest> requests = query.getResultList();
+        removeFriendRequestFromDatabase(userId, friendId);
+    }
 
-        for (FriendRequest request : requests) {
+    private boolean removeFriendRequestFromDatabase(User sender, User receiver) {
+        FriendRequest request = em.find(FriendRequest.class, new FriendRequestId(sender, receiver));
+        if (request != null) {
+            sender.getSentFriendRequests().remove(request);
+            receiver.getReceivedFriendRequests().remove(request);
             em.remove(request);
+            em.persist(sender);
+            em.persist(receiver);
+            return true;
         }
+        return false;
+    }
+    private boolean removeFriendRequestFromDatabase(UUID sender, UUID receiver) {
+        User senderUser = em.find(User.class, sender);
+        User receiverUser = em.find(User.class, receiver);
+        return removeFriendRequestFromDatabase(senderUser, receiverUser);
     }
 
     @Override
     public void rejectFriendRequest(UUID userId, UUID friendId) {
-        TypedQuery<FriendRequest> query = em.createQuery(
-                "SELECT fr FROM FriendRequest fr WHERE fr.sender.uId = :friendId AND fr.status = 'Pending' AND fr.receiver.uId = :userId",
-                FriendRequest.class);
-        query.setParameter("userId", userId);
-        query.setParameter("friendId", friendId);
-        List<FriendRequest> requests = query.getResultList();
-
-        for (FriendRequest request : requests) {
-            em.remove(request);
-        }
+        removeFriendRequestFromDatabase(userId, friendId);
     }
 
+    //TODO MODULARIZAR (?)
     @Override
     public void acceptFriendRequest(UUID userId, UUID friendId) {
         User receiver = em.find(User.class, userId);
         User sender = em.find(User.class, friendId);
 
-        //Todo no se si lo mejor es hacerlo así pero lo charlamos.
-        Friendship friendship = new Friendship(sender, receiver);
-        Friendship friendship1 = new Friendship(receiver, sender);
-        em.persist(friendship);
-        em.persist(friendship1);
+        removeFriendRequestFromDatabase(sender, receiver);
+
+        receiver.getFriends().add(sender);
+        sender.getFriends().add(receiver);
+        em.persist(receiver);
+        em.persist(sender);
     }
 
     @Override
     public void removeFriend(UUID userId, UUID friendId) {
-        TypedQuery<Friendship> query = em.createQuery(
-                "SELECT f FROM Friendship f WHERE (f.user.uId = :userId AND f.friend.uId = :friendId) OR (f.friend.uId = :userId AND f.user.uId = :friendId)",
-                Friendship.class);
-        query.setParameter("userId", userId);
-        query.setParameter("friendId", friendId);
-        List<Friendship> friendships = query.getResultList();
+        User receiver = em.find(User.class, userId);
+        User sender = em.find(User.class, friendId);
 
-        for (Friendship friendship : friendships) {
-            em.remove(friendship);
-        }
+        receiver.getFriends().remove(sender);
+        sender.getFriends().remove(receiver);
+        em.persist(receiver);
+        em.persist(sender);
     }
 
-    //TODO: Se puede separar en dos distinatas que chequeen si existe una solicitud o una amistad y en el service hacer un OR
-    //para no hacer dos queries si no hiciera falta.
-    /// TODO esto hay que usar users.getFriends o users.getFriendsRequests
+    @Override
+    public Set<FriendRequest> getFriendRequests(UUID uId) {
+        User user = em.find(User.class, uId);
+        return user.getReceivedFriendRequests();
+    }
+
+    @Override
+    public Set<FriendRequest> getSentFriendRequests(UUID uId) {
+        User user = em.find(User.class, uId);
+        return user.getSentFriendRequests();
+    }
+
+
     @Override
     public boolean existsFriendRequestOrFriendship(UUID senderId, UUID receiverId) {
-        // Verificar si ya existe una solicitud en cualquier dirección
-        TypedQuery<Long> requestQuery = em.createQuery(
-                "SELECT COUNT(fr) FROM FriendRequest fr WHERE " +
-                        "((fr.sender.uId = :senderId AND fr.receiver.uId = :receiverId) OR " +
-                        "(fr.sender.uId = :receiverId AND fr.receiver.uId = :senderId))",
-                Long.class);
-        requestQuery.setParameter("senderId", senderId);
-        requestQuery.setParameter("receiverId", receiverId);
+        return existsFriendRequest(senderId, receiverId) || existsFriendship(senderId, receiverId);
+    }
 
-        // Verificar si ya son amigos
-        TypedQuery<Long> friendshipQuery = em.createQuery(
-                "SELECT COUNT(f) FROM Friendship f WHERE " +
-                        "(f.user.uId = :senderId AND f.friend.uId = :receiverId) OR " +
-                        "(f.user.uId = :receiverId AND f.friend.uId = :senderId)",
-                Long.class);
-        friendshipQuery.setParameter("senderId", senderId);
-        friendshipQuery.setParameter("receiverId", receiverId);
+    @Override
+    public boolean existsFriendRequest(UUID senderId, UUID receiverId) {
+        User sender = em.find(User.class, senderId);
+        User receiver = em.find(User.class, receiverId);
+        return em.find(FriendRequest.class, new FriendRequestId(sender, receiver)) != null ||
+                em.find(FriendRequest.class, new FriendRequestId(receiver, sender)) != null;
+    }
 
-        return requestQuery.getSingleResult() > 0 || friendshipQuery.getSingleResult() > 0;
+    @Override
+    public boolean existsFriendship(UUID senderId, UUID receiverId) {
+        User sender = em.find(User.class, senderId);
+        User receiver = em.find(User.class, receiverId);
+        return receiver.getFriends().contains(sender);
     }
 
 

@@ -639,19 +639,19 @@
                                                     <div class="uk-flex uk-flex-middle">
                                                         <div class="uk-margin-right">
                                                             <c:choose>
-                                                                <c:when test="${request.profileImg != null}">
-                                                                    <img src="${pageContext.request.contextPath}/images/users/${request.uId}"
+                                                                <c:when test="${request.sender.profileImg != null}">
+                                                                    <img src="${pageContext.request.contextPath}/images/users/${request.sender.uId}"
                                                                          class="uk-border-circle" width="60" height="60" alt="Avatar">
                                                                 </c:when>
                                                                 <c:otherwise>
                                                                     <div class="uk-border-circle uk-background-primary uk-light uk-flex uk-flex-center uk-flex-middle"
                                                                          style="width: 60px; height: 60px; font-size: 1.2rem;">
                                                                         <c:choose>
-                                                                            <c:when test="${empty request.firstName && empty request.lastName}">
-                                                                                <c:out value="${fn:substring(request.mail,0,1)}"/>
+                                                                            <c:when test="${empty request.sender.firstName && empty request.sender.lastName}">
+                                                                                <c:out value="${fn:substring(request.sender.mail,0,1)}"/>
                                                                             </c:when>
                                                                             <c:otherwise>
-                                                                                <c:out value="${fn:substring(request.firstName,0,1)}${fn:substring(request.lastName,0,1)}"/>
+                                                                                <c:out value="${fn:substring(request.sender.firstName,0,1)}${fn:substring(request.sender.lastName,0,1)}"/>
                                                                             </c:otherwise>
                                                                         </c:choose>
                                                                     </div>
@@ -660,10 +660,10 @@
                                                         </div>
                                                         <div>
                                                             <h4 class="uk-margin-remove">
-                                                                <c:out value="${request.firstName} ${request.lastName}" />
+                                                                <c:out value="${request.sender.firstName} ${request.sender.lastName}" />
                                                             </h4>
                                                             <p class="uk-text-meta uk-margin-remove-top">
-                                                                <c:out value="${request.mail}" />
+                                                                <c:out value="${request.sender.mail}" />
                                                             </p>
                                                         </div>
                                                     </div>
@@ -671,14 +671,14 @@
                                                 <div class="uk-card-footer uk-text-center">
                                                     <div class="uk-button-group uk-width-1-1">
                                                         <form action="<c:url value='/profile/friends/accept'/>" method="post" class="uk-width-1-2">
-                                                            <input type="hidden" name="friendUserId" value="${request.uId}">
+                                                            <input type="hidden" name="friendUserId" value="${request.sender.uId}">
                                                             <button type="submit" class="uk-button uk-button-primary uk-width-1-1">
                                                                 <span uk-icon="check"></span>
                                                                 <spring:message code="friends.accept"/>
                                                             </button>
                                                         </form>
                                                         <form action="<c:url value='/profile/friends/reject'/>" method="post" class="uk-width-1-2">
-                                                            <input type="hidden" name="friendUserId" value="${request.uId}">
+                                                            <input type="hidden" name="friendUserId" value="${request.sender.uId}">
                                                             <button type="submit" class="uk-button uk-button-danger uk-width-1-1">
                                                                 <span uk-icon="close"></span>
                                                                 <spring:message code="friends.reject"/>
@@ -713,19 +713,19 @@
                                                 <div class="uk-card-body uk-flex uk-flex-middle">
                                                     <div class="uk-margin-right">
                                                         <c:choose>
-                                                            <c:when test="${request.profileImg != null}">
-                                                                <img src="${pageContext.request.contextPath}/images/users/${request.uId}"
+                                                            <c:when test="${request.receiver.profileImg != null}">
+                                                                <img src="${pageContext.request.contextPath}/images/users/${request.receiver.uId}"
                                                                      class="uk-border-circle" width="50" height="50" alt="Avatar">
                                                             </c:when>
                                                             <c:otherwise>
                                                                 <div class="uk-border-circle uk-background-muted uk-flex uk-flex-center uk-flex-middle"
                                                                      style="width: 50px; height: 50px; font-size: 1rem;">
                                                                     <c:choose>
-                                                                        <c:when test="${empty request.firstName && empty request.lastName}">
-                                                                            <c:out value="${fn:substring(request.mail,0,1)}"/>
+                                                                        <c:when test="${empty request.receiver.firstName && empty request.receiver.lastName}">
+                                                                            <c:out value="${fn:substring(request.receiver.mail,0,1)}"/>
                                                                         </c:when>
                                                                         <c:otherwise>
-                                                                            <c:out value="${fn:substring(request.firstName,0,1)}${fn:substring(request.lastName,0,1)}"/>
+                                                                            <c:out value="${fn:substring(request.receiver.firstName,0,1)}${fn:substring(request.receiver.lastName,0,1)}"/>
                                                                         </c:otherwise>
                                                                     </c:choose>
                                                                 </div>
@@ -734,15 +734,15 @@
                                                     </div>
                                                     <div class="uk-flex-1">
                                                         <h4 class="uk-card-title uk-margin-remove-bottom">
-                                                            <c:out value="${request.firstName} ${request.lastName}" />
+                                                            <c:out value="${request.receiver.firstName} ${request.receiver.lastName}" />
                                                         </h4>
                                                         <p class="uk-text-meta uk-margin-remove">
-                                                            <c:out value="${request.mail}" />
+                                                            <c:out value="${request.receiver.mail}" />
                                                         </p>
                                                     </div>
                                                     <div>
                                                         <form action="<c:url value='/profile/friends/cancel'/>" method="post">
-                                                            <input type="hidden" name="friendUserId" value="${request.uId}">
+                                                            <input type="hidden" name="friendUserId" value="${request.receiver.uId}">
                                                             <button type="submit" class="uk-icon-button uk-button-danger" uk-icon="close"></button>
                                                         </form>
                                                     </div>

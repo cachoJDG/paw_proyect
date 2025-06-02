@@ -1,8 +1,10 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.friends.FriendRequest;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 public interface RequestsService {
@@ -21,9 +23,9 @@ public interface RequestsService {
 
     List<Long> getUserPendingSessionsIDs(UUID uId);
 
-    List<User> getFriendRequests(UUID uId);
+    Set<FriendRequest> getFriendRequests(UUID uId);
 
-    List<User> getSentFriendRequests(UUID uId);
+    Set<FriendRequest> getSentFriendRequests(UUID uId);
 
     void cancelFriendRequest(UUID userId, UUID friendId);
 
