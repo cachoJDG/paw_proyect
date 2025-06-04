@@ -766,6 +766,11 @@
             <spring:message code="profile.password.change" />
         </h2>
         <form:form action="${passwordPath}" modelAttribute="passForm" method="post">
+            <c:if  test="${not empty passwordFeedback}">
+                <div class="global-error uk-alert-danger">
+                    <p><spring:message code="PasswordForm.oldPassword.wrongPassword"/></p>
+                </div>
+            </c:if>
             <form:errors cssClass="global-error uk-alert-danger" element="p" />
             <div class="uk-margin">
                 <form:label path="oldPassword" cssClass="password-label">

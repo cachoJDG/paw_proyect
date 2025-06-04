@@ -121,7 +121,7 @@ public class ProfileController {
         else{
             /// TODO esto te tendria que mostrar una alerta de que la contraseña actual no es correcta
             ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE,userDetailsForm,form);
-
+            mav.addObject("passwordFeedback", "wrongPassword");
             mav.addObject("openPasswordModal", true);
             return mav;
         }
