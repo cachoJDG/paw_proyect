@@ -263,7 +263,11 @@ public class UserDaoJpa implements UserDao {
 
     @Override
     public int getNumberOfEventsJoined(UUID id) {
-        return 0;
+            Long count = em.createQuery(
+                            "SELECT COUNT(e) FROM EventStat e WHERE e.user.uId = :uid", Long.class)
+                    .setParameter("uid", id)
+                    .getSingleResult();
+            return count.intValue();
     }
 
     // TODO preguntar como hacer con el e.uid y los COUNT
