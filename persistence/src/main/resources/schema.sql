@@ -222,6 +222,8 @@ CREATE OR REPLACE VIEW sessionFootball_user_stats AS
          FROM event_futbol_stats eft
                   JOIN event_sport es ON eft.ev_id = es.ev_id WHERE es.finished = true and eft.team != 0
     GROUP BY es.s_id, eft.u_id;
+
+
 DROP VIEW IF EXISTS sessionTennis_user_stats;
 
 
