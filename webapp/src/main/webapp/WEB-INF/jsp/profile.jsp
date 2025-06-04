@@ -298,8 +298,6 @@
                                                 <p class="stat-value" id="tennis-winrate"><c:out value="${TennisEvents.winRate}"/>%</p>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@s uk-margin-medium-top" uk-grid>
                                         <div>
                                             <div class="stat-card">
                                                 <h5 class="stat-title"><spring:message code="profile.setswonlost"/></h5>
