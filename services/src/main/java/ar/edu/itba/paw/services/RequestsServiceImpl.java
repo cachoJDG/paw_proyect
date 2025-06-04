@@ -235,7 +235,7 @@ public class RequestsServiceImpl implements RequestsService {
         Locale locale = Locale.forLanguageTag(friend.getuLanguage());
 
         try {
-            mailService.sendFriendRequestRejectedEmail(userMail, friendMail, friendId, locale);
+            mailService.sendFriendRequestRejectedEmail(userMail, friendMail, userId, locale);
         } catch (Exception e) {
             LOGGER.error("Error sending friend request rejected email", e);
         }
