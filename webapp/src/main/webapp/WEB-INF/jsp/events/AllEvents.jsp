@@ -411,6 +411,7 @@
                                                                     <div>
                                                                         <div
                                                                             class="uk-card uk-card-default uk-card-small uk-card-body uk-flex uk-flex-middle uk-flex-between">
+
                                                                             <div
                                                                                 class="uk-flex uk-flex-middle uk-width-expand">
                                                                                 <img src="<c:url value='/images/users/${user.uId}'/>"
@@ -433,6 +434,37 @@
                                                                                     </c:if>
                                                                                 </div>
                                                                             </div>
+
+                                                                            <!-- Menu desplegable de acciones -->
+                                                                            <div class="uk-card-footer" style="border-top: none; padding: 0;">
+                                                                                <div style="display: flex; justify-content: flex-end;">
+                                                                                    <div class="uk-inline" style="margin-right: 4px; margin-top: 4px;">
+                                                                                        <button class="uk-icon-button uk-button-small" type="button"
+                                                                                                uk-icon="icon: more-vertical"
+                                                                                                style="border: none; padding: 4px;"></button>
+                                                                                        <div uk-dropdown="mode: click; pos: bottom-right">
+                                                                                            <ul class="uk-nav uk-dropdown-nav">
+                                                                                                <li>
+                                                                                                    <a href="${pageContext.request.contextPath}/profile/${friend.uId}">
+                                                                                                        <span uk-icon="icon: user" class="uk-margin-small-right"></span>
+                                                                                                        <spring:message code="friends.viewProfile" />
+                                                                                                    </a>
+                                                                                                </li>
+                                                                                                <li class="uk-nav-divider"></li>
+                                                                                                <li>
+                                                                                                    <a href="#confirm-remove-${friend.uId}" uk-toggle class="uk-text-danger">
+                                                                                                        <span uk-icon="icon: trash" class="uk-margin-small-right"></span>
+                                                                                                        <spring:message code="friends.remove" />
+                                                                                                    </a>
+                                                                                                </li>
+                                                                                            </ul>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+
+
+
 
                                                                             <c:if
                                                                                 test="${isCreator && user.mail != creatorEmail}">

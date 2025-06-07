@@ -473,6 +473,7 @@
             </div>
         </div>
 
+        <!-- Tabs de Friends -->
         <div>
             <c:if test="${not empty friendsFeedback}">
                 <div class="uk-alert uk-alert-${friendsFeedback == 'success' ? 'success' : friendsFeedback == 'NotFound' ? 'danger' : 'warning'}" uk-alert>
