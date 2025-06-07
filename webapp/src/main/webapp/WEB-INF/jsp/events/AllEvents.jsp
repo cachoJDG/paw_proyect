@@ -435,7 +435,6 @@
                                                                                 </div>
                                                                             </div>
 
-                                                                            <!-- Menu desplegable de acciones -->
                                                                             <div class="uk-card-footer" style="border-top: none; padding: 0;">
                                                                                 <div style="display: flex; justify-content: flex-end;">
                                                                                     <div class="uk-inline" style="margin-right: 4px; margin-top: 4px;">
@@ -445,14 +444,14 @@
                                                                                         <div uk-dropdown="mode: click; pos: bottom-right">
                                                                                             <ul class="uk-nav uk-dropdown-nav">
                                                                                                 <li>
-                                                                                                    <a href="${pageContext.request.contextPath}/profile/${friend.uId}">
+                                                                                                    <a href="${pageContext.request.contextPath}/profile/${user.uId}">
                                                                                                         <span uk-icon="icon: user" class="uk-margin-small-right"></span>
                                                                                                         <spring:message code="friends.viewProfile" />
                                                                                                     </a>
                                                                                                 </li>
                                                                                                 <li class="uk-nav-divider"></li>
                                                                                                 <li>
-                                                                                                    <a href="#confirm-remove-${friend.uId}" uk-toggle class="uk-text-danger">
+                                                                                                    <a href="#confirm-remove-${user.uId}" uk-toggle class="uk-text-danger">
                                                                                                         <span uk-icon="icon: trash" class="uk-margin-small-right"></span>
                                                                                                         <spring:message code="friends.remove" />
                                                                                                     </a>
@@ -462,8 +461,6 @@
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
-
-
 
 
                                                                             <c:if
