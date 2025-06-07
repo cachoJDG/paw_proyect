@@ -118,63 +118,81 @@
 
     <div class="switcher-container uk-switcher">
         <div>
-            <div class="uk-card uk-card-default uk-card-body">
-                <h3 class="uk-card-title"><spring:message code="profile.editProfile" /></h3>
-                <p class="uk-text-muted"><spring:message code="profile.subtitle" /></p>
+            <div>
 
-                <form:form action="${detailsPath}" modelAttribute="userDetailsForm" method="post"
-                           cssClass="uk-form-stacked">
-                    <div class="uk-margin">
-                        <div class="uk-grid-small" uk-grid>
-                            <div class="uk-width-1-2@s">
-                                <form:label path="firstName" class="uk-form-label">
-                                    <spring:message code="label.firstName" />
-                                </form:label>
-                                <spring:message var="firsN" code="placeholder.firstName" />
-                                <form:input path="firstName" cssClass="uk-input"
-                                            placeholder="${firsN}" disabled="${!isProfileOwner}"/>
-                            </div>
-                            <div class="uk-form-controls">
-                                <form:errors path="firstName" cssClass="error-message" element="div" />
-                            </div>
+                <div class="uk-card uk-card-default uk-card-body">
+                    <h3 class="uk-card-title">
+                        <spring:message code="profile.editProfile" />
+                    </h3>
 
-                            <div class="uk-width-1-2@s">
-                                <form:label path="lastName" class="uk-form-label">
-                                    <spring:message code="label.lastName" />
-                                </form:label>
-                                <spring:message var="lastN" code="placeholder.lastName" />
-                                <form:input path="lastName" cssClass="uk-input" placeholder="${lastN}" disabled="${!isProfileOwner}"/>
+                    <div class="uk-flex uk-flex-middle uk-margin-small-bottom">
+                        <button id="editProfileBtn"
+                                class="uk-button uk-button-default uk-button-small" type="button">
+                            <span uk-icon="pencil"></span>
+                        </button>
+                    </div>
+
+                    <form:form action="${detailsPath}" modelAttribute="userDetailsForm"
+                               method="post" cssClass="uk-form-stacked" id="profileForm">
+                        <div class="uk-margin">
+                            <div class="uk-grid-small" uk-grid>
+                                <div class="uk-width-1-2@s">
+                                    <form:label path="firstName" class="uk-form-label">
+                                        <spring:message code="label.firstName" />
+                                    </form:label>
+                                    <spring:message var="firsN" code="placeholder.firstName" />
+                                    <form:input path="firstName"
+                                                cssClass="uk-input profile-field" placeholder="${firsN}"
+                                                readonly="true" />
+                                </div>
                                 <div class="uk-form-controls">
-                                    <form:errors path="lastName" cssClass="error-message" element="div" />
+                                    <form:errors path="firstName" cssClass="error-message"
+                                                 element="div" />
+                                </div>
+
+                                <div class="uk-width-1-2@s">
+                                    <form:label path="lastName" class="uk-form-label">
+                                        <spring:message code="label.lastName" />
+                                    </form:label>
+                                    <spring:message var="lastN" code="placeholder.lastName" />
+                                    <form:input path="lastName"
+                                                cssClass="uk-input profile-field" placeholder="${lastN}"
+                                                readonly="true" />
+                                    <div class="uk-form-controls">
+                                        <form:errors path="lastName" cssClass="error-message"
+                                                     element="div" />
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="uk-margin">
-                        <form:label path="language">
-                            <spring:message code="label.language" />
-                        </form:label>
-                        <div class="profile-value">
-                            <form:select path="language" cssClass="uk-form-label" disabled="${!isProfileOwner}">
-                                <spring:message var="esPh" code="language.option.es" />
-                                <spring:message var="enPh" code="language.option.en" />
-                                <form:option value="es" label="${esPh}" />
-                                <form:option value="en" label="${enPh}" />
-                            </form:select>
+                        <div class="uk-margin">
+                            <form:label path="language">
+                                <spring:message code="label.language" />
+                            </form:label>
+                            <div class="profile-value">
+                                <form:select path="language"
+                                             cssClass="uk-form-label profile-field" disabled="true">
+                                    <spring:message var="esPh" code="language.option.es" />
+                                    <spring:message var="enPh" code="language.option.en" />
+                                    <form:option value="es" label="${esPh}" />
+                                    <form:option value="en" label="${enPh}" />
+                                </form:select>
+                            </div>
+                            <div class="uk-form-controls">
+                                <form:errors path="language" cssClass="error-message"
+                                             element="div" />
+                            </div>
                         </div>
-                        <div class="uk-form-controls">
-                            <form:errors path="language" cssClass="error-message" element="div" />
+                        <div class="uk-margin" id="saveChangesContainer" style="display: none;">
+                            <input type="submit"
+                                   value="<spring:message code='profile.saveChanges'/>"
+                                   class="btn-submit" />
                         </div>
-                    </div>
-                    <c:if test="${isProfileOwner}">
-                    <div class="uk-margin">
-                        <input type="submit" value="<spring:message code='profile.saveChanges'/>"
-                               class="btn-submit" />
-                    </div>
-                    </c:if>
-                </form:form>
+                    </form:form>
+                </div>
             </div>
+
         </div>
 
         <div>
