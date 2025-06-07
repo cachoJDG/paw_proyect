@@ -121,11 +121,11 @@
             <div>
 
                 <div class="uk-card uk-card-default uk-card-body">
-                    <h3 class="uk-card-title">
-                        <spring:message code="profile.editProfile" />
-                    </h3>
 
                     <div class="uk-flex uk-flex-middle uk-margin-small-bottom">
+                        <h3 class="uk-card-title uk-margin-remove-bottom" style="margin-right: 12px;">
+                            <spring:message code="profile.editProfile" />
+                        </h3>
                         <button id="editProfileBtn"
                                 class="uk-button uk-button-default uk-button-small" type="button">
                             <span uk-icon="pencil"></span>
@@ -172,7 +172,7 @@
                             </form:label>
                             <div class="profile-value">
                                 <form:select path="language"
-                                             cssClass="uk-form-label profile-field" disabled="true">
+                                             cssClass="uk-form-label profile-field" readonly="true">
                                     <spring:message var="esPh" code="language.option.es" />
                                     <spring:message var="enPh" code="language.option.en" />
                                     <form:option value="es" label="${esPh}" />

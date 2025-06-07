@@ -31,11 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             profileFields.forEach(function (field) {
-                if (field.tagName === 'SELECT') {
-                    field.disabled = isEditing;
-                } else {
-                    field.readOnly = isEditing;
-                }
+                field.readOnly = isEditing;
             });
 
             saveChangesContainer.style.display = isEditing ? 'none' : 'block';
@@ -43,11 +39,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         profileForm.addEventListener('submit', function () {
             profileFields.forEach(function (field) {
-                if (field.tagName === 'SELECT') {
-                    field.disabled = true;
-                } else {
-                    field.readOnly = true;
-                }
+                field.readOnly = isEditing;
             });
 
             // Ocultar botón de guardar
