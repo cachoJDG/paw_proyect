@@ -71,17 +71,20 @@
                         </c:otherwise>
                     </c:choose>
                 </div>
-                <div class="image-upload-overlay" onclick="document.getElementById('profileImageUpload').click();">
-                    <i class="fas fa-pencil-alt"></i>
-                </div>
+                <c:if test="${isProfileOwner}">
+                    <div class="image-upload-overlay" onclick="document.getElementById('profileImageUpload').click();">
+                        <i class="fas fa-pencil-alt"></i>
+                    </div>
+                    <form method="POST"
+                          action="${pageContext.request.contextPath}/images/users/${user.uId}"
+                          enctype="multipart/form-data" class="image-upload-form">
+                        <input type="file" name="image" id="profileImageUpload"
+                               onchange="this.form.submit();" accept="image/*" />
+                        <input type="submit" value="Submit" />
+                    </form>
+                </c:if>
             </div>
-            <form method="POST"
-                  action="${pageContext.request.contextPath}/images/users/${user.uId}"
-                  enctype="multipart/form-data" class="image-upload-form">
-                <input type="file" name="image" id="profileImageUpload"
-                       onchange="this.form.submit();" accept="image/*" />
-                <input type="submit" value="Submit" />
-            </form>
+
         </div>
 
         <div class="uk-flex uk-flex-column uk-flex-middle uk-flex-start@m uk-margin-medium-left@m">
