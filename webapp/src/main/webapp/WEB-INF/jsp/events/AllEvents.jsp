@@ -449,17 +449,11 @@
                                                                                                         <spring:message code="friends.viewProfile" />
                                                                                                     </a>
                                                                                                 </li>
-                                                                                                <li class="uk-nav-divider"></li>
-                                                                                                <li>
-                                                                                                    <a href="#confirm-remove-${user.uId}" uk-toggle class="uk-text-danger">
-                                                                                                        <span uk-icon="icon: trash" class="uk-margin-small-right"></span>
-                                                                                                        <spring:message code="friends.remove" />
-                                                                                                    </a>
-                                                                                                </li>
                                                                                             </ul>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
+
                                                                             </div>
 
 
