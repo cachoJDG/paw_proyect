@@ -9,6 +9,7 @@ import ar.edu.itba.paw.webapp.form.EditGroupForm;
 import ar.edu.itba.paw.webapp.form.FilterForm;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
 import ar.edu.itba.paw.webapp.form.user.UserInvitationForm;
+import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,13 +31,16 @@ public class SessionController {
     private final InvitationService invitationService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
+    private final UserService userService;
+
 
     @Autowired
     public SessionController(final SessionService sessionService, RequestsService requestsService,
-            InvitationService invitationService) {
+                             InvitationService invitationService, UserService userService) {
         this.sessionService = sessionService;
         this.requestsService = requestsService;
         this.invitationService = invitationService;
+        this.userService = userService;
     }
 
     @RequestMapping(method = RequestMethod.GET)
@@ -195,6 +199,8 @@ public class SessionController {
 
 
         final ModelAndView mav = new ModelAndView("session/addPeople");
+        mav.addObject("friendsList", userService.getFriends(Utils.getLoggedUser().getU_id()));
+
 
         mav.addObject("userInvitationForm", loggedUser);
         mav.addObject("sessionId", sessionId);
@@ -226,6 +232,24 @@ public class SessionController {
         ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/add-people/?success=true");
         return mav;
     }
+
+//    @RequestMapping(value = "/{sessionId}/invite/friend/", method = RequestMethod.POST)
+//    public ModelAndView inviteFriend(
+//            @PathVariable("sessionId") long sessionId,
+//            @RequestParam("friendUserId") List<UUID> friendsList) {
+//
+//        User friend = userService.findUserById(friendUserId);
+//        if (friend == null) {
+//            return addPeopleToSession(sessionId, new UserInvitationForm(), "user.not.found", null);
+//        }
+//
+//        invitationService.inviteFriend(
+//                sessionId,
+//                friend.getuId());
+//
+//        return new ModelAndView("redirect:/session/" + sessionId + "/add-people/?success=true");
+//    }
+
 
 
     @RequestMapping(value = "/{sessionId}/join-from-email/{userId}", method = RequestMethod.GET)
