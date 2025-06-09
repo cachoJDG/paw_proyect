@@ -79,6 +79,13 @@
                                             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 
                                             <div class="uk-height-medium uk-overflow-auto">
+                                                <div class="uk-margin-small-bottom uk-text-right">
+                                                    <button type="button" id="selectAllParticipantsBtn" class="uk-button uk-button-small uk-button-default"
+                                                            data-select-text="<spring:message code="invite.friends.selectAll" />"
+                                                            data-deselect-text="<spring:message code="invite.friends.deselectAll" />">
+                                                        <span uk-icon="icon: check"></span> <spring:message code="invite.friends.selectAll" />
+                                                    </button>
+                                                </div>
                                                 <ul class="uk-list uk-list-divider">
                                                     <c:forEach var="user" items="${notAssignedParticipants}">
                                                         <li class="participant-item">

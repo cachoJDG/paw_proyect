@@ -257,3 +257,35 @@ setTimeout(() => {
     const alert = document.getElementById('js-limit-alert');
     if (alert) UIkit.alert(alert).close();
 }, 3000);
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle select all participants button
+    const selectAllParticipantsBtn = document.getElementById('selectAllParticipantsBtn');
+    if (selectAllParticipantsBtn) {
+        let allSelected = false;
+        const selectText = selectAllParticipantsBtn.getAttribute('data-select-text');
+        const deselectText = selectAllParticipantsBtn.getAttribute('data-deselect-text');
+
+        selectAllParticipantsBtn.addEventListener('click', function() {
+            const checkboxes = document.querySelectorAll('#addParticipantsForm input[name="newParticipants"]');
+            allSelected = !allSelected; // Toggle state
+
+            // Update checkboxes
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = allSelected;
+            });
+
+            // Update button text
+            if (allSelected) {
+                selectAllParticipantsBtn.innerHTML = '<span uk-icon="icon: close"></span> ' + deselectText;
+                selectAllParticipantsBtn.classList.add('uk-button-primary');
+                selectAllParticipantsBtn.classList.remove('uk-button-default');
+            } else {
+                selectAllParticipantsBtn.innerHTML = '<span uk-icon="icon: check"></span> ' + selectText;
+                selectAllParticipantsBtn.classList.remove('uk-button-primary');
+                selectAllParticipantsBtn.classList.add('uk-button-default');
+            }
+        });
+    }
+});
