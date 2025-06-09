@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.models.session;
 
-import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.Location;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.event.Events;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
@@ -72,6 +69,10 @@ public class Session {
             inverseJoinColumns = @JoinColumn(name = "u_id")
     )
     private Set<User> participants = new HashSet<>();
+
+    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinColumn(name = "s_id", nullable = false)
+    private Set<SessionInvitation> invitations = new HashSet<>();
 
     /// MUY IMPORTANTE. este oneToMany tiene que ser si o si pegarle a la clase concreta, no se
     /// puede hacer uno solo para la abstracta que agarre a las 2 concretas.
@@ -223,10 +224,22 @@ public class Session {
         this.image = image;
     }
 
+    public Set<SessionInvitation> getInvitations() {
+        return invitations;
+    }
+
+    public void setInvitations(Set<SessionInvitation> invitations) {
+        this.invitations = invitations;
+    }
+
+    public boolean isPrivate() {
+        return isPrivate;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Session session)) return false;
-        return getsId() == session.getsId();
+        return getsId().equals(session.getsId());
     }
 
     @Override

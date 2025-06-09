@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -38,6 +39,43 @@ public class InvitationServiceImpl implements InvitationService {
         this.requestsDao = requestsDao;
     }
 
+
+    @Transactional
+    @Override
+    public boolean inviteFriendsToSession(long sessionId, List<UUID> userIds) {
+        Session session = sessionService.findSessionById(sessionId);
+        if (session == null) {
+            throw new SessionNotFoundException("Session not found with id: " + sessionId);
+        }
+        /// TODO no se como estamos manejando el hecho de que
+        /// si la session tiene 1 spot libre, yo puedo invitar a 2 personas xq tecnicamente
+        /// no esta llena, pero no se puede aceptar a 2 personas o no se que pasaria
+        int maxPlayers = session.getMaxPlayers();
+        int currentPlayers = session.getCurrentPlayers();
+        if (currentPlayers >= maxPlayers) {
+            throw new SessionFullException("The Session is already full");
+        }
+        String sessionCreatorEmail = sessionService.getSessionCreator(sessionId).getMail();
+        String groupName = session.getGroupName();
+        String sport = session.getSport().toString();
+        String location = session.getLocation();
+        for (UUID userId : userIds) {
+            User user = userService.findUserById(userId);
+            if (user == null || user.isGuest()) {
+                throw new UserNotFoundException("User not found with id: " + userId);
+            }
+            if (!sessionService.isUserJoinedInSession(user.getuId(), sessionId)) {
+                createInvitation(sessionId,user.getuId());
+
+                // 4) Usuario existe y es esta registrado → lo unimos, enviamos mail de
+                // "existentUser"
+                String userLanguage = userService.getLanguage(user.getuId());
+                String email = user.getMail();
+                sendInvitationEmailToExistingUser(email, sessionCreatorEmail, groupName, sport, location, maxPlayers, sessionId, userId, userLanguage);
+            }
+        }
+        return true;
+    }
 
     @Override
     @Transactional
@@ -143,6 +181,14 @@ public class InvitationServiceImpl implements InvitationService {
             throw new SessionRequestNotExistsException("INVITATION NOT FOUND");
         }
         sessionService.joinSession(uuid,sessionId);
+    }
+
+    @Override
+    public List<User> getInvitataionsBySessionId(long sessionId) {
+        if(sessionService.findSessionById(sessionId) == null) {
+            throw new SessionNotFoundException("Session not found with id: " + sessionId);
+        }
+        return requestsDao.getSessionInvitations(sessionId);
     }
 
 }

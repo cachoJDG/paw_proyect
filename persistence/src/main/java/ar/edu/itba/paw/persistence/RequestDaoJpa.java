@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.Query;
 import javax.persistence.TypedQuery;
 import java.util.List;
 import java.util.Set;
@@ -70,9 +71,18 @@ public class RequestDaoJpa implements RequestsDao {
         if (existingInvitation != null) {
             em.remove(existingInvitation);
         }
-        // Luego creamos la nueva invitación
-        SessionInvitation invitation = new SessionInvitation(s,u);
-        em.persist(invitation);
+
+
+        /// TODO esto esta mal seguro. no se xq usar el modelo java me esta tirando un dataIntegrity exception
+        /// Y no me deja hacer el insert.
+        Query query = em.createNativeQuery("INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)");
+        query.setParameter(1, sessionId);
+        query.setParameter(2, userId);
+        query.executeUpdate();
+
+//        // Luego creamos la nueva invitación
+//        SessionInvitation invitation = new SessionInvitation(s,u);
+//        em.persist(invitation);
         return true;
     }
 
@@ -208,6 +218,13 @@ public class RequestDaoJpa implements RequestsDao {
         User sender = em.find(User.class, senderId);
         User receiver = em.find(User.class, receiverId);
         return receiver.getFriends().contains(sender);
+    }
+
+    @Override
+    public List<User> getSessionInvitations(long sessionId) {
+        return em.find(Session.class, sessionId).getInvitations().stream()
+                .map(SessionInvitation::getUser)
+                .toList();
     }
 
 

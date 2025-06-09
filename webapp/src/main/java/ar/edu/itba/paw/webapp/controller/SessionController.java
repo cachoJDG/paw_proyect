@@ -199,7 +199,18 @@ public class SessionController {
 
 
         final ModelAndView mav = new ModelAndView("session/addPeople");
-        mav.addObject("friendsList", userService.getFriends(Utils.getLoggedUser().getU_id()));
+
+        //estos usuarios son los amigos que tengo - los que estan en la sesion - los que ya estan invitados
+        //lo condenso en una sola lista para iterar en el jsp.
+        Set<User> usersToInvite =  userService.getFriends(Utils.getLoggedUser().getU_id());
+
+        sessionService.getSesionParticipants(sessionId).forEach(usersToInvite::remove);
+
+        invitationService.getInvitataionsBySessionId(sessionId).forEach(usersToInvite::remove);
+
+        mav.addObject("friendsListToInvite", usersToInvite);
+
+
 
 
         mav.addObject("userInvitationForm", loggedUser);
@@ -233,22 +244,20 @@ public class SessionController {
         return mav;
     }
 
-//    @RequestMapping(value = "/{sessionId}/invite/friend/", method = RequestMethod.POST)
-//    public ModelAndView inviteFriend(
-//            @PathVariable("sessionId") long sessionId,
-//            @RequestParam("friendUserId") List<UUID> friendsList) {
-//
-//        User friend = userService.findUserById(friendUserId);
-//        if (friend == null) {
-//            return addPeopleToSession(sessionId, new UserInvitationForm(), "user.not.found", null);
-//        }
-//
-//        invitationService.inviteFriend(
-//                sessionId,
-//                friend.getuId());
-//
-//        return new ModelAndView("redirect:/session/" + sessionId + "/add-people/?success=true");
-//    }
+
+@RequestMapping(value = "/{sessionId}/invite/friends", method = RequestMethod.POST)
+public ModelAndView inviteFriends(
+        @PathVariable("sessionId") long sessionId,
+        @RequestParam(value = "friendIds") List<UUID> friendIds) {
+
+    // Check if any friends were selected
+    if (friendIds == null || friendIds.isEmpty()) {
+        /// TODO aca habria que poner una alerta de error de que no hay amigos seleccionados
+        return addPeopleToSession(sessionId, new UserInvitationForm(),null , null);
+    }
+    invitationService.inviteFriendsToSession(sessionId, friendIds);
+    return new ModelAndView("redirect:/session/" + sessionId + "/add-people?success=true");
+}
 
 
 

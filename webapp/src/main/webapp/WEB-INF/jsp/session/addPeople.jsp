@@ -52,7 +52,7 @@
 
         <div class="uk-card-body">
             <c:choose>
-                <c:when test="${empty friendsList}">
+                <c:when test="${empty friendsListToInvite}">
                     <div class="uk-alert-primary" uk-alert>
                         <p class="uk-text-center"><spring:message code="invite.friends.empty" /></p>
                     </div>
@@ -61,7 +61,7 @@
                     <c:url var="inviteFriendsUrl" value="/session/${sessionId}/invite/friends" />
                     <form action="${inviteFriendsUrl}" method="post">
                         <div class="uk-child-width-1-1 uk-child-width-1-2@s uk-child-width-1-3@m uk-grid-small uk-grid-match" uk-grid>
-                            <c:forEach items="${friendsList}" var="friend">
+                            <c:forEach items="${friendsListToInvite}" var="friend">
                                 <div>
                                     <div class="uk-card uk-card-default uk-card-small">
                                         <div class="uk-card-body">
@@ -85,12 +85,14 @@
                                                     <p class="uk-text-meta uk-margin-remove">${friend.mail}</p>
                                                 </div>
                                                 <div class="uk-margin-left">
+<%--                                                    como se llaman siempre friendIds, te lo agarra como arrayList en el controller--%>
                                                     <input class="uk-checkbox" type="checkbox" name="friendIds" value="${friend.uId}">
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
+
                             </c:forEach>
                         </div>
 
