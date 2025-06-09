@@ -260,5 +260,9 @@ public class SessionServiceImpl implements SessionService {
         LOGGER.info("USER {} BEING EXITING SESSION WITH ID {}", uuid, sessionId);
     }
 
+    @Override
+    public Integer getNumberOfMatchesPlayedLastMonth(UUID sessionId) {
+        return sessionDao.getNumberOfMatchesPlayedLastMonth(sessionId);
+    }
 
 }

@@ -14,7 +14,7 @@ public interface SessionService {
 
      Session createSession(
             UUID creator_ID, String description,
-            String location, String sport, Integer max_players, String groupName,boolean isPrivate
+            String location, String sport, Integer max_players, String groupName, boolean isPrivate
     );
 
     Session findSessionById(long id);
@@ -60,4 +60,7 @@ public interface SessionService {
 
 
     void exitSession(UUID uuid, long sessionId);
+
+    Integer getNumberOfMatchesPlayedLastMonth(UUID sessionId);
+
 }
