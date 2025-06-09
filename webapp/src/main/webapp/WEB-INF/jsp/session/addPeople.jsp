@@ -83,6 +83,13 @@
                 <c:otherwise>
                     <c:url var="inviteFriendsUrl" value="/session/${sessionId}/invite/friends" />
                     <form action="${inviteFriendsUrl}" method="post">
+                        <div class="uk-margin-bottom uk-text-right">
+                            <button type="button" id="selectAllFriendsBtn" class="uk-button uk-button-default"
+                                    data-select-text="<spring:message code="invite.friends.selectAll" />"
+                                    data-deselect-text="<spring:message code="invite.friends.deselectAll" />">
+                                <span uk-icon="icon: check"></span> <spring:message code="invite.friends.selectAll" />
+                            </button>
+                        </div>
                         <div class="uk-child-width-1-1 uk-child-width-1-2@s uk-child-width-1-3@m uk-grid-small uk-grid-match" uk-grid>
                             <c:forEach items="${friendsListToInvite}" var="friend">
                                 <div>
