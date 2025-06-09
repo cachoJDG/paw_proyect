@@ -194,8 +194,7 @@ public class SessionController {
     @RequestMapping(value = "/{sessionId}/add-people", method = RequestMethod.GET)
     public ModelAndView addPeopleToSession(@PathVariable("sessionId") final long sessionId,
             @ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser,
-            @RequestParam(required = false) String error,
-                                           @RequestParam(value = "success", required = false) String success) {
+            @RequestParam(required = false) String error, @RequestParam(value = "success", required = false) String success) {
 
 
         final ModelAndView mav = new ModelAndView("session/addPeople");
@@ -221,7 +220,7 @@ public class SessionController {
         }
 
         if (success != null) {
-            mav.addObject("success", true);
+            mav.addObject("success", success);
         }
 
         return mav;
@@ -240,8 +239,7 @@ public class SessionController {
                 sessionId,
                 loggedUser.getEmail());
 
-        ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/add-people/?success=true");
-        return mav;
+        return new ModelAndView("redirect:/session/" + sessionId + "/add-people/?success=invite.success");
     }
 
 
@@ -256,7 +254,7 @@ public ModelAndView inviteFriends(
         return addPeopleToSession(sessionId, new UserInvitationForm(),null , null);
     }
     invitationService.inviteFriendsToSession(sessionId, friendIds);
-    return new ModelAndView("redirect:/session/" + sessionId + "/add-people?success=true");
+    return new ModelAndView("redirect:/session/" + sessionId + "/add-people?success=invite.success.friends");
 }
 
 

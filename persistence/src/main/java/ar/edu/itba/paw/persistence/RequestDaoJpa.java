@@ -71,6 +71,10 @@ public class RequestDaoJpa implements RequestsDao {
         if (existingInvitation != null) {
             em.remove(existingInvitation);
         }
+        /// TODO esto por las dudas para que no explote agregue este chequeo pero no se si es necesario
+        if(s.getParticipants().contains(u)){
+            return false;
+        }
 
 
         /// TODO esto esta mal seguro. no se xq usar el modelo java me esta tirando un dataIntegrity exception

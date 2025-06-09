@@ -84,6 +84,7 @@ public class InvitationServiceImpl implements InvitationService {
     }
 
     private void addGuestToSession(User u, long sessionId, String groupName, String sessionCreatorEmail) {
+
         boolean added = sessionService.joinSessionByEmail(u.getMail(), sessionId);
         if (added) {
             LOGGER.info("Guest {} added to session: {}", u.getuId(), sessionId);
@@ -122,14 +123,17 @@ public class InvitationServiceImpl implements InvitationService {
 
         User user = maybeUser.orElseThrow(() -> new UserNotFoundException("USER NOT FOUND" + email));
 
+        if (sessionService.isUserJoinedInSession(user.getuId(), sessionId)) {
+            throw new UserAlreadyInSessionException("This user is already in your group");
+        }
         // 3) Usuario existe y es guest → lo unimos, enviamos mismo mail de "nuevo"
         if (user.isGuest()) {
             addGuestToSession(user, sessionId, groupName, sessionCreatorEmail);
             return;
         }
 
-        if (sessionService.isUserJoinedInSession(user.getuId(), sessionId)) {
-            throw new UserAlreadyInSessionException("This user is already in your group");
+        if(getInvitataionsBySessionId(sessionId).contains(user)) {
+            throw new AlreadySentSessionInvitationException("Already sent an invitation to this user");
         }
 
         // 4) Usuario existe y es esta registrado → lo unimos, enviamos mail de

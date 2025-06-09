@@ -25,8 +25,31 @@
     <div class="uk-flex uk-flex-between uk-flex-middle uk-margin-bottom">
         <h1 class="uk-heading-line"><span><spring:message code="invite.people" /></span></h1>
     </div>
+    <div class="back-button-container">
+        <a href="${pageContext.request.contextPath}/session/${sessionId}/events/" class="back-button">
+            <span uk-icon="icon: arrow-left"></span>
+        </a>
+    </div>
 
     <!-- Filter Row -->
+<%--    <c:if test="${not empty friendsFeedback}">--%>
+<%--        <div class="uk-alert uk-alert-${friendsFeedback == 'success' ? 'success' : friendsFeedback == 'NotFound' ? 'danger' : 'warning'}" uk-alert>--%>
+<%--            <a class="uk-alert-close" uk-close></a>--%>
+<%--            <p><spring:message code="friends.request.sent.${friendsFeedback}"/></p>--%>
+<%--        </div>--%>
+<%--    </c:if>--%>
+    <c:if test="${not empty success}">
+        <div class="uk-alert uk-alert-success" uk-alert>
+            <a class="uk-alert-close" uk-close></a>
+            <p><spring:message code="${success}" /></p>
+        </div>
+    </c:if>
+    <c:if test="${not empty error}">
+        <div class="uk-alert uk-alert-danger"uk-alert>
+            <a class="uk-alert-close" uk-close></a>
+            <p><spring:message code="${error}" /></p>
+        </div>
+    </c:if>
     <div class="uk-flex uk-flex-middle uk-grid-small uk-margin-medium-bottom" uk-grid>
         <div class="uk-width-expand">
             <c:url var="inviteNewUrl" value="/session/${sessionId}/invite/new/" />

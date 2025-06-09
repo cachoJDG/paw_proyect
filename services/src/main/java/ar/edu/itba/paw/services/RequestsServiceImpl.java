@@ -165,7 +165,7 @@ public class RequestsServiceImpl implements RequestsService {
         }
 
         if (existsFriendRequestOrFriendship(sender, receiverUser.getuId())) {
-            throw new AlreadySentInvitationException(sender, receiverUser.getuId());
+            throw new AlreadySentFriendRequestException(sender, receiverUser.getuId());
         }
 
         String senderMail = senderUser.getMail();
