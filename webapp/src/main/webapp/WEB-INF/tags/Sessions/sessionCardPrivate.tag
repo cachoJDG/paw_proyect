@@ -46,6 +46,14 @@
                     <c:out value="${fn:length(session.session.location) > 30 ? fn:substring(session.session.location, 0, 30).concat('...') : session.session.location}"/>
                 </span>
             </p>
+            <c:if test="${not empty matchesLastMonth and matchesLastMonth[session.session.sId] ne null}">
+                <p class="uk-margin-small-bottom uk-flex uk-flex-middle">
+                    <span uk-icon="icon: calendar; ratio: 0.9" class="uk-margin-small-right location-icon"></span>
+                    <span class="location-text">
+                        <spring:message code="session.last.month" arguments="${matchesLastMonth[session.session.sId]}" />
+                    </span>
+                </p>
+            </c:if>
         </div>
     </div>
 

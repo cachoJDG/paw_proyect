@@ -14,6 +14,7 @@ import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
 import javax.persistence.Query;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -446,18 +447,15 @@ public class SessionDaoJpa implements SessionDao {
     }
 
     @Override
-    public Integer getNumberOfMatchesPlayedLastMonth(UUID sessionId) {
+    public Integer getNumberOfMatchesPlayedLastMonth(long sessionId) {
         TypedQuery<Long> query = em.createQuery(
-                "SELECT COUNT(e) FROM EventSport e " +
+                "SELECT COUNT(e) FROM Events e " +
                         "WHERE e.session.sId = :sessionId " +
-                        "AND e.scheduledAt >= :startDate " +
-                        "AND e.scheduledAt <= CURRENT_DATE",
+                        "AND e.scheduledAt >= :lastMonth " +
+                        "AND e.finished = true",
                 Long.class);
-
-        LocalDate startDate = LocalDate.now().minusMonths(1);
         query.setParameter("sessionId", sessionId);
-        query.setParameter("startDate", startDate);
-
+        query.setParameter("lastMonth", LocalDateTime.now().minusMonths(1));
         return query.getSingleResult().intValue();
     }
 }

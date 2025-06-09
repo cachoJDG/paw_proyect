@@ -4,6 +4,7 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ attribute name="session" required="true" type="ar.edu.itba.paw.models.session.SessionDetails"%>
 <%@ attribute name="userSessions" required="true" type="java.util.List"%>
+<%@ attribute name="matchesLastMonth" required="false" type="java.util.Map" %>
 <%@ taglib prefix="u" tagdir="/WEB-INF/tags/Utils" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 
@@ -41,6 +42,14 @@
                     <c:out value="${fn:length(session.session.location) > 30 ? fn:substring(session.session.location, 0, 30).concat('...') : session.session.location}"/>
                 </span>
       </p>
+      <c:if test="${not empty matchesLastMonth and matchesLastMonth[session.session.sId] ne null}">
+        <p class="uk-margin-small-bottom uk-flex uk-flex-middle">
+          <span uk-icon="icon: calendar; ratio: 0.9" class="uk-margin-small-right location-icon"></span>
+          <span class="location-text">
+            <spring:message code="session.last.month" arguments="${matchesLastMonth[session.session.sId]}" />
+          </span>
+        </p>
+      </c:if>
     </div>
   </div>
 

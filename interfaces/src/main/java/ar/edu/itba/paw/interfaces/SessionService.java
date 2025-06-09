@@ -61,6 +61,6 @@ public interface SessionService {
 
     void exitSession(UUID uuid, long sessionId);
 
-    Integer getNumberOfMatchesPlayedLastMonth(UUID sessionId);
+    Integer getNumberOfMatchesPlayedLastMonth(long sessionId);
 
 }
