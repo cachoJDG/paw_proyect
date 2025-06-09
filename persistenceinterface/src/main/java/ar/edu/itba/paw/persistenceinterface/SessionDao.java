@@ -8,17 +8,20 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface SessionDao {
+
     Optional<SessionDetails> findSessionDetailsById(long id);
 
     Optional<Session> findSessionById(long id);
 
-    Optional<Session> create(UUID creatorId, String description, String location, Sports sport, int maxPlayers, String groupName, boolean isPrivate);
+    Optional<Session> create(UUID creatorId, String description, String location, Sports sport, int maxPlayers,
+            String groupName, boolean isPrivate);
 
     List<SessionDetails> getAllSession();
 
     int countParticipants(long sessionId);
 
-    int countFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup,String sport,  boolean myGroup,boolean isPrivate);
+    int countFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId,
+            boolean joinedGroup, String sport, boolean myGroup, boolean isPrivate);
 
     Optional<User> getSessionCreator(long sessionId);
 
@@ -34,15 +37,15 @@ public interface SessionDao {
 
     List<User> getSesionParticipants(long sessionId);
 
-
     List<SessionStats> getSessionStats(long sessionId, Sports sport);
 
     List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport);
 
+    Integer getNumberOfMatchesPlayedLastMonth(UUID sessionId);
 
-
-
-    List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate, String sport,int page, int pagesize);
+    List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate,
+            UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, String sport, int page,
+            int pagesize);
 
     void deleteSession(long sessionId);
 
