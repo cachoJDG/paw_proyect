@@ -56,14 +56,7 @@
                                     </h1>
                                 </div>
 
-                                <button type="button"
-                                    class="uk-icon-button uk-button-primary uk-position-fixed uk-position-bottom-right uk-margin-medium-right uk-margin-medium-bottom uk-box-shadow-large"
-                                    style="width: auto; height: 60px; border-radius: 28px; background-color: #274690; display: flex; align-items: center; justify-content: center; transition: transform 0.2s ease, background-color 0.2s ease; padding: 0 20px;"
-                                    onmouseover="this.style.transform='scale(1.1)'; this.style.backgroundColor='#0f7ae5';"
-                                    onmouseout="this.style.transform='scale(1)'; this.style.backgroundColor='#1e87f0';"
-                                    uk-toggle="target: #addParticipantsModal" aria-label="<spring:message code="event.assign.teams.add.players" />">
-                                <spring:message code="event.assign.teams.add.players" />
-                                </button>
+
 
                                 <c:url value="/session/${sessionId}/events/${eventId}/addPlayersToMatch"
                                     var="addParticipantsUrl" />
@@ -176,6 +169,14 @@
                                                         </div>
                                                     </c:forEach>
                                                 </c:if>
+                                                <button type="button"
+                                                        class="uk-icon-button uk-button-primary uk-margin-medium-bottom uk-box-shadow-large"
+                                                        style="width: 90%; height: 30px; margin-left: auto; margin-right: auto; display: block; border-radius: 28px; background-color: #274690; text-align: center; transition: transform 0.2s ease, background-color 0.2s ease; padding: 0 20px;"
+                                                        onmouseover="this.style.transform='scale(1.1)'; this.style.backgroundColor='#0f7ae5';"
+                                                        onmouseout="this.style.transform='scale(1)'; this.style.backgroundColor='#1e87f0';"
+                                                        uk-toggle="target: #addParticipantsModal" aria-label="<spring:message code="event.assign.teams.add.players" />">
+                                                    <spring:message code="event.assign.teams.add.players" />
+                                                </button>
                                             </div>
                                         </div>
 
@@ -239,6 +240,14 @@
                                                         </div>
                                                     </c:forEach>
                                                 </c:if>
+                                                <button type="button"
+                                                        class="uk-icon-button uk-button-primary uk-margin-medium-bottom uk-box-shadow-large"
+                                                        style="width: 90%; height: 30px; margin-left: auto; margin-right: auto; display: block; border-radius: 28px; background-color: #274690; text-align: center; transition: transform 0.2s ease, background-color 0.2s ease; padding: 0 20px;"
+                                                        onmouseover="this.style.transform='scale(1.1)'; this.style.backgroundColor='#0f7ae5';"
+                                                        onmouseout="this.style.transform='scale(1)'; this.style.backgroundColor='#1e87f0';"
+                                                        uk-toggle="target: #addParticipantsModal" aria-label="<spring:message code="event.assign.teams.add.players" />">
+                                                    <spring:message code="event.assign.teams.add.players" />
+                                                </button>
                                             </div>
                                         </div>
 

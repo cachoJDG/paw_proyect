@@ -128,6 +128,8 @@ function toggleView(view) {
 }
 
 function applyAutoAssignment() {
+    const addButton = document.querySelector('#unassigned .uk-icon-button');
+
     // Clear existing teams
     document.getElementById('team1').innerHTML = '';
     document.getElementById('team2').innerHTML = '';
@@ -137,6 +139,11 @@ function applyAutoAssignment() {
     copyParticipants('team1WithStats', 'team1');
     copyParticipants('team2WithStats', 'team2');
     copyParticipants('unassignedWithStats', 'unassigned');
+
+    // Add the button back to unassigned container
+    if (addButton) {
+        document.getElementById('unassigned').appendChild(addButton);
+    }
 
     // Switch to manual view
     toggleView('manual');
