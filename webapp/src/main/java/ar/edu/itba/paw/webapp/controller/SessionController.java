@@ -9,6 +9,7 @@ import ar.edu.itba.paw.webapp.form.EditGroupForm;
 import ar.edu.itba.paw.webapp.form.FilterForm;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
 import ar.edu.itba.paw.webapp.form.user.UserInvitationForm;
+import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,13 +31,16 @@ public class SessionController {
     private final InvitationService invitationService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
+    private final UserService userService;
+
 
     @Autowired
     public SessionController(final SessionService sessionService, RequestsService requestsService,
-            InvitationService invitationService) {
+                             InvitationService invitationService, UserService userService) {
         this.sessionService = sessionService;
         this.requestsService = requestsService;
         this.invitationService = invitationService;
+        this.userService = userService;
     }
 
     @RequestMapping(method = RequestMethod.GET)
@@ -190,11 +194,23 @@ public class SessionController {
     @RequestMapping(value = "/{sessionId}/add-people", method = RequestMethod.GET)
     public ModelAndView addPeopleToSession(@PathVariable("sessionId") final long sessionId,
             @ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser,
-            @RequestParam(required = false) String error,
-                                           @RequestParam(value = "success", required = false) String success) {
+            @RequestParam(required = false) String error, @RequestParam(value = "success", required = false) String success) {
 
 
         final ModelAndView mav = new ModelAndView("session/addPeople");
+
+        //estos usuarios son los amigos que tengo - los que estan en la sesion - los que ya estan invitados
+        //lo condenso en una sola lista para iterar en el jsp.
+        Set<User> usersToInvite =  userService.getFriends(Utils.getLoggedUser().getU_id());
+
+        sessionService.getSesionParticipants(sessionId).forEach(usersToInvite::remove);
+
+        invitationService.getInvitataionsBySessionId(sessionId).forEach(usersToInvite::remove);
+
+        mav.addObject("friendsListToInvite", usersToInvite);
+
+
+
 
         mav.addObject("userInvitationForm", loggedUser);
         mav.addObject("sessionId", sessionId);
@@ -204,7 +220,7 @@ public class SessionController {
         }
 
         if (success != null) {
-            mav.addObject("success", true);
+            mav.addObject("success", success);
         }
 
         return mav;
@@ -223,9 +239,24 @@ public class SessionController {
                 sessionId,
                 loggedUser.getEmail());
 
-        ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/add-people/?success=true");
-        return mav;
+        return new ModelAndView("redirect:/session/" + sessionId + "/add-people/?success=invite.success");
     }
+
+
+@RequestMapping(value = "/{sessionId}/invite/friends", method = RequestMethod.POST)
+public ModelAndView inviteFriends(
+        @PathVariable("sessionId") long sessionId,
+        @RequestParam(value = "friendIds") List<UUID> friendIds) {
+
+    // Check if any friends were selected
+    if (friendIds == null || friendIds.isEmpty()) {
+        /// TODO aca habria que poner una alerta de error de que no hay amigos seleccionados
+        return addPeopleToSession(sessionId, new UserInvitationForm(),null , null);
+    }
+    invitationService.inviteFriendsToSession(sessionId, friendIds);
+    return new ModelAndView("redirect:/session/" + sessionId + "/add-people?success=invite.success.friends");
+}
+
 
 
     @RequestMapping(value = "/{sessionId}/join-from-email/{userId}", method = RequestMethod.GET)

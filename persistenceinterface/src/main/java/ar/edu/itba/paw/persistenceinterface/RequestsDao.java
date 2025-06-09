@@ -44,4 +44,6 @@ public interface RequestsDao {
     boolean existsFriendRequest(UUID senderId, UUID receiverId);
 
     boolean existsFriendship(UUID senderId, UUID receiverId);
+
+    List<User> getSessionInvitations(long sessionId);
 }
