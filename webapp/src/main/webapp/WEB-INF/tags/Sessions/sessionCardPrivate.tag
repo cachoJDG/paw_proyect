@@ -4,6 +4,7 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ attribute name="session" required="true" type="ar.edu.itba.paw.models.session.SessionDetails"%>
 <%@ attribute name="userSessions" required="true" type="java.util.List"%>
+<%@ attribute name="matchesLastMonth" required="false" type="java.util.Map" %>
 <%@ taglib prefix="u" tagdir="/WEB-INF/tags/Utils" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 

@@ -72,6 +72,7 @@ public class SessionController {
 
         List<SessionDetails> sessions;
 
+
         String location = filterForm.getLocation();
         String groupName = filterForm.getGroupName();
         String startDate = filterForm.getStartDate();
@@ -82,6 +83,7 @@ public class SessionController {
         String sport = filterForm.getSport();
 
         mav.addObject("sessionCreateForm", new SessionCreateForm());
+
 
         if (loggedUser != null) {
             UUID uId = loggedUser.getuId();
@@ -99,6 +101,14 @@ public class SessionController {
                     location, groupName, startDate, endDate,
                     uId, joinedGroups, isMyGroups, isPrivate, sport,
                     pageNumber, pageSize);
+
+            Map<Long, Integer> matchesLastMonth = new HashMap<>();
+            for (SessionDetails sd : sessions) {
+                matchesLastMonth.put(sd.getSession().getsId(), sessionService.getNumberOfMatchesPlayedLastMonth(sd.getSession().getSessionIdAsUUID()));
+            }
+            mav.addObject("matchesLastMonth", matchesLastMonth);
+
+
             // MY GROUPS
             List<SessionDetails> myGroups = sessionService.getFilteredSessions(
                     null, null, null, null, uId, false, true, false, null, pageMy, pageSize);
