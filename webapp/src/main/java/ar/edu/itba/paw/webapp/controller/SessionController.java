@@ -33,10 +33,9 @@ public class SessionController {
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
     private final UserService userService;
 
-
     @Autowired
     public SessionController(final SessionService sessionService, RequestsService requestsService,
-                             InvitationService invitationService, UserService userService) {
+            InvitationService invitationService, UserService userService) {
         this.sessionService = sessionService;
         this.requestsService = requestsService;
         this.invitationService = invitationService;
@@ -99,21 +98,39 @@ public class SessionController {
                     location, groupName, startDate, endDate,
                     uId, joinedGroups, isMyGroups, isPrivate, sport,
                     pageNumber, pageSize);
+
+            Map<Long, Integer> matchesLastMonth = new HashMap<>();
+            for (SessionDetails sd : sessions) {
+                long sessionId = sd.getSession().getsId();
+                matchesLastMonth.put(sessionId, sessionService.getNumberOfMatchesPlayedLastMonth(sessionId));
+            }
+            mav.addObject("matchesLastMonth", matchesLastMonth);
+
             // MY GROUPS
             List<SessionDetails> myGroups = sessionService.getFilteredSessions(
                     null, null, null, null, uId, false, true, false, null, pageMy, pageSize);
+            Map<Long, Integer> myGroupsMatches = new HashMap<>();
+            for (SessionDetails sd : myGroups) {
+                long sessionId = sd.getSession().getsId();
+                myGroupsMatches.put(sessionId, sessionService.getNumberOfMatchesPlayedLastMonth(sessionId));
+            }
             mav.addObject("myGroups", myGroups);
             mav.addObject("pageMy", pageMy);
-            // mav.addObject("sizeMy", sizeMy);
             mav.addObject("hasNextMy", myGroups.size() >= pageSize);
+            mav.addObject("myGroupsMatches", myGroupsMatches);
 
             // JOINED GROUPS
             List<SessionDetails> joined = sessionService.getFilteredSessions(
                     null, null, null, null, uId, true, false, false, null, pageJ, pageSize);
+            Map<Long, Integer> joinedGroupsMatches = new HashMap<>();
+            for (SessionDetails sd : joined) {
+                long sessionId = sd.getSession().getsId();
+                joinedGroupsMatches.put(sessionId, sessionService.getNumberOfMatchesPlayedLastMonth(sessionId));
+            }
             mav.addObject("myJoinedGroups", joined);
             mav.addObject("pageJoined", pageJ);
-            // mav.addObject("sizeJoined", sizeJ);
             mav.addObject("hasNextJoined", joined.size() >= pageSize);
+            mav.addObject("joinedGroupsMatches", joinedGroupsMatches);
 
         } else {
             // Paginacion para anonimos
@@ -131,6 +148,14 @@ public class SessionController {
                     location, groupName, startDate, endDate,
                     null, false, false, isPrivate, sport,
                     pageNumber, pageSize);
+
+            // Initialize matchesLastMonth for anonymous users
+            Map<Long, Integer> matchesLastMonth = new HashMap<>();
+            for (SessionDetails sd : sessions) {
+                long sessionId = sd.getSession().getsId();
+                matchesLastMonth.put(sessionId, sessionService.getNumberOfMatchesPlayedLastMonth(sessionId));
+            }
+            mav.addObject("matchesLastMonth", matchesLastMonth);
         }
 
         mav.addObject("sessions", sessions);
@@ -194,23 +219,21 @@ public class SessionController {
     @RequestMapping(value = "/{sessionId}/add-people", method = RequestMethod.GET)
     public ModelAndView addPeopleToSession(@PathVariable("sessionId") final long sessionId,
             @ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser,
-            @RequestParam(required = false) String error, @RequestParam(value = "success", required = false) String success) {
-
+            @RequestParam(required = false) String error,
+            @RequestParam(value = "success", required = false) String success) {
 
         final ModelAndView mav = new ModelAndView("session/addPeople");
 
-        //estos usuarios son los amigos que tengo - los que estan en la sesion - los que ya estan invitados
-        //lo condenso en una sola lista para iterar en el jsp.
-        Set<User> usersToInvite =  userService.getFriends(Utils.getLoggedUser().getU_id());
+        // estos usuarios son los amigos que tengo - los que estan en la sesion - los
+        // que ya estan invitados
+        // lo condenso en una sola lista para iterar en el jsp.
+        Set<User> usersToInvite = userService.getFriends(Utils.getLoggedUser().getU_id());
 
         sessionService.getSesionParticipants(sessionId).forEach(usersToInvite::remove);
 
         invitationService.getInvitataionsBySessionId(sessionId).forEach(usersToInvite::remove);
 
         mav.addObject("friendsListToInvite", usersToInvite);
-
-
-
 
         mav.addObject("userInvitationForm", loggedUser);
         mav.addObject("sessionId", sessionId);
@@ -242,22 +265,20 @@ public class SessionController {
         return new ModelAndView("redirect:/session/" + sessionId + "/add-people/?success=invite.success");
     }
 
+    @RequestMapping(value = "/{sessionId}/invite/friends", method = RequestMethod.POST)
+    public ModelAndView inviteFriends(
+            @PathVariable("sessionId") long sessionId,
+            @RequestParam(value = "friendIds") List<UUID> friendIds) {
 
-@RequestMapping(value = "/{sessionId}/invite/friends", method = RequestMethod.POST)
-public ModelAndView inviteFriends(
-        @PathVariable("sessionId") long sessionId,
-        @RequestParam(value = "friendIds") List<UUID> friendIds) {
-
-    // Check if any friends were selected
-    if (friendIds == null || friendIds.isEmpty()) {
-        /// TODO aca habria que poner una alerta de error de que no hay amigos seleccionados
-        return addPeopleToSession(sessionId, new UserInvitationForm(),null , null);
+        // Check if any friends were selected
+        if (friendIds == null || friendIds.isEmpty()) {
+            /// TODO aca habria que poner una alerta de error de que no hay amigos
+            /// seleccionados
+            return addPeopleToSession(sessionId, new UserInvitationForm(), null, null);
+        }
+        invitationService.inviteFriendsToSession(sessionId, friendIds);
+        return new ModelAndView("redirect:/session/" + sessionId + "/add-people?success=invite.success.friends");
     }
-    invitationService.inviteFriendsToSession(sessionId, friendIds);
-    return new ModelAndView("redirect:/session/" + sessionId + "/add-people?success=invite.success.friends");
-}
-
-
 
     @RequestMapping(value = "/{sessionId}/join-from-email/{userId}", method = RequestMethod.GET)
     public ModelAndView joinFromEmail(@PathVariable("sessionId") final long sessionId,
