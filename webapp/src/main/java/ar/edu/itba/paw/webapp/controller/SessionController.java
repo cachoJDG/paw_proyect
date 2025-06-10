@@ -158,6 +158,17 @@ public class SessionController {
             }
             mav.addObject("matchesLastMonth", matchesLastMonth);
         }
+        // En el controlador que prepara los datos para allSessions.jsp
+        Map<Long, List<User>> sessionFriends = new HashMap<>();
+        if (loggedUser != null) {
+            for (Session session : sessions) {
+                List<User> friendsInSession = sessionService.getFriendsInSession(loggedUser.getuId(), session.getsId());
+                if (!friendsInSession.isEmpty()) {
+                    sessionFriends.put(session.getsId(), friendsInSession);
+                }
+            }
+            mav.addObject("sessionFriends", sessionFriends);
+        }
 
         mav.addObject("sessions", sessions);
         return mav;

@@ -23,10 +23,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const toggleBtn = document.getElementById('toggle-filters-btn');
     const filtersContainer = document.getElementById('filters-container');
 
+
+
     // Verificar si hay algún filtro aplicado
     const hasActiveFilters = params.get('location') || params.get('groupName') ||
         params.get('startDate') || params.get('endDate') ||
-        params.get('isPrivate') || params.get('sport');
+        params.get('isPrivate') || params.get('sport') || params.get('withFriends');
 
     if (hasActiveFilters && filtersContainer) {
         filtersContainer.style.display = 'block';

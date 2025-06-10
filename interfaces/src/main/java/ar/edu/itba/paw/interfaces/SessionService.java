@@ -58,6 +58,7 @@ public interface SessionService {
 
     void updateSession(long sessionId, String description, String location, int max_players, String groupName);
 
+    List<User> getFriendsInSession(UUID userId, long sessionId);
 
     void exitSession(UUID uuid, long sessionId);
 

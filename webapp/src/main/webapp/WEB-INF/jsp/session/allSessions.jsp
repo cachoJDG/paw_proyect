@@ -283,17 +283,20 @@
                                                                         test="${session.isPrivate && userSessions.contains(session.sId)}">
                                                                         <s:sessionCardPublic session="${session}"
                                                                             userSessions="${userSessions}"
-                                                                            matchesLastMonth="${matchesLastMonth}" />
+                                                                            matchesLastMonth="${matchesLastMonth}"
+                                                                            sessionFriends="${sessionFriends}"/>
                                                                     </c:when>
                                                                     <c:when test="${session.isPrivate}">
                                                                         <s:sessionCardPrivate session="${session}"
                                                                             userSessions="${userSessions}"
-                                                                            matchesLastMonth="${matchesLastMonth}" />
+                                                                            matchesLastMonth="${matchesLastMonth}"
+                                                                           sessionFriends="${sessionFriends}"/>
                                                                     </c:when>
                                                                     <c:otherwise>
                                                                         <s:sessionCardPublic session="${session}"
                                                                             userSessions="${userSessions}"
-                                                                            matchesLastMonth="${matchesLastMonth}" />
+                                                                            matchesLastMonth="${matchesLastMonth}"
+                                                                            sessionFriends="${sessionFriends}"/>
                                                                     </c:otherwise>
                                                                 </c:choose>
                                                             </c:forEach>
@@ -495,7 +498,8 @@
                                                                 </div>
                                                                 <s:sessionCardPublic session="${session}"
                                                                     userSessions="${userSessions}"
-                                                                    matchesLastMonth="${myGroupsMatches}" />
+                                                                    matchesLastMonth="${myGroupsMatches}"
+                                                                    sessionFriends="${sessionFriends}"/>
                                                             </c:forEach>
                                                         </div>
                                                         <c:url var="prevMyUrl" value="/session">
@@ -559,7 +563,8 @@
                                                                 </div>
                                                                 <s:sessionCardPublic session="${session}"
                                                                     userSessions="${userSessions}"
-                                                                    matchesLastMonth="${joinedGroupsMatches}" />
+                                                                    matchesLastMonth="${joinedGroupsMatches}"
+                                                                    sessionFriends="${sessionFriends}"/>
                                                             </c:forEach>
                                                         </div>
                                                         <c:url var="prevJoinedUrl" value="/session">

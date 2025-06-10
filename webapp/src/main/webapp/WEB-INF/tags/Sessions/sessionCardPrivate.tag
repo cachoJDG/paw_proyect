@@ -4,6 +4,7 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ attribute name="session" required="true" type="ar.edu.itba.paw.models.session.Session"%>
 <%@ attribute name="userSessions" required="true" type="java.util.List"%>
+<%@ attribute name="sessionFriends" required="true" type="java.util.Map"%>
 <%@ attribute name="matchesLastMonth" required="false" type="java.util.Map" %>
 <%@ taglib prefix="u" tagdir="/WEB-INF/tags/Utils" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
@@ -56,6 +57,37 @@
             </c:if>
         </div>
     </div>
+
+    <c:if test="${not empty sessionFriends[session.sId]}">
+        <div class="friend-avatars uk-margin-small-top">
+            <small class="uk-text-muted uk-margin-small-right"><spring:message code="session.friends.group"/></small>
+            <div class="uk-flex uk-flex-middle">
+                <c:forEach var="friend" items="${sessionFriends[session.sId]}" end="4">
+                    <div class="friend-avatar uk-margin-small-right"
+                         uk-tooltip="title: ${friend.firstName} ${friend.lastName}">
+                        <c:choose>
+                            <c:when test="${not empty friend.profileImg}">
+                                <img src="${pageContext.request.contextPath}/images/users/${friend.uId}"
+                                     alt="${friend.firstName}" class="uk-border-circle" width="25" height="25">
+                            </c:when>
+                            <c:otherwise>
+                                <div class="uk-inline-clip uk-border-circle uk-background-muted uk-flex uk-flex-center uk-flex-middle"
+                                     style="width: 25px; height: 25px; font-size: 0.7rem;">
+                                    <span>${fn:substring(friend.firstName, 0, 1)}${fn:substring(friend.lastName, 0, 1)}</span>
+                                </div>
+                            </c:otherwise>
+                        </c:choose>
+                    </div>
+                </c:forEach>
+                <c:if test="${fn:length(sessionFriends[session.sId]) > 5}">
+                    <div class="friend-more"
+                         uk-tooltip="title: ${fn:length(sessionFriends[session.sId]) - 5} más">
+                        <span class="uk-badge uk-badge-small">+${fn:length(sessionFriends[session.sId]) - 5}</span>
+                    </div>
+                </c:if>
+            </div>
+        </div>
+    </c:if>
 
     <div class="session-card-footer">
         <c:choose>

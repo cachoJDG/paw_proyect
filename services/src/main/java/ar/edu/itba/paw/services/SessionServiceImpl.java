@@ -276,4 +276,18 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.getNumberOfMatchesPlayedLastMonth(sessionId);
     }
 
+    //TODO NO SE SI ESTO DE RESOLVER TODO ASI EN EL SERVICIO ESTÁ BIEN... MEDIO CHANCHO
+    @Override
+    public List<User> getFriendsInSession(UUID userId, long sessionId) {
+        User user = userDao.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("USER NOT FOUND"));
+        Set<User> friends = userDao.getFriends(userId);
+        List<User> friendsInSession = new ArrayList<>();
+        for (User friend : friends) {
+            if (sessionDao.isUserJoinedInSession(friend.getuId(), sessionId)) {
+                friendsInSession.add(friend);
+            }
+        }
+        return friendsInSession;
+    }
 }
