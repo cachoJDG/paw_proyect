@@ -216,6 +216,16 @@
                                                                         </div>
                                                                     </div>
 
+                                                                    <c:if test="${loggedUser != null}">
+                                                                    <div class="uk-width-1-2@s uk-width-1-4@m">
+                                                                        <div class="uk-form-controls uk-flex uk-flex-middle" style="height: 100%;">
+                                                                            <form:checkbox path="withFriends" id="withFriends" cssClass="uk-checkbox" />
+                                                                            <form:label path="withFriends" cssClass="uk-form-label uk-margin-small-left">
+                                                                                <spring:message code="session.filters.withFriends" />
+                                                                            </form:label>
+                                                                        </div>
+                                                                    </div>
+                                                                    </c:if>
 
                                                                     <div class="uk-width-1-1 uk-margin-small-top">
                                                                         <div

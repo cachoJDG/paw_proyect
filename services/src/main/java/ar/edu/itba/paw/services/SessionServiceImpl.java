@@ -199,7 +199,7 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional(readOnly = true)
     public List<Session> getFilteredSessions(String location, String groupName, String startDate, String endDate,
-            UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, String sport, int page,
+            UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate,boolean withFriends, String sport, int page,
             int pageSize) {
 
         if (loggedUserId == null) {
@@ -210,15 +210,15 @@ public class SessionServiceImpl implements SessionService {
         int pageIndex = Math.max(page, 1) - 1;
 
         return sessionDao.getFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup,
-                myGroup, isPrivate, sport, pageIndex, pageSize);
+                myGroup, isPrivate, withFriends,sport, pageIndex, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
     public long countFilteredSessions(String location, String groupName, String startDate, String endDate,
-            UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, String sport) {
+            UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, String sport, boolean withFriends) {
         return sessionDao.countFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup,
-                sport, myGroup, isPrivate);
+                sport, myGroup, isPrivate, withFriends);
     }
 
     @Override
