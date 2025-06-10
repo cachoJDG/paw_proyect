@@ -48,7 +48,7 @@ public interface SessionService {
 
      List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId);
 
-    List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate,String sport, int page, int pageSize);
+    List<Session> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate,String sport, int page, int pageSize);
 
     long countFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate, String sport);
 

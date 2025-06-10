@@ -69,7 +69,7 @@ public class SessionController {
             throw new InvalidPageException(errorPageNumber);
         }
 
-        List<SessionDetails> sessions;
+        List<Session> sessions;
 
         String location = filterForm.getLocation();
         String groupName = filterForm.getGroupName();
@@ -100,18 +100,18 @@ public class SessionController {
                     pageNumber, pageSize);
 
             Map<Long, Integer> matchesLastMonth = new HashMap<>();
-            for (SessionDetails sd : sessions) {
-                long sessionId = sd.getSession().getsId();
+            for (Session sd : sessions) {
+                long sessionId = sd.getsId();
                 matchesLastMonth.put(sessionId, sessionService.getNumberOfMatchesPlayedLastMonth(sessionId));
             }
             mav.addObject("matchesLastMonth", matchesLastMonth);
 
             // MY GROUPS
-            List<SessionDetails> myGroups = sessionService.getFilteredSessions(
+            List<Session> myGroups = sessionService.getFilteredSessions(
                     null, null, null, null, uId, false, true, false, null, pageMy, pageSize);
             Map<Long, Integer> myGroupsMatches = new HashMap<>();
-            for (SessionDetails sd : myGroups) {
-                long sessionId = sd.getSession().getsId();
+            for (Session sd : myGroups) {
+                long sessionId = sd.getsId();
                 myGroupsMatches.put(sessionId, sessionService.getNumberOfMatchesPlayedLastMonth(sessionId));
             }
             mav.addObject("myGroups", myGroups);
@@ -120,11 +120,11 @@ public class SessionController {
             mav.addObject("myGroupsMatches", myGroupsMatches);
 
             // JOINED GROUPS
-            List<SessionDetails> joined = sessionService.getFilteredSessions(
+            List<Session> joined = sessionService.getFilteredSessions(
                     null, null, null, null, uId, true, false, false, null, pageJ, pageSize);
             Map<Long, Integer> joinedGroupsMatches = new HashMap<>();
-            for (SessionDetails sd : joined) {
-                long sessionId = sd.getSession().getsId();
+            for (Session sd : joined) {
+                long sessionId = sd.getsId();
                 joinedGroupsMatches.put(sessionId, sessionService.getNumberOfMatchesPlayedLastMonth(sessionId));
             }
             mav.addObject("myJoinedGroups", joined);
@@ -151,8 +151,8 @@ public class SessionController {
 
             // Initialize matchesLastMonth for anonymous users
             Map<Long, Integer> matchesLastMonth = new HashMap<>();
-            for (SessionDetails sd : sessions) {
-                long sessionId = sd.getSession().getsId();
+            for (Session sd : sessions) {
+                long sessionId = sd.getsId();
                 matchesLastMonth.put(sessionId, sessionService.getNumberOfMatchesPlayedLastMonth(sessionId));
             }
             mav.addObject("matchesLastMonth", matchesLastMonth);

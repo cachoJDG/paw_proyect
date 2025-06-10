@@ -271,7 +271,7 @@ public class SessionDaoJpa implements SessionDao {
 
     // Todo Preguntar si la paginacion con filtros seria algo asi
     @Override
-    public List<SessionDetails> getFilteredSessions(String location,
+    public List<Session> getFilteredSessions(String location,
             String groupName,
             String startDate,
             String endDate,
@@ -357,12 +357,13 @@ public class SessionDaoJpa implements SessionDao {
         sessionQ.setParameter("ids", ids);
         List<Session> sessions = sessionQ.getResultList();
 
+        return sessions;
         // 3) Mapear a DTO SessionDetails
-        return sessions.stream()
-                .map(s -> new SessionDetails(
-                        s,
-                        s.getCreator()))
-                .collect(Collectors.toList());
+//        return sessions.stream()
+//                .map(s -> new SessionDetails(
+//                        s,
+//                        s.getCreator()))
+//                .collect(Collectors.toList());
     }
 
     @Override

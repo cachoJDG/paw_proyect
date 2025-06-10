@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.RequestsService;
+import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.form.user.PasswordForm;
@@ -37,12 +38,14 @@ public class ProfileController {
     private final UserService userService;
     private final EventsService eventsService;
     private final RequestsService requestsService;
+    private final SessionService sessionService;
 
     @Autowired
-    public ProfileController(final UserService userService, EventsService eventsService, RequestsService requestsService) {
+    public ProfileController(final UserService userService, EventsService eventsService, RequestsService requestsService, SessionService sessionService) {
         this.userService = userService;
         this.eventsService = eventsService;
         this.requestsService = requestsService;
+        this.sessionService = sessionService;
     }
 
 
@@ -68,9 +71,21 @@ public class ProfileController {
         detailsForm.setLastName(user.getLastName());
         detailsForm.setLanguage(user.getuLanguage());
 
+
+
         Optional<PawAuthUser> maybeUser = Utils.getOptionalLoggedUser();
+
+
         if(maybeUser.isPresent()) {
-            mav.addObject("isProfileOwner", userService.isProfileOwner(id,maybeUser.get().getU_id()));
+            boolean isOwner = maybeUser.get().getU_id().equals(id);
+            if(!isOwner) {
+                User owner = userService.findUserById(id);
+                mav.addObject("ownerGroups", owner.getJoinedSessions());
+                mav.addObject("userSessions", sessionService.getUserSessionsIDs(maybeUser.get().getU_id()));
+                mav.addObject("pendingRequests", requestsService.getUserPendingSessionsIDs(maybeUser.get().getU_id()));
+
+            }
+            mav.addObject("isProfileOwner", isOwner);
         }
         else{
             mav.addObject("isProfileOwner", false);

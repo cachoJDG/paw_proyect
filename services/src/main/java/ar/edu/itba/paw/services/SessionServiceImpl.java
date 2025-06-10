@@ -198,7 +198,7 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate,
+    public List<Session> getFilteredSessions(String location, String groupName, String startDate, String endDate,
             UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, String sport, int page,
             int pageSize) {
 

@@ -40,7 +40,7 @@
 }
 
 /* Ajustes para el contenido de la tarjeta */
-.uk-card-body {
+.uk-card-body-card {
     padding: 15px 20px;
     overflow: auto; /* Permite scroll en caso necesario */
     flex: 1;

@@ -44,7 +44,7 @@ public interface SessionDao {
 
         Integer getNumberOfMatchesPlayedLastMonth(long sessionId);
 
-        List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate,
+        List<Session> getFilteredSessions(String location, String groupName, String startDate, String endDate,
                         UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, String sport,
                         int page,
                         int pagesize);
