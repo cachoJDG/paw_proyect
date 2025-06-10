@@ -9,10 +9,8 @@ import ar.edu.itba.paw.models.profile.ProfileTennisStats;
 //import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.springframework.stereotype.Repository;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
-import javax.persistence.TypedQuery;
+
+import javax.persistence.*;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -37,14 +35,17 @@ public class UserDaoJpa implements UserDao {
 
     @Override
     public VerifyRequestModel createVerificationRequest(UUID userId) {
-        // Eliminar solicitudes previas
+        // 1) Borro anteriores
         em.createQuery("DELETE FROM VerifyRequestModel v WHERE v.user.uId = :uid")
                 .setParameter("uid", userId)
                 .executeUpdate();
 
-        // Crear nueva entidad y persistirla
+        // 2) Creo el proxy user sin cargar sus stats
+        User userProxy = em.getReference(User.class, userId);
+
+        // 3) Persisto sólo la VerifyRequestModel
         LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(10);
-        VerifyRequestModel req = new VerifyRequestModel(em.find(User.class,userId), expiresAt);
+        VerifyRequestModel req = new VerifyRequestModel(userProxy, expiresAt);
         em.persist(req);
         return req;
     }
@@ -143,16 +144,26 @@ public class UserDaoJpa implements UserDao {
         return u != null ? u.getFirstName() : null;
     }
 
+    // Todo preguntar si esta bien esta forma de hacer las cosas
+//    @Override
+//    public boolean deleteVerificationRequest(UUID requestId) {
+//        VerifyRequestModel req = em.find(VerifyRequestModel.class, requestId);
+//        if (req == null) {
+//            return false;
+//        }
+//        em.remove(req);
+//        return true;
+//    }
 
     @Override
     public boolean deleteVerificationRequest(UUID requestId) {
-        VerifyRequestModel req = em.find(VerifyRequestModel.class, requestId);
-        if (req == null) {
-            return false;
-        }
-        em.remove(req);
-        return true;
+        int deleted = em.createQuery(
+                        "DELETE FROM VerifyRequestModel v WHERE v.requestId = :rid")
+                .setParameter("rid", requestId)
+                .executeUpdate();
+        return deleted > 0;
     }
+
 
     @Override
     public boolean verifyUser(UUID requestId) {

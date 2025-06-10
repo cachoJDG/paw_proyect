@@ -25,6 +25,7 @@ public class VerifyRequestModel {
     private LocalDateTime expirationDate;
 
     /// TODO sacar, es solo para que compile
+    @Transient
     private String expirationDateOld;
 
     @Deprecated
