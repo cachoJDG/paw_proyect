@@ -8,13 +8,13 @@ import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
 import javax.persistence.Query;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -24,8 +24,6 @@ public class SessionDaoJpa implements SessionDao {
     @PersistenceContext
     private EntityManager em;
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(SessionDaoJpa.class);
-
     @Override
     public Optional<Session> findSessionById(long sId) {
         return Optional.ofNullable(em.find(Session.class, sId));
@@ -34,25 +32,25 @@ public class SessionDaoJpa implements SessionDao {
     @Override
     public Optional<SessionDetails> findSessionDetailsById(long sId) {
         Session session = em.find(Session.class, sId);
-        if (session == null) return Optional.empty();
+        if (session == null)
+            return Optional.empty();
         User creator = session.getCreator();
         return Optional.of(new SessionDetails(session, creator));
     }
 
     @Override
     public Optional<Session> create(UUID creatorId,
-                                    String description,
-                                    String location,
-                                    Sports sport,
-                                    int maxPlayers,
-                                    String groupName,
-                                    boolean isPrivate) {
+            String description,
+            String location,
+            Sports sport,
+            int maxPlayers,
+            String groupName,
+            boolean isPrivate) {
         User creator = em.getReference(User.class, creatorId);
         LocalDate now = LocalDate.now();
         Session session = new Session(
                 sport, creator, description, location,
-                now, maxPlayers, groupName, isPrivate
-        );
+                now, maxPlayers, groupName, isPrivate);
         em.persist(session);
         return Optional.of(session);
     }
@@ -60,8 +58,7 @@ public class SessionDaoJpa implements SessionDao {
     @Override
     public List<SessionDetails> getAllSession() {
         TypedQuery<Session> q = em.createQuery(
-                "SELECT s FROM Session s", Session.class
-        );
+                "SELECT s FROM Session s", Session.class);
         return q.getResultList().stream()
                 .map(s -> new SessionDetails(s, s.getCreator()))
                 .collect(Collectors.toList());
@@ -76,7 +73,8 @@ public class SessionDaoJpa implements SessionDao {
     @Override
     public boolean joinSession(UUID userId, long sessionId) {
         Session session = em.find(Session.class, sessionId);
-        if (session == null) return false;
+        if (session == null)
+            return false;
         User user = em.getReference(User.class, userId);
         boolean added = session.getParticipants().add(user);
         return added;
@@ -85,22 +83,22 @@ public class SessionDaoJpa implements SessionDao {
     @Override
     public boolean isUserJoinedInSession(UUID userId, long sessionId) {
         Session session = em.find(Session.class, sessionId);
-        if (session == null) return false;
+        if (session == null)
+            return false;
         return session.getParticipants().stream()
                 .anyMatch(u -> u.getuId().equals(userId));
     }
 
-
-
     // todo preguntar si funaciona o no el select y porque no reconoce el uId
-//    @Override
-//    public List<Long> getUserSessionsIDs(UUID userId) {
-//        TypedQuery<Long> q = em.createQuery(
-//                "SELECT s.sId FROM Session s JOIN s.participants p WHERE p.uId = :uid", Long.class
-//        );
-//        q.setParameter("uid", userId);
-//        return q.getResultList();
-//    }
+    // @Override
+    // public List<Long> getUserSessionsIDs(UUID userId) {
+    // TypedQuery<Long> q = em.createQuery(
+    // "SELECT s.sId FROM Session s JOIN s.participants p WHERE p.uId = :uid",
+    // Long.class
+    // );
+    // q.setParameter("uid", userId);
+    // return q.getResultList();
+    // }
 
     @Override
     public List<Long> getUserSessionsIDs(UUID userId) {
@@ -117,7 +115,8 @@ public class SessionDaoJpa implements SessionDao {
     @Override
     public List<User> getSesionParticipants(long sessionId) {
         Session session = em.find(Session.class, sessionId);
-        if (session == null) return Collections.emptyList();
+        if (session == null)
+            return Collections.emptyList();
         return new ArrayList<>(session.getParticipants());
     }
 
@@ -143,8 +142,7 @@ public class SessionDaoJpa implements SessionDao {
     private <T extends SessionStats> List<T> getSessionStatsGeneric(long sessionId, Class<T> statsClass) {
         TypedQuery<T> q = em.createQuery(
                 "SELECT s FROM " + statsClass.getSimpleName() + " s WHERE s.session.sId = :sid",
-                statsClass
-        );
+                statsClass);
         q.setParameter("sid", sessionId);
         return q.getResultList();
     }
@@ -153,27 +151,26 @@ public class SessionDaoJpa implements SessionDao {
     public List<SessionStats> getSessionStats(long sessionId, Sports sport) {
         switch (sport) {
             case FOOTBALL:
-                // SessionFootballUserStats es la entidad @Entity sobre la vista sessionfootball_user_stats
+                // SessionFootballUserStats es la entidad @Entity sobre la vista
+                // sessionfootball_user_stats
                 return new ArrayList<>(getSessionStatsGeneric(sessionId, SessionFootballStats.class));
             case TENNIS:
-                // SessionTennisUserStats es la entidad @Entity sobre la vista sessiontennis_user_stats
+                // SessionTennisUserStats es la entidad @Entity sobre la vista
+                // sessiontennis_user_stats
                 return new ArrayList<>(getSessionStatsGeneric(sessionId, SessionTennisStats.class));
             default:
                 return Collections.emptyList();
         }
     }
 
-
     // Todo preguntar pasa lo mismo es una vista generica
     private <T extends SessionStats> List<UserWithSessionStats<T>> getSessionStatsWithUserGeneric(
             long sessionId,
-            Class<T> statsClass
-    ) {
+            Class<T> statsClass) {
         // 1) Traer los stats desde la vista mapeada como entidad JPA
         TypedQuery<T> q = em.createQuery(
                 "SELECT s FROM " + statsClass.getSimpleName() + " s WHERE s.session.sId = :sid",
-                statsClass
-        );
+                statsClass);
         q.setParameter("sid", sessionId);
         List<T> statsList = q.getResultList();
 
@@ -190,101 +187,105 @@ public class SessionDaoJpa implements SessionDao {
     public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport) {
         return switch (sport) {
             case FOOTBALL -> (List) getSessionStatsWithUserGeneric(sessionId, SessionFootballStats.class);
-            case TENNIS  -> (List) getSessionStatsWithUserGeneric(sessionId, SessionTennisStats.class);
+            case TENNIS -> (List) getSessionStatsWithUserGeneric(sessionId, SessionTennisStats.class);
         };
     }
-//
-//    @Override
-//    public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport) {
-//        // 1) Determinar la vista de stats
-//        String view = SportsDatabaseHelper.forSport(sport).getSessionStatTableName();
-//
-//        // 2) Hacer la consulta nativa pidiendo primero el u_id y luego las columnas de stats
-//        String sql;
-//        if (sport == Sports.FOOTBALL) {
-//            sql = """
-//          SELECT s.u_id,
-//                 s.goals,
-//                 s.assists,
-//                 s.team,
-//                 s.card_status,
-//                 s.minutes_played
-//            FROM %s s
-//           WHERE s.s_id = :sid
-//        """.formatted(view);
-//        } else {
-//            sql = """
-//          SELECT s.u_id,
-//                 s.aces,
-//                 s.double_faults,
-//                 s.set_1_games_won,
-//                 s.set_2_games_won,
-//                 s.set_3_games_won,
-//                 s.set_4_games_won,
-//                 s.set_5_games_won
-//            FROM %s s
-//           WHERE s.s_id = :sid
-//        """.formatted(view);
-//        }
-//
-//        Query q = em.createNativeQuery(sql);
-//        q.setParameter("sid", sessionId);
-//
-//        @SuppressWarnings("unchecked")
-//        List<Object[]> rows = (List<Object[]>) q.getResultList();
-//        List<UserWithSessionStats<SessionStats>> result = new ArrayList<>(rows.size());
-//
-//        // 3) Por cada fila: extraer el UUID, cargar el User y construir el SessionStats
-//        for (Object[] r : rows) {
-//            UUID uId = (UUID) r[0];
-//            User user = em.find(User.class, uId);
-//            if (user == null) continue;
-//
-//            SessionStats stats;
-//            if (sport == Sports.FOOTBALL) {
-//                int goals        = ((Number) r[1]).intValue();
-//                int assists      = ((Number) r[2]).intValue();
-//                int team         = ((Number) r[3]).intValue();
-//                String cardStatus= (String) r[4];
-//                int minutes      = ((Number) r[5]).intValue();
-//                stats = new SessionFootballStats(sessionId, uId, team, goals, assists, cardStatus, minutes);
-//            } else {
-//                int aces         = ((Number) r[1]).intValue();
-//                int df           = ((Number) r[2]).intValue();
-//                int set1         = ((Number) r[3]).intValue();
-//                int set2         = ((Number) r[4]).intValue();
-//                int set3         = ((Number) r[5]).intValue();
-//                int set4         = ((Number) r[6]).intValue();
-//                int set5         = ((Number) r[7]).intValue();
-//                stats = new SessionTennisStats(sessionId, uId, /*team*/0,
-//                        set1, set2, set3, set4, set5,
-//                        aces, df);
-//            }
-//
-//            result.add(new UserWithSessionStats<>(user, stats));
-//        }
-//
-//        return result;
-//    }
+    //
+    // @Override
+    // public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long
+    // sessionId, Sports sport) {
+    // // 1) Determinar la vista de stats
+    // String view = SportsDatabaseHelper.forSport(sport).getSessionStatTableName();
+    //
+    // // 2) Hacer la consulta nativa pidiendo primero el u_id y luego las columnas
+    // de stats
+    // String sql;
+    // if (sport == Sports.FOOTBALL) {
+    // sql = """
+    // SELECT s.u_id,
+    // s.goals,
+    // s.assists,
+    // s.team,
+    // s.card_status,
+    // s.minutes_played
+    // FROM %s s
+    // WHERE s.s_id = :sid
+    // """.formatted(view);
+    // } else {
+    // sql = """
+    // SELECT s.u_id,
+    // s.aces,
+    // s.double_faults,
+    // s.set_1_games_won,
+    // s.set_2_games_won,
+    // s.set_3_games_won,
+    // s.set_4_games_won,
+    // s.set_5_games_won
+    // FROM %s s
+    // WHERE s.s_id = :sid
+    // """.formatted(view);
+    // }
+    //
+    // Query q = em.createNativeQuery(sql);
+    // q.setParameter("sid", sessionId);
+    //
+    // @SuppressWarnings("unchecked")
+    // List<Object[]> rows = (List<Object[]>) q.getResultList();
+    // List<UserWithSessionStats<SessionStats>> result = new
+    // ArrayList<>(rows.size());
+    //
+    // // 3) Por cada fila: extraer el UUID, cargar el User y construir el
+    // SessionStats
+    // for (Object[] r : rows) {
+    // UUID uId = (UUID) r[0];
+    // User user = em.find(User.class, uId);
+    // if (user == null) continue;
+    //
+    // SessionStats stats;
+    // if (sport == Sports.FOOTBALL) {
+    // int goals = ((Number) r[1]).intValue();
+    // int assists = ((Number) r[2]).intValue();
+    // int team = ((Number) r[3]).intValue();
+    // String cardStatus= (String) r[4];
+    // int minutes = ((Number) r[5]).intValue();
+    // stats = new SessionFootballStats(sessionId, uId, team, goals, assists,
+    // cardStatus, minutes);
+    // } else {
+    // int aces = ((Number) r[1]).intValue();
+    // int df = ((Number) r[2]).intValue();
+    // int set1 = ((Number) r[3]).intValue();
+    // int set2 = ((Number) r[4]).intValue();
+    // int set3 = ((Number) r[5]).intValue();
+    // int set4 = ((Number) r[6]).intValue();
+    // int set5 = ((Number) r[7]).intValue();
+    // stats = new SessionTennisStats(sessionId, uId, /*team*/0,
+    // set1, set2, set3, set4, set5,
+    // aces, df);
+    // }
+    //
+    // result.add(new UserWithSessionStats<>(user, stats));
+    // }
+    //
+    // return result;
+    // }
 
     // Todo Preguntar si la paginacion con filtros seria algo asi
     @Override
     public List<SessionDetails> getFilteredSessions(String location,
-                                                    String groupName,
-                                                    String startDate,
-                                                    String endDate,
-                                                    UUID loggedUserId,
-                                                    boolean joinedGroup,
-                                                    boolean myGroup,
-                                                    boolean isPrivate,
-                                                    String sport,
-                                                    int page,
-                                                    int pageSize) {
+            String groupName,
+            String startDate,
+            String endDate,
+            UUID loggedUserId,
+            boolean joinedGroup,
+            boolean myGroup,
+            boolean isPrivate,
+            String sport,
+            int page,
+            int pageSize) {
         // 1) Construir SQL nativo para obtener sólo los IDs paginados
         StringBuilder idSql = new StringBuilder(
                 "SELECT DISTINCT ss.s_id, ss.group_name " +
-                        "FROM sport_session ss "
-        );
+                        "FROM sport_session ss ");
         if (startDate != null || endDate != null) {
             idSql.append("LEFT JOIN event_sport es ON ss.s_id = es.s_id ");
         }
@@ -340,22 +341,19 @@ public class SessionDaoJpa implements SessionDao {
             idQuery.setParameter(i + 1, params.get(i));
         }
 
-
         @SuppressWarnings("unchecked")
         List<Object[]> rawResults = idQuery.getResultList();
         if (rawResults.isEmpty()) {
             return Collections.emptyList();
         }
 
-// 2) Extract session IDs (first column) from results
+        // 2) Extract session IDs (first column) from results
         List<Long> ids = rawResults.stream()
-                .map(row -> ((Number)row[0]).longValue())
+                .map(row -> ((Number) row[0]).longValue())
                 .collect(Collectors.toList());
 
-
         TypedQuery<Session> sessionQ = em.createQuery(
-                "FROM Session s WHERE s.sId IN :ids ORDER BY s.groupName", Session.class
-        );
+                "FROM Session s WHERE s.sId IN :ids ORDER BY s.groupName", Session.class);
         sessionQ.setParameter("ids", ids);
         List<Session> sessions = sessionQ.getResultList();
 
@@ -363,11 +361,9 @@ public class SessionDaoJpa implements SessionDao {
         return sessions.stream()
                 .map(s -> new SessionDetails(
                         s,
-                        s.getCreator()
-                ))
+                        s.getCreator()))
                 .collect(Collectors.toList());
     }
-
 
     @Override
     public void deleteSession(long sessionId) {
@@ -389,10 +385,10 @@ public class SessionDaoJpa implements SessionDao {
 
     @Override
     public void updateSession(long sessionId,
-                              String description,
-                              String location,
-                              int maxPlayers,
-                              String groupName) {
+            String description,
+            String location,
+            int maxPlayers,
+            String groupName) {
         Session session = em.find(Session.class, sessionId);
         if (session != null) {
             session.setDescription(description);
@@ -402,33 +398,65 @@ public class SessionDaoJpa implements SessionDao {
         }
     }
 
-    // Todo preguntar como hago para sacar la cuenta de las filtradas, mirar la query normal
-    //TODO usar native query para contar los resultados
+    // Todo preguntar como hago para sacar la cuenta de las filtradas, mirar la
+    // query normal
+    // TODO usar native query para contar los resultados
     @Override
     public int countFilteredSessions(String location,
-                                     String groupName,
-                                     String startDate,
-                                     String endDate,
-                                     UUID loggedUserId,
-                                     boolean joinedGroup,
-                                     String sport,
-                                     boolean myGroup,
-                                     boolean isPrivate) {
+            String groupName,
+            String startDate,
+            String endDate,
+            UUID loggedUserId,
+            boolean joinedGroup,
+            String sport,
+            boolean myGroup,
+            boolean isPrivate) {
         StringBuilder jpql = new StringBuilder("SELECT COUNT(DISTINCT s) FROM Session s");
         jpql.append(" LEFT JOIN s.participants p");
         List<String> where = new ArrayList<>();
         Map<String, Object> params = new HashMap<>();
-        if (location != null && !location.isEmpty()) { where.add("s.location = :loc"); params.put("loc", Location.fromDisplayName(location).getDisplayName()); }
-        if (groupName != null) { where.add("LOWER(s.groupName) LIKE :gn"); params.put("gn", "%" + groupName.toLowerCase() + "%"); }
-        if (loggedUserId != null && myGroup) { where.add("s.creator.uId = :uid"); params.put("uid", loggedUserId); }
-        if (loggedUserId != null && joinedGroup) { where.add("p.uId = :uid"); params.put("uid", loggedUserId); }
-        if (sport != null && !sport.isEmpty())       { where.add("s.sport = :sp"); params.put("sp", Sports.valueOf(sport)); }
-        if (isPrivate)           { where.add("s.isPrivate = true"); }
+        if (location != null && !location.isEmpty()) {
+            where.add("s.location = :loc");
+            params.put("loc", Location.fromDisplayName(location).getDisplayName());
+        }
+        if (groupName != null) {
+            where.add("LOWER(s.groupName) LIKE :gn");
+            params.put("gn", "%" + groupName.toLowerCase() + "%");
+        }
+        if (loggedUserId != null && myGroup) {
+            where.add("s.creator.uId = :uid");
+            params.put("uid", loggedUserId);
+        }
+        if (loggedUserId != null && joinedGroup) {
+            where.add("p.uId = :uid");
+            params.put("uid", loggedUserId);
+        }
+        if (sport != null && !sport.isEmpty()) {
+            where.add("s.sport = :sp");
+            params.put("sp", Sports.valueOf(sport));
+        }
+        if (isPrivate) {
+            where.add("s.isPrivate = true");
+        }
         if (!where.isEmpty()) {
             jpql.append(" WHERE ").append(String.join(" AND ", where));
         }
         TypedQuery<Long> q = em.createQuery(jpql.toString(), Long.class);
         params.forEach(q::setParameter);
         return q.getSingleResult().intValue();
+    }
+
+    @Override
+    public Integer getNumberOfMatchesPlayedLastMonth(long sessionId) {
+        TypedQuery<Long> query = em.createQuery(
+                "SELECT COUNT(e) FROM Events e WHERE e.session.sId = :sessionId AND " +
+                        "e.scheduledAt >= :start AND e.scheduledAt <= :end AND e.finished = true",
+                Long.class);
+        query.setParameter("sessionId", sessionId);
+        LocalDateTime start = LocalDate.now().minusMonths(1).withDayOfMonth(1).atStartOfDay();
+        LocalDateTime end = LocalDate.now().withDayOfMonth(1).atStartOfDay().minusSeconds(1);
+        query.setParameter("start", start);
+        query.setParameter("end", end);
+        return query.getSingleResult().intValue();
     }
 }

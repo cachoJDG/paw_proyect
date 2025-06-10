@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -38,6 +39,62 @@ public class InvitationServiceImpl implements InvitationService {
         this.requestsDao = requestsDao;
     }
 
+    @Override
+    @Transactional
+    public boolean inviteFriendsToSession(long sessionId, List<UUID> userIds) {
+        Session session = sessionService.findSessionById(sessionId);
+        if (session == null) {
+            throw new SessionNotFoundException("Session not found with id: " + sessionId);
+        }
+        /// TODO no se como estamos manejando el hecho de que
+        /// si la session tiene 1 spot libre, yo puedo invitar a 2 personas xq tecnicamente
+        /// no esta llena, pero no se puede aceptar a 2 personas o no se que pasaria
+        if (isSessionFull(session)) {
+            throw new SessionFullException("The session is already full");
+        }
+        for (UUID userId : userIds) {
+            User user = userService.findUserById(userId);
+            if (user == null || user.isGuest()) {
+                throw new UserNotFoundException("User not found with id: " + userId);
+            }
+            if (!sessionService.isUserJoinedInSession(user.getuId(), sessionId)) {
+                createInvitationAndSendMail(sessionId,user,session.getGroupName(),session.getCreator().getMail(),session.getSport().toString(),
+                        session.getLocation(), session.getMaxPlayers());
+            }
+        }
+        return true;
+    }
+    private boolean isSessionFull(Session session) {
+        return session.getCurrentPlayers() >= session.getMaxPlayers();
+    }
+
+
+    private void createGuestUserAndAddToSession(String email, long sessionId, String groupName, String sessionCreatorEmail) {
+        User newUser = userService.createInvitedUser(email);
+        boolean added = sessionService.joinSessionByEmail(email, sessionId);
+        if (added) {
+            LOGGER.info("User {} added to session: {}", newUser.getuId(), sessionId);
+            UUID userId = newUser.getuId();
+            String userLanguage = userService.getLanguage(userId);
+            sendInvitationEmailToNewUser(email, sessionCreatorEmail, groupName, userId, sessionId, userLanguage);
+
+        } else {
+            LOGGER.warn("Could not add user: {} to the session: {}", newUser.getuId(), sessionId);
+        }
+    }
+
+    private void addGuestToSession(User u, long sessionId, String groupName, String sessionCreatorEmail) {
+
+        boolean added = sessionService.joinSessionByEmail(u.getMail(), sessionId);
+        if (added) {
+            LOGGER.info("Guest {} added to session: {}", u.getuId(), sessionId);
+            UUID userId = u.getuId();
+            String userLanguage = userService.getLanguage(userId);
+            sendInvitationEmailToNewUser(u.getMail(), sessionCreatorEmail, groupName, userId, sessionId, userLanguage);
+        } else {
+            LOGGER.warn("Couldn't add guest: {} to session: {}", u.getuId(), sessionId);
+        }
+    }
 
     @Override
     @Transactional
@@ -46,8 +103,7 @@ public class InvitationServiceImpl implements InvitationService {
         Session s = sessionService.findSessionById(sessionId);
 
         int maxPlayers = s.getMaxPlayers();
-        int currentPlayers = s.getCurrentPlayers();
-        if (currentPlayers >= maxPlayers) {
+        if(isSessionFull(s)) {
             throw new SessionFullException("The Session is already full");
         }
 
@@ -61,52 +117,41 @@ public class InvitationServiceImpl implements InvitationService {
         Optional<User> maybeUser = userService.findByUsernameOptional(email);
         // 2) Usuario NO existe → lo creamos como guest
         if (maybeUser.isEmpty()) {
-            User newUser = userService.createInvitedUser(email);
-            boolean added = sessionService.joinSessionByEmail(email, sessionId);
-            if (added) {
-                LOGGER.info("User {} added to session: {}", newUser.getuId(), sessionId);
-                UUID userId = newUser.getuId();
-                String userLanguage = userService.getLanguage(userId);
-                sendInvitationEmailToNewUser(email, sessionCreatorEmail, groupName, userId, sessionId, userLanguage);
-                return;
-            } else {
-                LOGGER.warn("Could not add user: {} to the session: {}", newUser.getuId(), sessionId);
-            }
+            createGuestUserAndAddToSession(email, sessionId, groupName, sessionCreatorEmail);
+            return;
         }
 
         User user = maybeUser.orElseThrow(() -> new UserNotFoundException("USER NOT FOUND" + email));
 
-        // 3) Usuario existe y es guest → lo unimos, enviamos mismo mail de "nuevo"
-        if (user.isGuest()) {
-            boolean added = sessionService.joinSessionByEmail(email, sessionId);
-            if (added) {
-                LOGGER.info("Guest {} added to session: {}", user.getuId(), sessionId);
-                UUID userId = user.getuId();
-                String userLanguage = userService.getLanguage(userId);
-                sendInvitationEmailToNewUser(email, sessionCreatorEmail, groupName, userId, sessionId, userLanguage);
-            } else {
-                LOGGER.warn("Couldn't add guest: {} to session: {}", user.getuId(), sessionId);
-            }
-            return;
-        }
-
         if (sessionService.isUserJoinedInSession(user.getuId(), sessionId)) {
             throw new UserAlreadyInSessionException("This user is already in your group");
         }
-        createInvitation(sessionId,user.getuId());
+        // 3) Usuario existe y es guest → lo unimos, enviamos mismo mail de "nuevo"
+        if (user.isGuest()) {
+            addGuestToSession(user, sessionId, groupName, sessionCreatorEmail);
+            return;
+        }
+
+        if(getInvitataionsBySessionId(sessionId).contains(user)) {
+            throw new AlreadySentSessionInvitationException("Already sent an invitation to this user");
+        }
 
         // 4) Usuario existe y es esta registrado → lo unimos, enviamos mail de
         // "existentUser"
-        String userLanguage = userService.getLanguage(user.getuId());
-        UUID userId = user.getuId();
-        sendInvitationEmailToExistingUser(email, sessionCreatorEmail, groupName, sport, location, maxPlayers, sessionId, userId, userLanguage);
+        createInvitationAndSendMail(sessionId, user, groupName, sessionCreatorEmail, sport, location, maxPlayers);
+    }
+    private void createInvitationAndSendMail(long sessionId, User u, String groupName, String sessionCreatorEmail,
+                                             String sport, String location, int maxPlayers) {
+        createInvitation(sessionId, u.getuId());
+        String userLanguage = userService.getLanguage(u.getuId());
+        sendInvitationEmailToExistingUser(u.getMail(), sessionCreatorEmail, groupName, sport,location,maxPlayers,sessionId,u.getuId(),  userLanguage);
     }
 
     private void sendInvitationEmailToNewUser(String email, String creatorEmail, String groupName, UUID userId,
                                               long sessionId, String userLanguage) {
         Locale locale = Locale.forLanguageTag(userLanguage);
         try {
-        mailService.sendNewUserInvitationEmail(email, creatorEmail, groupName, userId, sessionId, locale);
+            mailService.sendNewUserInvitationEmail(email, creatorEmail, groupName, userId, sessionId, locale);
         } catch (Exception e) {
             LOGGER.error("Failed to send invitation email to new user {}: {}. Retrying one more time.", email, e.getMessage());
             mailService.sendNewUserInvitationEmail(email, creatorEmail, groupName, userId, sessionId, locale);
@@ -143,6 +188,15 @@ public class InvitationServiceImpl implements InvitationService {
             throw new SessionRequestNotExistsException("INVITATION NOT FOUND");
         }
         sessionService.joinSession(uuid,sessionId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<User> getInvitataionsBySessionId(long sessionId) {
+        if(sessionService.findSessionById(sessionId) == null) {
+            throw new SessionNotFoundException("Session not found with id: " + sessionId);
+        }
+        return requestsDao.getSessionInvitations(sessionId);
     }
 
 }

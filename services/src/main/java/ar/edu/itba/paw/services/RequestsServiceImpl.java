@@ -165,7 +165,7 @@ public class RequestsServiceImpl implements RequestsService {
         }
 
         if (existsFriendRequestOrFriendship(sender, receiverUser.getuId())) {
-            throw new AlreadySentInvitationException(sender, receiverUser.getuId());
+            throw new AlreadySentFriendRequestException(sender, receiverUser.getuId());
         }
 
         String senderMail = senderUser.getMail();
@@ -235,7 +235,7 @@ public class RequestsServiceImpl implements RequestsService {
         Locale locale = Locale.forLanguageTag(friend.getuLanguage());
 
         try {
-            mailService.sendFriendRequestRejectedEmail(friendMail, userMail, friendId, locale);
+            mailService.sendFriendRequestRejectedEmail(userMail, friendMail, userId, locale);
         } catch (Exception e) {
             LOGGER.error("Error sending friend request rejected email", e);
         }

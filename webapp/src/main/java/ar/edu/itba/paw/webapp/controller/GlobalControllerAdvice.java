@@ -127,7 +127,18 @@ public class GlobalControllerAdvice {
         String sessionId = pathVars.get("sessionId");
         LOGGER.warn("User already in session {}: {}", sessionId, ex.getMessage());
         return new ModelAndView(
-                "redirect:/session/" + sessionId + "/add-people?error=invite.users.error.alreadyInSession");
+                "redirect:/session/" + sessionId + "/add-people?error=invite.error.alreadyInSession");
+    }
+    @ExceptionHandler(AlreadySentSessionInvitationException.class)
+    public ModelAndView handleUserAlreadyInvitedToSession(AlreadySentSessionInvitationException ex, HttpServletRequest request) {
+        @SuppressWarnings("unchecked")
+        Map<String, String> pathVars = (Map<String, String>) request
+                .getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
+
+        String sessionId = pathVars.get("sessionId");
+        LOGGER.warn("User already Invited to session {}: {}", sessionId, ex.getMessage());
+        return new ModelAndView(
+                "redirect:/session/" + sessionId + "/add-people?error=invite.error.alreadyInvited");
     }
 
 @ExceptionHandler(InvalidEmailException.class)
@@ -165,12 +176,13 @@ public ModelAndView handleInvitationToSelf(InvitationToSelfException ex, Redirec
    return new ModelAndView("redirect:/profile/" + ex.getUserId() + "?activeMainTab=friends");
 }
 
-@ExceptionHandler(AlreadySentInvitationException.class)
-public ModelAndView handleAlreadySentInvitation(AlreadySentInvitationException ex, RedirectAttributes redirectAttributes) {
+@ExceptionHandler(AlreadySentFriendRequestException.class)
+public ModelAndView handleAlreadySentInvitation(AlreadySentFriendRequestException ex, RedirectAttributes redirectAttributes) {
     LOGGER.warn("Invitación ya enviada: usuario {} a usuario {}", ex.getSenderId(), ex.getReceiverId());
     redirectAttributes.addFlashAttribute("friendsFeedback", "AlreadySent");
     return new ModelAndView("redirect:/profile/" + ex.getSenderId() + "?activeMainTab=friends");
 }
+
 
 @ExceptionHandler(SessionNotFoundException.class)
 public ModelAndView handleSessionNotFound() {
