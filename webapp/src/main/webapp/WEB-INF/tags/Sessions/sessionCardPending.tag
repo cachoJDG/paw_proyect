@@ -3,8 +3,8 @@
 <%@ taglib uri="http://www.springframework.org/tags" prefix="spring" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ attribute name="session" required="true" type="ar.edu.itba.paw.models.session.Session"%>
-<%@ attribute name="userSessions" required="true" type="java.util.List"%>
-<%@ attribute name="matchesLastMonth" required="false" type="java.util.Map" %>
+<%@ attribute name="sessionFriends" required="true" type="java.util.Map"%>
+<%@ attribute name="matchesLastMonth" required="false" type="java.lang.Integer" %>
 <%@ taglib prefix="u" tagdir="/WEB-INF/tags/Utils" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 
@@ -42,11 +42,11 @@
                     <c:out value="${fn:length(session.location) > 30 ? fn:substring(session.location, 0, 30).concat('...') : session.location}"/>
                 </span>
       </p>
-      <c:if test="${not empty matchesLastMonth and matchesLastMonth[session.sId] ne null}">
+      <c:if test="${matchesLastMonth > 0}">
         <p class="uk-margin-small-bottom uk-flex uk-flex-middle">
           <span uk-icon="icon: calendar; ratio: 0.9" class="uk-margin-small-right location-icon"></span>
           <span class="location-text">
-            <spring:message code="session.last.month" arguments="${matchesLastMonth[session.sId]}" />
+            <spring:message code="session.last.month" arguments="${matchesLastMonth}" />
           </span>
         </p>
       </c:if>

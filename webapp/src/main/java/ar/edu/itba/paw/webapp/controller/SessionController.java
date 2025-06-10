@@ -69,7 +69,6 @@ public class SessionController {
             throw new InvalidPageException(errorPageNumber);
         }
 
-        List<Session> sessions;
 
         String location = filterForm.getLocation();
         String groupName = filterForm.getGroupName();
@@ -95,43 +94,56 @@ public class SessionController {
             mav.addObject("totalPages", totalPages);
             mav.addObject("pageSize", pageSize);
 
-            sessions = sessionService.getFilteredSessions(
-                    location, groupName, startDate, endDate,
-                    uId, joinedGroups, isMyGroups, isPrivate,withFriends, sport,
-                    pageNumber, pageSize);
+//            sessions = sessionService.getFilteredSessions(
+//                    location, groupName, startDate, endDate,
+//                    uId, joinedGroups, isMyGroups, isPrivate,withFriends, sport,
+//                    pageNumber, pageSize);
+//
 
-            Map<Long, Integer> matchesLastMonth = new HashMap<>();
-            for (Session sd : sessions) {
-                long sessionId = sd.getsId();
-                matchesLastMonth.put(sessionId, sessionService.getNumberOfMatchesPlayedLastMonth(sessionId));
-            }
-            mav.addObject("matchesLastMonth", matchesLastMonth);
+//
+//            Map<Long, List<User>> sessionFriends = new HashMap<>();
+//            for (Session session : sessions) {
+//                List<User> friendsInSession = sessionService.getFriendsInSession(loggedUser.getuId(), session.getsId());
+//                if (!friendsInSession.isEmpty()) {
+//                    sessionFriends.put(session.getsId(), friendsInSession);
+//                }
+//            }
+            Map<Session, List<User>> sessionFriends = sessionService.getFilteredSessionsWithFriends(
+                    location, groupName, startDate, endDate,
+                    uId, joinedGroups, isMyGroups, isPrivate, withFriends, sport,
+                    pageNumber, pageSize);
+            mav.addObject("sessionsWithFriends", sessionFriends);
+            mav.addObject("sessions",sessionFriends.keySet());
+
 
             // MY GROUPS
-            List<Session> myGroups = sessionService.getFilteredSessions(
-                    null, null, null, null, uId, false, true, false,false, null, pageMy, pageSize);
-            Map<Long, Integer> myGroupsMatches = new HashMap<>();
-            for (Session sd : myGroups) {
-                long sessionId = sd.getsId();
-                myGroupsMatches.put(sessionId, sessionService.getNumberOfMatchesPlayedLastMonth(sessionId));
-            }
-            mav.addObject("myGroups", myGroups);
-            mav.addObject("pageMy", pageMy);
-            mav.addObject("hasNextMy", myGroups.size() >= pageSize);
-            mav.addObject("myGroupsMatches", myGroupsMatches);
+//            List<Session> myGroups = sessionService.getFilteredSessions(
+//                    null, null, null, null, uId, false, true, false,false, null, pageMy, pageSize);
 
-            // JOINED GROUPS
-            List<Session> joined = sessionService.getFilteredSessions(
-                    null, null, null, null, uId, true, false, false, false,null, pageJ, pageSize);
-            Map<Long, Integer> joinedGroupsMatches = new HashMap<>();
-            for (Session sd : joined) {
-                long sessionId = sd.getsId();
-                joinedGroupsMatches.put(sessionId, sessionService.getNumberOfMatchesPlayedLastMonth(sessionId));
-            }
-            mav.addObject("myJoinedGroups", joined);
+            Map<Session, List<User>> mySessionsWithFriends = sessionService.getFilteredSessionsWithFriends(
+                    null, null, null, null, uId, false, true, false,false, null, pageMy, pageSize);
+
+            mav.addObject("myGroups", mySessionsWithFriends.keySet());
+            mav.addObject("myGroupsWithFriends", mySessionsWithFriends);
+            mav.addObject("pageMy", pageMy);
+            mav.addObject("hasNextMy", mySessionsWithFriends.size() >= pageSize);
+
+
+
+
+//            // JOINED GROUPS
+//            List<Session> joined = sessionService.getFilteredSessions(
+//                    null, null, null, null, uId, true, false, false, false,null, pageJ, pageSize);
+
+            Map<Session, List<User>> joinedSessionsWithFriends = sessionService.getFilteredSessionsWithFriends(null, null, null, null, uId, true, false, false, false,null, pageJ, pageSize);
+
+            mav.addObject("myJoinedGroups", joinedSessionsWithFriends.keySet());
+            mav.addObject("myJoinedGroupsWithFriends", joinedSessionsWithFriends);
             mav.addObject("pageJoined", pageJ);
-            mav.addObject("hasNextJoined", joined.size() >= pageSize);
-            mav.addObject("joinedGroupsMatches", joinedGroupsMatches);
+            mav.addObject("hasNextJoined", joinedSessionsWithFriends.size() >= pageSize);
+
+
+
 
         } else {
             // Paginacion para anonimos
@@ -145,32 +157,17 @@ public class SessionController {
             // Lo necesario para anonimos
             mav.addObject("userSessions", Collections.emptyList());
             mav.addObject("loggedUser", null);
-            sessions = sessionService.getFilteredSessions(
+            List<Session>sessions = sessionService.getFilteredSessions(
                     location, groupName, startDate, endDate,
                     null, false, false, isPrivate, withFriends,sport,
                     pageNumber, pageSize);
 
             // Initialize matchesLastMonth for anonymous users
-            Map<Long, Integer> matchesLastMonth = new HashMap<>();
-            for (Session sd : sessions) {
-                long sessionId = sd.getsId();
-                matchesLastMonth.put(sessionId, sessionService.getNumberOfMatchesPlayedLastMonth(sessionId));
-            }
-            mav.addObject("matchesLastMonth", matchesLastMonth);
+            mav.addObject("sessions", sessions);
+
         }
         // En el controlador que prepara los datos para allSessions.jsp
-        Map<Long, List<User>> sessionFriends = new HashMap<>();
-        if (loggedUser != null) {
-            for (Session session : sessions) {
-                List<User> friendsInSession = sessionService.getFriendsInSession(loggedUser.getuId(), session.getsId());
-                if (!friendsInSession.isEmpty()) {
-                    sessionFriends.put(session.getsId(), friendsInSession);
-                }
-            }
-            mav.addObject("sessionFriends", sessionFriends);
-        }
 
-        mav.addObject("sessions", sessions);
         return mav;
     }
 

@@ -811,13 +811,13 @@
                                         <c:when
                                                 test="${group.isPrivate && userSessions.contains(group.sId)}">
                                             <s:sessionCardPublic session="${group}"
-                                                                 userSessions="${userSessions}"/>
+                                                                 userSessions="${userSessions}" sessionFriends=""/>
                                         </c:when>
                                         <c:when test="${group.isPrivate}">
-                                            <s:sessionCardPrivate session="${group}" userSessions="${userSessions}" />
+                                            <s:sessionCardPrivate session="${group}" userSessions="${userSessions}"  sessionFriends=""/>
                                         </c:when>
                                         <c:otherwise>
-                                            <s:sessionCardPublic session="${group}" userSessions="${userSessions}" />
+                                            <s:sessionCardPublic session="${group}" userSessions="${userSessions}"  sessionFriends=""/>
                                         </c:otherwise>
                                     </c:choose>
                                 </div>

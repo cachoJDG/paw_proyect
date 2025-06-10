@@ -276,27 +276,27 @@
                                                                     <c:when
                                                                         test="${session.isPrivate && pendingRequests.contains(session.sId)}">
                                                                         <s:sessionCardPending session="${session}"
-                                                                            userSessions="${userSessions}"
-                                                                            matchesLastMonth="${matchesLastMonth}" />
+                                                                            matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                                              sessionFriends="${sessionsWithFriends.get(session)}"/>
                                                                     </c:when>
                                                                     <c:when
                                                                         test="${session.isPrivate && userSessions.contains(session.sId)}">
                                                                         <s:sessionCardPublic session="${session}"
                                                                             userSessions="${userSessions}"
-                                                                            matchesLastMonth="${matchesLastMonth}"
-                                                                            sessionFriends="${sessionFriends}"/>
+                                                                            matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                            sessionFriends="${sessionsWithFriends.get(session)}"/>
                                                                     </c:when>
                                                                     <c:when test="${session.isPrivate}">
                                                                         <s:sessionCardPrivate session="${session}"
                                                                             userSessions="${userSessions}"
-                                                                            matchesLastMonth="${matchesLastMonth}"
-                                                                           sessionFriends="${sessionFriends}"/>
+                                                                            matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                           sessionFriends="${sessionsWithFriends.get(session)}"/>
                                                                     </c:when>
                                                                     <c:otherwise>
                                                                         <s:sessionCardPublic session="${session}"
                                                                             userSessions="${userSessions}"
-                                                                            matchesLastMonth="${matchesLastMonth}"
-                                                                            sessionFriends="${sessionFriends}"/>
+                                                                            matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                            sessionFriends="${sessionsWithFriends.get(session)}"/>
                                                                     </c:otherwise>
                                                                 </c:choose>
                                                             </c:forEach>
@@ -498,8 +498,8 @@
                                                                 </div>
                                                                 <s:sessionCardPublic session="${session}"
                                                                     userSessions="${userSessions}"
-                                                                    matchesLastMonth="${myGroupsMatches}"
-                                                                    sessionFriends="${sessionFriends}"/>
+                                                                    matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                    sessionFriends="${myGroupsWithFriends.get(session)}"/>
                                                             </c:forEach>
                                                         </div>
                                                         <c:url var="prevMyUrl" value="/session">
@@ -563,8 +563,8 @@
                                                                 </div>
                                                                 <s:sessionCardPublic session="${session}"
                                                                     userSessions="${userSessions}"
-                                                                    matchesLastMonth="${joinedGroupsMatches}"
-                                                                    sessionFriends="${sessionFriends}"/>
+                                                                    matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                    sessionFriends="${myJoinedGroupsWithFriends.get(session)}"/>
                                                             </c:forEach>
                                                         </div>
                                                         <c:url var="prevJoinedUrl" value="/session">

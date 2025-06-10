@@ -471,17 +471,17 @@ public class SessionDaoJpa implements SessionDao {
         return q.getSingleResult().intValue();
     }
 
-    @Override
-    public Integer getNumberOfMatchesPlayedLastMonth(long sessionId) {
-        TypedQuery<Long> query = em.createQuery(
-                "SELECT COUNT(e) FROM Events e WHERE e.session.sId = :sessionId AND " +
-                        "e.scheduledAt >= :start AND e.scheduledAt <= :end AND e.finished = true",
-                Long.class);
-        query.setParameter("sessionId", sessionId);
-        LocalDateTime start = LocalDate.now().minusMonths(1).withDayOfMonth(1).atStartOfDay();
-        LocalDateTime end = LocalDate.now().withDayOfMonth(1).atStartOfDay().minusSeconds(1);
-        query.setParameter("start", start);
-        query.setParameter("end", end);
-        return query.getSingleResult().intValue();
-    }
+//    @Override
+//    public Integer getNumberOfMatchesPlayedLastMonth(long sessionId) {
+//        TypedQuery<Long> query = em.createQuery(
+//                "SELECT COUNT(e) FROM Events e WHERE e.session.sId = :sessionId AND " +
+//                        "e.scheduledAt >= :start AND e.scheduledAt <= :end AND e.finished = true",
+//                Long.class);
+//        query.setParameter("sessionId", sessionId);
+//        LocalDateTime start = LocalDate.now().minusMonths(1).withDayOfMonth(1).atStartOfDay();
+//        LocalDateTime end = LocalDate.now().withDayOfMonth(1).atStartOfDay().minusSeconds(1);
+//        query.setParameter("start", start);
+//        query.setParameter("end", end);
+//        return query.getSingleResult().intValue();
+//    }
 }

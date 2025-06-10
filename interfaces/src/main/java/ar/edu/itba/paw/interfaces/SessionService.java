@@ -7,6 +7,7 @@ import ar.edu.itba.paw.models.session.SessionStats;
 import ar.edu.itba.paw.models.session.UserWithSessionStats;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -50,7 +51,12 @@ public interface SessionService {
 
     List<Session> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate,boolean withFriends,String sport, int page, int pageSize);
 
-    long countFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate, String sport, boolean withFriends);
+
+    Map<Session,List<User>> getFilteredSessionsWithFriends(String location, String groupName, String startDate, String endDate,
+                                                           UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, String sport, int page,
+                                                           int pageSize);
+
+    long countFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, String sport, boolean withFriends);
 
     void deleteSession(long sessionId);
 

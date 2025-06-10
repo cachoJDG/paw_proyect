@@ -4,8 +4,8 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ attribute name="session" required="true" type="ar.edu.itba.paw.models.session.Session"%>
 <%@ attribute name="userSessions" required="true" type="java.util.List"%>
-<%@ attribute name="sessionFriends" required="true" type="java.util.Map"%>
-<%@ attribute name="matchesLastMonth" required="false" type="java.util.Map" %>
+<%@ attribute name="sessionFriends" required="true" type="java.util.List"%>
+<%@ attribute name="matchesLastMonth" required="false" type="java.lang.Integer" %>
 <%@ taglib prefix="u" tagdir="/WEB-INF/tags/Utils" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}" />
 
@@ -47,22 +47,22 @@
                     <c:out value="${fn:length(session.location) > 30 ? fn:substring(session.location, 0, 30).concat('...') : session.location}"/>
                 </span>
             </p>
-            <c:if test="${not empty matchesLastMonth and matchesLastMonth[session.sId] ne null}">
+            <c:if test="${matchesLastMonth > 0 }">
                 <p class="uk-margin-small-bottom uk-flex uk-flex-middle">
                     <span uk-icon="icon: calendar; ratio: 0.9" class="uk-margin-small-right location-icon"></span>
                     <span class="location-text">
-                        <spring:message code="session.last.month" arguments="${matchesLastMonth[session.sId]}" />
+                        <spring:message code="session.last.month" arguments="${matchesLastMonth}" />
                     </span>
                 </p>
             </c:if>
         </div>
     </div>
 
-    <c:if test="${not empty sessionFriends[session.sId]}">
+    <c:if test="${not empty sessionFriends}">
         <div class="friend-avatars uk-margin-small-top">
             <small class="uk-text-muted uk-margin-small-right"><spring:message code="session.friends.group"/></small>
             <div class="uk-flex uk-flex-middle">
-                <c:forEach var="friend" items="${sessionFriends[session.sId]}" end="4">
+                <c:forEach var="friend" items="${sessionFriends}" end="4">
                     <div class="friend-avatar uk-margin-small-right"
                          uk-tooltip="title: ${friend.firstName} ${friend.lastName}">
                         <c:choose>
@@ -79,10 +79,10 @@
                         </c:choose>
                     </div>
                 </c:forEach>
-                <c:if test="${fn:length(sessionFriends[session.sId]) > 5}">
+                <c:if test="${fn:length(sessionFriends) > 5}">
                     <div class="friend-more"
-                         uk-tooltip="title: ${fn:length(sessionFriends[session.sId]) - 5} más">
-                        <span class="uk-badge uk-badge-small">+${fn:length(sessionFriends[session.sId]) - 5}</span>
+                         uk-tooltip="title: ${fn:length(sessionFriends) - 5} más">
+                        <span class="uk-badge uk-badge-small">+${fn:length(sessionFriends) - 5}</span>
                     </div>
                 </c:if>
             </div>

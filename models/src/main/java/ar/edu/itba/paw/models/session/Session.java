@@ -236,6 +236,14 @@ public class Session {
         return isPrivate;
     }
 
+    /// TODO PREGUNTAR MAS GRANDE QUE UNA CASA
+    public int getNumberOfMatchesPlayedLastMonth()
+    {
+        return (int) getEvents().stream()
+                .filter(event -> event.getScheduledAt().isAfter(LocalDateTime.now().minusMonths(1)) && event.getScheduledAt().isBefore(LocalDateTime.now()))
+                .count();
+    }
+
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Session session)) return false;
