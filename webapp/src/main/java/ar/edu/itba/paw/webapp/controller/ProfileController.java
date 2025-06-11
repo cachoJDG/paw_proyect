@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.form.user.PasswordForm;
 import ar.edu.itba.paw.models.User;
@@ -20,9 +21,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
-import java.util.Locale;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Controller
 @RequestMapping("/profile")
@@ -76,13 +75,23 @@ public class ProfileController {
         Optional<PawAuthUser> maybeUser = Utils.getOptionalLoggedUser();
 
 
+
+        /// TODO PREGUNTAR aca tengo el problema de que quiero las sesiones que esta unido el owner
+        /// pero quiero buscar cuales de MIS amigos estan en esas sesiones.
         if(maybeUser.isPresent()) {
             boolean isOwner = maybeUser.get().getU_id().equals(id);
             if(!isOwner) {
-                User owner = userService.findUserById(id);
-                mav.addObject("ownerGroups", owner.getJoinedSessions());
+
+                Map<Session, List<User>> ownerSessionsWithMyFriends =
+                        sessionService.getJoinedSessionsByAUserWithCurrentUserFriends(
+                                null, null, null, null, id,
+                                maybeUser.get().getU_id(), true, false, false, false,
+                                null, pageUpcoming, pageSize);
+
+                mav.addObject("ownerSessionsWithMyFriends", ownerSessionsWithMyFriends);
+                mav.addObject("ownerGroups", ownerSessionsWithMyFriends.keySet());
                 mav.addObject("userSessions", sessionService.getUserSessionsIDs(maybeUser.get().getU_id()));
-                mav.addObject("pendingRequests", requestsService.getUserPendingSessionsIDs(maybeUser.get().getU_id()));
+                mav.addObject("pendingSessionRequests", requestsService.getUserPendingSessionsIDs(maybeUser.get().getU_id()));
 
             }
             mav.addObject("isProfileOwner", isOwner);
@@ -106,7 +115,7 @@ public class ProfileController {
                 eventsService.getUploadedEventsByUserId(id, pagePast, pageSize));
 
         mav.addObject("friendList", userService.getFriends(id));
-        mav.addObject("pendingRequests", requestsService.getFriendRequests(id));
+        mav.addObject("pendingFriendRequests", requestsService.getFriendRequests(id));
         mav.addObject("sentRequests", requestsService.getSentFriendRequests(id));
 
         mav.addObject("currentPageUpcoming", pageUpcoming);

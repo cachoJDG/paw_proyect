@@ -536,7 +536,7 @@
                 <!-- Secciones para mostrar amigos, solicitudes, etc. -->
                 <ul uk-tab class="uk-margin-medium-top">
                     <li class="uk-active"><a><spring:message code="friends.friendsList"/></a></li>
-                    <li><a><spring:message code="friends.pendingRequests"/> (${pendingRequests.size()})</a></li>
+                    <li><a><spring:message code="friends.pendingRequests"/> (${pendingFriendRequests.size()})</a></li>
                     <li><a><spring:message code="friends.sentRequests"/> (${sentRequests.size()})</a></li>
                 </ul>
 
@@ -644,7 +644,7 @@
                     <!-- Solicitudes pendientes -->
                     <li>
                         <div id="pending-requests" class="uk-margin-medium-top">
-                            <c:if test="${empty pendingRequests}">
+                            <c:if test="${empty pendingFriendRequests}">
                                 <div class="uk-alert-primary" uk-alert>
                                     <p class="uk-text-center">
                                         <span uk-icon="icon: info"></span>
@@ -652,9 +652,9 @@
                                     </p>
                                 </div>
                             </c:if>
-                            <c:if test="${not empty pendingRequests}">
+                            <c:if test="${not empty pendingFriendRequests}">
                                 <div class="uk-grid-medium uk-child-width-1-1 uk-child-width-1-2@m uk-child-width-1-3@l" uk-grid>
-                                    <c:forEach var="request" items="${pendingRequests}">
+                                    <c:forEach var="request" items="${pendingFriendRequests}">
                                         <div>
                                             <div class="uk-card uk-card-default uk-card-hover">
                                                 <div class="uk-card-body">
@@ -804,20 +804,31 @@
 
                     <c:if test="${not empty ownerGroups}">
                         <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@m uk-child-width-1-4@l" uk-grid>
-                            <c:forEach var="group" items="${ownerGroups}">
+                            <c:forEach var="session" items="${ownerGroups}">
                                 <div>
-                                        <%-- Usar el componente de tarjeta existente --%>
                                     <c:choose>
-                                        <c:when
-                                                test="${group.isPrivate && userSessions.contains(group.sId)}">
-                                            <s:sessionCardPublic session="${group}"
-                                                                 userSessions="${userSessions}" sessionFriends=""/>
+                                        <c:when test="${pendingSessionRequests.contains(session.sId)}">
+                                            <s:sessionCardPending session="${session}"
+                                                                  matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                  sessionFriends="${ownerSessionsWithMyFriends.get(session)}"/>
                                         </c:when>
-                                        <c:when test="${group.isPrivate}">
-                                            <s:sessionCardPrivate session="${group}" userSessions="${userSessions}"  sessionFriends=""/>
+                                        <c:when test="${userSessions.contains(session.sId)}">
+                                            <s:sessionCardPublic session="${session}"
+                                                                 userSessions="${userSessions}"
+                                                                 matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                 sessionFriends="${ownerSessionsWithMyFriends.get(session)}"/>
+                                        </c:when>
+                                        <c:when test="${session.isPrivate}">
+                                            <s:sessionCardPrivate session="${session}"
+                                                                  userSessions="${userSessions}"
+                                                                  matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                  sessionFriends="${ownerSessionsWithMyFriends.get(session)}"/>
                                         </c:when>
                                         <c:otherwise>
-                                            <s:sessionCardPublic session="${group}" userSessions="${userSessions}"  sessionFriends=""/>
+                                            <s:sessionCardPublic session="${session}"
+                                                                 userSessions="${userSessions}"
+                                                                 matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                 sessionFriends="${ownerSessionsWithMyFriends.get(session)}"/>
                                         </c:otherwise>
                                     </c:choose>
                                 </div>

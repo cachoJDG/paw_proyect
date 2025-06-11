@@ -34,6 +34,10 @@ public interface SessionService {
 
     boolean isUserJoinedInSession(UUID userId, long sessionId);
 
+    Map<Session, List<User>> getJoinedSessionsByAUserWithCurrentUserFriends(String location, String groupName, String startDate, String endDate, UUID aUserId,
+                                                                            UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, String sport, int page,
+                                                                            int pageSize);
+
     List<Long> getUserSessionsIDs(UUID userId);
 
     String getSessionSport(long sessionId);

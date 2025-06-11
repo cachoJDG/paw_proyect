@@ -128,6 +128,8 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.isUserJoinedInSession(userId, sessionId);
     }
 
+
+
     @Override
     @Transactional(readOnly = true)
     public List<Long> getUserSessionsIDs(UUID userId) {
@@ -223,6 +225,20 @@ public class SessionServiceImpl implements SessionService {
         List<Session> filteredSessions = getFilteredSessions(location, groupName, startDate, endDate, loggedUserId,
                 joinedGroup, myGroup, isPrivate, withFriends, sport, page, pageSize);
 
+        Map<Session, List<User>> sessionsWithFriends = new HashMap<>();
+        for (Session session : filteredSessions) {
+            List<User> friendsInSession = getFriendsInSession(loggedUserId, session.getsId());
+            sessionsWithFriends.put(session, friendsInSession);
+        }
+        return sessionsWithFriends;
+    }
+    @Transactional(readOnly = true)
+    @Override
+    public Map<Session, List<User>> getJoinedSessionsByAUserWithCurrentUserFriends(String location, String groupName, String startDate, String endDate, UUID aUserId,
+                                                                                   UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, String sport, int page,
+                                                                                   int pageSize) {
+        List<Session> filteredSessions = getFilteredSessions(location, groupName, startDate, endDate, aUserId,
+                joinedGroup, myGroup, isPrivate, withFriends, sport, page, pageSize);
         Map<Session, List<User>> sessionsWithFriends = new HashMap<>();
         for (Session session : filteredSessions) {
             List<User> friendsInSession = getFriendsInSession(loggedUserId, session.getsId());
