@@ -4,6 +4,7 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<%@ taglib prefix="s" tagdir="/WEB-INF/tags/Sessions" %>
 <html>
 <head>
     <meta charset="UTF-8">
@@ -15,6 +16,7 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Profile/profile.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Utils/global.css" />
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Layout/header.css" />
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/Sessions/sessionCard.css" />
     <link
             href="https://fonts.googleapis.com/css2?family=Russo+One&family=Orbitron:wght@500&display=swap"
             rel="stylesheet">
@@ -111,9 +113,8 @@
         <li class="${activeMainTab=='profile'?'uk-active':''}"><a><spring:message code="profile.profile"/></a></li>
         <li class="${activeMainTab=='stats'  ?'uk-active':''}"><a><spring:message code="profile.stats"/></a></li>
         <li class="${activeMainTab=='events' ?'uk-active':''}"><a><spring:message code="profile.events"/></a></li>
-        <c:if test="${isProfileOwner}">
-        <li class="${activeMainTab=='friends'?'uk-active':''}"><a><spring:message code="profile.friends"/></a></li>
-        </c:if>
+        <li class="${activeMainTab=='friends'?'uk-active':''}"> <c:if test="${isProfileOwner}"> <a><spring:message code="profile.friends"/></a></c:if></li>
+        <li class="${activeMainTab=='ownersGroup'?'uk-active':''}"> <c:if test="${!isProfileOwner}"><a><spring:message code="profile.ownersGroup"/></a></c:if></li>
     </ul>
 
     <div class="switcher-container uk-switcher">
@@ -494,6 +495,7 @@
             </div>
         </div>
 
+        <c:if test="${isProfileOwner}">
         <!-- Tabs de Friends -->
         <div>
             <c:if test="${not empty friendsFeedback}">
@@ -534,7 +536,7 @@
                 <!-- Secciones para mostrar amigos, solicitudes, etc. -->
                 <ul uk-tab class="uk-margin-medium-top">
                     <li class="uk-active"><a><spring:message code="friends.friendsList"/></a></li>
-                    <li><a><spring:message code="friends.pendingRequests"/> (${pendingRequests.size()})</a></li>
+                    <li><a><spring:message code="friends.pendingRequests"/> (${pendingFriendRequests.size()})</a></li>
                     <li><a><spring:message code="friends.sentRequests"/> (${sentRequests.size()})</a></li>
                 </ul>
 
@@ -642,7 +644,7 @@
                     <!-- Solicitudes pendientes -->
                     <li>
                         <div id="pending-requests" class="uk-margin-medium-top">
-                            <c:if test="${empty pendingRequests}">
+                            <c:if test="${empty pendingFriendRequests}">
                                 <div class="uk-alert-primary" uk-alert>
                                     <p class="uk-text-center">
                                         <span uk-icon="icon: info"></span>
@@ -650,9 +652,9 @@
                                     </p>
                                 </div>
                             </c:if>
-                            <c:if test="${not empty pendingRequests}">
+                            <c:if test="${not empty pendingFriendRequests}">
                                 <div class="uk-grid-medium uk-child-width-1-1 uk-child-width-1-2@m uk-child-width-1-3@l" uk-grid>
-                                    <c:forEach var="request" items="${pendingRequests}">
+                                    <c:forEach var="request" items="${pendingFriendRequests}">
                                         <div>
                                             <div class="uk-card uk-card-default uk-card-hover">
                                                 <div class="uk-card-body">
@@ -778,6 +780,65 @@
                 </ul>
             </div>
         </div>
+        </c:if>
+        <c:if test="${not isProfileOwner}">
+        <!-- Tab de Grupos del Usuario -->
+        <div>
+            <div class="uk-card uk-card-default uk-card-body">
+                <h3 class="uk-card-title">
+                    <spring:message code="profile.ownersGroup"/>
+                </h3>
+                <p class="uk-text-muted">
+                    <spring:message code="profile.user.groups"/>
+                </p>
+
+                <div class="uk-margin-medium-top">
+                    <c:if test="${empty ownerGroups}">
+                        <div class="uk-alert-primary" uk-alert>
+                            <p class="uk-text-center">
+                                <span uk-icon="icon: info"></span>
+                                <spring:message code="profile.noGroups"/>
+                            </p>
+                        </div>
+                    </c:if>
+
+                    <c:if test="${not empty ownerGroups}">
+                        <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@m uk-child-width-1-4@l" uk-grid>
+                            <c:forEach var="session" items="${ownerGroups}">
+                                <div>
+                                    <c:choose>
+                                        <c:when test="${pendingSessionRequests.contains(session.sId)}">
+                                            <s:sessionCardPending session="${session}"
+                                                                  matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                  sessionFriends="${ownerSessionsWithMyFriends.get(session)}"/>
+                                        </c:when>
+                                        <c:when test="${userSessions.contains(session.sId)}">
+                                            <s:sessionCardPublic session="${session}"
+                                                                 userSessions="${userSessions}"
+                                                                 matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                 sessionFriends="${ownerSessionsWithMyFriends.get(session)}"/>
+                                        </c:when>
+                                        <c:when test="${session.isPrivate}">
+                                            <s:sessionCardPrivate session="${session}"
+                                                                  userSessions="${userSessions}"
+                                                                  matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                  sessionFriends="${ownerSessionsWithMyFriends.get(session)}"/>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <s:sessionCardPublic session="${session}"
+                                                                 userSessions="${userSessions}"
+                                                                 matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                 sessionFriends="${ownerSessionsWithMyFriends.get(session)}"/>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </div>
+                            </c:forEach>
+                        </div>
+                    </c:if>
+                </div>
+            </div>
+        </div>
+        </c:if>
     </div>
 </div>
 

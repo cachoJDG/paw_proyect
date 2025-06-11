@@ -216,6 +216,16 @@
                                                                         </div>
                                                                     </div>
 
+                                                                    <c:if test="${loggedUser != null}">
+                                                                    <div class="uk-width-1-2@s uk-width-1-4@m">
+                                                                        <div class="uk-form-controls uk-flex uk-flex-middle" style="height: 100%;">
+                                                                            <form:checkbox path="withFriends" id="withFriends" cssClass="uk-checkbox" />
+                                                                            <form:label path="withFriends" cssClass="uk-form-label uk-margin-small-left">
+                                                                                <spring:message code="session.filters.withFriends" />
+                                                                            </form:label>
+                                                                        </div>
+                                                                    </div>
+                                                                    </c:if>
 
                                                                     <div class="uk-width-1-1 uk-margin-small-top">
                                                                         <div
@@ -257,33 +267,36 @@
                                                         <div class="sessions-grid">
                                                             <c:forEach var="session" items="${sessions}">
                                                                 <div hidden id="session-allgroups"
-                                                                    data-is-private="${session.session.isPrivate}"
-                                                                    data-is-joined="${userSessions.contains(session.session.sId)}"
-                                                                    data-is-sessionId="${session.session.sId}"
-                                                                    data-is-pending="${pendingRequests.contains(session.session.sId)}">
+                                                                    data-is-private="${session.isPrivate}"
+                                                                    data-is-joined="${userSessions.contains(session.sId)}"
+                                                                    data-is-sessionId="${session.sId}"
+                                                                    data-is-pending="${pendingRequests.contains(session.sId)}">
                                                                 </div>
                                                                 <c:choose>
                                                                     <c:when
-                                                                        test="${session.session.isPrivate && pendingRequests.contains(session.session.sId)}">
+                                                                        test="${session.isPrivate && pendingRequests.contains(session.sId)}">
                                                                         <s:sessionCardPending session="${session}"
-                                                                            userSessions="${userSessions}"
-                                                                            matchesLastMonth="${matchesLastMonth}" />
+                                                                            matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                                              sessionFriends="${sessionsWithFriends.get(session)}"/>
                                                                     </c:when>
                                                                     <c:when
-                                                                        test="${session.session.isPrivate && userSessions.contains(session.session.sId)}">
+                                                                        test="${session.isPrivate && userSessions.contains(session.sId)}">
                                                                         <s:sessionCardPublic session="${session}"
                                                                             userSessions="${userSessions}"
-                                                                            matchesLastMonth="${matchesLastMonth}" />
+                                                                            matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                            sessionFriends="${sessionsWithFriends.get(session)}"/>
                                                                     </c:when>
-                                                                    <c:when test="${session.session.isPrivate}">
+                                                                    <c:when test="${session.isPrivate}">
                                                                         <s:sessionCardPrivate session="${session}"
                                                                             userSessions="${userSessions}"
-                                                                            matchesLastMonth="${matchesLastMonth}" />
+                                                                            matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                           sessionFriends="${sessionsWithFriends.get(session)}"/>
                                                                     </c:when>
                                                                     <c:otherwise>
                                                                         <s:sessionCardPublic session="${session}"
                                                                             userSessions="${userSessions}"
-                                                                            matchesLastMonth="${matchesLastMonth}" />
+                                                                            matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                            sessionFriends="${sessionsWithFriends.get(session)}"/>
                                                                     </c:otherwise>
                                                                 </c:choose>
                                                             </c:forEach>
@@ -478,14 +491,15 @@
                                                         <div class="sessions-grid">
                                                             <c:forEach var="session" items="${myGroups}">
                                                                 <div hidden id="session-allgroups"
-                                                                    data-is-private="${session.session.isPrivate}"
-                                                                    data-is-joined="${userSessions.contains(session.session.sId)}"
-                                                                    data-is-sessionId="${session.session.sId}"
-                                                                    data-is-pending="${pendingRequests.contains(session.session.sId)}">
+                                                                    data-is-private="${session.isPrivate}"
+                                                                    data-is-joined="${userSessions.contains(session.sId)}"
+                                                                    data-is-sessionId="${session.sId}"
+                                                                    data-is-pending="${pendingRequests.contains(session.sId)}">
                                                                 </div>
                                                                 <s:sessionCardPublic session="${session}"
                                                                     userSessions="${userSessions}"
-                                                                    matchesLastMonth="${myGroupsMatches}" />
+                                                                    matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                    sessionFriends="${myGroupsWithFriends.get(session)}"/>
                                                             </c:forEach>
                                                         </div>
                                                         <c:url var="prevMyUrl" value="/session">
@@ -542,14 +556,15 @@
                                                         <div class="sessions-grid">
                                                             <c:forEach var="session" items="${myJoinedGroups}">
                                                                 <div hidden id="session-allgroups"
-                                                                    data-is-private="${session.session.isPrivate}"
-                                                                    data-is-joined="${userSessions.contains(session.session.sId)}"
-                                                                    data-is-sessionId="${session.session.sId}"
-                                                                    data-is-pending="${pendingRequests.contains(session.session.sId)}">
+                                                                    data-is-private="${session.isPrivate}"
+                                                                    data-is-joined="${userSessions.contains(session.sId)}"
+                                                                    data-is-sessionId="${session.sId}"
+                                                                    data-is-pending="${pendingRequests.contains(session.sId)}">
                                                                 </div>
                                                                 <s:sessionCardPublic session="${session}"
                                                                     userSessions="${userSessions}"
-                                                                    matchesLastMonth="${joinedGroupsMatches}" />
+                                                                    matchesLastMonth="${session.numberOfMatchesPlayedLastMonth}"
+                                                                    sessionFriends="${myJoinedGroupsWithFriends.get(session)}"/>
                                                             </c:forEach>
                                                         </div>
                                                         <c:url var="prevJoinedUrl" value="/session">

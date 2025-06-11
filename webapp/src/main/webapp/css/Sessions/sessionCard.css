@@ -40,7 +40,7 @@
 }
 
 /* Ajustes para el contenido de la tarjeta */
-.uk-card-body {
+.uk-card-body-card {
     padding: 15px 20px;
     overflow: auto; /* Permite scroll en caso necesario */
     flex: 1;
@@ -72,9 +72,16 @@
 .session-info {
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    overflow-wrap: break-word;
-    word-wrap: break-word;
+    max-height: 120px;  /* Altura máxima fija */
+    margin-bottom: 10px;
+    padding-right: 5px; /* Espacio para la barra de scroll */
+}
+
+.uk-card-body.uk-padding-small {
+    height: 150px;      /* Altura fija para el cuerpo */
+    overflow: hidden;   /* Oculta cualquier desbordamiento */
+    display: flex;
+    flex-direction: column;
 }
 
 /* Clase para solucionar textos muy largos sin espacios */
@@ -221,4 +228,31 @@
 .details-indicator {
     width: 100%;
     text-align: right;
+}
+
+.friend-avatars {
+    margin-top: 8px;
+    background: linear-gradient(to right, #f0f4fc, #e7edfb);
+    border-radius: 8px;
+    padding: 10px;
+    border-top: 1px solid rgba(87, 108, 168, 0.15);
+}
+
+.friend-avatar {
+    transition: transform 0.2s;
+    margin-right: 5px;
+}
+
+.friend-avatar img,
+.friend-avatar div {
+    width: 25px;
+    height: 25px;
+    border: 1px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.session-friends small {
+    display: block;
+    padding: 0 15px;
+    margin-bottom: 5px;
 }

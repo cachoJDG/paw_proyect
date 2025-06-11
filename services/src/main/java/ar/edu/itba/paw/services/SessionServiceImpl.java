@@ -19,6 +19,7 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -127,6 +128,8 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.isUserJoinedInSession(userId, sessionId);
     }
 
+
+
     @Override
     @Transactional(readOnly = true)
     public List<Long> getUserSessionsIDs(UUID userId) {
@@ -198,8 +201,8 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate,
-            UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, String sport, int page,
+    public List<Session> getFilteredSessions(String location, String groupName, String startDate, String endDate,
+            UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate,boolean withFriends, String sport, int page,
             int pageSize) {
 
         if (loggedUserId == null) {
@@ -210,15 +213,46 @@ public class SessionServiceImpl implements SessionService {
         int pageIndex = Math.max(page, 1) - 1;
 
         return sessionDao.getFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup,
-                myGroup, isPrivate, sport, pageIndex, pageSize);
+                myGroup, isPrivate, withFriends,sport, pageIndex, pageSize);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Session,List<User>> getFilteredSessionsWithFriends(String location, String groupName, String startDate, String endDate,
+                                                                  UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, String sport, int page,
+                                                                  int pageSize)
+    {
+        List<Session> filteredSessions = getFilteredSessions(location, groupName, startDate, endDate, loggedUserId,
+                joinedGroup, myGroup, isPrivate, withFriends, sport, page, pageSize);
+
+        Map<Session, List<User>> sessionsWithFriends = new HashMap<>();
+        for (Session session : filteredSessions) {
+            List<User> friendsInSession = getFriendsInSession(loggedUserId, session.getsId());
+            sessionsWithFriends.put(session, friendsInSession);
+        }
+        return sessionsWithFriends;
+    }
+    @Transactional(readOnly = true)
+    @Override
+    public Map<Session, List<User>> getJoinedSessionsByAUserWithCurrentUserFriends(String location, String groupName, String startDate, String endDate, UUID aUserId,
+                                                                                   UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, String sport, int page,
+                                                                                   int pageSize) {
+        List<Session> filteredSessions = getFilteredSessions(location, groupName, startDate, endDate, aUserId,
+                joinedGroup, myGroup, isPrivate, withFriends, sport, page, pageSize);
+        Map<Session, List<User>> sessionsWithFriends = new HashMap<>();
+        for (Session session : filteredSessions) {
+            List<User> friendsInSession = getFriendsInSession(loggedUserId, session.getsId());
+            sessionsWithFriends.put(session, friendsInSession);
+        }
+        return sessionsWithFriends;
     }
 
     @Override
     @Transactional(readOnly = true)
     public long countFilteredSessions(String location, String groupName, String startDate, String endDate,
-            UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, String sport) {
+            UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, String sport, boolean withFriends) {
         return sessionDao.countFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup,
-                sport, myGroup, isPrivate);
+                sport, myGroup, isPrivate, withFriends);
     }
 
     @Override
@@ -273,7 +307,28 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     public Integer getNumberOfMatchesPlayedLastMonth(long sessionId) {
-        return sessionDao.getNumberOfMatchesPlayedLastMonth(sessionId);
+        Session s = sessionDao.findSessionById(sessionId)
+                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
+        return (int) s.getEvents().stream()
+                .filter(event -> event.getScheduledAt().isAfter(LocalDateTime.now().minusMonths(1)))
+                .count();
     }
 
+    //TODO NO SE SI ESTO DE RESOLVER TODO ASI EN EL SERVICIO ESTÁ BIEN... MEDIO CHANCHO
+    /// TODO PREGUNTAR yo la verdad quiero saber que tan bien esta, en el servicio agarro el objeto session del dao
+    /// y de ese objeto session agarro todo el resto, xq hibernate me deja hacerlo y no tengo que volver a llamar al dao
+    /// no se que tan bien este eso o si es mejor llamar al dao de nuevo.
+    @Override
+    public List<User> getFriendsInSession(UUID userId, long sessionId) {
+        User user = userDao.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("USER NOT FOUND"));
+        Set<User> friends = userDao.getFriends(userId);
+        List<User> friendsInSession = new ArrayList<>();
+        for (User friend : friends) {
+            if (isUserJoinedInSession(friend.getuId(), sessionId)) {
+                friendsInSession.add(friend);
+            }
+        }
+        return friendsInSession;
+    }
 }

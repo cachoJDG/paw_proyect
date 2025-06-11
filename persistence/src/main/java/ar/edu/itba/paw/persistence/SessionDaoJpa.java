@@ -271,7 +271,7 @@ public class SessionDaoJpa implements SessionDao {
 
     // Todo Preguntar si la paginacion con filtros seria algo asi
     @Override
-    public List<SessionDetails> getFilteredSessions(String location,
+    public List<Session> getFilteredSessions(String location,
             String groupName,
             String startDate,
             String endDate,
@@ -279,6 +279,7 @@ public class SessionDaoJpa implements SessionDao {
             boolean joinedGroup,
             boolean myGroup,
             boolean isPrivate,
+            boolean withFriends,
             String sport,
             int page,
             int pageSize) {
@@ -292,8 +293,17 @@ public class SessionDaoJpa implements SessionDao {
         if (joinedGroup) {
             idSql.append("JOIN users_per_session ups ON ss.s_id = ups.s_id ");
         }
+        if (withFriends && loggedUserId != null) {
+            idSql.append("JOIN users_per_session ups_friends ON ss.s_id = ups_friends.s_id ");
+            idSql.append("JOIN friendships f ON ups_friends.u_id = f.friend_id AND f.user_id = ? ");
+        }
         idSql.append("WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
+
+        // Añadir el parámetro para el filtro de amigos si está activado
+        if (withFriends && loggedUserId != null) {
+            params.add(loggedUserId);
+        }
         if (location != null && !location.isEmpty()) {
             idSql.append("AND ss.location = ? ");
             params.add(location);
@@ -357,12 +367,13 @@ public class SessionDaoJpa implements SessionDao {
         sessionQ.setParameter("ids", ids);
         List<Session> sessions = sessionQ.getResultList();
 
+        return sessions;
         // 3) Mapear a DTO SessionDetails
-        return sessions.stream()
-                .map(s -> new SessionDetails(
-                        s,
-                        s.getCreator()))
-                .collect(Collectors.toList());
+//        return sessions.stream()
+//                .map(s -> new SessionDetails(
+//                        s,
+//                        s.getCreator()))
+//                .collect(Collectors.toList());
     }
 
     @Override
@@ -410,11 +421,25 @@ public class SessionDaoJpa implements SessionDao {
             boolean joinedGroup,
             String sport,
             boolean myGroup,
-            boolean isPrivate) {
+            boolean isPrivate,
+            boolean withFriends) {
+
         StringBuilder jpql = new StringBuilder("SELECT COUNT(DISTINCT s) FROM Session s");
         jpql.append(" LEFT JOIN s.participants p");
+
+        if (withFriends && loggedUserId != null) {
+            jpql.append(" JOIN s.participants friendUser");
+            jpql.append(" JOIN friendUser.friends f");
+        }
+
         List<String> where = new ArrayList<>();
         Map<String, Object> params = new HashMap<>();
+
+        if (withFriends && loggedUserId != null) {
+            where.add("f.uId = :userId");
+            params.put("userId", loggedUserId);
+        }
+
         if (location != null && !location.isEmpty()) {
             where.add("s.location = :loc");
             params.put("loc", Location.fromDisplayName(location).getDisplayName());
@@ -446,17 +471,17 @@ public class SessionDaoJpa implements SessionDao {
         return q.getSingleResult().intValue();
     }
 
-    @Override
-    public Integer getNumberOfMatchesPlayedLastMonth(long sessionId) {
-        TypedQuery<Long> query = em.createQuery(
-                "SELECT COUNT(e) FROM Events e WHERE e.session.sId = :sessionId AND " +
-                        "e.scheduledAt >= :start AND e.scheduledAt <= :end AND e.finished = true",
-                Long.class);
-        query.setParameter("sessionId", sessionId);
-        LocalDateTime start = LocalDate.now().minusMonths(1).withDayOfMonth(1).atStartOfDay();
-        LocalDateTime end = LocalDate.now().withDayOfMonth(1).atStartOfDay().minusSeconds(1);
-        query.setParameter("start", start);
-        query.setParameter("end", end);
-        return query.getSingleResult().intValue();
-    }
+//    @Override
+//    public Integer getNumberOfMatchesPlayedLastMonth(long sessionId) {
+//        TypedQuery<Long> query = em.createQuery(
+//                "SELECT COUNT(e) FROM Events e WHERE e.session.sId = :sessionId AND " +
+//                        "e.scheduledAt >= :start AND e.scheduledAt <= :end AND e.finished = true",
+//                Long.class);
+//        query.setParameter("sessionId", sessionId);
+//        LocalDateTime start = LocalDate.now().minusMonths(1).withDayOfMonth(1).atStartOfDay();
+//        LocalDateTime end = LocalDate.now().withDayOfMonth(1).atStartOfDay().minusSeconds(1);
+//        query.setParameter("start", start);
+//        query.setParameter("end", end);
+//        return query.getSingleResult().intValue();
+//    }
 }
