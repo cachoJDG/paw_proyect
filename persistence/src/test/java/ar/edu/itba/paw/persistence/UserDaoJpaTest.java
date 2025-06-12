@@ -280,6 +280,7 @@ public class UserDaoJpaTest {
     public void testUpdatePassword() {
         boolean ok = userDao.updatePassword(SEEDED_USER_ID, NEW_PASS);
         assertTrue(ok);
+        em.flush();
         String pwd = jdbc.queryForObject(
                 "SELECT password FROM user_accounts WHERE u_id = ?", String.class, SEEDED_USER_ID
         );
@@ -304,6 +305,7 @@ public class UserDaoJpaTest {
 
         boolean ok = userDao.updateUserDetails(id, NEW_PASS, FIRST, LAST);
         assertTrue(ok);
+        em.flush();
 
         String fname = jdbc.queryForObject(
                 "SELECT firstname FROM user_accounts WHERE u_id = ?", String.class, id
