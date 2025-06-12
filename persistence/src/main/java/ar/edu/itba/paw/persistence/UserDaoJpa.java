@@ -292,16 +292,23 @@ public class UserDaoJpa implements UserDao {
 
     @Override
     public List<User> getFriends(UUID id, int page, int pageSize) {
-        int currentPage = Math.max(page, 1);
+        int startIndex = (page - 1) * pageSize;
 
-        TypedQuery<User> query = em.createQuery(
-                "SELECT f FROM User u JOIN u.friends f WHERE u.uId = :userId ORDER BY f.firstName, f.lastName",
-                User.class
-        );
+        // Consulta nativa para obtener IDs de amigos paginados
+        String sql = "SELECT u.* FROM user_accounts u " +
+                "JOIN friendships f ON u.u_id = f.friend_id " +
+                "WHERE f.user_id = :userId " +
+                "LIMIT :pageSize OFFSET :startIndex";
+
+        Query query = em.createNativeQuery(sql, User.class);
         query.setParameter("userId", id);
-        query.setFirstResult((currentPage - 1) * pageSize);
-        query.setMaxResults(pageSize);
-        return query.getResultList();
+        query.setParameter("pageSize", pageSize);
+        query.setParameter("startIndex", startIndex);
+
+        @SuppressWarnings("unchecked")
+        List<User> friends = query.getResultList();
+
+        return friends;
     }
 
 }
