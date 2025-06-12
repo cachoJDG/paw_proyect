@@ -3,14 +3,6 @@ document.addEventListener('DOMContentLoaded', function () {
         UIkit.modal('#modal-password').show();
     }
 
-    const alerts = document.querySelectorAll('[uk-alert]');
-
-    alerts.forEach(function (alert) {
-        setTimeout(function () {
-            UIkit.alert(alert).close();
-        }, 3000);
-    });
-
     const editProfileBtn = document.getElementById('editProfileBtn');
     const profileFields = document.querySelectorAll('.profile-field');
     const saveChangesContainer = document.getElementById('saveChangesContainer');

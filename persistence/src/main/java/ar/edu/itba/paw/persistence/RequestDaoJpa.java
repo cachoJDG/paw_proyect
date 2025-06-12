@@ -192,15 +192,49 @@ public class RequestDaoJpa implements RequestsDao {
     }
 
     @Override
-    public Set<FriendRequest> getFriendRequests(UUID uId) {
-        User user = em.find(User.class, uId);
-        return user.getReceivedFriendRequests();
+    public List<FriendRequest> getFriendRequests(UUID uId, int page, int pageSize) {
+        // Calcular el offset basado en la página y tamaño
+        int offset = (page - 1) * pageSize;
+
+        // Consulta SQL nativa para obtener solicitudes de amistad recibidas
+        String sql = "SELECT fr.* FROM friend_requests fr " +
+                "WHERE fr.receiver_id = :receiverId " +
+                "LIMIT :pageSize OFFSET :offset";
+
+        // Crear la consulta nativa mapeando los resultados a la entidad FriendRequest
+        Query query = em.createNativeQuery(sql, FriendRequest.class);
+        query.setParameter("receiverId", uId);
+        query.setParameter("pageSize", pageSize);
+        query.setParameter("offset", offset);
+
+        // Ejecutar la consulta y obtener los resultados
+        @SuppressWarnings("unchecked")
+        List<FriendRequest> requests = query.getResultList();
+
+        return requests;
     }
 
     @Override
-    public Set<FriendRequest> getSentFriendRequests(UUID uId) {
-        User user = em.find(User.class, uId);
-        return user.getSentFriendRequests();
+    public List<FriendRequest> getSentFriendRequests(UUID uId, int page, int pageSize) {
+        // Calcular el offset para la paginación
+        int offset = (page - 1) * pageSize;
+
+        // Consulta SQL nativa para obtener las solicitudes de amistad enviadas
+        String sql = "SELECT fr.* FROM friend_requests fr " +
+                "WHERE fr.sender_id = :senderId " +
+                "LIMIT :pageSize OFFSET :offset";
+
+        // Crear y configurar la consulta nativa
+        Query query = em.createNativeQuery(sql, FriendRequest.class);
+        query.setParameter("senderId", uId);
+        query.setParameter("pageSize", pageSize);
+        query.setParameter("offset", offset);
+
+        // Ejecutar la consulta
+        @SuppressWarnings("unchecked")
+        List<FriendRequest> requests = query.getResultList();
+
+        return requests;
     }
 
 

@@ -288,10 +288,27 @@ public class UserDaoJpa implements UserDao {
         return q.getResultList();
     }
 
+    /* Acá comienza la magia de la paginación de SALINI */
+
     @Override
-    public Set<User> getFriends(UUID id) {
-        User user = em.find(User.class, id);
-        return user.getFriends();
+    public List<User> getFriends(UUID id, int page, int pageSize) {
+        int startIndex = (page - 1) * pageSize;
+
+        // Consulta nativa para obtener IDs de amigos paginados
+        String sql = "SELECT u.* FROM user_accounts u " +
+                "JOIN friendships f ON u.u_id = f.friend_id " +
+                "WHERE f.user_id = :userId " +
+                "LIMIT :pageSize OFFSET :startIndex";
+
+        Query query = em.createNativeQuery(sql, User.class);
+        query.setParameter("userId", id);
+        query.setParameter("pageSize", pageSize);
+        query.setParameter("startIndex", startIndex);
+
+        @SuppressWarnings("unchecked")
+        List<User> friends = query.getResultList();
+
+        return friends;
     }
 
 }

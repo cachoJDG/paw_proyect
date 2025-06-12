@@ -27,9 +27,9 @@ public interface RequestsDao {
 
     void sendFriendRequest(UUID sender, UUID receiver);
 
-    Set<FriendRequest> getFriendRequests(UUID uId);
+    List<FriendRequest> getFriendRequests(UUID uId, int page, int pageSize);
 
-    Set<FriendRequest> getSentFriendRequests(UUID uId);
+    List<FriendRequest> getSentFriendRequests(UUID uId, int page, int pageSize);
 
     void cancelFriendRequest(UUID userId, UUID friendId);
 

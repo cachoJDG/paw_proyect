@@ -388,9 +388,9 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
-    public Set<User> getFriends(UUID id) {
+    public List<User> getFriends(UUID id, int page, int pageSize) {
         User user = userDao.findById(id).orElseThrow(() -> new UserNotFoundException(id.toString()));
-        return userDao.getFriends(user.getuId());
+        return userDao.getFriends(user.getuId(), page, pageSize);
     }
 
     @Override
