@@ -13,8 +13,8 @@ import java.util.UUID;
 @IdClass(EventStatId.class)
 public abstract class EventStat {
 
-
-
+    @EmbeddedId
+    private EventStatId id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ev_id", insertable = false, updatable = false)
@@ -34,9 +34,14 @@ public abstract class EventStat {
     private int team;
 
     protected EventStat(Events evId, User uId, int team) {
+        this.id    = new EventStatId(event.getEvId(), user.getuId());
         this.user = uId;
         this.event = evId;
         this.team = team;
+    }
+
+    public EventStatId getId() {
+        return id;
     }
 
     EventStat() {
@@ -67,6 +72,8 @@ public abstract class EventStat {
 
     public void setUser(User user) {
         this.user = user;
+        if (id == null) id = new EventStatId();
+        id.setUserId(user.getuId());
     }
 
     public Events getEvent() {
@@ -75,6 +82,8 @@ public abstract class EventStat {
 
     public void setEvent(Events event) {
         this.event = event;
+        if (id == null) id = new EventStatId();
+        id.setEvId(event.getEvId());
     }
 
     @Override

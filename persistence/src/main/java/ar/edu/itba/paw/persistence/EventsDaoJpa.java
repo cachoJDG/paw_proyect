@@ -249,7 +249,7 @@ public class EventsDaoJpa implements EventsDao {
         for (Map.Entry<Integer, List<UUID>> entry : teams.entrySet()) {
             int team = entry.getKey();
             for (UUID player : entry.getValue()) {
-                T stat = em.find(statClass, new EventStatId(e, em.find(User.class,player)));
+                T stat = em.find(statClass, new EventStatId(e.getEvId(), em.find(User.class,player).getuId()));
                 if (stat != null) {
                     stat.setTeam(team);
                     em.persist(stat);
@@ -269,7 +269,7 @@ public class EventsDaoJpa implements EventsDao {
 
     @Override
     public void saveTennisPlayerStats(long eventId, UUID userId, Integer set1, Integer set2, Integer set3, Integer set4, Integer set5, int aces, int doubleFaults, int team) {
-        TennisEventStat tstat = em.find(TennisEventStat.class, new EventStatId(em.find(Events.class,eventId),em.find(User.class,userId)));
+        TennisEventStat tstat = em.find(TennisEventStat.class, new EventStatId(em.find(Events.class,eventId).getEvId(),em.find(User.class,userId).getuId()));
         tstat.setSet1GamesWon(set1);
         tstat.setSet2GamesWon(set2);
         tstat.setSet3GamesWon(set3);
@@ -288,7 +288,7 @@ public class EventsDaoJpa implements EventsDao {
         Events e = em.find(Events.class, eventId);
         Map<Integer, List<User>> teams = new HashMap<>();
         for (User u : e.getParticipants()) {
-            EventStat stat = em.find(EventStat.class, new EventStatId(e, u));
+            EventStat stat = em.find(EventStat.class, new EventStatId(e.getEvId(), u.getuId()));
             if (stat != null) {
                 int team = stat.getTeam();
                 teams.computeIfAbsent(team, k -> new ArrayList<>()).add(u);
@@ -304,7 +304,7 @@ public class EventsDaoJpa implements EventsDao {
         List<UserWithEventStats<? extends EventStat>> users = new ArrayList<>();
         Events e = em.find(Events.class, eventId);
         for (User u : e.getParticipants()) {
-            EventStat stat = em.find(EventStat.class, new EventStatId(e, u));
+            EventStat stat = em.find(EventStat.class, new EventStatId(e.getEvId(), u.getuId()));
             if (stat != null) {
                 users.add(new UserWithEventStats<>(u, stat));
             }
@@ -320,7 +320,7 @@ public class EventsDaoJpa implements EventsDao {
 
     @Override
     public void saveFootballPlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String cardStatus, int minutesPlayed) {
-        FootballEventStat fstat = em.find(FootballEventStat.class, new EventStatId(em.find(Events.class,eventId), em.find(User.class,userId)));
+        FootballEventStat fstat = em.find(FootballEventStat.class, new EventStatId(em.find(Events.class,eventId).getEvId(), em.find(User.class,userId).getuId()));
         fstat.setGoals(goals);
         fstat.setAssists(assists);
         fstat.setTeam(teams);
