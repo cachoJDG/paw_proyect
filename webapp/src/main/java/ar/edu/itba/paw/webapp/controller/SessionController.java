@@ -149,7 +149,7 @@ public class SessionController {
             // Paginacion para anonimos
             long totalCount = sessionService.countFilteredSessions(
                     location, groupName, startDate, endDate,
-                    /* uId */ null, /* joined */ false, /* my */ false, isPrivate, sport, withFriends);
+                    null,false,false, isPrivate, sport, withFriends);
             int totalPages = (int) Math.ceil((double) totalCount / pageSize);
 
             mav.addObject("totalPages", totalPages);

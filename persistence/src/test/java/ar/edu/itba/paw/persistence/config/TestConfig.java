@@ -20,6 +20,8 @@ import javax.persistence.EntityManagerFactory;
 
 import org.springframework.jdbc.datasource.SimpleDriverDataSource;
 
+import java.util.Properties;
+
 @ComponentScan({ "ar.edu.itba.paw.persistence" })
 @Configuration
 @EnableTransactionManagement
@@ -48,7 +50,7 @@ public class TestConfig {
 
     private DatabasePopulator databasePopulator() {
         ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
-        populator.setContinueOnError(true);
+        //populator.setContinueOnError(true);
         populator.addScript(schemaSql);
         return populator;
     }
@@ -63,6 +65,13 @@ public class TestConfig {
         HibernateJpaVendorAdapter vendor = new HibernateJpaVendorAdapter();
         vendor.setGenerateDdl(true);
         emf.setJpaVendorAdapter(vendor);
+
+        final Properties properties = new Properties();
+        properties.setProperty("hibernate.hbm2ddl.auto", "update"); //create-drop
+        properties.setProperty("hibernate.dialect", "org.hibernate.dialect.HSQLDialect");
+
+        emf.setJpaProperties(properties);
+
         return emf;
     }
 

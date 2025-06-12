@@ -1,26 +1,26 @@
 -- ----------------------------------------
 -- Limpiar vistas y tablas (en orden inverso de dependencia)
 -- ----------------------------------------
-DROP VIEW IF EXISTS sessionTennis_user_stats;
-DROP VIEW IF EXISTS sessionFootball_user_stats;
-DROP VIEW IF EXISTS user_tennis_stats;
-DROP VIEW IF EXISTS user_futbol_stats;
+DROP VIEW IF EXISTS sessionTennis_user_stats CASCADE;
+DROP VIEW IF EXISTS sessionFootball_user_stats CASCADE;
+DROP VIEW IF EXISTS user_tennis_stats CASCADE;
+DROP VIEW IF EXISTS user_futbol_stats CASCADE;
 
-DROP TABLE IF EXISTS session_invitations;
-DROP TABLE IF EXISTS session_requests;
-DROP TABLE IF EXISTS mail_verification_requests;
-DROP TABLE IF EXISTS event_tennis_stats;
-DROP TABLE IF EXISTS event_futbol_stats;
-DROP TABLE IF EXISTS event_sport;
-DROP TABLE IF EXISTS users_per_session;
-DROP TABLE IF EXISTS sport_session;
-DROP TABLE IF EXISTS images;
-DROP TABLE IF EXISTS user_accounts;
+DROP TABLE IF EXISTS session_invitations CASCADE;
+DROP TABLE IF EXISTS session_requests CASCADE;
+DROP TABLE IF EXISTS mail_verification_requests CASCADE;
+DROP TABLE IF EXISTS event_tennis_stats CASCADE;
+DROP TABLE IF EXISTS event_futbol_stats CASCADE;
+DROP TABLE IF EXISTS event_sport CASCADE;
+DROP TABLE IF EXISTS users_per_session CASCADE;
+DROP TABLE IF EXISTS sport_session CASCADE;
+DROP TABLE IF EXISTS images CASCADE;
+DROP TABLE IF EXISTS user_accounts CASCADE;
 
 -- ----------------------------------------
 -- Tabla principal de usuarios
 -- ----------------------------------------
-CREATE TABLE user_accounts (
+CREATE TABLE IF NOT EXISTS user_accounts (
                                u_id             UUID PRIMARY KEY,
                                firstname        VARCHAR(50),
                                lastname         VARCHAR(50),
@@ -35,7 +35,7 @@ CREATE TABLE user_accounts (
 -- ----------------------------------------
 -- Tabla de imágenes
 -- ----------------------------------------
-CREATE TABLE images (
+CREATE TABLE IF NOT EXISTS images (
                         image_id   INTEGER IDENTITY PRIMARY KEY,
                         content    BLOB NOT NULL,
                         uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -177,7 +177,7 @@ FROM event_futbol_stats eft
          JOIN event_sport es ON eft.ev_id=es.ev_id
 GROUP BY eft.u_id;
 
-CREATE OR REPLACE VIEW user_tennis_stats AS
+CREATE VIEW user_tennis_stats AS
 SELECT
     ets.u_id,
     SUM(
@@ -198,18 +198,18 @@ SELECT
     SUM(ets.double_faults) AS double_faults,
     COUNT(*) AS total_matches,
     SUM(
-            (COALESCE(ets.set_1_games_won,-1) > COALESCE(opp_stats.set_1_games_won,-1))::int +
-                                                                                       (COALESCE(ets.set_2_games_won,-1) > COALESCE(opp_stats.set_2_games_won,-1))::int +
-                                                                                                                                                                  (COALESCE(ets.set_3_games_won,-1) > COALESCE(opp_stats.set_3_games_won,-1))::int +
-                                                                                                                                                                                                                                             (COALESCE(ets.set_4_games_won,-1) > COALESCE(opp_stats.set_4_games_won,-1))::int +
-                                                                                                                                                                                                                                                                                                                        (COALESCE(ets.set_5_games_won,-1) > COALESCE(opp_stats.set_5_games_won,-1))::int
+            (CASE WHEN (COALESCE(ets.set_1_games_won,-1) > COALESCE(opp_stats.set_1_games_won,-1)) THEN 1 ELSE 0 END) +
+                                                                                       (CASE WHEN (COALESCE(ets.set_2_games_won,-1) > COALESCE(opp_stats.set_2_games_won,-1)) THEN 1 ELSE 0 END) +
+                                                                                                                                                                  (CASE WHEN(COALESCE(ets.set_3_games_won,-1) > COALESCE(opp_stats.set_3_games_won,-1)) THEN 1 ELSE 0 END) +
+                                                                                                                                                                                                                                             (CASE WHEN (COALESCE(ets.set_4_games_won,-1) > COALESCE(opp_stats.set_4_games_won,-1)) THEN 1 ELSE 0 END) +
+                                                                                                                                                                                                                                                                                                                        (CASE WHEN (COALESCE(ets.set_5_games_won,-1) > COALESCE(opp_stats.set_5_games_won,-1)) THEN 1 ELSE 0 END)
     ) AS total_sets_won,
     SUM(
-            (COALESCE(opp_stats.set_1_games_won,-1) > COALESCE(ets.set_1_games_won,-1))::int +
-                                                                                       (COALESCE(opp_stats.set_2_games_won,-1) > COALESCE(ets.set_2_games_won,-1))::int +
-                                                                                                                                                                  (COALESCE(opp_stats.set_3_games_won,-1) > COALESCE(ets.set_3_games_won,-1))::int +
-                                                                                                                                                                                                                                             (COALESCE(opp_stats.set_4_games_won,-1) > COALESCE(ets.set_4_games_won,-1))::int +
-                                                                                                                                                                                                                                                                                                                        (COALESCE(opp_stats.set_5_games_won,-1) > COALESCE(ets.set_5_games_won,-1))::int
+            (CASE WHEN (COALESCE(opp_stats.set_1_games_won,-1) > COALESCE(ets.set_1_games_won,-1)) THEN 1 ELSE 0 END) +
+                                                                                       (CASE WHEN (COALESCE(opp_stats.set_2_games_won,-1) > COALESCE(ets.set_2_games_won,-1)) THEN 1 ELSE 0 END) +
+                                                                                                                                                                  (CASE WHEN (COALESCE(opp_stats.set_3_games_won,-1) > COALESCE(ets.set_3_games_won,-1)) THEN 1 ELSE 0 END) +
+                                                                                                                                                                                                                                             (CASE WHEN (COALESCE(opp_stats.set_4_games_won,-1) > COALESCE(ets.set_4_games_won,-1)) THEN 1 ELSE 0 END) +
+                                                                                                                                                                                                                                                                                                                        (CASE WHEN (COALESCE(opp_stats.set_5_games_won,-1) > COALESCE(ets.set_5_games_won,-1)) THEN 1 ELSE 0 END)
     ) AS total_sets_lost,
     SUM(CASE WHEN ets.team = es.win_team AND es.win_team <> 0 THEN 1 ELSE 0 END) AS wins,
     SUM(CASE WHEN ets.team <> es.win_team AND es.win_team <> 0 THEN 1 ELSE 0 END) AS defeats,

@@ -247,6 +247,7 @@ public class UserDaoJpaTest {
     public void testRegisterGuest() {
         boolean updated = userDao.registerGuest(SEEDED_GUEST_ID, NEW_PASS);
         assertTrue(updated);
+        em.flush();
         String pwd = jdbc.queryForObject(
                 "SELECT password FROM user_accounts WHERE u_id = ?", String.class, SEEDED_GUEST_ID
         );

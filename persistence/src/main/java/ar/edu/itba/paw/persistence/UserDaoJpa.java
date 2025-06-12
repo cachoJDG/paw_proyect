@@ -61,6 +61,7 @@ public class UserDaoJpa implements UserDao {
     public Optional<User> findByEmail(String email) {
         final TypedQuery<User> q = em.createQuery("FROM User u WHERE u.mail = :mail", User.class);
         q.setParameter("mail", email);
+//        User r = em.find(User.class, email);
         return q.getResultList().stream().findFirst();
     }
 
