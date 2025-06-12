@@ -124,7 +124,6 @@ public class EventsDaoJpa implements EventsDao {
         );
         q.setParameter("ids", evIds);
         return q.getResultList();
-//        return List.of();
     }
 
     @Override

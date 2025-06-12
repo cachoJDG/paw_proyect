@@ -206,62 +206,6 @@ public class UserDaoJpa implements UserDao {
         }
     }
 
-//    // Todo preguntar porque es muy rara la forma de hacerlo
-//    @Override
-//    public Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport) {
-////        String view = SportsDatabaseHelper.forSport(sport).getProfileStatsTableName();
-//
-//        String sql;
-//        if (sport == Sports.FOOTBALL) {
-//            sql = "SELECT total_matches, win_rate, wins, defeats, goals, assists, yellow_cards, red_cards, minutes_played " +
-//                    "FROM " + "user_futbol_stats" + " WHERE u_id = :uid";
-//        } else { // TENNIS
-//            sql = "SELECT total_matches, win_rate, wins, defeats, aces, double_faults, total_games_won, total_games_lost, total_sets_won, total_sets_lost " +
-//                    "FROM " + "user_tennis_stats" + " WHERE u_id = :uid";
-//        }
-//
-//        Query q = em.createNativeQuery(sql)
-//                .setParameter("uid", id);
-//
-//        @SuppressWarnings("unchecked")
-//        List<Object[]> rows = q.getResultList();
-//        if (rows.isEmpty()) {
-//            return Optional.empty();
-//        }
-//        Object[] r = rows.get(0);
-//
-//        int idx = 0;
-//        int totalMatches = ((Number) r[idx++]).intValue();
-//        float winRate     = ((Number) r[idx++]).floatValue();
-//        int wins          = ((Number) r[idx++]).intValue();
-//        int losses        = ((Number) r[idx++]).intValue();
-//
-//        if (sport == Sports.FOOTBALL) {
-//            int goals         = ((Number) r[idx++]).intValue();
-//            int assists       = ((Number) r[idx++]).intValue();
-//            int yellowCards   = ((Number) r[idx++]).intValue();
-//            int redCards      = ((Number) r[idx++]).intValue();
-//            int minutesPlayed = ((Number) r[idx++]).intValue();
-//            ProfileFootballStats stats = new ProfileFootballStats(
-//                    totalMatches, winRate, wins, losses,
-//                    goals, assists, yellowCards, redCards, minutesPlayed
-//            );
-//            return Optional.of(stats);
-//        } else {
-//            int aces           = ((Number) r[idx++]).intValue();
-//            int doubleFaults   = ((Number) r[idx++]).intValue();
-//            int gamesWon       = ((Number) r[idx++]).intValue();
-//            int gamesLost      = ((Number) r[idx++]).intValue();
-//            int setsWon        = ((Number) r[idx++]).intValue();
-//            int setsLost       = ((Number) r[idx++]).intValue();
-//            ProfileTennisStats stats = new ProfileTennisStats(
-//                    totalMatches, winRate, wins, losses,
-//                    aces, doubleFaults, gamesWon, gamesLost, setsWon, setsLost
-//            );
-//            return Optional.of(stats);
-//        }
-//    }
-
 
     @Override
     public int getNumberOfSessionsJoined(UUID id) {
@@ -281,18 +225,6 @@ public class UserDaoJpa implements UserDao {
                     .getSingleResult();
             return count.intValue();
     }
-
-    // TODO preguntar como hacer con el e.uid y los COUNT
-//    @Override
-//    public int getNumberOfEventsJoined(UUID id) {
-//        Long tennisCount = em.createQuery("SELECT COUNT(e) FROM TennisEventStat e WHERE e.uId = :uid", Long.class)
-//                .setParameter("uid", id)
-//                .getSingleResult();
-//        Long futbolCount = em.createQuery("SELECT COUNT(e) FROM FootballEventStat e WHERE e.uid = :uid", Long.class)
-//                .setParameter("uid", id)
-//                .getSingleResult();
-//        return tennisCount.intValue() + futbolCount.intValue();
-//    }
 
     @Override
     public List<VerifyRequestModel> getAllMailRequests() {
