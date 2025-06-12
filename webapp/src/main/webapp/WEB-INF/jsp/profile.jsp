@@ -5,6 +5,7 @@
 <%@ taglib prefix="t" tagdir="/WEB-INF/tags" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ taglib prefix="s" tagdir="/WEB-INF/tags/Sessions" %>
+<%@ taglib prefix="sprinng" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <html>
 <head>
     <meta charset="UTF-8">
@@ -573,7 +574,7 @@
                                                     <c:param name="pageSize" value="${pageSize}"/>
                                                     <c:param name="activeMainTab" value="friends"/>
                                                 </c:url>
-                                                <a href="${prevFriends}" uk-pagination-previous></a>
+                                                <a href="${prevFriends}"> <span class="uk-margin-xsmall-right" uk-pagination-previous></span> <spring:message code="pagination.prev"/></a>
                                             </li>
                                             <li class="${friendList.size() lt pageSize ? 'uk-disabled':''}">
                                                 <c:url var="nextFriends" value="/profile/${user.uId}">
@@ -584,7 +585,7 @@
                                                     <c:param name="pageSize" value="${pageSize}"/>
                                                     <c:param name="activeMainTab" value="friends"/>
                                                 </c:url>
-                                                <a href="${nextFriends}" uk-pagination-next></a>
+                                                <a href="${nextFriends}" uk-pagination-next><spring:message code="pagination.next"/> <span class="uk-margin-xsmall-left"></span></a>
                                             </li>
                                         </ul>
                                     </div>
@@ -703,7 +704,7 @@
                                                 <c:param name="activeMainTab" value="friends"/>
                                                 <c:param name="activeSubTabFriends" value="pending"/>
                                             </c:url>
-                                            <a href="${prevPendingFriends}" uk-pagination-previous></a>
+                                            <a href="${prevPendingFriends}"> <span class="uk-margin-xsmall-right" uk-pagination-previous></span> <spring:message code="pagination.prev"/></a>
                                         </li>
                                         <li class="${pendingFriendRequests.size() lt pageSize ? 'uk-disabled':''}">
                                             <c:url var="nextPendingFriends" value="/profile/${user.uId}">
@@ -716,7 +717,7 @@
                                                 <c:param name="activeMainTab" value="friends"/>
                                                 <c:param name="activeSubTabFriends" value="pending"/>
                                             </c:url>
-                                            <a href="${nextPendingFriends}" uk-pagination-next></a>
+                                            <a href="${nextPendingFriends}" uk-pagination-next><spring:message code="pagination.next"/> <span class="uk-margin-xsmall-left"></span></a>
                                         </li>
                                     </ul>
                                 </div>
@@ -809,7 +810,7 @@
                                                 <c:param name="activeMainTab" value="friends"/>
                                                 <c:param name="activeSubTabFriends" value="sent"/>
                                             </c:url>
-                                            <a href="${prevSentFriends}" uk-pagination-previous></a>
+                                            <a href="${prevSentFriends}"> <span class="uk-margin-xsmall-right" uk-pagination-previous></span> <spring:message code="pagination.prev"/></a>
                                         </li>
                                         <li class="${sentRequests.size() lt pageSize ? 'uk-disabled':''}">
                                             <c:url var="nextSentFriends" value="/profile/${user.uId}">
@@ -823,7 +824,7 @@
                                                 <c:param name="activeMainTab" value="friends"/>
                                                 <c:param name="activeSubTabFriends" value="sent"/>
                                             </c:url>
-                                            <a href="${nextSentFriends}" uk-pagination-next></a>
+                                            <a href="${nextSentFriends}" uk-pagination-next> <spring:message code="pagination.next"/> <span class="uk-margin-xsmall-left"></span></a>
                                         </li>
                                     </ul>
                                 </div>
