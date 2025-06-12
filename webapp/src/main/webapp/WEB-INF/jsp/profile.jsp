@@ -553,6 +553,34 @@
                                 </div>
                             </c:if>
                             <c:if test="${not empty friendList}">
+                                <c:if test="${not empty friendList}">
+                                    <div class="uk-flex uk-flex-center uk-margin-medium-bottom">
+                                        <ul class="uk-pagination">
+                                            <li class="${currentPageFriends <= 1 ? 'uk-disabled':''}">
+                                                <c:url var="prevFriends" value="/profile/${user.uId}">
+                                                    <c:param name="pageUpcoming" value="${currentPageUpcoming}"/>
+                                                    <c:param name="pagePast" value="${currentPagePast}"/>
+                                                    <c:param name="pageUploaded" value="${currentPageUploaded}"/>
+                                                    <c:param name="pageFriends" value="${currentPageFriends-1}"/>
+                                                    <c:param name="pageSize" value="${pageSize}"/>
+                                                    <c:param name="activeMainTab" value="friends"/>
+                                                </c:url>
+                                                <a href="${prevFriends}" uk-pagination-previous></a>
+                                            </li>
+                                            <li class="${friendList.size() lt pageSize ? 'uk-disabled':''}">
+                                                <c:url var="nextFriends" value="/profile/${user.uId}">
+                                                    <c:param name="pageUpcoming" value="${currentPageUpcoming}"/>
+                                                    <c:param name="pagePast" value="${currentPagePast}"/>
+                                                    <c:param name="pageUploaded" value="${currentPageUploaded}"/>
+                                                    <c:param name="pageFriends" value="${currentPageFriends+1}"/>
+                                                    <c:param name="pageSize" value="${pageSize}"/>
+                                                    <c:param name="activeMainTab" value="friends"/>
+                                                </c:url>
+                                                <a href="${nextFriends}" uk-pagination-next></a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </c:if>
                                 <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-3@m uk-child-width-1-4@l" uk-grid>
                                     <c:forEach var="friend" items="${friendList}">
                                         <div>
