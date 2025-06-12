@@ -541,10 +541,10 @@
                         <a><spring:message code="friends.friendsList"/></a>
                     </li>
                     <li class="${activeSubTabFriends=='pending'?'uk-active':''}">
-                        <a><spring:message code="friends.pendingRequests"/> (${pendingFriendRequests.size()})</a>
+                        <a><spring:message code="friends.pendingRequests"/></a>
                     </li>
                     <li class="${activeSubTabFriends=='sent'?'uk-active':''}">
-                        <a><spring:message code="friends.sentRequests"/> (${sentRequests.size()})</a>
+                        <a><spring:message code="friends.sentRequests"/></a>
                     </li>
                 </ul>
 
@@ -795,6 +795,38 @@
                                 </div>
                             </c:if>
                             <c:if test="${not empty sentRequests}">
+                                <div class="uk-flex uk-flex-center uk-margin-medium-bottom">
+                                    <ul class="uk-pagination">
+                                        <li class="${currentPageSentFriends <= 1 ? 'uk-disabled':''}">
+                                            <c:url var="prevSentFriends" value="/profile/${user.uId}">
+                                                <c:param name="pageUpcoming" value="${currentPageUpcoming}"/>
+                                                <c:param name="pagePast" value="${currentPagePast}"/>
+                                                <c:param name="pageUploaded" value="${currentPageUploaded}"/>
+                                                <c:param name="pageFriends" value="${currentPageFriends}"/>
+                                                <c:param name="pagePendingFriends" value="${currentPagePendingFriends}"/>
+                                                <c:param name="pageSentFriends" value="${currentPageSentFriends-1}"/>
+                                                <c:param name="pageSize" value="${pageSize}"/>
+                                                <c:param name="activeMainTab" value="friends"/>
+                                                <c:param name="activeSubTabFriends" value="sent"/>
+                                            </c:url>
+                                            <a href="${prevSentFriends}" uk-pagination-previous></a>
+                                        </li>
+                                        <li class="${sentRequests.size() lt pageSize ? 'uk-disabled':''}">
+                                            <c:url var="nextSentFriends" value="/profile/${user.uId}">
+                                                <c:param name="pageUpcoming" value="${currentPageUpcoming}"/>
+                                                <c:param name="pagePast" value="${currentPagePast}"/>
+                                                <c:param name="pageUploaded" value="${currentPageUploaded}"/>
+                                                <c:param name="pageFriends" value="${currentPageFriends}"/>
+                                                <c:param name="pagePendingFriends" value="${currentPagePendingFriends}"/>
+                                                <c:param name="pageSentFriends" value="${currentPageSentFriends+1}"/>
+                                                <c:param name="pageSize" value="${pageSize}"/>
+                                                <c:param name="activeMainTab" value="friends"/>
+                                                <c:param name="activeSubTabFriends" value="sent"/>
+                                            </c:url>
+                                            <a href="${nextSentFriends}" uk-pagination-next></a>
+                                        </li>
+                                    </ul>
+                                </div>
                                 <div class="uk-grid-small uk-child-width-1-1 uk-child-width-1-2@m uk-child-width-1-3@l" uk-grid>
                                     <c:forEach var="request" items="${sentRequests}">
                                         <div>

@@ -28,9 +28,9 @@ import java.util.*;
 public class ProfileController {
 
     private static final int DEFAULT_PAGE = 1;
-    private static final int DEFAULT_PAGE_SIZE     = 7;
+    private static final int DEFAULT_PAGE_SIZE     = 8;
 
-    private static final String DEFAULT_PAGE_SIZE_PARAM = "7";
+    private static final String DEFAULT_PAGE_SIZE_PARAM = "8";
     private static final String DEFAULT_PAGE_PARAM = "1";
 
 
@@ -57,6 +57,7 @@ public class ProfileController {
             @RequestParam(value="pageUploaded",     defaultValue=DEFAULT_PAGE_PARAM) int pageUploaded,
             @RequestParam(value="pageFriends", defaultValue=DEFAULT_PAGE_PARAM) int pageFriends,
             @RequestParam(value="pagePendingFriends", defaultValue=DEFAULT_PAGE_PARAM) int pagePendingFriends,
+            @RequestParam(value="pageSentFriends", defaultValue=DEFAULT_PAGE_PARAM) int pageSentFriends,
             @RequestParam(value="pageSize",     defaultValue=DEFAULT_PAGE_SIZE_PARAM) int pageSize,
             @ModelAttribute("userDetailsForm") UserDetailsForm detailsForm,
             @ModelAttribute("passForm") PasswordForm pwdForm) {
@@ -118,13 +119,14 @@ public class ProfileController {
 
         mav.addObject("friendList", userService.getFriends(id, pageFriends, pageSize));
         mav.addObject("pendingFriendRequests", requestsService.getFriendRequests(id, pagePendingFriends, pageSize));
-        mav.addObject("sentRequests", requestsService.getSentFriendRequests(id));
+        mav.addObject("sentRequests", requestsService.getSentFriendRequests(id, pageSentFriends, pageSize));
 
         mav.addObject("currentPageUpcoming", pageUpcoming);
         mav.addObject("currentPagePast",     pagePast);
         mav.addObject("currentPageUploaded", pageUploaded);
         mav.addObject("currentPageFriends", pageFriends);
         mav.addObject("currentPagePendingFriends", pagePendingFriends);
+        mav.addObject("currentPageSentFriends", pageSentFriends);
         mav.addObject("pageSize",            pageSize);
 
         return mav;
@@ -137,7 +139,7 @@ public class ProfileController {
             BindingResult errors, RedirectAttributes redirectAttributes, @ModelAttribute ("userDetailsForm") UserDetailsForm userDetailsForm) {
 
         if (errors.hasErrors()) {
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE ,DEFAULT_PAGE_SIZE,userDetailsForm,form);
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE, DEFAULT_PAGE ,DEFAULT_PAGE_SIZE,userDetailsForm,form);
             mav.addObject("org.springframework.validation.BindingResult.userForm", errors);
             mav.addObject("openPasswordModal", true);
             return mav;
@@ -148,7 +150,7 @@ public class ProfileController {
         }
         else{
             /// TODO esto te tendria que mostrar una alerta de que la contraseña actual no es correcta
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE,userDetailsForm,form);
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE,userDetailsForm,form);
             mav.addObject("passwordFeedback", "wrongPassword");
             mav.addObject("openPasswordModal", true);
             return mav;
@@ -163,7 +165,7 @@ public class ProfileController {
             HttpServletRequest request, @ModelAttribute ("passForm") PasswordForm pwdForm, RedirectAttributes redirectAttributes) {
 
         if (errors.hasErrors()) {
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE_SIZE,form,pwdForm);
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE_SIZE,form,pwdForm);
             mav.addObject("org.springframework.validation.BindingResult.userDetailsForm", errors);
             return mav;
         }
