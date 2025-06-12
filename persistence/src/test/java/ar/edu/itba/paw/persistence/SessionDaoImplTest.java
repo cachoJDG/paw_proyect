@@ -169,12 +169,9 @@ public class SessionDaoImplTest {
     public void testJoinSession() {
         // Arrange: inserto un nuevo usuario que no sea el creator
         UUID joiner = UUID.randomUUID();
-        jdbcTemplate.update(
-                "INSERT INTO user_accounts " +
-                        "(u_id, mail, password, firstname, lastname, u_language, is_guest, is_verified) " +
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                joiner, "joiner@example.com", "pw", "Alice", "Smith", "en", false, true
-        );
+        User user = new User( "joiner@example.com", "pw", "Alice", "Smith", "en", false, true);
+        user.setuId(joiner);
+        em.persist(user);
 
         // Act
         boolean joined = sessionDao.joinSession(joiner, EMPTY_SESSION_ID);
