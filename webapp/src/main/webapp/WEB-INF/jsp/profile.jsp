@@ -533,11 +533,19 @@
                     </c:if>
                 </div>
 
+                <c:set var="activeSubTabFriends" value="${empty param.activeSubTabFriends ? 'friends' : param.activeSubTabFriends}"/>
+
                 <!-- Secciones para mostrar amigos, solicitudes, etc. -->
                 <ul uk-tab class="uk-margin-medium-top">
-                    <li class="uk-active"><a><spring:message code="friends.friendsList"/></a></li>
-                    <li><a><spring:message code="friends.pendingRequests"/> (${pendingFriendRequests.size()})</a></li>
-                    <li><a><spring:message code="friends.sentRequests"/> (${sentRequests.size()})</a></li>
+                    <li class="${activeSubTabFriends=='friends'?'uk-active':''}">
+                        <a><spring:message code="friends.friendsList"/></a>
+                    </li>
+                    <li class="${activeSubTabFriends=='pending'?'uk-active':''}">
+                        <a><spring:message code="friends.pendingRequests"/> (${pendingFriendRequests.size()})</a>
+                    </li>
+                    <li class="${activeSubTabFriends=='sent'?'uk-active':''}">
+                        <a><spring:message code="friends.sentRequests"/> (${sentRequests.size()})</a>
+                    </li>
                 </ul>
 
                 <ul class="uk-switcher uk-margin">
@@ -681,6 +689,37 @@
                                 </div>
                             </c:if>
                             <c:if test="${not empty pendingFriendRequests}">
+                                <!-- Controles de paginación -->
+                                <div class="uk-flex uk-flex-center uk-margin-medium-bottom">
+                                    <ul class="uk-pagination">
+                                        <li class="${currentPagePendingFriends <= 1 ? 'uk-disabled':''}">
+                                            <c:url var="prevPendingFriends" value="/profile/${user.uId}">
+                                                <c:param name="pageUpcoming" value="${currentPageUpcoming}"/>
+                                                <c:param name="pagePast" value="${currentPagePast}"/>
+                                                <c:param name="pageUploaded" value="${currentPageUploaded}"/>
+                                                <c:param name="pageFriends" value="${currentPageFriends}"/>
+                                                <c:param name="pagePendingFriends" value="${currentPagePendingFriends-1}"/>
+                                                <c:param name="pageSize" value="${pageSize}"/>
+                                                <c:param name="activeMainTab" value="friends"/>
+                                                <c:param name="activeSubTabFriends" value="pending"/>
+                                            </c:url>
+                                            <a href="${prevPendingFriends}" uk-pagination-previous></a>
+                                        </li>
+                                        <li class="${pendingFriendRequests.size() lt pageSize ? 'uk-disabled':''}">
+                                            <c:url var="nextPendingFriends" value="/profile/${user.uId}">
+                                                <c:param name="pageUpcoming" value="${currentPageUpcoming}"/>
+                                                <c:param name="pagePast" value="${currentPagePast}"/>
+                                                <c:param name="pageUploaded" value="${currentPageUploaded}"/>
+                                                <c:param name="pageFriends" value="${currentPageFriends}"/>
+                                                <c:param name="pagePendingFriends" value="${currentPagePendingFriends+1}"/>
+                                                <c:param name="pageSize" value="${pageSize}"/>
+                                                <c:param name="activeMainTab" value="friends"/>
+                                                <c:param name="activeSubTabFriends" value="pending"/>
+                                            </c:url>
+                                            <a href="${nextPendingFriends}" uk-pagination-next></a>
+                                        </li>
+                                    </ul>
+                                </div>
                                 <div class="uk-grid-medium uk-child-width-1-1 uk-child-width-1-2@m uk-child-width-1-3@l" uk-grid>
                                     <c:forEach var="request" items="${pendingFriendRequests}">
                                         <div>

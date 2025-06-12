@@ -181,8 +181,8 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Transactional(readOnly = true)
     @Override
-    public Set<FriendRequest> getFriendRequests(UUID uId) {
-        return requestsDao.getFriendRequests(uId);
+    public List<FriendRequest> getFriendRequests(UUID uId, int page, int pageSize) {
+        return requestsDao.getFriendRequests(uId, page, pageSize);
     }
 
     @Transactional

@@ -56,6 +56,7 @@ public class ProfileController {
             @RequestParam(value="pagePast",     defaultValue=DEFAULT_PAGE_PARAM) int pagePast,
             @RequestParam(value="pageUploaded",     defaultValue=DEFAULT_PAGE_PARAM) int pageUploaded,
             @RequestParam(value="pageFriends", defaultValue=DEFAULT_PAGE_PARAM) int pageFriends,
+            @RequestParam(value="pagePendingFriends", defaultValue=DEFAULT_PAGE_PARAM) int pagePendingFriends,
             @RequestParam(value="pageSize",     defaultValue=DEFAULT_PAGE_SIZE_PARAM) int pageSize,
             @ModelAttribute("userDetailsForm") UserDetailsForm detailsForm,
             @ModelAttribute("passForm") PasswordForm pwdForm) {
@@ -115,22 +116,15 @@ public class ProfileController {
         mav.addObject("uploadedEvents",
                 eventsService.getUploadedEventsByUserId(id, pagePast, pageSize));
 
-        System.out.println("Parámetros de búsqueda: userId=" + id + ", página=" + pageFriends + ", tamaño=" + pageSize);
-        List<User> friends = userService.getFriends(id, 1, Integer.MAX_VALUE); // Prueba sin paginación
-        System.out.println("Total de amigos sin paginación: " + friends.size());
-
-// Vuelve a la llamada original con paginación
-        friends = userService.getFriends(id, pageFriends, pageSize);
-        System.out.println("Amigos en página " + pageFriends + ": " + friends.size());
-
-        mav.addObject("friendList", friends);
-        mav.addObject("pendingFriendRequests", requestsService.getFriendRequests(id));
+        mav.addObject("friendList", userService.getFriends(id, pageFriends, pageSize));
+        mav.addObject("pendingFriendRequests", requestsService.getFriendRequests(id, pagePendingFriends, pageSize));
         mav.addObject("sentRequests", requestsService.getSentFriendRequests(id));
 
         mav.addObject("currentPageUpcoming", pageUpcoming);
         mav.addObject("currentPagePast",     pagePast);
         mav.addObject("currentPageUploaded", pageUploaded);
         mav.addObject("currentPageFriends", pageFriends);
+        mav.addObject("currentPagePendingFriends", pagePendingFriends);
         mav.addObject("pageSize",            pageSize);
 
         return mav;
@@ -143,7 +137,7 @@ public class ProfileController {
             BindingResult errors, RedirectAttributes redirectAttributes, @ModelAttribute ("userDetailsForm") UserDetailsForm userDetailsForm) {
 
         if (errors.hasErrors()) {
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE ,DEFAULT_PAGE_SIZE,userDetailsForm,form);
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE ,DEFAULT_PAGE_SIZE,userDetailsForm,form);
             mav.addObject("org.springframework.validation.BindingResult.userForm", errors);
             mav.addObject("openPasswordModal", true);
             return mav;
@@ -154,7 +148,7 @@ public class ProfileController {
         }
         else{
             /// TODO esto te tendria que mostrar una alerta de que la contraseña actual no es correcta
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE,userDetailsForm,form);
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE,userDetailsForm,form);
             mav.addObject("passwordFeedback", "wrongPassword");
             mav.addObject("openPasswordModal", true);
             return mav;
@@ -169,7 +163,7 @@ public class ProfileController {
             HttpServletRequest request, @ModelAttribute ("passForm") PasswordForm pwdForm, RedirectAttributes redirectAttributes) {
 
         if (errors.hasErrors()) {
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE_SIZE,form,pwdForm);
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE_SIZE,form,pwdForm);
             mav.addObject("org.springframework.validation.BindingResult.userDetailsForm", errors);
             return mav;
         }

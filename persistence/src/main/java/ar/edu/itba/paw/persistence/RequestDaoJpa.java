@@ -192,9 +192,26 @@ public class RequestDaoJpa implements RequestsDao {
     }
 
     @Override
-    public Set<FriendRequest> getFriendRequests(UUID uId) {
-        User user = em.find(User.class, uId);
-        return user.getReceivedFriendRequests();
+    public List<FriendRequest> getFriendRequests(UUID uId, int page, int pageSize) {
+        // Calcular el offset basado en la página y tamaño
+        int offset = (page - 1) * pageSize;
+
+        // Consulta SQL nativa para obtener solicitudes de amistad recibidas
+        String sql = "SELECT fr.* FROM friend_requests fr " +
+                "WHERE fr.receiver_id = :receiverId " +
+                "LIMIT :pageSize OFFSET :offset";
+
+        // Crear la consulta nativa mapeando los resultados a la entidad FriendRequest
+        Query query = em.createNativeQuery(sql, FriendRequest.class);
+        query.setParameter("receiverId", uId);
+        query.setParameter("pageSize", pageSize);
+        query.setParameter("offset", offset);
+
+        // Ejecutar la consulta y obtener los resultados
+        @SuppressWarnings("unchecked")
+        List<FriendRequest> requests = query.getResultList();
+
+        return requests;
     }
 
     @Override
