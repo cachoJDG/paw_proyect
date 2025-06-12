@@ -144,12 +144,6 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<SessionDetails> getAllSession() {
-        return sessionDao.getAllSession();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public int countParticipants(long sessionId) {
         return sessionDao.countParticipants(sessionId);
     }

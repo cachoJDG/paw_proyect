@@ -22,7 +22,6 @@ public interface SessionService {
 
     Optional<Session> findByIdOptional(long id);
 
-    List<SessionDetails> getAllSession();
 
     int countParticipants(long sessionId);
 

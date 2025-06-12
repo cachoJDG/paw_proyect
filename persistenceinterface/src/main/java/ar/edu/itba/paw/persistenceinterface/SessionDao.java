@@ -16,7 +16,6 @@ public interface SessionDao {
         Optional<Session> create(UUID creatorId, String description, String location, Sports sport, int maxPlayers,
                         String groupName, boolean isPrivate);
 
-        List<SessionDetails> getAllSession();
 
         int countParticipants(long sessionId);
 

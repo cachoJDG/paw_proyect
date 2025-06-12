@@ -17,11 +17,6 @@ import java.util.UUID;
 @Table(name = "sport_session")
 public class Session {
 
-    /// TODO UNUSED, los marce como que son redundantes porque me lo tiraba a la hora de compliar
-    @Transient private int currentPlayers;
-    @Transient private UUID creatorID;
-
-
     @Id
 //    @GeneratedValue(strategy = GenerationType.IDENTITY) porque no le pongo esto y listo
     @SequenceGenerator(name = "session_seq_gen", sequenceName = "sport_session_s_id_seq", allocationSize = 1)
@@ -114,20 +109,6 @@ public class Session {
     }
 
 
-    @Deprecated
-    public Session(UUID creatorID, String description, String location, Sports sport, long sId, LocalDate dateCreated, int maxPlayers, int currentPlayers, String groupName, boolean isPrivate) {
-        this.creatorID = creatorID;
-        this.description = description;
-        this.location = location;
-        this.sport = sport;
-        this.sId = sId;
-        this.dateCreated = dateCreated;
-        this.maxPlayers = maxPlayers;
-        this.currentPlayers = currentPlayers;
-        this.groupName = groupName;
-        this.isPrivate = isPrivate;
-    }
-
     public Long getsId()                 { return sId; }
     public Sports getSport()             { return sport; }
     public User getCreator()             { return creator; }
@@ -140,17 +121,6 @@ public class Session {
     public String getGroupName()         { return groupName; }
     public boolean getIsPrivate()           { return isPrivate; }
 
-    public void setCurrentPlayers(int currentPlayers) {
-        this.currentPlayers = currentPlayers;
-    }
-
-    public UUID getCreatorID() {
-        return creatorID;
-    }
-
-    public void setCreatorID(UUID creatorID) {
-        this.creatorID = creatorID;
-    }
 
     public void setsId(long sId) {
         this.sId = sId;
