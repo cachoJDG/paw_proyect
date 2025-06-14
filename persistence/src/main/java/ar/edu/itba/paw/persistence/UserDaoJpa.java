@@ -267,7 +267,28 @@ public class UserDaoJpa implements UserDao {
         return users;
     }
 
+    @Override
+    public List<User> getFriendsInSession(UUID userId, long sessionId, int page, int pageSize) {
+        int offset = (page - 1) * pageSize;
 
+        // Using native SQL to get friends who are also in the session
+        Query query = em.createNativeQuery(
+                "SELECT DISTINCT u.* FROM user_accounts u " +
+                        "JOIN friendships f ON u.u_id = f.friend_id " +
+                        "JOIN users_per_session ups ON u.u_id = ups.u_id " +
+                        "WHERE f.user_id = :userId AND ups.s_id = :sessionId " +
+                        "ORDER BY u.mail " +
+                        "LIMIT :pageSize OFFSET :offset",
+                User.class
+        );
+
+        query.setParameter("userId", userId);
+        query.setParameter("sessionId", sessionId);
+        query.setParameter("pageSize", pageSize);
+        query.setParameter("offset", offset);
+
+        return query.getResultList();
+    }
 
 
 }

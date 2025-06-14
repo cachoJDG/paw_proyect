@@ -325,13 +325,6 @@ public class SessionServiceImpl implements SessionService {
     public List<User> getFriendsInSession(UUID userId, long sessionId) {
         User user = userDao.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("USER NOT FOUND"));
-        List<User> friends = userDao.getFriends(userId, 1, Integer.MAX_VALUE);
-        List<User> friendsInSession = new ArrayList<>();
-        for (User friend : friends) {
-            if (isUserJoinedInSession(friend.getuId(), sessionId)) {
-                friendsInSession.add(friend);
-            }
-        }
-        return friendsInSession;
+        return userDao.getFriendsInSession(userId,sessionId, 1, 5);
     }
 }
