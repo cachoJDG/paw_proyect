@@ -229,9 +229,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void updateUserDetails(UUID id,
-            String password,
-            String firstName,
+    public void updateUserDetails(UUID id, String password, String firstName,
             String lastName) {
         if (userDao.findById(id).isEmpty()) {
             throw new UserNotFoundException(id.toString());
@@ -397,7 +395,5 @@ public class UserServiceImpl implements UserService {
     public boolean isProfileOwner(UUID profileId, UUID loggedUserId) {
         return profileId.equals(loggedUserId);
     }
-
-
 
 }
