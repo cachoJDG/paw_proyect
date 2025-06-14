@@ -182,7 +182,6 @@ public class EventsDaoJpa implements EventsDao {
         q.setFirstResult((currentPage - 1) * pageSize);
         q.setMaxResults(pageSize);
         return q.getResultList();
-//        return List.of();
     }
 
     @Override
@@ -379,10 +378,12 @@ public class EventsDaoJpa implements EventsDao {
     @Override
     public void finishEvent(long sessionId, long eventId) {
         Events e = em.find(Events.class, eventId);
-        e.setFinished(true);
-        em.persist(e);
-
+        if (e != null) {
+            e.setFinished(true);
+            em.persist(e);
+        }
     }
+
 
     @Override
     public void setAlreadyUploaded(long eventId) {
