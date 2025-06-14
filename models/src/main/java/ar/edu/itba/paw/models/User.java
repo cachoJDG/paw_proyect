@@ -92,6 +92,8 @@ public class User {
     )
     private Set<Session> joinedSessions;
 
+
+    //todo se borra todo esto?
     @ManyToMany
     @JoinTable(
             name = "friendships",
@@ -100,9 +102,11 @@ public class User {
     )
     private Set<User> friends = new HashSet<>();
 
+    //todo se borra todo esto?
     @OneToMany(mappedBy = "sender")
     private Set<FriendRequest> sentFriendRequests;
 
+    //todo se borra todo esto?
     @OneToMany(mappedBy = "receiver")
     private Set<FriendRequest> receivedFriendRequests;
 

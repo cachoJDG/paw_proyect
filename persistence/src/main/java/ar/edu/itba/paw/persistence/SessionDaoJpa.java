@@ -220,11 +220,11 @@ public class SessionDaoJpa implements SessionDao {
             params.add("%" + esc + "%");
         }
         if (startDate != null && !startDate.trim().isEmpty()) {
-            idSql.append("AND es.scheduled_at::date >= ?::date ");
+            idSql.append("AND CAST(es.scheduled_at AS date) >= CAST(? AS date) ");
             params.add(startDate.trim());
         }
         if (endDate != null && !endDate.trim().isEmpty()) {
-            idSql.append("AND es.scheduled_at::date <= ?::date ");
+            idSql.append("AND CAST(es.scheduled_at AS date) <= CAST(? AS date) ");
             params.add(endDate.trim());
         }
         if (sport != null && !sport.isEmpty()) {

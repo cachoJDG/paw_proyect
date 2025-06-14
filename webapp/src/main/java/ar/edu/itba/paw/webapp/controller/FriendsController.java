@@ -4,10 +4,7 @@ import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.utils.Utils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -36,6 +33,7 @@ public class FriendsController {
         return new ModelAndView("redirect:/profile/" + Utils.getLoggedUser().getU_id() + "?activeMainTab=friends");
     }
 
+    // TODO: borrar RedirectAttributes, si no se usan
     @RequestMapping(value = "/cancel", method = RequestMethod.POST)
     public ModelAndView cancelFriendRequest( @RequestParam final UUID friendUserId,
                                     final RedirectAttributes redirectAttributes) {
@@ -55,7 +53,6 @@ public class FriendsController {
                                     final RedirectAttributes redirectAttributes) {
         requestsService.acceptFriendRequest(Utils.getLoggedUser().getU_id(), friendUserId);
         return new ModelAndView("redirect:/profile/" + Utils.getLoggedUser().getU_id());
-
     }
 
 

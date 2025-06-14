@@ -236,7 +236,7 @@ public class SessionController {
         // estos usuarios son los amigos que tengo - los que estan en la sesion - los
         // que ya estan invitados
         // lo condenso en una sola lista para iterar en el jsp.
-        Set<User> usersToInvite = userService.getFriends(Utils.getLoggedUser().getU_id());
+        List<User> usersToInvite = userService.getFriends(Utils.getLoggedUser().getU_id(),1, Integer.MAX_VALUE);
 
         sessionService.getSesionParticipants(sessionId).forEach(usersToInvite::remove);
 

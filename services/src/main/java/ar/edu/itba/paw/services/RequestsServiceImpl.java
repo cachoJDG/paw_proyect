@@ -17,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 import java.util.UUID;
 
 
@@ -181,8 +180,8 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Transactional(readOnly = true)
     @Override
-    public Set<FriendRequest> getFriendRequests(UUID uId) {
-        return requestsDao.getFriendRequests(uId);
+    public List<FriendRequest> getFriendRequests(UUID uId, int page, int pageSize) {
+        return requestsDao.getFriendRequests(uId, page, pageSize);
     }
 
     @Transactional
@@ -199,8 +198,8 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Override
     @Transactional
-    public Set<FriendRequest> getSentFriendRequests(UUID uId) {
-        return requestsDao.getSentFriendRequests(uId);
+    public List<FriendRequest> getSentFriendRequests(UUID uId, int page, int pageSize) {
+        return requestsDao.getSentFriendRequests(uId, page, pageSize);
     }
 
     @Override

@@ -33,6 +33,7 @@ public class EventsServiceImpl implements EventsService {
     private final MailService mailService;
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsServiceImpl.class);
 
+    // TODO: Si no lo usamos, hay que borrarlo
     static class PlayerInfo {
         final User user;
         final double score;
@@ -49,7 +50,6 @@ public class EventsServiceImpl implements EventsService {
             return Collections.emptyMap();
         }
     }
-
 
     @Autowired
     public EventsServiceImpl(final EventsDao eventsDao, final SessionDao sessionDao, UserService userService, SessionService sessionService,
@@ -405,7 +405,7 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public void saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam){
+    public void saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam) {
         LOGGER.info("Saving footbal stats for event {}, winning team: {}", eventId, winTeam);
         for (FootballEventStat stat : stats) {
             saveFootballPlayerStats(stat.getEvent().getEvId(), sessionId, stat.getUser().getuId(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed());
@@ -426,7 +426,6 @@ public class EventsServiceImpl implements EventsService {
     @Transactional
     public void duplicateEvent(long eventId, LocalDateTime scheduledAtAsTimestamp, Long sessionId, UUID userId) {
         Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
-        Events newEvent = createEvents(sessionId,userId,scheduledAtAsTimestamp,e.getLocation(),e.getMaxParticipants(),0);
 
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
         String groupName = sessionService.findSessionById(sessionId).getGroupName();
@@ -436,14 +435,13 @@ public class EventsServiceImpl implements EventsService {
             Locale locale = Locale.forLanguageTag(userLanguage);
             String competitorMail = competitor.getMail();
             try {
-           mailService.sendNewEventEmail(competitorMail, groupName, e.getLocation(),
+            mailService.sendNewEventEmail(competitorMail, groupName, e.getLocation(),
                    scheduledAtAsTimestamp, e.getMaxParticipants(), sessionId, locale);
             } catch (Exception ex) {
                 LOGGER.error("Failed to send duplicated event email to user {}.", competitorMail);
             }
         }
 
-        //addUserToEvent(newEvent.getEvId(),sessionId,userId);
     }
 
     @Override
@@ -451,11 +449,8 @@ public class EventsServiceImpl implements EventsService {
     public void editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, int maxParticipants) {
 
         Session session = sessionService.findSessionById(sessionId);
-
         String groupName = session.getGroupName();
-
         String creator = sessionDao.getSessionCreator(sessionId).orElseThrow(() -> new UserNotFoundException("Creator Not Found")).getMail();
-
         Sports sport = session.getSport();
 
         List<User> getEventParticipants = eventsDao.getEventParticipants(eventId, sessionId, sport);
