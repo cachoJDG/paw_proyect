@@ -132,7 +132,7 @@ public class InvitationServiceImpl implements InvitationService {
             return;
         }
 
-        if(getInvitataionsBySessionId(sessionId).contains(user)) {
+        if(getInvitationBySessionIdAndUserId(sessionId, user.getuId()).isPresent()) {
             throw new AlreadySentSessionInvitationException("Already sent an invitation to this user");
         }
 
@@ -191,12 +191,17 @@ public class InvitationServiceImpl implements InvitationService {
     }
 
     @Override
+    public Optional<User> getInvitationBySessionIdAndUserId(long sessionId, UUID userId) {
+        return requestsDao.getInvitationBySessionIdAndUserId(sessionId, userId);
+    }
+
+    @Override
     @Transactional(readOnly = true)
-    public List<User> getInvitataionsBySessionId(long sessionId) {
+    public List<User> getInvitataionsBySessionId(long sessionId, int page, int pageSize) {
         if(sessionService.findSessionById(sessionId) == null) {
             throw new SessionNotFoundException("Session not found with id: " + sessionId);
         }
-        return requestsDao.getSessionInvitations(sessionId);
+        return requestsDao.getSessionInvitations(sessionId, page, pageSize);
     }
 
 }

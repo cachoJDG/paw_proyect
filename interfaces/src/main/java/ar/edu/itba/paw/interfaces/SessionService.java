@@ -73,4 +73,6 @@ public interface SessionService {
 
     Integer getNumberOfMatchesPlayedLastMonth(long sessionId);
 
+    List<User> getUserFriendsNotInSessionNorInvited(UUID userId, long sessionId, int page, int pageSize);
+
 }

@@ -308,6 +308,11 @@ public class SessionServiceImpl implements SessionService {
                 .count();
     }
 
+    @Override
+    public List<User> getUserFriendsNotInSessionNorInvited(UUID userId, long sessionId, int page, int pageSize) {
+        return sessionDao.getUserFriendsNotInSessionNorInvited(userId, sessionId, page, 3);
+    }
+
     //TODO NO SE SI ESTO DE RESOLVER TODO ASI EN EL SERVICIO ESTÁ BIEN... MEDIO CHANCHO
     /// TODO PREGUNTAR yo la verdad quiero saber que tan bien esta, en el servicio agarro el objeto session del dao
     /// y de ese objeto session agarro todo el resto, xq hibernate me deja hacerlo y no tengo que volver a llamar al dao

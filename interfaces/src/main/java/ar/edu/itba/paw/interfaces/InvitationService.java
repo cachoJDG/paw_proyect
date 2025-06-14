@@ -3,6 +3,7 @@ package ar.edu.itba.paw.interfaces;
 import ar.edu.itba.paw.models.User;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface InvitationService {
@@ -16,6 +17,7 @@ public interface InvitationService {
 
     void acceptInvitation(long sessionId, UUID uuid);
 
+    Optional<User> getInvitationBySessionIdAndUserId(long sessionId, UUID userId);
 
-    List<User> getInvitataionsBySessionId(long sessionId);
+    List<User> getInvitataionsBySessionId(long sessionId, int page, int pageSize);
 }

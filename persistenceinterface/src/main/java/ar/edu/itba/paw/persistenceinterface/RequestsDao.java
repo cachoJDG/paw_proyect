@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.friends.FriendRequest;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -45,5 +46,7 @@ public interface RequestsDao {
 
     boolean existsFriendship(UUID senderId, UUID receiverId);
 
-    List<User> getSessionInvitations(long sessionId);
+    List<User> getSessionInvitations(long sessionId, int page, int pageSize);
+
+    Optional<User> getInvitationBySessionIdAndUserId(long sessionId, UUID userId);
 }

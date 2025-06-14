@@ -48,7 +48,7 @@ public class ProfileController {
     }
 
 
-    /// TODO meti el logged user xq lo necesito pero no se si habia mejor forma de hacerlo
+
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
     public ModelAndView showProfile(
             @PathVariable UUID id,

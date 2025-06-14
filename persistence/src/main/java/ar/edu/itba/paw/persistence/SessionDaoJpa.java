@@ -313,6 +313,29 @@ public class SessionDaoJpa implements SessionDao {
         }
     }
 
+    @Override
+    public List<User> getUserFriendsNotInSessionNorInvited(UUID userId, long sessionId, int page, int pageSize) {
+        int offset = (page - 1) * pageSize;
+        String idSql = "SELECT * FROM user_accounts u " +
+                "WHERE u.u_id IN (SELECT f.friend_id FROM friendships f WHERE f.user_id = ?1) " +
+                "AND u.u_id NOT IN (SELECT ups.u_id FROM users_per_session ups WHERE ups.s_id = ?2) " +
+                "AND u.u_id NOT IN (SELECT i.u_id FROM session_invitations i WHERE i.s_id = ?2) " +
+                "ORDER BY u.mail " +
+                "LIMIT ?3 OFFSET ?4";
+        Query query = em.createNativeQuery(idSql, User.class);
+        query.setParameter(1, userId);
+        query.setParameter(2, sessionId);
+        query.setParameter(3, pageSize);
+        query.setParameter(4, offset);
+
+        @SuppressWarnings("unchecked")
+        List<User> users = query.getResultList();
+        return users;
+
+
+
+    }
+
     // Todo preguntar como hago para sacar la cuenta de las filtradas, mirar la
     // query normal
     // TODO usar native query para contar los resultados

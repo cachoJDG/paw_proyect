@@ -54,5 +54,6 @@ public interface SessionDao {
 
         void updateSession(long sessionId, String description, String location, int max_players, String groupName);
 
+        List<User> getUserFriendsNotInSessionNorInvited(UUID userId, long sessionId, int page, int pageSize);
 }
 
