@@ -238,21 +238,32 @@ public class UserDaoJpa implements UserDao {
     public List<User> getFriends(UUID id, int page, int pageSize) {
         int startIndex = (page - 1) * pageSize;
 
-        // Consulta nativa para obtener IDs de amigos paginados
-        String sql = "SELECT u.* FROM user_accounts u " +
-                "JOIN friendships f ON u.u_id = f.friend_id " +
-                "WHERE f.user_id = :userId " +
-                "LIMIT :pageSize OFFSET :startIndex";
-
-        Query query = em.createNativeQuery(sql, User.class);
-        query.setParameter("userId", id);
-        query.setParameter("pageSize", pageSize);
-        query.setParameter("startIndex", startIndex);
+        // Paso 1: obtener sólo los IDs de los amigos paginados
+        String idSql =
+                "SELECT f.friend_id " +
+                        "FROM friendships f " +
+                        "WHERE f.user_id = :userId " +
+                        "LIMIT :limit OFFSET :offset";
+        Query idQuery = em.createNativeQuery(idSql);
+        idQuery.setParameter("userId", id);
+        idQuery.setParameter("limit", pageSize);
+        idQuery.setParameter("offset", startIndex);
 
         @SuppressWarnings("unchecked")
-        List<User> friends = query.getResultList();
+        List<UUID> friendIds = idQuery.getResultList();
 
-        return friends;
+        if (friendIds.isEmpty()) {
+            return List.of();  // sin amigos en esta página
+        }
+
+        // Paso 2: cargar las entidades User usando JPQL
+        String jpql = "SELECT u FROM User u WHERE u.id IN :ids";
+        List<User> users = em.createQuery(jpql, User.class)
+                .setParameter("ids", friendIds)
+                .getResultList();
+
+        return users;
     }
+
 
 }
