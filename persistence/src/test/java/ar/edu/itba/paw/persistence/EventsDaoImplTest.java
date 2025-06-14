@@ -34,7 +34,7 @@ import static org.junit.Assert.*;
 public class EventsDaoImplTest {
 
     private static final Long TEST_SESSION_ID   = 1L;
-    private static final long   TEST_EVENT_ID     = 1L;
+    private static final long   TEST_EVENT_ID     = 2L;
     private static final UUID   TEST_USER_ID      = UUID.randomUUID();
     private static final String TEST_LOCATION     = "TestLocation";
     private static final int    MAX_PARTICIPANTS  = 10;
