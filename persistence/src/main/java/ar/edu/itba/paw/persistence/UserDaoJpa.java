@@ -235,35 +235,39 @@ public class UserDaoJpa implements UserDao {
     /* Acá comienza la magia de la paginación de SALINI */
 
     @Override
-    public List<User> getFriends(UUID id, int page, int pageSize) {
-        int startIndex = (page - 1) * pageSize;
+    public List<User> getFriends(UUID userId, int page, int pageSize) {
+        int offset = (page - 1) * pageSize;
 
-        // Paso 1: obtener sólo los IDs de los amigos paginados
         String idSql =
-                "SELECT f.friend_id " +
+                "SELECT CAST(f.friend_id AS text) AS fid " +
                         "FROM friendships f " +
                         "WHERE f.user_id = :userId " +
                         "LIMIT :limit OFFSET :offset";
-        Query idQuery = em.createNativeQuery(idSql);
-        idQuery.setParameter("userId", id);
-        idQuery.setParameter("limit", pageSize);
-        idQuery.setParameter("offset", startIndex);
+        Query idQ = em.createNativeQuery(idSql);
+        idQ.setParameter("userId", userId);
+        idQ.setParameter("limit", pageSize);
+        idQ.setParameter("offset", offset);
 
         @SuppressWarnings("unchecked")
-        List<UUID> friendIds = idQuery.getResultList();
-
-        if (friendIds.isEmpty()) {
-            return List.of();  // sin amigos en esta página
+        List<String> idsText = idQ.getResultList();
+        if (idsText.isEmpty()) {
+            return List.of();
         }
 
-        // Paso 2: cargar las entidades User usando JPQL
-        String jpql = "SELECT u FROM User u WHERE u.id IN :ids";
-        List<User> users = em.createQuery(jpql, User.class)
+        List<UUID> friendIds = idsText.stream()
+                .map(UUID::fromString)
+                .toList();
+
+        // 2) Cargar entidades User con JPQL
+        List<User> users = em.createQuery(
+                        "SELECT u FROM User u WHERE u.id IN :ids", User.class)
                 .setParameter("ids", friendIds)
                 .getResultList();
 
         return users;
     }
+
+
 
 
 }
