@@ -193,19 +193,19 @@ public class SessionServiceImplTest {
 
     // Read-only methods delegate to DAO; no asserts beyond no exception
 
-//    @Test
-//    public void testCreateSession_Success() {
-//        // Arrange
-//        Session session = new Session(CREATOR_ID, "desc", "loc", Sports.FOOTBALL, SESSION_ID, null, MAX_PLAYERS, 1, "group", false);
-//        when(sessionDao.create(eq(CREATOR_ID), eq("desc"), eq("loc"), eq(Sports.FOOTBALL), eq(MAX_PLAYERS), eq("group"), eq(false)))
-//                .thenReturn(Optional.of(session));
-//
-//        // Act
-//        Session result = sessionService.createSession(CREATOR_ID, "desc", "loc", "FOOTBALL", MAX_PLAYERS, "group", false);
-//
-//        // Assert
-//        assertEquals(session, result);
-//    }
+    @Test
+    public void testCreateSession_Success() {
+        // Arrange
+        Session session =new Session(Sports.FOOTBALL,creator,"desc", "loc", LocalDate.now(),MAX_PLAYERS,"group", false);
+        when(sessionDao.create(eq(CREATOR_ID), eq("desc"), eq("loc"), eq(Sports.FOOTBALL), eq(MAX_PLAYERS), eq("group"), eq(false)))
+                .thenReturn(Optional.of(session));
+
+        // Act
+        Session result = sessionService.createSession(CREATOR_ID, "desc", "loc", "FOOTBALL", MAX_PLAYERS, "group", false);
+
+        // Assert
+        assertEquals(session, result);
+    }
 
     @Test(expected = NoSuchElementException.class)
     public void testCreateSession_Failure() {
