@@ -251,13 +251,16 @@ public class EventsServiceImplTest {
         assertEquals(2, res.size());
     }
 
-//    @Test
-//    public void testGetSessionFootballStatsByEventSuccess() {
-//        List<SessionFootballStats> stats = List.of(new SessionFootballStats(1L,1L,90L,0,0,SESSION_ID,USER_ID,3,1,0.75,1));
-//        when(eventsDaoMock.getSessionFootballStatsByEvent(EVENT_ID, SESSION_ID)).thenReturn(stats);
-//        var res = eventsService.getSessionFootballStatsByEvent(EVENT_ID, SESSION_ID);
-//        assertEquals(1, res.size());
-//    }
+    @Test
+    public void testGetSessionFootballStatsByEventSuccess() {
+        Session session = buildSession();
+        User creator = new User("creator@example.com", "pw", "John", "Doe", "en", false, true);
+        creator.setuId(CREATOR_ID);
+        List<SessionFootballStats> stats = List.of(new SessionFootballStats(1L,1L,90L,0,0,session,creator,3,1,0.75,1));
+        when(eventsDaoMock.getSessionFootballStatsByEvent(EVENT_ID, SESSION_ID)).thenReturn(stats);
+        var res = eventsService.getSessionFootballStatsByEvent(EVENT_ID, SESSION_ID);
+        assertEquals(1, res.size());
+    }
 
     @Test
     public void testGetSportEventStatsWithUserSuccess() {
