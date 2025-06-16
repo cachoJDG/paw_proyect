@@ -411,16 +411,6 @@ public class EventsDaoJpa implements EventsDao {
 
     @Override
     public FootballScore getFootballEventResult(long eventId) {
-        Events e = em.find(Events.class, eventId);
-        if(e == null) {
-            return null;
-        }
-        if(!e.getSession().getSport().equals(Sports.FOOTBALL))
-        {
-            /// TODO
-            /// capaz tirar excepcion para avisar
-            return null;
-        }
         TypedQuery<FootballEventStat> query = em.createQuery(
                 "SELECT f FROM FootballEventStat f WHERE f.event.evId = :eventId",
                 FootballEventStat.class
@@ -428,21 +418,11 @@ public class EventsDaoJpa implements EventsDao {
         List<FootballEventStat> stats = query.setParameter("eventId", eventId).getResultList();
         int goals1 = stats.stream().filter(stat -> stat.getTeam() == 1).mapToInt(FootballEventStat::getGoals).sum();
         int goals2 = stats.stream().filter(stat -> stat.getTeam() == 2).mapToInt(FootballEventStat::getGoals).sum();
-        return new FootballScore(goals1, goals2);
+        return new FootballScore(eventId,goals1, goals2);
     }
 
     @Override
     public TennisScore getTennisEventResult(long eventId) {
-        Events e = em.find(Events.class, eventId);
-        if(e == null) {
-            return null;
-        }
-        if(!e.getSession().getSport().equals(Sports.TENNIS))
-        {
-            /// TODO
-            /// capaz tirar excepcion para avisar
-            return null;
-        }
         TypedQuery<TennisEventStat> query = em.createQuery(
                 "SELECT t FROM TennisEventStat t WHERE t.event.evId = :eventId",
                 TennisEventStat.class
@@ -459,7 +439,7 @@ public class EventsDaoJpa implements EventsDao {
                 .orElse(null);
         /// No deberia tirar null pointer xq el evento tendria que tener 2 equipos con 1 player cada uno minimo
 
-        return TennisScore.builder().withSet1(team1Stat.getSet1GamesWon(), team2Stat.getSet1GamesWon())
+        return TennisScore.builder(eventId).withSet1(team1Stat.getSet1GamesWon(), team2Stat.getSet1GamesWon())
                 .withSet2(team1Stat.getSet2GamesWon(), team2Stat.getSet2GamesWon())
                 .withSet3(team1Stat.getSet3GamesWon(), team2Stat.getSet3GamesWon())
                 .withSet4(team1Stat.getSet4GamesWon(), team2Stat.getSet4GamesWon())

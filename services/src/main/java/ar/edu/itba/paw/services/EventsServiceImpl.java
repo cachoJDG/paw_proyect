@@ -5,6 +5,7 @@ import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.exceptions.EventNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.event.*;
@@ -86,10 +87,46 @@ public class EventsServiceImpl implements EventsService {
     }
 
 
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<EventsWithScore> findFinishedEventsWithScoreBySessionId(long sessionId, int page, int pageSize) {
+        Session s = sessionService.findSessionById(sessionId);
+        if(s == null){
+            throw new SessionNotFoundException("Session not found for id: " + sessionId);
+        }
+        List<Events> events = findEventsBySessionIdAndFinished(sessionId, page, pageSize,true);
+        List<EventsWithScore> eventsWithScores = new ArrayList<>();
+        for(Events e : events){
+            EventScore score = getEventScore(e.getEvId(),sessionId);
+            eventsWithScores.add(new EventsWithScore(e, score));
+        }
+        return eventsWithScores;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public EventScore getEventScore(long eventId, long sessionId) {
+        Session s = sessionService.findSessionById(sessionId);
+        if(s == null){
+            throw new SessionNotFoundException("Session not found for id: " + sessionId);
+        }
+        Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("Event not found for id: " + eventId));
+        Sports sport = s.getSport();
+        switch (sport) {
+            case TENNIS -> {
+                return eventsDao.getTennisEventResult(eventId);
+            }
+            case FOOTBALL -> {
+                return eventsDao.getFootballEventResult(eventId);
+            }
+        }
+        return null;
+    }
+
     @Override
     @Transactional(readOnly = true)
     public List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished) {
-
         return eventsDao.findEventsBySessionIdAndFinished(sessionId, page, pageSize, finished);
     }
 

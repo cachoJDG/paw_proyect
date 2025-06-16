@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.models.event;
 
-public class TennisScore {
+public class TennisScore extends EventScore{
     private int set1Team1;
     private int set1Team2;
     private int set2Team1;
@@ -13,7 +13,9 @@ public class TennisScore {
     private int set5Team2;
 
 
-    private TennisScore() {}
+    private TennisScore(long eventId) {
+        super(eventId);
+    }
 
 
     public int getSet1Team1() { return set1Team1; }
@@ -27,15 +29,15 @@ public class TennisScore {
     public int getSet5Team1() { return set5Team1; }
     public int getSet5Team2() { return set5Team2; }
 
-    public static Builder builder() {
-        return new Builder();
+    public static Builder builder(long eventId) {
+        return new Builder(eventId);
     }
 
     public static class Builder {
         private final TennisScore score;
 
-        private Builder() {
-            this.score = new TennisScore();
+        private Builder(long eventId) {
+            this.score = new TennisScore(eventId);
         }
 
         public Builder withSet1(int team1, int team2) {
