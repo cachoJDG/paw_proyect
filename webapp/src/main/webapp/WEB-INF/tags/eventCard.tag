@@ -182,9 +182,13 @@
         <c:choose>
             <c:when test="${event.finished == true and event.alreadyUploaded == true}">
                 <c:choose>
-                    <c:when test="${event.winTeam > 0}">
+                    <c:when test="${event.winTeam == 1}">
                         <p class="on-background"><strong class="on-background"><spring:message
-                                code="event.winning.team"/>: </strong><c:out value="${event.winTeam}"/></p>
+                                code="event.winning.team"/>: </strong><spring:message code="event.form.stats.team.option.1"/></p>
+                    </c:when>
+                    <c:when test="${event.winTeam == 2}">
+                        <p class="on-background"><strong class="on-background"><spring:message
+                                code="event.winning.team"/>: </strong><spring:message code="event.form.stats.team.option.2"/></p>
                     </c:when>
                     <c:when test="${event.winTeam == 0}">
                         <p class="on-background"><strong class="on-background"><spring:message
