@@ -70,10 +70,10 @@ public class User {
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<SessionTennisStats> sessionTennisStats;
 
-    @OneToOne(mappedBy = "user")
+    @OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
     private ProfileFootballStats footballStats;
 
-    @OneToOne(mappedBy = "user")
+    @OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
     private ProfileTennisStats tennisStats;
 
     @OneToOne(fetch = FetchType.LAZY)

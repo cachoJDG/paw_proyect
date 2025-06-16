@@ -22,7 +22,6 @@ public interface SessionService {
 
     Optional<Session> findByIdOptional(long id);
 
-    List<SessionDetails> getAllSession();
 
     int countParticipants(long sessionId);
 
@@ -73,5 +72,7 @@ public interface SessionService {
     void exitSession(UUID uuid, long sessionId);
 
     Integer getNumberOfMatchesPlayedLastMonth(long sessionId);
+
+    List<User> getUserFriendsNotInSessionNorInvited(UUID userId, long sessionId, int page, int pageSize);
 
 }

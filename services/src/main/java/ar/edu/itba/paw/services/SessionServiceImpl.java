@@ -144,12 +144,6 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<SessionDetails> getAllSession() {
-        return sessionDao.getAllSession();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public int countParticipants(long sessionId) {
         return sessionDao.countParticipants(sessionId);
     }
@@ -314,6 +308,11 @@ public class SessionServiceImpl implements SessionService {
                 .count();
     }
 
+    @Override
+    public List<User> getUserFriendsNotInSessionNorInvited(UUID userId, long sessionId, int page, int pageSize) {
+        return sessionDao.getUserFriendsNotInSessionNorInvited(userId, sessionId, page, 3);
+    }
+
     //TODO NO SE SI ESTO DE RESOLVER TODO ASI EN EL SERVICIO ESTÁ BIEN... MEDIO CHANCHO
     /// TODO PREGUNTAR yo la verdad quiero saber que tan bien esta, en el servicio agarro el objeto session del dao
     /// y de ese objeto session agarro todo el resto, xq hibernate me deja hacerlo y no tengo que volver a llamar al dao
@@ -326,13 +325,6 @@ public class SessionServiceImpl implements SessionService {
     public List<User> getFriendsInSession(UUID userId, long sessionId) {
         User user = userDao.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("USER NOT FOUND"));
-        List<User> friends = userDao.getFriends(userId, 1, Integer.MAX_VALUE);
-        List<User> friendsInSession = new ArrayList<>();
-        for (User friend : friends) {
-            if (isUserJoinedInSession(friend.getuId(), sessionId)) {
-                friendsInSession.add(friend);
-            }
-        }
-        return friendsInSession;
+        return userDao.getFriendsInSession(userId,sessionId, 1, 5);
     }
 }

@@ -55,14 +55,6 @@ public class SessionDaoJpa implements SessionDao {
         return Optional.of(session);
     }
 
-    @Override
-    public List<SessionDetails> getAllSession() {
-        TypedQuery<Session> q = em.createQuery(
-                "SELECT s FROM Session s", Session.class);
-        return q.getResultList().stream()
-                .map(s -> new SessionDetails(s, s.getCreator()))
-                .collect(Collectors.toList());
-    }
 
     @Override
     public int countParticipants(long sessionId) {
@@ -89,16 +81,6 @@ public class SessionDaoJpa implements SessionDao {
                 .anyMatch(u -> u.getuId().equals(userId));
     }
 
-    // todo preguntar si funaciona o no el select y porque no reconoce el uId
-    // @Override
-    // public List<Long> getUserSessionsIDs(UUID userId) {
-    // TypedQuery<Long> q = em.createQuery(
-    // "SELECT s.sId FROM Session s JOIN s.participants p WHERE p.uId = :uid",
-    // Long.class
-    // );
-    // q.setParameter("uid", userId);
-    // return q.getResultList();
-    // }
 
     @Override
     public List<Long> getUserSessionsIDs(UUID userId) {
@@ -190,84 +172,6 @@ public class SessionDaoJpa implements SessionDao {
             case TENNIS -> (List) getSessionStatsWithUserGeneric(sessionId, SessionTennisStats.class);
         };
     }
-    //
-    // @Override
-    // public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long
-    // sessionId, Sports sport) {
-    // // 1) Determinar la vista de stats
-    // String view = SportsDatabaseHelper.forSport(sport).getSessionStatTableName();
-    //
-    // // 2) Hacer la consulta nativa pidiendo primero el u_id y luego las columnas
-    // de stats
-    // String sql;
-    // if (sport == Sports.FOOTBALL) {
-    // sql = """
-    // SELECT s.u_id,
-    // s.goals,
-    // s.assists,
-    // s.team,
-    // s.card_status,
-    // s.minutes_played
-    // FROM %s s
-    // WHERE s.s_id = :sid
-    // """.formatted(view);
-    // } else {
-    // sql = """
-    // SELECT s.u_id,
-    // s.aces,
-    // s.double_faults,
-    // s.set_1_games_won,
-    // s.set_2_games_won,
-    // s.set_3_games_won,
-    // s.set_4_games_won,
-    // s.set_5_games_won
-    // FROM %s s
-    // WHERE s.s_id = :sid
-    // """.formatted(view);
-    // }
-    //
-    // Query q = em.createNativeQuery(sql);
-    // q.setParameter("sid", sessionId);
-    //
-    // @SuppressWarnings("unchecked")
-    // List<Object[]> rows = (List<Object[]>) q.getResultList();
-    // List<UserWithSessionStats<SessionStats>> result = new
-    // ArrayList<>(rows.size());
-    //
-    // // 3) Por cada fila: extraer el UUID, cargar el User y construir el
-    // SessionStats
-    // for (Object[] r : rows) {
-    // UUID uId = (UUID) r[0];
-    // User user = em.find(User.class, uId);
-    // if (user == null) continue;
-    //
-    // SessionStats stats;
-    // if (sport == Sports.FOOTBALL) {
-    // int goals = ((Number) r[1]).intValue();
-    // int assists = ((Number) r[2]).intValue();
-    // int team = ((Number) r[3]).intValue();
-    // String cardStatus= (String) r[4];
-    // int minutes = ((Number) r[5]).intValue();
-    // stats = new SessionFootballStats(sessionId, uId, team, goals, assists,
-    // cardStatus, minutes);
-    // } else {
-    // int aces = ((Number) r[1]).intValue();
-    // int df = ((Number) r[2]).intValue();
-    // int set1 = ((Number) r[3]).intValue();
-    // int set2 = ((Number) r[4]).intValue();
-    // int set3 = ((Number) r[5]).intValue();
-    // int set4 = ((Number) r[6]).intValue();
-    // int set5 = ((Number) r[7]).intValue();
-    // stats = new SessionTennisStats(sessionId, uId, /*team*/0,
-    // set1, set2, set3, set4, set5,
-    // aces, df);
-    // }
-    //
-    // result.add(new UserWithSessionStats<>(user, stats));
-    // }
-    //
-    // return result;
-    // }
 
     // Todo Preguntar si la paginacion con filtros seria algo asi
     @Override
@@ -409,6 +313,29 @@ public class SessionDaoJpa implements SessionDao {
         }
     }
 
+    @Override
+    public List<User> getUserFriendsNotInSessionNorInvited(UUID userId, long sessionId, int page, int pageSize) {
+        int offset = (page - 1) * pageSize;
+        String idSql = "SELECT * FROM user_accounts u " +
+                "WHERE u.u_id IN (SELECT f.friend_id FROM friendships f WHERE f.user_id = ?1) " +
+                "AND u.u_id NOT IN (SELECT ups.u_id FROM users_per_session ups WHERE ups.s_id = ?2) " +
+                "AND u.u_id NOT IN (SELECT i.u_id FROM session_invitations i WHERE i.s_id = ?2) " +
+                "ORDER BY u.mail " +
+                "LIMIT ?3 OFFSET ?4";
+        Query query = em.createNativeQuery(idSql, User.class);
+        query.setParameter(1, userId);
+        query.setParameter(2, sessionId);
+        query.setParameter(3, pageSize);
+        query.setParameter(4, offset);
+
+        @SuppressWarnings("unchecked")
+        List<User> users = query.getResultList();
+        return users;
+
+
+
+    }
+
     // Todo preguntar como hago para sacar la cuenta de las filtradas, mirar la
     // query normal
     // TODO usar native query para contar los resultados
@@ -471,17 +398,4 @@ public class SessionDaoJpa implements SessionDao {
         return q.getSingleResult().intValue();
     }
 
-//    @Override
-//    public Integer getNumberOfMatchesPlayedLastMonth(long sessionId) {
-//        TypedQuery<Long> query = em.createQuery(
-//                "SELECT COUNT(e) FROM Events e WHERE e.session.sId = :sessionId AND " +
-//                        "e.scheduledAt >= :start AND e.scheduledAt <= :end AND e.finished = true",
-//                Long.class);
-//        query.setParameter("sessionId", sessionId);
-//        LocalDateTime start = LocalDate.now().minusMonths(1).withDayOfMonth(1).atStartOfDay();
-//        LocalDateTime end = LocalDate.now().withDayOfMonth(1).atStartOfDay().minusSeconds(1);
-//        query.setParameter("start", start);
-//        query.setParameter("end", end);
-//        return query.getSingleResult().intValue();
-//    }
 }

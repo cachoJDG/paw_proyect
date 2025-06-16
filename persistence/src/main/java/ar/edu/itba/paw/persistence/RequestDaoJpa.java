@@ -12,6 +12,7 @@ import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -131,8 +132,6 @@ public class RequestDaoJpa implements RequestsDao {
         User senderUser = em.find(User.class, sender);
         User receiverUser = em.find(User.class, receiver);
         FriendRequest fr = new FriendRequest(senderUser, receiverUser);
-        senderUser.getSentFriendRequests().add(fr);
-        receiverUser.getReceivedFriendRequests().add(fr);
         em.persist(fr);
         em.persist(senderUser);
         em.persist(receiverUser);
@@ -146,11 +145,7 @@ public class RequestDaoJpa implements RequestsDao {
     private boolean removeFriendRequestFromDatabase(User sender, User receiver) {
         FriendRequest request = em.find(FriendRequest.class, new FriendRequestId(sender, receiver));
         if (request != null) {
-            sender.getSentFriendRequests().remove(request);
-            receiver.getReceivedFriendRequests().remove(request);
             em.remove(request);
-            em.persist(sender);
-            em.persist(receiver);
             return true;
         }
         return false;
@@ -174,10 +169,25 @@ public class RequestDaoJpa implements RequestsDao {
 
         removeFriendRequestFromDatabase(sender, receiver);
 
-        receiver.getFriends().add(sender);
-        sender.getFriends().add(receiver);
-        em.persist(receiver);
-        em.persist(sender);
+
+        Query addFriendQuery1 = em.createNativeQuery(
+                "INSERT INTO friendships (user_id, friend_id) VALUES (:userId, :friendId)"
+        );
+        addFriendQuery1.setParameter("userId", userId);
+        addFriendQuery1.setParameter("friendId", friendId);
+        addFriendQuery1.executeUpdate();
+
+
+        Query addFriendQuery2 = em.createNativeQuery(
+                "INSERT INTO friendships (user_id, friend_id) VALUES (:friendId, :userId)"
+        );
+        addFriendQuery2.setParameter("userId", friendId);
+        addFriendQuery2.setParameter("friendId", userId);
+        addFriendQuery2.executeUpdate();
+
+
+
+        em.flush();
     }
 
     @Override
@@ -185,56 +195,56 @@ public class RequestDaoJpa implements RequestsDao {
         User receiver = em.find(User.class, userId);
         User sender = em.find(User.class, friendId);
 
-        receiver.getFriends().remove(sender);
-        sender.getFriends().remove(receiver);
+        Query removeFriendQuery1 = em.createNativeQuery(
+                "DELETE FROM friendships WHERE user_id = :userId AND friend_id = :friendId"
+        );
+        removeFriendQuery1.setParameter("userId", userId);
+        removeFriendQuery1.setParameter("friendId", friendId);
+        removeFriendQuery1.executeUpdate();
+
+
+        Query removeFriendQuery2 = em.createNativeQuery(
+                "DELETE FROM friendships WHERE user_id = :userId AND friend_id = :friendId"
+        );
+        removeFriendQuery2.setParameter("userId", friendId);
+        removeFriendQuery2.setParameter("friendId", userId);
+        removeFriendQuery2.executeUpdate();
+
         em.persist(receiver);
         em.persist(sender);
     }
 
     @Override
     public List<FriendRequest> getFriendRequests(UUID uId, int page, int pageSize) {
-        // Calcular el offset basado en la página y tamaño
         int offset = (page - 1) * pageSize;
 
-        // Consulta SQL nativa para obtener solicitudes de amistad recibidas
-        String sql = "SELECT fr.* FROM friend_requests fr " +
-                "WHERE fr.receiver_id = :receiverId " +
-                "LIMIT :pageSize OFFSET :offset";
-
-        // Crear la consulta nativa mapeando los resultados a la entidad FriendRequest
-        Query query = em.createNativeQuery(sql, FriendRequest.class);
+        // Usamos JPQL para paginar directamente sobre la entidad
+        TypedQuery<FriendRequest> query = em.createQuery(
+                "SELECT fr FROM FriendRequest fr WHERE fr.receiver.id = :receiverId",
+                FriendRequest.class
+        );
         query.setParameter("receiverId", uId);
-        query.setParameter("pageSize", pageSize);
-        query.setParameter("offset", offset);
+        query.setFirstResult(offset);
+        query.setMaxResults(pageSize);
 
-        // Ejecutar la consulta y obtener los resultados
-        @SuppressWarnings("unchecked")
-        List<FriendRequest> requests = query.getResultList();
-
-        return requests;
+        return query.getResultList();
     }
+
 
     @Override
     public List<FriendRequest> getSentFriendRequests(UUID uId, int page, int pageSize) {
-        // Calcular el offset para la paginación
         int offset = (page - 1) * pageSize;
 
-        // Consulta SQL nativa para obtener las solicitudes de amistad enviadas
-        String sql = "SELECT fr.* FROM friend_requests fr " +
-                "WHERE fr.sender_id = :senderId " +
-                "LIMIT :pageSize OFFSET :offset";
-
-        // Crear y configurar la consulta nativa
-        Query query = em.createNativeQuery(sql, FriendRequest.class);
+        // Usamos JPQL para paginar directamente sobre la entidad
+        TypedQuery<FriendRequest> query = em.createQuery(
+                "SELECT fr FROM FriendRequest fr WHERE fr.sender.id = :senderId",
+                FriendRequest.class
+        );
         query.setParameter("senderId", uId);
-        query.setParameter("pageSize", pageSize);
-        query.setParameter("offset", offset);
+        query.setFirstResult(offset);
+        query.setMaxResults(pageSize);
 
-        // Ejecutar la consulta
-        @SuppressWarnings("unchecked")
-        List<FriendRequest> requests = query.getResultList();
-
-        return requests;
+        return query.getResultList();
     }
 
 
@@ -253,16 +263,39 @@ public class RequestDaoJpa implements RequestsDao {
 
     @Override
     public boolean existsFriendship(UUID senderId, UUID receiverId) {
-        User sender = em.find(User.class, senderId);
-        User receiver = em.find(User.class, receiverId);
-        return receiver.getFriends().contains(sender);
+        Query query = em.createNativeQuery(
+                "SELECT COUNT(*) FROM friendships WHERE user_id = :userId AND friend_id = :friendId"
+        );
+        query.setParameter("userId", senderId);
+        query.setParameter("friendId", receiverId);
+
+        return ((Number) query.getSingleResult()).intValue() > 0;
     }
 
     @Override
-    public List<User> getSessionInvitations(long sessionId) {
-        return em.find(Session.class, sessionId).getInvitations().stream()
+    public List<User> getSessionInvitations(long sessionId, int page, int pageSize) {
+        int offset = (page - 1) * pageSize;
+
+        // Usamos JPQL para paginar directamente sobre la entidad
+        TypedQuery<SessionInvitation> query = em.createQuery(
+                "SELECT si FROM SessionInvitation si WHERE si.session.id = :sessionId",
+                SessionInvitation.class
+        );
+        query.setParameter("sessionId", sessionId);
+        query.setFirstResult(offset);
+        query.setMaxResults(pageSize);
+
+        return query.getResultList().stream()
                 .map(SessionInvitation::getUser)
                 .toList();
+    }
+
+    @Override
+    public Optional<User> getInvitationBySessionIdAndUserId(long sessionId, UUID userId) {
+        Session session = em.find(Session.class, sessionId);
+        User user = em.find(User.class, userId);
+        SessionInvitation s = em.find(SessionInvitation.class, new SessionInvitationId(session, user));
+        return Optional.ofNullable(s != null ? s.getUser() : null);
     }
 
 

@@ -13,9 +13,6 @@ import java.util.UUID;
 @IdClass(EventStatId.class)
 public abstract class EventStat {
 
-
-
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "ev_id", insertable = false, updatable = false)
     @Id

@@ -9,10 +9,8 @@ import ar.edu.itba.paw.models.profile.ProfileTennisStats;
 //import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.springframework.stereotype.Repository;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
-import javax.persistence.TypedQuery;
+
+import javax.persistence.*;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -37,14 +35,17 @@ public class UserDaoJpa implements UserDao {
 
     @Override
     public VerifyRequestModel createVerificationRequest(UUID userId) {
-        // Eliminar solicitudes previas
+        // 1) Borro anteriores
         em.createQuery("DELETE FROM VerifyRequestModel v WHERE v.user.uId = :uid")
                 .setParameter("uid", userId)
                 .executeUpdate();
 
-        // Crear nueva entidad y persistirla
+        // 2) Creo el proxy user sin cargar sus stats
+        User userProxy = em.getReference(User.class, userId);
+
+        // 3) Persisto sólo la VerifyRequestModel
         LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(10);
-        VerifyRequestModel req = new VerifyRequestModel(em.find(User.class,userId), expiresAt);
+        VerifyRequestModel req = new VerifyRequestModel(userProxy, expiresAt);
         em.persist(req);
         return req;
     }
@@ -60,6 +61,7 @@ public class UserDaoJpa implements UserDao {
     public Optional<User> findByEmail(String email) {
         final TypedQuery<User> q = em.createQuery("FROM User u WHERE u.mail = :mail", User.class);
         q.setParameter("mail", email);
+//        User r = em.find(User.class, email);
         return q.getResultList().stream().findFirst();
     }
 
@@ -143,16 +145,26 @@ public class UserDaoJpa implements UserDao {
         return u != null ? u.getFirstName() : null;
     }
 
+    // Todo preguntar si esta bien esta forma de hacer las cosas
+//    @Override
+//    public boolean deleteVerificationRequest(UUID requestId) {
+//        VerifyRequestModel req = em.find(VerifyRequestModel.class, requestId);
+//        if (req == null) {
+//            return false;
+//        }
+//        em.remove(req);
+//        return true;
+//    }
 
     @Override
     public boolean deleteVerificationRequest(UUID requestId) {
-        VerifyRequestModel req = em.find(VerifyRequestModel.class, requestId);
-        if (req == null) {
-            return false;
-        }
-        em.remove(req);
-        return true;
+        int deleted = em.createQuery(
+                        "DELETE FROM VerifyRequestModel v WHERE v.requestId = :rid")
+                .setParameter("rid", requestId)
+                .executeUpdate();
+        return deleted > 0;
     }
+
 
     @Override
     public boolean verifyUser(UUID requestId) {
@@ -194,62 +206,6 @@ public class UserDaoJpa implements UserDao {
         }
     }
 
-//    // Todo preguntar porque es muy rara la forma de hacerlo
-//    @Override
-//    public Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport) {
-////        String view = SportsDatabaseHelper.forSport(sport).getProfileStatsTableName();
-//
-//        String sql;
-//        if (sport == Sports.FOOTBALL) {
-//            sql = "SELECT total_matches, win_rate, wins, defeats, goals, assists, yellow_cards, red_cards, minutes_played " +
-//                    "FROM " + "user_futbol_stats" + " WHERE u_id = :uid";
-//        } else { // TENNIS
-//            sql = "SELECT total_matches, win_rate, wins, defeats, aces, double_faults, total_games_won, total_games_lost, total_sets_won, total_sets_lost " +
-//                    "FROM " + "user_tennis_stats" + " WHERE u_id = :uid";
-//        }
-//
-//        Query q = em.createNativeQuery(sql)
-//                .setParameter("uid", id);
-//
-//        @SuppressWarnings("unchecked")
-//        List<Object[]> rows = q.getResultList();
-//        if (rows.isEmpty()) {
-//            return Optional.empty();
-//        }
-//        Object[] r = rows.get(0);
-//
-//        int idx = 0;
-//        int totalMatches = ((Number) r[idx++]).intValue();
-//        float winRate     = ((Number) r[idx++]).floatValue();
-//        int wins          = ((Number) r[idx++]).intValue();
-//        int losses        = ((Number) r[idx++]).intValue();
-//
-//        if (sport == Sports.FOOTBALL) {
-//            int goals         = ((Number) r[idx++]).intValue();
-//            int assists       = ((Number) r[idx++]).intValue();
-//            int yellowCards   = ((Number) r[idx++]).intValue();
-//            int redCards      = ((Number) r[idx++]).intValue();
-//            int minutesPlayed = ((Number) r[idx++]).intValue();
-//            ProfileFootballStats stats = new ProfileFootballStats(
-//                    totalMatches, winRate, wins, losses,
-//                    goals, assists, yellowCards, redCards, minutesPlayed
-//            );
-//            return Optional.of(stats);
-//        } else {
-//            int aces           = ((Number) r[idx++]).intValue();
-//            int doubleFaults   = ((Number) r[idx++]).intValue();
-//            int gamesWon       = ((Number) r[idx++]).intValue();
-//            int gamesLost      = ((Number) r[idx++]).intValue();
-//            int setsWon        = ((Number) r[idx++]).intValue();
-//            int setsLost       = ((Number) r[idx++]).intValue();
-//            ProfileTennisStats stats = new ProfileTennisStats(
-//                    totalMatches, winRate, wins, losses,
-//                    aces, doubleFaults, gamesWon, gamesLost, setsWon, setsLost
-//            );
-//            return Optional.of(stats);
-//        }
-//    }
-
 
     @Override
     public int getNumberOfSessionsJoined(UUID id) {
@@ -270,18 +226,6 @@ public class UserDaoJpa implements UserDao {
             return count.intValue();
     }
 
-    // TODO preguntar como hacer con el e.uid y los COUNT
-//    @Override
-//    public int getNumberOfEventsJoined(UUID id) {
-//        Long tennisCount = em.createQuery("SELECT COUNT(e) FROM TennisEventStat e WHERE e.uId = :uid", Long.class)
-//                .setParameter("uid", id)
-//                .getSingleResult();
-//        Long futbolCount = em.createQuery("SELECT COUNT(e) FROM FootballEventStat e WHERE e.uid = :uid", Long.class)
-//                .setParameter("uid", id)
-//                .getSingleResult();
-//        return tennisCount.intValue() + futbolCount.intValue();
-//    }
-
     @Override
     public List<VerifyRequestModel> getAllMailRequests() {
         TypedQuery<VerifyRequestModel> q = em.createQuery("FROM VerifyRequestModel v", VerifyRequestModel.class);
@@ -291,24 +235,60 @@ public class UserDaoJpa implements UserDao {
     /* Acá comienza la magia de la paginación de SALINI */
 
     @Override
-    public List<User> getFriends(UUID id, int page, int pageSize) {
-        int startIndex = (page - 1) * pageSize;
+    public List<User> getFriends(UUID userId, int page, int pageSize) {
+        int offset = (page - 1) * pageSize;
 
-        // Consulta nativa para obtener IDs de amigos paginados
-        String sql = "SELECT u.* FROM user_accounts u " +
-                "JOIN friendships f ON u.u_id = f.friend_id " +
-                "WHERE f.user_id = :userId " +
-                "LIMIT :pageSize OFFSET :startIndex";
-
-        Query query = em.createNativeQuery(sql, User.class);
-        query.setParameter("userId", id);
-        query.setParameter("pageSize", pageSize);
-        query.setParameter("startIndex", startIndex);
+        String idSql =
+                "SELECT CAST(f.friend_id AS text) AS fid " +
+                        "FROM friendships f " +
+                        "WHERE f.user_id = :userId " +
+                        "LIMIT :limit OFFSET :offset";
+        Query idQ = em.createNativeQuery(idSql);
+        idQ.setParameter("userId", userId);
+        idQ.setParameter("limit", pageSize);
+        idQ.setParameter("offset", offset);
 
         @SuppressWarnings("unchecked")
-        List<User> friends = query.getResultList();
+        List<String> idsText = idQ.getResultList();
+        if (idsText.isEmpty()) {
+            return List.of();
+        }
 
-        return friends;
+        List<UUID> friendIds = idsText.stream()
+                .map(UUID::fromString)
+                .toList();
+
+        // 2) Cargar entidades User con JPQL
+        List<User> users = em.createQuery(
+                        "SELECT u FROM User u WHERE u.id IN :ids", User.class)
+                .setParameter("ids", friendIds)
+                .getResultList();
+
+        return users;
     }
+
+    @Override
+    public List<User> getFriendsInSession(UUID userId, long sessionId, int page, int pageSize) {
+        int offset = (page - 1) * pageSize;
+
+        // Using native SQL to get friends who are also in the session
+        Query query = em.createNativeQuery(
+                "SELECT DISTINCT u.* FROM user_accounts u " +
+                        "JOIN friendships f ON u.u_id = f.friend_id " +
+                        "JOIN users_per_session ups ON u.u_id = ups.u_id " +
+                        "WHERE f.user_id = :userId AND ups.s_id = :sessionId " +
+                        "ORDER BY u.mail " +
+                        "LIMIT :pageSize OFFSET :offset",
+                User.class
+        );
+
+        query.setParameter("userId", userId);
+        query.setParameter("sessionId", sessionId);
+        query.setParameter("pageSize", pageSize);
+        query.setParameter("offset", offset);
+
+        return query.getResultList();
+    }
+
 
 }

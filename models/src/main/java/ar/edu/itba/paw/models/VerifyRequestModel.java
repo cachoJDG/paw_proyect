@@ -17,7 +17,7 @@ public class VerifyRequestModel {
     private UUID requestId;
 
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "u_id")
     private User user;
 
@@ -25,6 +25,7 @@ public class VerifyRequestModel {
     private LocalDateTime expirationDate;
 
     /// TODO sacar, es solo para que compile
+    @Transient
     private String expirationDateOld;
 
     @Deprecated

@@ -30,6 +30,8 @@ public class SessionController {
     private final RequestsService requestsService;
     private final InvitationService invitationService;
 
+    private static final int FRIENDS_PAGE_SIZE = 5; // Tamaño de página para amigos a invitar
+
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
     private final UserService userService;
 
@@ -149,7 +151,7 @@ public class SessionController {
             // Paginacion para anonimos
             long totalCount = sessionService.countFilteredSessions(
                     location, groupName, startDate, endDate,
-                    /* uId */ null, /* joined */ false, /* my */ false, isPrivate, sport, withFriends);
+                    null,false,false, isPrivate, sport, withFriends);
             int totalPages = (int) Math.ceil((double) totalCount / pageSize);
 
             mav.addObject("totalPages", totalPages);
@@ -229,21 +231,24 @@ public class SessionController {
     public ModelAndView addPeopleToSession(@PathVariable("sessionId") final long sessionId,
             @ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser,
             @RequestParam(required = false) String error,
-            @RequestParam(value = "success", required = false) String success) {
+            @RequestParam(value = "success", required = false) String success,
+                                           @RequestParam(value = "friendsPage",required = false,defaultValue = "1") Integer friendsPage) {
 
         final ModelAndView mav = new ModelAndView("session/addPeople");
 
         // estos usuarios son los amigos que tengo - los que estan en la sesion - los
         // que ya estan invitados
         // lo condenso en una sola lista para iterar en el jsp.
-        List<User> usersToInvite = userService.getFriends(Utils.getLoggedUser().getU_id(),1, Integer.MAX_VALUE);
 
-        sessionService.getSesionParticipants(sessionId).forEach(usersToInvite::remove);
 
-        invitationService.getInvitataionsBySessionId(sessionId).forEach(usersToInvite::remove);
+
+         // Tamaño de página para amigos a invitar
+        List<User> usersToInvite = sessionService.getUserFriendsNotInSessionNorInvited(Utils.getLoggedUser().getU_id(),sessionId, friendsPage,FRIENDS_PAGE_SIZE);
 
         mav.addObject("friendsListToInvite", usersToInvite);
-
+        mav.addObject("friendsPage", friendsPage);
+        mav.addObject("hasNextFriendsPage", !sessionService.getUserFriendsNotInSessionNorInvited(Utils.getLoggedUser().getU_id(),sessionId, friendsPage+1,FRIENDS_PAGE_SIZE).isEmpty());
+        mav.addObject("pageSize", FRIENDS_PAGE_SIZE);
         mav.addObject("userInvitationForm", loggedUser);
         mav.addObject("sessionId", sessionId);
 
@@ -264,7 +269,7 @@ public class SessionController {
             @PathVariable("sessionId") long sessionId,
             @Valid @ModelAttribute("userInvitationForm") final UserInvitationForm loggedUser, BindingResult errors) {
         if (errors.hasErrors()) {
-            return addPeopleToSession(sessionId, loggedUser, null, null);
+            return addPeopleToSession(sessionId, loggedUser, null, null,1);
         }
 
         invitationService.inviteNewUser(
@@ -283,7 +288,7 @@ public class SessionController {
         if (friendIds == null || friendIds.isEmpty()) {
             /// TODO aca habria que poner una alerta de error de que no hay amigos
             /// seleccionados
-            return addPeopleToSession(sessionId, new UserInvitationForm(), null, null);
+            return addPeopleToSession(sessionId, new UserInvitationForm(), null, null,1);
         }
         invitationService.inviteFriendsToSession(sessionId, friendIds);
         return new ModelAndView("redirect:/session/" + sessionId + "/add-people?success=invite.success.friends");

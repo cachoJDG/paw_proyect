@@ -51,4 +51,6 @@ public interface UserDao {
     List<VerifyRequestModel> getAllMailRequests();
 
     List<User> getFriends(UUID id, int page, int pageSize);
+
+    List<User> getFriendsInSession(UUID id, long sessionId, int page, int pageSize);
 }

@@ -81,6 +81,22 @@
                     </div>
                 </c:when>
                 <c:otherwise>
+                    <div class="uk-flex uk-flex-center uk-margin-large-top">
+                        <ul class="uk-pagination">
+                            <li class="${friendsPage <= 1 ? 'uk-disabled':''}">
+                                <c:url var="prevU" value="/session/${sessionId}/add-people">
+                                    <c:param name="friendsPage" value="${friendsPage-1}"/>
+                                </c:url>
+                                <a href="${prevU}" uk-pagination-previous></a>
+                            </li>
+                            <li class="${!hasNextFriendsPage ? 'uk-disabled':''}">
+                                <c:url var="nextU" value="/session/${sessionId}/add-people">
+                                    <c:param name="friendsPage" value="${friendsPage+1}"/>
+                                </c:url>
+                                <a href="${nextU}" uk-pagination-next></a>
+                            </li>
+                        </ul>
+                    </div>
                     <c:url var="inviteFriendsUrl" value="/session/${sessionId}/invite/friends" />
                     <form action="${inviteFriendsUrl}" method="post">
                         <div class="uk-margin-bottom uk-text-right">
