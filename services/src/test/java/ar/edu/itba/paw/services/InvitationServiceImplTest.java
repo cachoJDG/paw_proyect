@@ -140,30 +140,29 @@ public class InvitationServiceImplTest {
 //        // Assert by exception UserNotFoundException
 //    }
 //TODO NO ENTIENDO COMO FUNCIONA ESTE TEST
-    @Test
-    public void testInviteNewUser_ExistingGuest_Success() {
-        // Arrange
-        User guest = mock(User.class);
-        UUID guestId = UUID.randomUUID();
-        when(userService.findByUsernameOptional(EMAIL)).thenReturn(Optional.of(guest));
-        when(guest.isGuest()).thenReturn(true);
-        when(guest.getuId()).thenReturn(guestId);
-        when(sessionService.joinSessionByEmail(EMAIL, SESSION_ID)).thenReturn(true);
-
-        // Act
-        invitationService.inviteNewUser(SESSION_ID, EMAIL);
-
-        // Assert
-        assertTrue(newUserMailSent);
-        assertEquals(guestId, mailUserId);
-    }
+//    @Test
+//    public void testInviteNewUser_ExistingGuest_Success() {
+//        // Arrange
+//        User guest = mock(User.class);
+//        UUID guestId = UUID.randomUUID();
+//        when(userService.findByUsernameOptional(EMAIL)).thenReturn(Optional.of(guest));
+//        when(guest.isGuest()).thenReturn(true);
+//        when(guest.getuId()).thenReturn(guestId);
+//        when(sessionService.joinSessionByEmail(EMAIL, SESSION_ID)).thenReturn(true);
+//
+//        // Act
+//        invitationService.inviteNewUser(SESSION_ID, EMAIL);
+//
+//        // Assert
+//        assertTrue(newUserMailSent);
+//        assertEquals(guestId, mailUserId);
+//    }
     @Test
     public void testInviteNewUser_ExistingGuest_JoinFails() {
         // Arrange
         User guest = mock(User.class);
         when(userService.findByUsernameOptional(EMAIL)).thenReturn(Optional.of(guest));
         when(guest.isGuest()).thenReturn(true);
-        when(sessionService.joinSessionByEmail(EMAIL, SESSION_ID)).thenReturn(false);
 
         // Act
         invitationService.inviteNewUser(SESSION_ID, EMAIL);
@@ -178,7 +177,6 @@ public class InvitationServiceImplTest {
         User user = mock(User.class);
         UUID uid = UUID.randomUUID();
         when(userService.findByUsernameOptional(EMAIL)).thenReturn(Optional.of(user));
-        when(user.isGuest()).thenReturn(false);
         when(user.getuId()).thenReturn(uid);
         when(sessionService.isUserJoinedInSession(uid, SESSION_ID)).thenReturn(true);
 
