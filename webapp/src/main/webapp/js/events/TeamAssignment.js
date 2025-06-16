@@ -23,7 +23,24 @@ function validateTeamSizes() {
     }
     return true;
 }
+document.addEventListener('DOMContentLoaded', () => {
+    checkMaxPlayers();
+});
 
+
+function checkMaxPlayers() {
+    const total =
+        document.querySelectorAll('#team1 .participant').length +
+        document.querySelectorAll('#team2 .participant').length +
+        document.querySelectorAll('#unassigned .participant').length;
+
+    const addButton = document.getElementById('addPlayers');
+    if (total >= maxPlayers) {
+        addButton.style.display = 'none';
+    } else {
+        addButton.style.display = 'block';
+    }
+}
 function moveTo(teamId, button) {
     const participantDiv = button.closest(".participant");
     const targetTeamDiv = document.getElementById(teamId);
@@ -125,6 +142,7 @@ function toggleView(view) {
         autoBtn.classList.add('active');
         saveContainer.style.display = 'none';
     }
+    checkMaxPlayers();
 }
 
 function applyAutoAssignment() {
