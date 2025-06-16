@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.friends.FriendRequest;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
 import org.junit.Before;
@@ -19,6 +20,7 @@ import javax.persistence.PersistenceContext;
 import javax.sql.DataSource;
 import java.sql.Timestamp;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.Assert.*;
@@ -29,11 +31,13 @@ import static org.junit.Assert.*;
 @Rollback
 public class RequestDaoJpaTest {
 
-    // Coincide con los seeds de insert.sql
-    private static final long SESSION_ID = 1L;
-    private static final UUID USER_ID = UUID.fromString("00000000-0000-0000-0000-000000000003");
-    private static final String USER_MAIL = "testrequest@example.com";
-    private static final String USER_LANGUAGE = "en";
+    private static final long SESSION_ID           = 1L;
+    private static final UUID USER_ID              = UUID.fromString("00000000-0000-0000-0000-000000000003");
+    private static final String USER_MAIL          = "testrequest@example.com";
+    private static final String USER_LANGUAGE      = "en";
+
+    private static final UUID SEEDED_USER_ID       = UUID.fromString("00000000-0000-0000-0000-000000000001");
+    private static final UUID SEEDED_GUEST_ID      = UUID.fromString("00000000-0000-0000-0000-000000000002");
 
     @Autowired
     private DataSource ds;
@@ -50,15 +54,17 @@ public class RequestDaoJpaTest {
     public void setUp() {
         jdbc = new JdbcTemplate(ds);
 
-        // 1) Limpio en orden inverso de dependencias:
+        // Limpiar todas las tablas relevantes
         JdbcTestUtils.deleteFromTables(jdbc,
                 "session_requests",
-                "users_per_session",
+                "session_invitations",
+                "friendships",
+                "friend_requests",
                 "sport_session",
                 "user_accounts"
         );
 
-        // 2) Creamos el User principal vía JPA (para que Hibernate inicialice cualquier mapeo asociado)
+        // 1) Persistir el usuario principal (para join requests & invitations)
         User principal = new User(USER_ID);
         principal.setuId(USER_ID);
         principal.setMail(USER_MAIL);
@@ -69,12 +75,35 @@ public class RequestDaoJpaTest {
         principal.setGuest(false);
         principal.setVerified(true);
         em.persist(principal);
+
+        // 2) Persistir dos usuarios para testing de friend requests
+        User u1 = new User(SEEDED_USER_ID);
+        u1.setuId(SEEDED_USER_ID);
+        u1.setMail("seed1@example.com");
+        u1.setPassword("");
+        u1.setFirstName("Seed");
+        u1.setLastName("One");
+        u1.setuLanguage("en");
+        u1.setGuest(false);
+        u1.setVerified(true);
+        em.persist(u1);
+
+        User u2 = new User(SEEDED_GUEST_ID);
+        u2.setuId(SEEDED_GUEST_ID);
+        u2.setMail("seed2@example.com");
+        u2.setPassword("");
+        u2.setFirstName("Seed");
+        u2.setLastName("Two");
+        u2.setuLanguage("en");
+        u2.setGuest(false);
+        u2.setVerified(true);
+        em.persist(u2);
+
         em.flush();
 
-        // 3) Sembrar la sesión con s_id = 1 (usamos JDBC porque el DAO no provee creación de sesiones)
+        // 3) Sembrar la sesión con JDBC
         jdbc.update(
-                "INSERT INTO sport_session " +
-                        " (s_id, sport, creator_id, description, max_participants, date_created, group_name, is_private, location) " +
+                "INSERT INTO sport_session (s_id, sport, creator_id, description, max_participants, date_created, group_name, is_private, location) " +
                         "VALUES (?, ?, ?, ?, ?, CURRENT_DATE, ?, FALSE, ?)",
                 SESSION_ID,
                 "FOOTBALL",
@@ -191,4 +220,188 @@ public class RequestDaoJpaTest {
         assertTrue(pending.contains(SESSION_ID));
 
     }
+
+
+    /// Test de amigos
+
+    @Test
+    public void testCreateInvitationPersists() {
+        boolean ok = requestsDao.createInvitation(SESSION_ID, USER_ID);
+        assertTrue(ok);
+        em.flush();
+
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbc, "session_invitations", "s_id = " + SESSION_ID + " AND u_id = '" + USER_ID + "'"
+        );
+        assertEquals(1, count);
+    }
+
+    @Test
+    public void testAcceptInvitationRemoves() {
+        jdbc.update(
+                "INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)",
+                SESSION_ID, USER_ID
+        );
+        boolean removed = requestsDao.acceptInvitation(SESSION_ID, USER_ID);
+        assertTrue("Se esperaba que acceptInvitation devolviera true al encontrar la invitación", removed);
+
+        em.flush();
+
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbc,
+                "session_invitations",
+                "s_id = " + SESSION_ID + " AND u_id = '" + USER_ID + "'"
+        );
+        assertEquals("La invitación debería haber sido removida de la tabla", 0, count);
+    }
+
+    @Test
+    public void testDeleteInvitationRemoves() {
+        jdbc.update("INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)", SESSION_ID, USER_ID);
+        em.flush();
+        boolean ok = requestsDao.deleteInvitation(SESSION_ID, USER_ID);
+        assertTrue(ok);
+        em.flush();
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbc,
+                "session_invitations",
+                "s_id = " + SESSION_ID + " AND u_id = '" + USER_ID + "'"
+        );
+        assertEquals(0, count);
+    }
+
+
+    @Test
+    public void testGetSessionInvitationsPaginationAndContent() {
+        jdbc.update("INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)", SESSION_ID, USER_ID);
+        jdbc.update("INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)", SESSION_ID, SEEDED_USER_ID);
+        em.flush();
+        List<User> page1 = requestsDao.getSessionInvitations(SESSION_ID, 1, 1);
+        assertEquals(1, page1.size());
+        List<User> page2 = requestsDao.getSessionInvitations(SESSION_ID, 2, 1);
+        assertEquals(1, page2.size());
+        List<UUID> ids = List.of(page1.get(0).getuId(), page2.get(0).getuId());
+        assertTrue(ids.contains(USER_ID));
+        assertTrue(ids.contains(SEEDED_USER_ID));
+    }
+
+    @Test
+    public void testGetInvitationBySessionIdAndUserId() {
+        jdbc.update("INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)", SESSION_ID, SEEDED_GUEST_ID);
+        em.flush();
+        Optional<User> opt = requestsDao.getInvitationBySessionIdAndUserId(SESSION_ID, SEEDED_GUEST_ID);
+        assertTrue(opt.isPresent());
+        assertEquals(SEEDED_GUEST_ID, opt.get().getuId());
+        Optional<User> none = requestsDao.getInvitationBySessionIdAndUserId(SESSION_ID, USER_ID);
+        assertFalse(none.isPresent());
+    }
+
+    @Test
+    public void testSendFriendRequestPersists() {
+        requestsDao.sendFriendRequest(SEEDED_USER_ID, SEEDED_GUEST_ID);
+        em.flush();
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbc,
+                "friend_requests",
+                "sender_id = '" + SEEDED_USER_ID + "' AND receiver_id = '" + SEEDED_GUEST_ID + "'"
+        );
+        assertEquals(1, count);
+    }
+
+
+    @Test
+    public void testCancelFriendRequestRemoves() {
+        jdbc.update(
+                "INSERT INTO friend_requests (sender_id, receiver_id) VALUES (?, ?)",
+                SEEDED_USER_ID, SEEDED_GUEST_ID
+        );
+        em.flush();
+        requestsDao.cancelFriendRequest(SEEDED_USER_ID, SEEDED_GUEST_ID);
+        em.flush();
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbc,
+                "friend_requests",
+                "sender_id = '" + SEEDED_USER_ID + "' AND receiver_id = '" + SEEDED_GUEST_ID + "'"
+        );
+        assertEquals(0, count);
+    }
+
+    @Test
+    public void testRejectFriendRequestRemoves() {
+        jdbc.update(
+                "INSERT INTO friend_requests (sender_id, receiver_id) VALUES (?, ?)",
+                SEEDED_USER_ID, SEEDED_GUEST_ID
+        );
+        em.flush();
+        requestsDao.rejectFriendRequest(SEEDED_USER_ID, SEEDED_GUEST_ID);
+        em.flush();
+        int count = JdbcTestUtils.countRowsInTableWhere(
+                jdbc,
+                "friend_requests",
+                "sender_id = '" + SEEDED_USER_ID + "' AND receiver_id = '" + SEEDED_GUEST_ID + "'"
+        );
+        assertEquals(0, count);
+    }
+
+
+
+    @Test
+    public void testRemoveFriendDeletesBothSides() {
+        jdbc.update("INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)", SEEDED_USER_ID, SEEDED_GUEST_ID);
+        jdbc.update("INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)", SEEDED_GUEST_ID, SEEDED_USER_ID);
+        int countBefore1 = JdbcTestUtils.countRowsInTableWhere(
+                jdbc,
+                "friendships",
+                "user_id = '" + SEEDED_USER_ID + "' AND friend_id = '" + SEEDED_GUEST_ID + "'"
+        );
+        int countBefore2 = JdbcTestUtils.countRowsInTableWhere(
+                jdbc,
+                "friendships",
+                "user_id = '" + SEEDED_GUEST_ID + "' AND friend_id = '" + SEEDED_USER_ID + "'"
+        );
+        assertEquals(1, countBefore1);
+        assertEquals(1, countBefore2);
+
+        requestsDao.removeFriend(SEEDED_USER_ID, SEEDED_GUEST_ID);
+        em.flush();
+
+        int countAfter1 = JdbcTestUtils.countRowsInTableWhere(
+                jdbc,
+                "friendships",
+                "user_id = '" + SEEDED_USER_ID + "' AND friend_id = '" + SEEDED_GUEST_ID + "'"
+        );
+        int countAfter2 = JdbcTestUtils.countRowsInTableWhere(
+                jdbc,
+                "friendships",
+                "user_id = '" + SEEDED_GUEST_ID + "' AND friend_id = '" + SEEDED_USER_ID + "'"
+        );
+        assertEquals(0, countAfter1);
+        assertEquals(0, countAfter2);
+    }
+
+
+    @Test
+    public void testExistsFriendRequestDetectsBothDirections() {
+        jdbc.update(
+                "INSERT INTO friend_requests (sender_id, receiver_id) VALUES (?, ?)",
+                SEEDED_GUEST_ID, SEEDED_USER_ID
+        );
+        em.flush();
+        assertTrue(requestsDao.existsFriendRequest(SEEDED_GUEST_ID, SEEDED_USER_ID));
+        assertTrue(requestsDao.existsFriendRequest(SEEDED_USER_ID, SEEDED_GUEST_ID));
+    }
+
+
+    @Test
+    public void testExistsFriendshipCountsNativeQuery() {
+        jdbc.update(
+                "INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)",
+                SEEDED_USER_ID, SEEDED_GUEST_ID
+        );
+        em.flush();
+        em.clear();
+        assertTrue(requestsDao.existsFriendship(SEEDED_USER_ID, SEEDED_GUEST_ID));
+        assertFalse(requestsDao.existsFriendship(SEEDED_GUEST_ID, SEEDED_USER_ID));
+    }
+
 }

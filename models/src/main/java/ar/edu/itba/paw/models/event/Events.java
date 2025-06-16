@@ -44,7 +44,6 @@ public class Events {
 
     @Transient
     public String getScheduledDateFormatted() {
-        // Por ejemplo: “28 de mayo de 2025”
         return scheduledAt.format(
                 DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", new Locale("es","AR"))
         );
@@ -52,7 +51,6 @@ public class Events {
 
     @Transient
     public String getScheduledTimeFormatted() {
-        // Por ejemplo: “17:30”
         return scheduledAt.format(
                 DateTimeFormatter.ofPattern("HH:mm")
         );
@@ -87,7 +85,6 @@ public class Events {
     @Transient
     private Set<User> participants = new HashSet<>();
 
-    /// TODO ojo capaz no anda
     public Events(long eventId) {
         this.evId = eventId;
     }

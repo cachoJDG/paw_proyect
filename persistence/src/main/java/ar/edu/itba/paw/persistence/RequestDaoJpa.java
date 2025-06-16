@@ -169,7 +169,6 @@ public class RequestDaoJpa implements RequestsDao {
 
         removeFriendRequestFromDatabase(sender, receiver);
 
-
         Query addFriendQuery1 = em.createNativeQuery(
                 "INSERT INTO friendships (user_id, friend_id) VALUES (:userId, :friendId)"
         );
@@ -184,8 +183,6 @@ public class RequestDaoJpa implements RequestsDao {
         addFriendQuery2.setParameter("userId", friendId);
         addFriendQuery2.setParameter("friendId", userId);
         addFriendQuery2.executeUpdate();
-
-
 
         em.flush();
     }

@@ -62,7 +62,6 @@ public class AccessHelper {
 
     public boolean isProfileOwner(UUID profileId) {
         Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
-        boolean b =  user.filter(pawAuthUser -> pawAuthUser.getU_id().equals(profileId)).isPresent();
-        return b;
+        return user.filter(pawAuthUser -> pawAuthUser.getU_id().equals(profileId)).isPresent();
     }
 }

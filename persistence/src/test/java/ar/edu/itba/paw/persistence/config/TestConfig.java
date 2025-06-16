@@ -50,12 +50,10 @@ public class TestConfig {
 
     private DatabasePopulator databasePopulator() {
         ResourceDatabasePopulator populator = new ResourceDatabasePopulator();
-        //populator.setContinueOnError(true);
         populator.addScript(schemaSql);
         return populator;
     }
 
-    // --- NUEVOS BEANS PARA JPA ---
 
     @Bean
     public LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource ds) {

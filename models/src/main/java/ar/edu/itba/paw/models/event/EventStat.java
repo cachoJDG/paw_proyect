@@ -4,10 +4,8 @@ import ar.edu.itba.paw.models.User;
 
 import javax.persistence.*;
 import java.util.Objects;
-import java.util.UUID;
 
 
-/// TODO capaz hay que usar JOINED
 @Entity
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 @IdClass(EventStatId.class)
