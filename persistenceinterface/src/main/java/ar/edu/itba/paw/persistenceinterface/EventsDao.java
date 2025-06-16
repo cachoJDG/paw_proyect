@@ -79,4 +79,8 @@ public interface EventsDao {
 
 
     void setInvalidEvent(long eventId,boolean value);
+
+    FootballScore getFootballEventResult(long eventId);
+
+    TennisScore getTennisEventResult(long eventId);
 }
