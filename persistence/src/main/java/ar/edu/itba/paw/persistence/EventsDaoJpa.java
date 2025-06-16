@@ -37,8 +37,20 @@ public class EventsDaoJpa implements EventsDao {
 
     @Override
     public List<Events> findEventsBySessionId(long sessionId, int page, int pageSize) {
-        Session session = em.find(Session.class, sessionId);
-        return session.getEvents().stream().toList();
+        int currentPage = Math.max(page, 1);
+
+        TypedQuery<Events> q = em.createQuery(
+                "SELECT e FROM Events e " +
+                        "WHERE e.session.sId = :sessionId " +
+                        "ORDER BY e.scheduledAt ASC",
+                Events.class
+        );
+        q.setParameter("sessionId", sessionId);
+
+        q.setFirstResult((currentPage - 1) * pageSize);
+        q.setMaxResults(pageSize);
+
+        return q.getResultList();
     }
 
     /// TODO probar
@@ -87,7 +99,7 @@ public class EventsDaoJpa implements EventsDao {
 
     @Override
     public List<Events> getPastEventsByUserId(UUID userId, int page, int pageSize) {
-        // 1) Native query para traer sólo los ev_id de los eventos ya finalizados pero no subidos
+
         String idSql =
                 "SELECT es.ev_id " +
                         "FROM event_sport es " +
@@ -162,14 +174,11 @@ public class EventsDaoJpa implements EventsDao {
         );
         q.setParameter("ids", evIds);
         return q.getResultList();
-//        return List.of();
     }
 
     @Override
     public List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished) {
-        // Asegurarnos de que la página arranque en 1 como mínimo
         int currentPage = Math.max(page, 1);
-        // JPQL con filtro por sesión y estado, ordenado por fecha de evento
         TypedQuery<Events> q = em.createQuery(
                 "SELECT e FROM Events e " +
                         " WHERE e.session.sId = :sessionId" +

@@ -187,6 +187,10 @@ public class SessionDaoJpa implements SessionDao {
             String sport,
             int page,
             int pageSize) {
+
+        int currentPage = Math.max(page, 1);
+        int offset      = (currentPage - 1) * pageSize;
+
         // 1) Construir SQL nativo para obtener sólo los IDs paginados
         StringBuilder idSql = new StringBuilder(
                 "SELECT DISTINCT ss.s_id, ss.group_name " +
@@ -248,7 +252,7 @@ public class SessionDaoJpa implements SessionDao {
         idSql.append("ORDER BY ss.group_name ASC ");
         idSql.append("LIMIT ? OFFSET ?");
         params.add(pageSize);
-        params.add(page * pageSize);
+        params.add(offset);
 
         Query idQuery = em.createNativeQuery(idSql.toString());
         for (int i = 0; i < params.size(); i++) {
@@ -272,12 +276,6 @@ public class SessionDaoJpa implements SessionDao {
         List<Session> sessions = sessionQ.getResultList();
 
         return sessions;
-        // 3) Mapear a DTO SessionDetails
-//        return sessions.stream()
-//                .map(s -> new SessionDetails(
-//                        s,
-//                        s.getCreator()))
-//                .collect(Collectors.toList());
     }
 
     @Override

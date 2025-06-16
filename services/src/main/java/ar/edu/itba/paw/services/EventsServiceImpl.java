@@ -64,10 +64,9 @@ public class EventsServiceImpl implements EventsService {
     @Override
     @Transactional(readOnly = true)
     public List<Events> findEventsBySessionId(long sessionId, int page, int pageSize) {
-        int pageIndex = Math.max(page, 1) - 1;
 
-        return eventsDao.findEventsBySessionId(sessionId, pageIndex, pageSize);
-        }
+        return eventsDao.findEventsBySessionId(sessionId, page, pageSize);
+    }
 
 
     @Override
@@ -91,8 +90,7 @@ public class EventsServiceImpl implements EventsService {
     @Transactional(readOnly = true)
     public List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished) {
 
-        int pageIndex = Math.max(page, 1) - 1;
-        return eventsDao.findEventsBySessionIdAndFinished(sessionId, pageIndex, pageSize, finished);
+        return eventsDao.findEventsBySessionIdAndFinished(sessionId, page, pageSize, finished);
     }
 
     @Override
