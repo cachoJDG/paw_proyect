@@ -169,20 +169,25 @@ public class RequestDaoJpa implements RequestsDao {
 
         removeFriendRequestFromDatabase(sender, receiver);
 
-        Query addFriendQuery1 = em.createNativeQuery(
-                "INSERT INTO friendships (user_id, friend_id) VALUES (:userId, :friendId)"
-        );
-        addFriendQuery1.setParameter("userId", userId);
-        addFriendQuery1.setParameter("friendId", friendId);
-        addFriendQuery1.executeUpdate();
+        // Verificar si la relación ya existe antes de insertar
+        if (!existsFriendship(userId, friendId)) {
+            Query addFriendQuery1 = em.createNativeQuery(
+                    "INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)"
+            );
+            addFriendQuery1.setParameter(1, userId);
+            addFriendQuery1.setParameter(2, friendId);
+            addFriendQuery1.executeUpdate();
+        }
 
-
-        Query addFriendQuery2 = em.createNativeQuery(
-                "INSERT INTO friendships (user_id, friend_id) VALUES (:friendId, :userId)"
-        );
-        addFriendQuery2.setParameter("userId", friendId);
-        addFriendQuery2.setParameter("friendId", userId);
-        addFriendQuery2.executeUpdate();
+        // Verificar si la relación inversa ya existe antes de insertar
+        if (!existsFriendship(friendId, userId)) {
+            Query addFriendQuery2 = em.createNativeQuery(
+                    "INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)"
+            );
+            addFriendQuery2.setParameter(1, friendId);
+            addFriendQuery2.setParameter(2, userId);
+            addFriendQuery2.executeUpdate();
+        }
 
         em.flush();
     }

@@ -76,7 +76,7 @@
                 </div>
                 <c:if test="${isProfileOwner}">
                     <div class="image-upload-overlay" onclick="document.getElementById('profileImageUpload').click();">
-                        <i class="fas fa-pencil-alt"></i>
+                        <i uk-icon="pencil"></i>
                     </div>
                     <form method="POST"
                           action="${pageContext.request.contextPath}/images/users/${user.uId}"
@@ -128,10 +128,12 @@
                         <h3 class="uk-card-title uk-margin-remove-bottom" style="margin-right: 12px;">
                             <spring:message code="profile.editProfile" />
                         </h3>
+                        <c:if test="${isProfileOwner}">
                         <button id="editProfileBtn"
                                 class="uk-button uk-button-default uk-button-small" type="button">
                             <span uk-icon="pencil"></span>
                         </button>
+                        </c:if>
                     </div>
 
                     <form:form action="${detailsPath}" modelAttribute="userDetailsForm"
@@ -950,9 +952,9 @@
         </h2>
         <form:form action="${passwordPath}" modelAttribute="passForm" method="post">
             <c:if  test="${not empty passwordFeedback}">
-                <div class="global-error uk-alert-danger">
-                    <p><spring:message code="PasswordForm.oldPassword.wrongPassword"/></p>
-                </div>
+                <p class="global-error uk-alert-danger">
+                    <spring:message code="PasswordForm.oldPassword.wrongPassword"/>
+                </p>
             </c:if>
             <form:errors cssClass="global-error uk-alert-danger" element="p" />
             <div class="uk-margin">
