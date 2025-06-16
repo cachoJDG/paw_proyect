@@ -110,7 +110,7 @@ public class EventsServiceImplTest {
 
     @Test
     public void testFindEventsBySessionIdSuccess() {
-        when(eventsDaoMock.findEventsBySessionId(SESSION_ID, 0, MAX_PARTICIPANTS))
+        when(eventsDaoMock.findEventsBySessionId(SESSION_ID, 1, MAX_PARTICIPANTS))
                 .thenReturn(List.of(new Events(EVENT_ID)));
         var res = eventsService.findEventsBySessionId(SESSION_ID, 1, MAX_PARTICIPANTS);
         assertEquals(EVENT_ID, res.get(0).getEvId());

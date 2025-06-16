@@ -329,4 +329,110 @@ public class UserDaoJpaTest {
         assertEquals(SEEDED_MAIL, user.get().getMail());
     }
 
+//    Testing de friends
+
+    @Test
+    public void testGetFriendsReturnsCorrectUsers() {
+        UUID friend1 = UUID.fromString("00000000-0000-0000-0000-000000000010");
+        UUID friend2 = UUID.fromString("00000000-0000-0000-0000-000000000011");
+
+        jdbc.update("INSERT INTO user_accounts (u_id, mail, password, firstname, lastname, u_language, is_guest, is_verified, image_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                friend1, "friend1@example.com", "", "A", "Uno", "en", false, true, null);
+        jdbc.update("INSERT INTO user_accounts (u_id, mail, password, firstname, lastname, u_language, is_guest, is_verified, image_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                friend2, "friend2@example.com", "", "B", "Dos", "en", false, true, null);
+
+        jdbc.update("INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)", SEEDED_USER_ID, friend1);
+        jdbc.update("INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)", SEEDED_USER_ID, friend2);
+
+        List<User> friends = userDao.getFriends(SEEDED_USER_ID, 1, 10);
+
+        assertEquals(2, friends.size());
+        List<UUID> resultIds = friends.stream().map(User::getuId).toList();
+        assertTrue(resultIds.contains(friend1));
+        assertTrue(resultIds.contains(friend2));
+    }
+
+    @Test
+    public void testGetFriendsReturnsEmptyListIfNoFriends() {
+        jdbc.update("DELETE FROM friendships WHERE user_id = ?", SEEDED_USER_ID);
+
+        List<User> friends = userDao.getFriends(SEEDED_USER_ID, 1, 10);
+
+        assertTrue(friends.isEmpty());
+    }
+
+    @Test
+    public void testGetFriendsInSessionReturnsCorrectUsers() {
+        UUID friendInSession = UUID.fromString("00000000-0000-0000-0000-000000000020");
+
+        // Insertar amigo en user_accounts
+        jdbc.update("INSERT INTO user_accounts (u_id, mail, password, firstname, lastname, u_language, is_guest, is_verified, image_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                friendInSession, "sessionfriend@example.com", "", "Carlos", "Sesión", "en", false, true, null);
+
+        // Insertar amistad entre usuario y amigo
+        jdbc.update("INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)", SEEDED_USER_ID, friendInSession);
+
+        // Insertar amigo en la sesión
+        jdbc.update("INSERT INTO users_per_session (s_id, u_id) VALUES (?, ?)", TEST_SESSION_ID, friendInSession);
+
+        // Ejecutar método
+        List<User> result = userDao.getFriendsInSession(SEEDED_USER_ID, TEST_SESSION_ID, 1, 10);
+
+        // Verificar
+        assertEquals(1, result.size());
+        assertEquals(friendInSession, result.get(0).getuId());
+    }
+
+    @Test
+    public void testGetFriendsInSessionReturnsEmptyIfNoFriendsInSession() {
+        UUID friendNotInSession = UUID.fromString("00000000-0000-0000-0000-000000000021");
+
+        // Insertar amigo en user_accounts
+        jdbc.update("INSERT INTO user_accounts (u_id, mail, password, firstname, lastname, u_language, is_guest, is_verified, image_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                friendNotInSession, "nofriendinsession@example.com", "", "Pedro", "Afuera", "en", false, true, null);
+
+        // Insertar amistad
+        jdbc.update("INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)", SEEDED_USER_ID, friendNotInSession);
+
+        // No insertamos al amigo en `users_per_session`
+
+        // Ejecutar método
+        List<User> result = userDao.getFriendsInSession(SEEDED_USER_ID, TEST_SESSION_ID, 1, 10);
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    public void testGetFriendsInSessionPagination() {
+        UUID friendA = UUID.fromString("00000000-0000-0000-0000-000000000031");
+        UUID friendB = UUID.fromString("00000000-0000-0000-0000-000000000032");
+
+        // Insertar ambos amigos
+        for (UUID f : List.of(friendA, friendB)) {
+            jdbc.update("INSERT INTO user_accounts (u_id, mail, password, firstname, lastname, u_language, is_guest, is_verified, image_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    f, f.toString() + "@example.com", "", "F", "Last", "en", false, true, null);
+            jdbc.update("INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)", SEEDED_USER_ID, f);
+            jdbc.update("INSERT INTO users_per_session (s_id, u_id) VALUES (?, ?)", TEST_SESSION_ID, f);
+        }
+
+        // Página 1, tamaño 1
+        List<User> page1 = userDao.getFriendsInSession(SEEDED_USER_ID, TEST_SESSION_ID, 1, 1);
+        assertEquals(1, page1.size());
+
+        // Página 2, tamaño 1
+        List<User> page2 = userDao.getFriendsInSession(SEEDED_USER_ID, TEST_SESSION_ID, 2, 1);
+        assertEquals(1, page2.size());
+
+        // Página 3, tamaño 1 — debería estar vacía
+        List<User> page3 = userDao.getFriendsInSession(SEEDED_USER_ID, TEST_SESSION_ID, 3, 1);
+        assertTrue(page3.isEmpty());
+    }
+
+
+
+
+
+
+
+
 }

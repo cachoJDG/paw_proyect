@@ -36,12 +36,10 @@ import static org.junit.Assert.*;
 @ContextConfiguration(classes = TestConfig.class)
 @Transactional
 @Rollback
-public class EventsDaoImplTest {
+public class EventsDaoJpaTest {
 
     private static final Long TEST_SESSION_ID   = 1L;
     private static final long TEST_EVENT_ID     = 2L;
-    private static final long TEST_3EVENT_ID     = 3L;
-    private static final long TEST_4EVENT_ID     = 4L;
     private static final UUID   TEST_USER_ID      = UUID.randomUUID();
     private static final String TEST_LOCATION     = "TestLocation";
     private static final int    MAX_PARTICIPANTS  = 10;
@@ -161,7 +159,6 @@ public class EventsDaoImplTest {
 
 
 
-    // Todo preguntar que esta mal aca
     @Test
     public void testIsInEventTrue() {
         // 1) Doy de alta al usuario en el evento usando JPA

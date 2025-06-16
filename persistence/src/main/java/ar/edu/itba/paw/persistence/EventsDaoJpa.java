@@ -1,6 +1,9 @@
 package ar.edu.itba.paw.persistence;
 
 
+import ar.edu.itba.paw.interfaces.exceptions.EventNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.event.*;
@@ -28,9 +31,15 @@ public class EventsDaoJpa implements EventsDao {
 
 
     @Override
-    public Optional<Events> createEvents(Long sessionId, LocalDateTime eventDate, String eventLocation, int maxAttendees, int winner, Long participants) {
+    public Optional<Events> createEvents(Long sessionId, LocalDateTime eventDate,
+                                         String eventLocation, int maxAttendees,
+                                         int winner, Long participants) {
         Session session = em.find(Session.class, sessionId);
-        Events e = new Events(session, eventDate, eventLocation, maxAttendees, winner,false,false,false);
+        if (session == null) {
+            throw new SessionNotFoundException("" + sessionId);
+        }
+        Events e = new Events(session, eventDate, eventLocation, maxAttendees, winner,
+                false, false, false);
         em.persist(e);
         return Optional.of(e);
     }
@@ -53,7 +62,6 @@ public class EventsDaoJpa implements EventsDao {
         return q.getResultList();
     }
 
-    /// TODO probar
     @Override
     public List<Events> getUpcomingEventsByUserId(UUID userId, int page, int pageSize) {
         // 1) Native query para traer sólo los ev_id de los eventos pendientes del usuario
@@ -197,22 +205,36 @@ public class EventsDaoJpa implements EventsDao {
     public boolean isInEvent(long eventId, UUID userId, Sports sports) {
 
         Events e = em.find(Events.class, eventId);
+        if (e == null) {
+            throw new SessionNotFoundException("" + eventId);
+        }
+        User user = em.find(User.class, userId);
+        if (user == null) {
+            throw new UserNotFoundException("" + userId);
+        }
        return e.getParticipants().contains(em.find(User.class, userId));
     }
 
     @Override
     public int countParticipants(long eventId) {
-        return em.find(Events.class, eventId).getParticipantsCount();
+        Events e = em.find(Events.class, eventId);
+        if (e == null) {
+            throw new EventNotFoundException("" + eventId);
+        }
+        return e.getParticipantsCount();
     }
 
     @Override
     public String getEventLocation(long eventId) {
-        return em.find(Events.class, eventId).getLocation();
+        Events e = em.find(Events.class, eventId);
+        if (e == null) {
+            throw new EventNotFoundException("" + eventId);
+        }
+        return e.getLocation();
     }
 
 
-    /// TODO esto por suerte es corto, pero todo lo generico que hicimos no se esta usando.
-    /// hay forma de hacerlo generico? las funciones son iguales pero cambia el modelo
+
     @Override
     public void addUserToEvent(long eventId, UUID userId, Sports sports) {
         switch (sports) {
@@ -244,15 +266,15 @@ public class EventsDaoJpa implements EventsDao {
         return Optional.ofNullable(em.find(Events.class,eventId));
     }
 
-    /// esto es capaz bastante inteligente. no se si es malo para performance o algo asi
-    /// pero con esta tecnica yo puedo bastante felizmente hacer cosas genericas con herencia
-    /// TODO USAR LA ABSTRACTA
     private <T extends EventStat> void saveTeamsGeneric(
             long eventId,
             Map<Integer, List<UUID>> teams,
             Class<T> statClass
     ) {
         Events e = em.find(Events.class, eventId);
+        if (e == null) {
+            throw new EventNotFoundException("" + eventId);
+        }
         for (Map.Entry<Integer, List<UUID>> entry : teams.entrySet()) {
             int team = entry.getKey();
             for (UUID player : entry.getValue()) {
@@ -288,11 +310,13 @@ public class EventsDaoJpa implements EventsDao {
         em.persist(tstat);
     }
 
-    /// TODO esto no se si esta bien. estoy usando la clase abstracta de manera
-    /// totalmente feliz.
+
     @Override
     public Map<Integer, List<User>> getTeams(long eventId, Sports sports) {
         Events e = em.find(Events.class, eventId);
+        if (e == null) {
+            throw new EventNotFoundException("" + eventId);
+        }
         Map<Integer, List<User>> teams = new HashMap<>();
         for (User u : e.getParticipants()) {
             EventStat stat = em.find(EventStat.class, new EventStatId(e, u));
@@ -304,12 +328,14 @@ public class EventsDaoJpa implements EventsDao {
         return teams;
     }
 
-    /// TODO esto no se si esta bien. estoy usando la clase abstracta de manera
-    /// totalmente feliz.
+
     @Override
     public List<UserWithEventStats<? extends EventStat>> getEventUsersWithStats(long eventId, Sports sports) {
         List<UserWithEventStats<? extends EventStat>> users = new ArrayList<>();
         Events e = em.find(Events.class, eventId);
+        if (e == null) {
+            throw new EventNotFoundException("" + eventId);
+        }
         for (User u : e.getParticipants()) {
             EventStat stat = em.find(EventStat.class, new EventStatId(e, u));
             if (stat != null) {
@@ -322,6 +348,9 @@ public class EventsDaoJpa implements EventsDao {
     @Override
     public List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId,long sessionId) {
         Session s = em.find(Session.class, sessionId);
+        if (s == null) {
+            throw new SessionNotFoundException("" + eventId);
+        }
         return s.getSessionFootballStats().stream().toList();
     }
 
@@ -383,7 +412,6 @@ public class EventsDaoJpa implements EventsDao {
     }
 
 
-    /// TODO capaz falta chequear todo lo de que sea invalido el evento
     @Override
     public void finishEvent(long sessionId, long eventId) {
         Events e = em.find(Events.class, eventId);

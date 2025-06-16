@@ -116,7 +116,6 @@ public class EventsController {
         ModelAndView mav = new ModelAndView("events/editEvent");
 
             Events event = eventsService.getEventDetails(eventId);
-            ///TODO LONGform.setLocation(event.getLocation());
             form.setScheduledAt(event.getScheduledAt());
             form.setMax_participants(event.getMaxParticipants());
 
@@ -222,7 +221,6 @@ public class EventsController {
         return mav;
     }
 
-    // Todo tiene que estas protegido solo para el creador de la sesion
     @RequestMapping(value = "/{eventId}/addPlayersToMatch", method = RequestMethod.POST)
     public ModelAndView addPlayersToMatch(
             @PathVariable long sessionId,
