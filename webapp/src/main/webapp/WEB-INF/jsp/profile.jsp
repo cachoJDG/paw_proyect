@@ -226,7 +226,7 @@
                             <c:if test="${!empty FootballEvents}">
                                 <div class="uk-margin-medium-top">
                                     <div class="sport-header">
-                                        <h4><spring:message code="session.all.football"/></h4>
+                                        <h4><spring:message code="profile.football"/></h4>
                                     </div>
 
                                     <div class="uk-grid-small uk-child-width-1-2 uk-child-width-1-4@s uk-margin-medium-top" uk-grid>
@@ -288,7 +288,7 @@
                                 <div class="uk-margin-large-top">
                                     <div class="sport-header">
                                         <h4>
-                                            <spring:message code="session.all.tennis"/>
+                                            <spring:message code="profile.tennis"/>
                                         </h4>
                                     </div>
 
