@@ -14,6 +14,11 @@ public interface EventsService {
 
     List<Events> findEventsBySessionId(long sessionId, int page, int pageSize);
 
+
+    EventScore getEventScore(long eventId, long sessionId);
+
+    List<EventsWithScore> findFinishedEventsWithScoreBySessionId(long sessionId, int page, int pageSize);
+
     List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished);
 
 

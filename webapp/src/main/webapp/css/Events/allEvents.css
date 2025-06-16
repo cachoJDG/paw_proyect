@@ -11,6 +11,11 @@ body {
     position: relative;
 }
 
+.event-score-block {
+     margin-top: 1em;
+}
+
+
 /* Container */
 .container {
     width: 90%;

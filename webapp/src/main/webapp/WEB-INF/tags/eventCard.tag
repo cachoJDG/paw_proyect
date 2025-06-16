@@ -11,6 +11,7 @@
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
 <%@ tag language="java" pageEncoding="UTF-8" %>
 <%@ attribute name="event" required="true" type="ar.edu.itba.paw.models.event.Events" %>
+<%@ attribute name="score" type="ar.edu.itba.paw.models.event.EventScore" %>
 <%@ taglib prefix="spring" uri="http://www.springframework.org/tags" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 
@@ -194,6 +195,31 @@
                                 code="event.form.stats.team.option.0"/> </strong></p>
                     </c:when>
                 </c:choose>
+                <div class="event-score-block">
+                    <strong><spring:message code="event.score"/></strong>
+                    <c:choose>
+                        <c:when test="${sport == 'FOOTBALL'}">
+                            <p class="event-score">
+                                <span class="">
+                                  ${score.scoreTeam1} - ${score.scoreTeam2}
+                                </span>
+                            </p>
+                        </c:when>
+                        <c:when test="${sport == 'TENNIS'}">
+                            <p class="event-score">
+                                <span class="">
+                                  <c:if test="${score.set1Team1 > 0 || score.set1Team2 > 0}">
+                                      ${score.set1Team1}-${score.set1Team2}
+                                  </c:if>
+                                  <c:if test="${score.set2Team1 > 0 || score.set2Team2 > 0}">, ${score.set2Team1}-${score.set2Team2}</c:if>
+                                  <c:if test="${score.set3Team1 > 0 || score.set3Team2 > 0}">, ${score.set3Team1}-${score.set3Team2}</c:if>
+                                  <c:if test="${score.set4Team1 > 0 || score.set4Team2 > 0}">, ${score.set4Team1}-${score.set4Team2}</c:if>
+                                  <c:if test="${score.set5Team1 > 0 || score.set5Team2 > 0}">, ${score.set5Team1}-${score.set5Team2}</c:if>
+                                </span>
+                            </p>
+                        </c:when>
+                    </c:choose>
+                </div>
             </c:when>
             <c:when test="${event.invalid == true && isCreator}">
                 <div uk-alert class="uk-alert-warning uk-margin" uk-alert>

@@ -183,8 +183,9 @@
                                                                                 </p>
                                                                             </div>
                                                                         </c:if>
-                                                                        <c:forEach var="event" items="${pastEvents}">
-                                                                            <t:eventCard event="${event}"
+                                                                        <c:forEach var="eventWithScore" items="${pastEvents}">
+                                                                            <t:eventCard event="${eventWithScore.events}"
+                                                                                score="${eventWithScore.eventScore}"
                                                                                 sessionId="${sessionId}" canJoin="false"
                                                                                 isAlreadyJoined="false"
                                                                                 isCreator="${isCreator}"

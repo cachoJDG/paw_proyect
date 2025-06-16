@@ -65,8 +65,10 @@ public class EventsController {
         }
         mav.addObject("upcomingEvents",
                 eventsService.findEventsBySessionIdAndFinished(sessionId, page, DEFAULT_PAGE_SIZE_PARAM, false));
-        mav.addObject("pastEvents", eventsService.findEventsBySessionIdAndFinished(sessionId, page, DEFAULT_PAGE_SIZE_PARAM, true));
 
+        //mav.addObject("pastEvents", eventsService.findEventsBySessionIdAndFinished(sessionId, page, DEFAULT_PAGE_SIZE_PARAM, true));
+
+        mav.addObject("pastEvents",eventsService.findFinishedEventsWithScoreBySessionId(sessionId,page,DEFAULT_PAGE_SIZE_PARAM));
         mav.addObject("currentPage", page);
         mav.addObject("pageSize", DEFAULT_PAGE_SIZE_PARAM);
         mav.addObject("playersList", sessionService.getSesionParticipants(sessionId));
