@@ -39,11 +39,18 @@
             <div class="event-info-label"><spring:message code="event.winning.team"/></div>
             <c:choose>
                 <c:when test="${event.winTeam eq 0}">
-                    <div class="event-info-value"><spring:message code="event.no.winner"/></div>
+                    <c:choose>
+                        <c:when test="${type eq 'already_uploaded'}">
+                            <div class="event-info-value"><spring:message code="event.form.stats.team.option.0"/></div>
+                        </c:when>
+                        <c:otherwise>
+                            <div class="event-info-value"><spring:message code="event.no.winner"/></div>
+                        </c:otherwise>
+                    </c:choose>
                 </c:when>
                 <c:otherwise>
                     <c:if test="${event.winTeam eq 1}">
-                    <div class="event-info-value"><spring:message code="label.team1"/></div>
+                        <div class="event-info-value"><spring:message code="label.team1"/></div>
                     </c:if>
                     <c:if test="${event.winTeam eq 2}">
                         <div class="event-info-value"><spring:message code="label.team2"/></div>

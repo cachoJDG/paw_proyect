@@ -952,9 +952,9 @@
         </h2>
         <form:form action="${passwordPath}" modelAttribute="passForm" method="post">
             <c:if  test="${not empty passwordFeedback}">
-                <div class="global-error uk-alert-danger">
-                    <p><spring:message code="PasswordForm.oldPassword.wrongPassword"/></p>
-                </div>
+                <p class="global-error uk-alert-danger">
+                    <spring:message code="PasswordForm.oldPassword.wrongPassword"/>
+                </p>
             </c:if>
             <form:errors cssClass="global-error uk-alert-danger" element="p" />
             <div class="uk-margin">
