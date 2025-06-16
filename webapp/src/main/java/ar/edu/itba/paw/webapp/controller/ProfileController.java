@@ -30,7 +30,7 @@ public class ProfileController {
     private static final int DEFAULT_PAGE = 1;
     private static final int DEFAULT_PAGE_SIZE     = 8;
 
-    private static final String DEFAULT_PAGE_SIZE_PARAM = "8";
+    private static final int DEFAULT_PAGE_SIZE_PARAM = 7;
     private static final String DEFAULT_PAGE_PARAM = "1";
 
 
@@ -58,26 +58,18 @@ public class ProfileController {
             @RequestParam(value="pageFriends", defaultValue=DEFAULT_PAGE_PARAM) int pageFriends,
             @RequestParam(value="pagePendingFriends", defaultValue=DEFAULT_PAGE_PARAM) int pagePendingFriends,
             @RequestParam(value="pageSentFriends", defaultValue=DEFAULT_PAGE_PARAM) int pageSentFriends,
-            @RequestParam(value="pageSize",     defaultValue=DEFAULT_PAGE_SIZE_PARAM) int pageSize,
             @ModelAttribute("userDetailsForm") UserDetailsForm detailsForm,
             @ModelAttribute("passForm") PasswordForm pwdForm) {
         User user = userService.findUserById(id);
 
-        pageSize = Math.min(pageSize, DEFAULT_PAGE_SIZE);
-
         ModelAndView mav = new ModelAndView("profile");
         mav.addObject("user", user);
-
 
         detailsForm.setFirstName(user.getFirstName());
         detailsForm.setLastName(user.getLastName());
         detailsForm.setLanguage(user.getuLanguage());
 
-
-
         Optional<PawAuthUser> maybeUser = Utils.getOptionalLoggedUser();
-
-
 
         /// TODO PREGUNTAR aca tengo el problema de que quiero las sesiones que esta unido el owner
         /// pero quiero buscar cuales de MIS amigos estan en esas sesiones.
@@ -89,7 +81,7 @@ public class ProfileController {
                         sessionService.getJoinedSessionsByAUserWithCurrentUserFriends(
                                 null, null, null, null, id,
                                 maybeUser.get().getU_id(), true, false, false, false,
-                                null, pageUpcoming, pageSize);
+                                null, pageUpcoming, DEFAULT_PAGE_SIZE_PARAM);
 
                 mav.addObject("ownerSessionsWithMyFriends", ownerSessionsWithMyFriends);
                 mav.addObject("ownerGroups", ownerSessionsWithMyFriends.keySet());
@@ -103,23 +95,21 @@ public class ProfileController {
             mav.addObject("isProfileOwner", false);
         }
 
-
-
         mav.addObject("FootballEvents",userService.getFootballStatsByUserId(id).orElse(null));
         mav.addObject("TennisEvents",userService.getTennisStatsByUserId(id).orElse(null));
         mav.addObject("TotalSessions",userService.getNumberOfSessionsJoined(id));
         mav.addObject("TotalEvents",userService.getNumberOfEventsJoined(id));
 
         mav.addObject("upcomingEvents",
-                eventsService.getUpcomingEventsByUserId(id, pageUpcoming, pageSize));
+                eventsService.getUpcomingEventsByUserId(id, pageUpcoming, DEFAULT_PAGE_SIZE_PARAM));
         mav.addObject("pastEvents",
-                eventsService.getPastEventsByUserId(id, pagePast, pageSize));
+                eventsService.getPastEventsByUserId(id, pagePast, DEFAULT_PAGE_SIZE_PARAM));
         mav.addObject("uploadedEvents",
-                eventsService.getUploadedEventsByUserId(id, pagePast, pageSize));
+                eventsService.getUploadedEventsByUserId(id, pagePast, DEFAULT_PAGE_SIZE_PARAM));
 
-        mav.addObject("friendList", userService.getFriends(id, pageFriends, pageSize));
-        mav.addObject("pendingFriendRequests", requestsService.getFriendRequests(id, pagePendingFriends, pageSize));
-        mav.addObject("sentRequests", requestsService.getSentFriendRequests(id, pageSentFriends, pageSize));
+        mav.addObject("friendList", userService.getFriends(id, pageFriends, DEFAULT_PAGE_SIZE_PARAM));
+        mav.addObject("pendingFriendRequests", requestsService.getFriendRequests(id, pagePendingFriends, DEFAULT_PAGE_SIZE_PARAM));
+        mav.addObject("sentRequests", requestsService.getSentFriendRequests(id, pageSentFriends, DEFAULT_PAGE_SIZE_PARAM));
 
         mav.addObject("currentPageUpcoming", pageUpcoming);
         mav.addObject("currentPagePast",     pagePast);
@@ -127,7 +117,7 @@ public class ProfileController {
         mav.addObject("currentPageFriends", pageFriends);
         mav.addObject("currentPagePendingFriends", pagePendingFriends);
         mav.addObject("currentPageSentFriends", pageSentFriends);
-        mav.addObject("pageSize",            pageSize);
+        mav.addObject("pageSize",            DEFAULT_PAGE_SIZE_PARAM);
 
         return mav;
     }
@@ -139,7 +129,7 @@ public class ProfileController {
             BindingResult errors, RedirectAttributes redirectAttributes, @ModelAttribute ("userDetailsForm") UserDetailsForm userDetailsForm) {
 
         if (errors.hasErrors()) {
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE, DEFAULT_PAGE ,DEFAULT_PAGE_SIZE,userDetailsForm,form);
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE, DEFAULT_PAGE ,userDetailsForm,form);
             mav.addObject("org.springframework.validation.BindingResult.userForm", errors);
             mav.addObject("openPasswordModal", true);
             return mav;
@@ -149,8 +139,7 @@ public class ProfileController {
             return new ModelAndView("redirect:/profile/" + id);
         }
         else{
-            /// TODO esto te tendria que mostrar una alerta de que la contraseña actual no es correcta
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE_SIZE,userDetailsForm,form);
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,userDetailsForm,form);
             mav.addObject("passwordFeedback", "wrongPassword");
             mav.addObject("openPasswordModal", true);
             return mav;
@@ -165,7 +154,7 @@ public class ProfileController {
             HttpServletRequest request, @ModelAttribute ("passForm") PasswordForm pwdForm, RedirectAttributes redirectAttributes) {
 
         if (errors.hasErrors()) {
-            ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE,DEFAULT_PAGE_SIZE,form,pwdForm);
+            ModelAndView mav = showProfile(id,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE,DEFAULT_PAGE, DEFAULT_PAGE,form,pwdForm);
             mav.addObject("org.springframework.validation.BindingResult.userDetailsForm", errors);
             return mav;
         }

@@ -204,10 +204,8 @@ public class SessionServiceImpl implements SessionService {
             myGroup = false;
         }
 
-        int pageIndex = Math.max(page, 1) - 1;
-
         return sessionDao.getFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup,
-                myGroup, isPrivate, withFriends,sport, pageIndex, pageSize);
+                myGroup, isPrivate, withFriends,sport, page, pageSize);
     }
 
     @Override

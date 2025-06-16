@@ -29,7 +29,7 @@ public class EventsController {
     private final TeamAssignmentService teamAssignmentService;
     private static final Integer NO_WINNERS = 0;
 
-    private static final String DEFAULT_PAGE_SIZE_PARAM = "7";
+    private static final int DEFAULT_PAGE_SIZE_PARAM = 7;
     private static final String DEFAULT_PAGE_PARAM = "1";
 
     @Autowired
@@ -45,7 +45,6 @@ public class EventsController {
     public ModelAndView listEvents(@ModelAttribute("duplicateEventForm") final DuplicateEventForm duplicateEventForm,
             @PathVariable("sessionId") long sessionId,
             @RequestParam(value = "page", defaultValue = DEFAULT_PAGE_PARAM) int page,
-            @RequestParam(value = "pageSize", defaultValue = DEFAULT_PAGE_SIZE_PARAM) int pageSize,
             @RequestParam(value = "error", required = false) String error,
             @ModelAttribute("loggedUser") final User loggedUser) {
 
@@ -53,7 +52,6 @@ public class EventsController {
         if (error != null)
             mav.addObject("error", error);
 
-        pageSize = Math.min(pageSize, 7);
 
         SessionDetails s = sessionService.findSessionDetailsById(sessionId);
         if (loggedUser == null) {
@@ -66,11 +64,11 @@ public class EventsController {
             mav.addObject("events_joined_by_user", eventsService.getEventsJoinedByUser(sessionId, loggedUser.getuId()));
         }
         mav.addObject("upcomingEvents",
-                eventsService.findEventsBySessionIdAndFinished(sessionId, page, pageSize, false));
-        mav.addObject("pastEvents", eventsService.findEventsBySessionIdAndFinished(sessionId, page, pageSize, true));
+                eventsService.findEventsBySessionIdAndFinished(sessionId, page, DEFAULT_PAGE_SIZE_PARAM, false));
+        mav.addObject("pastEvents", eventsService.findEventsBySessionIdAndFinished(sessionId, page, DEFAULT_PAGE_SIZE_PARAM, true));
 
         mav.addObject("currentPage", page);
-        mav.addObject("pageSize", pageSize);
+        mav.addObject("pageSize", DEFAULT_PAGE_SIZE_PARAM);
         mav.addObject("playersList", sessionService.getSesionParticipants(sessionId));
 
         mav.addObject("s_location", s.getSession().getLocation());
@@ -93,11 +91,10 @@ public class EventsController {
                                        @Valid @ModelAttribute("duplicateEventForm") DuplicateEventForm form,
                                        BindingResult bindingResult,
                                        @RequestParam(value = "page", defaultValue = "1") int page,
-                                       @RequestParam(value = "pageSize", defaultValue = "10") int pageSize,
                                        @ModelAttribute("loggedUser") final User loggedUser) {
 
         if (bindingResult.hasErrors()) {
-            return listEvents(form, sessionId, page, pageSize, "event.duplicate.error", loggedUser);
+            return listEvents(form, sessionId, page, "event.duplicate.error", loggedUser);
         }
 
         eventsService.duplicateEvent(eventId, form.getScheduledAtAsTimestamp(), sessionId, loggedUser.getuId());
@@ -106,7 +103,7 @@ public class EventsController {
                 + "/events/?page="
                 + page
                 + "&pageSize="
-                + pageSize);
+                + DEFAULT_PAGE_SIZE_PARAM);
     }
 
     @RequestMapping(value = "/{eventId}/edit", method = RequestMethod.GET)
