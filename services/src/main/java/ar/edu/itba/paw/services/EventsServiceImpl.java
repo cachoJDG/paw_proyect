@@ -464,6 +464,8 @@ public class EventsServiceImpl implements EventsService {
 
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
         String groupName = sessionService.findSessionById(sessionId).getGroupName();
+        eventsDao.createEvents(sessionId, scheduledAtAsTimestamp, e.getLocation(), e.getMaxParticipants(), 0, (long) e.getMaxParticipants())
+                .orElseThrow(() -> new EventNotFoundException("Failed to duplicate event"));
 
         for (User competitor : competitors) {
             String userLanguage = userService.getLanguage(competitor.getuId());
