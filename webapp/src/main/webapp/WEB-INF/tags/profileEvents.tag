@@ -4,11 +4,20 @@
 <%@ attribute name="event" type="ar.edu.itba.paw.models.event.Events" %>
 <%@ attribute name="type" type="java.lang.String" %>
 
+
 <div class="event-card-header">
     <h5 class="event-card-title">
         ${event.scheduledDateFormatted}
         <small>${event.scheduledTimeFormatted}</small>
     </h5>
+    <div>
+        <c:if test="${event.session.sport eq 'FOOTBALL'}">
+            <span class="badge badge-secondary"><spring:message code="profile.football"/></span>
+        </c:if>
+        <c:if test="${event.session.sport eq 'TENNIS'}">
+            <span class="badge badge-secondary"><spring:message code="profile.tennis"/></span>
+        </c:if>
+    </div>
 </div>
 <div class="event-card-body">
     <div class="event-card-info">
