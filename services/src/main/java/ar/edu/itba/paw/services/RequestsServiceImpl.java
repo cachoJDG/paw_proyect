@@ -149,16 +149,13 @@ public class RequestsServiceImpl implements RequestsService {
     @Override
     public void sendFriendRequest(UUID sender, String receiver) {
         User senderUser = userDao.findById(sender)
-                //TODO change to custom exception
-                .orElseThrow(() -> new IllegalArgumentException("Sender user not found"));
-
+                .orElseThrow(() -> new UserNotFoundException("Sender user not found"));
         User receiverUser = userDao.findByEmail(receiver)
                 .orElseThrow(() -> new ReceiverNotFoundException(receiver, sender));
         if (receiverUser.isGuest()){
             throw new ReceiverIsGuestException(receiver, sender);
         }
 
-        //TODO es medioe estupio este flow de gets que estoy haciendo pero ahora se me ocurre asi...
         if (senderUser.equals(receiverUser)) {
             throw new InvitationToSelfException(senderUser.getuId());
         }
@@ -225,7 +222,7 @@ public class RequestsServiceImpl implements RequestsService {
 
     private void sendFriendRequestRejectedEmail(UUID userId, UUID friendId) {
         User user = userDao.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
         String userMail = user.getMail();
 
         User friend = userDao.findById(friendId)
@@ -249,7 +246,7 @@ public class RequestsServiceImpl implements RequestsService {
 
     private void sendFriendRequestAcceptedEmail(UUID userId, UUID friendId) {
         User user = userDao.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
         String userMail = user.getMail();
         String userFirstName = user.getFirstName();
 

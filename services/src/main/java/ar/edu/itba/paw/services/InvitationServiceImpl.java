@@ -46,9 +46,6 @@ public class InvitationServiceImpl implements InvitationService {
         if (session == null) {
             throw new SessionNotFoundException("Session not found with id: " + sessionId);
         }
-        /// TODO no se como estamos manejando el hecho de que
-        /// si la session tiene 1 spot libre, yo puedo invitar a 2 personas xq tecnicamente
-        /// no esta llena, pero no se puede aceptar a 2 personas o no se que pasaria
         if (isSessionFull(session)) {
             throw new SessionFullException("The session is already full");
         }
