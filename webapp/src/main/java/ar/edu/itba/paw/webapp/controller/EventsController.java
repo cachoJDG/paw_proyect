@@ -6,9 +6,11 @@ import ar.edu.itba.paw.models.event.Events;
 
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.session.SessionDetails;
+import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.form.*;
 import ar.edu.itba.paw.webapp.form.stats.*;
 import ar.edu.itba.paw.webapp.form.user.SaveTeamsForm;
+import ar.edu.itba.paw.webapp.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.validation.BindingResult;
@@ -45,28 +47,27 @@ public class EventsController {
     public ModelAndView listEvents(@ModelAttribute("duplicateEventForm") final DuplicateEventForm duplicateEventForm,
             @PathVariable("sessionId") long sessionId,
             @RequestParam(value = "page", defaultValue = DEFAULT_PAGE_PARAM) int page,
-            @RequestParam(value = "error", required = false) String error,
-            @ModelAttribute("loggedUser") final User loggedUser) {
+            @RequestParam(value = "error", required = false) String error) {
 
         ModelAndView mav = new ModelAndView("events/AllEvents");
         if (error != null)
             mav.addObject("error", error);
 
 
+        Optional<PawAuthUser> maybeUser = Utils.getOptionalLoggedUser();
         SessionDetails s = sessionService.findSessionDetailsById(sessionId);
-        if (loggedUser == null) {
+        if (maybeUser.isEmpty()) {
             mav.addObject("isCreator", false);
             mav.addObject("isUserInSession", false);
             mav.addObject("events_joined_by_user", null);
         } else {
-            mav.addObject("isCreator", s.getCreator().getuId().equals(loggedUser.getuId()));
-            mav.addObject("isUserInSession", sessionService.isUserJoinedInSession(loggedUser.getuId(), sessionId));
-            mav.addObject("events_joined_by_user", eventsService.getEventsJoinedByUser(sessionId, loggedUser.getuId()));
+            PawAuthUser loggedUser = maybeUser.get();
+            mav.addObject("isCreator", s.getCreator().getuId().equals(loggedUser.getU_id()));
+            mav.addObject("isUserInSession", sessionService.isUserJoinedInSession(loggedUser.getU_id(), sessionId));
+            mav.addObject("events_joined_by_user", eventsService.getEventsJoinedByUser(sessionId, loggedUser.getU_id()));
         }
         mav.addObject("upcomingEvents",
                 eventsService.findEventsBySessionIdAndFinished(sessionId, page, DEFAULT_PAGE_SIZE_PARAM, false));
-
-        //mav.addObject("pastEvents", eventsService.findEventsBySessionIdAndFinished(sessionId, page, DEFAULT_PAGE_SIZE_PARAM, true));
 
         mav.addObject("pastEvents",eventsService.findFinishedEventsWithScoreBySessionId(sessionId,page,DEFAULT_PAGE_SIZE_PARAM));
         mav.addObject("currentPage", page);
@@ -92,14 +93,13 @@ public class EventsController {
     public ModelAndView duplicateEvent(@PathVariable("sessionId") Long sessionId, @PathVariable("eventId") long eventId,
                                        @Valid @ModelAttribute("duplicateEventForm") DuplicateEventForm form,
                                        BindingResult bindingResult,
-                                       @RequestParam(value = "page", defaultValue = "1") int page,
-                                       @ModelAttribute("loggedUser") final User loggedUser) {
+                                       @RequestParam(value = "page", defaultValue = "1") int page) {
 
         if (bindingResult.hasErrors()) {
-            return listEvents(form, sessionId, page, "event.duplicate.error", loggedUser);
+            return listEvents(form, sessionId, page, "event.duplicate.error");
         }
 
-        eventsService.duplicateEvent(eventId, form.getScheduledAtAsTimestamp(), sessionId, loggedUser.getuId());
+        eventsService.duplicateEvent(eventId, form.getScheduledAtAsTimestamp(), sessionId, Utils.getLoggedUser().getU_id());
         return new ModelAndView("redirect:/session/"
                 + sessionId
                 + "/events/?page="
@@ -175,7 +175,6 @@ public class EventsController {
             @PathVariable long eventId,
             @RequestParam(value = "success", required = false) String success,
             @ModelAttribute("assignments") final SaveTeamsForm form,
-            @ModelAttribute("loggedUser") final User loggedUser,
             @ModelAttribute("addParticipantsForm") final AddParticipantsForm addParticipantsForm) {
 
         ModelAndView mav = new ModelAndView("events/TeamAssignment")
@@ -187,7 +186,8 @@ public class EventsController {
         List<User> unSelected = teamAssignmentService.getSessionParticipantsNotInMatch(sessionId, eventId);
         mav.addObject("unSelected", unSelected);
 
-        if (loggedUser != null) {
+        Optional<PawAuthUser> maybeUser = Utils.getOptionalLoggedUser();
+        if (maybeUser.isPresent()) {
             ta = teamAssignmentService.buildBase(eventId, sessionId);
             taWithTeams = teamAssignmentService.buildFull(eventId, sessionId);
         }
@@ -214,10 +214,9 @@ public class EventsController {
     }
 
     @RequestMapping(value = "/{eventId}/join", method = RequestMethod.POST)
-    public ModelAndView joinTeam(@PathVariable long eventId, @PathVariable String sessionId, @RequestParam Sports sport,
-            @ModelAttribute("loggedUser") final User loggedUser) {
+    public ModelAndView joinTeam(@PathVariable long eventId, @PathVariable String sessionId, @RequestParam Sports sport) {
         ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/events/");
-        eventsService.addUserToEvent(eventId, loggedUser.getuId(), sport);
+        eventsService.addUserToEvent(eventId, Utils.getLoggedUser().getU_id(), sport);
         return mav;
     }
 
@@ -248,8 +247,7 @@ public class EventsController {
 
     @RequestMapping(value = "/{eventId}/saveTeams", method = RequestMethod.POST)
     public ModelAndView saveTeams(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
-            @Valid @ModelAttribute("assignments") SaveTeamsForm assignments, final BindingResult errors,
-            @ModelAttribute("loggedUser") final User loggedUser) {
+            @Valid @ModelAttribute("assignments") SaveTeamsForm assignments, final BindingResult errors) {
 
         if (errors.hasErrors()) {
             ModelAndView mav = new ModelAndView("events/TeamAssignment");
@@ -277,12 +275,12 @@ public class EventsController {
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     public ModelAndView createEvent(@Valid @ModelAttribute("eventCreateForm") final EventsCreateForm form,
                                     final BindingResult errors, RedirectAttributes redirectAttributes,
-                                    @PathVariable Long sessionId, @ModelAttribute("loggedUser") final User loggedUser) {
+                                    @PathVariable Long sessionId) {
 
         if (errors.hasErrors()) {
             return createEventForm(form, sessionId);
         }
-        Events e = eventsService.createEvents(sessionId, loggedUser.getuId(), form.getScheduledAtAsTimestamp().toLocalDateTime(), form.getLocation(), form.getMax_participants(),
+        Events e = eventsService.createEvents(sessionId, Utils.getLoggedUser().getU_id(), form.getScheduledAtAsTimestamp().toLocalDateTime(), form.getLocation(), form.getMax_participants(),
                 NO_WINNERS);
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
@@ -319,21 +317,9 @@ public class EventsController {
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
-
-    // @ExceptionHandler(ParticipantLimitExceededException.class)
-    // @ResponseStatus(HttpStatus.BAD_REQUEST)
-    // public ModelAndView handleParticipantLimit(
-    // ParticipantLimitExceededException ex,
-    // @PathVariable String sessionId,
-    // @PathVariable long eventId) {
-    // return new ModelAndView("redirect:/session/" + sessionId
-    // + "/events/" + eventId + "/assignTeams?error=participant.limit");
-    // }
-
     @RequestMapping(value = "/{eventId}/viewTeams", method = RequestMethod.GET)
     public ModelAndView viewTeams(@PathVariable("sessionId") long sessionId,
-            @PathVariable("eventId") long eventId,
-            @ModelAttribute("loggedUser") final User loggedUser) {
+            @PathVariable("eventId") long eventId) {
 
         ModelAndView mav = new ModelAndView("events/viewTeams");
         Events event = eventsService.getEventDetails(eventId);

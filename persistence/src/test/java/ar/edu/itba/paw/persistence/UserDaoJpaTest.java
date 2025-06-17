@@ -121,7 +121,9 @@ public class UserDaoJpaTest {
     @Test
     public void testCreateVerificationRequest() {
         // Act
-        VerifyRequestModel req = userDao.createVerificationRequest(SEEDED_USER_ID);
+        VerifyRequestModel req = userDao.createVerificationRequest(SEEDED_USER_ID).orElseThrow(
+                () -> new IllegalStateException("No se pudo crear la solicitud de verificación")
+        );
         em.flush(); // fuerza el INSERT en la BD
 
         // El objeto devuelto debe tener el mismo userId

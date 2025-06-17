@@ -96,31 +96,12 @@ public class SessionController {
             mav.addObject("totalPages", totalPages);
             mav.addObject("pageSize", pageSize);
 
-//            sessions = sessionService.getFilteredSessions(
-//                    location, groupName, startDate, endDate,
-//                    uId, joinedGroups, isMyGroups, isPrivate,withFriends, sport,
-//                    pageNumber, pageSize);
-//
-
-//
-//            Map<Long, List<User>> sessionFriends = new HashMap<>();
-//            for (Session session : sessions) {
-//                List<User> friendsInSession = sessionService.getFriendsInSession(loggedUser.getuId(), session.getsId());
-//                if (!friendsInSession.isEmpty()) {
-//                    sessionFriends.put(session.getsId(), friendsInSession);
-//                }
-//            }
             Map<Session, List<User>> sessionFriends = sessionService.getFilteredSessionsWithFriends(
                     location, groupName, startDate, endDate,
                     uId, joinedGroups, isMyGroups, isPrivate, withFriends, sport,
                     pageNumber, pageSize);
             mav.addObject("sessionsWithFriends", sessionFriends);
             mav.addObject("sessions",sessionFriends.keySet());
-
-
-            // MY GROUPS
-//            List<Session> myGroups = sessionService.getFilteredSessions(
-//                    null, null, null, null, uId, false, true, false,false, null, pageMy, pageSize);
 
             Map<Session, List<User>> mySessionsWithFriends = sessionService.getFilteredSessionsWithFriends(
                     null, null, null, null, uId, false, true, false,false, null, pageMy, pageSize);
@@ -168,8 +149,6 @@ public class SessionController {
             mav.addObject("sessions", sessions);
 
         }
-        // En el controlador que prepara los datos para allSessions.jsp
-
         return mav;
     }
 
@@ -189,12 +168,9 @@ public class SessionController {
             @ModelAttribute("loggedUser") final User loggedUser) {
 
         if (errors.hasErrors()) {
-            // 1) Creamos un FilterForm con valores por defecto
             FilterForm filterForm = new FilterForm();
             ModelAndView mav = allSessions(filterForm, errors, loggedUser);
-            // Reemplazamos el createForm con el form que vino
             mav.addObject("sessionCreateForm", form);
-            // Forzamos apertura de modal
             mav.addObject("openModal", true);
             return mav;
         }
@@ -235,14 +211,6 @@ public class SessionController {
                                            @RequestParam(value = "friendsPage",required = false,defaultValue = "1") Integer friendsPage) {
 
         final ModelAndView mav = new ModelAndView("session/addPeople");
-
-        // estos usuarios son los amigos que tengo - los que estan en la sesion - los
-        // que ya estan invitados
-        // lo condenso en una sola lista para iterar en el jsp.
-
-
-
-         // Tamaño de página para amigos a invitar
         List<User> usersToInvite = sessionService.getUserFriendsNotInSessionNorInvited(Utils.getLoggedUser().getU_id(),sessionId, friendsPage,FRIENDS_PAGE_SIZE);
 
         mav.addObject("friendsListToInvite", usersToInvite);
@@ -287,26 +255,25 @@ public class SessionController {
         // Check if any friends were selected
         if (friendIds == null || friendIds.isEmpty()) {
             /// TODO aca habria que poner una alerta de error de que no hay amigos
-            /// seleccionados
+
             return addPeopleToSession(sessionId, new UserInvitationForm(), null, null,1);
         }
         invitationService.inviteFriendsToSession(sessionId, friendIds);
         return new ModelAndView("redirect:/session/" + sessionId + "/add-people?success=invite.success.friends");
     }
 
+    /// TODO CHECK q ande
     @RequestMapping(value = "/{sessionId}/join-from-email/{userId}", method = RequestMethod.GET)
     public ModelAndView joinFromEmail(@PathVariable("sessionId") final long sessionId,
-            @PathVariable("userId") final UUID userId,
-            @ModelAttribute("loggedUser") final User loggedUser) {
+            @PathVariable("userId") final UUID userId) {
         ModelAndView mav = new ModelAndView("session/confirmJoinFromMail");
         mav.addObject("sessionId", sessionId);
-        mav.addObject("userMail", loggedUser.getMail());
+        mav.addObject("userMail", Utils.getLoggedUser().getUsername());
         return mav;
     }
-
+    /// TODO CHECK q ande
     @RequestMapping(value = "/{sessionId}/join-from-email/{userId}", method = RequestMethod.POST)
-    public ModelAndView joinFromMailPost(@PathVariable long sessionId, @PathVariable("userId") final UUID userId,
-            @ModelAttribute("loggedUser") final User loggedUser) {
+    public ModelAndView joinFromMailPost(@PathVariable long sessionId, @PathVariable("userId") final UUID userId) {
         ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/events/");
         invitationService.acceptInvitation(sessionId, userId);
         return mav;
@@ -335,10 +302,10 @@ public class SessionController {
         return mav;
     }
 
+    /// TODO CHECK q ande
     @RequestMapping(value = "/{sessionId}/exit", method = RequestMethod.POST)
-    public ModelAndView exitGroup(@PathVariable("sessionId") long sessionId,
-            @ModelAttribute("loggedUser") final User loggedUser) {
-        sessionService.exitSession(loggedUser.getuId(), sessionId);
+    public ModelAndView exitGroup(@PathVariable("sessionId") long sessionId) {
+        sessionService.exitSession(Utils.getLoggedUser().getU_id(), sessionId);
         return new ModelAndView("redirect:/session/");
     }
 

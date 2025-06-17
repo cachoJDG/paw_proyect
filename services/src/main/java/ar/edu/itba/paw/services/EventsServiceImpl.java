@@ -34,12 +34,6 @@ public class EventsServiceImpl implements EventsService {
     private final MailService mailService;
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsServiceImpl.class);
 
-    // TODO: Si no lo usamos, hay que borrarlo
-    static class PlayerInfo {
-        final User user;
-        final double score;
-        PlayerInfo(User u, double s) { user = u; score = s; }
-    }
 
     @Override
     @Transactional(readOnly = true)
@@ -115,10 +109,10 @@ public class EventsServiceImpl implements EventsService {
         Sports sport = s.getSport();
         switch (sport) {
             case TENNIS -> {
-                return eventsDao.getTennisEventResult(eventId);
+                return eventsDao.getTennisEventResult(eventId).orElseThrow(() -> new RuntimeException("Tennis event not found for id: " + eventId));
             }
             case FOOTBALL -> {
-                return eventsDao.getFootballEventResult(eventId);
+                return eventsDao.getFootballEventResult(eventId).orElseThrow(() -> new RuntimeException("Football event not found for id: " + eventId));
             }
         }
         return null;

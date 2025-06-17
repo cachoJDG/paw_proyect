@@ -14,7 +14,7 @@ public interface UserDao {
 
     Optional<User> create(final String username, final String password, String language, String firstName, String lastName);
 
-    VerifyRequestModel createVerificationRequest(final UUID userId);
+    Optional<VerifyRequestModel> createVerificationRequest(final UUID userId);
 
     Optional<VerifyRequestModel> getVerificationRequest(final UUID requestId);
 
