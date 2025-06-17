@@ -79,7 +79,7 @@ public class UserServiceImplTest {
 
         when(mockDao.findByEmail(EMAIL)).thenReturn(Optional.empty());
         when(mockDao.create(EMAIL, ENCODED_PASSWORD, LANGUAGE, FIRSTNAME, LASTNAME)).thenReturn(Optional.of(daoUser));
-        when(mockDao.createVerificationRequest(USER_ID)).thenReturn(new VerifyRequestModel(daoUser, LocalDateTime.now()));
+        when(mockDao.createVerificationRequest(USER_ID)).thenReturn(Optional.of(new VerifyRequestModel(daoUser, LocalDateTime.now())));
 
         // Act
         userService.createUser(EMAIL, PASSWORD, FIRSTNAME, LASTNAME);
@@ -513,7 +513,7 @@ public class UserServiceImplTest {
         user.setuId(USER_ID);
         when(mockDao.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(mockDao.createVerificationRequest(USER_ID))
-                .thenReturn(new VerifyRequestModel(user, LocalDateTime.now()));
+                .thenReturn(Optional.of(new VerifyRequestModel(user, LocalDateTime.now())));
 
         // Act
         userService.createTokenPasswordChange(EMAIL);
@@ -529,25 +529,6 @@ public class UserServiceImplTest {
         // Act
         userService.createTokenPasswordChange(EMAIL);
     }
-//
-//    // TODO VER como serian Chuan
-//
-//    @Test
-//    public void testVerifyUserSuccess() {
-//        // Arrange
-//        User user = new User(EMAIL,PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, false);
-//        user.setuId(USER_ID);
-//        VerifyRequestModel request = new VerifyRequestModel(user, LocalDateTime.now());
-//        VerifyRequestModel requestSpy = spy(request);
-//        when(mockDao.getVerificationRequest(REQUEST_ID)).thenReturn(Optional.of(requestSpy));
-//        when(requestSpy.isExpired()).thenReturn(false);
-//
-//        // Act
-//        userService.verifyUser(REQUEST_ID);
-//
-//        // Assert: No exception means success (since method is void)
-//    }
-
     @Test(expected = InvalidRequestId.class)
     public void testVerifyUserExpiredRequest() {
         // Arrange

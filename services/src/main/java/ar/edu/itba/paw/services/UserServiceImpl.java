@@ -69,8 +69,8 @@ public class UserServiceImpl implements UserService {
             throw new RuntimeException("Error creating user");
         }
 
-        VerifyRequestModel requestId = userDao.createVerificationRequest(u.get().getuId());
-        UUID requestIdUUID = requestId.getRequestId();
+        Optional<VerifyRequestModel> requestId = userDao.createVerificationRequest(u.get().getuId());
+        UUID requestIdUUID = requestId.get().getRequestId();
 
         sendVerificationEmail(username, requestIdUUID, locale);
     }
@@ -121,7 +121,7 @@ public class UserServiceImpl implements UserService {
         UUID requestId;
 
         if (existingRequest.isEmpty() || existingRequest.get().isExpired()) {
-            requestId = userDao.createVerificationRequest(existingUser.getuId()).getRequestId();
+            requestId = userDao.createVerificationRequest(existingUser.getuId()).get().getRequestId();
         } else {
             requestId = existingRequest.get().getRequestId();
         }
@@ -367,9 +367,9 @@ public class UserServiceImpl implements UserService {
         String userLanguage = users.getuLanguage();
         Locale locale = Locale.forLanguageTag(userLanguage);
 
-        VerifyRequestModel requestId = userDao.createVerificationRequest(id);
+        Optional<VerifyRequestModel> requestId = userDao.createVerificationRequest(id);
 
-        UUID requestIdUUID = requestId.getRequestId();
+        UUID requestIdUUID = requestId.get().getRequestId();
 
         sendResetPasswordEmail(userMail, requestIdUUID, locale);
     }
