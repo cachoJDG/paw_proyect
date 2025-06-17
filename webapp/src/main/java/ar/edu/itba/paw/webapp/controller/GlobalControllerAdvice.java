@@ -76,7 +76,17 @@ public class GlobalControllerAdvice {
 
         String sessionId = pathVars.get("sessionId");
         LOGGER.warn("Sesión {} llena: {}", sessionId, ex.getMessage());
-        return new ModelAndView("redirect:/session/" + sessionId + "/add-people?error=session.error.full");
+
+        // 1) Obtengo el locale actual
+        Locale locale = LocaleContextHolder.getLocale();
+
+        // 2) Mensaje internacionalizado (clave "invalid.page" en
+        // i18n/messages*.properties)
+        String errorMessage = messageSource.getMessage(
+                "session.full",
+                new Object[] {  },
+                locale);
+        return new ModelAndView("redirect:/session/" + sessionId + "/add-people?error="+ errorMessage);
     }
 
     @ExceptionHandler(UserNotFoundException.class)

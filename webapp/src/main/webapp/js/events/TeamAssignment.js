@@ -24,6 +24,11 @@ function validateTeamSizes() {
     return true;
 }
 document.addEventListener('DOMContentLoaded', () => {
+    const button = document.getElementById("autoBtn");
+
+    button.addEventListener("click", function () {
+        checkMaxPlayers();
+    });
     checkMaxPlayers();
 });
 

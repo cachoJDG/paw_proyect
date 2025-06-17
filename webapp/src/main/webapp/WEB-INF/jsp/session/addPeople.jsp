@@ -31,13 +31,6 @@
         </a>
     </div>
 
-    <!-- Filter Row -->
-<%--    <c:if test="${not empty friendsFeedback}">--%>
-<%--        <div class="uk-alert uk-alert-${friendsFeedback == 'success' ? 'success' : friendsFeedback == 'NotFound' ? 'danger' : 'warning'}" uk-alert>--%>
-<%--            <a class="uk-alert-close" uk-close></a>--%>
-<%--            <p><spring:message code="friends.request.sent.${friendsFeedback}"/></p>--%>
-<%--        </div>--%>
-<%--    </c:if>--%>
     <c:if test="${not empty success}">
         <div class="uk-alert uk-alert-success" uk-alert>
             <a class="uk-alert-close" uk-close></a>
