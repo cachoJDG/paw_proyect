@@ -529,27 +529,33 @@ public class UserServiceImplTest {
         // Act
         userService.createTokenPasswordChange(EMAIL);
     }
-    /// TODO SPY!!!!!
     @Test(expected = InvalidRequestId.class)
     public void testVerifyUserExpiredRequest() {
         // Arrange
-        VerifyRequestModel realRequest = new VerifyRequestModel(new User(EMAIL,PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, false), LocalDateTime.now());
-        VerifyRequestModel requestSpy = spy(realRequest);
-        when(mockDao.getVerificationRequest(REQUEST_ID)).thenReturn(Optional.of(requestSpy));
-        when(requestSpy.isExpired()).thenReturn(true);
+        User user = new User(EMAIL, PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, false, false);
+
+        LocalDateTime expiredTime = LocalDateTime.now().minusDays(2);
+        VerifyRequestModel expiredRequest = new VerifyRequestModel(user, expiredTime);
+
+        when(mockDao.getVerificationRequest(REQUEST_ID)).thenReturn(Optional.of(expiredRequest));
 
         // Act
         userService.verifyUser(REQUEST_ID);
     }
 
-    /// TODO SPY!!!!!
+
     @Test
     public void testIsTokenValidTrue() {
         // Arrange
-        VerifyRequestModel request = new VerifyRequestModel(new User(EMAIL,PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, false), LocalDateTime.now());
-        VerifyRequestModel requestSpy = spy(request);
-        when(mockDao.getVerificationRequest(REQUEST_ID)).thenReturn(Optional.of(requestSpy));
-        when(requestSpy.isExpired()).thenReturn(false);
+        User user = new User(EMAIL, PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, false, false);
+        user.setuId(USER_ID);
+
+        // Make sure it’s well within the valid timeframe (not expired)
+        LocalDateTime justCreated = LocalDateTime.now().plusHours(10);
+        VerifyRequestModel validRequest = new VerifyRequestModel(user, justCreated);
+        validRequest.setRequestId(REQUEST_ID);
+
+        when(mockDao.getVerificationRequest(REQUEST_ID)).thenReturn(Optional.of(validRequest));
 
         // Act
         boolean result = userService.isTokenValid(REQUEST_ID);
