@@ -129,7 +129,6 @@ public class SessionServiceImpl implements SessionService {
     }
 
 
-
     @Override
     @Transactional(readOnly = true)
     public List<Long> getUserSessionsIDs(UUID userId) {
@@ -203,7 +202,6 @@ public class SessionServiceImpl implements SessionService {
             joinedGroup = false;
             myGroup = false;
         }
-
         return sessionDao.getFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup,
                 myGroup, isPrivate, withFriends,sport, page, pageSize);
     }
@@ -284,7 +282,6 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional
     public void updateSession(long sessionId, String description, String location, int maxPlayers, String groupName) {
-
         if (findByIdOptional(sessionId).isEmpty()) {
             throw new SessionNotFoundException("SESSION NOT FOUND");
         }
@@ -295,7 +292,7 @@ public class SessionServiceImpl implements SessionService {
     @Transactional
     public void exitSession(UUID uuid, long sessionId) {
         sessionDao.deleteUserFromSession(uuid, sessionId);
-        LOGGER.info("USER {} BEING EXITING SESSION WITH ID {}", uuid, sessionId);
+        LOGGER.info("USER {} EXITED SESSION WITH ID {}", uuid, sessionId);
     }
 
     @Override
@@ -318,8 +315,6 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional(readOnly = true)
     public List<User> getFriendsInSession(UUID userId, long sessionId) {
-        User user = userDao.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("USER NOT FOUND"));
-        return userDao.getFriendsInSession(userId,sessionId, 1, 5);
+        return userDao.getFriendsInSession(userId, sessionId, 1, 5);
     }
 }

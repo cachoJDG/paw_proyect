@@ -267,7 +267,6 @@ public class SessionController {
         return new ModelAndView("redirect:/session/" + sessionId + "/add-people?success=invite.success.friends");
     }
 
-    /// TODO CHECK q ande
     @RequestMapping(value = "/{sessionId}/join-from-email/{userId}", method = RequestMethod.GET)
     public ModelAndView joinFromEmail(@PathVariable("sessionId") final long sessionId,
             @PathVariable("userId") final UUID userId) {
@@ -276,7 +275,7 @@ public class SessionController {
         mav.addObject("userMail", Utils.getLoggedUser().getUsername());
         return mav;
     }
-    /// TODO CHECK q ande
+
     @RequestMapping(value = "/{sessionId}/join-from-email/{userId}", method = RequestMethod.POST)
     public ModelAndView joinFromMailPost(@PathVariable long sessionId, @PathVariable("userId") final UUID userId) {
         ModelAndView mav = new ModelAndView("redirect:/session/" + sessionId + "/events/");
@@ -307,7 +306,6 @@ public class SessionController {
         return mav;
     }
 
-    /// TODO CHECK q ande
     @RequestMapping(value = "/{sessionId}/exit", method = RequestMethod.POST)
     public ModelAndView exitGroup(@PathVariable("sessionId") long sessionId) {
         sessionService.exitSession(Utils.getLoggedUser().getU_id(), sessionId);
@@ -318,8 +316,7 @@ public class SessionController {
     public ModelAndView editGroup(
             @PathVariable("sessionId") long sessionId,
             @Valid @ModelAttribute("editGroupForm") EditGroupForm form,
-            BindingResult errors,
-            RedirectAttributes redirectAttributes) {
+            BindingResult errors) {
 
         if (errors.hasErrors()) {
             ModelAndView mav = editGroup(form, sessionId);
