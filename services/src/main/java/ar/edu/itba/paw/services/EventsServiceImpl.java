@@ -82,8 +82,9 @@ public class EventsServiceImpl implements EventsService {
 
 
 
-    @Transactional(readOnly = true)
+
     @Override
+    @Transactional(readOnly = true)
     public List<EventsWithScore> findFinishedEventsWithScoreBySessionId(long sessionId, int page, int pageSize) {
         Session s = sessionService.findSessionById(sessionId);
         if(s == null){

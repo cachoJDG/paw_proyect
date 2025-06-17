@@ -292,12 +292,14 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
+    @Transactional
     public void exitSession(UUID uuid, long sessionId) {
         sessionDao.deleteUserFromSession(uuid, sessionId);
         LOGGER.info("USER {} BEING EXITING SESSION WITH ID {}", uuid, sessionId);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Integer getNumberOfMatchesPlayedLastMonth(long sessionId) {
         Session s = sessionDao.findSessionById(sessionId)
                 .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
@@ -307,12 +309,14 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<User> getUserFriendsNotInSessionNorInvited(UUID userId, long sessionId, int page, int pageSize) {
         return sessionDao.getUserFriendsNotInSessionNorInvited(userId, sessionId, page, 3);
     }
 
 
     @Override
+    @Transactional(readOnly = true)
     public List<User> getFriendsInSession(UUID userId, long sessionId) {
         User user = userDao.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("USER NOT FOUND"));

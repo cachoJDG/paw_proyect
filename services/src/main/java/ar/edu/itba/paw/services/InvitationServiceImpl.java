@@ -66,7 +66,6 @@ public class InvitationServiceImpl implements InvitationService {
         return session.getCurrentPlayers() >= session.getMaxPlayers();
     }
 
-
     private void createGuestUserAndAddToSession(String email, long sessionId, String groupName, String sessionCreatorEmail) {
         User newUser = userService.createInvitedUser(email);
         boolean added = sessionService.joinSessionByEmail(email, sessionId);
