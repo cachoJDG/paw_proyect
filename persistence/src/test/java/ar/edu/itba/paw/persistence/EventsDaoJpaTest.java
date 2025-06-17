@@ -159,6 +159,7 @@ public class EventsDaoJpaTest {
 
 
 
+    /// TODO IMPORTANTE NO UNITARIO
     @Test
     public void testIsInEventTrue() {
         // 1) Doy de alta al usuario en el evento usando JPA
@@ -172,6 +173,7 @@ public class EventsDaoJpaTest {
         assertEquals(1, eventsDao.countParticipants(TEST_EVENT_ID));
     }
 
+    /// TODO IMPORTANTE NO UNITARIO
     @Test
     public void testIsInEventFalse() {
         // Sin añadir al usuario, isInEvent debe ser falso
@@ -181,28 +183,28 @@ public class EventsDaoJpaTest {
     }
 
     @Test
-    public void testCountParticipants_Unitario() {
-        // 1) Inserto un participante de fútbol (entra en la tabla event_futbol_stats)
+    public void testCountParticipants() {
+
         jdbcTemplate.update(
                 "INSERT INTO event_futbol_stats (ev_id, u_id) VALUES (?, ?)",
                 TEST_EVENT_ID,
                 TEST_USER_ID
         );
 
-        // 2) Limpiar cualquier cache de JPA
+
         em.clear();
 
-        // 3) Ejecutar solo el método bajo prueba
+
         int count = eventsDao.countParticipants(TEST_EVENT_ID);
 
-        // 4) Verificar que cuente la fila de fútbol
+
         assertEquals(1, count);
     }
 
 
 
     @Test
-    public void testGetEventsJoinedByUser_Unitario() {
+    public void testGetEventsJoinedByUser() {
         // 1) Inserto un segundo evento directamente por JDBC
         final long secondEvId = TEST_EVENT_ID + 1;
         jdbcTemplate.update(
@@ -244,7 +246,7 @@ public class EventsDaoJpaTest {
 
 
     @Test
-    public void testGetEventParticipantsFootball_Unitario() {
+    public void testGetEventParticipantsFootball() {
         // 1) Preparo el participante en la tabla de fútbol sin usar el DAO
         jdbcTemplate.update(
                 "INSERT INTO event_futbol_stats VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -254,7 +256,7 @@ public class EventsDaoJpaTest {
         // 2) Limpio el contexto de JPA para forzar recarga desde BD
         em.clear();
 
-        // 3) Invoco únicamente el método a testear
+
         List<User> participants = eventsDao.getEventParticipants(
                 TEST_EVENT_ID,
                 TEST_SESSION_ID,
@@ -267,7 +269,7 @@ public class EventsDaoJpaTest {
     }
 
     @Test
-    public void testGetEventParticipantsTennis_Unitario() {
+    public void testGetEventParticipantsTennis() {
         jdbcTemplate.update(
                 "INSERT INTO event_tennis_stats VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 TEST_EVENT_ID, TEST_USER_ID, 0, 0, 0, 0, 0, 0, 0, 0

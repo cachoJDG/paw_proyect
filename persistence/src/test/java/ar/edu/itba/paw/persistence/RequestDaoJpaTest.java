@@ -128,6 +128,7 @@ public class RequestDaoJpaTest {
         assertEquals(1, count);
     }
 
+    /// TODO IMPORTANTE UNITARIO
     @Test
     public void testCleanUpRequest() {
         // Arrange: creamos la petición usando el DAO
@@ -147,7 +148,7 @@ public class RequestDaoJpaTest {
         assertEquals(0, count);
     }
 
-
+    /// TODO IMPORTANTE UNITARIO
     @Test
     public void testGetRequests() {
         // 1) Creamos la petición usando el DAO
@@ -174,6 +175,7 @@ public class RequestDaoJpaTest {
         assertTrue(users.isEmpty());
     }
 
+    /// TODO IMPORTANTE UNITARIO
     @Test
     public void testFindRequestExists() {
         // Arrange: creamos la petición usando el DAO
@@ -195,6 +197,7 @@ public class RequestDaoJpaTest {
         assertNull(found);
     }
 
+    /// TODO IMPORTANTE UNITARIO
     @Test
     public void testGetUserPendingSessionRequests() {
         long otherSession = 798L;
@@ -271,6 +274,9 @@ public class RequestDaoJpaTest {
     }
 
 
+    /// TODO IMPORTANTE UNITARIO
+    /// igual aca se puede debatir que estas llamando el mismo metodo. yo la vdd haria 2 tests disintos uno para
+    /// cada pagina
     @Test
     public void testGetSessionInvitationsPaginationAndContent() {
         jdbc.update("INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)", SESSION_ID, USER_ID);
@@ -285,6 +291,7 @@ public class RequestDaoJpaTest {
         assertTrue(ids.contains(SEEDED_USER_ID));
     }
 
+    /// TODO IMPORTANTE UNITARIO
     @Test
     public void testGetInvitationBySessionIdAndUserId() {
         jdbc.update("INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)", SESSION_ID, SEEDED_GUEST_ID);
@@ -380,6 +387,8 @@ public class RequestDaoJpaTest {
     }
 
 
+    /// TODO IMPORTANTE UNITARIO
+    /// hace 2 tests uno para cada direccion
     @Test
     public void testExistsFriendRequestDetectsBothDirections() {
         jdbc.update(
@@ -391,7 +400,8 @@ public class RequestDaoJpaTest {
         assertTrue(requestsDao.existsFriendRequest(SEEDED_USER_ID, SEEDED_GUEST_ID));
     }
 
-
+    /// TODO IMPORTANTE UNITARIO
+    /// idem
     @Test
     public void testExistsFriendshipCountsNativeQuery() {
         jdbc.update(

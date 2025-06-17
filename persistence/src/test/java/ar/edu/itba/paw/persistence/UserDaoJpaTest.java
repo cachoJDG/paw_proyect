@@ -402,6 +402,10 @@ public class UserDaoJpaTest {
         assertTrue(result.isEmpty());
     }
 
+    /// TODO IMPORTANTE UNITARIO
+    /// idem el otro, estas llamando el mismo metodo para las paginas.
+    /// yo por las dudas capaz haria un test distinto para cada pagina, pero se puede debatir si
+    /// lo de ahora esta bien
     @Test
     public void testGetFriendsInSessionPagination() {
         UUID friendA = UUID.fromString("00000000-0000-0000-0000-000000000031");
