@@ -5,6 +5,7 @@ import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.exceptions.*;
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
@@ -55,7 +56,7 @@ public class InvitationServiceImpl implements InvitationService {
                 throw new UserNotFoundException("User not found with id: " + userId);
             }
             if (!sessionService.isUserJoinedInSession(user.getuId(), sessionId)) {
-                createInvitationAndSendMail(sessionId,user,session.getGroupName(),session.getCreator().getMail(),session.getSport().toString(),
+                createInvitationAndSendMail(sessionId,user,session.getGroupName(),session.getCreator().getMail(),session.getSport(),
                         session.getLocation(), session.getMaxPlayers());
             }
         }
@@ -108,7 +109,7 @@ public class InvitationServiceImpl implements InvitationService {
         User sessionCreator = sessionService.getSessionCreator(sessionId);
         String sessionCreatorEmail = sessionCreator.getMail();
         String groupName = s.getGroupName();
-        String sport = s.getSport().toString();
+        Sports sport = s.getSport();
         String location = s.getLocation();
         // 1) Intentamos cargar el usuario si existe
         Optional<User> maybeUser = userService.findByUsernameOptional(email);
@@ -138,7 +139,7 @@ public class InvitationServiceImpl implements InvitationService {
         createInvitationAndSendMail(sessionId, user, groupName, sessionCreatorEmail, sport, location, maxPlayers);
     }
     private void createInvitationAndSendMail(long sessionId, User u, String groupName, String sessionCreatorEmail,
-                                             String sport, String location, int maxPlayers) {
+                                             Sports sport, String location, int maxPlayers) {
         createInvitation(sessionId, u.getuId());
         String userLanguage = userService.getLanguage(u.getuId());
         sendInvitationEmailToExistingUser(u.getMail(), sessionCreatorEmail, groupName, sport,location,maxPlayers,sessionId,u.getuId(),  userLanguage);
@@ -155,7 +156,7 @@ public class InvitationServiceImpl implements InvitationService {
         }
     }
 
-    private void sendInvitationEmailToExistingUser(String email, String creatorEmail, String groupName, String sport,
+    private void sendInvitationEmailToExistingUser(String email, String creatorEmail, String groupName, Sports sport,
                                                    String location, int maxPlayers, long sessionId, UUID userId, String userLanguage) {
         Locale locale = Locale.forLanguageTag(userLanguage);
         try {

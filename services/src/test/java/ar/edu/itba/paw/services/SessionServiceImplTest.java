@@ -201,7 +201,7 @@ public class SessionServiceImplTest {
                 .thenReturn(Optional.of(session));
 
         // Act
-        Session result = sessionService.createSession(CREATOR_ID, "desc", "loc", "FOOTBALL", MAX_PLAYERS, "group", false);
+        Session result = sessionService.createSession(CREATOR_ID, "desc", "loc", Sports.FOOTBALL, MAX_PLAYERS, "group", false);
 
         // Assert
         assertEquals(session, result);
@@ -214,7 +214,7 @@ public class SessionServiceImplTest {
                 .thenReturn(Optional.empty());
 
         // Act
-        sessionService.createSession(CREATOR_ID, "desc", "loc", "FOOTBALL", MAX_PLAYERS, "group", false);
+        sessionService.createSession(CREATOR_ID, "desc", "loc", Sports.FOOTBALL, MAX_PLAYERS, "group", false);
         // Assert by exception
     }
 
@@ -286,13 +286,13 @@ public class SessionServiceImplTest {
     @Test
     public void testGetSessionSport_Success() {
         // Arrange
-        when(sessionDao.getSessionSport(SESSION_ID)).thenReturn("BASKETBALL");
+        when(sessionDao.getSessionSport(SESSION_ID)).thenReturn(Sports.FOOTBALL);
 
         // Act
-        String sport = sessionService.getSessionSport(SESSION_ID);
+        Sports sport = sessionService.getSessionSport(SESSION_ID);
 
         // Assert
-        assertEquals("BASKETBALL", sport);
+        assertEquals(Sports.FOOTBALL, sport);
     }
 
     @Test(expected = SessionNotFoundException.class)

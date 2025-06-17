@@ -109,9 +109,9 @@ public class SessionDaoJpa implements SessionDao {
     }
 
     @Override
-    public String getSessionSport(long sessionId) {
+    public Sports getSessionSport(long sessionId) {
         Session session = em.find(Session.class, sessionId);
-        return session != null ? session.getSport().name() : null;
+        return session != null ? session.getSport() : null;
     }
 
     @Override
@@ -184,9 +184,11 @@ public class SessionDaoJpa implements SessionDao {
             boolean myGroup,
             boolean isPrivate,
             boolean withFriends,
-            String sport,
+            Sports sport,
             int page,
             int pageSize) {
+
+        String sportS = sport != null ? sport.name() : null;
 
         int currentPage = Math.max(page, 1);
         int offset      = (currentPage - 1) * pageSize;
@@ -231,9 +233,9 @@ public class SessionDaoJpa implements SessionDao {
             idSql.append("AND CAST(es.scheduled_at AS date) <= CAST(? AS date) ");
             params.add(endDate.trim());
         }
-        if (sport != null && !sport.isEmpty()) {
+        if (sportS != null && !sportS.isEmpty()) {
             idSql.append("AND ss.sport = ? ");
-            params.add(sport);
+            params.add(sportS);
         }
         if (loggedUserId != null) {
             if (myGroup) {
@@ -344,10 +346,12 @@ public class SessionDaoJpa implements SessionDao {
             String endDate,
             UUID loggedUserId,
             boolean joinedGroup,
-            String sport,
+            Sports sport,
             boolean myGroup,
             boolean isPrivate,
             boolean withFriends) {
+
+        String sportS = sport != null ? sport.name() : null;
 
         StringBuilder jpql = new StringBuilder("SELECT COUNT(DISTINCT s) FROM Session s");
         jpql.append(" LEFT JOIN s.participants p");
@@ -381,9 +385,9 @@ public class SessionDaoJpa implements SessionDao {
             where.add("p.uId = :uid");
             params.put("uid", loggedUserId);
         }
-        if (sport != null && !sport.isEmpty()) {
+        if (sportS != null && !sportS.isEmpty()) {
             where.add("s.sport = :sp");
-            params.put("sp", Sports.valueOf(sport));
+            params.put("sp", Sports.valueOf(sportS));
         }
         if (isPrivate) {
             where.add("s.isPrivate = true");

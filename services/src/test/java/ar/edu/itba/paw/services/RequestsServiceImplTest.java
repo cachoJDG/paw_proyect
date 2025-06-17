@@ -30,7 +30,7 @@ public class RequestsServiceImplTest {
     private static final String PASSWORD = "password";
     private static final UUID CREATOR_ID = UUID.randomUUID();
     private static final String GROUP_NAME = "Test Group";
-    private static final String SPORT = "Football";
+    private static final Sports SPORT = Sports.FOOTBALL;
     private static final String LOCATION = "Test Location";
     private static final int MAX_PLAYERS = 10;
 

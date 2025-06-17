@@ -21,11 +21,11 @@ public interface SessionDao {
 
         int countFilteredSessions(String location, String groupName, String startDate, String endDate,
                         UUID loggedUserId,
-                        boolean joinedGroup, String sport, boolean myGroup, boolean isPrivate, boolean withFriends);
+                        boolean joinedGroup, Sports sport, boolean myGroup, boolean isPrivate, boolean withFriends);
 
         Optional<User> getSessionCreator(long sessionId);
 
-        String getSessionSport(long sessionId);
+        Sports getSessionSport(long sessionId);
 
         Integer getSessionMaxPlayers(long sessionId);
 
@@ -44,7 +44,7 @@ public interface SessionDao {
 //        Integer getNumberOfMatchesPlayedLastMonth(long sessionId);
 
         List<Session> getFilteredSessions(String location, String groupName, String startDate, String endDate,
-                        UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate,boolean withFriends, String sport,
+                        UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate,boolean withFriends, Sports sport,
                         int page,
                         int pagesize);
 

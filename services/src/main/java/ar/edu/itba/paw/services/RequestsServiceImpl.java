@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.exceptions.*;
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.friends.FriendRequest;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
@@ -79,7 +80,7 @@ public class RequestsServiceImpl implements RequestsService {
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         String userMail = user.getMail();
 
-        String sport = sessionService.getSessionSport(sessionId);
+        Sports sport = sessionService.getSessionSport(sessionId);
         String location = sessionService.findSessionById(sessionId).getLocation();
         int maxPlayers = sessionService.getSessionMaxPlayers(sessionId);
         Locale locale = Locale.forLanguageTag(user.getuLanguage());

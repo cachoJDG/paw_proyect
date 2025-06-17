@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.MailService;
+import ar.edu.itba.paw.models.Sports;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -242,7 +243,7 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
-        public void sendExistingUserInvitationEmail(String to, String creatorName, String groupName, String sport,
+        public void sendExistingUserInvitationEmail(String to, String creatorName, String groupName, Sports sport,
                                                     String location, int maxPlayers, Long sessionId, UUID userId,
                                                     Locale locale) {
                 try {
@@ -250,7 +251,7 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("competitor", to);
                         context.setVariable("creatorName", creatorName);
                         context.setVariable("groupName", groupName);
-                        context.setVariable("sport", sport);
+                        context.setVariable("sport", sport.toString());
                         context.setVariable("location", location);
                         context.setVariable("maxPlayers", maxPlayers);
                         context.setVariable("sessionId", sessionId);
@@ -436,14 +437,14 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
-        public void sendAcceptedRequestEmail(String to, String groupName, String creator, String sport, String location,
+        public void sendAcceptedRequestEmail(String to, String groupName, String creator, Sports sport, String location,
                                              int maxPlayers, Long sessionId, Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("competitor", to);
                         context.setVariable("groupName", groupName);
                         context.setVariable("creator", creator);
-                        context.setVariable("sport", sport);
+                        context.setVariable("sport", sport.toString());
                         context.setVariable("location", location);
                         context.setVariable("maxPlayers", maxPlayers);
                         context.setVariable("sessionId", sessionId);

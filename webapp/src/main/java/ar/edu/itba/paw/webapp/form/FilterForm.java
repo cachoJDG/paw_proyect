@@ -1,18 +1,26 @@
 package ar.edu.itba.paw.webapp.form;
 
+import ar.edu.itba.paw.webapp.form.annotations.LocationConstraintForFilterForm;
+import ar.edu.itba.paw.webapp.form.annotations.SportCheckForFilterForm;
+
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 
 public class FilterForm {
 
+    @LocationConstraintForFilterForm
     private String location;
+
     private String groupName;
     private String startDate;
     private String endDate;
     private Boolean myGroups;
     private Boolean joinedGroups;
     private Boolean isPrivate;
+
+    @SportCheckForFilterForm
     private String sport;
+
     private Boolean withFriends;
 
     @Min(1) private Integer page;

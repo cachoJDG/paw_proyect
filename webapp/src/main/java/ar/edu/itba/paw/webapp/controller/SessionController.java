@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller;
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.session.SessionDetails;
+import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.InvalidPageException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.form.EditGroupForm;
@@ -33,21 +34,20 @@ public class SessionController {
     private static final int FRIENDS_PAGE_SIZE = 5; // Tamaño de página para amigos a invitar
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionController.class);
-    private final UserService userService;
+
 
     @Autowired
     public SessionController(final SessionService sessionService, RequestsService requestsService,
-            InvitationService invitationService, UserService userService) {
+            InvitationService invitationService) {
         this.sessionService = sessionService;
         this.requestsService = requestsService;
         this.invitationService = invitationService;
-        this.userService = userService;
+
     }
 
     @RequestMapping(method = RequestMethod.GET)
     public ModelAndView allSessions(@Valid @ModelAttribute("filterForm") final FilterForm filterForm,
-            BindingResult bindingResult,
-            @ModelAttribute("loggedUser") final User loggedUser) {
+            BindingResult bindingResult) {
 
         final ModelAndView mav = new ModelAndView("session/allSessions");
         mav.addObject("filterForm", filterForm);
@@ -70,6 +70,15 @@ public class SessionController {
         if (errorPageNumber != null) {
             throw new InvalidPageException(errorPageNumber);
         }
+        Sports sport = null;
+        if(!bindingResult.hasFieldErrors("sport")){
+            sport = filterForm.getSport() != null && !filterForm.getSport().isEmpty() ? Sports.valueOf(filterForm.getSport()) : null;
+        }
+        if(bindingResult.hasFieldErrors("location")){
+            filterForm.setLocation(null);
+        }
+
+
 
 
         String location = filterForm.getLocation();
@@ -80,12 +89,13 @@ public class SessionController {
         boolean isMyGroups = Boolean.TRUE.equals(filterForm.getMyGroups());
         boolean isPrivate = Boolean.TRUE.equals(filterForm.getIsPrivate());
         boolean withFriends = Boolean.TRUE.equals(filterForm.getWithFriends());
-        String sport = filterForm.getSport();
+
 
         mav.addObject("sessionCreateForm", new SessionCreateForm());
 
-        if (loggedUser != null) {
-            UUID uId = loggedUser.getuId();
+        Optional<PawAuthUser> maybeUser = Utils.getOptionalLoggedUser();
+        if (maybeUser.isPresent()) {
+            UUID uId = maybeUser.get().getU_id();
             mav.addObject("userSessions", sessionService.getUserSessionsIDs(uId));
             mav.addObject("pendingRequests", requestsService.getUserPendingSessionsIDs(uId));
             long totalCount = sessionService.countFilteredSessions(
@@ -112,11 +122,6 @@ public class SessionController {
             mav.addObject("hasNextMy", mySessionsWithFriends.size() >= pageSize);
 
 
-
-
-//            // JOINED GROUPS
-//            List<Session> joined = sessionService.getFilteredSessions(
-//                    null, null, null, null, uId, true, false, false, false,null, pageJ, pageSize);
 
             Map<Session, List<User>> joinedSessionsWithFriends = sessionService.getFilteredSessionsWithFriends(null, null, null, null, uId, true, false, false, false,null, pageJ, pageSize);
 
@@ -164,36 +169,36 @@ public class SessionController {
 
     @RequestMapping(value = "/create", method = RequestMethod.POST)
     public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") SessionCreateForm form,
-            BindingResult errors, RedirectAttributes redirectAttributes,
-            @ModelAttribute("loggedUser") final User loggedUser) {
+            BindingResult errors, RedirectAttributes redirectAttributes
+            ) {
 
         if (errors.hasErrors()) {
             FilterForm filterForm = new FilterForm();
-            ModelAndView mav = allSessions(filterForm, errors, loggedUser);
+            ModelAndView mav = allSessions(filterForm, errors);
             mav.addObject("sessionCreateForm", form);
             mav.addObject("openModal", true);
             return mav;
         }
 
         Session s = sessionService.createSession(
-                loggedUser.getuId(),
+                Utils.getLoggedUser().getU_id(),
                 form.getDescription(),
                 form.getLocation(),
-                form.getSport(),
+                Sports.valueOf(form.getSport()),
                 form.getMaxPlayers(),
                 form.getGroupName(),
                 form.getIsPrivate());
 
-        sessionService.joinSession(loggedUser.getuId(), s.getsId());
+        sessionService.joinSession(Utils.getLoggedUser().getU_id(), s.getsId());
         return new ModelAndView("redirect:/session/" + s.getsId() + "/events/");
     }
 
     @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
     public ModelAndView joinSession(@PathVariable("id") final long sessionId,
-            RedirectAttributes redirectAttributes,
-            @ModelAttribute("loggedUser") final User loggedUser) {
+            RedirectAttributes redirectAttributes
+            ) {
 
-        sessionService.joinSession(loggedUser.getuId(), sessionId);
+        sessionService.joinSession(Utils.getLoggedUser().getU_id(), sessionId);
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");
     }
 

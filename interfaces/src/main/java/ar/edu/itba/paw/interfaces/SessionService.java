@@ -15,7 +15,7 @@ public interface SessionService {
 
      Session createSession(
             UUID creator_ID, String description,
-            String location, String sport, Integer max_players, String groupName, boolean isPrivate
+            String location, Sports sport, Integer max_players, String groupName, boolean isPrivate
     );
 
     Session findSessionById(long id);
@@ -34,12 +34,12 @@ public interface SessionService {
     boolean isUserJoinedInSession(UUID userId, long sessionId);
 
     Map<Session, List<User>> getJoinedSessionsByAUserWithCurrentUserFriends(String location, String groupName, String startDate, String endDate, UUID aUserId,
-                                                                            UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, String sport, int page,
+                                                                            UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport, int page,
                                                                             int pageSize);
 
     List<Long> getUserSessionsIDs(UUID userId);
 
-    String getSessionSport(long sessionId);
+    Sports getSessionSport(long sessionId);
 
     int getSessionMaxPlayers(long sessionId);
 
@@ -52,14 +52,14 @@ public interface SessionService {
 
      List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId);
 
-    List<Session> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate,boolean withFriends,String sport, int page, int pageSize);
+    List<Session> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate,boolean withFriends,Sports sport, int page, int pageSize);
 
 
     Map<Session,List<User>> getFilteredSessionsWithFriends(String location, String groupName, String startDate, String endDate,
-                                                           UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, String sport, int page,
+                                                           UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport, int page,
                                                            int pageSize);
 
-    long countFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, String sport, boolean withFriends);
+    long countFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, Sports sport, boolean withFriends);
 
     void deleteSession(long sessionId);
 
