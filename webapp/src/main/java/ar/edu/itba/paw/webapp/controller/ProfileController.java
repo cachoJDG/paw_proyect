@@ -71,8 +71,6 @@ public class ProfileController {
 
         Optional<PawAuthUser> maybeUser = Utils.getOptionalLoggedUser();
 
-        /// TODO PREGUNTAR aca tengo el problema de que quiero las sesiones que esta unido el owner
-        /// pero quiero buscar cuales de MIS amigos estan en esas sesiones.
         if(maybeUser.isPresent()) {
             boolean isOwner = maybeUser.get().getU_id().equals(id);
             if(!isOwner) {

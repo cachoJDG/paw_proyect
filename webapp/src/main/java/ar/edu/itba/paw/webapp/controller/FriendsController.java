@@ -17,11 +17,9 @@ import java.util.UUID;
 @RequestMapping("/profile/friends")
 public class FriendsController {
 
-    private final UserService userService;
     private final RequestsService requestsService;
 
-    public FriendsController(final UserService userService, final RequestsService requestsService) {
-        this.userService = userService;
+    public FriendsController( final RequestsService requestsService) {
         this.requestsService = requestsService;
     }
 
@@ -33,7 +31,7 @@ public class FriendsController {
         return new ModelAndView("redirect:/profile/" + Utils.getLoggedUser().getU_id() + "?activeMainTab=friends");
     }
 
-    // TODO: borrar RedirectAttributes, si no se usan
+
     @RequestMapping(value = "/cancel", method = RequestMethod.POST)
     public ModelAndView cancelFriendRequest( @RequestParam final UUID friendUserId,
                                     final RedirectAttributes redirectAttributes) {

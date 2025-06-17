@@ -34,7 +34,7 @@ public class UserDaoJpa implements UserDao {
     }
 
     @Override
-    public VerifyRequestModel createVerificationRequest(UUID userId) {
+    public Optional<VerifyRequestModel> createVerificationRequest(UUID userId) {
         // 1) Borro anteriores
         em.createQuery("DELETE FROM VerifyRequestModel v WHERE v.user.uId = :uid")
                 .setParameter("uid", userId)
@@ -47,7 +47,7 @@ public class UserDaoJpa implements UserDao {
         LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(10);
         VerifyRequestModel req = new VerifyRequestModel(userProxy, expiresAt);
         em.persist(req);
-        return req;
+        return Optional.of(req);
     }
 
     @Override

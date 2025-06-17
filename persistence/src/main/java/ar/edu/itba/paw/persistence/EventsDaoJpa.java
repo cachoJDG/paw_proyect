@@ -438,7 +438,7 @@ public class EventsDaoJpa implements EventsDao {
     }
 
     @Override
-    public FootballScore getFootballEventResult(long eventId) {
+    public Optional<FootballScore> getFootballEventResult(long eventId) {
         TypedQuery<FootballEventStat> query = em.createQuery(
                 "SELECT f FROM FootballEventStat f WHERE f.event.evId = :eventId",
                 FootballEventStat.class
@@ -446,11 +446,11 @@ public class EventsDaoJpa implements EventsDao {
         List<FootballEventStat> stats = query.setParameter("eventId", eventId).getResultList();
         int goals1 = stats.stream().filter(stat -> stat.getTeam() == 1).mapToInt(FootballEventStat::getGoals).sum();
         int goals2 = stats.stream().filter(stat -> stat.getTeam() == 2).mapToInt(FootballEventStat::getGoals).sum();
-        return new FootballScore(eventId,goals1, goals2);
+        return Optional.of(new FootballScore(eventId,goals1, goals2));
     }
 
     @Override
-    public TennisScore getTennisEventResult(long eventId) {
+    public Optional<TennisScore> getTennisEventResult(long eventId) {
         TypedQuery<TennisEventStat> query = em.createQuery(
                 "SELECT t FROM TennisEventStat t WHERE t.event.evId = :eventId",
                 TennisEventStat.class
@@ -467,12 +467,12 @@ public class EventsDaoJpa implements EventsDao {
                 .orElse(null);
         /// No deberia tirar null pointer xq el evento tendria que tener 2 equipos con 1 player cada uno minimo
 
-        return TennisScore.builder(eventId).withSet1(team1Stat.getSet1GamesWon(), team2Stat.getSet1GamesWon())
+        TennisScore t = TennisScore.builder(eventId).withSet1(team1Stat.getSet1GamesWon(), team2Stat.getSet1GamesWon())
                 .withSet2(team1Stat.getSet2GamesWon(), team2Stat.getSet2GamesWon())
                 .withSet3(team1Stat.getSet3GamesWon(), team2Stat.getSet3GamesWon())
                 .withSet4(team1Stat.getSet4GamesWon(), team2Stat.getSet4GamesWon())
                 .withSet5(team1Stat.getSet5GamesWon(), team2Stat.getSet5GamesWon())
                 .build();
-
+        return Optional.of(t);
     }
 }
