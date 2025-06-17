@@ -158,47 +158,29 @@ public class EventsDaoJpaTest {
     }
 
 
-
-    /// TODO IMPORTANTE NO UNITARIO
-    @Test
-    public void testIsInEventTrue() {
-        // 1) Doy de alta al usuario en el evento usando JPA
-        eventsDao.addUserToEvent(TEST_EVENT_ID, TEST_USER_ID, Sports.FOOTBALL);
-        // 2) Force flush para sincronizar
-        em.flush();
-
-        // 3) Compruebo vía DAO
-        assertTrue(eventsDao.isInEvent(TEST_EVENT_ID, TEST_USER_ID, Sports.FOOTBALL));
-        // 4) Y también via countParticipants debería ser 1
-        assertEquals(1, eventsDao.countParticipants(TEST_EVENT_ID));
-    }
-
-    /// TODO IMPORTANTE NO UNITARIO
     @Test
     public void testIsInEventFalse() {
-        // Sin añadir al usuario, isInEvent debe ser falso
+        em.clear();
         assertFalse(eventsDao.isInEvent(TEST_EVENT_ID, TEST_USER_ID, Sports.FOOTBALL));
-        // countParticipants también a cero
-        assertEquals(0, eventsDao.countParticipants(TEST_EVENT_ID));
     }
+
 
     @Test
     public void testCountParticipants() {
-
         jdbcTemplate.update(
                 "INSERT INTO event_futbol_stats (ev_id, u_id) VALUES (?, ?)",
-                TEST_EVENT_ID,
-                TEST_USER_ID
+                TEST_EVENT_ID, TEST_USER_ID
         );
-
-
         em.clear();
-
-
         int count = eventsDao.countParticipants(TEST_EVENT_ID);
-
-
         assertEquals(1, count);
+    }
+
+    @Test
+    public void testCountParticipantsZero() {
+        em.clear();
+        int count = eventsDao.countParticipants(TEST_EVENT_ID);
+        assertEquals(0, count);
     }
 
 

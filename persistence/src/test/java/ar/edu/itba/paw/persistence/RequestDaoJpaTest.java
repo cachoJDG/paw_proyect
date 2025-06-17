@@ -128,18 +128,15 @@ public class RequestDaoJpaTest {
         assertEquals(1, count);
     }
 
-    /// TODO IMPORTANTE UNITARIO
     @Test
-    public void testCleanUpRequest() {
-        // Arrange: creamos la petición usando el DAO
-        requestsDao.requestJoin(SESSION_ID, USER_ID);
+    public void testCleanUpRequestRemoves() {
+        jdbc.update(
+                "INSERT INTO session_requests (s_id, u_id) VALUES (?, ?)",
+                SESSION_ID, USER_ID
+        );
         em.flush();
-
-        // Act: la limpiamos
         requestsDao.cleanUpRequest(SESSION_ID, USER_ID);
         em.flush();
-
-        // Assert: ya no debe quedar ninguna
         int count = JdbcTestUtils.countRowsInTableWhere(
                 jdbc,
                 "session_requests",
@@ -148,17 +145,14 @@ public class RequestDaoJpaTest {
         assertEquals(0, count);
     }
 
-    /// TODO IMPORTANTE UNITARIO
     @Test
-    public void testGetRequests() {
-        // 1) Creamos la petición usando el DAO
-        requestsDao.requestJoin(SESSION_ID, USER_ID);
+    public void testGetRequestsReturnsUserList() {
+        jdbc.update(
+                "INSERT INTO session_requests (s_id, u_id) VALUES (?, ?)",
+                SESSION_ID, USER_ID
+        );
         em.flush();
-
-        // 2) Obtenemos la lista de usuarios que solicitaron unirse
         List<User> users = requestsDao.getRequests(SESSION_ID);
-
-        // 3) Validamos
         assertEquals(1, users.size());
         User user = users.get(0);
         assertEquals(USER_ID, user.getuId());
@@ -175,20 +169,18 @@ public class RequestDaoJpaTest {
         assertTrue(users.isEmpty());
     }
 
-    /// TODO IMPORTANTE UNITARIO
     @Test
     public void testFindRequestExists() {
-        // Arrange: creamos la petición usando el DAO
-        requestsDao.requestJoin(SESSION_ID, USER_ID);
+        jdbc.update(
+                "INSERT INTO session_requests (s_id, u_id) VALUES (?, ?)",
+                SESSION_ID, USER_ID
+        );
         em.flush();
-
-        // Act:
         Long found = requestsDao.findRequest(SESSION_ID, USER_ID);
-
-        // Assert:
         assertNotNull(found);
         assertEquals(SESSION_ID, found.longValue());
     }
+
 
     @Test
     public void testFindRequestNotExists() {
@@ -197,33 +189,23 @@ public class RequestDaoJpaTest {
         assertNull(found);
     }
 
-    /// TODO IMPORTANTE UNITARIO
     @Test
     public void testGetUserPendingSessionRequests() {
         long otherSession = 798L;
-
-        // Insert the second session para evitar violación de FK
         jdbc.update(
-                "INSERT INTO sport_session " +
-                        " (s_id, sport, creator_id, description, max_participants, date_created, group_name, is_private, location) " +
+                "INSERT INTO sport_session (s_id, sport, creator_id, description, max_participants, date_created, group_name, is_private, location) " +
                         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                otherSession, "FOOTBALL", USER_ID, "Second session", 20, new Timestamp(System.currentTimeMillis()), "Seed2", false, "Loc2"
+                otherSession, "FOOTBALL", USER_ID, "Seed2", 20,
+                new Timestamp(System.currentTimeMillis()), "Seed2", false, "Loc2"
         );
-
-        // Ambas solicitudes usando el DAO
-        requestsDao.requestJoin(SESSION_ID, USER_ID);
-        requestsDao.requestJoin(otherSession, USER_ID);
-        em.flush();
-
-        // Act:
+        jdbc.update("INSERT INTO session_requests (s_id, u_id) VALUES (?, ?)", SESSION_ID, USER_ID);
+        jdbc.update("INSERT INTO session_requests (s_id, u_id) VALUES (?, ?)", otherSession, USER_ID);
+        em.clear();
         List<Long> pending = requestsDao.getUserPendingSessionRequests(USER_ID);
-
-        // Assert:
         assertEquals(2, pending.size());
         assertTrue(pending.contains(SESSION_ID));
-
+        assertTrue(pending.contains(otherSession));
     }
-
 
     /// Test de amigos
 
@@ -274,31 +256,50 @@ public class RequestDaoJpaTest {
     }
 
 
-    /// TODO IMPORTANTE UNITARIO
-    /// igual aca se puede debatir que estas llamando el mismo metodo. yo la vdd haria 2 tests disintos uno para
-    /// cada pagina
+
     @Test
-    public void testGetSessionInvitationsPaginationAndContent() {
+    public void testGetSessionInvitationsPage1() {
         jdbc.update("INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)", SESSION_ID, USER_ID);
         jdbc.update("INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)", SESSION_ID, SEEDED_USER_ID);
         em.flush();
         List<User> page1 = requestsDao.getSessionInvitations(SESSION_ID, 1, 1);
         assertEquals(1, page1.size());
+    }
+
+    @Test
+    public void testGetSessionInvitationsPage2() {
+        jdbc.update("INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)", SESSION_ID, USER_ID);
+        jdbc.update("INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)", SESSION_ID, SEEDED_USER_ID);
+        em.flush();
         List<User> page2 = requestsDao.getSessionInvitations(SESSION_ID, 2, 1);
         assertEquals(1, page2.size());
-        List<UUID> ids = List.of(page1.get(0).getuId(), page2.get(0).getuId());
+    }
+
+
+    @Test
+    public void testGetSessionInvitationsContent() {
+        jdbc.update("INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)", SESSION_ID, USER_ID);
+        jdbc.update("INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)", SESSION_ID, SEEDED_USER_ID);
+        em.flush();
+        List<User> all = requestsDao.getSessionInvitations(SESSION_ID, 1, 2);
+        List<UUID> ids = all.stream().map(User::getuId).toList();
         assertTrue(ids.contains(USER_ID));
         assertTrue(ids.contains(SEEDED_USER_ID));
     }
 
-    /// TODO IMPORTANTE UNITARIO
+
     @Test
-    public void testGetInvitationBySessionIdAndUserId() {
+    public void testGetInvitationBySessionIdAndUserIdFound() {
         jdbc.update("INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)", SESSION_ID, SEEDED_GUEST_ID);
         em.flush();
         Optional<User> opt = requestsDao.getInvitationBySessionIdAndUserId(SESSION_ID, SEEDED_GUEST_ID);
         assertTrue(opt.isPresent());
         assertEquals(SEEDED_GUEST_ID, opt.get().getuId());
+    }
+
+    @Test
+    public void testGetInvitationBySessionIdAndUserIdNotFound() {
+        em.flush();
         Optional<User> none = requestsDao.getInvitationBySessionIdAndUserId(SESSION_ID, USER_ID);
         assertFalse(none.isPresent());
     }
@@ -387,23 +388,31 @@ public class RequestDaoJpaTest {
     }
 
 
-    /// TODO IMPORTANTE UNITARIO
-    /// hace 2 tests uno para cada direccion
+
     @Test
-    public void testExistsFriendRequestDetectsBothDirections() {
+    public void testExistsFriendRequestSenderToReceiver() {
         jdbc.update(
                 "INSERT INTO friend_requests (sender_id, receiver_id) VALUES (?, ?)",
                 SEEDED_GUEST_ID, SEEDED_USER_ID
         );
         em.flush();
         assertTrue(requestsDao.existsFriendRequest(SEEDED_GUEST_ID, SEEDED_USER_ID));
+    }
+
+    @Test
+    public void testExistsFriendRequestReceiverToSender() {
+        jdbc.update(
+                "INSERT INTO friend_requests (sender_id, receiver_id) VALUES (?, ?)",
+                SEEDED_GUEST_ID, SEEDED_USER_ID
+        );
+        em.flush();
         assertTrue(requestsDao.existsFriendRequest(SEEDED_USER_ID, SEEDED_GUEST_ID));
     }
 
-    /// TODO IMPORTANTE UNITARIO
-    /// idem
+
+
     @Test
-    public void testExistsFriendshipCountsNativeQuery() {
+    public void testExistsFriendshipUserToGuest() {
         jdbc.update(
                 "INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)",
                 SEEDED_USER_ID, SEEDED_GUEST_ID
@@ -411,6 +420,16 @@ public class RequestDaoJpaTest {
         em.flush();
         em.clear();
         assertTrue(requestsDao.existsFriendship(SEEDED_USER_ID, SEEDED_GUEST_ID));
+    }
+
+    @Test
+    public void testExistsFriendshipGuestToUser() {
+        jdbc.update(
+                "INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)",
+                SEEDED_USER_ID, SEEDED_GUEST_ID
+        );
+        em.flush();
+        em.clear();
         assertFalse(requestsDao.existsFriendship(SEEDED_GUEST_ID, SEEDED_USER_ID));
     }
 
