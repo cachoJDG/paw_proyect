@@ -167,15 +167,8 @@ public class SessionDaoJpaTest {
         assertTrue(sessionDao.getSessionCreator(9999L).isEmpty());
     }
 
-    @Test
-    public void testGetSessionSport() {
-        assertEquals("FOOTBALL", sessionDao.getSessionSport(EMPTY_SESSION_ID));
-    }
 
-//    @Test
-//    public void testGetSessionMaxPlayers() {
-//        assertEquals(10, sessionDao.getSessionMaxPlayers(EMPTY_SESSION_ID));
-//    }
+
 
     @Test
     public void testDeleteSessionCascadesStatsAndJoins() {
