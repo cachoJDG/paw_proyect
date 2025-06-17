@@ -405,34 +405,69 @@ public class UserDaoJpaTest {
     }
 
     /// TODO IMPORTANTE UNITARIO
-    /// idem el otro, estas llamando el mismo metodo para las paginas.
-    /// yo por las dudas capaz haria un test distinto para cada pagina, pero se puede debatir si
-    /// lo de ahora esta bien
     @Test
-    public void testGetFriendsInSessionPagination() {
+    public void testGetFriendsInSessionPage1() {
         UUID friendA = UUID.fromString("00000000-0000-0000-0000-000000000031");
         UUID friendB = UUID.fromString("00000000-0000-0000-0000-000000000032");
-
-        // Insertar ambos amigos
         for (UUID f : List.of(friendA, friendB)) {
-            jdbc.update("INSERT INTO user_accounts (u_id, mail, password, firstname, lastname, u_language, is_guest, is_verified, image_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    f, f.toString() + "@example.com", "", "F", "Last", "en", false, true, null);
+            jdbc.update(
+                    "INSERT INTO user_accounts (u_id, mail, password, firstname, lastname, u_language, is_guest, is_verified, image_id) " +
+                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    f, f + "@example.com", "", "F", "Last", "en", false, true, null
+            );
             jdbc.update("INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)", SEEDED_USER_ID, f);
             jdbc.update("INSERT INTO users_per_session (s_id, u_id) VALUES (?, ?)", TEST_SESSION_ID, f);
         }
-
-        // Página 1, tamaño 1
+        em.flush();
         List<User> page1 = userDao.getFriendsInSession(SEEDED_USER_ID, TEST_SESSION_ID, 1, 1);
         assertEquals(1, page1.size());
+    }
 
-        // Página 2, tamaño 1
+    @Test
+    public void testGetFriendsInSessionPage2() {
+        UUID friendA = UUID.fromString("00000000-0000-0000-0000-000000000031");
+        UUID friendB = UUID.fromString("00000000-0000-0000-0000-000000000032");
+        for (UUID f : List.of(friendA, friendB)) {
+            jdbc.update(
+                    "INSERT INTO user_accounts (u_id, mail, password, firstname, lastname, u_language, is_guest, is_verified, image_id) " +
+                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    f, f + "@example.com", "", "F", "Last", "en", false, true, null
+            );
+            jdbc.update("INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)", SEEDED_USER_ID, f);
+            jdbc.update("INSERT INTO users_per_session (s_id, u_id) VALUES (?, ?)", TEST_SESSION_ID, f);
+        }
+        em.flush();
         List<User> page2 = userDao.getFriendsInSession(SEEDED_USER_ID, TEST_SESSION_ID, 2, 1);
         assertEquals(1, page2.size());
+    }
 
-        // Página 3, tamaño 1 — debería estar vacía
+
+    @Test
+    public void testGetFriendsInSessionEmptyPage() {
+        UUID friendA = UUID.fromString("00000000-0000-0000-0000-000000000031");
+        UUID friendB = UUID.fromString("00000000-0000-0000-0000-000000000032");
+
+        for (UUID f : List.of(friendA, friendB)) {
+            jdbc.update(
+                    "INSERT INTO user_accounts (u_id, mail, password, firstname, lastname, u_language, is_guest, is_verified, image_id) " +
+                            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    f, f + "@example.com", "", "F", "Last", "en", false, true, null
+            );
+            jdbc.update(
+                    "INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)",
+                    SEEDED_USER_ID, f
+            );
+            jdbc.update(
+                    "INSERT INTO users_per_session (s_id, u_id) VALUES (?, ?)",
+                    TEST_SESSION_ID, f
+            );
+        }
+        em.flush();
+
         List<User> page3 = userDao.getFriendsInSession(SEEDED_USER_ID, TEST_SESSION_ID, 3, 1);
         assertTrue(page3.isEmpty());
     }
+
 
 
 
