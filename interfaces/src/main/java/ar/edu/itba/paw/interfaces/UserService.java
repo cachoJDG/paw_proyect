@@ -4,13 +4,15 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.profile.ProfileStats;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface UserService {
     void createUser(String username, String password, String firstName, String lastName);
 
-    void verifyUser(UUID requestId);
+    User verifyUser(UUID requestId);
 
     User findUserById(UUID id);
 
@@ -63,4 +65,10 @@ public interface UserService {
     int getNumberOfEventsJoined(UUID id);
 
     void createTokenPasswordChange(String email);
+
+    List<User> getFriends(UUID id, int page, int pageSize);
+
+    boolean isProfileOwner(UUID profileId, UUID loggedUserId);
+
+    boolean updatePasswordWithCheck(UUID id, String password, String oldPassword);
 }

@@ -1,12 +1,31 @@
 package ar.edu.itba.paw.models.profile;
 
+
+import org.hibernate.annotations.Immutable;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Table;
+
+@Immutable
+@Table(name = "user_tennis_stats")
+@Entity
 public class ProfileTennisStats extends ProfileStats {
-    private final int aces;
-    private final int doubleFaults;
-    private final int gamesWon;
-    private final int gamesLost;
-    private final int setsWon;
-    private final int setsLost;
+
+    @Column(name = "aces")
+    private  int aces;
+    @Column(name = "double_faults")
+    private  int doubleFaults;
+    @Column(name = "total_games_won")
+    private int gamesWon;
+    @Column(name = "total_games_lost")
+    private int gamesLost;
+    @Column(name = "total_sets_won")
+    private int setsWon;
+    @Column(name = "total_sets_lost")
+    private int setsLost;
+
+    ProfileTennisStats(){}
 
 
     public ProfileTennisStats(int totalMatches, float winRate, int wins, int losses, int aces, int doubleFaults, int gamesWon, int gamesLost, int setsWon, int setsLost) {
@@ -42,4 +61,27 @@ public class ProfileTennisStats extends ProfileStats {
         return setsLost;
     }
 
+    public void setAces(int aces) {
+        this.aces = aces;
+    }
+
+    public void setDoubleFaults(int doubleFaults) {
+        this.doubleFaults = doubleFaults;
+    }
+
+    public void setGamesWon(int gamesWon) {
+        this.gamesWon = gamesWon;
+    }
+
+    public void setGamesLost(int gamesLost) {
+        this.gamesLost = gamesLost;
+    }
+
+    public void setSetsWon(int setsWon) {
+        this.setsWon = setsWon;
+    }
+
+    public void setSetsLost(int setsLost) {
+        this.setsLost = setsLost;
+    }
 }

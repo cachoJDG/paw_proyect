@@ -3,45 +3,43 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${newEventTitle}"></title>
-    <style th:utext="${emailCss}">
-    </style>
+    <title th:text="#{newevent.email.title}"></title>
+    <style th:utext="${emailCss}"></style>
 </head>
 
 <body>
-    <div class="container">
-        <div class="header">
-            <h1 th:text="${newEventTitle}"></h1>
-        </div>
-
-        <div class="content">
-            <p><span th:text="${newEventGreeting}"></span></p>
-            <p th:text="${newEventNewEvent}"></p>
-
-            <div class="highlight">
-                <p><strong th:text="${newEventEventDetails}"></strong></p>
-                <ul>
-                    <li><span th:text="${newEventLocation}"></span></li>
-                    <li><span th:text="${newEventDate}"></span></li>
-                    <li><span th:text="${newEventMaxParticipants}"></span></li>
-                </ul>
-            </div>
-
-            <p th:text="${newEventViewEvents}"></p>
-
-            <div class="button-container">
-                <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button"
-                   th:text="${newEventViewEventsButton}"></a>
-            </div>
-
-            <p th:text="${newEventTeam}"></p>
-
-        </div>
-
-        <div class="footer">
-            <p th:text="${newEventFooter}"></p>
-        </div>
+<div class="container">
+    <div class="header">
+        <h1 th:text="#{newevent.email.title}"></h1>
     </div>
+
+    <div class="content">
+        <p><span th:text="#{newevent.email.greeting(${competitor})}"></span></p>
+        <p th:text="#{newevent.email.new.event(${groupName})}"></p>
+
+        <div class="highlight">
+            <p><strong th:text="#{newevent.email.event.details}"></strong></p>
+            <ul>
+                <li><span th:text="#{newevent.email.location(${eventLocation})}"></span></li>
+                <li><span th:text="#{newevent.email.date(${eventDate})}"></span></li>
+                <li><span th:text="#{newevent.email.max.participants(${maxPlayers})}"></span></li>
+            </ul>
+        </div>
+
+        <p th:text="#{newevent.email.view.events}"></p>
+
+        <div class="button-container">
+            <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button"
+               th:text="#{newevent.email.view.events.button}"></a>
+        </div>
+
+        <p th:text="#{newevent.email.team}"></p>
+    </div>
+
+    <div class="footer">
+        <p th:text="#{newevent.email.footer}"></p>
+    </div>
+</div>
 </body>
 
 </html>

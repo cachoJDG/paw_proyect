@@ -1,36 +1,85 @@
 package ar.edu.itba.paw.models.event;
 
-import java.util.UUID;
+import ar.edu.itba.paw.models.User;
 
+import javax.persistence.*;
+import java.util.Objects;
+
+
+@Entity
+@Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
+@IdClass(EventStatId.class)
 public abstract class EventStat {
-    private final long evId;
-    private final UUID uId;
-    private final int team;
 
-    protected EventStat(long evId, UUID uId, int team) {
-        this.evId = evId;
-        this.uId = uId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ev_id", insertable = false, updatable = false)
+    @Id
+    private Events event;
+
+
+    /// Insertable y updatable en false porque no se puede modificar
+    /// es para que no tenga conflictos con los de arriba que tocan los mismos campos
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "u_id", insertable = false, updatable = false)
+    @Id
+    private User user;
+
+    @Column(name = "team")
+    private int team;
+
+    protected EventStat(Events evId, User uId, int team) {
+        this.user = uId;
+        this.event = evId;
         this.team = team;
+    }
+
+    EventStat() {
 
     }
+
+
+    public void setTeam(int team) {
+        this.team = team;
+    }
+
     @Override
     public String toString() {
         return "EventStat{" +
-                "ev_id=" + evId +
-                ", u_id=" + uId +
+
                 ", team=" + team +
                 '}';
     }
 
-    public long getEvId() {
-        return evId;
-    }
-    public UUID getuId() {
-        return uId;
-    }
+
     public int getTeam() {
         return team;
     }
 
+    public User getUser() {
+        return user;
+    }
 
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public Events getEvent() {
+        return event;
+    }
+
+    public void setEvent(Events event) {
+        this.event = event;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof EventStat eventStat)) return false;
+        return Objects.equals(getEvent(), eventStat.getEvent()) && Objects.equals(getUser(), eventStat.getUser());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getEvent(), getUser());
+    }
 }

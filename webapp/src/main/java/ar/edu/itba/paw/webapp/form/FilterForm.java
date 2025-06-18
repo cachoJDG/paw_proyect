@@ -1,18 +1,27 @@
 package ar.edu.itba.paw.webapp.form;
 
+import ar.edu.itba.paw.webapp.form.annotations.LocationConstraintForFilterForm;
+import ar.edu.itba.paw.webapp.form.annotations.SportCheckForFilterForm;
+
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 
 public class FilterForm {
 
+    @LocationConstraintForFilterForm
     private String location;
+
     private String groupName;
     private String startDate;
     private String endDate;
     private Boolean myGroups;
     private Boolean joinedGroups;
     private Boolean isPrivate;
+
+    @SportCheckForFilterForm
     private String sport;
+
+    private Boolean withFriends;
 
     @Min(1) private Integer page;
     @Min(1) private Integer pageMy;
@@ -33,8 +42,6 @@ public class FilterForm {
 
     public Integer getPage() { return page; }
     public void setPage(Integer page) { this.page = page; }
-
-
 
     public int getPageOrDefault() { return page == null ? 1 : page; }
 
@@ -66,5 +73,8 @@ public class FilterForm {
 
     public String getSport() { return sport; }
     public void setSport(String sport) { this.sport = sport; }
+
+    public Boolean getWithFriends() {return withFriends;}
+    public void setWithFriends(Boolean withFriends) {this.withFriends = withFriends;}
 
 }

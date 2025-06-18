@@ -1,14 +1,17 @@
-function togglePassword(icon, fieldId, field2Id) {
-    const field = document.getElementById(fieldId);
-    const repeatField = document.getElementById(field2Id);
+function togglePassword(icon, fieldId, field2Id,field3Id) {
+    const oldfield = document.getElementById(fieldId);
+    const Field = document.getElementById(field2Id);
+    const repeatField= document.getElementById(field3Id);
 
-    if (field.type === 'password') {
+    if (oldfield.type === 'password') {
         repeatField.type = 'text';
-        field.type = 'text';
+        oldfield.type = 'text';
+        Field.type = 'text';
         icon.setAttribute('uk-icon', 'icon: eye-slash');
     } else {
-        field.type = 'password';
+        oldfield.type = 'password';
         repeatField.type = 'password';
+        Field.type = 'password';
         icon.setAttribute('uk-icon', 'icon: eye');
     }
 }

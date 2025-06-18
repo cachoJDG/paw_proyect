@@ -3,41 +3,42 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${statsTitle}"></title>
+    <title th:text="#{stats.email.title}"></title>
     <style th:utext="${emailCss}"></style>
 </head>
 
 <body>
-    <div class="container">
-        <div class="header">
-            <h1 th:text="${statsTitle}"></h1>
-        </div>
-
-        <div class="content">
-            <p><span th:text="${statsGreeting}"></span></p>
-
-            <p th:text="${statsIntro}"></p>
-            <div class="highlight">
-                <p><strong th:text="${statsEventLocation}"> </strong></p>
-                <p><strong th:text="${statsEventDate}"></strong></p>
-                <p><strong th:text="${statsTotalParticipants}"></strong></p>
-            </div>
-
-            <p th:text="${statsViewDashboard}"></p>
-
-            <div class="button-container">
-                <a th:href="${baseUrl + '/session/' + sessionId + '/events/' + eventId + '/details/'}" class="action-button"
-                   th:text="${newStatsButton}"></a>
-            </div>
-
-            <p th:text="${mailTeam}"></p>
-
-        </div>
-
-        <div class="footer">
-            <p th:text="${mailFooter}"></p>
-        </div>
+<div class="container">
+    <div class="header">
+        <h1 th:text="#{stats.email.title}"></h1>
     </div>
+
+    <div class="content">
+        <p><span th:text="#{stats.email.greeting(${competitor})}"></span></p>
+        <p th:text="#{stats.email.stats.intro}"></p>
+
+        <div class="highlight">
+            <p><strong th:text="#{stats.email.eventLocation(${eventLocation})}"></strong></p>
+            <p><strong th:text="#{stats.email.eventDate(${eventDate})}"></strong></p>
+            <p><strong th:text="#{stats.email.totalParticipants(${totalParticipants})}"></strong></p>
+        </div>
+
+        <p th:text="#{stats.email.dashboardText}"></p>
+
+        <div class="button-container">
+            <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button"
+               th:text="#{stats.email.viewDashboard}"></a>
+        </div>
+
+        <p th:text="#{mail.team}"></p>
+    </div>
+
+    <div class="footer">
+        <p th:text="#{mail.footer}"></p>
+    </div>
+
+</div>
+
 </body>
 
 </html>

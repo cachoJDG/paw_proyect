@@ -7,27 +7,26 @@ import ar.edu.itba.paw.models.VerifyRequestModel;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface UserDao {
 
     Optional<User> create(final String username, final String password, String language, String firstName, String lastName);
 
-    VerifyRequestModel createVerificationRequest(final UUID userId);
+    Optional<VerifyRequestModel> createVerificationRequest(final UUID userId);
 
     Optional<VerifyRequestModel> getVerificationRequest(final UUID requestId);
 
-    void deleteVerificationRequest(final UUID requestId);
+    boolean deleteVerificationRequest(final UUID requestId);
 
-    void verifyUser(final UUID requestId);
+    boolean verifyUser(final UUID requestId);
 
     Optional<User> findByEmail(String email);
 
     Optional<User> createInvitedUser( final String email);
 
     Optional<User> findById(final UUID id);
-
-    Optional<User> findByUsername(String username);
 
     Optional<User> findGuestByMail(String mail);
 
@@ -41,13 +40,17 @@ public interface UserDao {
 
     String getLanguage(UUID id);
 
+    String getFirstName(UUID id);
 
     Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport);
-
 
     int getNumberOfSessionsJoined(UUID id);
 
     int getNumberOfEventsJoined(UUID id);
 
     List<VerifyRequestModel> getAllMailRequests();
+
+    List<User> getFriends(UUID id, int page, int pageSize);
+
+    List<User> getFriendsInSession(UUID id, long sessionId, int page, int pageSize);
 }

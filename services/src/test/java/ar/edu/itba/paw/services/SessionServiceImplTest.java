@@ -19,6 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.mockito.stubbing.Answer;
 
+import java.time.LocalDate;
 import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -45,18 +46,9 @@ public class SessionServiceImplTest {
     private static final String EMAIL = "user@example.com";
     private static final String CREATOR_EMAIL = "creator@example.com";
     private static final int MAX_PLAYERS = 2;
-    private static final Session DUMMY_SESSION = new Session(
-            CREATOR_ID,
-            "desc",
-            "loc",
-            Sports.FOOTBALL,
-            SESSION_ID,
-            null,
-            MAX_PLAYERS,
-            1,
-            "group",
-            false
-    );
+    private static final User creator= new User(CREATOR_EMAIL,"password", "first", "last", "en", false,false);
+    private static final Session DUMMY_SESSION = new Session(Sports.FOOTBALL,creator,"desc", "loc", LocalDate.now(),MAX_PLAYERS,"group", false);
+
 
     // Flags for mail invocation
     private boolean mailSent;
@@ -68,14 +60,16 @@ public class SessionServiceImplTest {
     public void testJoinSessionByEmail_Success() {
         // Arrange
         // Stub user lookup
-        User user = new User(EMAIL, USER_ID, "pwd", "first", "last", "en", 0L, false, false);
+        User user = new User(EMAIL, "pwd", "first", "last", "en", false, false);
+        user.setuId(USER_ID);
+        creator.setuId(CREATOR_ID);
         when(userService.findUserByUsername(EMAIL)).thenReturn(user);
 
         // Stub joinSession path: not joined yet
         when(sessionDao.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
         when(sessionDao.findSessionById(SESSION_ID)).thenReturn(Optional.of(DUMMY_SESSION));
         when(sessionDao.countParticipants(SESSION_ID)).thenReturn(1);
-        when(sessionDao.getSessionCreator(SESSION_ID)).thenReturn(Optional.of(new User(CREATOR_EMAIL, CREATOR_ID, "pwd", "first", "last", "en", 0L, false, false)));
+        when(sessionDao.getSessionCreator(SESSION_ID)).thenReturn(Optional.of(new User(CREATOR_EMAIL, "pwd", "first", "last", "en", false, false)));
         when(userDao.findById(USER_ID)).thenReturn(Optional.of(user));
         when(sessionDao.joinSession(USER_ID, SESSION_ID)).thenReturn(true);
 
@@ -160,7 +154,7 @@ public class SessionServiceImplTest {
         when(sessionDao.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
         when(sessionDao.findSessionById(SESSION_ID)).thenReturn(Optional.of(DUMMY_SESSION));
         when(sessionDao.countParticipants(SESSION_ID)).thenReturn(1);
-        when(sessionDao.getSessionCreator(SESSION_ID)).thenReturn(Optional.of(new User(CREATOR_EMAIL, CREATOR_ID, "pwd", "first", "last", "en", 0L, false, false)));
+        when(sessionDao.getSessionCreator(SESSION_ID)).thenReturn(Optional.of(new User(CREATOR_EMAIL, "pwd", "first", "last", "en", false, false)));
         when(userDao.findById(USER_ID)).thenReturn(Optional.empty());
 
         // Act
@@ -172,7 +166,7 @@ public class SessionServiceImplTest {
         // Arrange
         when(sessionDao.findSessionById(SESSION_ID)).thenReturn(Optional.of(DUMMY_SESSION));
         when(sessionDao.countParticipants(SESSION_ID)).thenReturn(1);
-        User creator = new User(CREATOR_EMAIL, CREATOR_ID, "pwd", "first", "last", "en", 0L, false, false);
+        User creator = new User(CREATOR_EMAIL, "pwd", "first", "last", "en", false, false);
         when(sessionDao.getSessionCreator(SESSION_ID)).thenReturn(Optional.of(creator));
         when(userDao.findById(CREATOR_ID)).thenReturn(Optional.of(creator));
         when(sessionDao.joinSession(CREATOR_ID, SESSION_ID)).thenReturn(true);
@@ -202,12 +196,12 @@ public class SessionServiceImplTest {
     @Test
     public void testCreateSession_Success() {
         // Arrange
-        Session session = new Session(CREATOR_ID, "desc", "loc", Sports.FOOTBALL, SESSION_ID, null, MAX_PLAYERS, 1, "group", false);
+        Session session =new Session(Sports.FOOTBALL,creator,"desc", "loc", LocalDate.now(),MAX_PLAYERS,"group", false);
         when(sessionDao.create(eq(CREATOR_ID), eq("desc"), eq("loc"), eq(Sports.FOOTBALL), eq(MAX_PLAYERS), eq("group"), eq(false)))
                 .thenReturn(Optional.of(session));
 
         // Act
-        Session result = sessionService.createSession(CREATOR_ID, "desc", "loc", "FOOTBALL", MAX_PLAYERS, "group", false);
+        Session result = sessionService.createSession(CREATOR_ID, "desc", "loc", Sports.FOOTBALL, MAX_PLAYERS, "group", false);
 
         // Assert
         assertEquals(session, result);
@@ -220,7 +214,7 @@ public class SessionServiceImplTest {
                 .thenReturn(Optional.empty());
 
         // Act
-        sessionService.createSession(CREATOR_ID, "desc", "loc", "FOOTBALL", MAX_PLAYERS, "group", false);
+        sessionService.createSession(CREATOR_ID, "desc", "loc", Sports.FOOTBALL, MAX_PLAYERS, "group", false);
         // Assert by exception
     }
 
@@ -270,7 +264,7 @@ public class SessionServiceImplTest {
     @Test
     public void testGetSessionCreator_Success() {
         // Arrange
-        User creator = new User(CREATOR_EMAIL, CREATOR_ID, "pwd", "first", "last", "en", 0L, false, false);
+        User creator = new User(CREATOR_EMAIL, "pwd", "first", "last", "en",false, false);
         when(sessionDao.getSessionCreator(SESSION_ID)).thenReturn(Optional.of(creator));
 
         // Act
@@ -292,13 +286,13 @@ public class SessionServiceImplTest {
     @Test
     public void testGetSessionSport_Success() {
         // Arrange
-        when(sessionDao.getSessionSport(SESSION_ID)).thenReturn("BASKETBALL");
+        when(sessionDao.getSessionSport(SESSION_ID)).thenReturn(Sports.FOOTBALL);
 
         // Act
-        String sport = sessionService.getSessionSport(SESSION_ID);
+        Sports sport = sessionService.getSessionSport(SESSION_ID);
 
         // Assert
-        assertEquals("BASKETBALL", sport);
+        assertEquals(Sports.FOOTBALL, sport);
     }
 
     @Test(expected = SessionNotFoundException.class)
@@ -335,8 +329,8 @@ public class SessionServiceImplTest {
     @Test
     public void testDeleteUserFromSession_Success() {
         // Arrange
-        User user = new User(EMAIL, USER_ID, "pwd", "first", "last", "en", 0L, false, false);
-        User creator = new User(CREATOR_EMAIL, CREATOR_ID, "pwd", "first", "last", "en", 0L, false, false);
+        User user = new User(EMAIL,"pwd", "first", "last", "en",false, false);
+        User creator = new User(CREATOR_EMAIL, "pwd", "first", "last", "en",false, false);
         when(userDao.findById(USER_ID)).thenReturn(Optional.of(user));
         when(sessionDao.findSessionById(SESSION_ID)).thenReturn(Optional.of(DUMMY_SESSION));
         when(sessionDao.getSessionCreator(SESSION_ID)).thenReturn(Optional.of(creator));
@@ -365,7 +359,7 @@ public class SessionServiceImplTest {
     @Test(expected = SessionNotFoundException.class)
     public void testDeleteUserFromSession_SessionNotFound() {
         // Arrange
-        User user = new User(EMAIL, USER_ID, "pwd", "first", "last", "en", 0L, false, false);
+        User user = new User(EMAIL, "pwd", "first", "last", "en", false, false);
         when(userDao.findById(USER_ID)).thenReturn(Optional.of(user));
         when(sessionDao.findSessionById(SESSION_ID)).thenReturn(Optional.empty());
 
@@ -376,7 +370,7 @@ public class SessionServiceImplTest {
     @Test(expected = UserNotFoundException.class)
     public void testDeleteUserFromSession_CreatorNotFound() {
         // Arrange
-        User user = new User(EMAIL, USER_ID, "pwd", "first", "last", "en", 0L, false, false);
+        User user = new User(EMAIL, "pwd", "first", "last", "en", false, false);
         when(userDao.findById(USER_ID)).thenReturn(Optional.of(user));
         when(sessionDao.findSessionById(SESSION_ID)).thenReturn(Optional.of(DUMMY_SESSION));
         when(sessionDao.getSessionCreator(SESSION_ID)).thenReturn(Optional.empty());

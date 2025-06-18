@@ -3,46 +3,44 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${editedEventTitle}"></title>
-    <style th:utext="${emailCss}">
-    </style>
+    <title th:text="#{edited.event.email.title}"></title>
+    <style th:utext="${emailCss}"></style>
 </head>
 
 <body>
-    <div class="container">
-        <div class="header">
-            <h1 th:text="${editedEventTitle}"></h1>
-        </div>
-
-        <div class="content">
-            <p><span th:text="${mailGreeting}"></span></p>
-            <p th:text="${editedEvent}"></p>
-
-            <div class="highlight">
-                <p><strong th:text="${editedEventDetails}"></strong></p>
-                <ul>
-                    <li><span th:text="${editedEventLocation}"></span></li>
-                    <li><span th:text="${editedEventDate}"></span></li>
-                    <li><span th:text="${editedEventMaxPlayers}"></span></li>
-                </ul>
-            </div>
-
-            <p th:text="${editedEventCreator}"></p>
-            <p th:text="${editedEventHope}"></p>
-
-            <div class="button-container">
-                <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button"
-                   th:text="${editedEventButton}"></a>
-            </div>
-
-            <p th:text="${mailTeam}"></p>
-        </div>
-
-        <div class="footer">
-            <p th:text="${mailFooter}"></p>
-        </div>
+<div class="container">
+    <div class="header">
+        <h1 th:text="#{edited.event.email.title}"></h1>
     </div>
 
-</body>
+    <div class="content">
+        <p><span th:text="#{mail.greeting(${competitor})}"></span></p>
+        <p th:text="#{edited.event.email.edited(${groupName})}"></p>
 
+        <div class="highlight">
+            <p><strong th:text="#{edited.event.email.details}"></strong></p>
+            <ul>
+                <li><span th:text="#{edited.event.email.location(${location})}"></span></li>
+                <li><span th:text="#{edited.event.email.date(${eventDate})}"></span></li>
+                <li><span th:text="#{edited.event.email.max.participants(${maxPlayers})}"></span></li>
+            </ul>
+        </div>
+
+        <p th:text="#{edited.event.email.creator(${creator})}"></p>
+        <p th:text="#{edited.event.email.hope}"></p>
+
+        <div class="button-container">
+            <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button"
+               th:text="#{newevent.email.view.events.button}"></a>
+        </div>
+
+        <p th:text="#{mail.team}"></p>
+    </div>
+
+    <div class="footer">
+        <p th:text="#{mail.footer}"></p>
+    </div>
+
+</div>
+</body>
 </html>

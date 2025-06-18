@@ -45,17 +45,19 @@
     </listener-class>
   </listener>
 
-  <!-- Configuración de páginas de error -->
+     Configuración de páginas de error
   <error-page>
     <error-code>404</error-code>
     <location>/WEB-INF/jsp/error/404.jsp</location>
   </error-page>
+
   <error-page>
     <error-code>400</error-code>
     <location>/WEB-INF/jsp/error/400.jsp</location>
   </error-page>
+
   <error-page>
-    <error-code>500</error-code>
+     <error-code>500</error-code>
     <location>/WEB-INF/jsp/error/500.jsp</location>
   </error-page>
 
@@ -84,8 +86,8 @@
     <url-pattern>/*</url-pattern>
   </filter-mapping>
 
-<!--  Yo necesito este filtro para poder mandarle cualquier http method que no sea GET o POST xq sino-->
-<!--  el formulario no me lo toma y te manda un GET silenciosamente-->
+  <!--  Yo necesito este filtro para poder mandarle cualquier http method que no sea GET o POST xq sino-->
+  <!--  el formulario no me lo toma y te manda un GET silenciosamente-->
   <filter>
     <filter-name>hiddenHttpMethodFilter</filter-name>
     <filter-class>org.springframework.web.filter.HiddenHttpMethodFilter</filter-class>
@@ -94,4 +96,15 @@
     <filter-name>hiddenHttpMethodFilter</filter-name>
     <url-pattern>/*</url-pattern>
   </filter-mapping>
+
+  <filter>
+    <filter-name>openEntityManagerInViewFilter</filter-name>
+    <filter-class>org.springframework.orm.jpa.support.OpenEntityManagerInViewFilter</filter-class>
+  </filter>
+
+  <filter-mapping>
+    <filter-name>openEntityManagerInViewFilter</filter-name>
+    <url-pattern>/*</url-pattern>
+  </filter-mapping>
+
 </web-app>

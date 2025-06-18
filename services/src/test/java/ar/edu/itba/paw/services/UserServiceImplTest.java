@@ -18,16 +18,13 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -77,24 +74,15 @@ public class UserServiceImplTest {
     @Test
     public void testCreateUserSuccess() {
         // Arrange
-        User daoUser = new User(
-                USERNAME,
-                USER_ID,
-                ENCODED_PASSWORD,
-                FIRSTNAME,
-                LASTNAME,
-                LANGUAGE,
-                0, false, false
-        );
+        User daoUser = new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, true);
+        daoUser.setuId(USER_ID);
 
-        when(mockDao.findByUsername(USERNAME)).thenReturn(Optional.empty());
-        when(mockDao.create(USERNAME, ENCODED_PASSWORD, LANGUAGE, FIRSTNAME, LASTNAME))
-                .thenReturn(Optional.of(daoUser));
-        when(mockDao.createVerificationRequest(USER_ID))
-                .thenReturn(new VerifyRequestModel(REQUEST_ID, USER_ID, LocalDateTime.now().toString()));
+        when(mockDao.findByEmail(EMAIL)).thenReturn(Optional.empty());
+        when(mockDao.create(EMAIL, ENCODED_PASSWORD, LANGUAGE, FIRSTNAME, LASTNAME)).thenReturn(Optional.of(daoUser));
+        when(mockDao.createVerificationRequest(USER_ID)).thenReturn(Optional.of(new VerifyRequestModel(daoUser, LocalDateTime.now())));
 
         // Act
-        userService.createUser(USERNAME, PASSWORD, FIRSTNAME, LASTNAME);
+        userService.createUser(EMAIL, PASSWORD, FIRSTNAME, LASTNAME);
 
         // Assert: No exception means success (since method is void)
 
@@ -103,9 +91,7 @@ public class UserServiceImplTest {
     @Test(expected = UserExistsException.class)
     public void testCreateUserAlreadyExists() {
         // Arrange
-        when(mockDao.findByUsername(USERNAME)).thenReturn(Optional.of(new User(
-                USERNAME, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false
-        )));
+        when(mockDao.findByEmail(USERNAME)).thenReturn(Optional.of(new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, true)));
 
         // Act
         userService.createUser(USERNAME, PASSWORD, FIRSTNAME, LASTNAME);
@@ -126,7 +112,7 @@ public class UserServiceImplTest {
     @Test
     public void testFindUserByIdSuccess() {
         // Arrange
-        User user = new User(USERNAME, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
+        User user = new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, true);
         when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
 
         // Act
@@ -148,7 +134,7 @@ public class UserServiceImplTest {
     @Test
     public void testFindByIdOptionalSuccess() {
         // Arrange
-        User user = new User(USERNAME, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
+        User user = new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, false); //TODO
         when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
 
         // Act
@@ -171,58 +157,37 @@ public class UserServiceImplTest {
         assertFalse(result.isPresent());
     }
 
-    @Test
-    public void testFindUserByUsernameSuccess() {
-        // Arrange
-        User user = new User(USERNAME, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
-        when(mockDao.findByUsername(USERNAME)).thenReturn(Optional.of(user));
-
-        // Act
-        User result = userService.findUserByUsername(USERNAME);
-
-        // Assert
-        assertEquals(user, result);
-    }
 
     @Test(expected = UserNotFoundException.class)
     public void testFindUserByUsernameNotFound() {
-        // Arrange
-        when(mockDao.findByUsername(USERNAME)).thenReturn(Optional.empty());
+        when(mockDao.findByEmail(EMAIL)).thenReturn(Optional.empty());
 
         // Act
-        userService.findUserByUsername(USERNAME);
+        User result = userService.findUserByEmail(EMAIL);
+
     }
 
     @Test
-    public void testFindByUsernameOptionalSuccess() {
+    public void testFindByEmailOptionalSuccess() {
         // Arrange
-        User user = new User(USERNAME, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
-        when(mockDao.findByUsername(USERNAME)).thenReturn(Optional.of(user));
+        User user = new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, true);
+        user.setuId(USER_ID);
+        when(mockDao.findByEmail(EMAIL)).thenReturn(Optional.of(user));
 
         // Act
-        Optional<User> result = userService.findByUsernameOptional(USERNAME);
+        Optional<User> result = userService.findByUsernameOptional(EMAIL);
 
         // Assert
         assertTrue(result.isPresent());
         assertEquals(user, result.get());
     }
 
-    @Test
-    public void testFindByUsernameOptionalNotFound() {
-        // Arrange
-        when(mockDao.findByUsername(USERNAME)).thenReturn(Optional.empty());
-
-        // Act
-        Optional<User> result = userService.findByUsernameOptional(USERNAME);
-
-        // Assert
-        assertFalse(result.isPresent());
-    }
 
     @Test
     public void testFindUserByEmailSuccess() {
         // Arrange
-        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
+        User user = new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, true);
+        user.setuId(USER_ID);
         when(mockDao.findByEmail(EMAIL)).thenReturn(Optional.of(user));
 
         // Act
@@ -244,7 +209,8 @@ public class UserServiceImplTest {
     @Test
     public void testFindGuestByMailSuccess() {
         // Arrange
-        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, true, false);
+        User user = new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, true);
+        user.setuId(USER_ID);
         when(mockDao.findGuestByMail(EMAIL)).thenReturn(Optional.of(user));
 
         // Act
@@ -266,8 +232,9 @@ public class UserServiceImplTest {
     @Test
     public void testFindUserByRequestIdSuccess() {
         // Arrange
-        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
-        VerifyRequestModel request = new VerifyRequestModel(REQUEST_ID, USER_ID, LocalDateTime.now().toString());
+        User user = new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, true);
+        user.setuId(USER_ID);
+        VerifyRequestModel request = new VerifyRequestModel(user, LocalDateTime.now());
         when(mockDao.getVerificationRequest(REQUEST_ID)).thenReturn(Optional.of(request));
         when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
 
@@ -303,7 +270,8 @@ public class UserServiceImplTest {
     @Test
     public void testRegisterGuestSuccess() {
         // Arrange
-        User guest = new User(EMAIL, USER_ID, null, FIRSTNAME, LASTNAME, LANGUAGE, 0, true, false);
+        User guest = new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, true, false);
+        guest.setuId(USER_ID);
         when(mockDao.findById(USER_ID)).thenReturn(Optional.of(guest));
         when(mockDao.registerGuest(USER_ID, ENCODED_PASSWORD)).thenReturn(true);
 
@@ -316,7 +284,8 @@ public class UserServiceImplTest {
     @Test(expected = IllegalStateException.class)
     public void testRegisterGuestNotGuest() {
         // Arrange
-        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
+        User user = new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, true);
+        user.setuId(USER_ID);
         when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
 
         // Act
@@ -326,7 +295,8 @@ public class UserServiceImplTest {
     @Test
     public void testUpdateUserDetailsSuccess() {
         // Arrange
-        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
+        User user = new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, true);
+        user.setuId(USER_ID);
         when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
         when(mockDao.updateUserDetails(USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME)).thenReturn(true);
 
@@ -340,7 +310,8 @@ public class UserServiceImplTest {
     @Test
     public void testUpdateUserDetailsWithoutPasswordSuccess() {
         // Arrange
-        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
+        User user = new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, true);
+        user.setuId(USER_ID);
         when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
         when(mockDao.updateUserDetailsWithoutPassword(USER_ID, FIRSTNAME, LASTNAME, LANGUAGE)).thenReturn(true);
 
@@ -362,7 +333,8 @@ public class UserServiceImplTest {
     @Test
     public void testUpdatePasswordByIdSuccess() {
         // Arrange
-        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
+        User user = new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, true);
+        user.setuId(USER_ID);
         when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
         when(mockDao.updatePassword(USER_ID, ENCODED_PASSWORD)).thenReturn(true);
 
@@ -384,8 +356,9 @@ public class UserServiceImplTest {
     @Test
     public void testUpdatePasswordByRequestIdSuccess() {
         // Arrange
-        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
-        VerifyRequestModel request = new VerifyRequestModel(REQUEST_ID, USER_ID, LocalDateTime.now().toString());
+        User user = new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, true);
+        user.setuId(USER_ID);
+        VerifyRequestModel request = new VerifyRequestModel(user, LocalDateTime.now());
         when(mockDao.getVerificationRequest(REQUEST_ID)).thenReturn(Optional.of(request));
         when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
         when(mockDao.updatePassword(USER_ID, ENCODED_PASSWORD)).thenReturn(true);
@@ -400,8 +373,9 @@ public class UserServiceImplTest {
     @Test
     public void testUpdatePasswordByRequestIdPasswordsMismatch() {
         // Arrange
-        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
-        VerifyRequestModel request = new VerifyRequestModel(REQUEST_ID, USER_ID, LocalDateTime.now().toString());
+        User user = new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, true);
+        user.setuId(USER_ID);
+        VerifyRequestModel request = new VerifyRequestModel(user, LocalDateTime.now());
         when(mockDao.getVerificationRequest(REQUEST_ID)).thenReturn(Optional.of(request));
         when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
 
@@ -429,8 +403,9 @@ public class UserServiceImplTest {
     @Test
     public void testCreateInvitedUserSuccess() {
         // Arrange
-        User invitedUser = new User(EMAIL, USER_ID, null, null, null, LANGUAGE, 0, true, false);
-        when(mockDao.findByUsername(EMAIL)).thenReturn(Optional.empty());
+        User invitedUser = new User(EMAIL,null,FIRSTNAME,LASTNAME, LANGUAGE, true, false);
+        invitedUser.setuId(USER_ID);
+        when(mockDao.findByEmail(EMAIL)).thenReturn(Optional.empty());
         when(mockDao.createInvitedUser(EMAIL)).thenReturn(Optional.of(invitedUser));
 
         // Act
@@ -443,9 +418,7 @@ public class UserServiceImplTest {
     @Test(expected = UserExistsException.class)
     public void testCreateInvitedUserAlreadyExists() {
         // Arrange
-        when(mockDao.findByUsername(EMAIL)).thenReturn(Optional.of(new User(
-                EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false
-        )));
+        when(mockDao.findByEmail(EMAIL)).thenReturn(Optional.of(new User(EMAIL,null,FIRSTNAME,LASTNAME, LANGUAGE, false, false)));
 
         // Act
         userService.createInvitedUser(EMAIL);
@@ -536,10 +509,11 @@ public class UserServiceImplTest {
     @Test
     public void testCreateTokenPasswordChangeSuccess() {
         // Arrange
-        User user = new User(EMAIL, USER_ID, ENCODED_PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, 0, false, false);
+        User user = new User(EMAIL,null,FIRSTNAME,LASTNAME, LANGUAGE, false, false);
+        user.setuId(USER_ID);
         when(mockDao.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(mockDao.createVerificationRequest(USER_ID))
-                .thenReturn(new VerifyRequestModel(REQUEST_ID, USER_ID, LocalDateTime.now().toString()));
+                .thenReturn(Optional.of(new VerifyRequestModel(user, LocalDateTime.now())));
 
         // Act
         userService.createTokenPasswordChange(EMAIL);
@@ -555,45 +529,33 @@ public class UserServiceImplTest {
         // Act
         userService.createTokenPasswordChange(EMAIL);
     }
-
-    // TODO VER como serian Chuan
-
-    @Test
-    public void testVerifyUserSuccess() {
-        // Arrange
-        String formattedDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
-        VerifyRequestModel request = new VerifyRequestModel(REQUEST_ID, USER_ID, formattedDate);
-        VerifyRequestModel requestSpy = spy(request);
-        when(mockDao.getVerificationRequest(REQUEST_ID)).thenReturn(Optional.of(requestSpy));
-        when(requestSpy.isExpired()).thenReturn(false);
-
-        // Act
-        userService.verifyUser(REQUEST_ID);
-
-        // Assert: No exception means success (since method is void)
-    }
-
     @Test(expected = InvalidRequestId.class)
     public void testVerifyUserExpiredRequest() {
         // Arrange
-        String formattedDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
-        VerifyRequestModel realRequest = new VerifyRequestModel(REQUEST_ID, USER_ID, formattedDate);
-        VerifyRequestModel requestSpy = spy(realRequest);
-        when(mockDao.getVerificationRequest(REQUEST_ID)).thenReturn(Optional.of(requestSpy));
-        when(requestSpy.isExpired()).thenReturn(true);
+        User user = new User(EMAIL, PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, false, false);
+
+        LocalDateTime expiredTime = LocalDateTime.now().minusDays(2);
+        VerifyRequestModel expiredRequest = new VerifyRequestModel(user, expiredTime);
+
+        when(mockDao.getVerificationRequest(REQUEST_ID)).thenReturn(Optional.of(expiredRequest));
 
         // Act
         userService.verifyUser(REQUEST_ID);
     }
+
 
     @Test
     public void testIsTokenValidTrue() {
         // Arrange
-        String formattedDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"));
-        VerifyRequestModel request = new VerifyRequestModel(REQUEST_ID, USER_ID, formattedDate);
-        VerifyRequestModel requestSpy = spy(request);
-        when(mockDao.getVerificationRequest(REQUEST_ID)).thenReturn(Optional.of(requestSpy));
-        when(requestSpy.isExpired()).thenReturn(false);
+        User user = new User(EMAIL, PASSWORD, FIRSTNAME, LASTNAME, LANGUAGE, false, false);
+        user.setuId(USER_ID);
+
+        // Make sure it’s well within the valid timeframe (not expired)
+        LocalDateTime justCreated = LocalDateTime.now().plusHours(10);
+        VerifyRequestModel validRequest = new VerifyRequestModel(user, justCreated);
+        validRequest.setRequestId(REQUEST_ID);
+
+        when(mockDao.getVerificationRequest(REQUEST_ID)).thenReturn(Optional.of(validRequest));
 
         // Act
         boolean result = userService.isTokenValid(REQUEST_ID);

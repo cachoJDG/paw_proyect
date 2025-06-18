@@ -8,46 +8,52 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface SessionDao {
-    Optional<SessionDetails> findSessionDetailsById(long id);
 
-    Optional<Session> findSessionById(long id);
+        Optional<SessionDetails> findSessionDetailsById(long id);
 
-    Optional<Session> create(UUID creatorId, String description, String location, Sports sport, int maxPlayers, String groupName, boolean isPrivate);
+        Optional<Session> findSessionById(long id);
 
-    List<SessionDetails> getAllSession();
-
-    int countParticipants(long sessionId);
-
-    int countFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup,String sport,  boolean myGroup,boolean isPrivate);
-
-    Optional<User> getSessionCreator(long sessionId);
-
-    String getSessionSport(long sessionId);
-
-    Integer getSessionMaxPlayers(long sessionId);
-
-    boolean joinSession(UUID userId, long sessionId);
-
-    boolean isUserJoinedInSession(UUID userId, long sessionId);
-
-    List<Long> getUserSessionsIDs(UUID userId);
-
-    List<User> getSesionParticipants(long sessionId);
+        Optional<Session> create(UUID creatorId, String description, String location, Sports sport, int maxPlayers,
+                        String groupName, boolean isPrivate);
 
 
-    List<SessionStats> getSessionStats(long sessionId, Sports sport);
+        int countParticipants(long sessionId);
 
-    List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport);
+        int countFilteredSessions(String location, String groupName, String startDate, String endDate,
+                        UUID loggedUserId,
+                        boolean joinedGroup, Sports sport, boolean myGroup, boolean isPrivate, boolean withFriends);
 
+        Optional<User> getSessionCreator(long sessionId);
 
+        Sports getSessionSport(long sessionId);
 
+        Integer getSessionMaxPlayers(long sessionId);
 
-    List<SessionDetails> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate, String sport,int page, int pagesize);
+        boolean joinSession(UUID userId, long sessionId);
 
-    void deleteSession(long sessionId);
+        boolean isUserJoinedInSession(UUID userId, long sessionId);
 
-    void deleteUserFromSession(UUID userId, long sessionId);
+        List<Long> getUserSessionsIDs(UUID userId);
 
-    void updateSession(long sessionId, String description, String location, int max_players, String groupName);
+        List<User> getSesionParticipants(long sessionId);
 
+        List<SessionStats> getSessionStats(long sessionId, Sports sport);
+
+        List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport);
+
+//        Integer getNumberOfMatchesPlayedLastMonth(long sessionId);
+
+        List<Session> getFilteredSessions(String location, String groupName, String startDate, String endDate,
+                        UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate,boolean withFriends, Sports sport,
+                        int page,
+                        int pagesize);
+
+        void deleteSession(long sessionId);
+
+        void deleteUserFromSession(UUID userId, long sessionId);
+
+        void updateSession(long sessionId, String description, String location, int max_players, String groupName);
+
+        List<User> getUserFriendsNotInSessionNorInvited(UUID userId, long sessionId, int page, int pageSize);
 }
+

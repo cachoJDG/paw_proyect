@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{friend.request.email.title}"></title>
+    <style th:utext="${emailCss}"></style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 th:text="#{friend.request.email.title}"></h1>
+        </div>
+
+        <div class="content">
+            <p><span th:text="#{mail.greeting(${to})}"></span></p>
+
+            <p th:text="#{friend.request.email.user(${from})}"></p>
+            <p th:text="#{friend.request.email.message}"></p>
+
+            <p th:text="#{friend.request.email.action}"></p>
+
+            <div class="button-container">
+                <a th:href="${baseUrl + '/profile/' + receiverId}" class="action-button"
+                th:text="#{friend.request.email.button}"></a>
+            </div>
+
+            <p th:text="#{mail.team}"></p>
+        </div>
+
+        <div class="footer">
+            <p th:text="#{mail.footer}"></p>
+        </div>
+
+    </div>
+
+</body>
+
+</html>

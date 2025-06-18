@@ -6,7 +6,46 @@ function disableSubmitButton(form) {
     }
     return true;
 }
+function validateTeamSizes() {
+    const team1Container = document.getElementById("team1");
+    const team2Container = document.getElementById("team2");
 
+    const team1Count = team1Container.querySelectorAll(".participant").length;
+    const team2Count = team2Container.querySelectorAll(".participant").length;
+
+    if (team1Count > maxPlayers / 2 || team2Count > maxPlayers / 2) {
+        const maxPlayers = document.getElementById('maxPlayers');
+        maxPlayers.classList.add('show');
+        setTimeout(() => {
+            maxPlayers.classList.remove('show');
+        }, 3000);
+        return false;
+    }
+    return true;
+}
+document.addEventListener('DOMContentLoaded', () => {
+    const button = document.getElementById("autoBtn");
+
+    button.addEventListener("click", function () {
+        checkMaxPlayers();
+    });
+    checkMaxPlayers();
+});
+
+
+function checkMaxPlayers() {
+    const total =
+        document.querySelectorAll('#team1 .participant').length +
+        document.querySelectorAll('#team2 .participant').length +
+        document.querySelectorAll('#unassigned .participant').length;
+
+    const addButton = document.getElementById('addPlayers');
+    if (total >= maxPlayers) {
+        addButton.style.display = 'none';
+    } else {
+        addButton.style.display = 'block';
+    }
+}
 function moveTo(teamId, button) {
     const participantDiv = button.closest(".participant");
     const targetTeamDiv = document.getElementById(teamId);
@@ -30,11 +69,15 @@ function moveTo(teamId, button) {
 }
 
 function saveTeams() {
+    if (!validateTeamSizes()) {
+        return;
+    }
     const form = document.getElementById("saveForm");
     disableSubmitButton(form);
 
-    // Clear previous inputs
+    // Clear previous inputs and error messages
     form.querySelectorAll("input[type='hidden']").forEach(el => el.remove());
+    form.querySelectorAll(".global-error").forEach(el => el.remove());
 
     // Get participants from each team container
     const team1Container = document.getElementById("team1");
@@ -71,6 +114,15 @@ function saveTeams() {
         form.appendChild(input);
     });
 
+    if (team1Participants.length === 0 || team2Participants.length === 0) {
+        const errorDiv = document.createElement("div");
+        errorDiv.className = "global-error form-error";
+        errorDiv.textContent = document.getElementById('emptyTeamsError').value;
+        form.insertBefore(errorDiv, form.firstChild);
+        hideLoading();
+        return;
+    }
+
     showLoading();
     form.submit();
 }
@@ -95,9 +147,12 @@ function toggleView(view) {
         autoBtn.classList.add('active');
         saveContainer.style.display = 'none';
     }
+    checkMaxPlayers();
 }
 
 function applyAutoAssignment() {
+    const addButton = document.querySelector('#unassigned .uk-icon-button');
+
     // Clear existing teams
     document.getElementById('team1').innerHTML = '';
     document.getElementById('team2').innerHTML = '';
@@ -107,6 +162,11 @@ function applyAutoAssignment() {
     copyParticipants('team1WithStats', 'team1');
     copyParticipants('team2WithStats', 'team2');
     copyParticipants('unassignedWithStats', 'unassigned');
+
+    // Add the button back to unassigned container
+    if (addButton) {
+        document.getElementById('unassigned').appendChild(addButton);
+    }
 
     // Switch to manual view
     toggleView('manual');
@@ -201,7 +261,6 @@ function filterParticipants() {
 // Add selected participants to the event
 function addSelectedParticipants() {
     const form = document.getElementById('addParticipantsForm');
-    // ¿Algún checked?
     const checked = form.querySelectorAll('input[name="newParticipants"]:checked');
     if (checked.length === 0) {
         UIkit.notification({
@@ -228,3 +287,35 @@ setTimeout(() => {
     const alert = document.getElementById('js-limit-alert');
     if (alert) UIkit.alert(alert).close();
 }, 3000);
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle select all participants button
+    const selectAllParticipantsBtn = document.getElementById('selectAllParticipantsBtn');
+    if (selectAllParticipantsBtn) {
+        let allSelected = false;
+        const selectText = selectAllParticipantsBtn.getAttribute('data-select-text');
+        const deselectText = selectAllParticipantsBtn.getAttribute('data-deselect-text');
+
+        selectAllParticipantsBtn.addEventListener('click', function() {
+            const checkboxes = document.querySelectorAll('#addParticipantsForm input[name="newParticipants"]');
+            allSelected = !allSelected; // Toggle state
+
+            // Update checkboxes
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = allSelected;
+            });
+
+            // Update button text
+            if (allSelected) {
+                selectAllParticipantsBtn.innerHTML = '<span uk-icon="icon: close"></span> ' + deselectText;
+                selectAllParticipantsBtn.classList.add('uk-button-primary');
+                selectAllParticipantsBtn.classList.remove('uk-button-default');
+            } else {
+                selectAllParticipantsBtn.innerHTML = '<span uk-icon="icon: check"></span> ' + selectText;
+                selectAllParticipantsBtn.classList.remove('uk-button-primary');
+                selectAllParticipantsBtn.classList.add('uk-button-default');
+            }
+        });
+    }
+});

@@ -41,6 +41,23 @@
                                                 <c:out value="${s_name}" />
                                             </h1>
                                         </div>
+                                        <c:if test="${param.success == true}">
+                                            <div class="uk-flex uk-flex-right uk-margin-small-right">
+                                                <div class="uk-alert-success" uk-alert>
+                                                    <a class="uk-alert-close" uk-close></a>
+                                                    <spring:message code="event.cancel.success"/>
+                                                </div>
+                                            </div>
+                                        </c:if>
+                                        <c:if test="${param.finished == true}">
+                                            <div class="uk-flex uk-flex-right uk-margin-small-right">
+                                                <div class="uk-alert-success" uk-alert>
+                                                    <a class="uk-alert-close" uk-close></a>
+                                                    <spring:message code="event.finish.success"/>
+                                                </div>
+                                            </div>
+                                        </c:if>
+
                                         <ul uk-tab>
                                             <li class="uk-active"><a href="#">
                                                     <spring:message code="session.details.match" />
@@ -166,8 +183,9 @@
                                                                                 </p>
                                                                             </div>
                                                                         </c:if>
-                                                                        <c:forEach var="event" items="${pastEvents}">
-                                                                            <t:eventCard event="${event}"
+                                                                        <c:forEach var="eventWithScore" items="${pastEvents}">
+                                                                            <t:eventCard event="${eventWithScore.events}"
+                                                                                score="${eventWithScore.eventScore}"
                                                                                 sessionId="${sessionId}" canJoin="false"
                                                                                 isAlreadyJoined="false"
                                                                                 isCreator="${isCreator}"
@@ -394,6 +412,7 @@
                                                                     <div>
                                                                         <div
                                                                             class="uk-card uk-card-default uk-card-small uk-card-body uk-flex uk-flex-middle uk-flex-between">
+
                                                                             <div
                                                                                 class="uk-flex uk-flex-middle uk-width-expand">
                                                                                 <img src="<c:url value='/images/users/${user.uId}'/>"
@@ -416,6 +435,28 @@
                                                                                     </c:if>
                                                                                 </div>
                                                                             </div>
+
+                                                                            <div class="uk-card-footer" style="border-top: none; padding: 0;">
+                                                                                <div style="display: flex; justify-content: flex-end;">
+                                                                                    <div class="uk-inline" style="margin-right: 4px; margin-top: 4px;">
+                                                                                        <button class="uk-icon-button uk-button-small" type="button"
+                                                                                                uk-icon="icon: more-vertical"
+                                                                                                style="border: none; padding: 4px;"></button>
+                                                                                        <div uk-dropdown="mode: click; pos: bottom-right">
+                                                                                            <ul class="uk-nav uk-dropdown-nav">
+                                                                                                <li>
+                                                                                                    <a href="${pageContext.request.contextPath}/profile/${user.uId}">
+                                                                                                        <span uk-icon="icon: user" class="uk-margin-small-right"></span>
+                                                                                                        <spring:message code="friends.viewProfile" />
+                                                                                                    </a>
+                                                                                                </li>
+                                                                                            </ul>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+
+                                                                            </div>
+
 
                                                                             <c:if
                                                                                 test="${isCreator && user.mail != creatorEmail}">
@@ -586,8 +627,7 @@
 
                                                                     <!-- Acciones rápidas -->
                                                                     <c:if test="${isUserInSession || isCreator}">
-                                                                        <div
-                                                                            class="uk-margin-medium-top uk-flex uk-flex-center">
+                                                                        <div class="uk-margin-medium-top uk-flex uk-flex-center">
                                                                             <c:choose>
                                                                                 <c:when test="${isCreator}">
                                                                                     <a href="${pageContext.request.contextPath}/session/${sessionId}/events/create"
@@ -596,6 +636,7 @@
                                                                                         <spring:message
                                                                                             code="event.create" />
                                                                                     </a>
+
                                                                                 </c:when>
                                                                                 <c:otherwise>
                                                                                     <!-- Acciones para miembros no creadores -->
@@ -618,6 +659,15 @@
                                                                                     code="session.all.stats" />
                                                                             </a>
                                                                         </div>
+                                                                    </c:if>
+
+                                                                    <c:if test="${isCreator}">
+                                                                    <div class="uk-margin-medium-top uk-flex uk-flex-center">
+                                                                        <!-- Delete Group Button -->
+                                                                        <button class="group-btn delete-btn" uk-toggle="target: #delete-group-modal-${sessionId}">
+                                                                            <spring:message code="group.delete"/>
+                                                                        </button>
+                                                                    </div>
                                                                     </c:if>
                                                                 </div>
                                                             </div>

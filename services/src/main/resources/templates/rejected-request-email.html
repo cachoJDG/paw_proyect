@@ -3,39 +3,38 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${rejectedRequestTitle}"></title>
+    <title th:text="#{rejected.request.email.title}"></title>
     <style th:utext="${emailCss}"></style>
 </head>
 
 <body>
-    <div class="container">
-        <div class="header">
-            <h1 th:text="${rejectedRequestTitle}"></h1>
-        </div>
-
-        <div class="content">
-            <p><span th:text="${mailGreeting}"></span></p>
-            <p th:text="${rejectedRequestGroup}"></p>
-            <p th:text="${rejectedRequestCreator}"></p>
-
-            <p th:text="${rejectedRequestHope}"></p>
-            <p th:text="${rejectedRequestViewGroups}"></p>
-            <p th:text="${rejectedRequestJoin}"></p>
-
-            <div class="button-container">
-                <a th:href="${baseUrl + '/session/'}" class="action-button"
-                   th:text="${rejectedRequestButton}"></a>
-            </div>
-
-            <p th:text="${mailTeam}"></p>
-
-        </div>
-
-        <div class="footer">
-            <p th:text="${mailFooter}"></p>
-        </div>
-
+<div class="container">
+    <div class="header">
+        <h1 th:text="#{rejected.request.email.title}"></h1>
     </div>
+
+    <div class="content">
+        <p><span th:text="#{mail.greeting(${competitor})}"></span></p>
+        <p th:text="#{rejected.request.email.group(${groupName})}"></p>
+        <p th:text="#{rejected.request.email.creator(${creator})}"></p>
+
+        <p th:text="#{rejected.request.email.hope}"></p>
+        <p th:text="#{rejected.request.email.view.groups}"></p>
+        <p th:text="#{rejected.request.email.join}"></p>
+
+        <div class="button-container">
+            <a th:href="${baseUrl + '/session/'}" class="action-button"
+               th:text="#{rejected.request.email.button}"></a>
+        </div>
+
+        <p th:text="#{mail.team}"></p>
+    </div>
+
+    <div class="footer">
+        <p th:text="#{mail.footer}"></p>
+    </div>
+
+</div>
 
 </body>
 

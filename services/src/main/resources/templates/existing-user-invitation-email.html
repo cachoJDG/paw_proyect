@@ -3,46 +3,45 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${existingUserTitle}"></title>
-    <style th:utext="${emailCss}">
-    </style>
+    <title th:text="#{existinguser.email.title}"></title>
+    <style th:utext="${emailCss}"></style>
 </head>
 
 <body>
-    <div class="container">
-        <div class="header">
-            <h1 th:text="${existingUserTitle}"></h1>
-        </div>
-
-        <div class="content">
-            <p><span th:text="${existingUserGreeting}"></span></p>
-            <p th:text="${existingUserInvitation}"></p>
-
-            <div class="highlight">
-                <p><strong th:text="${existingUserDetails}"></strong></p>
-                <ul>
-                    <li><span th:text="${existingUserGroupName}"></span></li>
-                    <li><span th:text="${existingUserSport}"></span></li>
-                    <li><span th:text="${existingUserLocation}"></span></li>
-                    <li><span th:text="${existingUserMaxPlayers}"></span></li>
-                </ul>
-            </div>
-
-            <p th:text="${existingUserConfirm}"></p>
-
-            <div class="button-container">
-                <a th:href="${baseUrl + '/session/' + sessionId + '/join-from-email/' + userId}" class="action-button"
-                    th:text="${existingUserConfirmButton}"></a>
-            </div>
-
-            <p th:text="${mailTeam}"></p>
-
-        </div>
-
-        <div class="footer">
-            <p th:text="${mailFooter}"></p>
-        </div>
+<div class="container">
+    <div class="header">
+        <h1 th:text="#{existinguser.email.title}"></h1>
     </div>
-</body>
 
+    <div class="content">
+        <p><span th:text="#{existinguser.email.greeting(${competitor})}"></span></p>
+        <p th:text="#{existinguser.email.invitation(${creatorName})}"></p>
+
+        <div class="highlight">
+            <p><strong th:text="#{existinguser.email.group.details}"></strong></p>
+            <ul>
+                <li><span th:text="#{existinguser.email.group.name(${groupName})}"></span></li>
+                <li><span th:text="#{existinguser.email.group.sport(${sport})}"></span></li>
+                <li><span th:text="#{existinguser.email.group.location(${location})}"></span></li>
+                <li><span th:text="#{existinguser.email.group.maxplayers(${maxPlayers})}"></span></li>
+            </ul>
+        </div>
+
+        <p th:text="#{existinguser.email.confirm}"></p>
+
+        <div class="button-container">
+            <a th:href="${baseUrl + '/session/' + sessionId + '/join-from-email/' + userId}" class="action-button"
+               th:text="#{existinguser.email.join.group.button}"></a>
+        </div>
+
+        <p th:text="#{mail.team}"></p>
+    </div>
+
+    <div class="footer">
+        <p th:text="#{mail.footer}"></p>
+    </div>
+
+</div>
+
+</body>
 </html>

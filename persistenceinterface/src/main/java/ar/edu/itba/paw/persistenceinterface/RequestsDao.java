@@ -1,8 +1,11 @@
 package ar.edu.itba.paw.persistenceinterface;
 
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.friends.FriendRequest;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public interface RequestsDao {
@@ -22,4 +25,28 @@ public interface RequestsDao {
     boolean acceptInvitation(long sessionId, UUID userId);
 
     boolean deleteInvitation(long sessionId, UUID userId);
+
+    void sendFriendRequest(UUID sender, UUID receiver);
+
+    List<FriendRequest> getFriendRequests(UUID uId, int page, int pageSize);
+
+    List<FriendRequest> getSentFriendRequests(UUID uId, int page, int pageSize);
+
+    void cancelFriendRequest(UUID userId, UUID friendId);
+
+    void rejectFriendRequest(UUID userId, UUID friendId);
+
+    void acceptFriendRequest(UUID userId, UUID friendId);
+
+    void removeFriend(UUID userId, UUID friendId);
+
+    boolean existsFriendRequestOrFriendship(UUID sender, UUID receiver);
+
+    boolean existsFriendRequest(UUID senderId, UUID receiverId);
+
+    boolean existsFriendship(UUID senderId, UUID receiverId);
+
+    List<User> getSessionInvitations(long sessionId, int page, int pageSize);
+
+    Optional<User> getInvitationBySessionIdAndUserId(long sessionId, UUID userId);
 }

@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.persistenceinterface;
 
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -11,7 +11,7 @@ import ar.edu.itba.paw.models.event.*;
 import ar.edu.itba.paw.models.session.SessionFootballStats;
 
 public interface EventsDao {
-    Optional<Events> createEvents(long sessionId, Timestamp eventDate, String eventLocation, int maxAttendees, int winner, int participants);
+    Optional<Events> createEvents(Long sessionId, LocalDateTime eventDate, String eventLocation, int maxAttendees, int winner, Long participants);
 
     List<Events> findEventsBySessionId(long sessionId, int page, int pageSize);
 
@@ -37,7 +37,7 @@ public interface EventsDao {
 
     List<User> getEventParticipants(long eventId, long sessionId, Sports sports);
 
-    Timestamp getEventDate(long eventId);
+    LocalDateTime getEventDate(long eventId);
 
     Optional<Events> getEvent(long eventId);
 
@@ -52,7 +52,7 @@ public interface EventsDao {
 
     List<UserWithEventStats<? extends EventStat>> getEventUsersWithStats(long eventId, Sports sports);
 
-    List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId);
+    List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId,long sessionId);
 
 
     void saveFootballPlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
@@ -61,15 +61,17 @@ public interface EventsDao {
 
     void saveWinningTeam(long eventId, int winner);
 
-    Map<Long, Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
+    Map<Long, Boolean> getEventsJoinedByUserInSession(long sessionId, UUID uId);
 
 
 
-    void editEvent(long eventId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants);
+    void editEvent(long eventId, LocalDateTime scheduledAt, String location, int maxParticipants);
 
     void cancelEvent(long sessionId, long eventId);
 
-    void finishScheduledEvents();
+
+
+    List<Events> getScheduledEventsToFinish();
 
     void finishEvent(long sessionId, long eventId);
 
@@ -77,4 +79,8 @@ public interface EventsDao {
 
 
     void setInvalidEvent(long eventId,boolean value);
+
+    Optional<FootballScore> getFootballEventResult(long eventId);
+
+    Optional<TennisScore> getTennisEventResult(long eventId);
 }

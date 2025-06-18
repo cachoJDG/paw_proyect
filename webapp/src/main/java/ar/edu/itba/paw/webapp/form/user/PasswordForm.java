@@ -9,9 +9,20 @@ import ar.edu.itba.paw.webapp.form.annotations.PasswordMatches;
 public class PasswordForm {
 
     @Size(min = 6, max = 25)
+    private String oldPassword;
+
+    @Size(min = 6, max = 25)
     private String password;
     @NotBlank
     private String repeatPassword;
+
+    public String getOldPassword() {
+        return oldPassword;
+    }
+
+    public void setOldPassword(String oldPassword) {
+        this.oldPassword = oldPassword;
+    }
 
     public String getPassword() {
         return password;

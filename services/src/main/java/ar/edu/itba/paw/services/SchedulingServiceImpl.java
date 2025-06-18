@@ -49,6 +49,8 @@ public class SchedulingServiceImpl implements SchedulingService {
         LOGGER.info("Scheduled task finished events executed");
     }
 
+
+
     @Override
     @Transactional
     @Scheduled(cron = "0 0 0 * * *")

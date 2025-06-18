@@ -76,7 +76,17 @@ public class GlobalControllerAdvice {
 
         String sessionId = pathVars.get("sessionId");
         LOGGER.warn("Sesión {} llena: {}", sessionId, ex.getMessage());
-        return new ModelAndView("redirect:/session/" + sessionId + "/add-people?error=session.error.full");
+
+        // 1) Obtengo el locale actual
+        Locale locale = LocaleContextHolder.getLocale();
+
+        // 2) Mensaje internacionalizado (clave "invalid.page" en
+        // i18n/messages*.properties)
+        String errorMessage = messageSource.getMessage(
+                "session.full",
+                new Object[] {  },
+                locale);
+        return new ModelAndView("redirect:/session/" + sessionId + "/add-people?error="+ errorMessage);
     }
 
     @ExceptionHandler(UserNotFoundException.class)
@@ -127,7 +137,18 @@ public class GlobalControllerAdvice {
         String sessionId = pathVars.get("sessionId");
         LOGGER.warn("User already in session {}: {}", sessionId, ex.getMessage());
         return new ModelAndView(
-                "redirect:/session/" + sessionId + "/add-people?error=invite.users.error.alreadyInSession");
+                "redirect:/session/" + sessionId + "/add-people?error=invite.error.alreadyInSession");
+    }
+    @ExceptionHandler(AlreadySentSessionInvitationException.class)
+    public ModelAndView handleUserAlreadyInvitedToSession(AlreadySentSessionInvitationException ex, HttpServletRequest request) {
+        @SuppressWarnings("unchecked")
+        Map<String, String> pathVars = (Map<String, String>) request
+                .getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
+
+        String sessionId = pathVars.get("sessionId");
+        LOGGER.warn("User already Invited to session {}: {}", sessionId, ex.getMessage());
+        return new ModelAndView(
+                "redirect:/session/" + sessionId + "/add-people?error=invite.error.alreadyInvited");
     }
 
 @ExceptionHandler(InvalidEmailException.class)
@@ -141,6 +162,37 @@ public class GlobalControllerAdvice {
     LOGGER.warn("Invalid request id: {}", ex.getMessage());
     return new ModelAndView("redirect:/login?error=invalid_mailToken");
 }
+
+//TODO no se que tan buena práctica es guardarme cosas en la exception. IS FLASH ATTRIBUTE OK HERE?.
+@ExceptionHandler(ReceiverNotFoundException.class)
+public ModelAndView handleReceiverNotFound(ReceiverNotFoundException ex, RedirectAttributes redirectAttributes) {
+  LOGGER.warn("Receiver not found: {}", ex.getEmail());
+  redirectAttributes.addFlashAttribute("friendsFeedback", "NotFound");
+  return new ModelAndView("redirect:/profile/" + ex.getSenderId() + "?activeMainTab=friends");
+}
+
+/// TODO no se que onda lo de flash attribute, si cambian el de arriba cambien este tambien supongo.
+@ExceptionHandler(ReceiverIsGuestException.class)
+public ModelAndView handleReceiverIsGuest(ReceiverIsGuestException ex, RedirectAttributes redirectAttributes) {
+    LOGGER.warn("Receiver is Guest: {}", ex.getEmail());
+    redirectAttributes.addFlashAttribute("friendsFeedback", "NotFound");
+    return new ModelAndView("redirect:/profile/" + ex.getSenderId() + "?activeMainTab=friends");
+}
+
+@ExceptionHandler(InvitationToSelfException.class)
+public ModelAndView handleInvitationToSelf(InvitationToSelfException ex, RedirectAttributes redirectAttributes) {
+   LOGGER.warn("Usuario {} intentó enviarse una solicitud de amistad a sí mismo", ex.getUserId());
+   redirectAttributes.addFlashAttribute("friendsFeedback", "SelfInvitation");
+   return new ModelAndView("redirect:/profile/" + ex.getUserId() + "?activeMainTab=friends");
+}
+
+@ExceptionHandler(AlreadySentFriendRequestException.class)
+public ModelAndView handleAlreadySentInvitation(AlreadySentFriendRequestException ex, RedirectAttributes redirectAttributes) {
+    LOGGER.warn("Invitación ya enviada: usuario {} a usuario {}", ex.getSenderId(), ex.getReceiverId());
+    redirectAttributes.addFlashAttribute("friendsFeedback", "AlreadySent");
+    return new ModelAndView("redirect:/profile/" + ex.getSenderId() + "?activeMainTab=friends");
+}
+
 
 @ExceptionHandler(SessionNotFoundException.class)
 public ModelAndView handleSessionNotFound() {

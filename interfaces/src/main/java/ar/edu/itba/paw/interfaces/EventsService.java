@@ -4,7 +4,7 @@ import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.event.*;
 import ar.edu.itba.paw.models.session.SessionFootballStats;
 
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -13,6 +13,11 @@ import java.util.UUID;
 public interface EventsService {
 
     List<Events> findEventsBySessionId(long sessionId, int page, int pageSize);
+
+
+    EventScore getEventScore(long eventId, long sessionId);
+
+    List<EventsWithScore> findFinishedEventsWithScoreBySessionId(long sessionId, int page, int pageSize);
 
     List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished);
 
@@ -23,7 +28,7 @@ public interface EventsService {
 
     List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize);
 
-    Events createEvents(long sessionId, UUID creator, Timestamp eventDate, String eventLocation, int maxAttendees, int winner);
+    Events createEvents(Long sessionId, UUID creator, LocalDateTime eventDate, String eventLocation, int maxAttendees, Integer winner);
 
     boolean isInEvent(long eventId, UUID userId, long sessionId);
 
@@ -47,7 +52,7 @@ public interface EventsService {
 
     List<UserWithEventStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId);
 
-    List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId);
+    List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId,long sessionId);
 
     <T extends EventStat> List<UserWithEventStats<T>> getSportEventStatsWithUser(long eventId, long sessionId, Sports sports);
 
@@ -77,9 +82,9 @@ public interface EventsService {
     Map<Long,Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
 
 
-    void duplicateEvent(long eventId, Timestamp scheduledAtAsTimestamp, long sessionId, UUID userId);
+    void duplicateEvent(long eventId, LocalDateTime scheduledAtAsTimestamp, Long sessionId, UUID userId);
 
-    void editEvent(long eventId, long sessionId, Timestamp scheduledAtAsTimestamp, String location, int maxParticipants);
+    void editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, int maxParticipants);
 
     void cancelEvent(long sessionId,long eventId);
 
@@ -87,6 +92,6 @@ public interface EventsService {
 
     void setAlreadyUploaded(long eventId);
 
-    void finishEvent(long sessionId, long eventId);
+    boolean finishEvent(long sessionId, long eventId);
 }
 

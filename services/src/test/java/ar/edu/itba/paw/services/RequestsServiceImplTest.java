@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.exceptions.SessionRequestNotExistsException;
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
@@ -13,6 +14,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,9 +27,10 @@ public class RequestsServiceImplTest {
 
     private static final long SESSION_ID = 1L;
     private static final UUID USER_ID = UUID.randomUUID();
+    private static final String PASSWORD = "password";
     private static final UUID CREATOR_ID = UUID.randomUUID();
     private static final String GROUP_NAME = "Test Group";
-    private static final String SPORT = "Football";
+    private static final Sports SPORT = Sports.FOOTBALL;
     private static final String LOCATION = "Test Location";
     private static final int MAX_PLAYERS = 10;
 
@@ -49,9 +52,11 @@ public class RequestsServiceImplTest {
     @Test
     public void testRequestJoinSuccess() {
         // Arrange
-        User user = new User("user", USER_ID, null, "user@example.com", null, "en", 0, false, true);
-        User creator = new User("creator", CREATOR_ID, null, "creator@example.com", null, "en", 0, false, true);
-        Session session = new Session(CREATOR_ID, "Test Description", LOCATION, null, SESSION_ID, null, MAX_PLAYERS, 2, GROUP_NAME, false);
+        User user = new User("user@example.com", PASSWORD , "Test", "LTests", "en", false, true);
+        user.setuId(USER_ID);
+        User creator = new User("creator@example.com", PASSWORD, "creator", "LCreator", "en", false, true);
+        creator.setuId(CREATOR_ID);
+        Session session = new Session(Sports.FOOTBALL, creator,"Test Fut", LOCATION, LocalDate.now(), 2, "Football Test",false);
         when(sessionServiceMock.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
 
         // Act
@@ -75,9 +80,11 @@ public class RequestsServiceImplTest {
     @Test
     public void testAcceptJoinSuccess() {
         // Arrange
-        User user = new User("user", USER_ID, null, "user@example.com", null, "en", 0, false, true);
-        User creator = new User("creator", CREATOR_ID, null, "creator@example.com", null, "en", 0, false, true);
-        Session session = new Session(CREATOR_ID, "Test Description", LOCATION, null, SESSION_ID, null, MAX_PLAYERS, 2, GROUP_NAME, false);
+        User user = new User("user@example.com", PASSWORD , "Test", "LTests", "en", false, true);
+        user.setuId(USER_ID);
+        User creator = new User("creator@example.com", PASSWORD, "creator", "LCreator", "en", false, true);
+        creator.setuId(CREATOR_ID);
+        Session session = new Session(Sports.FOOTBALL, creator,"Test Fut", LOCATION, LocalDate.now(), 2, "Football Test",false);
         when(requestsDaoMock.findRequest(SESSION_ID, USER_ID)).thenReturn(SESSION_ID);
         when(sessionServiceMock.getSessionCreator(SESSION_ID)).thenReturn(creator);
         when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
@@ -103,8 +110,9 @@ public class RequestsServiceImplTest {
     @Test(expected = IllegalArgumentException.class)
     public void testAcceptJoinUserNotFound() {
         // Arrange
-        User creator = new User("creator", CREATOR_ID, null, "creator@example.com", null, "en", 0, false, true);
-        Session session = new Session(CREATOR_ID, "Test Description", "Test Location", null, SESSION_ID, null, 10, 2, "Test Group", false);
+        User creator = new User("creator@example.com", PASSWORD, "creator", "LCreator", "en", false, true);
+        creator.setuId(CREATOR_ID);
+        Session session = new Session(Sports.FOOTBALL, creator,"Test Fut", LOCATION, LocalDate.now(), 2, "Football Test",false);
 
         when(requestsDaoMock.findRequest(SESSION_ID, USER_ID)).thenReturn(SESSION_ID);
         when(sessionServiceMock.getSessionCreator(SESSION_ID)).thenReturn(creator);
@@ -119,7 +127,9 @@ public class RequestsServiceImplTest {
     @Test
     public void testGetRequests() {
         // Arrange
-        List<User> expectedRequests = List.of(new User("user1", UUID.randomUUID(), null, "user1@example.com", null, "en", 0, false, true));
+        User user = new User("user@example.com", PASSWORD , "Test", "LTests", "en", false, true);
+        user.setuId(UUID.randomUUID());
+        List<User> expectedRequests = List.of(user);
         when(requestsDaoMock.getRequests(SESSION_ID)).thenReturn(expectedRequests);
 
         // Act

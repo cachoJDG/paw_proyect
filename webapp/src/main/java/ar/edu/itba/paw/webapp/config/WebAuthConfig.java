@@ -87,6 +87,14 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/verify/**").anonymous()
                 .antMatchers("/changePassword/**").anonymous()
 
+
+                /// Profile edit
+                .antMatchers("/profile/{id}/details").
+                access("@accessHelper.isProfileOwner(#id)")
+                .antMatchers("/profile/{id}/password").
+                access("@accessHelper.isProfileOwner(#id)")
+
+
                 /// Dentro de la session
                 .antMatchers("/session/{id}/events/create")
                 .access("@accessHelper.isSessionCreator(#id)")

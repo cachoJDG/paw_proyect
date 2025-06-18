@@ -47,7 +47,8 @@ public enum Location {
     VILLA_RIACHUELO("Villa Riachuelo"),
     VILLA_SANTA_RITA("Villa Santa Rita"),
     VILLA_SOLDATI("Villa Soldati"),
-    VILLA_URQUIZA("Villa Urquiza");
+    VILLA_URQUIZA("Villa Urquiza"),
+    RAYA("-");
 
     private final String displayName;
 

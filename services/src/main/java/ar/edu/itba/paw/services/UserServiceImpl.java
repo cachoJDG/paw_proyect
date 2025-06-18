@@ -20,12 +20,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
-import javax.servlet.http.HttpServletRequest;
-import java.util.Locale;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -63,7 +59,7 @@ public class UserServiceImpl implements UserService {
 
         Locale locale = Locale.forLanguageTag(language);
 
-        Optional<User> u = userDao.findByUsername(username);
+        Optional<User> u = userDao.findByEmail(username);
         if (u.isPresent()) {
             throw new UserExistsException(username);
         }
@@ -73,8 +69,8 @@ public class UserServiceImpl implements UserService {
             throw new RuntimeException("Error creating user");
         }
 
-        VerifyRequestModel requestId = userDao.createVerificationRequest(u.get().getuId());
-        UUID requestIdUUID = requestId.getRequestId();
+        Optional<VerifyRequestModel> requestId = userDao.createVerificationRequest(u.get().getuId());
+        UUID requestIdUUID = requestId.get().getRequestId();
 
         sendVerificationEmail(username, requestIdUUID, locale);
     }
@@ -91,8 +87,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void verifyUser(final UUID requestId) {
-
+    public User verifyUser(final UUID requestId) {
         LOGGER.info("Verifying user with request: {}", requestId);
 
         VerifyRequestModel request = userDao.getVerificationRequest(requestId)
@@ -104,6 +99,8 @@ public class UserServiceImpl implements UserService {
         }
         userDao.verifyUser(requestId);
         userDao.deleteVerificationRequest(requestId);
+        return userDao.findById(request.getUser().getuId())
+                .orElseThrow(() -> new UserNotFoundException(request.getUser().getuId().toString()));
     }
 
     @Override
@@ -124,7 +121,7 @@ public class UserServiceImpl implements UserService {
         UUID requestId;
 
         if (existingRequest.isEmpty() || existingRequest.get().isExpired()) {
-            requestId = userDao.createVerificationRequest(existingUser.getuId()).getRequestId();
+            requestId = userDao.createVerificationRequest(existingUser.getuId()).get().getRequestId();
         } else {
             requestId = existingRequest.get().getRequestId();
         }
@@ -158,7 +155,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public Optional<User> findByUsernameOptional(String username) {
-        return userDao.findByUsername(username);
+        return userDao.findByEmail(username);
     }
 
     @Override
@@ -180,7 +177,7 @@ public class UserServiceImpl implements UserService {
             throw new InvalidRequestId("Invalid Request Id");
         }
         return userDao.getVerificationRequest(requestId)
-                .map(VerifyRequestModel::getUserId)
+                .map((verifyRequestModel -> verifyRequestModel.getUser().getuId()))
                 .flatMap(userDao::findById).orElseThrow(() -> new UserNotFoundException(requestId.toString()));
     }
 
@@ -232,9 +229,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void updateUserDetails(UUID id,
-            String password,
-            String firstName,
+    public void updateUserDetails(UUID id, String password, String firstName,
             String lastName) {
         if (userDao.findById(id).isEmpty()) {
             throw new UserNotFoundException(id.toString());
@@ -288,6 +283,23 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    @Transactional
+    @Override
+    public boolean updatePasswordWithCheck(UUID id, String password, String oldPassword) {
+
+        User user = userDao.findById(id)
+                .orElseThrow(() -> new UserNotFoundException("User not found with id " + id.toString()));
+
+        /// This checks if the old password, when encoded matches the provided encoded password.
+        /// the encoded password is never decoded
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            LOGGER.warn("Old password does not match for user {}", id);
+            return false;
+        }
+        updatePassword(id,password);
+        return true;
+    }
+
     @Override
     @Transactional
     public boolean updatePassword(String password, String repeatPassword, UUID requestId) {
@@ -310,7 +322,7 @@ public class UserServiceImpl implements UserService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public User createInvitedUser(String email) {
         // 1) si el mail ya existe, no creamos
-        if (userDao.findByUsername(email).isPresent()) {
+        if (userDao.findByEmail(email).isPresent()) {
             throw new UserExistsException("USER ALREADY EXISTS" + email);
         }
         // 2) delegamos al DAO, que inserta con contraseña vacía e is_guest = true
@@ -355,9 +367,9 @@ public class UserServiceImpl implements UserService {
         String userLanguage = users.getuLanguage();
         Locale locale = Locale.forLanguageTag(userLanguage);
 
-        VerifyRequestModel requestId = userDao.createVerificationRequest(id);
+        Optional<VerifyRequestModel> requestId = userDao.createVerificationRequest(id);
 
-        UUID requestIdUUID = requestId.getRequestId();
+        UUID requestIdUUID = requestId.get().getRequestId();
 
         sendResetPasswordEmail(userMail, requestIdUUID, locale);
     }
@@ -370,6 +382,18 @@ public class UserServiceImpl implements UserService {
             LOGGER.error("Failed to send password reset email to {}, trying one more time", email, e);
             mailService.sendPasswordResetEmail(email, requestId, locale);
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<User> getFriends(UUID id, int page, int pageSize) {
+        User user = userDao.findById(id).orElseThrow(() -> new UserNotFoundException(id.toString()));
+        return userDao.getFriends(user.getuId(), page, pageSize);
+    }
+
+    @Override
+    public boolean isProfileOwner(UUID profileId, UUID loggedUserId) {
+        return profileId.equals(loggedUserId);
     }
 
 }

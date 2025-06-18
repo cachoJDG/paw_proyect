@@ -3,7 +3,9 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.interfaces.exceptions.SessionRequestNotExistsException;
+import ar.edu.itba.paw.interfaces.exceptions.*;
+import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.models.friends.FriendRequest;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
@@ -63,7 +65,7 @@ public class RequestsServiceImpl implements RequestsService {
         try {
             mailService.sendSessionRequestEmail(creatorMail, groupName, userMail, sessionId, locale);
         } catch (Exception e) {
-            LOGGER.error("Error sending session request email, trying one more time", e);
+            LOGGER.error("Error sending session request email, trying one more time...", e);
             mailService.sendSessionRequestEmail(creatorMail, groupName, userMail, sessionId, locale);
         }
     }
@@ -78,11 +80,15 @@ public class RequestsServiceImpl implements RequestsService {
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         String userMail = user.getMail();
 
-        String sport = sessionService.getSessionSport(sessionId);
+        Sports sport = sessionService.getSessionSport(sessionId);
         String location = sessionService.findSessionById(sessionId).getLocation();
         int maxPlayers = sessionService.getSessionMaxPlayers(sessionId);
         Locale locale = Locale.forLanguageTag(user.getuLanguage());
-        mailService.sendAcceptedRequestEmail(userMail, groupName, creatorMail, sport, location, maxPlayers, sessionId, locale);
+        try {
+            mailService.sendAcceptedRequestEmail(userMail, groupName, creatorMail, sport, location, maxPlayers, sessionId, locale);
+        } catch (Exception e) {
+            LOGGER.error("Error sending accepted request email", e);
+        }
     }
 
     private void sendRejectedRequestEmail(long sessionId, UUID userId) {
@@ -95,7 +101,22 @@ public class RequestsServiceImpl implements RequestsService {
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
         String userMail = user.getMail();
         Locale locale = Locale.forLanguageTag(user.getuLanguage());
-        mailService.sendRejectedRequestEmail(userMail, groupName, creatorMail, locale);
+        try {
+            mailService.sendRejectedRequestEmail(userMail, groupName, creatorMail, locale);
+        } catch (Exception e) {
+            LOGGER.error("Error sending rejected request email", e);
+        }
+    }
+
+    private void sendFriendRequestEmail(User receiver, String sender, UUID receiverId) {
+        String receiverMail = receiver.getMail();
+        Locale locale = Locale.forLanguageTag(receiver.getuLanguage());
+        try {
+            mailService.sendFriendRequestEmail(receiverMail, sender, receiverId, locale);
+        } catch (Exception e) {
+            LOGGER.error("Error sending friend request email, trying one more time...", e);
+            mailService.sendFriendRequestEmail(receiverMail, sender, receiverId, locale);
+        }
     }
 
     @Override
@@ -127,6 +148,42 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Transactional
     @Override
+    public void sendFriendRequest(UUID sender, String receiver) {
+        User senderUser = userDao.findById(sender)
+                .orElseThrow(() -> new UserNotFoundException("Sender user not found"));
+        User receiverUser = userDao.findByEmail(receiver)
+                .orElseThrow(() -> new ReceiverNotFoundException(receiver, sender));
+        if (receiverUser.isGuest()){
+            throw new ReceiverIsGuestException(receiver, sender);
+        }
+
+        if (senderUser.equals(receiverUser)) {
+            throw new InvitationToSelfException(senderUser.getuId());
+        }
+
+        if (existsFriendRequestOrFriendship(sender, receiverUser.getuId())) {
+            throw new AlreadySentFriendRequestException(sender, receiverUser.getuId());
+        }
+
+        String senderMail = senderUser.getMail();
+        sendFriendRequestEmail(receiverUser, senderMail, receiverUser.getuId());
+
+        requestsDao.sendFriendRequest(sender, receiverUser.getuId());
+    }
+
+    @Transactional
+    public boolean existsFriendRequestOrFriendship(UUID sender, UUID receiver) {
+        return requestsDao.existsFriendRequestOrFriendship(sender, receiver);
+     }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<FriendRequest> getFriendRequests(UUID uId, int page, int pageSize) {
+        return requestsDao.getFriendRequests(uId, page, pageSize);
+    }
+
+    @Transactional
+    @Override
     public Long findRequest(long sessionId, UUID userId) {
         return requestsDao.findRequest(sessionId, userId);
     }
@@ -136,4 +193,81 @@ public class RequestsServiceImpl implements RequestsService {
     public List<Long> getUserPendingSessionsIDs(UUID uId) {
         return requestsDao.getUserPendingSessionRequests(uId);
     }
+
+    @Override
+    @Transactional
+    public List<FriendRequest> getSentFriendRequests(UUID uId, int page, int pageSize) {
+        return requestsDao.getSentFriendRequests(uId, page, pageSize);
+    }
+
+    @Override
+    @Transactional
+    public void cancelFriendRequest(UUID userId, UUID friendId) {
+        requestsDao.cancelFriendRequest(userId, friendId);
+        LOGGER.info("Friend request for user {} has been deleted", userId);
+    }
+
+    @Transactional
+    public void deleteReceivedFriendRequest(UUID userId, UUID friendId) {
+        requestsDao.rejectFriendRequest(userId, friendId);
+        LOGGER.info("Friend request from user {} has been deleted", userDao.findById(friendId));
+    }
+
+
+    @Override
+    @Transactional
+    public void rejectFriendRequest(UUID userId, UUID friendId) {
+        requestsDao.rejectFriendRequest(userId, friendId);
+        sendFriendRequestRejectedEmail(userId, friendId);
+    }
+
+    private void sendFriendRequestRejectedEmail(UUID userId, UUID friendId) {
+        User user = userDao.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+        String userMail = user.getMail();
+
+        User friend = userDao.findById(friendId)
+                .orElseThrow(() -> new IllegalArgumentException("Friend user not found"));
+        String friendMail = friend.getMail();
+        Locale locale = Locale.forLanguageTag(friend.getuLanguage());
+
+        try {
+            mailService.sendFriendRequestRejectedEmail(userMail, friendMail, userId, locale);
+        } catch (Exception e) {
+            LOGGER.error("Error sending friend request rejected email", e);
+        }
+    }
+
+    @Override
+    @Transactional
+    public void acceptFriendRequest(UUID userId, UUID friendId) {
+        requestsDao.acceptFriendRequest(userId, friendId);
+        sendFriendRequestAcceptedEmail(userId, friendId);
+    }
+
+    private void sendFriendRequestAcceptedEmail(UUID userId, UUID friendId) {
+        User user = userDao.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+        String userMail = user.getMail();
+        String userFirstName = user.getFirstName();
+
+        User friend = userDao.findById(friendId)
+                .orElseThrow(() -> new IllegalArgumentException("Friend user not found"));
+        String friendMail = friend.getMail();
+        Locale locale = Locale.forLanguageTag(friend.getuLanguage());
+
+        try {
+            mailService.sendFriendRequestAcceptedEmail(friendMail, userMail, userFirstName, friendId, locale);
+        } catch (Exception e) {
+            LOGGER.error("Error sending friend request accepted email", e);
+        }
+    }
+
+
+    @Override
+    @Transactional
+    public void removeFriend(UUID userId, UUID friendId) {
+        requestsDao.removeFriend(userId, friendId);
+    }
+
 }
