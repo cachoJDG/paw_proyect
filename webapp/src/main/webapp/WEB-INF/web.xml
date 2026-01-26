@@ -4,28 +4,6 @@
                              http://xmlns.jcp.org/xml/ns/javaee/web-app_3_0.xsd" version="3.0">
 
   <display-name>PAW test application</display-name>
-  <servlet>
-    <servlet-name>dispatcher</servlet-name>
-    <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
-    <multipart-config>
-      <max-file-size>5000000</max-file-size>
-      <max-request-size>5000000</max-request-size>
-      <file-size-threshold>0</file-size-threshold>
-    </multipart-config>
-
-    <init-param>
-      <param-name>contextClass</param-name>
-      <param-value>
-        org.springframework.web.context.support.AnnotationConfigWebApplicationContext
-      </param-value>
-    </init-param>
-    <load-on-startup>1</load-on-startup>
-  </servlet>
-  <servlet-mapping>
-    <servlet-name>dispatcher</servlet-name>
-    <url-pattern>/</url-pattern>
-  </servlet-mapping>
-
   <context-param>
     <param-name>contextClass</param-name>
     <param-value>
@@ -105,6 +83,22 @@
   <filter-mapping>
     <filter-name>openEntityManagerInViewFilter</filter-name>
     <url-pattern>/*</url-pattern>
+  </filter-mapping>
+
+  <filter>
+    <filter-name>jersey</filter-name>
+    <filter-class>org.glassfish.jersey.servlet.ServletContainer</filter-class>
+
+    <init-param>
+      <param-name>jersey.config.server.provider.packages</param-name>
+      <param-value>
+        ar.edu.itba.paw.webapp.controller, ar.edu.itba.paw.webapp.config      </param-value>
+    </init-param>
+  </filter>
+
+  <filter-mapping>
+    <url-pattern>/*</url-pattern>
+    <filter-name>jersey</filter-name>
   </filter-mapping>
 
 </web-app>
