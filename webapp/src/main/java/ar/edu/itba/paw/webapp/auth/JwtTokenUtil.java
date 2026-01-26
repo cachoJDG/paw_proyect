@@ -78,11 +78,10 @@ public class JwtTokenUtil {
                     .parseClaimsJws(token)
                     .getBody();
 
-            // Esto asegura que tu aplicación use tus propios tipos de datos.
             return new JwtTokenDetails.Builder()
                     .setToken(token)
                     .setEmail(claims.getSubject())
-                    .setId(String.valueOf(claims.get("id", Integer.class))) // Todo: Guardo como string?
+                    .setId(String.valueOf(claims.get("id"))) // Todo: Guardo como string?
                     .setTokenType(JwtTokenType.valueOf(claims.get("tokenType", String.class)))
                     .setExpirationDate(claims.getExpiration())
                     .build();

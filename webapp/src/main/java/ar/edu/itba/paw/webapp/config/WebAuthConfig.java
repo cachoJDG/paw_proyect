@@ -1,29 +1,29 @@
 package ar.edu.itba.paw.webapp.config;
 
-import ar.edu.itba.paw.webapp.auth.CustomAuthenticationFailureHandler;
-import ar.edu.itba.paw.webapp.auth.CustomLoginSuccessHandler;
+import ar.edu.itba.paw.webapp.auth.Filters.JwtTokenFilter;
+import ar.edu.itba.paw.webapp.auth.filters.BasicAuthFilter;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
-import org.springframework.core.io.Resource;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.ProviderManager;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.authentication.AuthenticationFailureHandler;
-import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.web.filter.CorsFilter;
 
-import java.util.concurrent.TimeUnit;
+import javax.servlet.http.HttpServletResponse;
+import java.util.Arrays;
+import java.util.Collections;
 
 @Configuration
 @EnableWebSecurity
@@ -33,58 +33,46 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     private final UserDetailsService userDetailsService;
     private final PasswordEncoder passwordEncoder;
-    private final CustomLoginSuccessHandler customLoginSuccessHandler;
 
-    @Value("${spring.security.rememberme.key}")
-    private String rememberMeKey;
+    @Autowired
+    private JwtTokenFilter jwtTokenFilter;
+
+    @Autowired
+    private BasicAuthFilter basicAuthFilter;
 
     @Autowired
     public WebAuthConfig(UserDetailsService userDetailsService,
-            PasswordEncoder passwordEncoder,
-            CustomLoginSuccessHandler customLoginSuccessHandler) {
+            PasswordEncoder passwordEncoder)
+    {
         this.userDetailsService = userDetailsService;
         this.passwordEncoder = passwordEncoder;
-        this.customLoginSuccessHandler = customLoginSuccessHandler;
-    }
-
-    @Bean
-    public AuthenticationManager authenticationManager(
-            UserDetailsService userDetailsService,
-            PasswordEncoder passwordEncoder) {
-        DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider();
-        authenticationProvider.setUserDetailsService(userDetailsService);
-        authenticationProvider.setPasswordEncoder(passwordEncoder);
-
-        return new ProviderManager(authenticationProvider);
-    }
-
-    @Bean
-    public AuthenticationFailureHandler authenticationFailureHandler() {
-        return new CustomAuthenticationFailureHandler();
-    }
-
-    @Bean
-    public AuthenticationSuccessHandler rememberMeSuccessHandler() {
-        return (request, response, authentication) -> {
-            response.sendRedirect(request.getContextPath());
-        };
     }
 
     @Override
-    public void configure(AuthenticationManagerBuilder auth) throws Exception {
+    protected void configure(AuthenticationManagerBuilder auth) throws Exception {
         auth.userDetailsService(userDetailsService).passwordEncoder(passwordEncoder);
     }
 
-
     @Override
     protected void configure(final HttpSecurity http) throws Exception {
-        HttpSecurity disable = http.userDetailsService(userDetailsService)
+        HttpSecurity disable =
+                http
                 .sessionManagement()
-                .invalidSessionUrl("/login")
-                .and().authorizeRequests()
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                .and()
+
+                .exceptionHandling()
+                .authenticationEntryPoint((request, response, ex) -> {
+                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, ex.getMessage());
+                })
+                .accessDeniedHandler((request, response, ex) -> {
+                    response.sendError(HttpServletResponse.SC_FORBIDDEN, ex.getMessage());
+                })
+                .and()
+                .authorizeRequests()
 
                 /// Login, registro, verificacion de mail y recuperar contraseña
-                .antMatchers("/login", "/register", "/register/guest").anonymous()
+                .antMatchers("/register", "/register/guest").anonymous()
                 .antMatchers("/verify/**").anonymous()
                 .antMatchers("/changePassword/**").anonymous()
 
@@ -130,30 +118,42 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/session/", "/session").permitAll()
                 .antMatchers("/session/{id:[\\d+]}").permitAll()
                 .antMatchers("/").permitAll()
-                .antMatchers("/api/ping").permitAll() //TODO quitar esto despues de probar
+
+                //.antMatchers("/api/ping").permitAll() //TODO quitar esto despues de probar
                 .antMatchers("/**").authenticated()
-                .and().formLogin()
-                .loginPage("/login")
-                .failureHandler(authenticationFailureHandler())
-                .successHandler(customLoginSuccessHandler)
-                .usernameParameter("username")
-                .passwordParameter("password")
-                .and().rememberMe()
-                .rememberMeParameter("rememberme")
-                .userDetailsService(userDetailsService)
-                .key(rememberMeKey)
-                .tokenValiditySeconds((int) TimeUnit.DAYS.toSeconds(30))
-                .and().logout()
-                .logoutUrl("/logout")
-                .logoutSuccessUrl("/login")
-                .and().exceptionHandling()
-                .accessDeniedPage("/error/403")
-                .and().csrf().disable();
+                .and()
+                .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(basicAuthFilter, UsernamePasswordAuthenticationFilter.class)
+
+                .cors().and().csrf().disable();
+
     }
 
     @Override
     public void configure(final WebSecurity web) throws Exception {
         web.ignoring()
                 .antMatchers("/css/**", "/js/**", "/images/**", "/favicon.ico", "/error/**");
+    }
+
+    @Bean
+    @Override
+    public AuthenticationManager authenticationManagerBean() throws Exception {
+        return super.authenticationManagerBean();
+    }
+    
+    @Bean
+    public CorsFilter corsFilter() {
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowCredentials(true);
+        config.setAllowedOriginPatterns(Collections.singletonList("*"));
+        config.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type"));
+        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
+
+        // IMPORTANT: Expose these headers so the frontend can retrieve the tokens
+        config.setExposedHeaders(Arrays.asList("X-Auth-Token", "X-Refresh-Token", "WWW-Authenticate"));
+
+        source.registerCorsConfiguration("/**", config);
+        return new CorsFilter(source);
     }
 }
