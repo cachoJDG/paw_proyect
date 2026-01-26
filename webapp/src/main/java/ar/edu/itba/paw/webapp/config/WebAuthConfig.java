@@ -129,7 +129,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/session/", "/session").permitAll()
                 .antMatchers("/session/{id:[\\d+]}").permitAll()
                 .antMatchers("/").permitAll()
-                .antMatchers("/api/ping").permitAll()
+                .antMatchers("/api/ping").permitAll() //TODO quitar esto despues de probar
                 .antMatchers("/**").authenticated()
                 .and().formLogin()
                 .loginPage("/login")
