@@ -82,6 +82,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .sessionManagement()
                 .invalidSessionUrl("/login")
                 .and().authorizeRequests()
+
                 /// Login, registro, verificacion de mail y recuperar contraseña
                 .antMatchers("/login", "/register", "/register/guest").anonymous()
                 .antMatchers("/verify/**").anonymous()
