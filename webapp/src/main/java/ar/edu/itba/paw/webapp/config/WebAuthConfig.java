@@ -1,12 +1,13 @@
 package ar.edu.itba.paw.webapp.config;
 
-import ar.edu.itba.paw.webapp.auth.Filters.JwtTokenFilter;
+import ar.edu.itba.paw.webapp.auth.filters.JwtTokenFilter;
 import ar.edu.itba.paw.webapp.auth.filters.BasicAuthFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -60,7 +61,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .sessionManagement()
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
-
                 .exceptionHandling()
                 .authenticationEntryPoint((request, response, ex) -> {
                     response.sendError(HttpServletResponse.SC_UNAUTHORIZED, ex.getMessage());
@@ -117,6 +117,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/session/create", "/session/join/**", "/session/*/stats/**").authenticated()
                 .antMatchers("/session/", "/session").permitAll()
                 .antMatchers("/session/{id:[\\d+]}").permitAll()
+                .antMatchers(HttpMethod.GET, "/api/sessions/").permitAll()
                 .antMatchers("/").permitAll()
 
                 //.antMatchers("/api/ping").permitAll() //TODO quitar esto despues de probar

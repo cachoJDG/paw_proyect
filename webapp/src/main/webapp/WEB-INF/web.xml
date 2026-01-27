@@ -92,12 +92,15 @@
     <init-param>
       <param-name>jersey.config.server.provider.packages</param-name>
       <param-value>
-        ar.edu.itba.paw.webapp.controller, ar.edu.itba.paw.webapp.config      </param-value>
+        ar.edu.itba.paw.webapp.controller,
+        ar.edu.itba.paw.webapp.config,
+        org.glassfish.jersey.jackson
+      </param-value>
     </init-param>
   </filter>
 
   <filter-mapping>
-    <url-pattern>/*</url-pattern>
+    <url-pattern>/api/*</url-pattern>
     <filter-name>jersey</filter-name>
   </filter-mapping>
 

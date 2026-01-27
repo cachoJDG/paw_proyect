@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.webapp.auth.Filters;
+package ar.edu.itba.paw.webapp.auth.filters;
 
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
