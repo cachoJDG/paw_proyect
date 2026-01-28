@@ -54,3 +54,6 @@ Thumbs.db
 # Our
 application.properties
 deploy.sh
+
+#secrets
+jwtSecret.key
