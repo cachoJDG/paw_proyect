@@ -3,6 +3,9 @@ package ar.edu.itba.paw.webapp.dto;
 import ar.edu.itba.paw.models.session.Session;
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
 import ar.edu.itba.paw.models.Sports;
 
 public class SessionDto {
@@ -12,7 +15,7 @@ public class SessionDto {
     private String sport;      // String para desacoplar del Enum interno
     private int maxPlayers;
     private int currentPlayers;
-    private String dateCreated; // String ISO-8601
+    private LocalDate dateCreated; // String ISO-8601
     private boolean isPrivate;
 
     // --- LINKS (HATEOAS) ---
@@ -40,7 +43,7 @@ public class SessionDto {
         dto.isPrivate = session.getIsPrivate();
 
         if (session.getDateCreated() != null) {
-            dto.dateCreated = session.getDateCreated().toString();
+            dto.dateCreated = session.getDateCreated();
         }
 
         //Construcción de Links (HATEOAS)
@@ -97,8 +100,8 @@ public class SessionDto {
     public int getCurrentPlayers() { return currentPlayers; }
     public void setCurrentPlayers(int currentPlayers) { this.currentPlayers = currentPlayers; }
 
-    public String getDateCreated() { return dateCreated; }
-    public void setDateCreated(String dateCreated) { this.dateCreated = dateCreated; }
+    public LocalDate getDateCreated() { return dateCreated; }
+    public void setDateCreated(LocalDate dateCreated) { this.dateCreated = dateCreated; }
 
     public boolean isPrivate() { return isPrivate; }
     public void setPrivate(boolean isPrivate) { this.isPrivate = isPrivate; }
@@ -114,4 +117,11 @@ public class SessionDto {
 
     public URI getParticipants() { return participants; }
     public void setParticipants(URI participants) { this.participants = participants; }
+
+    public URI getStats() {
+        return stats;
+    }
+    public void setStats(URI stats) {
+        this.stats = stats;
+    }
 }

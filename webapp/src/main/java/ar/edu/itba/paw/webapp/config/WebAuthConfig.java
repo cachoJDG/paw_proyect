@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.config;
 
 import ar.edu.itba.paw.webapp.auth.filters.JwtTokenFilter;
 import ar.edu.itba.paw.webapp.auth.filters.BasicAuthFilter;
+import ar.edu.itba.paw.webapp.auth.handlers.RestAuthenticationEntryPoint;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -42,6 +43,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     private BasicAuthFilter basicAuthFilter;
 
     @Autowired
+    private RestAuthenticationEntryPoint restAuthenticationEntryPoint;
+
+    @Autowired
     public WebAuthConfig(UserDetailsService userDetailsService,
             PasswordEncoder passwordEncoder)
     {
@@ -62,9 +66,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 .and()
                 .exceptionHandling()
-                .authenticationEntryPoint((request, response, ex) -> {
-                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, ex.getMessage());
-                })
+                .authenticationEntryPoint(restAuthenticationEntryPoint)
                 .accessDeniedHandler((request, response, ex) -> {
                     response.sendError(HttpServletResponse.SC_FORBIDDEN, ex.getMessage());
                 })
@@ -141,18 +143,39 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     public AuthenticationManager authenticationManagerBean() throws Exception {
         return super.authenticationManagerBean();
     }
-    
+
     @Bean
     public CorsFilter corsFilter() {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         CorsConfiguration config = new CorsConfiguration();
+
+        //Permisos Básicos
         config.setAllowCredentials(true);
         config.setAllowedOriginPatterns(Collections.singletonList("*"));
-        config.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type"));
-        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
 
-        // IMPORTANT: Expose these headers so the frontend can retrieve the tokens
-        config.setExposedHeaders(Arrays.asList("X-Auth-Token", "X-Refresh-Token", "WWW-Authenticate"));
+        // 2. Headers permitidos para ENVIAR (Request)
+        config.setAllowedHeaders(Arrays.asList(
+                "Authorization",
+                "Cache-Control",
+                "Content-Type",
+                "If-Match",
+                "If-None-Match",
+                "If-Modified-Since"
+        ));
+
+        //Métodos
+        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "HEAD"));
+
+        // Headers expuestos para LEER (Response)
+        config.setExposedHeaders(Arrays.asList(
+                "X-SportTrack-Access-Token",
+                "X-SportTrack-Refresh-Token",
+                "WWW-Authenticate",
+                "Location",
+                "ETag",
+                "Last-Modified",
+                "Link"
+        ));
 
         source.registerCorsConfiguration("/**", config);
         return new CorsFilter(source);

@@ -19,6 +19,7 @@ import java.security.Key;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 @Component
 public class JwtTokenUtil {
@@ -32,10 +33,7 @@ public class JwtTokenUtil {
 
     @Autowired
     public JwtTokenUtil(@Value("classpath:jwtSecret.key") Resource jwtKeyResource) throws IOException {
-        this.jwtSecretKey = Keys.hmacShaKeyFor(
-                FileCopyUtils.copyToString(new InputStreamReader(jwtKeyResource.getInputStream()))
-                        .getBytes(StandardCharsets.UTF_8)
-        );
+        this.jwtSecretKey = Keys.hmacShaKeyFor(FileCopyUtils.copyToString(new InputStreamReader(jwtKeyResource.getInputStream())).getBytes(StandardCharsets.UTF_8));
     }
 
     public String generateAccessToken(User user) {
@@ -69,22 +67,20 @@ public class JwtTokenUtil {
                 .compact();
     }
 
-    // Devuelve null si el token no es válido o ha expirado
-    public JwtTokenDetails validateTokenAndGetDetails(String token) {
+    public Optional<JwtTokenDetails> validateTokenAndGetDetails(String token) {
         try {
             final Claims claims = Jwts.parserBuilder()
-                    .setSigningKey(jwtSecretKey)
-                    .build()
+                    .setSigningKey(jwtSecretKey).build()
                     .parseClaimsJws(token)
                     .getBody();
 
-            return new JwtTokenDetails.Builder()
-                    .setToken(token)
+            return Optional.of(new JwtTokenDetails
+                    .Builder().setToken(token)
                     .setEmail(claims.getSubject())
-                    .setId(String.valueOf(claims.get("id"))) // Todo: Guardo como string?
+                    .setId(String.valueOf(claims.get("id")))
                     .setTokenType(JwtTokenType.valueOf(claims.get("tokenType", String.class)))
                     .setExpirationDate(claims.getExpiration())
-                    .build();
+                    .build());
 
         } catch (SignatureException e) {
             LOGGER.error("Firma JWT inválida: {}", e.getMessage());
@@ -95,6 +91,7 @@ public class JwtTokenUtil {
         } catch (Exception e) {
             LOGGER.error("Error validando JWT: {}", e.getMessage());
         }
-        return null;
+
+        return Optional.empty();
     }
 }

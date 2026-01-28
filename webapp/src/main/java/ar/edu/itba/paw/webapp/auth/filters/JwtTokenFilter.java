@@ -57,13 +57,15 @@ public class JwtTokenFilter extends OncePerRequestFilter {
         }
 
         final String token = header.substring(AUTH_HEADER_TYPE.length() + 1).trim();
-        final JwtTokenDetails jwtDetails = jwtTokenUtil.validateTokenAndGetDetails(token);
+        final Optional<JwtTokenDetails> maybeJwtDetails = jwtTokenUtil.validateTokenAndGetDetails(token);
 
-        if (jwtDetails == null) {
+        if (maybeJwtDetails.isEmpty()) {
             // Token inválido o expirado
             chain.doFilter(request, response);
             return;
         }
+
+        JwtTokenDetails jwtDetails = maybeJwtDetails.get();
 
         if (jwtDetails.getTokenType() == JwtTokenType.ACCESS) {
             final UserDetails userDetails = userDetailsService.loadUserByUsername(jwtDetails.getEmail());
