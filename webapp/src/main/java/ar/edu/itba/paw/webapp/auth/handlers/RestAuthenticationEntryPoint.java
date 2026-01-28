@@ -28,7 +28,11 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
         response.setContentType("application/json;charset=UTF-8");
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
 
-        AuthErrorDto error = new AuthErrorDto("Unauthorized: " + authException.getMessage());
+        String specificError = (String) request.getAttribute("specific_auth_error");
+
+        String finalMessage = (specificError != null) ? specificError : "Unauthorized";
+
+        AuthErrorDto error = new AuthErrorDto(finalMessage);
 
         this.objectMapper.writeValue(response.getOutputStream(), error);
     }

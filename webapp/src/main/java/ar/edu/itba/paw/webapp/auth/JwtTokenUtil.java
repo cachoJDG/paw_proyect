@@ -67,31 +67,18 @@ public class JwtTokenUtil {
                 .compact();
     }
 
-    public Optional<JwtTokenDetails> validateTokenAndGetDetails(String token) {
-        try {
+    public JwtTokenDetails validateTokenAndGetDetails(String token) {
             final Claims claims = Jwts.parserBuilder()
                     .setSigningKey(jwtSecretKey).build()
                     .parseClaimsJws(token)
                     .getBody();
 
-            return Optional.of(new JwtTokenDetails
+            return new JwtTokenDetails
                     .Builder().setToken(token)
                     .setEmail(claims.getSubject())
                     .setId(String.valueOf(claims.get("id")))
                     .setTokenType(JwtTokenType.valueOf(claims.get("tokenType", String.class)))
                     .setExpirationDate(claims.getExpiration())
-                    .build());
-
-        } catch (SignatureException e) {
-            LOGGER.error("Firma JWT inválida: {}", e.getMessage());
-        } catch (MalformedJwtException e) {
-            LOGGER.error("Token JWT malformado: {}", e.getMessage());
-        } catch (ExpiredJwtException e) {
-            LOGGER.warn("El token JWT ha expirado: {}", e.getMessage());
-        } catch (Exception e) {
-            LOGGER.error("Error validando JWT: {}", e.getMessage());
-        }
-
-        return Optional.empty();
+                    .build();
     }
 }

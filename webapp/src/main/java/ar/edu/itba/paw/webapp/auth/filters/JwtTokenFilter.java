@@ -5,6 +5,11 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.JwtTokenDetails;
 import ar.edu.itba.paw.webapp.auth.JwtTokenType;
 import ar.edu.itba.paw.webapp.auth.JwtTokenUtil;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.MalformedJwtException;
+import io.jsonwebtoken.security.SignatureException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -28,6 +33,8 @@ import java.util.Optional;
 public class JwtTokenFilter extends OncePerRequestFilter {
 
     private static final String AUTH_HEADER_TYPE = "Bearer";
+    private static final Logger LOGGER = LoggerFactory.getLogger(JwtTokenFilter.class);
+
 
     // Umbral de renovación: Si al Refresh Token le quedan menos de 5 días, lo rotamos.
     // (Ajusta esto según la duración total de tu refresh token, ej: si dura 30 días, 5 es razonable).
@@ -57,15 +64,12 @@ public class JwtTokenFilter extends OncePerRequestFilter {
         }
 
         final String token = header.substring(AUTH_HEADER_TYPE.length() + 1).trim();
-        final Optional<JwtTokenDetails> maybeJwtDetails = jwtTokenUtil.validateTokenAndGetDetails(token);
 
-        if (maybeJwtDetails.isEmpty()) {
-            // Token inválido o expirado
-            chain.doFilter(request, response);
-            return;
-        }
+        try {
 
-        JwtTokenDetails jwtDetails = maybeJwtDetails.get();
+            // Todo: Dejé de usar Optional porque ahora tira excepciones directamente
+        // Validar el token | Tira excepciones si es inválido o expiró
+        final JwtTokenDetails jwtDetails = jwtTokenUtil.validateTokenAndGetDetails(token);
 
         if (jwtDetails.getTokenType() == JwtTokenType.ACCESS) {
             final UserDetails userDetails = userDetailsService.loadUserByUsername(jwtDetails.getEmail());
@@ -101,6 +105,23 @@ public class JwtTokenFilter extends OncePerRequestFilter {
             }
             return;
         }
+        //TODO: ¿Hay mejor manera de manejar estas excepciones?
+        } catch (ExpiredJwtException e) {
+            // CASO A: Venció
+            LOGGER.warn("Token expirado: {}", e.getMessage());
+            request.setAttribute("specific_auth_error", "Token expired");
+
+        } catch (MalformedJwtException | SignatureException e) {
+            // CASO B: Es trucho
+            LOGGER.error("Token inválido: {}", e.getMessage());
+            request.setAttribute("specific_auth_error", "Invalid token");
+
+        } catch (Exception e) {
+            // CASO C: Cualquier otra cosa
+            LOGGER.error("Error de auth: {}", e.getMessage());
+            request.setAttribute("specific_auth_error", "Authentication failed");
+        }
+
         chain.doFilter(request, response);
     }
 
