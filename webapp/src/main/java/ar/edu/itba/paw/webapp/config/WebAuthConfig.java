@@ -124,6 +124,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
                 //.antMatchers("/api/ping").permitAll() //TODO quitar esto despues de probar
                 .antMatchers("/**").authenticated()
+                .and().headers().cacheControl().disable()
                 .and()
                 .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(basicAuthFilter, UsernamePasswordAuthenticationFilter.class)

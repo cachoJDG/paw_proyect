@@ -197,6 +197,7 @@ public class WebConfig implements WebMvcConfigurer {
         mapper.registerModule(new JavaTimeModule());
         //Esto para poder usar LocalDate de Java en formato ISO (yyyy-MM-dd) y no como timestamps
         mapper.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
+        mapper.configure(SerializationFeature.INDENT_OUTPUT, true);
         return mapper;
     }
 }

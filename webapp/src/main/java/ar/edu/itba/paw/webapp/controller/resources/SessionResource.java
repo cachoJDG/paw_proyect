@@ -3,6 +3,8 @@ package ar.edu.itba.paw.webapp.controller.resources;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.dto.SessionDto;
+import ar.edu.itba.paw.webapp.utils.PaginationUtils;
+import ar.edu.itba.paw.webapp.utils.UriUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -11,7 +13,7 @@ import javax.ws.rs.core.*;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@Path("/api/sessions")
+@Path(UriUtils.SESSIONS)
 @Component
 public class SessionResource {
 
@@ -21,7 +23,6 @@ public class SessionResource {
     @Context
     private UriInfo uriInfo;
 
-    // 1. OBTENER LISTADO (Paginado)
     @GET
     @Produces(MediaType.APPLICATION_JSON)
     public Response getSessions(
@@ -43,7 +44,23 @@ public class SessionResource {
                 pageSize
         );
 
-        // Si la lista está vacía, 204 No Content es una respuesta válida y performante
+        //TODO: Hacer una clase que ya tenga el page info y la lista de dtos para no separar la lógica
+
+        long totalCount = sessionService.countFilteredSessions(
+                null,  // location
+                null,  // groupName
+                null,  // startDate
+                null,  // endDate
+                null,  // loggedUserId (Anonimo por ahora)
+                false, // joinedGroup
+                false, // myGroup
+                false, // isPrivate
+                null,   // sport
+                false  // withFriends
+        );
+
+        int totalPages = (int) Math.ceil((double) totalCount / pageSize);
+
         if (sessions.isEmpty()) {
             return Response.noContent().build();
         }
@@ -53,24 +70,13 @@ public class SessionResource {
                 .map(s -> SessionDto.fromSession(s, uriInfo))
                 .collect(Collectors.toList());
 
-        // Header total-pages? (Opcional, pero útil para paginación real)
-        // Podrías llamar a sessionService.countFilteredSessions(...) acá y agregarlo al header.
+        GenericEntity<List<SessionDto>> entity = new GenericEntity<>(dtos) {
+        };
+        Response.ResponseBuilder builder = Response.ok(entity);
 
-        return Response.ok(dtos).build();
-    }
+        PaginationUtils.addPagingLinks(builder, page, totalPages, uriInfo);
 
-    // 2. OBTENER UNA SOLA (Por ID)
-    @GET
-    @Path("/{id}")
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response getById(@PathParam("id") final long id) {
-        // Todo usar Optional para no lidiar con nulls
-        final Session session = sessionService.findSessionById(id);
+        return builder.build();
 
-        if (session == null) {
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
-
-        return Response.ok(SessionDto.fromSession(session, uriInfo)).build();
     }
 }
