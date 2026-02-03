@@ -5,29 +5,72 @@ import ar.edu.itba.paw.webapp.form.annotations.SportCheckForFilterForm;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
+import javax.validation.constraints.Pattern;
+import javax.ws.rs.DefaultValue;
+import javax.ws.rs.QueryParam;
 
 public class FilterForm {
 
+    @QueryParam("location")
     @LocationConstraintForFilterForm
     private String location;
 
+    @QueryParam("groupName")
     private String groupName;
-    private String startDate;
-    private String endDate;
-    private Boolean myGroups;
-    private Boolean joinedGroups;
-    private Boolean isPrivate;
 
+    //TODO: Usar LocalDateTime y hacer un validator custom que verifique el formato
+    @QueryParam("startDate")
+    @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$", message = "Formato debe ser YYYY-MM-DD")
+    private String startDate;
+
+    @QueryParam("endDate")
+    @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$")
+    private String endDate;
+
+    @QueryParam("myGroups")
+    @DefaultValue("false")
+    private boolean myGroups;
+
+    @QueryParam("joinedGroups")
+    @DefaultValue("false")
+    private boolean joinedGroups;
+
+    @QueryParam("isPrivate")
+    @DefaultValue("false")
+    private boolean isPrivate;
+
+    @QueryParam("sport")
     @SportCheckForFilterForm
     private String sport;
 
-    private Boolean withFriends;
+    @QueryParam("withFriends")
+    @DefaultValue("false")
+    private boolean withFriends;
 
-    @Min(1) private Integer page;
-    @Min(1) private Integer pageMy;
-    @Min(1) private Integer pageJoined;
+    // Paginación estándar
+    @QueryParam("page")
+    @DefaultValue("1")
+    @Min(1)
+    private Integer page;
 
-    @Min(1) @Max(30) private Integer pageSize;
+    @QueryParam("pageMy")
+    @DefaultValue("1")
+    @Min(1)
+    private Integer pageMy;
+
+    @QueryParam("pageJoined")
+    @DefaultValue("1")
+    @Min(1)
+    private Integer pageJoined;
+
+    @QueryParam("pageSize")
+    @DefaultValue("18")
+    @Min(1) @Max(30)
+    private Integer pageSize;
+
+    public FilterForm() {
+
+    }
 
 
     // getters y setters
@@ -62,19 +105,19 @@ public class FilterForm {
     public String getEndDate() { return endDate; }
     public void setEndDate(String endDate) { this.endDate = endDate; }
 
-    public Boolean getMyGroups() { return myGroups; }
-    public void setMyGroups(Boolean myGroups) { this.myGroups = myGroups; }
+    public boolean getMyGroups() { return myGroups; }
+    public void setMyGroups(boolean myGroups) { this.myGroups = myGroups; }
 
-    public Boolean getJoinedGroups() { return joinedGroups; }
-    public void setJoinedGroups(Boolean joinedGroups) { this.joinedGroups = joinedGroups; }
+    public boolean getJoinedGroups() { return joinedGroups; }
+    public void setJoinedGroups(boolean joinedGroups) { this.joinedGroups = joinedGroups; }
 
-    public Boolean getIsPrivate() { return isPrivate; }
-    public void setIsPrivate(Boolean isPrivate) { this.isPrivate = isPrivate; }
+    public boolean getIsPrivate() { return isPrivate; }
+    public void setIsPrivate(boolean isPrivate) { this.isPrivate = isPrivate; }
 
     public String getSport() { return sport; }
     public void setSport(String sport) { this.sport = sport; }
 
-    public Boolean getWithFriends() {return withFriends;}
-    public void setWithFriends(Boolean withFriends) {this.withFriends = withFriends;}
+    public boolean getWithFriends() {return withFriends;}
+    public void setWithFriends(boolean withFriends) {this.withFriends = withFriends;}
 
 }

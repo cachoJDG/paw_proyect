@@ -2,7 +2,6 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.session.Session;
-import ar.edu.itba.paw.models.session.SessionDetails;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.InvalidPageException;
 import ar.edu.itba.paw.models.*;
