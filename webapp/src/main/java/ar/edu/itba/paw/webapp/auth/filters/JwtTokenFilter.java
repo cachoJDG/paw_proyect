@@ -66,58 +66,42 @@ public class JwtTokenFilter extends OncePerRequestFilter {
         final String token = header.substring(AUTH_HEADER_TYPE.length() + 1).trim();
 
         try {
+            //Lanza excepción si falla
+            final JwtTokenDetails jwtDetails = jwtTokenUtil.validateTokenAndGetDetails(token);
 
-            // Todo: Dejé de usar Optional porque ahora tira excepciones directamente
-        // Validar el token | Tira excepciones si es inválido o expiró
-        final JwtTokenDetails jwtDetails = jwtTokenUtil.validateTokenAndGetDetails(token);
+            if (jwtDetails.getTokenType() == JwtTokenType.REFRESH) {
+                final UserDetails userDetails = userDetailsService.loadUserByUsername(jwtDetails.getEmail());
+                Optional<User> maybeUser = Optional.ofNullable(userService.findUserByUsername(userDetails.getUsername()));
 
-        if (jwtDetails.getTokenType() == JwtTokenType.ACCESS) {
-            final UserDetails userDetails = userDetailsService.loadUserByUsername(jwtDetails.getEmail());
-            if (userDetails != null) {
-                final UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-            }
-            chain.doFilter(request, response);
-            return;
-        }
+                if (maybeUser.isPresent()) {
+                    User user = maybeUser.get();
 
-        if (jwtDetails.getTokenType() == JwtTokenType.REFRESH) {
-            final UserDetails userDetails = userDetailsService.loadUserByUsername(jwtDetails.getEmail());
-            Optional<User> maybeUser = Optional.ofNullable(userService.findUserByUsername(userDetails.getUsername()));
+                    //Creamos nuevos tokens si o si
 
-            if (maybeUser.isPresent()) {
-                User user = maybeUser.get();
+                    String newAccessToken = jwtTokenUtil.generateAccessToken(user);
+                    response.setHeader("X-SportTrack-Access-Token", newAccessToken);
 
-                String newAccessToken = jwtTokenUtil.generateAccessToken(user);
-                response.setHeader("X-SportTrack-Access-Token", newAccessToken);
-
-                if (shouldRotateRefreshToken(jwtDetails.getExpirationDate())) {
                     String newRefreshToken = jwtTokenUtil.generateRefreshToken(user);
                     response.setHeader("X-SportTrack-Refresh-Token", newRefreshToken);
-
-                    //TODO: Investigar tema WHITELIST de refresh tokens
+                } else {
+                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "User not found");
+                    return;
                 }
-                response.setStatus(HttpServletResponse.SC_NO_CONTENT); //Todo, que status poner
-            } else {
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "User not found");
             }
-            return;
-        }
-        //TODO: ¿Hay mejor manera de manejar estas excepciones?
+
+            //Autentico en ambos casos
+            authenticateUser(request, jwtDetails.getEmail());
+
+            //TODO: ¿Hay mejor manera de manejar estas excepciones?
         } catch (ExpiredJwtException e) {
-            // CASO A: Venció
             LOGGER.warn("Token expirado: {}", e.getMessage());
             request.setAttribute("specific_auth_error", "Token expired");
 
         } catch (MalformedJwtException | SignatureException e) {
-            // CASO B: Es trucho
             LOGGER.error("Token inválido: {}", e.getMessage());
             request.setAttribute("specific_auth_error", "Invalid token");
 
         } catch (Exception e) {
-            // CASO C: Cualquier otra cosa
             LOGGER.error("Error de auth: {}", e.getMessage());
             request.setAttribute("specific_auth_error", "Authentication failed");
         }
@@ -125,10 +109,14 @@ public class JwtTokenFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 
-    // Helper para calcular si falta poco para vencer
-    private boolean shouldRotateRefreshToken(Date expiration) {
-        long now = System.currentTimeMillis();
-        long timeRemaining = expiration.getTime() - now;
-        return timeRemaining < REFRESH_THRESHOLD_MILLIS;
+    //Helpers (para no abrumar el doFilterInternal)
+    private void authenticateUser(HttpServletRequest request, String email) {
+        final UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+        if (userDetails != null) {
+            final UsernamePasswordAuthenticationToken authentication =
+                    new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+            authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+        }
     }
 }
