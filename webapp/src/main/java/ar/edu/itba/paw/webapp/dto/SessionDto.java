@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
 
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.webapp.utils.UriUtils;
@@ -26,6 +27,10 @@ public class SessionDto {
 
     public SessionDto() {
 
+    }
+
+    public static Function<Session, SessionDto> mapper(final UriInfo uriInfo) {
+        return session -> fromSession(session, uriInfo);
     }
 
     public static SessionDto fromSession(Session session, UriInfo uriInfo) {

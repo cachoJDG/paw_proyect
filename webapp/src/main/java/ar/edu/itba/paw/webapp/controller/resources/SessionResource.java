@@ -17,8 +17,12 @@ import java.util.stream.Collectors;
 @Component
 public class SessionResource {
 
+    private final SessionService sessionService;
+
     @Autowired
-    private SessionService sessionService;
+    public SessionResource(SessionService sessionService) {
+        this.sessionService = sessionService;
+    }
 
     @Context
     private UriInfo uriInfo;
@@ -67,7 +71,7 @@ public class SessionResource {
 
         // Mapeamos de Entidad -> DTO con HATEOAS
         final List<SessionDto> dtos = sessions.stream()
-                .map(s -> SessionDto.fromSession(s, uriInfo))
+                .map(SessionDto.mapper(uriInfo))
                 .collect(Collectors.toList());
 
         GenericEntity<List<SessionDto>> entity = new GenericEntity<>(dtos) {
