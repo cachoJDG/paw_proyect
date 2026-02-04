@@ -371,7 +371,7 @@ public class SessionDaoJpa implements SessionDao {
 
         if (location != null && !location.isEmpty()) {
             where.add("s.location = :loc");
-            params.put("loc", Location.fromDisplayName(location).getDisplayName());
+            params.put("loc", location);
         }
         if (groupName != null) {
             where.add("LOWER(s.groupName) LIKE :gn");
