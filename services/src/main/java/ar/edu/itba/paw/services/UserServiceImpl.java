@@ -6,6 +6,7 @@ import ar.edu.itba.paw.interfaces.exceptions.InvalidEmailException;
 import ar.edu.itba.paw.interfaces.exceptions.InvalidRequestId;
 import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
+import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.profile.ProfileStats;
 import ar.edu.itba.paw.models.VerifyRequestModel;
@@ -73,6 +74,12 @@ public class UserServiceImpl implements UserService {
         UUID requestIdUUID = requestId.get().getRequestId();
 
         sendVerificationEmail(username, requestIdUUID, locale);
+    }
+
+    //TODO proper params
+    @Override
+    public PaginatedResult<User> findUsers() {
+        return userDao.findUsers(0, 20);
     }
 
     private void sendVerificationEmail(String email, UUID requestId, Locale locale) {

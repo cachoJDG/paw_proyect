@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
+import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.VerifyRequestModel;
@@ -12,16 +13,48 @@ import org.springframework.stereotype.Repository;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Repository
 public class UserDaoJpa implements UserDao {
 
     @PersistenceContext
     private EntityManager em;
+
+    @Override
+    public PaginatedResult<User> findUsers(int page, int pageSize) {
+        PaginatedResult<User> result;
+
+        int currentPage = Math.max(page, 1);
+        int offset      = (currentPage - 1) * pageSize;
+
+        // 1) Construir SQL nativo para obtener sólo los IDs paginados
+        StringBuilder idSql = new StringBuilder(
+                "SELECT select * from user_accounts ");
+
+        List<Object> params = new ArrayList<>();
+        //TODO params
+
+        idSql.append("LIMIT ? OFFSET ?");
+        params.add(pageSize);
+        params.add(offset);
+
+        Query idQuery = em.createNativeQuery(idSql.toString());
+        for (int i = 0; i < params.size(); i++) {
+            idQuery.setParameter(i + 1, params.get(i));
+        }
+
+        @SuppressWarnings("unchecked")
+        List<Object[]> rawResults = idQuery.getResultList();
+
+
+
+        //TODO add COUNT query
+        return null;
+//        if (rawResults.isEmpty()) {
+//            return new PaginatedResult<>(Collections.emptyList(),1,pageSize)
+//        }
+    }
 
     @Override
     public Optional<User> create(String mail, String password, String language,
