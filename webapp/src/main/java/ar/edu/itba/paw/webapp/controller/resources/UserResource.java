@@ -1,0 +1,61 @@
+package ar.edu.itba.paw.webapp.controller.resources;
+
+
+import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.models.PaginatedResult;
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.dto.SessionDto;
+import ar.edu.itba.paw.webapp.dto.UserDto;
+import ar.edu.itba.paw.webapp.utils.MIMETypes;
+import ar.edu.itba.paw.webapp.utils.PaginationUtils;
+import ar.edu.itba.paw.webapp.utils.UriUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import javax.ws.rs.GET;
+import javax.ws.rs.Path;
+import javax.ws.rs.Produces;
+import javax.ws.rs.core.Context;
+import javax.ws.rs.core.GenericEntity;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.UriInfo;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Path(UriUtils.USERS)
+@Component
+public class UserResource {
+
+    private final UserService userService;
+
+    @Autowired
+    public UserResource(UserService userService) {
+        this.userService = userService;
+    }
+
+    @Context
+    private UriInfo uriInfo;
+
+    @GET
+    @Produces(value = {MIMETypes.USER_TYPE})
+    public Response getUsers(){
+        final PaginatedResult<User> users = userService.findUsers();
+        if(users.results().isEmpty()){
+            return Response.noContent().build();
+        }
+        final List<UserDto> dtos = users.results().stream()
+                .map(UserDto.mapper(uriInfo))
+                .toList();
+        GenericEntity<List<UserDto>> entity = new GenericEntity<>(dtos) {
+        };
+        Response.ResponseBuilder builder = Response.ok(entity);
+        PaginationUtils.addPagingLinks(builder, users.currentPage(), users.totalPages(), uriInfo);
+        return builder.build();
+
+
+    }
+
+
+
+
+}

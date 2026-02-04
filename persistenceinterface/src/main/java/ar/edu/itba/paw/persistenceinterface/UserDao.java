@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.persistenceinterface;
 
+import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.profile.ProfileStats;
@@ -11,6 +12,8 @@ import java.util.Set;
 import java.util.UUID;
 
 public interface UserDao {
+
+    PaginatedResult<User> findUsers(int page, int pageSize);
 
     Optional<User> create(final String username, final String password, String language, String firstName, String lastName);
 

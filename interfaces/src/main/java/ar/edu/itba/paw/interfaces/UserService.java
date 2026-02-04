@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.interfaces;
 
+import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.profile.ProfileStats;
 
@@ -11,6 +12,8 @@ import java.util.UUID;
 
 public interface UserService {
     void createUser(String username, String password, String firstName, String lastName);
+
+    PaginatedResult<User> findUsers();
 
     User verifyUser(UUID requestId);
 
