@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.config;
 
 import ar.edu.itba.paw.webapp.auth.filters.JwtTokenFilter;
 import ar.edu.itba.paw.webapp.auth.filters.BasicAuthFilter;
+import ar.edu.itba.paw.webapp.auth.handlers.RestAccessDeniedHandler;
 import ar.edu.itba.paw.webapp.auth.handlers.RestAuthenticationEntryPoint;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -46,6 +47,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     private RestAuthenticationEntryPoint restAuthenticationEntryPoint;
 
     @Autowired
+    private RestAccessDeniedHandler restAccessDeniedHandler;
+
+    @Autowired
     public WebAuthConfig(UserDetailsService userDetailsService,
             PasswordEncoder passwordEncoder)
     {
@@ -67,9 +71,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .and()
                 .exceptionHandling()
                 .authenticationEntryPoint(restAuthenticationEntryPoint)
-                .accessDeniedHandler((request, response, ex) -> {
-                    response.sendError(HttpServletResponse.SC_FORBIDDEN, ex.getMessage());
-                })
+                .accessDeniedHandler(restAccessDeniedHandler)
                 .and()
                 .authorizeRequests()
 
