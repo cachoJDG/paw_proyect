@@ -15,6 +15,7 @@ import ar.edu.itba.paw.webapp.utils.UriUtils;
 
 public class SessionDto {
     private Long id;
+    private String groupName;
     private String description;
     private String location;
     private String sport;      // String para desacoplar del Enum interno
@@ -42,6 +43,7 @@ public class SessionDto {
         dto.sport = (session.getSport() != null) ? session.getSport().name() : null;
         dto.maxPlayers = session.getMaxPlayers();
         dto.isPrivate = session.getIsPrivate();
+        dto.groupName = session.getGroupName();
 
         dto.currentPlayers = session.getParticipants().size(); //TODO revisar si esto no manda muchas queries por atrás
 
@@ -125,6 +127,14 @@ public class SessionDto {
 
     public void setPrivate(boolean isPrivate) {
         this.isPrivate = isPrivate;
+    }
+
+    public String getGroupName() {
+        return groupName;
+    }
+
+    public void setGroupName(String groupName) {
+        this.groupName = groupName;
     }
 
     public Map<String, URI> getLinks() {
