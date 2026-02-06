@@ -13,10 +13,13 @@ import java.util.UUID;
 
 public interface SessionService {
 
-     Session createSession(
-            UUID creator_ID, String description,
-            String location, Sports sport, Integer max_players, String groupName, boolean isPrivate
-    );
+    Session createSession(UUID creator_ID,
+                          String description,
+                          String location,
+                          Sports sport,
+                          Integer max_players,
+                          String groupName,
+                          boolean isPrivate);
 
     Session findSessionById(long id);
 
@@ -33,9 +36,21 @@ public interface SessionService {
 
     boolean isUserJoinedInSession(UUID userId, long sessionId);
 
-    Map<Session, List<User>> getJoinedSessionsByAUserWithCurrentUserFriends(String location, String groupName, String startDate, String endDate, UUID aUserId,
-                                                                            UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport, int page,
-                                                                            int pageSize);
+    Map<Session, List<User>> getJoinedSessionsByAUserWithCurrentUserFriends(
+            String location,
+            String groupName,
+            String startDate,
+            String endDate,
+            UUID aUserId,
+            UUID loggedUserId,
+            boolean joinedGroup,
+            boolean myGroup,
+            boolean isPrivate,
+            boolean withFriends,
+            Sports sport,
+            int page,
+            int pageSize
+    );
 
     List<Long> getUserSessionsIDs(UUID userId);
 
@@ -50,16 +65,66 @@ public interface SessionService {
 
     List<SessionStats> getSessionStats(long sessionId);
 
-     List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId);
+    List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId);
 
-    List<Session> getFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup,boolean isPrivate,boolean withFriends,Sports sport, int page, int pageSize);
+    //Todo eliminar cuando se implemente el endpoint de sessions con paginacion
+    List<Session> getFilteredSessions(
+            String location,
+            String groupName,
+            String startDate,
+            String endDate,
+            UUID loggedUserId,
+            boolean joinedGroup,
+            boolean myGroup,
+            boolean isPrivate,
+            boolean withFriends,
+            Sports sport,
+            int page,
+            int pageSize
+    );
+
+    PaginatedResult<Session> getFilteredSessionsWithPage(
+            String location,
+            String groupName,
+            String startDate,
+            String endDate,
+            UUID loggedUserId,
+            boolean joinedGroup,
+            boolean myGroup,
+            boolean isPrivate,
+            boolean withFriends,
+            Sports sport,
+            int page,
+            int pageSize
+    );
 
 
-    Map<Session,List<User>> getFilteredSessionsWithFriends(String location, String groupName, String startDate, String endDate,
-                                                           UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport, int page,
-                                                           int pageSize);
+    Map<Session, List<User>> getFilteredSessionsWithFriends(
+            String location,
+            String groupName,
+            String startDate,
+            String endDate,
+            UUID loggedUserId,
+            boolean joinedGroup,
+            boolean myGroup,
+            boolean isPrivate,
+            boolean withFriends,
+            Sports sport,
+            int page,
+            int pageSize
+    );
 
-    long countFilteredSessions(String location, String groupName, String startDate, String endDate, UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, Sports sport, boolean withFriends);
+    long countFilteredSessions(
+            String location,
+            String groupName,
+            String startDate,
+            String endDate,
+            UUID loggedUserId,
+            boolean joinedGroup,
+            boolean myGroup,
+            boolean isPrivate,
+            Sports sport,
+            boolean withFriends);
 
     void deleteSession(long sessionId);
 

@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.Location;
+import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.session.*;
@@ -173,111 +174,71 @@ public class SessionDaoJpa implements SessionDao {
         };
     }
 
-    // Todo Preguntar si la paginacion con filtros seria algo asi
     @Override
-    public List<Session> getFilteredSessions(String location,
-            String groupName,
-            String startDate,
-            String endDate,
-            UUID loggedUserId,
-            boolean joinedGroup,
-            boolean myGroup,
-            boolean isPrivate,
-            boolean withFriends,
-            Sports sport,
-            int page,
-            int pageSize) {
-
-        String sportS = sport != null ? sport.name() : null;
+    public PaginatedResult<Session> getFilteredSessionsWithPage(
+            String location, String groupName, String startDate, String endDate,
+            UUID loggedUserId, boolean joinedGroup, boolean myGroup,
+            boolean isPrivate, boolean withFriends, Sports sport,
+            int page, int pageSize) {
 
         int currentPage = Math.max(page, 1);
-        int offset      = (currentPage - 1) * pageSize;
+        String sportName = sport != null ? sport.name() : null;
 
-        // 1) Construir SQL nativo para obtener sólo los IDs paginados
-        StringBuilder idSql = new StringBuilder(
-                "SELECT DISTINCT ss.s_id, ss.group_name " +
-                        "FROM sport_session ss ");
-        if (startDate != null || endDate != null) {
-            idSql.append("LEFT JOIN event_sport es ON ss.s_id = es.s_id ");
-        }
-        if (joinedGroup) {
-            idSql.append("JOIN users_per_session ups ON ss.s_id = ups.s_id ");
-        }
-        if (withFriends && loggedUserId != null) {
-            idSql.append("JOIN users_per_session ups_friends ON ss.s_id = ups_friends.s_id ");
-            idSql.append("JOIN friendships f ON ups_friends.u_id = f.friend_id AND f.user_id = ? ");
-        }
-        idSql.append("WHERE 1=1 ");
-        List<Object> params = new ArrayList<>();
+        //Armo la parte común de JOINs, WHERE y parámetros para ambas queries (count e ids paginados)
+        QueryParts queryParts = buildWhereClause(location, groupName, startDate, endDate,
+                loggedUserId, joinedGroup, myGroup, isPrivate, withFriends, sportName);
 
-        // Añadir el parámetro para el filtro de amigos si está activado
-        if (withFriends && loggedUserId != null) {
-            params.add(loggedUserId);
-        }
-        if (location != null && !location.isEmpty()) {
-            idSql.append("AND ss.location = ? ");
-            params.add(location);
-        }
-        if (groupName != null && !groupName.isEmpty()) {
-            String esc = groupName.replace("\\", "\\\\")
-                    .replace("%", "\\%")
-                    .replace("_", "\\_");
-            idSql.append("AND LOWER(ss.group_name) LIKE LOWER(?) ");
-            params.add("%" + esc + "%");
-        }
-        if (startDate != null && !startDate.trim().isEmpty()) {
-            idSql.append("AND CAST(es.scheduled_at AS date) >= CAST(? AS date) ");
-            params.add(startDate.trim());
-        }
-        if (endDate != null && !endDate.trim().isEmpty()) {
-            idSql.append("AND CAST(es.scheduled_at AS date) <= CAST(? AS date) ");
-            params.add(endDate.trim());
-        }
-        if (sportS != null && !sportS.isEmpty()) {
-            idSql.append("AND ss.sport = ? ");
-            params.add(sportS);
-        }
-        if (loggedUserId != null) {
-            if (myGroup) {
-                idSql.append("AND ss.creator_id = ? ");
-                params.add(loggedUserId);
-            }
-            if (joinedGroup) {
-                idSql.append("AND ups.u_id = ? ");
-                params.add(loggedUserId);
-            }
-        }
-        if (isPrivate) {
-            idSql.append("AND ss.is_private = ? ");
-            params.add(true);
-        }
-        idSql.append("ORDER BY ss.group_name ASC ");
-        idSql.append("LIMIT ? OFFSET ?");
-        params.add(pageSize);
-        params.add(offset);
+        // ---------------------------------------------------------
+        // Contar el total de resultados filtrados (sin paginar)
+        // ---------------------------------------------------------
+        String countSql = "SELECT COUNT(DISTINCT ss.s_id) FROM sport_session ss " +
+                queryParts.joins + queryParts.where;
 
-        Query idQuery = em.createNativeQuery(idSql.toString());
-        for (int i = 0; i < params.size(); i++) {
-            idQuery.setParameter(i + 1, params.get(i));
+        Query countQuery = em.createNativeQuery(countSql);
+        applyParameters(countQuery, queryParts.parameters);
+
+        long totalCount = ((Number) countQuery.getSingleResult()).longValue();
+
+        int totalPages = (int) Math.ceil((double) totalCount / pageSize);
+
+        if (totalCount == 0) {
+            return new PaginatedResult<>(Collections.emptyList(), 0, pageSize, currentPage, 1); // Asumiendo firstPage=1
         }
 
-        @SuppressWarnings("unchecked")
+        // ---------------------------------------------------------
+        // Obtener los IDs paginados con los mismos filtros (en la página solicitada)
+        // ---------------------------------------------------------
+        int offset = (currentPage - 1) * pageSize;
+
+        String idsSql = "SELECT DISTINCT ss.s_id, ss.group_name FROM sport_session ss " +
+                queryParts.joins  + queryParts.where +
+                " ORDER BY ss.group_name ASC LIMIT ? OFFSET ?";
+
+        Query idQuery = em.createNativeQuery(idsSql);
+        applyParameters(idQuery, queryParts.parameters);
+
+        //Todo definamos un pageSize maximo para evitar que alguien pida un numero gigante y reviente la consulta,
+        // o al menos que no permita un pageSize negativo
+        idQuery.setParameter(queryParts.parameters.size() + 1, pageSize);
+        idQuery.setParameter(queryParts.parameters.size() + 2, offset);
+
         List<Object[]> rawResults = idQuery.getResultList();
-        if (rawResults.isEmpty()) {
-            return Collections.emptyList();
-        }
 
-        // 2) Extract session IDs (first column) from results
+        // Mapeamos a lista de IDs
         List<Long> ids = rawResults.stream()
                 .map(row -> ((Number) row[0]).longValue())
                 .collect(Collectors.toList());
 
-        TypedQuery<Session> sessionQ = em.createQuery(
-                "FROM Session s WHERE s.sId IN :ids ORDER BY s.groupName", Session.class);
-        sessionQ.setParameter("ids", ids);
-        List<Session> sessions = sessionQ.getResultList();
+        // Esto evita el problema N+1
+        List<Session> sessions = Collections.emptyList();
+        if (!ids.isEmpty()) {
+            TypedQuery<Session> sessionQ = em.createQuery(
+                    "FROM Session s WHERE s.sId IN :ids ORDER BY s.groupName", Session.class);
+            sessionQ.setParameter("ids", ids);
+            sessions = sessionQ.getResultList();
+        }
 
-        return sessions;
+        return new PaginatedResult<>(sessions, totalPages, pageSize, currentPage, 1);
     }
 
     @Override
@@ -398,6 +359,206 @@ public class SessionDaoJpa implements SessionDao {
         TypedQuery<Long> q = em.createQuery(jpql.toString(), Long.class);
         params.forEach(q::setParameter);
         return q.getSingleResult().intValue();
+    }
+
+    // Todo Preguntar si la paginacion con filtros seria algo asi
+    @Override
+    public List<Session> getFilteredSessions(String location,
+                                             String groupName,
+                                             String startDate,
+                                             String endDate,
+                                             UUID loggedUserId,
+                                             boolean joinedGroup,
+                                             boolean myGroup,
+                                             boolean isPrivate,
+                                             boolean withFriends,
+                                             Sports sport,
+                                             int page,
+                                             int pageSize) {
+
+        String sportS = sport != null ? sport.name() : null;
+
+        int currentPage = Math.max(page, 1);
+        int offset      = (currentPage - 1) * pageSize;
+
+        // 1) Construir SQL nativo para obtener sólo los IDs paginados
+        StringBuilder idSql = new StringBuilder(
+                "SELECT DISTINCT ss.s_id, ss.group_name " +
+                        "FROM sport_session ss ");
+        if (startDate != null || endDate != null) {
+            idSql.append("LEFT JOIN event_sport es ON ss.s_id = es.s_id ");
+        }
+        if (joinedGroup) {
+            idSql.append("JOIN users_per_session ups ON ss.s_id = ups.s_id ");
+        }
+        if (withFriends && loggedUserId != null) {
+            idSql.append("JOIN users_per_session ups_friends ON ss.s_id = ups_friends.s_id ");
+            idSql.append("JOIN friendships f ON ups_friends.u_id = f.friend_id AND f.user_id = ? ");
+        }
+        idSql.append("WHERE 1=1 ");
+        List<Object> params = new ArrayList<>();
+
+        // Añadir el parámetro para el filtro de amigos si está activado
+        if (withFriends && loggedUserId != null) {
+            params.add(loggedUserId);
+        }
+        if (location != null && !location.isEmpty()) {
+            idSql.append("AND ss.location = ? ");
+            params.add(location);
+        }
+        if (groupName != null && !groupName.isEmpty()) {
+            String esc = groupName.replace("\\", "\\\\")
+                    .replace("%", "\\%")
+                    .replace("_", "\\_");
+            idSql.append("AND LOWER(ss.group_name) LIKE LOWER(?) ");
+            params.add("%" + esc + "%");
+        }
+        if (startDate != null && !startDate.trim().isEmpty()) {
+            idSql.append("AND CAST(es.scheduled_at AS date) >= CAST(? AS date) ");
+            params.add(startDate.trim());
+        }
+        if (endDate != null && !endDate.trim().isEmpty()) {
+            idSql.append("AND CAST(es.scheduled_at AS date) <= CAST(? AS date) ");
+            params.add(endDate.trim());
+        }
+        if (sportS != null && !sportS.isEmpty()) {
+            idSql.append("AND ss.sport = ? ");
+            params.add(sportS);
+        }
+        if (loggedUserId != null) {
+            if (myGroup) {
+                idSql.append("AND ss.creator_id = ? ");
+                params.add(loggedUserId);
+            }
+            if (joinedGroup) {
+                idSql.append("AND ups.u_id = ? ");
+                params.add(loggedUserId);
+            }
+        }
+        if (isPrivate) {
+            idSql.append("AND ss.is_private = ? ");
+            params.add(true);
+        }
+        idSql.append("ORDER BY ss.group_name ASC ");
+        idSql.append("LIMIT ? OFFSET ?");
+        params.add(pageSize);
+        params.add(offset);
+
+        Query idQuery = em.createNativeQuery(idSql.toString());
+        for (int i = 0; i < params.size(); i++) {
+            idQuery.setParameter(i + 1, params.get(i));
+        }
+
+        @SuppressWarnings("unchecked")
+        List<Object[]> rawResults = idQuery.getResultList();
+        if (rawResults.isEmpty()) {
+            return Collections.emptyList();
+        }
+
+        // 2) Extract session IDs (first column) from results
+        List<Long> ids = rawResults.stream()
+                .map(row -> ((Number) row[0]).longValue())
+                .collect(Collectors.toList());
+
+        TypedQuery<Session> sessionQ = em.createQuery(
+                "FROM Session s WHERE s.sId IN :ids ORDER BY s.groupName", Session.class);
+        sessionQ.setParameter("ids", ids);
+        List<Session> sessions = sessionQ.getResultList();
+
+        return sessions;
+    }
+
+
+
+
+    private void applyParameters(Query query, List<Object> params) {
+        for (int i = 0; i < params.size(); i++) {
+            query.setParameter(i + 1, params.get(i));
+        }
+    }
+
+    //Helper para construir la parte de JOINs, WHERE y parámetros de las queries de filtrado (tanto para contar como para traer paginado)
+    // TODO: Podría verse de usar algo similar en otros métodos que necesiten filtros similares
+
+    private static class QueryParts {
+        String joins;
+        String where;
+        List<Object> parameters;
+
+        public QueryParts(String joins, String where, List<Object> parameters) {
+            this.joins = joins;
+            this.where = where;
+            this.parameters = parameters;
+        }
+    }
+
+    private QueryParts buildWhereClause(String location,
+            String groupName,
+            String startDate,
+            String endDate,
+            UUID loggedUserId,
+            boolean joinedGroup,
+            boolean myGroup,
+            boolean isPrivate,
+            boolean withFriends,
+            String sport) {
+
+        StringBuilder joins = new StringBuilder();
+        StringBuilder where = new StringBuilder("WHERE 1=1 ");
+        List<Object> params = new ArrayList<>();
+
+        //Armo los JOINs necesarios según los filtros
+        if (startDate != null || endDate != null) {
+            joins.append("LEFT JOIN event_sport es ON ss.s_id = es.s_id ");
+        }
+        if (joinedGroup && loggedUserId != null) {
+            joins.append("JOIN users_per_session ups ON ss.s_id = ups.s_id ");
+        }
+        if (withFriends && loggedUserId != null) {
+            joins.append("JOIN users_per_session ups_friends ON ss.s_id = ups_friends.s_id ");
+            joins.append("JOIN friendships f ON ups_friends.u_id = f.friend_id AND f.user_id = ? ");
+            params.add(loggedUserId);
+        }
+
+        // Armo el WHERE según los filtros
+        if (location != null && !location.isEmpty()) {
+            where.append("AND ss.location = ? ");
+            params.add(location);
+        }
+        if (groupName != null && !groupName.isEmpty()) {
+            String esc = groupName.replace("\\", "\\\\")
+                    .replace("%", "\\%")
+                    .replace("_", "\\_");
+            where.append("AND LOWER(ss.group_name) LIKE LOWER(?) ");
+            params.add("%" + esc + "%");
+        }
+        if (startDate != null && !startDate.trim().isEmpty()) {
+            where.append("AND CAST(es.scheduled_at AS date) >= CAST(? AS date) ");
+            params.add(startDate.trim());
+        }
+        if (endDate != null && !endDate.trim().isEmpty()) {
+            where.append("AND CAST(es.scheduled_at AS date) <= CAST(? AS date) ");
+            params.add(endDate.trim());
+        }
+        if (sport != null) {
+            where.append("AND ss.sport = ? ");
+            params.add(sport);
+        }
+        if (loggedUserId != null) {
+            if (myGroup) {
+                where.append("AND ss.creator_id = ? ");
+                params.add(loggedUserId);
+            }
+            if (joinedGroup) {
+                where.append("AND ups.u_id = ? ");
+                params.add(loggedUserId);
+            }
+        }
+        if (isPrivate) {
+            where.append("AND ss.is_private = ? ");
+            params.add(true);
+        }
+        return new QueryParts(joins.toString(), where.toString(), params);
     }
 
 }
