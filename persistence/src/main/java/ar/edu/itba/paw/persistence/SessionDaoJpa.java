@@ -16,6 +16,8 @@ import javax.persistence.TypedQuery;
 import javax.persistence.Query;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -507,6 +509,9 @@ public class SessionDaoJpa implements SessionDao {
         StringBuilder where = new StringBuilder("WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
 
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("uuuu-MM-dd")
+                .withResolverStyle(ResolverStyle.STRICT);
+
         //Armo los JOINs necesarios según los filtros
         if (startDate != null || endDate != null) {
             joins.append("LEFT JOIN event_sport es ON ss.s_id = es.s_id ");
@@ -533,12 +538,14 @@ public class SessionDaoJpa implements SessionDao {
             params.add("%" + esc + "%");
         }
         if (startDate != null && !startDate.trim().isEmpty()) {
-            where.append("AND CAST(es.scheduled_at AS date) >= CAST(? AS date) ");
-            params.add(startDate.trim());
+            LocalDate startLocal = LocalDate.parse(startDate.trim(), formatter);
+            where.append("AND CAST(es.scheduled_at AS date) >= ?");
+            params.add(startLocal);
         }
         if (endDate != null && !endDate.trim().isEmpty()) {
-            where.append("AND CAST(es.scheduled_at AS date) <= CAST(? AS date) ");
-            params.add(endDate.trim());
+            LocalDate endLocal = LocalDate.parse(endDate.trim(), formatter);
+            where.append("AND CAST(es.scheduled_at AS date) <= ?");
+            params.add(endLocal);
         }
         if (sport != null) {
             where.append("AND ss.sport = ? ");

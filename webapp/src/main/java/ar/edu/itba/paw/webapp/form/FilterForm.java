@@ -2,6 +2,7 @@ package ar.edu.itba.paw.webapp.form;
 
 import ar.edu.itba.paw.webapp.form.annotations.LocationConstraintForFilterForm;
 import ar.edu.itba.paw.webapp.form.annotations.SportCheckForFilterForm;
+import ar.edu.itba.paw.webapp.form.annotations.ValidDate;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
@@ -18,13 +19,12 @@ public class FilterForm {
     @QueryParam("groupName")
     private String groupName;
 
-    //TODO: Usar LocalDateTime y hacer un validator custom que verifique el formato
     @QueryParam("startDate")
-    @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$", message = "Formato debe ser YYYY-MM-DD")
+    @ValidDate
     private String startDate;
 
     @QueryParam("endDate")
-    @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$")
+    @ValidDate
     private String endDate;
 
     @QueryParam("myGroups")
