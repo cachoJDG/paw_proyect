@@ -7,10 +7,7 @@ import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.dto.SessionDto;
 import ar.edu.itba.paw.webapp.form.FilterForm;
-import ar.edu.itba.paw.webapp.utils.MIMETypes;
-import ar.edu.itba.paw.webapp.utils.PaginationUtils;
-import ar.edu.itba.paw.webapp.utils.UriUtils;
-import ar.edu.itba.paw.webapp.utils.Utils;
+import ar.edu.itba.paw.webapp.utils.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +15,7 @@ import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -41,7 +39,9 @@ public class SessionResource {
 
     @GET
     @Produces(MIMETypes.SESSION_TYPE)
-    public Response getSessions(@Valid @BeanParam FilterForm filterForm) {
+    public Response getSessions(@Valid @BeanParam FilterForm filterForm,
+                                @Context Request request) {
+
         Optional<PawAuthUser> maybeUser = Utils.getOptionalLoggedUser();
         UUID loggedUserId = maybeUser.map(PawAuthUser::getU_id).orElse(null);
 
@@ -64,6 +64,7 @@ public class SessionResource {
         );
 
         if (result.results().isEmpty()) {
+            // No sessions found, return 204 No Content (instead of 200 with an empty list)
             return Response.noContent().build();
         }
 
@@ -71,10 +72,14 @@ public class SessionResource {
                 .map(SessionDto.mapper(uriInfo))
                 .collect(Collectors.toList());
 
-        Response.ResponseBuilder builder = Response.ok(new GenericEntity<List<SessionDto>>(dtos) {
-        });
-        PaginationUtils.addPagingLinks(builder, result.currentPage(), result.totalPages(), uriInfo);
+        int deepHash = Objects.hash(dtos, result.totalCount(), result.totalPages());
+        EntityTag eTag = new EntityTag(Integer.toHexString(deepHash));
 
-        return builder.build();
+        return CacheUtils.buildResponseWithEtag(request, eTag, () -> {
+            Response.ResponseBuilder builder = Response.ok(new GenericEntity<List<SessionDto>>(dtos){});
+            PaginationUtils.addPagingLinks(builder, result.currentPage(), result.totalPages(), uriInfo);
+            builder.header("X-Total-Count", result.totalCount()); // Agregamos el total count en un header personalizado. Puede servir...
+            return builder;
+        });
     }
 }

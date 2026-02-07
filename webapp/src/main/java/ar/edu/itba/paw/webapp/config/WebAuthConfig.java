@@ -173,6 +173,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
         config.setExposedHeaders(Arrays.asList(
                 "X-SportTrack-Access-Token",
                 "X-SportTrack-Refresh-Token",
+                "X-Total-Count",
                 "WWW-Authenticate",
                 "Location",
                 "ETag",

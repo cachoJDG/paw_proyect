@@ -199,12 +199,12 @@ public class SessionDaoJpa implements SessionDao {
         Query countQuery = em.createNativeQuery(countSql);
         applyParameters(countQuery, queryParts.parameters);
 
-        long totalCount = ((Number) countQuery.getSingleResult()).longValue();
+        int totalCount = ((Number) countQuery.getSingleResult()).intValue();
 
         int totalPages = (int) Math.ceil((double) totalCount / pageSize);
 
         if (totalCount == 0) {
-            return new PaginatedResult<>(Collections.emptyList(), 0, pageSize, currentPage, 1); // Asumiendo firstPage=1
+            return new PaginatedResult<>(Collections.emptyList(), 0, totalPages, pageSize, 1);
         }
 
         // ---------------------------------------------------------
@@ -240,7 +240,7 @@ public class SessionDaoJpa implements SessionDao {
             sessions = sessionQ.getResultList();
         }
 
-        return new PaginatedResult<>(sessions, totalPages, pageSize, currentPage, 1);
+        return new PaginatedResult<>(sessions, totalCount, totalPages, pageSize, currentPage);
     }
 
     @Override

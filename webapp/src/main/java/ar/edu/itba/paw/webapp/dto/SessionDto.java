@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 
 import ar.edu.itba.paw.models.Sports;
@@ -23,6 +24,14 @@ public class SessionDto {
     private int currentPlayers;
     private LocalDate dateCreated; // String ISO-8601
     private boolean isPrivate;
+
+    // El creador como link aparte para separarlo de los links de navegación.
+    //TODO: ¿Correcto? Sino no se me ocurría como cachear
+    // ya que este link puede cambiar si se cambia el creador por ejemplo, los otros links no.
+
+    //TODO: Sino por ahí se puede usar un LinkedHashMap para mantener el orden de los links y poner el creator primero, pero no se si es necesario
+    //REVISAR CON LA BANDA.
+    private URI creator;
 
     private Map<String, URI> links = new HashMap<>();
 
@@ -51,13 +60,13 @@ public class SessionDto {
             dto.dateCreated = session.getDateCreated();
         }
 
+        if (session.getCreator() != null) {
+            dto.creator = UriUtils.getUserUri(uriInfo, session.getCreator().getuId());
+        }
+
         dto.links.put("self", UriUtils.getSessionUri(uriInfo, session.getsId()));
         dto.links.put("events", UriUtils.getSessionEventsUri(uriInfo, session.getsId()));
 
-        //todo: ¿Hace falta validar esto?
-        if (session.getCreator() != null) {
-            dto.links.put("creator", UriUtils.getUserUri(uriInfo, session.getCreator().getuId()));
-        }
         dto.links.put("participants", UriUtils.getSessionParticipantsUri(uriInfo, session.getsId()));
         if (session.getSport() != null) {
             dto.links.put("stats", UriUtils.getSportStatsUri(uriInfo, session.getsId(), session.getSport().name()));
@@ -143,5 +152,24 @@ public class SessionDto {
 
     public void setLinks(Map<String, URI> links) {
         this.links = links;
+    }
+
+    public URI getCreator() {
+        return creator;
+    }
+
+    public void setCreator(URI creator) {
+        this.creator = creator;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof SessionDto that)) return false;
+        return maxPlayers == that.maxPlayers && currentPlayers == that.currentPlayers && isPrivate == that.isPrivate && Objects.equals(id, that.id) && Objects.equals(groupName, that.groupName) && Objects.equals(description, that.description) && Objects.equals(location, that.location) && Objects.equals(sport, that.sport) && Objects.equals(dateCreated, that.dateCreated) && Objects.equals(creator, that.creator);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, groupName, description, location, sport, maxPlayers, currentPlayers, dateCreated, isPrivate, creator);
     }
 }
