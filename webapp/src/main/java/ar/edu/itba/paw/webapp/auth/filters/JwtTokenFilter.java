@@ -35,11 +35,6 @@ public class JwtTokenFilter extends OncePerRequestFilter {
     private static final String AUTH_HEADER_TYPE = "Bearer";
     private static final Logger LOGGER = LoggerFactory.getLogger(JwtTokenFilter.class);
 
-
-    // Umbral de renovación: Si al Refresh Token le quedan menos de 5 días, lo rotamos.
-    // (Ajusta esto según la duración total de tu refresh token, ej: si dura 30 días, 5 es razonable).
-    private static final long REFRESH_THRESHOLD_MILLIS = 5L * 24 * 60 * 60 * 1000;
-
     private final JwtTokenUtil jwtTokenUtil;
     private final UserDetailsService userDetailsService;
     private final UserService userService;
@@ -77,7 +72,6 @@ public class JwtTokenFilter extends OncePerRequestFilter {
                     User user = maybeUser.get();
 
                     //Creamos nuevos tokens si o si
-
                     String newAccessToken = jwtTokenUtil.generateAccessToken(user);
                     response.setHeader("X-SportTrack-Access-Token", newAccessToken);
 

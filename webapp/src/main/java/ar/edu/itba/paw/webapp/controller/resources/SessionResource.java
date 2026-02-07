@@ -53,7 +53,7 @@ public class SessionResource {
                 filterForm.getGroupName(),
                 filterForm.getStartDate(),
                 filterForm.getEndDate(),
-                null,
+                loggedUserId,
                 filterForm.getJoinedGroups(),
                 filterForm.getMyGroups(),
                 filterForm.getIsPrivate(),
