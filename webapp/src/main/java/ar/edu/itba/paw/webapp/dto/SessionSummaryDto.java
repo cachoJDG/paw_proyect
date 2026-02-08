@@ -42,7 +42,7 @@ public class SessionSummaryDto {
         dto.isPrivate = session.getIsPrivate();
         dto.groupName = session.getGroupName();
 
-        dto.currentPlayers = session.getParticipants().size(); //TODO revisar si esto no manda muchas queries por atrás
+        dto.currentPlayers = session.getCurrentPlayers(); //TODO revisar si esto no manda muchas queries por atrás
 
         dto.links.put("self", UriUtils.getSessionUri(uriInfo, session.getsId()));
 
