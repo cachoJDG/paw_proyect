@@ -121,10 +121,12 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/session/create", "/session/join/**", "/session/*/stats/**").authenticated()
                 .antMatchers("/session/", "/session").permitAll()
                 .antMatchers("/session/{id:[\\d+]}").permitAll()
-                .antMatchers(HttpMethod.GET, "/api/sessions/").permitAll()
                 .antMatchers("/").permitAll()
 
-                //.antMatchers("/api/ping").permitAll() //TODO quitar esto despues de probar
+                //REST API:
+                .antMatchers(HttpMethod.GET, "/api/sessions").permitAll()
+                .antMatchers(HttpMethod.GET, "/api/sessions/{id}").permitAll()
+                .antMatchers("/api/ping").authenticated() //TODO quitar esto despues de probar
                 .antMatchers("/**").authenticated()
                 .and().headers().cacheControl().disable()
                 .and()

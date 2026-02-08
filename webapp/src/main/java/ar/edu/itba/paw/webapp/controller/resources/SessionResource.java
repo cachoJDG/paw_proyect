@@ -6,6 +6,7 @@ import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.dto.SessionDto;
+import ar.edu.itba.paw.webapp.dto.SessionSummaryDto;
 import ar.edu.itba.paw.webapp.form.FilterForm;
 import ar.edu.itba.paw.webapp.utils.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -68,18 +69,40 @@ public class SessionResource {
             return Response.noContent().build();
         }
 
-        final List<SessionDto> dtos = result.results().stream()
-                .map(SessionDto.mapper(uriInfo))
+        final List<SessionSummaryDto> dtos = result.results().stream()
+                .map(SessionSummaryDto.mapper(uriInfo))
                 .collect(Collectors.toList());
 
         int deepHash = Objects.hash(dtos, result.totalCount(), result.totalPages());
         EntityTag eTag = new EntityTag(Integer.toHexString(deepHash));
 
         return CacheUtils.buildResponseWithEtag(request, eTag, () -> {
-            Response.ResponseBuilder builder = Response.ok(new GenericEntity<List<SessionDto>>(dtos){});
+            Response.ResponseBuilder builder = Response.ok(new GenericEntity<List<SessionSummaryDto>>(dtos) {
+            });
             PaginationUtils.addPagingLinks(builder, result.currentPage(), result.totalPages(), uriInfo);
+            //TODO: no sé si esto es muy estándar o si es mejor mandar el total count en el body o no hace falta ni mandarlo.
             builder.header("X-Total-Count", result.totalCount()); // Agregamos el total count en un header personalizado. Puede servir...
             return builder;
         });
+    }
+
+    @GET
+    @Path("/{id:[\\d]+}")
+    //TODO: No sé si es necesario o puedo usar el mismo tipo que para la lista.
+    @Produces(MIMETypes.SESSION_DETAILS_TYPE)
+    public Response getSessionById(@PathParam("id") long id,
+                                   @Context Request request) {
+        Optional<Session> maybeSession = sessionService.findByIdOptional(id);
+
+        if (maybeSession.isEmpty()) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+
+        Session session = maybeSession.get();
+        SessionDto dto = SessionDto.fromSession(session, uriInfo);
+
+        EntityTag eTag = new EntityTag(Integer.toHexString(Objects.hash(dto)));
+
+        return CacheUtils.buildResponseWithEtag(request, eTag, () -> Response.ok(dto));
     }
 }
