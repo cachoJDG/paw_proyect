@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.webapp.dto;
+package ar.edu.itba.paw.webapp.dto.sessions;
 
 import ar.edu.itba.paw.models.session.Session;
 
@@ -16,7 +16,7 @@ public class SessionSummaryDto {
     private String groupName;
     private String description;
     private String location;
-    private String sport;      // String para desacoplar del Enum interno
+    private String sport; // String para desacoplar del Enum interno
     private int maxPlayers;
     private int currentPlayers;
     private boolean isPrivate;

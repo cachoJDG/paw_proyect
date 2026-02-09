@@ -5,14 +5,17 @@ import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
-import ar.edu.itba.paw.webapp.dto.SessionDto;
-import ar.edu.itba.paw.webapp.dto.SessionSummaryDto;
-import ar.edu.itba.paw.webapp.form.FilterForm;
+import ar.edu.itba.paw.webapp.dto.sessions.SessionDto;
+import ar.edu.itba.paw.webapp.dto.sessions.SessionSummaryDto;
+import ar.edu.itba.paw.webapp.form.SessionCreateForm;
+import ar.edu.itba.paw.webapp.form.rest.CreateSessionForm;
+import ar.edu.itba.paw.webapp.form.rest.FilterForm;
 import ar.edu.itba.paw.webapp.utils.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.util.List;
@@ -88,7 +91,6 @@ public class SessionResource {
 
     @GET
     @Path("/{id:[\\d]+}")
-    //TODO: No sé si es necesario o puedo usar el mismo tipo que para la lista.
     @Produces(MIMETypes.SESSION_DETAILS_TYPE)
     public Response getSessionById(@PathParam("id") long id,
                                    @Context Request request) {
@@ -105,4 +107,28 @@ public class SessionResource {
 
         return CacheUtils.buildResponseWithEtag(request, eTag, () -> Response.ok(dto));
     }
+
+    @POST
+    @Consumes(MIMETypes.SESSION_CREATE_TYPE)
+    @Produces(MIMETypes.SESSION_DETAILS_TYPE)
+    public Response createSession(@Valid @NotNull(message = "{null.body}") SessionCreateForm form) {
+        final PawAuthUser loggedUser = Utils.getOptionalLoggedUser()
+                .orElseThrow(() -> new WebApplicationException(Response.Status.UNAUTHORIZED));
+
+        final Session session = sessionService.createSession(
+                loggedUser.getU_id(),
+                form.getDescription(),
+                form.getLocation(),
+                Sports.valueOf(form.getSport()),
+                form.getMaxPlayers(),
+                form.getGroupName(),
+                form.getIsPrivate()
+        );
+        final SessionDto sessionDto = SessionDto.fromSession(session, uriInfo);
+        return Response.created(UriUtils.getSessionUri(uriInfo,session.getsId()))
+                .entity(sessionDto)
+                .build();
+
+    }
+
 }

@@ -17,9 +17,18 @@ public class ConstraintViolationMapper implements ExceptionMapper<ConstraintViol
     public Response toResponse(ConstraintViolationException exception) {
         ValidationErrorDto dto = new ValidationErrorDto();
 
+        // Las violations llegan con algo de la pinta "createSessionForm.location"
+        // así que se extrae el último segmento para mostrar solo "location" en el error
         for (ConstraintViolation<?> violation : exception.getConstraintViolations()) {
             String fieldName = getLastFieldName(violation.getPropertyPath());
             String message = violation.getMessage();
+
+            //En caso de cuerpo vacío, el fieldName llega con algo como arg0, que no es útil
+            //Así que le asigno un nombre genérico para el error
+            if (fieldName == null || fieldName.isEmpty() || fieldName.matches("arg\\d+")) {
+                fieldName = "requestBody";
+            }
+
             dto.addError(fieldName, message);
         }
 

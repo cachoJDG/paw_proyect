@@ -126,6 +126,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 //REST API:
                 .antMatchers(HttpMethod.GET, "/api/sessions").permitAll()
                 .antMatchers(HttpMethod.GET, "/api/sessions/{id}").permitAll()
+                .antMatchers(HttpMethod.POST, "/api/sessions").authenticated()
                 .antMatchers("/api/ping").authenticated() //TODO quitar esto despues de probar
                 .antMatchers("/**").authenticated()
                 .and().headers().cacheControl().disable()
