@@ -10,19 +10,19 @@ public class CreateSessionForm {
     @SportCheck
     private String sport;
 
-    @Size(min = 4, max = 100)
+    @Size(min = 4, max = 100, message = "{Size.CreateSessionForm.description}")
     private String description;
 
     @LocationConstraint
     private String location;
 
-    @NotNull
-    @Min(value = 2)
-    @Max(value = 50)
+    @NotNull(message = "{NotNull.CreateSessionForm.maxPlayers}")
+    @Min(value = 2, message = "{Min.CreateSessionForm.maxPlayers}")
+    @Max(value = 50, message = "{Max.CreateSessionForm.maxPlayers}")
     private Integer maxPlayers;
 
-    @NotBlank
-    @Size (max = 50)
+    @NotBlank(message = "{NotBlank.CreateSessionForm.groupName}")
+    @Size (max = 50, message = "{Size.CreateSessionForm.groupName}")
     private String groupName;
 
     private boolean isPrivate;

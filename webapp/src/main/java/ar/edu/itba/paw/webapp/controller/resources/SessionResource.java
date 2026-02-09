@@ -111,7 +111,7 @@ public class SessionResource {
     @POST
     @Consumes(MIMETypes.SESSION_CREATE_TYPE)
     @Produces(MIMETypes.SESSION_DETAILS_TYPE)
-    public Response createSession(@Valid @NotNull(message = "{null.body}") SessionCreateForm form) {
+    public Response createSession(@Valid @NotNull(message = "{null.body}") CreateSessionForm form) {
         final PawAuthUser loggedUser = Utils.getOptionalLoggedUser()
                 .orElseThrow(() -> new WebApplicationException(Response.Status.UNAUTHORIZED));
 
