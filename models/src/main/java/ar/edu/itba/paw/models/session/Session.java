@@ -2,8 +2,7 @@ package ar.edu.itba.paw.models.session;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.event.Events;
-import org.hibernate.annotations.OnDelete;
-import org.hibernate.annotations.OnDeleteAction;
+import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
 import java.time.LocalDate;
@@ -11,7 +10,6 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 
 @Entity
 @Table(name = "sport_session")
@@ -65,6 +63,10 @@ public class Session {
     )
     private Set<User> participants = new HashSet<>();
 
+    //TODO Revisar si esto está bien. La idea es evitar hacer un participants.size().
+    @Formula("(SELECT count(*) FROM users_per_session p WHERE p.s_id = s_id)")
+    private int currentsParticipants;
+
     @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "s_id", nullable = false)
     private Set<SessionInvitation> invitations = new HashSet<>();
@@ -106,6 +108,7 @@ public class Session {
         this.maxPlayers  = maxPlayers;
         this.groupName   = groupName;
         this.isPrivate   = isPrivate;
+        this.currentsParticipants = 0;
     }
 
 
@@ -116,7 +119,7 @@ public class Session {
     public String getLocation()          { return location; }
     public LocalDate getDateCreated(){ return dateCreated; }
     public int getMaxPlayers()           { return maxPlayers; }
-    public int getCurrentPlayers()       { return participants.size(); }
+    public int getCurrentPlayers()       { return currentsParticipants; }
     public Set<User> getParticipants()   { return participants; }
     public String getGroupName()         { return groupName; }
     public boolean getIsPrivate()           { return isPrivate; }

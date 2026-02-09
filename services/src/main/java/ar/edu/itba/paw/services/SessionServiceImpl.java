@@ -34,7 +34,7 @@ public class SessionServiceImpl implements SessionService {
 
     @Autowired
     public SessionServiceImpl(final SessionDao sessionDao, @Lazy final UserService userService, final UserDao userDao,
-            final MailService mailService) {
+                              final MailService mailService) {
         this.sessionDao = sessionDao;
         this.userDao = userDao;
         this.userService = userService;
@@ -55,7 +55,7 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional
     public Session createSession(UUID creatorId, String description, String location, Sports sport, Integer maxPlayers,
-            String groupName, boolean isPrivate) {
+                                 String groupName, boolean isPrivate) {
         return sessionDao
                 .create(creatorId, description, location, sport, maxPlayers, groupName, isPrivate)
                 .orElseThrow();
@@ -195,23 +195,33 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional(readOnly = true)
     public List<Session> getFilteredSessions(String location, String groupName, String startDate, String endDate,
-            UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate,boolean withFriends, Sports sport, int page,
-            int pageSize) {
+                                             UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport, int page,
+                                             int pageSize) {
 
         if (loggedUserId == null) {
             joinedGroup = false;
             myGroup = false;
         }
         return sessionDao.getFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup,
-                myGroup, isPrivate, withFriends,sport, page, pageSize);
+                myGroup, isPrivate, withFriends, sport, page, pageSize);
+    }
+
+    public PaginatedResult<Session> getFilteredSessionsWithPage(String location, String groupName, String startDate, String endDate,
+                                                                UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport, int page,
+                                                                int pageSize) {
+        if (loggedUserId == null) {
+            joinedGroup = false;
+            myGroup = false;
+        }
+        return sessionDao.getFilteredSessionsWithPage(location, groupName, startDate, endDate, loggedUserId, joinedGroup,
+                myGroup, isPrivate, withFriends, sport, page, pageSize);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public Map<Session,List<User>> getFilteredSessionsWithFriends(String location, String groupName, String startDate, String endDate,
-                                                                  UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport, int page,
-                                                                  int pageSize)
-    {
+    public Map<Session, List<User>> getFilteredSessionsWithFriends(String location, String groupName, String startDate, String endDate,
+                                                                   UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport, int page,
+                                                                   int pageSize) {
         List<Session> filteredSessions = getFilteredSessions(location, groupName, startDate, endDate, loggedUserId,
                 joinedGroup, myGroup, isPrivate, withFriends, sport, page, pageSize);
 
@@ -222,6 +232,7 @@ public class SessionServiceImpl implements SessionService {
         }
         return sessionsWithFriends;
     }
+
     @Transactional(readOnly = true)
     @Override
     public Map<Session, List<User>> getJoinedSessionsByAUserWithCurrentUserFriends(String location, String groupName, String startDate, String endDate, UUID aUserId,
@@ -240,7 +251,7 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional(readOnly = true)
     public long countFilteredSessions(String location, String groupName, String startDate, String endDate,
-            UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, Sports sport, boolean withFriends) {
+                                      UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, Sports sport, boolean withFriends) {
         return sessionDao.countFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup,
                 sport, myGroup, isPrivate, withFriends);
     }

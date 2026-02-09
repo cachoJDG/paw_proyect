@@ -48,6 +48,11 @@ public interface SessionDao {
                         int page,
                         int pagesize);
 
+        PaginatedResult<Session> getFilteredSessionsWithPage(String location, String groupName, String startDate, String endDate,
+                        UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport,
+                        int page,
+                        int pagesize);
+
         void deleteSession(long sessionId);
 
         void deleteUserFromSession(UUID userId, long sessionId);

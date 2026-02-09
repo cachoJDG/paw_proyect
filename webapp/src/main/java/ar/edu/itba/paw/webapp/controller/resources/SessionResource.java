@@ -1,14 +1,14 @@
 package ar.edu.itba.paw.webapp.controller.resources;
 
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.dto.SessionDto;
+import ar.edu.itba.paw.webapp.dto.SessionSummaryDto;
 import ar.edu.itba.paw.webapp.form.FilterForm;
-import ar.edu.itba.paw.webapp.utils.PaginationUtils;
-import ar.edu.itba.paw.webapp.utils.UriUtils;
-import ar.edu.itba.paw.webapp.utils.Utils;
+import ar.edu.itba.paw.webapp.utils.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -16,6 +16,7 @@ import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -31,14 +32,6 @@ public class SessionResource {
         this.sessionService = sessionService;
     }
 
-
-
-
-    //TODO: ver que onda con las validaciones de los filtros. Tira 500 si le paso mal una location
-
-
-
-
     @Context
     private UriInfo uriInfo;
 
@@ -46,56 +39,70 @@ public class SessionResource {
     SecurityContext securityContext;
 
     @GET
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response getSessions(@Valid @BeanParam FilterForm filterForm) {
+    @Produces(MIMETypes.SESSION_TYPE)
+    public Response getSessions(@Valid @BeanParam FilterForm filterForm,
+                                @Context Request request) {
+
         Optional<PawAuthUser> maybeUser = Utils.getOptionalLoggedUser();
         UUID loggedUserId = maybeUser.map(PawAuthUser::getU_id).orElse(null);
 
-        Sports sport = filterForm.getSport() != null && !filterForm.getSport().isEmpty() ? Sports.valueOf(filterForm.getSport()) : null;
+        Sports sport = filterForm.getSport() != null && !filterForm.getSport().isEmpty()
+                ? Sports.valueOf(filterForm.getSport()) : null;
 
-        int pageSize = filterForm.getPageSize();
-        int page = filterForm.getPage();
-
-
-        final List<Session> sessions = sessionService.getFilteredSessions(
+        final PaginatedResult<Session> result = sessionService.getFilteredSessionsWithPage(
                 filterForm.getLocation(),
                 filterForm.getGroupName(),
                 filterForm.getStartDate(),
                 filterForm.getEndDate(),
-                null,  // loggedUserId (Anónimo por ahora)
+                loggedUserId,
                 filterForm.getJoinedGroups(),
                 filterForm.getMyGroups(),
                 filterForm.getIsPrivate(),
                 filterForm.getWithFriends(),
                 sport,
-                page,
-                pageSize
+                filterForm.getPage(),
+                filterForm.getPageSize()
         );
 
-        //TODO: Hacer una clase que ya tenga el page info y la lista de dtos para no separar la lógica
-
-        // 4. Contar para paginación (Header Link)
-        long totalCount = sessionService.countFilteredSessions(
-                filterForm.getLocation(), filterForm.getGroupName(), filterForm.getStartDate(), filterForm.getEndDate(),
-                loggedUserId, filterForm.getJoinedGroups(), filterForm.getMyGroups(), filterForm.getIsPrivate(),
-                sport, filterForm.getWithFriends()
-        );
-
-        int totalPages = (int) Math.ceil((double) totalCount / pageSize);
-
-        if (sessions.isEmpty()) {
+        if (result.results().isEmpty()) {
+            // No sessions found, return 204 No Content (instead of 200 with an empty list)
             return Response.noContent().build();
         }
 
-        // Mapeamos de Entidad -> DTO con HATEOAS
-        final List<SessionDto> dtos = sessions.stream()
-                .map(SessionDto.mapper(uriInfo))
+        final List<SessionSummaryDto> dtos = result.results().stream()
+                .map(SessionSummaryDto.mapper(uriInfo))
                 .collect(Collectors.toList());
 
-        Response.ResponseBuilder builder = Response.ok(new GenericEntity<List<SessionDto>>(dtos){});;
+        int deepHash = Objects.hash(dtos, result.totalCount(), result.totalPages());
+        EntityTag eTag = new EntityTag(Integer.toHexString(deepHash));
 
-        PaginationUtils.addPagingLinks(builder, page, totalPages, uriInfo);
-        return builder.build();
+        return CacheUtils.buildResponseWithEtag(request, eTag, () -> {
+            Response.ResponseBuilder builder = Response.ok(new GenericEntity<List<SessionSummaryDto>>(dtos) {
+            });
+            PaginationUtils.addPagingLinks(builder, result.currentPage(), result.totalPages(), uriInfo);
+            //TODO: no sé si esto es muy estándar o si es mejor mandar el total count en el body o no hace falta ni mandarlo.
+            builder.header("X-Total-Count", result.totalCount()); // Agregamos el total count en un header personalizado. Puede servir...
+            return builder;
+        });
+    }
 
+    @GET
+    @Path("/{id:[\\d]+}")
+    //TODO: No sé si es necesario o puedo usar el mismo tipo que para la lista.
+    @Produces(MIMETypes.SESSION_DETAILS_TYPE)
+    public Response getSessionById(@PathParam("id") long id,
+                                   @Context Request request) {
+        Optional<Session> maybeSession = sessionService.findByIdOptional(id);
+
+        if (maybeSession.isEmpty()) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
+
+        Session session = maybeSession.get();
+        SessionDto dto = SessionDto.fromSession(session, uriInfo);
+
+        EntityTag eTag = new EntityTag(Integer.toHexString(Objects.hash(dto)));
+
+        return CacheUtils.buildResponseWithEtag(request, eTag, () -> Response.ok(dto));
     }
 }
