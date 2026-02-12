@@ -261,19 +261,36 @@ public class SessionDaoJpa implements SessionDao {
         }
     }
 
+    //Todo: Esta seguidilla de ifs va acá o en el service?
     @Override
-    public void updateSession(long sessionId,
-            String description,
-            String location,
-            int maxPlayers,
-            String groupName) {
+    public Session updateSession(long sessionId,
+                                 String description,
+                                 String location,
+                                 Integer maxPlayers,
+                                 String groupName) {
+
         Session session = em.find(Session.class, sessionId);
-        if (session != null) {
+
+        if (session == null) {
+            return null;
+        }
+
+        if (description != null) {
             session.setDescription(description);
+        }
+
+        if (location != null) {
             session.setLocation(location);
+        }
+
+        if (maxPlayers != null) {
             session.setMaxPlayers(maxPlayers);
+        }
+
+        if (groupName != null) {
             session.setGroupName(groupName);
         }
+        return session;
     }
 
     @Override

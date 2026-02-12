@@ -62,6 +62,9 @@ public class FilterForm {
     @Min(1)
     private Integer pageJoined;
 
+
+    //Todo: Cuando se termine lo rest de sessions,
+    // sacar el boxed Integer y dejar el int primitivo, y eliminar el método getPageSizeOrDefault
     @QueryParam("pageSize")
     @DefaultValue("18")
     @Min(1) @Max(30)

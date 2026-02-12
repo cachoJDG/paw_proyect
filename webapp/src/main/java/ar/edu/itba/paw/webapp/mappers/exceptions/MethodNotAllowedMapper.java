@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.webapp.mappers;
+package ar.edu.itba.paw.webapp.mappers.exceptions;
 
 import ar.edu.itba.paw.webapp.dto.ErrorDto;
 
