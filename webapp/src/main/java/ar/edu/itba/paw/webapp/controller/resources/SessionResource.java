@@ -100,13 +100,9 @@ public class SessionResource {
     @Produces(MIMETypes.SESSION_DETAILS_TYPE)
     public Response getSessionById(@PathParam("id") long id,
                                    @Context Request request) {
-        Optional<Session> maybeSession = sessionService.findByIdOptional(id);
 
-        if (maybeSession.isEmpty()) {
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
+        Session session = sessionService.findSessionById(id);
 
-        Session session = maybeSession.get();
         SessionDto dto = SessionDto.fromSession(session, uriInfo);
 
         EntityTag eTag = new EntityTag(Integer.toHexString(Objects.hash(dto)));
