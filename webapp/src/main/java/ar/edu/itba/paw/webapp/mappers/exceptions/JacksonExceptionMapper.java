@@ -20,7 +20,6 @@ public class JacksonExceptionMapper implements ExceptionMapper<JsonProcessingExc
     @Override
     public Response toResponse(JsonProcessingException exception) {
         Response.Status status = Response.Status.BAD_REQUEST;
-        System.out.println("CLASE DE LA EXCEPCIÓN: " + exception.getClass().getCanonicalName());
         String message = "El JSON enviado es inválido o tiene errores de formato.";
 
         switch (exception) {

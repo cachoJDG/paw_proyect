@@ -164,4 +164,12 @@ public class SessionResource {
         return Response.ok(dto).build();
     }
 
+    @DELETE
+    @Path("/{id:\\d+}")
+    @PreAuthorize("@accessHelper.isSessionCreator(#id)")
+    public Response deleteSession(@PathParam("id") long id) {
+        sessionService.deleteSession(id);
+        return Response.noContent().build();
+    }
+
 }
