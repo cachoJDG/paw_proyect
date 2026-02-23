@@ -1,18 +1,13 @@
-package ar.edu.itba.paw.webapp.utils;
+package ar.edu.itba.paw.webapp.utils.UriUtils;
 
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.UUID;
 
-public class UriUtils {
-
-    // Constantes de paths
-    public static final String API_PATH = "/api";
+public class SessionUriUtils extends UriUtils {
     public static final String SESSIONS = API_PATH + "/sessions";
-    public static final String USERS = API_PATH + "/users";
-
-    private UriUtils() {
-        throw new AssertionError();
+    private SessionUriUtils() {
+        super();
     }
 
     public static URI getSessionUri(UriInfo uriInfo, long id) {
@@ -38,18 +33,25 @@ public class UriUtils {
                 .build();
     }
 
-    public static URI getUserUri(UriInfo uriInfo, UUID id) {
-        return uriInfo.getBaseUriBuilder()
-                .path(USERS)
-                .path(String.valueOf(id))
-                .build();
-    }
-
     public static URI getSportStatsUri(UriInfo uriInfo, long sessionId, String sportName) {
         return uriInfo.getBaseUriBuilder()
                 .path(SESSIONS)
                 .path(String.valueOf(sessionId))
                 .path(sportName.toLowerCase() + "-stats")
+                .build();
+    }
+
+    public static URI getSessionsByCreatorUri(UriInfo uriInfo, UUID userId) {
+        return uriInfo.getBaseUriBuilder()
+                .path(SESSIONS)
+                .queryParam("createdBy",userId)
+                .build();
+    }
+
+    public static URI getSessionsJoinedByUserUri(UriInfo uriInfo, UUID userId) {
+        return uriInfo.getBaseUriBuilder()
+                .path(SESSIONS)
+                .queryParam("joinedBy",userId)
                 .build();
     }
 }
