@@ -82,17 +82,13 @@ public class SessionResource {
                 .map(SessionSummaryDto.mapper(uriInfo))
                 .collect(Collectors.toList());
 
-        int deepHash = Objects.hash(dtos, result.totalCount(), result.totalPages());
-        EntityTag eTag = new EntityTag(Integer.toHexString(deepHash));
+        Response.ResponseBuilder builder = Response.ok(new GenericEntity<List<SessionSummaryDto>>(dtos) {});
 
-        return CacheUtils.buildResponseWithEtag(request, eTag, () -> {
-            Response.ResponseBuilder builder = Response.ok(new GenericEntity<List<SessionSummaryDto>>(dtos) {
-            });
-            PaginationUtils.addPagingLinks(builder, result.currentPage(), result.totalPages(), uriInfo);
-            //TODO: no sé si esto es muy estándar o si es mejor mandar el total count en el body o no hace falta ni mandarlo.
-            builder.header("X-Total-Count", result.totalCount()); // Agregamos el total count en un header personalizado. Puede servir...
-            return builder;
-        });
+        // Controles HATEOAS y metadatos
+        PaginationUtils.addPagingLinks(builder, result.currentPage(), result.totalPages(), uriInfo);
+        builder.header("X-Total-Count", result.totalCount());
+
+        return builder.build();
     }
 
     @GET
