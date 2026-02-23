@@ -25,7 +25,6 @@ public interface SessionService {
 
     Optional<Session> findByIdOptional(long id);
 
-
     int countParticipants(long sessionId);
 
     SessionDetails findSessionDetailsById(long id);
@@ -130,7 +129,7 @@ public interface SessionService {
 
     void deleteUserFromSession(UUID userId, long sessionId);
 
-    void updateSession(long sessionId, String description, String location, int max_players, String groupName);
+    Session updateSession(long sessionId, String description, String location, Integer max_players, String groupName);
 
     List<User> getFriendsInSession(UUID userId, long sessionId);
 

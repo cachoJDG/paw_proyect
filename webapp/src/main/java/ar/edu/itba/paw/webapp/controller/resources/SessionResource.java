@@ -4,15 +4,22 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.webapp.auth.AccessHelper;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
-import ar.edu.itba.paw.webapp.dto.SessionDto;
-import ar.edu.itba.paw.webapp.dto.SessionSummaryDto;
-import ar.edu.itba.paw.webapp.form.FilterForm;
+import ar.edu.itba.paw.webapp.dto.sessions.SessionDto;
+import ar.edu.itba.paw.webapp.dto.sessions.SessionSummaryDto;
+import ar.edu.itba.paw.webapp.form.EditSessionForm;
+import ar.edu.itba.paw.webapp.form.SessionCreateForm;
+import ar.edu.itba.paw.webapp.form.rest.CreateSessionForm;
+import ar.edu.itba.paw.webapp.form.rest.EditGroupForm;
+import ar.edu.itba.paw.webapp.form.rest.FilterForm;
 import ar.edu.itba.paw.webapp.utils.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.util.List;
@@ -26,10 +33,12 @@ import java.util.stream.Collectors;
 public class SessionResource {
 
     private final SessionService sessionService;
+    private final AccessHelper accessHelper;
 
     @Autowired
-    public SessionResource(SessionService sessionService) {
+    public SessionResource(SessionService sessionService, AccessHelper accessHelper) {
         this.sessionService = sessionService;
+        this.accessHelper = accessHelper;
     }
 
     @Context
@@ -87,22 +96,76 @@ public class SessionResource {
     }
 
     @GET
-    @Path("/{id:[\\d]+}")
-    //TODO: No sé si es necesario o puedo usar el mismo tipo que para la lista.
+    @Path("/{id:\\d+}")
     @Produces(MIMETypes.SESSION_DETAILS_TYPE)
     public Response getSessionById(@PathParam("id") long id,
                                    @Context Request request) {
-        Optional<Session> maybeSession = sessionService.findByIdOptional(id);
 
-        if (maybeSession.isEmpty()) {
-            return Response.status(Response.Status.NOT_FOUND).build();
-        }
+        Session session = sessionService.findSessionById(id);
 
-        Session session = maybeSession.get();
         SessionDto dto = SessionDto.fromSession(session, uriInfo);
 
         EntityTag eTag = new EntityTag(Integer.toHexString(Objects.hash(dto)));
 
         return CacheUtils.buildResponseWithEtag(request, eTag, () -> Response.ok(dto));
     }
+
+    @POST
+    @Consumes(MIMETypes.SESSION_CREATE_TYPE)
+    @Produces(MIMETypes.SESSION_DETAILS_TYPE)
+    public Response createSession(@Valid @NotNull(message = "{null.body}") CreateSessionForm form) {
+        final PawAuthUser loggedUser = Utils.getOptionalLoggedUser()
+                .orElseThrow(() -> new WebApplicationException(Response.Status.UNAUTHORIZED));
+
+        final Session session = sessionService.createSession(
+                loggedUser.getU_id(),
+                form.getDescription(),
+                form.getLocation(),
+                Sports.valueOf(form.getSport()),
+                form.getMaxPlayers(),
+                form.getGroupName(),
+                form.getIsPrivate()
+        );
+        final SessionDto sessionDto = SessionDto.fromSession(session, uriInfo);
+        return Response.created(UriUtils.getSessionUri(uriInfo,session.getsId()))
+                .entity(sessionDto)
+                .build();
+
+    }
+
+    //TODO: Arreglar acces helper que si paso de id letras tira 500
+
+    //TODO: Ver de optimizar si no se modifica nada, por ahí usar el mismo eTag que el GET para evitar recalcularlo,
+    // o directamente devolver vacío si no se modificó nada, o algo así. No es tan grave pero capaz suma un poco de performance.
+    @PATCH
+    @Path("/{id:\\d+}")
+    @PreAuthorize("@accessHelper.isSessionCreator(#id)")
+    @Consumes(MediaType.APPLICATION_JSON) //TODO: Ver si le ponemos un MIMETYPE custom
+    @Produces(MIMETypes.SESSION_DETAILS_TYPE)
+    public Response updateSession(@PathParam("id") long id,
+                                  @Valid EditGroupForm form) {
+
+        //Todo: Ver como handlear cuando tira la excepción
+        final Session session = sessionService.findSessionById(id);
+
+        final Session updatedSession = sessionService.updateSession(
+                id,
+                form.getDescription(),
+                form.getLocation(),
+                form.getMaxPlayers(),
+                form.getGroupName()
+        );
+
+        final SessionDto dto = SessionDto.fromSession(updatedSession, uriInfo);
+        return Response.ok(dto).build();
+    }
+
+    @DELETE
+    @Path("/{id:\\d+}")
+    @PreAuthorize("@accessHelper.isSessionCreator(#id)")
+    public Response deleteSession(@PathParam("id") long id) {
+        sessionService.deleteSession(id);
+        return Response.noContent().build();
+    }
+
 }

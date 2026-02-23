@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.webapp.form;
+package ar.edu.itba.paw.webapp.form.rest;
 
 import ar.edu.itba.paw.webapp.form.annotations.LocationConstraintForFilterForm;
 import ar.edu.itba.paw.webapp.form.annotations.SportCheckForFilterForm;
@@ -6,7 +6,6 @@ import ar.edu.itba.paw.webapp.form.annotations.ValidDate;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
-import javax.validation.constraints.Pattern;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.QueryParam;
 
@@ -63,6 +62,9 @@ public class FilterForm {
     @Min(1)
     private Integer pageJoined;
 
+
+    //Todo: Cuando se termine lo rest de sessions,
+    // sacar el boxed Integer y dejar el int primitivo, y eliminar el método getPageSizeOrDefault
     @QueryParam("pageSize")
     @DefaultValue("18")
     @Min(1) @Max(30)

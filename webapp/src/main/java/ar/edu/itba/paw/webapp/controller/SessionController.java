@@ -5,8 +5,8 @@ import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.exception.InvalidPageException;
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.webapp.form.EditGroupForm;
-import ar.edu.itba.paw.webapp.form.FilterForm;
+import ar.edu.itba.paw.webapp.form.EditSessionForm;
+import ar.edu.itba.paw.webapp.form.rest.FilterForm;
 import ar.edu.itba.paw.webapp.form.SessionCreateForm;
 import ar.edu.itba.paw.webapp.form.user.UserInvitationForm;
 import ar.edu.itba.paw.webapp.utils.Utils;
@@ -291,7 +291,7 @@ public class SessionController {
 
     @RequestMapping(value = "/{sessionId}/edit", method = RequestMethod.GET)
     public ModelAndView editGroup(
-            @ModelAttribute("editGroupForm") final EditGroupForm form,
+            @ModelAttribute("editGroupForm") final EditSessionForm form,
             @PathVariable("sessionId") long sessionId) {
 
         ModelAndView mav = new ModelAndView("session/editGroup");
@@ -314,7 +314,7 @@ public class SessionController {
     @RequestMapping(value = "/{sessionId}/edit", method = RequestMethod.POST)
     public ModelAndView editGroup(
             @PathVariable("sessionId") long sessionId,
-            @Valid @ModelAttribute("editGroupForm") EditGroupForm form,
+            @Valid @ModelAttribute("editGroupForm") EditSessionForm form,
             BindingResult errors) {
 
         if (errors.hasErrors()) {

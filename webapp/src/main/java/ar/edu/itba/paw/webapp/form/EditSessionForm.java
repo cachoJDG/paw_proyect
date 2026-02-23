@@ -6,7 +6,7 @@ import ar.edu.itba.paw.webapp.form.annotations.MaxParticipantsCheck;
 import javax.validation.constraints.*;
 
 @MaxParticipantsCheck
-public class EditGroupForm {
+public class EditSessionForm {
 
     @Size(min = 4, max = 100)
     private String description;

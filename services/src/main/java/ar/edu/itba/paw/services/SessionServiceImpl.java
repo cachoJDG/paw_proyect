@@ -292,11 +292,18 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional
-    public void updateSession(long sessionId, String description, String location, int maxPlayers, String groupName) {
-        if (findByIdOptional(sessionId).isEmpty()) {
+    public Session updateSession(long sessionId, String description, String location, Integer maxPlayers, String groupName) {
+        Optional<Session> sessionOptional = sessionDao.findSessionById(sessionId);
+        if (sessionOptional.isEmpty()) {
             throw new SessionNotFoundException("SESSION NOT FOUND");
         }
-        sessionDao.updateSession(sessionId, description, location, maxPlayers, groupName);
+        if (maxPlayers != null) {
+            if (maxPlayers < sessionOptional.get().getCurrentPlayers()) {
+                //TODO: Hacer custom exception
+                throw new IllegalArgumentException("Max players cannot be less than current players");
+            }
+        }
+        return sessionDao.updateSession(sessionId, description, location, maxPlayers, groupName);
     }
 
     @Override

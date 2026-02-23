@@ -12,6 +12,7 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -32,6 +33,7 @@ import java.util.Collections;
 @EnableWebSecurity
 @ComponentScan("ar.edu.itba.paw.webapp.auth")
 @PropertySource("classpath:application.properties")
+@EnableGlobalMethodSecurity(prePostEnabled = true)
 public class WebAuthConfig extends WebSecurityConfigurerAdapter {
 
     private final UserDetailsService userDetailsService;
@@ -126,6 +128,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 //REST API:
                 .antMatchers(HttpMethod.GET, "/api/sessions").permitAll()
                 .antMatchers(HttpMethod.GET, "/api/sessions/{id}").permitAll()
+                .antMatchers(HttpMethod.POST, "/api/sessions").authenticated()
+                .antMatchers(HttpMethod.PATCH, "/api/sessions/{id}").authenticated()
+                .antMatchers(HttpMethod.DELETE, "/api/sessions/{id}").authenticated()
                 .antMatchers("/api/ping").authenticated() //TODO quitar esto despues de probar
                 .antMatchers("/**").authenticated()
                 .and().headers().cacheControl().disable()
