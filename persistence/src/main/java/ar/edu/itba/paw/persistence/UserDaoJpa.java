@@ -8,12 +8,14 @@ import ar.edu.itba.paw.models.profile.ProfileFootballStats;
 import ar.edu.itba.paw.models.profile.ProfileStats;
 import ar.edu.itba.paw.models.profile.ProfileTennisStats;
 //import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
+import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Repository
 public class UserDaoJpa implements UserDao {
@@ -41,19 +43,39 @@ public class UserDaoJpa implements UserDao {
 
         Query idQuery = em.createNativeQuery(idSql.toString());
         for (int i = 0; i < params.size(); i++) {
-            idQuery.setParameter(i + 1, params.get(i));
+           idQuery.setParameter(i + 1, params.get(i));
         }
+
 
         @SuppressWarnings("unchecked")
         List<Object[]> rawResults = idQuery.getResultList();
 
+        List<Long> ids = rawResults.stream()
+                .map(row -> ((Number) row[0]).longValue())
+                .toList();
+
+        TypedQuery<User> userQ = em.createQuery(
+                "FROM User u WHERE u.uId IN :ids", User.class);
+        userQ.setParameter("ids", ids);
+        List<User> users = userQ.getResultList();
 
 
-        //TODO add COUNT query
-        return null;
-//        if (rawResults.isEmpty()) {
-//            return new PaginatedResult<>(Collections.emptyList(),1,pageSize)
-//        }
+        StringBuilder countQuery = new StringBuilder("SELECT COUNT(*) FROM user_accounts ");
+        params.clear();
+
+        //TODO params for count
+
+        TypedQuery<Long> q = em.createQuery(countQuery.toString(), Long.class);
+        for (int i = 0; i < params.size(); i++) {
+            idQuery.setParameter(i + 1, params.get(i));
+        }
+        int resultsCount = q.getSingleResult().intValue();
+        int totalPages = (int) Math.ceil((double) resultsCount / pageSize);
+
+        if (users.isEmpty()) {
+            return new PaginatedResult<>(Collections.emptyList(),totalPages,pageSize,page,1);
+        }
+        return new PaginatedResult<>(users,totalPages,pageSize,page,1);
     }
 
     @Override

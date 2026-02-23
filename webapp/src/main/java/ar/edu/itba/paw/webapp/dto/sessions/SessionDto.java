@@ -7,7 +7,7 @@ import java.net.URI;
 import java.time.LocalDate;
 import java.util.function.Function;
 
-import ar.edu.itba.paw.webapp.utils.UriUtils;
+import ar.edu.itba.paw.webapp.utils.UriUtils.UriUtils;
 
 public class SessionDto extends SessionSummaryDto {
     private LocalDate dateCreated; // String ISO-8601
