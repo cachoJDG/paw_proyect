@@ -1,6 +1,6 @@
-package ar.edu.itba.paw.webapp.mappers.exceptions;
+package ar.edu.itba.paw.webapp.mappers.exceptions.custom;
 
-import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import ar.edu.itba.paw.webapp.dto.ErrorDto;
 
 import javax.ws.rs.core.MediaType;
@@ -9,10 +9,10 @@ import javax.ws.rs.ext.ExceptionMapper;
 import javax.ws.rs.ext.Provider;
 
 @Provider
-public class SessionNotFoundExceptionMapper implements ExceptionMapper<SessionNotFoundException> {
+public class UserNotFoundExceptionMapper implements ExceptionMapper<UserNotFoundException> {
 
     @Override
-    public Response toResponse(SessionNotFoundException exception) {
+    public Response toResponse(UserNotFoundException exception) {
 
         ErrorDto error = new ErrorDto(exception.getMessage());
 
