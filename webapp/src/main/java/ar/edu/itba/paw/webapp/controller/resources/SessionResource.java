@@ -64,10 +64,10 @@ public class SessionResource {
                 filterForm.getStartDate(),
                 filterForm.getEndDate(),
                 loggedUserId,
-                filterForm.getJoinedGroups(),
-                filterForm.getMyGroups(),
+                filterForm.getJoinedBy(),
+                filterForm.getOwnedBy(),
                 filterForm.getIsPrivate(),
-                filterForm.getWithFriends(),
+                filterForm.getFriendsOf(),
                 sport,
                 filterForm.getPage(),
                 filterForm.getPageSize()

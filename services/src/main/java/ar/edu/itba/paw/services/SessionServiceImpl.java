@@ -56,9 +56,14 @@ public class SessionServiceImpl implements SessionService {
     @Transactional
     public Session createSession(UUID creatorId, String description, String location, Sports sport, Integer maxPlayers,
                                  String groupName, boolean isPrivate) {
-        return sessionDao
+
+        Session createdSession = sessionDao
                 .create(creatorId, description, location, sport, maxPlayers, groupName, isPrivate)
                 .orElseThrow();
+
+        joinSession(creatorId, createdSession.getsId());
+
+        return createdSession;
     }
 
     @Override
@@ -207,14 +212,15 @@ public class SessionServiceImpl implements SessionService {
     }
 
     public PaginatedResult<Session> getFilteredSessionsWithPage(String location, String groupName, String startDate, String endDate,
-                                                                UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport, int page,
+                                                                UUID loggedUserId, UUID joinedBy, UUID ownedBy, boolean isPrivate, UUID friendsOf, Sports sport, int page,
                                                                 int pageSize) {
         if (loggedUserId == null) {
-            joinedGroup = false;
-            myGroup = false;
+            joinedBy = null;
+            ownedBy = null;
+            friendsOf = null;
         }
-        return sessionDao.getFilteredSessionsWithPage(location, groupName, startDate, endDate, loggedUserId, joinedGroup,
-                myGroup, isPrivate, withFriends, sport, page, pageSize);
+        return sessionDao.getFilteredSessionsWithPage(location, groupName, startDate, endDate, loggedUserId, joinedBy,
+                ownedBy, isPrivate, friendsOf, sport, page, pageSize);
     }
 
     @Override

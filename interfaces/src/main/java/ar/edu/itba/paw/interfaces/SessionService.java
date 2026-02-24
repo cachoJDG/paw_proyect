@@ -88,10 +88,10 @@ public interface SessionService {
             String startDate,
             String endDate,
             UUID loggedUserId,
-            boolean joinedGroup,
-            boolean myGroup,
+            UUID joinedBy,
+            UUID ownedBy,
             boolean isPrivate,
-            boolean withFriends,
+            UUID friendsOf,
             Sports sport,
             int page,
             int pageSize
