@@ -8,12 +8,11 @@ import ar.edu.itba.paw.webapp.auth.AccessHelper;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionSummaryDto;
-import ar.edu.itba.paw.webapp.form.EditSessionForm;
-import ar.edu.itba.paw.webapp.form.SessionCreateForm;
 import ar.edu.itba.paw.webapp.form.rest.CreateSessionForm;
 import ar.edu.itba.paw.webapp.form.rest.EditGroupForm;
 import ar.edu.itba.paw.webapp.form.rest.FilterForm;
 import ar.edu.itba.paw.webapp.utils.*;
+import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
@@ -28,7 +27,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-@Path(UriUtils.SESSIONS)
+@Path(SessionUriUtils.SESSIONS)
 @Component
 public class SessionResource {
 
@@ -64,10 +63,10 @@ public class SessionResource {
                 filterForm.getStartDate(),
                 filterForm.getEndDate(),
                 loggedUserId,
-                filterForm.getJoinedGroups(),
-                filterForm.getMyGroups(),
+                filterForm.getJoinedBy(),
+                filterForm.getOwnedBy(),
                 filterForm.getIsPrivate(),
-                filterForm.getWithFriends(),
+                filterForm.getFriendsOf(),
                 sport,
                 filterForm.getPage(),
                 filterForm.getPageSize()
@@ -82,17 +81,13 @@ public class SessionResource {
                 .map(SessionSummaryDto.mapper(uriInfo))
                 .collect(Collectors.toList());
 
-        int deepHash = Objects.hash(dtos, result.totalCount(), result.totalPages());
-        EntityTag eTag = new EntityTag(Integer.toHexString(deepHash));
+        Response.ResponseBuilder builder = Response.ok(new GenericEntity<List<SessionSummaryDto>>(dtos) {});
 
-        return CacheUtils.buildResponseWithEtag(request, eTag, () -> {
-            Response.ResponseBuilder builder = Response.ok(new GenericEntity<List<SessionSummaryDto>>(dtos) {
-            });
-            PaginationUtils.addPagingLinks(builder, result.currentPage(), result.totalPages(), uriInfo);
-            //TODO: no sé si esto es muy estándar o si es mejor mandar el total count en el body o no hace falta ni mandarlo.
-            builder.header("X-Total-Count", result.totalCount()); // Agregamos el total count en un header personalizado. Puede servir...
-            return builder;
-        });
+        // Controles HATEOAS y metadatos
+        PaginationUtils.addPagingLinks(builder, result.currentPage(), result.totalPages(), uriInfo);
+        builder.header("X-Total-Count", result.totalCount());
+
+        return builder.build();
     }
 
     @GET
@@ -127,7 +122,7 @@ public class SessionResource {
                 form.getIsPrivate()
         );
         final SessionDto sessionDto = SessionDto.fromSession(session, uriInfo);
-        return Response.created(UriUtils.getSessionUri(uriInfo,session.getsId()))
+        return Response.created(SessionUriUtils.getSessionUri(uriInfo,session.getsId()))
                 .entity(sessionDto)
                 .build();
 

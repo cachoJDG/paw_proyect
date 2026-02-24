@@ -44,117 +44,117 @@ public class SessionController {
 
     }
 
-    @RequestMapping(method = RequestMethod.GET)
-    public ModelAndView allSessions(@Valid @ModelAttribute("filterForm") final FilterForm filterForm,
-            BindingResult bindingResult) {
-
-        final ModelAndView mav = new ModelAndView("session/allSessions");
-        mav.addObject("filterForm", filterForm);
-
-        int pageNumber = filterForm.getPageOrDefault();
-        int pageSize = filterForm.getPageSizeOrDefault();
-        int pageMy = filterForm.getPageMyOrDefault();
-        int pageJ = filterForm.getPageJoinedOrDefault();
-
-        Integer errorPageNumber = null;
-        if (bindingResult.hasFieldErrors("page")) {
-            errorPageNumber = filterForm.getPage();
-        } else if (bindingResult.hasFieldErrors("pageMy")) {
-            errorPageNumber = filterForm.getPageMy();
-        } else if (bindingResult.hasFieldErrors("pageJoined")) {
-            errorPageNumber = filterForm.getPageJoined();
-        } else if (bindingResult.hasFieldErrors("pageSize")) {
-            throw new InvalidPageException(filterForm.getPageSize());
-        }
-        if (errorPageNumber != null) {
-            throw new InvalidPageException(errorPageNumber);
-        }
-        Sports sport = null;
-        if(!bindingResult.hasFieldErrors("sport")){
-            sport = filterForm.getSport() != null && !filterForm.getSport().isEmpty() ? Sports.valueOf(filterForm.getSport()) : null;
-        }
-        if(bindingResult.hasFieldErrors("location")){
-            filterForm.setLocation(null);
-        }
-
-
-
-
-        String location = filterForm.getLocation();
-        String groupName = filterForm.getGroupName();
-        String startDate = filterForm.getStartDate();
-        String endDate = filterForm.getEndDate();
-        boolean joinedGroups = Boolean.TRUE.equals(filterForm.getJoinedGroups());
-        boolean isMyGroups = Boolean.TRUE.equals(filterForm.getMyGroups());
-        boolean isPrivate = Boolean.TRUE.equals(filterForm.getIsPrivate());
-        boolean withFriends = Boolean.TRUE.equals(filterForm.getWithFriends());
-
-
-        mav.addObject("sessionCreateForm", new SessionCreateForm());
-
-        Optional<PawAuthUser> maybeUser = Utils.getOptionalLoggedUser();
-        if (maybeUser.isPresent()) {
-            UUID uId = maybeUser.get().getU_id();
-            mav.addObject("userSessions", sessionService.getUserSessionsIDs(uId));
-            mav.addObject("pendingRequests", requestsService.getUserPendingSessionsIDs(uId));
-            long totalCount = sessionService.countFilteredSessions(
-                    location, groupName, startDate, endDate,
-                    uId, joinedGroups, isMyGroups, isPrivate, sport, withFriends);
-            int totalPages = (int) Math.ceil((double) totalCount / pageSize);
-
-            mav.addObject("totalPages", totalPages);
-            mav.addObject("pageSize", pageSize);
-
-            Map<Session, List<User>> sessionFriends = sessionService.getFilteredSessionsWithFriends(
-                    location, groupName, startDate, endDate,
-                    uId, joinedGroups, isMyGroups, isPrivate, withFriends, sport,
-                    pageNumber, pageSize);
-            mav.addObject("sessionsWithFriends", sessionFriends);
-            mav.addObject("sessions",sessionFriends.keySet());
-
-            Map<Session, List<User>> mySessionsWithFriends = sessionService.getFilteredSessionsWithFriends(
-                    null, null, null, null, uId, false, true, false,false, null, pageMy, pageSize);
-
-            mav.addObject("myGroups", mySessionsWithFriends.keySet());
-            mav.addObject("myGroupsWithFriends", mySessionsWithFriends);
-            mav.addObject("pageMy", pageMy);
-            mav.addObject("hasNextMy", mySessionsWithFriends.size() >= pageSize);
-
-
-
-            Map<Session, List<User>> joinedSessionsWithFriends = sessionService.getFilteredSessionsWithFriends(null, null, null, null, uId, true, false, false, false,null, pageJ, pageSize);
-
-            mav.addObject("myJoinedGroups", joinedSessionsWithFriends.keySet());
-            mav.addObject("myJoinedGroupsWithFriends", joinedSessionsWithFriends);
-            mav.addObject("pageJoined", pageJ);
-            mav.addObject("hasNextJoined", joinedSessionsWithFriends.size() >= pageSize);
-
-
-
-
-        } else {
-            // Paginacion para anonimos
-            long totalCount = sessionService.countFilteredSessions(
-                    location, groupName, startDate, endDate,
-                    null,false,false, isPrivate, sport, withFriends);
-            int totalPages = (int) Math.ceil((double) totalCount / pageSize);
-
-            mav.addObject("totalPages", totalPages);
-            mav.addObject("pageSize", pageSize);
-            // Lo necesario para anonimos
-            mav.addObject("userSessions", Collections.emptyList());
-            mav.addObject("loggedUser", null);
-            List<Session>sessions = sessionService.getFilteredSessions(
-                    location, groupName, startDate, endDate,
-                    null, false, false, isPrivate, withFriends,sport,
-                    pageNumber, pageSize);
-
-            // Initialize matchesLastMonth for anonymous users
-            mav.addObject("sessions", sessions);
-
-        }
-        return mav;
-    }
+//    @RequestMapping(method = RequestMethod.GET)
+//    public ModelAndView allSessions(@Valid @ModelAttribute("filterForm") final FilterForm filterForm,
+//            BindingResult bindingResult) {
+//
+//        final ModelAndView mav = new ModelAndView("session/allSessions");
+//        mav.addObject("filterForm", filterForm);
+//
+//        int pageNumber = filterForm.getPageOrDefault();
+//        int pageSize = filterForm.getPageSizeOrDefault();
+//        int pageMy = filterForm.getPageMyOrDefault();
+//        int pageJ = filterForm.getPageJoinedOrDefault();
+//
+//        Integer errorPageNumber = null;
+//        if (bindingResult.hasFieldErrors("page")) {
+//            errorPageNumber = filterForm.getPage();
+//        } else if (bindingResult.hasFieldErrors("pageMy")) {
+//            errorPageNumber = filterForm.getPageMy();
+//        } else if (bindingResult.hasFieldErrors("pageJoined")) {
+//            errorPageNumber = filterForm.getPageJoined();
+//        } else if (bindingResult.hasFieldErrors("pageSize")) {
+//            throw new InvalidPageException(filterForm.getPageSize());
+//        }
+//        if (errorPageNumber != null) {
+//            throw new InvalidPageException(errorPageNumber);
+//        }
+//        Sports sport = null;
+//        if(!bindingResult.hasFieldErrors("sport")){
+//            sport = filterForm.getSport() != null && !filterForm.getSport().isEmpty() ? Sports.valueOf(filterForm.getSport()) : null;
+//        }
+//        if(bindingResult.hasFieldErrors("location")){
+//            filterForm.setLocation(null);
+//        }
+//
+//
+//
+//
+//        String location = filterForm.getLocation();
+//        String groupName = filterForm.getGroupName();
+//        String startDate = filterForm.getStartDate();
+//        String endDate = filterForm.getEndDate();
+//        boolean joinedGroups = Boolean.TRUE.equals(filterForm.getJoinedGroups());
+//        boolean isMyGroups = Boolean.TRUE.equals(filterForm.getMyGroups());
+//        boolean isPrivate = Boolean.TRUE.equals(filterForm.getIsPrivate());
+//        boolean withFriends = Boolean.TRUE.equals(filterForm.getWithFriends());
+//
+//
+//        mav.addObject("sessionCreateForm", new SessionCreateForm());
+//
+//        Optional<PawAuthUser> maybeUser = Utils.getOptionalLoggedUser();
+//        if (maybeUser.isPresent()) {
+//            UUID uId = maybeUser.get().getU_id();
+//            mav.addObject("userSessions", sessionService.getUserSessionsIDs(uId));
+//            mav.addObject("pendingRequests", requestsService.getUserPendingSessionsIDs(uId));
+//            long totalCount = sessionService.countFilteredSessions(
+//                    location, groupName, startDate, endDate,
+//                    uId, joinedGroups, isMyGroups, isPrivate, sport, withFriends);
+//            int totalPages = (int) Math.ceil((double) totalCount / pageSize);
+//
+//            mav.addObject("totalPages", totalPages);
+//            mav.addObject("pageSize", pageSize);
+//
+//            Map<Session, List<User>> sessionFriends = sessionService.getFilteredSessionsWithFriends(
+//                    location, groupName, startDate, endDate,
+//                    uId, joinedGroups, isMyGroups, isPrivate, withFriends, sport,
+//                    pageNumber, pageSize);
+//            mav.addObject("sessionsWithFriends", sessionFriends);
+//            mav.addObject("sessions",sessionFriends.keySet());
+//
+//            Map<Session, List<User>> mySessionsWithFriends = sessionService.getFilteredSessionsWithFriends(
+//                    null, null, null, null, uId, false, true, false,false, null, pageMy, pageSize);
+//
+//            mav.addObject("myGroups", mySessionsWithFriends.keySet());
+//            mav.addObject("myGroupsWithFriends", mySessionsWithFriends);
+//            mav.addObject("pageMy", pageMy);
+//            mav.addObject("hasNextMy", mySessionsWithFriends.size() >= pageSize);
+//
+//
+//
+//            Map<Session, List<User>> joinedSessionsWithFriends = sessionService.getFilteredSessionsWithFriends(null, null, null, null, uId, true, false, false, false,null, pageJ, pageSize);
+//
+//            mav.addObject("myJoinedGroups", joinedSessionsWithFriends.keySet());
+//            mav.addObject("myJoinedGroupsWithFriends", joinedSessionsWithFriends);
+//            mav.addObject("pageJoined", pageJ);
+//            mav.addObject("hasNextJoined", joinedSessionsWithFriends.size() >= pageSize);
+//
+//
+//
+//
+//        } else {
+//            // Paginacion para anonimos
+//            long totalCount = sessionService.countFilteredSessions(
+//                    location, groupName, startDate, endDate,
+//                    null,false,false, isPrivate, sport, withFriends);
+//            int totalPages = (int) Math.ceil((double) totalCount / pageSize);
+//
+//            mav.addObject("totalPages", totalPages);
+//            mav.addObject("pageSize", pageSize);
+//            // Lo necesario para anonimos
+//            mav.addObject("userSessions", Collections.emptyList());
+//            mav.addObject("loggedUser", null);
+//            List<Session>sessions = sessionService.getFilteredSessions(
+//                    location, groupName, startDate, endDate,
+//                    null, false, false, isPrivate, withFriends,sport,
+//                    pageNumber, pageSize);
+//
+//            // Initialize matchesLastMonth for anonymous users
+//            mav.addObject("sessions", sessions);
+//
+//        }
+//        return mav;
+//    }
 
     @ModelAttribute("locations")
     public Location[] getLocations() {
@@ -166,31 +166,31 @@ public class SessionController {
         return Sports.values();
     }
 
-    @RequestMapping(value = "/create", method = RequestMethod.POST)
-    public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") SessionCreateForm form,
-            BindingResult errors, RedirectAttributes redirectAttributes
-            ) {
-
-        if (errors.hasErrors()) {
-            FilterForm filterForm = new FilterForm();
-            ModelAndView mav = allSessions(filterForm, errors);
-            mav.addObject("sessionCreateForm", form);
-            mav.addObject("openModal", true);
-            return mav;
-        }
-
-        Session s = sessionService.createSession(
-                Utils.getLoggedUser().getU_id(),
-                form.getDescription(),
-                form.getLocation(),
-                Sports.valueOf(form.getSport()),
-                form.getMaxPlayers(),
-                form.getGroupName(),
-                form.getIsPrivate());
-
-        sessionService.joinSession(Utils.getLoggedUser().getU_id(), s.getsId());
-        return new ModelAndView("redirect:/session/" + s.getsId() + "/events/");
-    }
+//    @RequestMapping(value = "/create", method = RequestMethod.POST)
+//    public ModelAndView create(@Valid @ModelAttribute("sessionCreateForm") SessionCreateForm form,
+//            BindingResult errors, RedirectAttributes redirectAttributes
+//            ) {
+//
+//        if (errors.hasErrors()) {
+//            FilterForm filterForm = new FilterForm();
+//            ModelAndView mav = allSessions(filterForm, errors);
+//            mav.addObject("sessionCreateForm", form);
+//            mav.addObject("openModal", true);
+//            return mav;
+//        }
+//
+//        Session s = sessionService.createSession(
+//                Utils.getLoggedUser().getU_id(),
+//                form.getDescription(),
+//                form.getLocation(),
+//                Sports.valueOf(form.getSport()),
+//                form.getMaxPlayers(),
+//                form.getGroupName(),
+//                form.getIsPrivate());
+//
+//        sessionService.joinSession(Utils.getLoggedUser().getU_id(), s.getsId());
+//        return new ModelAndView("redirect:/session/" + s.getsId() + "/events/");
+//    }
 
     @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
     public ModelAndView joinSession(@PathVariable("id") final long sessionId,

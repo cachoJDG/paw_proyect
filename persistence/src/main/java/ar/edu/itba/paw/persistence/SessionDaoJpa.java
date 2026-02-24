@@ -179,8 +179,8 @@ public class SessionDaoJpa implements SessionDao {
     @Override
     public PaginatedResult<Session> getFilteredSessionsWithPage(
             String location, String groupName, String startDate, String endDate,
-            UUID loggedUserId, boolean joinedGroup, boolean myGroup,
-            boolean isPrivate, boolean withFriends, Sports sport,
+            UUID loggedUserId, UUID joinedBy, UUID ownedBy,
+            boolean isPrivate, UUID friendsOf, Sports sport,
             int page, int pageSize) {
 
         int currentPage = Math.max(page, 1);
@@ -188,7 +188,7 @@ public class SessionDaoJpa implements SessionDao {
 
         //Armo la parte común de JOINs, WHERE y parámetros para ambas queries (count e ids paginados)
         QueryParts queryParts = buildWhereClause(location, groupName, startDate, endDate,
-                loggedUserId, joinedGroup, myGroup, isPrivate, withFriends, sportName);
+                loggedUserId, joinedBy, ownedBy, isPrivate, friendsOf, sportName);
 
         // ---------------------------------------------------------
         // Contar el total de resultados filtrados (sin paginar)
@@ -516,10 +516,10 @@ public class SessionDaoJpa implements SessionDao {
             String startDate,
             String endDate,
             UUID loggedUserId,
-            boolean joinedGroup,
-            boolean myGroup,
+            UUID joinedBy,
+            UUID ownedBy,
             boolean isPrivate,
-            boolean withFriends,
+            UUID friendsOf,
             String sport) {
 
         StringBuilder joins = new StringBuilder();
@@ -533,10 +533,11 @@ public class SessionDaoJpa implements SessionDao {
         if (startDate != null || endDate != null) {
             joins.append("LEFT JOIN event_sport es ON ss.s_id = es.s_id ");
         }
-        if (joinedGroup && loggedUserId != null) {
+        if (joinedBy != null) {
             joins.append("JOIN users_per_session ups ON ss.s_id = ups.s_id ");
         }
-        if (withFriends && loggedUserId != null) {
+
+        if (friendsOf != null && loggedUserId != null) {
             joins.append("JOIN users_per_session ups_friends ON ss.s_id = ups_friends.s_id ");
             joins.append("JOIN friendships f ON ups_friends.u_id = f.friend_id AND f.user_id = ? ");
             params.add(loggedUserId);
@@ -569,13 +570,13 @@ public class SessionDaoJpa implements SessionDao {
             params.add(sport);
         }
         if (loggedUserId != null) {
-            if (myGroup) {
+            if (ownedBy != null) {
                 where.append("AND ss.creator_id = ? ");
-                params.add(loggedUserId);
+                params.add(ownedBy);
             }
-            if (joinedGroup) {
+            if (joinedBy != null) {
                 where.append("AND ups.u_id = ? ");
-                params.add(loggedUserId);
+                params.add(joinedBy);
             }
         }
         if (isPrivate) {

@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 
-import ar.edu.itba.paw.webapp.utils.UriUtils;
+import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
 
 public class SessionSummaryDto {
     private Long id;
@@ -44,7 +44,7 @@ public class SessionSummaryDto {
 
         dto.currentPlayers = session.getCurrentPlayers(); //TODO revisar si esto no manda muchas queries por atrás
 
-        dto.links.put("self", UriUtils.getSessionUri(uriInfo, session.getsId()));
+        dto.links.put("self", SessionUriUtils.getSessionUri(uriInfo, session.getsId()));
 
         return dto;
     }
