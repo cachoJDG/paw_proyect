@@ -92,6 +92,7 @@ public class SessionResource {
 
     @GET
     @Path("/{id:\\d+}")
+    @PreAuthorize("@accessHelper.canAccessSession(#id)")
     @Produces(MIMETypes.SESSION_DETAILS_TYPE)
     public Response getSessionById(@PathParam("id") long id,
                                    @Context Request request) {
@@ -109,8 +110,7 @@ public class SessionResource {
     @Consumes(MIMETypes.SESSION_CREATE_TYPE)
     @Produces(MIMETypes.SESSION_DETAILS_TYPE)
     public Response createSession(@Valid @NotNull(message = "{null.body}") CreateSessionForm form) {
-        final PawAuthUser loggedUser = Utils.getOptionalLoggedUser()
-                .orElseThrow(() -> new WebApplicationException(Response.Status.UNAUTHORIZED));
+        final PawAuthUser loggedUser = Utils.getLoggedUser();
 
         final Session session = sessionService.createSession(
                 loggedUser.getU_id(),
