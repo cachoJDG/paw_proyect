@@ -8,12 +8,11 @@ import ar.edu.itba.paw.webapp.auth.AccessHelper;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionSummaryDto;
-import ar.edu.itba.paw.webapp.form.EditSessionForm;
-import ar.edu.itba.paw.webapp.form.SessionCreateForm;
 import ar.edu.itba.paw.webapp.form.rest.CreateSessionForm;
 import ar.edu.itba.paw.webapp.form.rest.EditGroupForm;
 import ar.edu.itba.paw.webapp.form.rest.FilterForm;
 import ar.edu.itba.paw.webapp.utils.*;
+import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
@@ -28,7 +27,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-@Path(UriUtils.SESSIONS)
+@Path(SessionUriUtils.SESSIONS)
 @Component
 public class SessionResource {
 
@@ -123,7 +122,7 @@ public class SessionResource {
                 form.getIsPrivate()
         );
         final SessionDto sessionDto = SessionDto.fromSession(session, uriInfo);
-        return Response.created(UriUtils.getSessionUri(uriInfo,session.getsId()))
+        return Response.created(SessionUriUtils.getSessionUri(uriInfo,session.getsId()))
                 .entity(sessionDto)
                 .build();
 

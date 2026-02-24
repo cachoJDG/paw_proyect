@@ -2,7 +2,8 @@ package ar.edu.itba.paw.webapp.dto;
 
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.session.Session;
-import ar.edu.itba.paw.webapp.utils.UriUtils;
+import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
+import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
@@ -50,7 +51,7 @@ public class UserDto {
 
         // Primary self link
         if (user.getuId() != null) {
-            userDto.links.put("self", UriUtils.getUserUri(uriInfo, user.getuId()));
+            userDto.links.put("self", UserUriUtils.getUserUri(uriInfo, user.getuId()));
         }
 
         // Add a link per created session (keys: "session-{id}")
@@ -58,7 +59,7 @@ public class UserDto {
         if (sessions != null) {
             for (Session s : sessions) {
                 if (s != null && s.getsId() != null) {
-                    userDto.links.put("created-group-" + s.getsId(), UriUtils.getSessionUri(uriInfo, s.getsId()));
+                    userDto.links.put("created-group-" + s.getsId(), SessionUriUtils.getSessionUri(uriInfo, s.getsId()));
                 }
             }
         }
