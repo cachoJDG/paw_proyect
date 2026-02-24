@@ -12,7 +12,4 @@ public class UriUtils {
         throw new AssertionError();
     }
 
-
-
-
 }

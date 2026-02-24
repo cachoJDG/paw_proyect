@@ -4,23 +4,21 @@ package ar.edu.itba.paw.webapp.controller.resources;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.webapp.dto.users.UserDto;
-import ar.edu.itba.paw.webapp.utils.CacheUtils;
+import ar.edu.itba.paw.webapp.dto.UserDto;
 import ar.edu.itba.paw.webapp.utils.MIMETypes;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
-import ar.edu.itba.paw.webapp.utils.UriUtils.UriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import javax.ws.rs.GET;
 import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
 import javax.ws.rs.Produces;
-import javax.ws.rs.core.*;
+import javax.ws.rs.core.Context;
+import javax.ws.rs.core.GenericEntity;
+import javax.ws.rs.core.Response;
+import javax.ws.rs.core.UriInfo;
 import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
 
 @Path(UserUriUtils.USERS)
 @Component
@@ -51,21 +49,9 @@ public class UserResource {
         Response.ResponseBuilder builder = Response.ok(entity);
         PaginationUtils.addPagingLinks(builder, users.currentPage(), users.totalPages(), uriInfo);
         return builder.build();
+
+
     }
-
-    @GET
-    @Produces(value = {MIMETypes.USER_DETAILS_TYPE})
-    @Path("/{id:\\d+}")
-    public Response getUserDetails(@PathParam("id")UUID id, @Context Request request) {
-        User u = userService.findUserById(id);
-
-        EntityTag eTag = new EntityTag(Integer.toHexString(Objects.hash(dto)));
-
-        return CacheUtils.buildResponseWithEtag(request, eTag, () -> Response.ok(dto));
-    }
-
-
-
 
 
 

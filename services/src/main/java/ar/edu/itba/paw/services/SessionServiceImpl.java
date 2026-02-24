@@ -56,9 +56,14 @@ public class SessionServiceImpl implements SessionService {
     @Transactional
     public Session createSession(UUID creatorId, String description, String location, Sports sport, Integer maxPlayers,
                                  String groupName, boolean isPrivate) {
-        return sessionDao
+
+        Session createdSession = sessionDao
                 .create(creatorId, description, location, sport, maxPlayers, groupName, isPrivate)
                 .orElseThrow();
+
+        joinSession(creatorId, createdSession.getsId());
+
+        return createdSession;
     }
 
     @Override
@@ -147,11 +152,12 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.countParticipants(sessionId);
     }
 
+    //Todo: Antes tiraba userNotFoundException pero con mensaje Session not found. Ver si queda mejor así
     @Override
     @Transactional(readOnly = true)
     public User getSessionCreator(long sessionId) {
         return sessionDao.getSessionCreator(sessionId)
-                .orElseThrow(() -> new UserNotFoundException("Session not found"));
+                .orElseThrow(() -> new SessionNotFoundException("Session not found"));
     }
 
     @Override
@@ -207,14 +213,15 @@ public class SessionServiceImpl implements SessionService {
     }
 
     public PaginatedResult<Session> getFilteredSessionsWithPage(String location, String groupName, String startDate, String endDate,
-                                                                UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport, int page,
+                                                                UUID loggedUserId, UUID joinedBy, UUID ownedBy, boolean isPrivate, UUID friendsOf, Sports sport, int page,
                                                                 int pageSize) {
         if (loggedUserId == null) {
-            joinedGroup = false;
-            myGroup = false;
+            joinedBy = null;
+            ownedBy = null;
+            friendsOf = null;
         }
-        return sessionDao.getFilteredSessionsWithPage(location, groupName, startDate, endDate, loggedUserId, joinedGroup,
-                myGroup, isPrivate, withFriends, sport, page, pageSize);
+        return sessionDao.getFilteredSessionsWithPage(location, groupName, startDate, endDate, loggedUserId, joinedBy,
+                ownedBy, isPrivate, friendsOf, sport, page, pageSize);
     }
 
     @Override
@@ -259,6 +266,11 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional
     public void deleteSession(long sessionId) {
+
+        //TODO: No sé si esta búsqueda hace falta o mejor chequear esto en el DAO antes de eliminar, para evitar hacer una query extra
+        //Pero sino está tirando un 500 si no encuentra la sesión, y me parece que es mejor tirar un 404
+        Session session = findSessionById(sessionId);
+
         LOGGER.info("SESSION BEING DELETED WITH ID {}", sessionId);
         sessionDao.deleteSession(sessionId);
     }
@@ -293,12 +305,9 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional
     public Session updateSession(long sessionId, String description, String location, Integer maxPlayers, String groupName) {
-        Optional<Session> sessionOptional = sessionDao.findSessionById(sessionId);
-        if (sessionOptional.isEmpty()) {
-            throw new SessionNotFoundException("SESSION NOT FOUND");
-        }
+        Session sessionOptional = findSessionById(sessionId);
         if (maxPlayers != null) {
-            if (maxPlayers < sessionOptional.get().getCurrentPlayers()) {
+            if (maxPlayers < sessionOptional.getCurrentPlayers()) {
                 //TODO: Hacer custom exception
                 throw new IllegalArgumentException("Max players cannot be less than current players");
             }

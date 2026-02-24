@@ -1,16 +1,15 @@
-package ar.edu.itba.paw.webapp.dto.users;
+package ar.edu.itba.paw.webapp.dto;
 
-import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.webapp.utils.UriUtils.ImageUriUtils;
+import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
-import ar.edu.itba.paw.webapp.utils.UriUtils.UriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 
@@ -21,7 +20,8 @@ public class UserDto {
     private String firstName;
     private String lastName;
     private String language;
-
+    private boolean isGuest;
+    private boolean isVerified;
 
 
 
@@ -46,17 +46,23 @@ public class UserDto {
         userDto.firstName = user.getFirstName();
         userDto.lastName = user.getLastName();
         userDto.language = user.getuLanguage();
+        userDto.isGuest = user.isGuest();
+        userDto.isVerified = user.isVerified();
 
+        // Primary self link
+        if (user.getuId() != null) {
+            userDto.links.put("self", UserUriUtils.getUserUri(uriInfo, user.getuId()));
+        }
 
-//        // Primary self link
-//        if (user.getuId() != null) {
-//            userDto.links.put("self", UriUtils.getUserUri(uriInfo, user.getuId()));
-//        }
-        userDto.links.put("stats", UserUriUtils.getUserStatsUri(uriInfo, user.getuId()));
-        userDto.links.put("image", ImageUriUtils.getUserImageUri(uriInfo, user.getuId()));
-        userDto.links.put("createdGroups", SessionUriUtils.getSessionsByCreatorUri(uriInfo, user.getuId()));
-        userDto.links.put("joinedGroups", SessionUriUtils.getSessionsJoinedByUserUri(uriInfo,user.getuId()));
-        userDto.links.put("friends", UserUriUtils.getUserFriendsUri(uriInfo, user.getuId()));
+        // Add a link per created session (keys: "session-{id}")
+        final Set<Session> sessions = user.getSessionsCreated();
+        if (sessions != null) {
+            for (Session s : sessions) {
+                if (s != null && s.getsId() != null) {
+                    userDto.links.put("created-group-" + s.getsId(), SessionUriUtils.getSessionUri(uriInfo, s.getsId()));
+                }
+            }
+        }
         //TODO add more links for relations
 
         return userDto;
@@ -102,7 +108,21 @@ public class UserDto {
         this.language = language;
     }
 
+    public boolean isGuest() {
+        return isGuest;
+    }
 
+    public void setGuest(boolean guest) {
+        isGuest = guest;
+    }
+
+    public boolean isVerified() {
+        return isVerified;
+    }
+
+    public void setVerified(boolean verified) {
+        isVerified = verified;
+    }
 
     public Map<String, URI> getLinks() {
         return links;
