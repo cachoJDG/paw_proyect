@@ -13,7 +13,13 @@ import java.util.UUID;
 
 public interface UserDao {
 
-    PaginatedResult<User> findUsers(int page, int pageSize);
+    PaginatedResult<User> findUsers(String firstName,
+                                    String lastName,
+                                    String mail,
+                                    UUID userId,
+                                    Long joinedInSessionId,
+                                    UUID friendsWithUserId,
+                                    int page, int pageSize);
 
     Optional<User> create(final String username, final String password, String language, String firstName, String lastName);
 

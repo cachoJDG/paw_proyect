@@ -6,6 +6,7 @@ import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.dto.users.UserDetailsDto;
 import ar.edu.itba.paw.webapp.dto.users.UserDto;
+import ar.edu.itba.paw.webapp.form.rest.UserFilterForm;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import ar.edu.itba.paw.webapp.utils.MIMETypes;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
@@ -13,10 +14,8 @@ import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import javax.ws.rs.GET;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
+import javax.validation.Valid;
+import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.util.List;
 import java.util.Objects;
@@ -38,8 +37,18 @@ public class UserResource {
 
     @GET
     @Produces(value = {MIMETypes.USER_TYPE})
-    public Response getUsers(){
-        final PaginatedResult<User> users = userService.findUsers();
+    public Response getUsers(@Valid @BeanParam UserFilterForm filterForm){
+        final PaginatedResult<User> users = userService.findUsers(
+                filterForm.getFirstName(),
+                filterForm.getLastName(),
+                filterForm.getMail(),
+                filterForm.getUserId(),
+                filterForm.getJoinedInSessionId(),
+                filterForm.getFriendsWithUserId(),
+                filterForm.getPage(),
+                filterForm.getPageSize()
+
+        );
         if(users.results().isEmpty()){
             return Response.noContent().build();
         }

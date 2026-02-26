@@ -24,27 +24,54 @@ public class UserDaoJpa implements UserDao {
     private EntityManager em;
 
     @Override
-    public PaginatedResult<User> findUsers(int page, int pageSize) {
+    public PaginatedResult<User> findUsers(
+            String firstName,
+            String lastName,
+            String mail,
+            UUID userId,
+            Long joinedInSessionId,
+            UUID friendsWithUserId,
+            int page, int pageSize) {
         PaginatedResult<User> result;
 
         int currentPage = Math.max(page, 1);
         int offset      = (currentPage - 1) * pageSize;
 
-        // 1) Construir SQL nativo para obtener sólo los IDs paginados
-        StringBuilder idSql = new StringBuilder(
-                "SELECT select * from user_accounts ");
+        QueryParts queryParts = new UserQueryParts(firstName, lastName, mail, userId, joinedInSessionId, friendsWithUserId);
 
-        List<Object> params = new ArrayList<>();
-        //TODO params
 
-        idSql.append("LIMIT ? OFFSET ?");
-        params.add(pageSize);
-        params.add(offset);
+        String countSql = "select count(distinct user_accounts.u_id) from user_accounts " +
+                queryParts.getJoins() + queryParts.getWhere();
 
-        Query idQuery = em.createNativeQuery(idSql.toString());
-        for (int i = 0; i < params.size(); i++) {
-           idQuery.setParameter(i + 1, params.get(i));
+        System.out.println("Executing count SQL: " + countSql);
+
+        Query countQuery = em.createNativeQuery(countSql);
+        queryParts.applyParameters(countQuery, queryParts.getParameters());
+
+
+
+        int totalCount = ((Number) countQuery.getSingleResult()).intValue();
+
+        System.out.println("Executed count query, totalCount: " + totalCount);
+
+        int totalPages = (int) Math.ceil((double) totalCount / pageSize);
+
+        if (totalCount == 0) {
+            return new PaginatedResult<>(Collections.emptyList(), 0, totalPages, pageSize, 1);
         }
+
+        // ---------------------------------------------------------
+        // Obtener los IDs paginados con los mismos filtros (en la página solicitada)
+        // ---------------------------------------------------------
+        String idsSql = "select distinct user_accounts.u_id from user_accounts " +
+                queryParts.getJoins()  + queryParts.getWhere() +
+                " LIMIT ? OFFSET ?";
+
+        Query idQuery = em.createNativeQuery(idsSql);
+        queryParts.applyParameters(idQuery, queryParts.getParameters());
+
+        idQuery.setParameter(queryParts.getParameters().size() + 1, pageSize);
+        idQuery.setParameter(queryParts.getParameters().size() + 2, offset);
 
 
         @SuppressWarnings("unchecked")
@@ -54,28 +81,16 @@ public class UserDaoJpa implements UserDao {
                 .map(row -> ((Number) row[0]).longValue())
                 .toList();
 
-        TypedQuery<User> userQ = em.createQuery(
-                "FROM User u WHERE u.uId IN :ids", User.class);
-        userQ.setParameter("ids", ids);
-        List<User> users = userQ.getResultList();
-
-
-        StringBuilder countQuery = new StringBuilder("SELECT COUNT(*) FROM user_accounts ");
-        params.clear();
-
-        //TODO params for count
-
-        TypedQuery<Long> q = em.createQuery(countQuery.toString(), Long.class);
-        for (int i = 0; i < params.size(); i++) {
-            idQuery.setParameter(i + 1, params.get(i));
+        List<User> users = new ArrayList<>();
+        if (!ids.isEmpty()) {
+            TypedQuery<User> userQ = em.createQuery(
+                    "FROM User u WHERE u.uId IN :ids", User.class);
+            userQ.setParameter("ids", ids);
+            users = userQ.getResultList();
         }
-        int resultsCount = q.getSingleResult().intValue();
-        int totalPages = (int) Math.ceil((double) resultsCount / pageSize);
 
-        if (users.isEmpty()) {
-            return new PaginatedResult<>(Collections.emptyList(),totalPages,pageSize,page,1);
-        }
-        return new PaginatedResult<>(users,totalPages,pageSize,page,1);
+
+        return new PaginatedResult<>(users,totalPages,pageSize,page,currentPage);
     }
 
     @Override
@@ -344,6 +359,11 @@ public class UserDaoJpa implements UserDao {
 
         return query.getResultList();
     }
+
+
+
+
+
 
 
 }
