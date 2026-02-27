@@ -3,9 +3,11 @@ package ar.edu.itba.paw.webapp.controller.resources;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.auth.AccessHelper;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
+import ar.edu.itba.paw.webapp.dto.sessions.ParticipantDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionSummaryDto;
 import ar.edu.itba.paw.webapp.form.rest.CreateSessionForm;
@@ -161,6 +163,19 @@ public class SessionResource {
     public Response deleteSession(@PathParam("id") long id) {
         sessionService.deleteSession(id);
         return Response.noContent().build();
+    }
+
+    @POST
+    @Path("{id:\\d+}/participants")
+    @PreAuthorize("@accessHelper.canAccessSession(#id)")
+    @Produces(MIMETypes.SESSION_PARTICIPANT_TYPE)
+    public Response joinSession(@PathParam("id") long id) {
+        final PawAuthUser loggedUser = Utils.getLoggedUser();
+        final User joinedUser = sessionService.joinSession(loggedUser.getU_id(), id);
+        final ParticipantDto dto = ParticipantDto.fromUser(joinedUser, uriInfo, id);
+        return Response.created(SessionUriUtils.getParticipantUri(uriInfo, id, loggedUser.getU_id()))
+                .entity(dto)
+                .build();
     }
 
 }

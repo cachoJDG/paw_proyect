@@ -33,6 +33,15 @@ public class SessionUriUtils extends UriUtils {
                 .build();
     }
 
+    public static URI getParticipantUri(UriInfo uriInfo, long sessionId, UUID userId) {
+        return uriInfo.getBaseUriBuilder()
+                .path(SESSIONS)
+                .path(String.valueOf(sessionId))
+                .path("participants")
+                .path(userId.toString())
+                .build();
+    }
+
     public static URI getSportStatsUri(UriInfo uriInfo, long sessionId, String sportName) {
         return uriInfo.getBaseUriBuilder()
                 .path(SESSIONS)

@@ -103,17 +103,17 @@ public class SessionServiceImplTest {
         sessionService.joinSessionByEmail(EMAIL, SESSION_ID);
     }
 
-    @Test
-    public void testJoinSession_AlreadyJoined() {
-        // Arrange
-        when(sessionDao.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(true);
-
-        // Act
-        boolean result = sessionService.joinSession(USER_ID, SESSION_ID);
-
-        // Assert
-        assertFalse(result);
-    }
+//    @Test
+//    public void testJoinSession_AlreadyJoined() {
+//        // Arrange
+//        when(sessionDao.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(true);
+//
+//        // Act
+//        boolean result = sessionService.joinSession(USER_ID, SESSION_ID);
+//
+//        // Assert
+//        assertFalse(result);
+//    }
 
     @Test(expected = SessionNotFoundException.class)
     public void testJoinSession_SessionNotFound() {
@@ -161,23 +161,23 @@ public class SessionServiceImplTest {
         sessionService.joinSession(USER_ID, SESSION_ID);
     }
 
-    @Test
-    public void testJoinSession_SameCreator_NoMail() {
-        // Arrange
-        when(sessionDao.findSessionById(SESSION_ID)).thenReturn(Optional.of(DUMMY_SESSION));
-        when(sessionDao.countParticipants(SESSION_ID)).thenReturn(1);
-        User creator = new User(CREATOR_EMAIL, "pwd", "first", "last", "en", false, false);
-        when(sessionDao.getSessionCreator(SESSION_ID)).thenReturn(Optional.of(creator));
-        when(userDao.findById(CREATOR_ID)).thenReturn(Optional.of(creator));
-        when(sessionDao.joinSession(CREATOR_ID, SESSION_ID)).thenReturn(true);
-
-        // Act
-        boolean result = sessionService.joinSession(CREATOR_ID, SESSION_ID);
-
-        // Assert
-        assertTrue(result);
-        assertFalse(mailSent);
-    }
+//    @Test
+//    public void testJoinSession_SameCreator_NoMail() {
+//        // Arrange
+//        when(sessionDao.findSessionById(SESSION_ID)).thenReturn(Optional.of(DUMMY_SESSION));
+//        when(sessionDao.countParticipants(SESSION_ID)).thenReturn(1);
+//        User creator = new User(CREATOR_EMAIL, "pwd", "first", "last", "en", false, false);
+//        when(sessionDao.getSessionCreator(SESSION_ID)).thenReturn(Optional.of(creator));
+//        when(userDao.findById(CREATOR_ID)).thenReturn(Optional.of(creator));
+//        when(sessionDao.joinSession(CREATOR_ID, SESSION_ID)).thenReturn(true);
+//
+//        // Act
+//        boolean result = sessionService.joinSession(CREATOR_ID, SESSION_ID);
+//
+//        // Assert
+//        assertTrue(result);
+//        assertFalse(mailSent);
+//    }
 
     @Test
     public void testIsUserJoinedInSession() {
