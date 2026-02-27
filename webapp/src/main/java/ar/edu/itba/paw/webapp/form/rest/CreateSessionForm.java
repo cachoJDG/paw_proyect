@@ -22,7 +22,7 @@ public class CreateSessionForm {
     private Integer maxPlayers;
 
     @NotBlank(message = "{NotBlank.CreateSessionForm.groupName}")
-    @Size (max = 50, message = "{Size.CreateSessionForm.groupName}")
+    @Size(max = 50, message = "{Size.CreateSessionForm.groupName}")
     private String groupName;
 
     private boolean isPrivate;

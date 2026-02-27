@@ -78,8 +78,14 @@ public class UserServiceImpl implements UserService {
 
     //TODO proper params
     @Override
-    public PaginatedResult<User> findUsers() {
-        return userDao.findUsers(0, 20);
+    public PaginatedResult<User> findUsers(String firstName,
+                                           String lastName,
+                                           String mail,
+                                           UUID userId,
+                                           Long joinedInSessionId,
+                                           UUID friendsWithUserId,
+                                           int page, int pageSize) {
+        return userDao.findUsers(firstName, lastName, mail, userId, joinedInSessionId, friendsWithUserId, page, pageSize);
     }
 
     private void sendVerificationEmail(String email, UUID requestId, Locale locale) {
