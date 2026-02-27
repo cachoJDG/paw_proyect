@@ -14,7 +14,7 @@ public class UserQueryParts implements QueryParts {
 
     public UserQueryParts(String firstName, String lastName, String mail, UUID userId, Long joinedInSessionId, UUID friendsWithUserId) {
         StringBuilder joins = new StringBuilder();
-        StringBuilder where = new StringBuilder("WHERE 1=1 ");
+        StringBuilder where = new StringBuilder(" WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
 
         //build joins based on which fields are set
@@ -24,24 +24,24 @@ public class UserQueryParts implements QueryParts {
             params.add(joinedInSessionId);
         }
         if(friendsWithUserId != null) {
-            joins.append(" join friendships on user_accounts.u_id = friendships.user_id");
+            joins.append(" join friendships on user_accounts.u_id = friendships.user_id ");
             where.append(" and friendships.friend_id = ? ");
             params.add(friendsWithUserId);
         }
         if(firstName != null) {
-            where.append("AND u.first_name = ? ");
+            where.append(" AND u.first_name = ? ");
             params.add(firstName);
         }
         if(lastName != null) {
-            where.append("AND u.last_name = ? ");
+            where.append(" AND u.last_name = ? ");
             params.add(lastName);
         }
         if(mail != null) {
-            where.append("AND u.mail = ? ");
+            where.append(" AND u.mail = ? ");
             params.add(mail);
         }
         if(userId != null) {
-            where.append("AND u.id = ? ");
+            where.append(" AND u.id = ? ");
             params.add(userId);
         }
         this.joins = joins.toString();

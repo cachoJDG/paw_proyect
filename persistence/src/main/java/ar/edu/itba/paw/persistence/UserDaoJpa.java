@@ -63,7 +63,7 @@ public class UserDaoJpa implements UserDao {
         // ---------------------------------------------------------
         // Obtener los IDs paginados con los mismos filtros (en la página solicitada)
         // ---------------------------------------------------------
-        String idsSql = "select distinct user_accounts.u_id from user_accounts " +
+        String idsSql = "select distinct CAST(user_accounts.u_id AS text) from user_accounts " +
                 queryParts.getJoins()  + queryParts.getWhere() +
                 " LIMIT ? OFFSET ?";
 
@@ -75,11 +75,12 @@ public class UserDaoJpa implements UserDao {
 
 
         @SuppressWarnings("unchecked")
-        List<Object[]> rawResults = idQuery.getResultList();
+        List<String> rawResults = idQuery.getResultList();
 
-        List<Long> ids = rawResults.stream()
-                .map(row -> ((Number) row[0]).longValue())
+        List<UUID> ids = rawResults.stream()
+                .map(UUID::fromString)
                 .toList();
+
 
         List<User> users = new ArrayList<>();
         if (!ids.isEmpty()) {
