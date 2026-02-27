@@ -1,15 +1,19 @@
 package ar.edu.itba.paw.persistence;
 
+import javax.persistence.Query;
 import java.util.List;
 
-public class QueryParts {
-    String joins;
-    String where;
-    List<Object> parameters;
 
-    public QueryParts(String joins, String where, List<Object> parameters) {
-        this.joins = joins;
-        this.where = where;
-        this.parameters = parameters;
+//TODO check abstract class?
+public interface QueryParts {
+
+    String getJoins();
+    String getWhere();
+    List<Object> getParameters();
+
+    default void applyParameters(Query query, List<Object> params) {
+        for (int i = 0; i < params.size(); i++) {
+            query.setParameter(i + 1, params.get(i));
+        }
     }
 }
