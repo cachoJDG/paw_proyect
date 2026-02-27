@@ -3,6 +3,7 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.*;
 
 import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.UserAlreadyInSessionException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.session.Session;
@@ -49,7 +50,7 @@ public class SessionServiceImpl implements SessionService {
         User u = userService.findUserByUsername(email);
 
         // 2) Delego al joinSession existente
-        return joinSession(u.getuId(), sessionId);
+        return joinSession(u.getuId(), sessionId) != null;
     }
 
     @Override
@@ -100,11 +101,11 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional
-    public boolean joinSession(UUID userId, long sessionId) {
+    public User joinSession(UUID userId, long sessionId) {
 
         LOGGER.info("Joining session {} with user {}", sessionId, userId);
         if (isUserJoinedInSession(userId, sessionId)) {
-            return false;
+            throw new UserAlreadyInSessionException("User is already in the session");
         }
 
         // 2) Compruebo el máximo de jugadores
@@ -124,7 +125,15 @@ public class SessionServiceImpl implements SessionService {
         if (!Objects.equals(sessionCreator.getMail(), newMember.getMail())) {
             sendMailToCreator(sessionId, sessionCreator, newMember, session);
         }
-        return sessionDao.joinSession(userId, sessionId);
+        //Todo: está bien esto así?
+        if(sessionDao.joinSession(userId, sessionId)) {
+            LOGGER.info("User {} successfully joined session {}", userId, sessionId);
+            return newMember;
+        } else {
+            LOGGER.error("Failed to join session {} with user {}", sessionId, userId);
+            //TODO: Hacer una excepción personalizada para este caso, porque no sé en qué casos puede fallar el joinSession y sería bueno tener un mensaje más específico que "Failed to join session"
+            throw new RuntimeException("Failed to join session");
+        }
     }
 
     @Override

@@ -29,7 +29,7 @@ public interface SessionService {
 
     SessionDetails findSessionDetailsById(long id);
 
-    boolean joinSession(UUID userId, long sessionId);
+    User joinSession(UUID userId, long sessionId);
 
     boolean joinSessionByEmail(String email, long sessionId);
 
