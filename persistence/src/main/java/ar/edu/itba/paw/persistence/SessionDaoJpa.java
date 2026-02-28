@@ -251,11 +251,13 @@ public class SessionDaoJpa implements SessionDao {
     }
 
     @Override
-    public void deleteUserFromSession(UUID userId, long sessionId) {
+    public boolean deleteUserFromSession(UUID userId, long sessionId) {
         Session session = em.find(Session.class, sessionId);
         if (session != null) {
             session.getParticipants().removeIf(u -> u.getuId().equals(userId));
+            return true;
         }
+        return false;
     }
 
     //Todo: Esta seguidilla de ifs va acá o en el service?

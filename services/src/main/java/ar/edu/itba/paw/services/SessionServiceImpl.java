@@ -70,7 +70,7 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional(readOnly = true)
     public Session findSessionById(long id) {
-        return findByIdOptional(id).orElseThrow(() -> new SessionNotFoundException("Session not found"));
+        return findByIdOptional(id).orElseThrow(SessionNotFoundException::new);
     }
 
     @Override
@@ -83,7 +83,7 @@ public class SessionServiceImpl implements SessionService {
     @Transactional(readOnly = true)
     public SessionDetails findSessionDetailsById(long id) {
         return sessionDao.findSessionDetailsById(id)
-                .orElseThrow(() -> new SessionNotFoundException("Session not found"));
+                .orElseThrow(SessionNotFoundException::new);
     }
 
     private void sendMailToCreator(long sessionId, User creator, User newMember, Session session) {
@@ -110,7 +110,7 @@ public class SessionServiceImpl implements SessionService {
 
         // 2) Compruebo el máximo de jugadores
         Session session = sessionDao.findSessionById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
+                .orElseThrow(SessionNotFoundException::new);
 
         int currentCount = sessionDao.countParticipants(sessionId);
         if (currentCount >= session.getMaxPlayers()) {
@@ -166,7 +166,7 @@ public class SessionServiceImpl implements SessionService {
     @Transactional(readOnly = true)
     public User getSessionCreator(long sessionId) {
         return sessionDao.getSessionCreator(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException("Session not found"));
+                .orElseThrow(SessionNotFoundException::new);
     }
 
     @Override
@@ -174,7 +174,7 @@ public class SessionServiceImpl implements SessionService {
     public Sports getSessionSport(long sessionId) {
         Sports sport = sessionDao.getSessionSport(sessionId);
         if (sport == null) {
-            throw new SessionNotFoundException("Session not found");
+            throw new SessionNotFoundException();
         }
         return sport;
     }
@@ -184,7 +184,7 @@ public class SessionServiceImpl implements SessionService {
     public int getSessionMaxPlayers(long sessionId) {
         Integer i = sessionDao.getSessionMaxPlayers(sessionId);
         if (i == null) {
-            throw new SessionNotFoundException("Session not found");
+            throw new SessionNotFoundException();
         }
         return i;
     }
@@ -288,7 +288,7 @@ public class SessionServiceImpl implements SessionService {
         String kickedMember = userDao.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("USER NOT FOUND")).getMail();
         Session session = sessionDao.findSessionById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
+                .orElseThrow(SessionNotFoundException::new);
         String groupName = session.getGroupName();
         String groupCreator = sessionDao.getSessionCreator(sessionId)
                 .orElseThrow(() -> new UserNotFoundException("CREATOR NOT FOUND")).getMail();
@@ -317,12 +317,15 @@ public class SessionServiceImpl implements SessionService {
         LOGGER.info("Attempting to remove user {} from session {} by actor {}", targetUserId, sessionId, actorId);
 
         if (!isUserJoinedInSession(targetUserId, sessionId)) {
-            throw new UserNotFoundException("El usuario no pertenece a esta sesión");
+            throw new UserNotFoundException("User is not a participant of the session");
         }
 
-        //Todo: Habría que chequear que exista la sesión pero como antes no se hacia ahora tampoco y no quiero getear una
-        // sesión extra, pero capaz después conviene agregar esa validación
-        sessionDao.deleteUserFromSession(targetUserId, sessionId);
+        boolean success = sessionDao.deleteUserFromSession(targetUserId, sessionId);
+
+        if (!success) {
+            LOGGER.error("Failed to remove user {} from session {}", targetUserId, sessionId);
+            throw new SessionNotFoundException();
+        }
 
         if (!actorId.equals(targetUserId)) {
             LOGGER.info("User {} was kicked from session {} by {}", targetUserId, sessionId, actorId);
@@ -356,7 +359,7 @@ public class SessionServiceImpl implements SessionService {
     @Transactional(readOnly = true)
     public Integer getNumberOfMatchesPlayedLastMonth(long sessionId) {
         Session s = sessionDao.findSessionById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
+                .orElseThrow(SessionNotFoundException::new);
         return (int) s.getEvents().stream()
                 .filter(event -> event.getScheduledAt().isAfter(LocalDateTime.now().minusMonths(1)))
                 .count();
