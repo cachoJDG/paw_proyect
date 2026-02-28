@@ -313,6 +313,27 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional
+    public void removeParticipant(UUID actorId, UUID targetUserId, long sessionId) {
+        LOGGER.info("Attempting to remove user {} from session {} by actor {}", targetUserId, sessionId, actorId);
+
+        if (!isUserJoinedInSession(targetUserId, sessionId)) {
+            throw new UserNotFoundException("El usuario no pertenece a esta sesión");
+        }
+
+        //Todo: Habría que chequear que exista la sesión pero como antes no se hacia ahora tampoco y no quiero getear una
+        // sesión extra, pero capaz después conviene agregar esa validación
+        sessionDao.deleteUserFromSession(targetUserId, sessionId);
+
+        if (!actorId.equals(targetUserId)) {
+            LOGGER.info("User {} was kicked from session {} by {}", targetUserId, sessionId, actorId);
+            sendMailToKickedMember(targetUserId, sessionId);
+        } else {
+            LOGGER.info("User {} voluntarily exited session {}", targetUserId, sessionId);
+        }
+    }
+
+    @Override
+    @Transactional
     public Session updateSession(long sessionId, String description, String location, Integer maxPlayers, String groupName) {
         Session sessionOptional = findSessionById(sessionId);
         if (maxPlayers != null) {

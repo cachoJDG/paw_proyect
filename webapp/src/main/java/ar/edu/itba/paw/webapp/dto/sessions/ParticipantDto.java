@@ -52,6 +52,10 @@ public class ParticipantDto {
         this.userId = userId;
     }
 
+    public String getEmail() {return email;}
+
+    public void setEmail(String email) {this.email = email;}
+
     public Map<String, URI> getLinks() {
         return links;
     }

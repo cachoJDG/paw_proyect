@@ -25,7 +25,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 
-import javax.servlet.http.HttpServletResponse;
 import java.util.Arrays;
 import java.util.Collections;
 
@@ -132,6 +131,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.PATCH, "/api/sessions/{id}").authenticated()
                 .antMatchers(HttpMethod.DELETE, "/api/sessions/{id}").authenticated()
                 .antMatchers(HttpMethod.POST, "/api/sessions/{id}/participants").authenticated()
+                .antMatchers(HttpMethod.DELETE, "/api/sessions/{id}/participants/{userId}").authenticated()
                 .antMatchers("/api/ping").authenticated() //TODO quitar esto despues de probar
                 .antMatchers("/**").authenticated()
                 .and().headers().cacheControl().disable()

@@ -178,4 +178,19 @@ public class SessionResource {
                 .build();
     }
 
+    //TODO: IMPORTANTE VER QUE HACER EN CASO DEL QUE SE QUIERA IR SEA EL CREADOR. ACTUALMENTE SE PERMITÍA PERO EL FRONT LO TAPABA.
+    @DELETE
+    @Path("{id:\\d+}/participants/{userId}")
+    @PreAuthorize("@accessHelper.isSessionCreator(#sessionId) or @accessHelper.isYourId(#userId)")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response removeParticipant(
+            @PathParam("id") long sessionId,
+            @PathParam("userId") UUID userId) {
+
+        final PawAuthUser loggedUser = Utils.getLoggedUser();
+
+        //TODO: Creo que está bien así, ya que si te echan tenes q mandar un mail asi que delego esa lógica al service.
+        sessionService.removeParticipant(loggedUser.getU_id(),userId,sessionId);
+        return Response.noContent().build();
+    }
 }
