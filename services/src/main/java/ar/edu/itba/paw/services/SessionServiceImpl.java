@@ -320,6 +320,11 @@ public class SessionServiceImpl implements SessionService {
             throw new UserNotFoundException("User is not a participant of the session");
         }
 
+        if (targetUserId.equals(getSessionCreator(sessionId).getuId())){
+            //TODO: Hacer custom o ver este caso. MEjor manera que hacer todos los ifs? ATAJARLA
+            throw new IllegalArgumentException("Cannot remove the session creator from the session");
+        }
+
         boolean success = sessionDao.deleteUserFromSession(targetUserId, sessionId);
 
         if (!success) {
