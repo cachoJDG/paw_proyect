@@ -88,11 +88,11 @@ public class VerifyMailController {
             return changePassword(requestId, passwordForm);
         }
 
-        if (userService.isTokenAndPasswordValid(passwordForm.getPassword(), passwordForm.getRepeatPassword(),
-                requestId)) {
+//        if (userService.changePasswordWithRequestToken(passwordForm.getPassword(), passwordForm.getRepeatPassword(),
+//                requestId)) {
             return new ModelAndView("redirect:/login?success=password_changed");
-        } else {
-            return new ModelAndView("redirect:/login?error=invalid_token");
-        }
+//        } else {
+//            return new ModelAndView("redirect:/login?error=invalid_token");
+//        }
     }
 }

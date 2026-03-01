@@ -4,28 +4,25 @@ package ar.edu.itba.paw.webapp.controller.resources;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.dto.users.UserDetailsDto;
 import ar.edu.itba.paw.webapp.dto.users.UserDto;
 import ar.edu.itba.paw.webapp.form.rest.user.EditUserForm;
 import ar.edu.itba.paw.webapp.form.rest.user.ForgotPasswordForm;
+import ar.edu.itba.paw.webapp.form.rest.user.PasswordForm;
 import ar.edu.itba.paw.webapp.form.rest.user.UserFilterForm;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import ar.edu.itba.paw.webapp.utils.MIMETypes;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
-import ar.edu.itba.paw.webapp.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
-import javax.validation.constraints.Email;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
 @Path(UserUriUtils.USERS)
@@ -71,7 +68,7 @@ public class UserResource {
     }
 
     @GET
-    @Path("/{id:\\d+}")
+    @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}")
     @Produces(value = {MIMETypes.USER_DETAILS_TYPE})
     public Response getUserById(@PathParam("id")UUID id, @Context Request request){
         User u = userService.findUserById(id);
@@ -83,7 +80,7 @@ public class UserResource {
 
 
     @PATCH
-    @Path("/{id:\\d+}")
+    @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}")
     @PreAuthorize("@accessHelper.isProfileOwner(#id)")
     @Consumes(MIMETypes.USER_DETAILS_TYPE) //TODO: Ver si le ponemos un MIMETYPE custom
     @Produces(MIMETypes.USER_DETAILS_TYPE)
@@ -111,6 +108,14 @@ public class UserResource {
     @Consumes(MIMETypes.USER_FORGOT_PASSWORD_TYPE)
     public Response forgotPassword(@Valid ForgotPasswordForm form) {
         userService.createTokenPasswordChange(form.getEmail());
+        return Response.noContent().build();
+    }
+
+    @PATCH
+    @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}")
+    @Consumes(MIMETypes.USER_PASSWORD_CHANGE_TYPE)
+    public Response changePassword(@PathParam("id") UUID id, @Valid PasswordForm form){
+        userService.changePasswordWithRequestToken(form.getPassword(),form.getRequestToken());
         return Response.noContent().build();
     }
 

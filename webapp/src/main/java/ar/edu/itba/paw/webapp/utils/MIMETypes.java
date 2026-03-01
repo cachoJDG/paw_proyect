@@ -5,6 +5,7 @@ public class MIMETypes {
     public static final String USER_DETAILS_TYPE = "application/vnd.sportrack.userdetails.v1+json";
     public static final String USER_PATCH_TYPE = "application/vnd.sportrack.userpatch.v1+json";
     public static final String USER_FORGOT_PASSWORD_TYPE = "application/vnd.sportrack.userforgotpassword.v1+json";
+    public static final String USER_PASSWORD_CHANGE_TYPE = "application/vnd.sportrack.userpasswordchange.v1+json";
 
     public static final String SESSION_TYPE = "application/vnd.sportrack.session.v1+json";
     public static final String SESSION_DETAILS_TYPE = "application/vnd.sportrack.sessiondetails.v1+json";

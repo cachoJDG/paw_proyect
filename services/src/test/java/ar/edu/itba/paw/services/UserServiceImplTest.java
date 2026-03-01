@@ -330,7 +330,7 @@ public class UserServiceImplTest {
     }
 
     @Test
-    public void testUpdatePasswordOLDByIdSuccess() {
+    public void testUpdatePasswordByIdSuccess() {
         // Arrange
         User user = new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, true);
         user.setuId(USER_ID);
@@ -338,7 +338,7 @@ public class UserServiceImplTest {
         when(mockDao.updatePassword(USER_ID, ENCODED_PASSWORD)).thenReturn(true);
 
         // Act
-        userService.updatePasswordOLD(USER_ID, PASSWORD);
+        userService.updatePassword(USER_ID, PASSWORD);
 
         // Assert: No exception means success (since method is void)
     }
@@ -349,7 +349,7 @@ public class UserServiceImplTest {
         when(mockDao.findById(USER_ID)).thenReturn(Optional.empty());
 
         // Act
-        userService.updatePasswordOLD(USER_ID, PASSWORD);
+        userService.updatePassword(USER_ID, PASSWORD);
     }
 
     @Test
@@ -363,27 +363,13 @@ public class UserServiceImplTest {
         when(mockDao.updatePassword(USER_ID, ENCODED_PASSWORD)).thenReturn(true);
 
         // Act
-        boolean result = userService.updatePasswordOLD(PASSWORD, PASSWORD, REQUEST_ID);
+        boolean result = userService.updatePassword(PASSWORD, REQUEST_ID);
 
         // Assert
         assertTrue(result);
     }
 
-    @Test
-    public void testUpdatePasswordOLDByRequestIdPasswordsMismatch() {
-        // Arrange
-        User user = new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, true);
-        user.setuId(USER_ID);
-        VerifyRequestModel request = new VerifyRequestModel(user, LocalDateTime.now());
-        when(mockDao.getVerificationRequest(REQUEST_ID)).thenReturn(Optional.of(request));
-        when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
 
-        // Act
-        boolean result = userService.updatePasswordOLD(PASSWORD, "different_password", REQUEST_ID);
-
-        // Assert
-        assertFalse(result);
-    }
 
     @Test
     public void testGetLanguage() {

@@ -209,13 +209,13 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public boolean isTokenAndPasswordValid(String password, String repeatPassword, UUID requestId) {
+    public void changePasswordWithRequestToken(String password, UUID requestId) {
         boolean isValid = isTokenValid(requestId);
         if (!isValid) {
             deleteTokenPasswordChange(requestId);
-            return false;
+            return;
         }
-        return updatePasswordOLD(password, repeatPassword, requestId);
+        updatePassword(password, requestId);
     }
 
     @Override
@@ -278,9 +278,8 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    @Override
     @Transactional
-    public void updatePasswordOLD(UUID id, String newPassword) {
+    public void updatePassword(UUID id, String newPassword) {
         LOGGER.info("Changing password for user {}", id);
         User user = userDao.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id " + id.toString()));
@@ -291,10 +290,13 @@ public class UserServiceImpl implements UserService {
             Locale locale = Locale.forLanguageTag(user.getuLanguage());
             try {
                 mailService.sendPasswordChangeEmail(userMail, locale);
+
             } catch (Exception e) {
                 LOGGER.error("Failed to send password change email to: {}", userMail, e);
+
             }
         }
+
     }
 
     @Transactional
@@ -310,7 +312,7 @@ public class UserServiceImpl implements UserService {
             LOGGER.warn("Old password does not match for user {}", id);
             return false;
         }
-        updatePasswordOLD(id,password);
+        updatePassword(id,password);
         return true;
     }
 
@@ -327,15 +329,11 @@ public class UserServiceImpl implements UserService {
 //        }
 //    }
 
-    @Override
     @Transactional
-    public boolean updatePasswordOLD(String password, String repeatPassword, UUID requestId) {
+    public boolean updatePassword(String password, UUID requestId) {
         User user = findUserByRequestId(requestId);
-        if (password.equals(repeatPassword)) {
-            updatePasswordOLD(user.getuId(), password);
-            deleteTokenPasswordChange(requestId);
-            return true;
-        }
+        updatePassword(user.getuId(), password);
+        deleteTokenPasswordChange(requestId);
         return false;
     }
 
@@ -398,16 +396,16 @@ public class UserServiceImpl implements UserService {
 
         UUID requestIdUUID = requestId.get().getRequestId();
 
-        sendResetPasswordEmail(userMail, requestIdUUID, locale);
+        sendResetPasswordEmail(userMail, id, requestIdUUID, locale);
     }
 
-    private void sendResetPasswordEmail(String email, UUID requestId, Locale locale) {
+    private void sendResetPasswordEmail(String email,UUID userId, UUID requestId, Locale locale) {
         try {
-            mailService.sendPasswordResetEmail(email, requestId, locale);
+            mailService.sendPasswordResetEmail(email,userId, requestId, locale);
             LOGGER.info("Password reset email sent successfully to {}", email);
         } catch (Exception e) {
             LOGGER.error("Failed to send password reset email to {}, trying one more time", email, e);
-            mailService.sendPasswordResetEmail(email, requestId, locale);
+            mailService.sendPasswordResetEmail(email,userId, requestId, locale);
         }
     }
 

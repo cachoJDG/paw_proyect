@@ -41,7 +41,7 @@ public interface UserService {
 
     boolean isTokenValid(UUID requestId);
 
-    boolean isTokenAndPasswordValid(String password, String repeatPassword, UUID requestId);
+    void changePasswordWithRequestToken(String password, UUID requestId);
 
     void registerGuest(UUID userId, String rawPassword, long sessionId);
 
@@ -52,12 +52,7 @@ public interface UserService {
      */
     void updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language);
 
-    /**
-     * Cambia la contraseña.
-     */
-    void updatePasswordOLD(UUID id, String newPassword);
 
-    boolean updatePasswordOLD(String password, String repeatPassword, UUID requestId);
 
     String getLanguage(UUID id);
 
