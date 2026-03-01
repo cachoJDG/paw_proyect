@@ -31,6 +31,14 @@ public class UserUriUtils extends UriUtils {
                 .build();
     }
 
+    public static URI getChangePasswordUri(UriInfo uriInfo, UUID userId) {
+        return uriInfo.getBaseUriBuilder()
+                .path(USERS)
+                .path(String.valueOf(userId))
+                .path("password")
+                .build();
+    }
+
 
 
 }

@@ -215,7 +215,7 @@ public class UserServiceImpl implements UserService {
             deleteTokenPasswordChange(requestId);
             return false;
         }
-        return updatePassword(password, repeatPassword, requestId);
+        return updatePasswordOLD(password, repeatPassword, requestId);
     }
 
     @Override
@@ -243,7 +243,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void updateUserDetails(UUID id, String password, String firstName,
-            String lastName) {
+            String lastName, String language) {
         if (userDao.findById(id).isEmpty()) {
             throw new UserNotFoundException(id.toString());
         }
@@ -253,7 +253,8 @@ public class UserServiceImpl implements UserService {
                 id,
                 passwordEncoder.encode(password),
                 firstName,
-                lastName)) {
+                lastName,
+                language)) {
             throw new RuntimeException("Error updating user");
         }
 
@@ -279,7 +280,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void updatePassword(UUID id, String newPassword) {
+    public void updatePasswordOLD(UUID id, String newPassword) {
         LOGGER.info("Changing password for user {}", id);
         User user = userDao.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id " + id.toString()));
@@ -309,16 +310,29 @@ public class UserServiceImpl implements UserService {
             LOGGER.warn("Old password does not match for user {}", id);
             return false;
         }
-        updatePassword(id,password);
+        updatePasswordOLD(id,password);
         return true;
     }
 
+//    @Transactional
+//    @Override
+//    public boolean updatePassword(UUID optLoggedId, UUID id, String oldPassword, String password, String email) {
+//        if(optLoggedId != null)
+//        {
+//            if(email != null){
+//                //TODO send forgot password email
+//                createTokenPasswordChange(email);
+//            }
+//
+//        }
+//    }
+
     @Override
     @Transactional
-    public boolean updatePassword(String password, String repeatPassword, UUID requestId) {
+    public boolean updatePasswordOLD(String password, String repeatPassword, UUID requestId) {
         User user = findUserByRequestId(requestId);
         if (password.equals(repeatPassword)) {
-            updatePassword(user.getuId(), password);
+            updatePasswordOLD(user.getuId(), password);
             deleteTokenPasswordChange(requestId);
             return true;
         }

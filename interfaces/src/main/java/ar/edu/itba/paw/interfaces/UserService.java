@@ -4,10 +4,8 @@ import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.profile.ProfileStats;
 
-import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 public interface UserService {
@@ -47,7 +45,7 @@ public interface UserService {
 
     void registerGuest(UUID userId, String rawPassword, long sessionId);
 
-    void updateUserDetails(UUID id, String password, String firstName, String lastName);
+    void updateUserDetails(UUID id, String password, String firstName, String lastName, String language);
 
     /**
      * Actualiza sólo los datos personales (sin contraseña).
@@ -57,9 +55,9 @@ public interface UserService {
     /**
      * Cambia la contraseña.
      */
-    void updatePassword(UUID id, String newPassword);
+    void updatePasswordOLD(UUID id, String newPassword);
 
-    boolean updatePassword(String password, String repeatPassword, UUID requestId);
+    boolean updatePasswordOLD(String password, String repeatPassword, UUID requestId);
 
     String getLanguage(UUID id);
 
@@ -80,4 +78,6 @@ public interface UserService {
     boolean isProfileOwner(UUID profileId, UUID loggedUserId);
 
     boolean updatePasswordWithCheck(UUID id, String password, String oldPassword);
+
+    //boolean updatePassword(UUID optLoggedId, UUID id, String oldPassword, String password, String email);
 }

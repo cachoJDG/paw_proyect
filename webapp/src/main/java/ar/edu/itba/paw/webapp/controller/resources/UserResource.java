@@ -4,21 +4,28 @@ package ar.edu.itba.paw.webapp.controller.resources;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.dto.users.UserDetailsDto;
 import ar.edu.itba.paw.webapp.dto.users.UserDto;
-import ar.edu.itba.paw.webapp.form.rest.UserFilterForm;
+import ar.edu.itba.paw.webapp.form.rest.user.EditUserForm;
+import ar.edu.itba.paw.webapp.form.rest.user.ForgotPasswordForm;
+import ar.edu.itba.paw.webapp.form.rest.user.UserFilterForm;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import ar.edu.itba.paw.webapp.utils.MIMETypes;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
+import ar.edu.itba.paw.webapp.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
+import javax.validation.constraints.Email;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 @Path(UserUriUtils.USERS)
@@ -73,6 +80,54 @@ public class UserResource {
 
         return CacheUtils.buildResponseWithEtag(request, eTag, () -> Response.ok(dto));
     }
+
+
+    @PATCH
+    @Path("/{id:\\d+}")
+    @PreAuthorize("@accessHelper.isProfileOwner(#id)")
+    @Consumes(MIMETypes.USER_DETAILS_TYPE) //TODO: Ver si le ponemos un MIMETYPE custom
+    @Produces(MIMETypes.USER_DETAILS_TYPE)
+    public Response patchUser(@PathParam("id") UUID id,
+                                  @Valid EditUserForm form) {
+
+        //Todo: Ver como handlear cuando tira la excepción
+        final User u = userService.findUserById(id);
+
+        userService.updateUserDetailsWithoutPassword(
+                id,
+                form.getFirstName(),
+                form.getLastName(),
+                form.getLanguage()
+        );
+        u.setFirstName(form.getFirstName());
+        u.setLastName(form.getLastName());
+        u.setuLanguage(form.getLanguage());
+
+        final UserDetailsDto dto = UserDetailsDto.fromUser(u,uriInfo);
+        return Response.ok(dto).build();
+    }
+
+    @POST
+    @Consumes(MIMETypes.USER_FORGOT_PASSWORD_TYPE)
+    public Response forgotPassword(@Valid ForgotPasswordForm form) {
+        userService.createTokenPasswordChange(form.getEmail());
+        return Response.noContent().build();
+    }
+
+//    @PUT
+//    @Path("/{id:\\d+}/password")
+//    @Consumes(MediaType.APPLICATION_JSON)
+//    public Response changePassword(@PathParam("id") UUID id, @Valid EditPasswordForm form) {
+//        Optional<UUID> optLoggedId = Utils.getOptionalLoggedUser().map(PawAuthUser::getU_id);
+//
+//        userService.updatePassword(
+//                optLoggedId,
+//                id,
+//                form.getOldPassword(),
+//                form.getPassword()
+//        );
+//        return Response.noContent().build();
+//    }
 
 
 

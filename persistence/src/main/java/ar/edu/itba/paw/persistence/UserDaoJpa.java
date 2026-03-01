@@ -171,7 +171,7 @@ public class UserDaoJpa implements UserDao {
     }
 
     @Override
-    public boolean updateUserDetails(UUID id, String password, String firstName, String lastName) {
+    public boolean updateUserDetails(UUID id, String password, String firstName, String lastName, String language) {
         User user = em.find(User.class, id);
         if (user == null) {
             return false;
@@ -179,6 +179,7 @@ public class UserDaoJpa implements UserDao {
         user.setPassword(password);
         user.setFirstName(firstName);
         user.setLastName(lastName);
+        user.setuLanguage(language);
         return true;
     }
 
