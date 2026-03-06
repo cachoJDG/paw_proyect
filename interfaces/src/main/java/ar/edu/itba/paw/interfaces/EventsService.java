@@ -12,6 +12,17 @@ import java.util.UUID;
 
 public interface EventsService {
 
+
+    PaginatedResult<Events> getFilteredEventsWithPage(UUID eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize);
+
+
+
+
+
+
+
+
+
     List<Events> findEventsBySessionId(long sessionId, int page, int pageSize);
 
 
