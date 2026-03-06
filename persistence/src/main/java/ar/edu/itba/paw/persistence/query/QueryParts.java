@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.persistence;
+package ar.edu.itba.paw.persistence.query;
 
 import javax.persistence.Query;
 import java.util.List;

@@ -10,7 +10,7 @@ import javax.ws.rs.DefaultValue;
 import javax.ws.rs.QueryParam;
 import java.util.UUID;
 
-public class FilterForm {
+public class SessionFilterForm {
 
     @QueryParam("location")
     @LocationConstraintForFilterForm
@@ -55,7 +55,7 @@ public class FilterForm {
     @Min(1) @Max(30)
     private Integer pageSize;
 
-    public FilterForm() {
+    public SessionFilterForm() {
 
     }
 
