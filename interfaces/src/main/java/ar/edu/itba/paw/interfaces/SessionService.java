@@ -26,7 +26,7 @@ public interface SessionService {
 
     SessionDetails findSessionDetailsById(long id);
 
-    JoinSessionResult joinSession(UUID userId, long sessionId, boolean fromRequest);
+    JoinSessionResult joinSession(UUID userId, long sessionIdm);
 
     boolean joinSessionByEmail(String email, long sessionId);
 

@@ -183,18 +183,16 @@ public class SessionDaoJpa implements SessionDao {
         int currentPage = Math.max(page, 1);
         String sportName = sport != null ? sport.name() : null;
 
-        //Armo la parte común de JOINs, WHERE y parámetros para ambas queries (count e ids paginados)
-        QueryParts queryParts = buildWhereClause(location, groupName, startDate, endDate,
-                loggedUserId, joinedBy, ownedBy, isPrivate, friendsOf, sportName);
+        QueryParts queryParts = new SessionQueryParts(location, groupName, startDate, endDate, loggedUserId, joinedBy, ownedBy, isPrivate, friendsOf, sportName);
 
         // ---------------------------------------------------------
         // Contar el total de resultados filtrados (sin paginar)
         // ---------------------------------------------------------
         String countSql = "SELECT COUNT(DISTINCT ss.s_id) FROM sport_session ss " +
-                queryParts.joins + queryParts.where;
+                queryParts.getJoins() + queryParts.getWhere();
 
         Query countQuery = em.createNativeQuery(countSql);
-        applyParameters(countQuery, queryParts.parameters);
+        queryParts.applyParameters(countQuery, queryParts.getParameters());
 
         int totalCount = ((Number) countQuery.getSingleResult()).intValue();
 
@@ -210,16 +208,16 @@ public class SessionDaoJpa implements SessionDao {
         int offset = (currentPage - 1) * pageSize;
 
         String idsSql = "SELECT DISTINCT ss.s_id, ss.group_name FROM sport_session ss " +
-                queryParts.joins  + queryParts.where +
+                queryParts.getJoins()  + queryParts.getWhere() +
                 " ORDER BY ss.group_name ASC LIMIT ? OFFSET ?";
 
         Query idQuery = em.createNativeQuery(idsSql);
-        applyParameters(idQuery, queryParts.parameters);
+        queryParts.applyParameters(idQuery, queryParts.getParameters());
 
         //Todo definamos un pageSize maximo para evitar que alguien pida un numero gigante y reviente la consulta,
         // o al menos que no permita un pageSize negativo
-        idQuery.setParameter(queryParts.parameters.size() + 1, pageSize);
-        idQuery.setParameter(queryParts.parameters.size() + 2, offset);
+        idQuery.setParameter(queryParts.getParameters().size() + 1, pageSize);
+        idQuery.setParameter(queryParts.getParameters().size() + 2, offset);
 
         List<Object[]> rawResults = idQuery.getResultList();
 
@@ -485,104 +483,4 @@ public class SessionDaoJpa implements SessionDao {
 
         return sessions;
     }
-
-
-
-
-    private void applyParameters(Query query, List<Object> params) {
-        for (int i = 0; i < params.size(); i++) {
-            query.setParameter(i + 1, params.get(i));
-        }
-    }
-
-    //Helper para construir la parte de JOINs, WHERE y parámetros de las queries de filtrado (tanto para contar como para traer paginado)
-    // TODO: Podría verse de usar algo similar en otros métodos que necesiten filtros similares
-
-    private static class QueryParts {
-        String joins;
-        String where;
-        List<Object> parameters;
-
-        public QueryParts(String joins, String where, List<Object> parameters) {
-            this.joins = joins;
-            this.where = where;
-            this.parameters = parameters;
-        }
-    }
-
-    private QueryParts buildWhereClause(String location,
-            String groupName,
-            String startDate,
-            String endDate,
-            UUID loggedUserId,
-            UUID joinedBy,
-            UUID ownedBy,
-            boolean isPrivate,
-            UUID friendsOf,
-            String sport) {
-
-        StringBuilder joins = new StringBuilder();
-        StringBuilder where = new StringBuilder("WHERE 1=1 ");
-        List<Object> params = new ArrayList<>();
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("uuuu-MM-dd")
-                .withResolverStyle(ResolverStyle.STRICT);
-
-        //Armo los JOINs necesarios según los filtros
-        if (startDate != null || endDate != null) {
-            joins.append("LEFT JOIN event_sport es ON ss.s_id = es.s_id ");
-        }
-        if (joinedBy != null) {
-            joins.append("JOIN users_per_session ups ON ss.s_id = ups.s_id ");
-        }
-
-        if (friendsOf != null && loggedUserId != null) {
-            joins.append("JOIN users_per_session ups_friends ON ss.s_id = ups_friends.s_id ");
-            joins.append("JOIN friendships f ON ups_friends.u_id = f.friend_id AND f.user_id = ? ");
-            params.add(loggedUserId);
-        }
-
-        // Armo el WHERE según los filtros
-        if (location != null && !location.isEmpty()) {
-            where.append("AND ss.location = ? ");
-            params.add(location);
-        }
-        if (groupName != null && !groupName.isEmpty()) {
-            String esc = groupName.replace("\\", "\\\\")
-                    .replace("%", "\\%")
-                    .replace("_", "\\_");
-            where.append("AND LOWER(ss.group_name) LIKE LOWER(?) ");
-            params.add("%" + esc + "%");
-        }
-        if (startDate != null && !startDate.trim().isEmpty()) {
-            LocalDate startLocal = LocalDate.parse(startDate.trim(), formatter);
-            where.append("AND CAST(es.scheduled_at AS date) >= ?");
-            params.add(startLocal);
-        }
-        if (endDate != null && !endDate.trim().isEmpty()) {
-            LocalDate endLocal = LocalDate.parse(endDate.trim(), formatter);
-            where.append("AND CAST(es.scheduled_at AS date) <= ?");
-            params.add(endLocal);
-        }
-        if (sport != null) {
-            where.append("AND ss.sport = ? ");
-            params.add(sport);
-        }
-        if (loggedUserId != null) {
-            if (ownedBy != null) {
-                where.append("AND ss.creator_id = ? ");
-                params.add(ownedBy);
-            }
-            if (joinedBy != null) {
-                where.append("AND ups.u_id = ? ");
-                params.add(joinedBy);
-            }
-        }
-        if (isPrivate) {
-            where.append("AND ss.is_private = ? ");
-            params.add(true);
-        }
-        return new QueryParts(joins.toString(), where.toString(), params);
-    }
-
 }

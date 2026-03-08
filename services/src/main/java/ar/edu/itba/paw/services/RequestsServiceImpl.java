@@ -6,6 +6,7 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.exceptions.*;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.friends.FriendRequest;
+import ar.edu.itba.paw.models.session.JoinSessionResult;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
@@ -56,6 +57,26 @@ public class RequestsServiceImpl implements RequestsService {
 
         requestsDao.requestJoin(sessionId, userId);
         LOGGER.info("Join request for session {} from user {} saved successfully", sessionId, userId);
+    }
+
+    @Override
+    @Transactional
+    public JoinSessionResult joinSession(long sessionId, UUID userID){
+        Session session = sessionService.findSessionById(sessionId);
+
+        int currentCount = sessionService.countParticipants(sessionId);
+        if (currentCount >= session.getMaxPlayers()) {
+            LOGGER.warn("Session {} is full", sessionId);
+            throw new SessionFullException("The Session Is Full");
+        }
+
+        if(session.isPrivate()){
+            User newMember = userDao.findById(userID)
+                    .orElseThrow(() -> new UserNotFoundException("User not found"));
+            requestJoin(sessionId, userID);
+            return JoinSessionResult.requestSent(newMember);
+        }
+        return sessionService.joinSession(userID, sessionId);
     }
 
     private void sendSessionRequestEmail(long sessionId, UUID userId) {
@@ -131,7 +152,7 @@ public class RequestsServiceImpl implements RequestsService {
         if(findRequest(sessionId, userId) == null) {
             throw new SessionRequestNotExistsException("Session request does not exist");
         }
-        sessionService.joinSession(userId,sessionId, true);
+        sessionService.joinSession(userId,sessionId);
         sendAcceptedRequestEmail(sessionId, userId);
         requestsDao.cleanUpRequest(sessionId, userId);
         LOGGER.info("Join request for session {} from user {} marked as handled", sessionId, userId);

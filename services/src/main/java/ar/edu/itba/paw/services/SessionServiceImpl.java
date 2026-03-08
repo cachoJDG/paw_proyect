@@ -10,6 +10,7 @@ import ar.edu.itba.paw.models.session.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
+import org.hibernate.mapping.Join;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,7 +50,7 @@ public class SessionServiceImpl implements SessionService {
         User u = userService.findUserByUsername(email);
 
         // 2) Delego al joinSession existente
-        return joinSession(u.getuId(), sessionId, false) != null;
+        return joinSession(u.getuId(), sessionId) != null;
     }
 
     @Override
@@ -61,7 +62,7 @@ public class SessionServiceImpl implements SessionService {
                 .create(creatorId, description, location, sport, maxPlayers, groupName, isPrivate)
                 .orElseThrow();
 
-        joinSession(creatorId, createdSession.getsId(), false);
+        joinSession(creatorId, createdSession.getsId());
 
         return createdSession;
     }
@@ -100,34 +101,21 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional
-    public JoinSessionResult joinSession(UUID userId, long sessionId, boolean fromRequest) {
+    public JoinSessionResult joinSession(UUID userId, long sessionId) {
 
         LOGGER.info("Joining session {} with user {}", sessionId, userId);
         if (isUserJoinedInSession(userId, sessionId)) {
             throw new UserAlreadyInSessionException("User is already in the session");
         }
 
-        // 2) Compruebo el máximo de jugadores
         Session session = sessionDao.findSessionById(sessionId)
                 .orElseThrow(SessionNotFoundException::new);
 
-        int currentCount = sessionDao.countParticipants(sessionId);
-        if (currentCount >= session.getMaxPlayers()) {
-            LOGGER.warn("Session {} is full", sessionId);
-            throw new SessionFullException("The Session Is Full");
-        }
-
         User sessionCreator = sessionDao.getSessionCreator(sessionId)
                 .orElseThrow(() -> new UserNotFoundException("Creator not found"));
+
         User newMember = userDao.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found"));
 
-        if(session.isPrivate() && !fromRequest)
-        {
-            requestsService.requestJoin(sessionId, userId);
-            LOGGER.info("Created join request for user {} to session {}", userId, sessionId);
-            return JoinSessionResult.requestSent(newMember);
-        }
-        //Todo: está bien esto así?
         if(sessionDao.joinSession(userId, sessionId)) {
             LOGGER.info("User {} successfully joined session {}", userId, sessionId);
             if (!Objects.equals(sessionCreator.getMail(), newMember.getMail())) {
@@ -137,7 +125,7 @@ public class SessionServiceImpl implements SessionService {
         } else {
             LOGGER.error("Failed to join session {} with user {}", sessionId, userId);
             //TODO: Hacer una excepción personalizada para este caso, porque no sé en qué casos puede fallar el joinSession y sería bueno tener un mensaje más específico que "Failed to join session"
-            throw new RuntimeException("Failed to join session");
+            throw new SessionNotFoundException();
         }
     }
 

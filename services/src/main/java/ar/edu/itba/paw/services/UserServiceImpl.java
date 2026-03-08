@@ -235,7 +235,7 @@ public class UserServiceImpl implements UserService {
         if (!updated) {
             throw new IllegalStateException("Not possible to regist " + userId);
         }
-        sessionService.joinSession(userId, sessionId, false);
+        sessionService.joinSession(userId, sessionId);
         LOGGER.info("Guest with ID {} registered successfully and joined to session {}", userId, sessionId);
 
     }

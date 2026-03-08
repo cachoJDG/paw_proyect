@@ -42,12 +42,12 @@ public class FilterForm {
 
     @QueryParam("isPrivate")
     @DefaultValue("false")
-    private Boolean isPrivate;
+    private boolean isPrivate;
 
     // Paginación única y estándar
     @QueryParam("page")
     @DefaultValue("1")
-    @Min(1)
+    @Min(value = 1, message = "{filterForm.page.invalid}")
     private Integer page;
 
     @QueryParam("pageSize")
@@ -85,8 +85,8 @@ public class FilterForm {
     public String getSport() { return sport; }
     public void setSport(String sport) { this.sport = sport; }
 
-    public Boolean getIsPrivate() { return isPrivate; }
-    public void setIsPrivate(Boolean isPrivate) { this.isPrivate = isPrivate; }
+    public boolean getIsPrivate() { return isPrivate; }
+    public void setIsPrivate(boolean isPrivate) { this.isPrivate = isPrivate; }
 
     public UUID getOwnedBy() { return ownedBy; }
     public void setOwnedBy(UUID ownedBy) { this.ownedBy = ownedBy;}

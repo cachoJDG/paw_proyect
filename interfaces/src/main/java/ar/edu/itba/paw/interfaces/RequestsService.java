@@ -2,6 +2,7 @@ package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.friends.FriendRequest;
+import ar.edu.itba.paw.models.session.JoinSessionResult;
 
 import java.util.List;
 import java.util.Set;
@@ -35,4 +36,6 @@ public interface RequestsService {
 
     void removeFriend(UUID userId, UUID friendId);
 
-}
+    JoinSessionResult joinSession(long sessionId, UUID userID);
+
+    }

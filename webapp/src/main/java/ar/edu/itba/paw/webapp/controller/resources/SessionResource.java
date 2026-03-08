@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.controller.resources;
 
+import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
@@ -36,11 +37,13 @@ public class SessionResource {
 
     private final SessionService sessionService;
     private final AccessHelper accessHelper;
+    private final RequestsService requestsService;
 
     @Autowired
-    public SessionResource(SessionService sessionService, AccessHelper accessHelper) {
+    public SessionResource(SessionService sessionService, AccessHelper accessHelper, RequestsService requestsService) {
         this.sessionService = sessionService;
         this.accessHelper = accessHelper;
+        this.requestsService = requestsService;
     }
 
     @Context
@@ -171,7 +174,7 @@ public class SessionResource {
     @Produces(MIMETypes.SESSION_PARTICIPANT_TYPE)
     public Response joinSession(@PathParam("id") long id) {
         final PawAuthUser loggedUser = Utils.getLoggedUser();
-        final JoinSessionResult joinedUser = sessionService.joinSession(loggedUser.getU_id(), id, false);
+        final JoinSessionResult joinedUser = requestsService.joinSession(id, loggedUser.getU_id());
         final ParticipantDto dto = ParticipantDto.fromJoinSessionResult(joinedUser, uriInfo, id);
         return Response.created(SessionUriUtils.getParticipantUri(uriInfo, id, loggedUser.getU_id()))
                 .entity(dto)
