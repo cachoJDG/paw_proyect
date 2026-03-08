@@ -1,10 +1,7 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.models.session.Session;
-import ar.edu.itba.paw.models.session.SessionDetails;
-import ar.edu.itba.paw.models.session.SessionStats;
-import ar.edu.itba.paw.models.session.UserWithSessionStats;
+import ar.edu.itba.paw.models.session.*;
 
 import java.util.List;
 import java.util.Map;
@@ -29,7 +26,7 @@ public interface SessionService {
 
     SessionDetails findSessionDetailsById(long id);
 
-    User joinSession(UUID userId, long sessionId);
+    JoinSessionResult joinSession(UUID userId, long sessionId, boolean fromRequest);
 
     boolean joinSessionByEmail(String email, long sessionId);
 

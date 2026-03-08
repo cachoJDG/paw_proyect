@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.session.JoinSessionResult;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.auth.AccessHelper;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
@@ -167,12 +168,11 @@ public class SessionResource {
 
     @POST
     @Path("{id:\\d+}/participants")
-    @PreAuthorize("@accessHelper.canAccessSession(#id)")
     @Produces(MIMETypes.SESSION_PARTICIPANT_TYPE)
     public Response joinSession(@PathParam("id") long id) {
         final PawAuthUser loggedUser = Utils.getLoggedUser();
-        final User joinedUser = sessionService.joinSession(loggedUser.getU_id(), id);
-        final ParticipantDto dto = ParticipantDto.fromUser(joinedUser, uriInfo, id);
+        final JoinSessionResult joinedUser = sessionService.joinSession(loggedUser.getU_id(), id, false);
+        final ParticipantDto dto = ParticipantDto.fromJoinSessionResult(joinedUser, uriInfo, id);
         return Response.created(SessionUriUtils.getParticipantUri(uriInfo, id, loggedUser.getU_id()))
                 .entity(dto)
                 .build();

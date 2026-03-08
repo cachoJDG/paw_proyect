@@ -43,9 +43,15 @@ public class RequestsServiceImpl implements RequestsService {
     @Transactional
     public void requestJoin(long sessionId, UUID userId) {
         LOGGER.info("Request to join session {}, by user {}",sessionId, userId);
-        if(sessionService.isUserJoinedInSession(userId, sessionId) || requestsDao.findRequest(sessionId, userId) != null) {
-            return;
+
+        if(sessionService.isUserJoinedInSession(userId, sessionId)) {
+            throw new UserAlreadyInSessionException();
         }
+
+        if (findRequest(sessionId, userId) != null) {
+            throw new RequestAlreadyExistsException();
+        }
+
         sendSessionRequestEmail(sessionId, userId);
 
         requestsDao.requestJoin(sessionId, userId);
@@ -125,7 +131,7 @@ public class RequestsServiceImpl implements RequestsService {
         if(findRequest(sessionId, userId) == null) {
             throw new SessionRequestNotExistsException("Session request does not exist");
         }
-        sessionService.joinSession(userId,sessionId);
+        sessionService.joinSession(userId,sessionId, true);
         sendAcceptedRequestEmail(sessionId, userId);
         requestsDao.cleanUpRequest(sessionId, userId);
         LOGGER.info("Join request for session {} from user {} marked as handled", sessionId, userId);

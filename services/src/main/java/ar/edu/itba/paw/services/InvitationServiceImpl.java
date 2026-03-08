@@ -184,7 +184,7 @@ public class InvitationServiceImpl implements InvitationService {
             LOGGER.warn("Failed to accept invitation for user {} in session {}", uuid, sessionId);
             throw new SessionRequestNotExistsException("INVITATION NOT FOUND");
         }
-        sessionService.joinSession(uuid,sessionId);
+        sessionService.joinSession(uuid,sessionId, false);
     }
 
     @Override

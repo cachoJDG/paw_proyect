@@ -6,10 +6,7 @@ import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.UserAlreadyInSessionException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.models.session.Session;
-import ar.edu.itba.paw.models.session.SessionDetails;
-import ar.edu.itba.paw.models.session.SessionStats;
-import ar.edu.itba.paw.models.session.UserWithSessionStats;
+import ar.edu.itba.paw.models.session.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
@@ -30,16 +27,18 @@ public class SessionServiceImpl implements SessionService {
     private final UserDao userDao;
     private final UserService userService;
     private final MailService mailService;
+    private final RequestsService requestsService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
     public SessionServiceImpl(final SessionDao sessionDao, @Lazy final UserService userService, final UserDao userDao,
-                              final MailService mailService) {
+                              final MailService mailService, @Lazy final RequestsService requestsService) {
         this.sessionDao = sessionDao;
         this.userDao = userDao;
         this.userService = userService;
         this.mailService = mailService;
+        this.requestsService = requestsService;
 
     }
 
@@ -50,7 +49,7 @@ public class SessionServiceImpl implements SessionService {
         User u = userService.findUserByUsername(email);
 
         // 2) Delego al joinSession existente
-        return joinSession(u.getuId(), sessionId) != null;
+        return joinSession(u.getuId(), sessionId, false) != null;
     }
 
     @Override
@@ -62,7 +61,7 @@ public class SessionServiceImpl implements SessionService {
                 .create(creatorId, description, location, sport, maxPlayers, groupName, isPrivate)
                 .orElseThrow();
 
-        joinSession(creatorId, createdSession.getsId());
+        joinSession(creatorId, createdSession.getsId(), false);
 
         return createdSession;
     }
@@ -101,7 +100,7 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional
-    public User joinSession(UUID userId, long sessionId) {
+    public JoinSessionResult joinSession(UUID userId, long sessionId, boolean fromRequest) {
 
         LOGGER.info("Joining session {} with user {}", sessionId, userId);
         if (isUserJoinedInSession(userId, sessionId)) {
@@ -122,13 +121,19 @@ public class SessionServiceImpl implements SessionService {
                 .orElseThrow(() -> new UserNotFoundException("Creator not found"));
         User newMember = userDao.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found"));
 
-        if (!Objects.equals(sessionCreator.getMail(), newMember.getMail())) {
-            sendMailToCreator(sessionId, sessionCreator, newMember, session);
+        if(session.isPrivate() && !fromRequest)
+        {
+            requestsService.requestJoin(sessionId, userId);
+            LOGGER.info("Created join request for user {} to session {}", userId, sessionId);
+            return JoinSessionResult.requestSent(newMember);
         }
         //Todo: está bien esto así?
         if(sessionDao.joinSession(userId, sessionId)) {
             LOGGER.info("User {} successfully joined session {}", userId, sessionId);
-            return newMember;
+            if (!Objects.equals(sessionCreator.getMail(), newMember.getMail())) {
+                sendMailToCreator(sessionId, sessionCreator, newMember, session);
+            }
+            return JoinSessionResult.joined(newMember);
         } else {
             LOGGER.error("Failed to join session {} with user {}", sessionId, userId);
             //TODO: Hacer una excepción personalizada para este caso, porque no sé en qué casos puede fallar el joinSession y sería bueno tener un mensaje más específico que "Failed to join session"
