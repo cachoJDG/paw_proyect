@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.webapp.form.rest;
+package ar.edu.itba.paw.webapp.form.rest.user;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;

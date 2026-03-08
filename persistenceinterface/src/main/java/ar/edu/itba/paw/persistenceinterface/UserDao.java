@@ -41,7 +41,7 @@ public interface UserDao {
 
     boolean registerGuest(UUID userId, String rawPassword);
 
-    boolean updateUserDetails(UUID id, String encode, String firstName, String lastName);
+    boolean updateUserDetails(UUID id, String encode, String firstName, String lastName, String language);
 
     boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language);
 
