@@ -192,14 +192,14 @@ public class SessionController {
 //        return new ModelAndView("redirect:/session/" + s.getsId() + "/events/");
 //    }
 
-    @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
-    public ModelAndView joinSession(@PathVariable("id") final long sessionId,
-            RedirectAttributes redirectAttributes
-            ) {
-
-        sessionService.joinSession(Utils.getLoggedUser().getU_id(), sessionId);
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-    }
+//    @RequestMapping(value = "/join/{id:\\d+}", method = RequestMethod.POST)
+//    public ModelAndView joinSession(@PathVariable("id") final long sessionId,
+//            RedirectAttributes redirectAttributes
+//            ) {
+//
+//        sessionService.joinSession(Utils.getLoggedUser().getU_id(), sessionId);
+//        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+//    }
 
     @DeleteMapping("/{sessionId}/cancel")
     public ModelAndView deleteSession(@PathVariable("sessionId") final long sessionId) {

@@ -55,7 +55,7 @@ public interface SessionDao {
 
         void deleteSession(long sessionId);
 
-        void deleteUserFromSession(UUID userId, long sessionId);
+        boolean deleteUserFromSession(UUID userId, long sessionId);
 
         Session updateSession(long sessionId, String description, String location, Integer max_players, String groupName);
 

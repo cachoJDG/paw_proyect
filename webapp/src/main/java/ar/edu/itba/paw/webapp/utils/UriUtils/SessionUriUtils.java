@@ -4,6 +4,8 @@ import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.UUID;
 
+import static ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils.USERS;
+
 public class SessionUriUtils extends UriUtils {
     public static final String SESSIONS = API_PATH + "/sessions";
     private SessionUriUtils() {
@@ -30,6 +32,13 @@ public class SessionUriUtils extends UriUtils {
                 .path(SESSIONS)
                 .path(String.valueOf(id))
                 .path("participants")
+                .build();
+    }
+
+    public static URI getUsersJoinedInSessionUri(UriInfo uriInfo, long sessionId) {
+        return uriInfo.getBaseUriBuilder()
+                .path(USERS)
+                .queryParam("joinedInSessionId", sessionId)
                 .build();
     }
 

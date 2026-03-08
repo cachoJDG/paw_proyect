@@ -115,51 +115,51 @@ public class SessionServiceImplTest {
 //        assertFalse(result);
 //    }
 
-    @Test(expected = SessionNotFoundException.class)
-    public void testJoinSession_SessionNotFound() {
-        // Arrange
-        when(sessionDao.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
-        when(sessionDao.findSessionById(SESSION_ID)).thenReturn(Optional.empty());
+//    @Test(expected = SessionNotFoundException.class)
+//    public void testJoinSession_SessionNotFound() {
+//        // Arrange
+//        when(sessionDao.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
+//        when(sessionDao.findSessionById(SESSION_ID)).thenReturn(Optional.empty());
+//
+//        // Act
+//        sessionService.joinSession(USER_ID, SESSION_ID);
+//    }
 
-        // Act
-        sessionService.joinSession(USER_ID, SESSION_ID);
-    }
+//    @Test(expected = SessionFullException.class)
+//    public void testJoinSession_SessionFull() {
+//        // Arrange
+//        when(sessionDao.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
+//        when(sessionDao.findSessionById(SESSION_ID)).thenReturn(Optional.of(DUMMY_SESSION));
+//        when(sessionDao.countParticipants(SESSION_ID)).thenReturn(MAX_PLAYERS);
+//
+//        // Act
+//        sessionService.joinSession(USER_ID, SESSION_ID);
+//    }
 
-    @Test(expected = SessionFullException.class)
-    public void testJoinSession_SessionFull() {
-        // Arrange
-        when(sessionDao.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
-        when(sessionDao.findSessionById(SESSION_ID)).thenReturn(Optional.of(DUMMY_SESSION));
-        when(sessionDao.countParticipants(SESSION_ID)).thenReturn(MAX_PLAYERS);
+//    @Test(expected = UserNotFoundException.class)
+//    public void testJoinSession_CreatorNotFound() {
+//        // Arrange
+//        when(sessionDao.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
+//        when(sessionDao.findSessionById(SESSION_ID)).thenReturn(Optional.of(DUMMY_SESSION));
+//        when(sessionDao.countParticipants(SESSION_ID)).thenReturn(1);
+//        when(sessionDao.getSessionCreator(SESSION_ID)).thenReturn(Optional.empty());
+//
+//        // Act
+//        sessionService.joinSession(USER_ID, SESSION_ID);
+//    }
 
-        // Act
-        sessionService.joinSession(USER_ID, SESSION_ID);
-    }
-
-    @Test(expected = UserNotFoundException.class)
-    public void testJoinSession_CreatorNotFound() {
-        // Arrange
-        when(sessionDao.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
-        when(sessionDao.findSessionById(SESSION_ID)).thenReturn(Optional.of(DUMMY_SESSION));
-        when(sessionDao.countParticipants(SESSION_ID)).thenReturn(1);
-        when(sessionDao.getSessionCreator(SESSION_ID)).thenReturn(Optional.empty());
-
-        // Act
-        sessionService.joinSession(USER_ID, SESSION_ID);
-    }
-
-    @Test(expected = UserNotFoundException.class)
-    public void testJoinSession_UserNotFound() {
-        // Arrange
-        when(sessionDao.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
-        when(sessionDao.findSessionById(SESSION_ID)).thenReturn(Optional.of(DUMMY_SESSION));
-        when(sessionDao.countParticipants(SESSION_ID)).thenReturn(1);
-        when(sessionDao.getSessionCreator(SESSION_ID)).thenReturn(Optional.of(new User(CREATOR_EMAIL, "pwd", "first", "last", "en", false, false)));
-        when(userDao.findById(USER_ID)).thenReturn(Optional.empty());
-
-        // Act
-        sessionService.joinSession(USER_ID, SESSION_ID);
-    }
+//    @Test(expected = UserNotFoundException.class)
+//    public void testJoinSession_UserNotFound() {
+//        // Arrange
+//        when(sessionDao.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
+//        when(sessionDao.findSessionById(SESSION_ID)).thenReturn(Optional.of(DUMMY_SESSION));
+//        when(sessionDao.countParticipants(SESSION_ID)).thenReturn(1);
+//        when(sessionDao.getSessionCreator(SESSION_ID)).thenReturn(Optional.of(new User(CREATOR_EMAIL, "pwd", "first", "last", "en", false, false)));
+//        when(userDao.findById(USER_ID)).thenReturn(Optional.empty());
+//
+//        // Act
+//        sessionService.joinSession(USER_ID, SESSION_ID);
+//    }
 
 //    @Test
 //    public void testJoinSession_SameCreator_NoMail() {

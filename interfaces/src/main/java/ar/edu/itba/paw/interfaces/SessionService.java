@@ -1,10 +1,7 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.models.session.Session;
-import ar.edu.itba.paw.models.session.SessionDetails;
-import ar.edu.itba.paw.models.session.SessionStats;
-import ar.edu.itba.paw.models.session.UserWithSessionStats;
+import ar.edu.itba.paw.models.session.*;
 
 import java.util.List;
 import java.util.Map;
@@ -29,7 +26,7 @@ public interface SessionService {
 
     SessionDetails findSessionDetailsById(long id);
 
-    User joinSession(UUID userId, long sessionId);
+    JoinSessionResult joinSession(UUID userId, long sessionIdm);
 
     boolean joinSessionByEmail(String email, long sessionId);
 
@@ -128,6 +125,8 @@ public interface SessionService {
     void deleteSession(long sessionId);
 
     void deleteUserFromSession(UUID userId, long sessionId);
+
+    void removeParticipant(UUID actorId, UUID targetUserId, long sessionId);
 
     Session updateSession(long sessionId, String description, String location, Integer max_players, String groupName);
 

@@ -1,9 +1,11 @@
 package ar.edu.itba.paw.webapp.controller.resources;
 
+import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.session.JoinSessionResult;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.auth.AccessHelper;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
@@ -35,11 +37,13 @@ public class SessionResource {
 
     private final SessionService sessionService;
     private final AccessHelper accessHelper;
+    private final RequestsService requestsService;
 
     @Autowired
-    public SessionResource(SessionService sessionService, AccessHelper accessHelper) {
+    public SessionResource(SessionService sessionService, AccessHelper accessHelper, RequestsService requestsService) {
         this.sessionService = sessionService;
         this.accessHelper = accessHelper;
+        this.requestsService = requestsService;
     }
 
     @Context
@@ -167,15 +171,29 @@ public class SessionResource {
 
     @POST
     @Path("{id:\\d+}/participants")
-    @PreAuthorize("@accessHelper.canAccessSession(#id)")
     @Produces(MIMETypes.SESSION_PARTICIPANT_TYPE)
     public Response joinSession(@PathParam("id") long id) {
         final PawAuthUser loggedUser = Utils.getLoggedUser();
-        final User joinedUser = sessionService.joinSession(loggedUser.getU_id(), id);
-        final ParticipantDto dto = ParticipantDto.fromUser(joinedUser, uriInfo, id);
+        final JoinSessionResult joinedUser = requestsService.joinSession(id, loggedUser.getU_id());
+        final ParticipantDto dto = ParticipantDto.fromJoinSessionResult(joinedUser, uriInfo, id);
         return Response.created(SessionUriUtils.getParticipantUri(uriInfo, id, loggedUser.getU_id()))
                 .entity(dto)
                 .build();
     }
 
+    //TODO: IMPORTANTE VER QUE HACER EN CASO DEL QUE SE QUIERA IR SEA EL CREADOR. ACTUALMENTE SE PERMITÍA PERO EL FRONT LO TAPABA.
+    @DELETE
+    @Path("{id:\\d+}/participants/{userId}")
+    @PreAuthorize("@accessHelper.isSessionCreator(#sessionId) or @accessHelper.isYourId(#userId)")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response removeParticipant(
+            @PathParam("id") long sessionId,
+            @PathParam("userId") UUID userId) {
+
+        final PawAuthUser loggedUser = Utils.getLoggedUser();
+
+        //TODO: Creo que está bien así, ya que si te echan tenes q mandar un mail asi que delego esa lógica al service.
+        sessionService.removeParticipant(loggedUser.getU_id(),userId,sessionId);
+        return Response.noContent().build();
+    }
 }

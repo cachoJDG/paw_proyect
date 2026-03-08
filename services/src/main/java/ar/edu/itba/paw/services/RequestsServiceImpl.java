@@ -6,6 +6,7 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.exceptions.*;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.friends.FriendRequest;
+import ar.edu.itba.paw.models.session.JoinSessionResult;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
@@ -43,13 +44,39 @@ public class RequestsServiceImpl implements RequestsService {
     @Transactional
     public void requestJoin(long sessionId, UUID userId) {
         LOGGER.info("Request to join session {}, by user {}",sessionId, userId);
-        if(sessionService.isUserJoinedInSession(userId, sessionId) || requestsDao.findRequest(sessionId, userId) != null) {
-            return;
+
+        if(sessionService.isUserJoinedInSession(userId, sessionId)) {
+            throw new UserAlreadyInSessionException();
         }
+
+        if (findRequest(sessionId, userId) != null) {
+            throw new RequestAlreadyExistsException();
+        }
+
         sendSessionRequestEmail(sessionId, userId);
 
         requestsDao.requestJoin(sessionId, userId);
         LOGGER.info("Join request for session {} from user {} saved successfully", sessionId, userId);
+    }
+
+    @Override
+    @Transactional
+    public JoinSessionResult joinSession(long sessionId, UUID userID){
+        Session session = sessionService.findSessionById(sessionId);
+
+        int currentCount = sessionService.countParticipants(sessionId);
+        if (currentCount >= session.getMaxPlayers()) {
+            LOGGER.warn("Session {} is full", sessionId);
+            throw new SessionFullException("The Session Is Full");
+        }
+
+        if(session.isPrivate()){
+            User newMember = userDao.findById(userID)
+                    .orElseThrow(() -> new UserNotFoundException("User not found"));
+            requestJoin(sessionId, userID);
+            return JoinSessionResult.requestSent(newMember);
+        }
+        return sessionService.joinSession(userID, sessionId);
     }
 
     private void sendSessionRequestEmail(long sessionId, UUID userId) {
