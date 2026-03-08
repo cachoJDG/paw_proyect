@@ -31,21 +31,21 @@ public class SessionSummaryDto {
         return session -> fromSession(session, uriInfo);
     }
 
+    protected static void populate(SessionSummaryDto dto, Session session, UriInfo uriInfo) {
+        dto.setId(session.getsId());
+        dto.setDescription(session.getDescription());
+        dto.setLocation(session.getLocation());
+        dto.setSport((session.getSport() != null) ? session.getSport().name() : null);
+        dto.setMaxPlayers(session.getMaxPlayers());
+        dto.setPrivate(session.getIsPrivate());
+        dto.setGroupName(session.getGroupName());
+        dto.setCurrentPlayers(session.getCurrentPlayers());
+        dto.getLinks().put("self", SessionUriUtils.getSessionUri(uriInfo, session.getsId()));
+    }
+
     public static SessionSummaryDto fromSession(Session session, UriInfo uriInfo) {
         final SessionSummaryDto dto = new SessionSummaryDto();
-
-        dto.id = session.getsId();
-        dto.description = session.getDescription();
-        dto.location = session.getLocation();
-        dto.sport = (session.getSport() != null) ? session.getSport().name() : null;
-        dto.maxPlayers = session.getMaxPlayers();
-        dto.isPrivate = session.getIsPrivate();
-        dto.groupName = session.getGroupName();
-
-        dto.currentPlayers = session.getCurrentPlayers(); //TODO revisar si esto no manda muchas queries por atrás
-
-        dto.links.put("self", SessionUriUtils.getSessionUri(uriInfo, session.getsId()));
-
+        populate(dto, session, uriInfo);
         return dto;
     }
 

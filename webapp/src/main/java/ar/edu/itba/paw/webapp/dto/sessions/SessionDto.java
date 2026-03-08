@@ -30,7 +30,8 @@ public class SessionDto extends SessionSummaryDto {
     }
 
     public static SessionDto fromSession(Session session, UriInfo uriInfo) {
-        final SessionDto dto = getSessionDto(session);
+        final SessionDto dto = new SessionDto();
+        populate(dto, session, uriInfo);
 
         if (session.getDateCreated() != null) {
             dto.dateCreated = session.getDateCreated();
@@ -41,27 +42,13 @@ public class SessionDto extends SessionSummaryDto {
         }
 
         dto.getLinks().put("events", SessionUriUtils.getSessionEventsUri(uriInfo, session.getsId()));
-        dto.getLinks().put("participants", SessionUriUtils.getSessionParticipantsUri(uriInfo, session.getsId()));
+        dto.getLinks().put("participants", SessionUriUtils.getUsersJoinedInSessionUri(uriInfo, session.getsId()));
+        dto.getLinks().put("join", SessionUriUtils.getSessionParticipantsUri(uriInfo, session.getsId()));
 
         if (session.getSport() != null) {
             dto.getLinks().put("stats", SessionUriUtils.getSportStatsUri(uriInfo, session.getsId(), session.getSport().name()));
         }
 
-        return dto;
-    }
-
-    private static SessionDto getSessionDto(Session session) {
-        final SessionDto dto = new SessionDto();
-
-        dto.setId(session.getsId());
-        dto.setGroupName(session.getGroupName());
-        dto.setDescription(session.getDescription());
-        dto.setLocation(session.getLocation());
-        dto.setSport(session.getSport() != null ? session.getSport().name() : null);
-        dto.setMaxPlayers(session.getMaxPlayers());
-        dto.setPrivate(session.getIsPrivate());
-
-        dto.setCurrentPlayers(session.getParticipants().size()); //TODO revisar si esto no manda muchas queries por atrás
         return dto;
     }
 
