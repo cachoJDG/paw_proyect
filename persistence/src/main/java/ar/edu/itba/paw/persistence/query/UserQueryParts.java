@@ -12,7 +12,7 @@ public class UserQueryParts implements QueryParts {
 
 
 
-    public UserQueryParts(String firstName, String lastName, String mail, UUID userId, Long joinedInSessionId, UUID friendsWithUserId) {
+    public UserQueryParts(String firstName, String lastName, String mail, UUID userId, Long joinedInSessionId, UUID friendsWithUserId,Long eventId) {
         StringBuilder joins = new StringBuilder();
         StringBuilder where = new StringBuilder(" WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
@@ -28,6 +28,12 @@ public class UserQueryParts implements QueryParts {
             where.append(" and friendships.friend_id = ? ");
             params.add(friendsWithUserId);
         }
+        if(eventId != null) {
+            where.append(" exists(select 1 from event_tennis_stats ets where ua.u_id = ets.u_id and ets.ev_id = ?) or exists(select 1 from event_futbol_stats efs where ua.u_id = efs.u_id and efs.ev_id = ?) ");
+            params.add(eventId);
+            params.add(eventId);
+        }
+
         if(firstName != null) {
             where.append(" AND u.first_name = ? ");
             params.add(firstName);

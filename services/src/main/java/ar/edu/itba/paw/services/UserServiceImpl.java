@@ -84,8 +84,9 @@ public class UserServiceImpl implements UserService {
                                            UUID userId,
                                            Long joinedInSessionId,
                                            UUID friendsWithUserId,
+                                           Long eventId,
                                            int page, int pageSize) {
-        return userDao.findUsers(firstName, lastName, mail, userId, joinedInSessionId, friendsWithUserId, page, pageSize);
+        return userDao.findUsers(firstName, lastName, mail, userId, joinedInSessionId, friendsWithUserId,eventId, page, pageSize);
     }
 
     private void sendVerificationEmail(String email, UUID requestId, Locale locale) {

@@ -19,6 +19,7 @@ public interface UserDao {
                                     UUID userId,
                                     Long joinedInSessionId,
                                     UUID friendsWithUserId,
+                                    long eventId,
                                     int page, int pageSize);
 
     Optional<User> create(final String username, final String password, String language, String firstName, String lastName);

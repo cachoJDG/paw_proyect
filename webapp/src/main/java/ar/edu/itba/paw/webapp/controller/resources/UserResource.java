@@ -49,6 +49,7 @@ public class UserResource {
                 filterForm.getUserId(),
                 filterForm.getJoinedInSessionId(),
                 filterForm.getFriendsWithUserId(),
+                filterForm.getJoinedInEventId(),
                 filterForm.getPage(),
                 filterForm.getPageSize()
 

@@ -17,6 +17,7 @@ public interface UserService {
                                     UUID userId,
                                     Long joinedInSessionId,
                                     UUID friendsWithUserId,
+                                    Long eventId,
                                     int page, int pageSize);
 
     User verifyUser(UUID requestId);

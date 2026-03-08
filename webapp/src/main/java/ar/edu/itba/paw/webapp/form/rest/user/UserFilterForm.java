@@ -22,6 +22,9 @@ public class UserFilterForm {
     @QueryParam("joinedInSessionId")
     private Long joinedInSessionId;
 
+    @QueryParam("joinedInEventId")
+    private Long joinedInEventId;
+
     @QueryParam("friendsWithUserId")
     private UUID friendsWithUserId;
 
@@ -104,4 +107,12 @@ public class UserFilterForm {
     }
 
     public Integer getPageSizeOrDefault() { return pageSize == null ? 18 : pageSize; }
+
+    public Long getJoinedInEventId() {
+        return joinedInEventId;
+    }
+
+    public void setJoinedInEventId(Long joinedInEventId) {
+        this.joinedInEventId = joinedInEventId;
+    }
 }
