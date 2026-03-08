@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.session.*;
+import ar.edu.itba.paw.persistence.query.QueryParts;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import org.springframework.stereotype.Repository;
 

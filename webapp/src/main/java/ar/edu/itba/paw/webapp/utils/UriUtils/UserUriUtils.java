@@ -39,6 +39,13 @@ public class UserUriUtils extends UriUtils {
                 .build();
     }
 
+    public static URI getEventParticipants(UriInfo uriInfo, long eventId) {
+        return uriInfo.getBaseUriBuilder()
+                .path(USERS)
+                .queryParam("joinedInEventId", String.valueOf(eventId))
+                .build();
+    }
+
 
 
 }

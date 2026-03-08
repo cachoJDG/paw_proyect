@@ -447,6 +447,10 @@ public class EventsDaoJpa implements EventsDao {
                 FootballEventStat.class
         );
         List<FootballEventStat> stats = query.setParameter("eventId", eventId).getResultList();
+        if(stats.isEmpty()) {
+            return Optional.empty();
+        }
+
         int goals1 = stats.stream().filter(stat -> stat.getTeam() == 1).mapToInt(FootballEventStat::getGoals).sum();
         int goals2 = stats.stream().filter(stat -> stat.getTeam() == 2).mapToInt(FootballEventStat::getGoals).sum();
         return Optional.of(new FootballScore(eventId,goals1, goals2));
@@ -469,6 +473,10 @@ public class EventsDaoJpa implements EventsDao {
                 .findFirst()
                 .orElse(null);
         /// No deberia tirar null pointer xq el evento tendria que tener 2 equipos con 1 player cada uno minimo
+        if(team1Stat == null || team2Stat == null) {
+            return Optional.empty();
+        }
+
 
         TennisScore t = TennisScore.builder(eventId).withSet1(team1Stat.getSet1GamesWon(), team2Stat.getSet1GamesWon())
                 .withSet2(team1Stat.getSet2GamesWon(), team2Stat.getSet2GamesWon())

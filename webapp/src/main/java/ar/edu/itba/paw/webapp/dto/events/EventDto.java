@@ -1,6 +1,10 @@
 package ar.edu.itba.paw.webapp.dto.events;
 
+import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.event.EventScore;
 import ar.edu.itba.paw.models.event.Events;
+import ar.edu.itba.paw.models.event.EventsWithScore;
 import ar.edu.itba.paw.webapp.utils.UriUtils.EventsUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 
@@ -9,6 +13,7 @@ import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 public class EventDto {
@@ -18,8 +23,8 @@ public class EventDto {
     private String location;
     private int participantsJoined;
     private int participantsLimit;
-    private int team1Score;
-    private int team2Score;
+    private Sports sport;
+    private EventScore eventScore;
     private int winTeam;
     private boolean hasStatistics;
 
@@ -31,29 +36,27 @@ public class EventDto {
 
     }
 
-    public static Function<Events, EventDto> mapper(final UriInfo uriInfo) {
-        return event -> fromEvent(event, uriInfo);
+    public static Function<EventsWithScore, EventDto> mapper(final UriInfo uriInfo) {
+        return event -> fromEventWithScore(event, uriInfo);
     }
-    public static EventDto fromEvent(final Events event, final UriInfo uriInfo) {
+    public static EventDto fromEventWithScore(final EventsWithScore event, final UriInfo uriInfo) {
         final EventDto eventDto = new EventDto();
 
         if (event == null) return eventDto;
-        eventDto.dateString = event.getScheduledDateFormatted();
-        eventDto.time = event.getScheduledTimeFormatted();
-        eventDto.location = event.getLocation();
-        eventDto.participantsJoined = event.getParticipantsCount();
-        eventDto.participantsLimit = event.getMaxParticipants();
-
-
-        //TODO GET EVENT SCORE
-       // eventDto.team1Score = event
-
+        eventDto.dateString = event.getEvents().getScheduledDateFormatted();
+        eventDto.time = event.getEvents().getScheduledTimeFormatted();
+        eventDto.location = event.getEvents().getLocation();
+        eventDto.participantsJoined = event.getEvents().getParticipantsCount();
+        eventDto.participantsLimit = event.getEvents().getMaxParticipants();
+        eventDto.eventScore = event.getEventScore();
+        eventDto.sport = event.getSport();
 
 
 
         // Primary self link
-        if(event.getEvId() != 0){
-            eventDto.links.put("self", EventsUriUtils.getEventUri(uriInfo, event.getEvId()));
+        if(event.getEvents().getEvId() != 0){
+            eventDto.links.put("self", EventsUriUtils.getEventUri(uriInfo, event.getEvents().getEvId()));
+            eventDto.links.put("participants", UserUriUtils.getEventParticipants(uriInfo, event.getEvents().getEvId()));
         }
 
 
@@ -100,20 +103,20 @@ public class EventDto {
         this.participantsLimit = participantsLimit;
     }
 
-    public int getTeam1Score() {
-        return team1Score;
+    public Sports getSport() {
+        return sport;
     }
 
-    public void setTeam1Score(int team1Score) {
-        this.team1Score = team1Score;
+    public void setSport(Sports sport) {
+        this.sport = sport;
     }
 
-    public int getTeam2Score() {
-        return team2Score;
+    public EventScore getEventScore() {
+        return eventScore;
     }
 
-    public void setTeam2Score(int team2Score) {
-        this.team2Score = team2Score;
+    public void setEventScore(EventScore eventScore) {
+        this.eventScore = eventScore;
     }
 
     public int getWinTeam() {

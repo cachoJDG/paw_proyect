@@ -57,8 +57,18 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public PaginatedResult<Events> getFilteredEventsWithPage(UUID eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize) {
-        return eventsDao.getFilteredEventsWithPage(eventId, sessionId, joinedBy, startDate, endDate, page, pageSize);
+    @Transactional
+    public PaginatedResult<EventsWithScore> getFilteredEventsWithPage(UUID eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize) {
+        PaginatedResult<Events> evs= eventsDao.getFilteredEventsWithPage(eventId, sessionId, joinedBy, startDate, endDate, page, pageSize);
+        Sports sport = sessionService.findSessionById(sessionId).getSport();
+
+
+        List<EventsWithScore> eventsWithScores = new ArrayList<>();
+        for(Events e : evs.results()) {
+            EventScore score = getEventScore(e.getEvId(), e.getSession().getsId());
+            eventsWithScores.add(new EventsWithScore(e, score,sport));
+        }
+        return new PaginatedResult<>(eventsWithScores, evs.totalCount(), evs.totalPages(), evs.pageSize(),evs.currentPage());
     }
 
     @Override
@@ -115,10 +125,10 @@ public class EventsServiceImpl implements EventsService {
         Sports sport = s.getSport();
         switch (sport) {
             case TENNIS -> {
-                return eventsDao.getTennisEventResult(eventId).orElseThrow(() -> new RuntimeException("Tennis event not found for id: " + eventId));
+                return eventsDao.getTennisEventResult(eventId).orElse(null);
             }
             case FOOTBALL -> {
-                return eventsDao.getFootballEventResult(eventId).orElseThrow(() -> new RuntimeException("Football event not found for id: " + eventId));
+                return eventsDao.getFootballEventResult(eventId).orElse(null);
             }
         }
         return null;

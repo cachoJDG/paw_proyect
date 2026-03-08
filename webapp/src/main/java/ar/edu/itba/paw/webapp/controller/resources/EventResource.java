@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller.resources;
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.event.Events;
+import ar.edu.itba.paw.models.event.EventsWithScore;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.auth.AccessHelper;
 import ar.edu.itba.paw.webapp.dto.events.EventDto;
@@ -46,7 +47,8 @@ public class EventResource {
     @Produces(MIMETypes.EVENT_TYPE)
     public Response getEvents(@Valid @BeanParam EventFilterForm eventFilterForm,
                               @Context Request request) {
-        final PaginatedResult<Events> result = eventsService.getFilteredEventsWithPage(
+        //TODO add "finished", "already uploaded" and "validEvent" filters
+        final PaginatedResult<EventsWithScore> result = eventsService.getFilteredEventsWithPage(
                 eventFilterForm.getEventId(),
                 eventFilterForm.getSessionId(),
                 eventFilterForm.getJoinedBy(),
@@ -72,5 +74,8 @@ public class EventResource {
         return builder.build();
 
     }
+
+    //TODO para unirte, hacer POST a /event/id/participants
+    //TODO para irte, hacer DELETE a /event/id/participants/userId
 
 }
