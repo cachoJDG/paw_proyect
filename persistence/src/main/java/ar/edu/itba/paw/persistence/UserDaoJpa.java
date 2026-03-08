@@ -4,18 +4,16 @@ import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.VerifyRequestModel;
-import ar.edu.itba.paw.models.profile.ProfileFootballStats;
 import ar.edu.itba.paw.models.profile.ProfileStats;
-import ar.edu.itba.paw.models.profile.ProfileTennisStats;
 //import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
-import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.persistence.query.QueryParts;
+import ar.edu.itba.paw.persistence.query.UserQueryParts;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Repository
 public class UserDaoJpa implements UserDao {
@@ -32,7 +30,7 @@ public class UserDaoJpa implements UserDao {
             Long joinedInSessionId,
             UUID friendsWithUserId,
             int page, int pageSize) {
-        PaginatedResult<User> result;
+
 
         int currentPage = Math.max(page, 1);
         int offset      = (currentPage - 1) * pageSize;
@@ -43,7 +41,7 @@ public class UserDaoJpa implements UserDao {
         String countSql = "select count(distinct user_accounts.u_id) from user_accounts " +
                 queryParts.getJoins() + queryParts.getWhere();
 
-        System.out.println("Executing count SQL: " + countSql);
+
 
         Query countQuery = em.createNativeQuery(countSql);
         queryParts.applyParameters(countQuery, queryParts.getParameters());
@@ -52,7 +50,7 @@ public class UserDaoJpa implements UserDao {
 
         int totalCount = ((Number) countQuery.getSingleResult()).intValue();
 
-        System.out.println("Executed count query, totalCount: " + totalCount);
+
 
         int totalPages = (int) Math.ceil((double) totalCount / pageSize);
 
@@ -64,7 +62,7 @@ public class UserDaoJpa implements UserDao {
         // Obtener los IDs paginados con los mismos filtros (en la página solicitada)
         // ---------------------------------------------------------
         String idsSql = "select distinct CAST(user_accounts.u_id AS text) from user_accounts " +
-                queryParts.getJoins()  + queryParts.getWhere() +
+                queryParts.getJoins() + queryParts.getWhere() +
                 " LIMIT ? OFFSET ?";
 
         Query idQuery = em.createNativeQuery(idsSql);

@@ -63,6 +63,7 @@ public class UserResource {
         };
         Response.ResponseBuilder builder = Response.ok(entity);
         PaginationUtils.addPagingLinks(builder, users.currentPage(), users.totalPages(), uriInfo);
+        builder.header("X-Total-Count", users.totalCount());
         return builder.build();
 
     }
