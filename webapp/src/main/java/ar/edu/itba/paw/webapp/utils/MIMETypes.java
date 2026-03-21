@@ -11,4 +11,5 @@ public class MIMETypes {
     public static final String SESSION_DETAILS_TYPE = "application/vnd.sportrack.sessiondetails.v1+json";
     public static final String SESSION_CREATE_TYPE = "application/vnd.sportrack.sessioncreate.v1+json";
     public static final String SESSION_PARTICIPANT_TYPE = "application/vnd.sportrack.sessionparticipant.v1+json";
+    public static final String SESSION_PARTICIPANT_STATUS_TYPE = "application/vnd.sportrack.sessionparticipantstatus.v1+json";
 }
