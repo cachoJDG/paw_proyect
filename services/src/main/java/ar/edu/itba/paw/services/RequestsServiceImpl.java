@@ -7,6 +7,7 @@ import ar.edu.itba.paw.interfaces.exceptions.*;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.friends.FriendRequest;
 import ar.edu.itba.paw.models.session.JoinSessionResult;
+import ar.edu.itba.paw.models.session.ParticipantStatus;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.UUID;
 
 
@@ -94,6 +96,27 @@ public class RequestsServiceImpl implements RequestsService {
         } catch (Exception e) {
             LOGGER.error("Error sending session request email, trying one more time...", e);
             mailService.sendSessionRequestEmail(creatorMail, groupName, userMail, sessionId, locale);
+        }
+    }
+
+    @Override
+    @Transactional
+    public List<JoinSessionResult> getParticipantsWithStatus(long sessionId, String status) {
+        //Todo: chequear excepciones si no existe la session o el status no es valido
+        //Todo: Estoy usando esta clase JoinSessionResult porque me sirve pero por ahi habria que crear una clase nueva para esto.
+        List<User> participants = sessionService.getSesionParticipants(sessionId);
+        List<User> pendingUsers = getRequests(sessionId);
+        if (status != null && status.equalsIgnoreCase("pending")) {
+            return pendingUsers.stream()
+                    .map(JoinSessionResult::requestSent)
+                    .toList();
+        }
+        //Todo: chequear si no es mejor devolver vacío si el status no es válido o algo así, capaz es un poco raro devolver los aceptados ante casos no tolerados.
+        else{
+            return participants.stream()
+                    .filter(user -> !pendingUsers.contains(user))
+                    .map(JoinSessionResult::joined)
+                    .toList();
         }
     }
 
