@@ -16,7 +16,7 @@ import ar.edu.itba.paw.webapp.dto.sessions.SessionDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionSummaryDto;
 import ar.edu.itba.paw.webapp.form.rest.CreateSessionForm;
 import ar.edu.itba.paw.webapp.form.rest.EditGroupForm;
-import ar.edu.itba.paw.webapp.form.rest.FilterForm;
+import ar.edu.itba.paw.webapp.form.rest.SessionFilterForm;
 import ar.edu.itba.paw.webapp.utils.*;
 import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,28 +56,28 @@ public class SessionResource {
 
     @GET
     @Produces(MIMETypes.SESSION_TYPE)
-    public Response getSessions(@Valid @BeanParam FilterForm filterForm,
+    public Response getSessions(@Valid @BeanParam SessionFilterForm sessionFilterForm,
                                 @Context Request request) {
 
         Optional<PawAuthUser> maybeUser = Utils.getOptionalLoggedUser();
         UUID loggedUserId = maybeUser.map(PawAuthUser::getU_id).orElse(null);
 
-        Sports sport = filterForm.getSport() != null && !filterForm.getSport().isEmpty()
-                ? Sports.valueOf(filterForm.getSport()) : null;
+        Sports sport = sessionFilterForm.getSport() != null && !sessionFilterForm.getSport().isEmpty()
+                ? Sports.valueOf(sessionFilterForm.getSport()) : null;
 
         final PaginatedResult<Session> result = sessionService.getFilteredSessionsWithPage(
-                filterForm.getLocation(),
-                filterForm.getGroupName(),
-                filterForm.getStartDate(),
-                filterForm.getEndDate(),
+                sessionFilterForm.getLocation(),
+                sessionFilterForm.getGroupName(),
+                sessionFilterForm.getStartDate(),
+                sessionFilterForm.getEndDate(),
                 loggedUserId,
-                filterForm.getJoinedBy(),
-                filterForm.getOwnedBy(),
-                filterForm.getIsPrivate(),
-                filterForm.getFriendsOf(),
+                sessionFilterForm.getJoinedBy(),
+                sessionFilterForm.getOwnedBy(),
+                sessionFilterForm.getIsPrivate(),
+                sessionFilterForm.getFriendsOf(),
                 sport,
-                filterForm.getPage(),
-                filterForm.getPageSize()
+                sessionFilterForm.getPage(),
+                sessionFilterForm.getPageSize()
         );
 
         if (result.results().isEmpty()) {

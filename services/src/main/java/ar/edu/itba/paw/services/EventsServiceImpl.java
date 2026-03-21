@@ -57,6 +57,11 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
+    public PaginatedResult<Events> getFilteredEventsWithPage(UUID eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize) {
+        return eventsDao.getFilteredEventsWithPage(eventId, sessionId, joinedBy, startDate, endDate, page, pageSize);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<Events> findEventsBySessionId(long sessionId, int page, int pageSize) {
 

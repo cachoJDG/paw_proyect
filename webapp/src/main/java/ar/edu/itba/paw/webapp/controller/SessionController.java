@@ -2,12 +2,8 @@ package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.models.session.Session;
-import ar.edu.itba.paw.webapp.auth.PawAuthUser;
-import ar.edu.itba.paw.webapp.exception.InvalidPageException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.webapp.form.EditSessionForm;
-import ar.edu.itba.paw.webapp.form.rest.FilterForm;
-import ar.edu.itba.paw.webapp.form.SessionCreateForm;
 import ar.edu.itba.paw.webapp.form.user.UserInvitationForm;
 import ar.edu.itba.paw.webapp.utils.Utils;
 import org.slf4j.Logger;
@@ -45,7 +41,7 @@ public class SessionController {
     }
 
 //    @RequestMapping(method = RequestMethod.GET)
-//    public ModelAndView allSessions(@Valid @ModelAttribute("filterForm") final FilterForm filterForm,
+//    public ModelAndView allSessions(@Valid @ModelAttribute("filterForm") final SessionFilterForm filterForm,
 //            BindingResult bindingResult) {
 //
 //        final ModelAndView mav = new ModelAndView("session/allSessions");
@@ -172,7 +168,7 @@ public class SessionController {
 //            ) {
 //
 //        if (errors.hasErrors()) {
-//            FilterForm filterForm = new FilterForm();
+//            SessionFilterForm filterForm = new SessionFilterForm();
 //            ModelAndView mav = allSessions(filterForm, errors);
 //            mav.addObject("sessionCreateForm", form);
 //            mav.addObject("openModal", true);
