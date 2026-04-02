@@ -27,6 +27,8 @@ public class EventsUriUtils extends UriUtils{
 
 
 
+
+
     // /users?joinedInEvent={eventId}
 
 

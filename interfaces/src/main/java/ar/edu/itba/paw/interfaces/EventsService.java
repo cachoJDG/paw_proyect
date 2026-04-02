@@ -2,6 +2,7 @@ package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.event.*;
+import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.session.SessionFootballStats;
 
 import java.time.LocalDateTime;
@@ -25,6 +26,7 @@ public interface EventsService {
 
     List<Events> findEventsBySessionId(long sessionId, int page, int pageSize);
 
+    Session findSessionByEventId(long eventId);
 
     EventScore getEventScore(long eventId, long sessionId);
 
@@ -55,7 +57,11 @@ public interface EventsService {
     void addUserListToEvent(long eventId,List<UUID> uIds, long sessionId);
 
 
+
+
     void addUserToEvent(long eventId, long sessionId, UUID uId);
+
+    void addUserToEvent(long eventId, UUID uId);
 
     void saveTeams(long eventId,long sessionId, Map<Integer,List<UUID>> teams);
 

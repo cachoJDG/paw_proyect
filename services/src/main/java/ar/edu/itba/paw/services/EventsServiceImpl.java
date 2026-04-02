@@ -78,6 +78,16 @@ public class EventsServiceImpl implements EventsService {
         return eventsDao.findEventsBySessionId(sessionId, page, pageSize);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public Session findSessionByEventId(long eventId) {
+        Events e = getEventDetails(eventId);
+        if(e == null) {
+            throw new EventNotFoundException("Event not found for id: " + eventId);
+        }
+        return e.getSession();
+    }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -261,6 +271,13 @@ public class EventsServiceImpl implements EventsService {
     @Transactional
     public void addUserToEvent(long eventId, long sessionId, UUID uId) {
         Session s = sessionService.findSessionById(sessionId);
+        addUserToEvent(eventId, uId, s.getSport());
+    }
+
+    @Override
+    @Transactional
+    public void addUserToEvent(long eventId, UUID uId) {
+        Session s = findSessionByEventId(eventId);
         addUserToEvent(eventId, uId, s.getSport());
     }
 

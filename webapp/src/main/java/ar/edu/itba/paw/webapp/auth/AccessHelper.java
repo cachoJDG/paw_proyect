@@ -64,4 +64,13 @@ public class AccessHelper {
         Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
         return user.filter(pawAuthUser -> pawAuthUser.getU_id().equals(profileId)).isPresent();
     }
+    public boolean isInSession(long sessionId) {
+        Optional<Session> s = sessionService.findByIdOptional(sessionId);
+        if(s.isEmpty()){
+            return false;
+        }
+        Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
+        return user.filter(pawAuthUser -> sessionService.isUserJoinedInSession(pawAuthUser.getU_id(), sessionId)).isPresent();
+    }
+
 }

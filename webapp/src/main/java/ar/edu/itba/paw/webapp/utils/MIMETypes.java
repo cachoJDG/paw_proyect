@@ -15,5 +15,6 @@ public class MIMETypes {
     public static final String EVENT_TYPE = "application/vnd.sportrack.event.v1+json";
     public static final String EVENT_DETAILS_TYPE = "application/vnd.sportrack.eventdetails.v1+json";
     public static final String EVENT_CREATE_TYPE = "application/vnd.sportrack.eventcreate.v1+json";
+    public static final String EVENT_ADD_PARTICIPANT_TYPE = "application/vnd.sportrack.addparticipant.v1+json";
 
 }
