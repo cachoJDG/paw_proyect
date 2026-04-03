@@ -2,6 +2,8 @@ package ar.edu.itba.paw.webapp.auth;
 
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.exceptions.EventNotFoundException;
+import ar.edu.itba.paw.models.event.Events;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,6 +60,11 @@ public class AccessHelper {
 
         Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
         return user.filter(pawAuthUser -> sessionService.isUserJoinedInSession(pawAuthUser.getU_id(), sessionId)).isPresent();
+    }
+
+    public boolean canAccessEvent(long eventId) {
+        Events e = eventsService.getEventDetails(eventId);
+        return canAccessSession(e.getSession().getsId());
     }
 
     public boolean isProfileOwner(UUID profileId) {

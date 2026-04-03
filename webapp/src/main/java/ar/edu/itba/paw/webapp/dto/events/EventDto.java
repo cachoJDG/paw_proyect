@@ -39,6 +39,9 @@ public class EventDto {
     public static Function<EventsWithScore, EventDto> mapper(final UriInfo uriInfo) {
         return event -> fromEventWithScore(event, uriInfo);
     }
+
+
+
     public static EventDto fromEventWithScore(final EventsWithScore event, final UriInfo uriInfo) {
         final EventDto eventDto = new EventDto();
 

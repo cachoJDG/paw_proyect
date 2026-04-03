@@ -407,6 +407,13 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<UserWithEventStats<? extends EventStat>> getEventStatsWithUser(long eventId) {
+        Events e = getEventDetails(eventId);
+        return getEventStatsWithUser(eventId,e.getSession().getsId());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId,long sessionId) {
         return eventsDao.getSessionFootballStatsByEvent(eventId,sessionId);
     }

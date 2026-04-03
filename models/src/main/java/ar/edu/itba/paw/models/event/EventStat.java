@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models.event;
 
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 
 import javax.persistence.*;
@@ -28,6 +29,8 @@ public abstract class EventStat {
     @Column(name = "team")
     private int team;
 
+
+
     protected EventStat(Events evId, User uId, int team) {
         this.user = uId;
         this.event = evId;
@@ -51,6 +54,7 @@ public abstract class EventStat {
                 '}';
     }
 
+    public abstract Sports getSports();
 
     public int getTeam() {
         return team;

@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models.event;
 
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 
 import javax.persistence.Column;
@@ -59,6 +60,11 @@ public class TennisEventStat extends EventStat {
         this.aces = aces;
         this.doubleFaults = doubleFaults;
 
+    }
+
+    @Override
+    public Sports getSports() {
+        return Sports.TENNIS;
     }
 
 

@@ -3,11 +3,13 @@ package ar.edu.itba.paw.webapp.controller.resources;
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.PaginatedResult;
+import ar.edu.itba.paw.models.event.EventStat;
 import ar.edu.itba.paw.models.event.EventsWithScore;
-import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.models.event.UserWithEventStats;
 import ar.edu.itba.paw.webapp.auth.AccessHelper;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.dto.events.EventDto;
+import ar.edu.itba.paw.webapp.dto.events.EventStatsListDto;
 import ar.edu.itba.paw.webapp.form.rest.common.UserIdForm;
 import ar.edu.itba.paw.webapp.form.rest.events.EventFilterForm;
 import ar.edu.itba.paw.webapp.utils.MIMETypes;
@@ -89,12 +91,32 @@ public class EventResource {
         if(!form.getUserId().equals(loggedUser.getU_id())){
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
+        if(!accessHelper.canAccessEvent(eventId)){
+            return Response.status(Response.Status.FORBIDDEN).build();
+        }
 
         eventsService.addUserToEvent(eventId, loggedUser.getU_id());
         return Response.created(UserUriUtils.getEventParticipants(uriInfo, eventId)).build();
     }
 
+    @GET
+    @Produces(MIMETypes.EVENT_STATS_TYPE)
+    @Path("{id:\\d+}/stats")
 
-    //TODO para irte, hacer DELETE a /event/id/participants/userId
+    public Response getEventStats(@PathParam("id") long eventId){
+        final PawAuthUser loggedUser = Utils.getLoggedUser();
+        if(!accessHelper.canAccessEvent(eventId)){
+            return Response.status(Response.Status.FORBIDDEN).build();
+        }
+        List<UserWithEventStats<? extends EventStat>> stats = eventsService.getEventStatsWithUser(eventId);
+        List<EventStatsListDto> dtos = stats.stream()
+                .map(EventStatsListDto::fromUserWithEventStat)
+                .toList();
+
+
+
+    }
+
+
 
 }

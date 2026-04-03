@@ -1,10 +1,12 @@
 package ar.edu.itba.paw.models.event;
 
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 import java.util.UUID;
 
 
@@ -23,6 +25,9 @@ public class FootballEventStat extends EventStat {
 
     @Column(name = "minutes_played")
     private int minutesPlayed;
+
+
+
 
     public FootballEventStat(long eventId, UUID userId, Integer goals, Integer assists, Integer team, String cardStatus, Integer minutesPlayed) {
         this(
@@ -65,6 +70,11 @@ public class FootballEventStat extends EventStat {
         this.cardStatus = cardStatus;
         this.minutesPlayed = minutesPlayed;
 
+    }
+
+    @Override
+    public Sports getSports() {
+        return Sports.FOOTBALL;
     }
 
 
