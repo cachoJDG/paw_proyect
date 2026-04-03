@@ -60,11 +60,16 @@ public class EventsServiceImpl implements EventsService {
     @Transactional
     public PaginatedResult<EventsWithScore> getFilteredEventsWithPage(UUID eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize) {
         PaginatedResult<Events> evs= eventsDao.getFilteredEventsWithPage(eventId, sessionId, joinedBy, startDate, endDate, page, pageSize);
-        Sports sport = sessionService.findSessionById(sessionId).getSport();
+
+
+        //Sports sport = sessionService.findSessionById(sessionId).getSport();
 
 
         List<EventsWithScore> eventsWithScores = new ArrayList<>();
         for(Events e : evs.results()) {
+            
+            //TODO optimize if possible e.getSession().getSport()
+            Sports sport = e.getSession().getSport();
             EventScore score = getEventScore(e.getEvId(), e.getSession().getsId());
             eventsWithScores.add(new EventsWithScore(e, score,sport));
         }
@@ -458,7 +463,7 @@ public class EventsServiceImpl implements EventsService {
         Map<Integer, List<UserWithEventStats<? extends EventStat>>> map = new HashMap<>();
         List<UserWithEventStats<? extends EventStat>> users = eventsDao.getEventUsersWithStats(eventId, sports);
         for (UserWithEventStats<? extends EventStat> u : users) {
-            int teamId = u.getEvent().getTeam();
+            int teamId = u.getEventStat().getTeam();
             map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
         }
         return new TeamsWithStats(map);

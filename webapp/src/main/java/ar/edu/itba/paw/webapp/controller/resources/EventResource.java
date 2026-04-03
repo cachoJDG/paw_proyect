@@ -12,6 +12,7 @@ import ar.edu.itba.paw.webapp.dto.events.EventDto;
 import ar.edu.itba.paw.webapp.dto.events.EventStatsListDto;
 import ar.edu.itba.paw.webapp.form.rest.common.UserIdForm;
 import ar.edu.itba.paw.webapp.form.rest.events.EventFilterForm;
+import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import ar.edu.itba.paw.webapp.utils.MIMETypes;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.EventsUriUtils;
@@ -24,6 +25,7 @@ import javax.validation.Valid;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.util.List;
+import java.util.Objects;
 
 @Path(EventsUriUtils.EVENTS)
 @Component
@@ -101,20 +103,25 @@ public class EventResource {
 
     @GET
     @Produces(MIMETypes.EVENT_STATS_TYPE)
-    @Path("{id:\\d+}/stats")
+    @Path("{id:\\d+}")
 
-    public Response getEventStats(@PathParam("id") long eventId){
+    public Response getEventStats(@PathParam("id") long eventId,
+                                  @Context Request request){
         final PawAuthUser loggedUser = Utils.getLoggedUser();
         if(!accessHelper.canAccessEvent(eventId)){
             return Response.status(Response.Status.FORBIDDEN).build();
         }
         List<UserWithEventStats<? extends EventStat>> stats = eventsService.getEventStatsWithUser(eventId);
-        List<EventStatsListDto> dtos = stats.stream()
-                .map(EventStatsListDto::fromUserWithEventStat)
-                .toList();
 
+        //TODO no stats should return no content???
+        if (stats.isEmpty()) {
+            return Response.noContent().build();
+        }
 
+        EventStatsListDto dto = EventStatsListDto.fromUserWithEventStat(stats, uriInfo);
+        EntityTag eTag = new EntityTag(Integer.toHexString(Objects.hash(dto)));
 
+        return CacheUtils.buildResponseWithEtag(request, eTag, () -> Response.ok(dto));
     }
 
 

@@ -69,7 +69,7 @@ public interface EventsService {
 
     List<UserWithEventStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId);
 
-    @Transactional(readOnly = true)
+
     List<UserWithEventStats<? extends EventStat>> getEventStatsWithUser(long eventId);
 
     List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId, long sessionId);
