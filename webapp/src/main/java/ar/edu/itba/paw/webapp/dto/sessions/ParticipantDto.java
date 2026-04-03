@@ -1,8 +1,7 @@
 package ar.edu.itba.paw.webapp.dto.sessions;
 
-import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.session.JoinSessionResult;
-import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.models.session.ParticipantStatus;
 import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 
@@ -20,8 +19,7 @@ public class ParticipantDto {
     // Si quisiera devolver esto también debería cambiar lo que devuelve el joinSession?
     private String email;
 
-    private JoinSessionResult.Type joinType;
-
+    private ParticipantStatus joinType;
     private Map<String, URI> links = new HashMap<>();
 
     // Constructor vacío necesario para la serialización JSON (Jackson/Jersey)
@@ -61,11 +59,11 @@ public class ParticipantDto {
 
     public void setEmail(String email) {this.email = email;}
 
-    public JoinSessionResult.Type getJoinType() {
+    public ParticipantStatus getJoinType() {
         return joinType;
     }
 
-    public void setJoinType(JoinSessionResult.Type joinType) {
+    public void setJoinType(ParticipantStatus joinType) {
         this.joinType = joinType;
     }
 

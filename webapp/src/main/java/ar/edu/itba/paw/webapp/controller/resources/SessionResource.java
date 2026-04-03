@@ -6,10 +6,12 @@ import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.session.JoinSessionResult;
+import ar.edu.itba.paw.models.session.ParticipantStatus;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.auth.AccessHelper;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.dto.sessions.ParticipantDto;
+import ar.edu.itba.paw.webapp.dto.sessions.ParticipantWithStatusDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionSummaryDto;
 import ar.edu.itba.paw.webapp.form.rest.CreateSessionForm;
@@ -178,6 +180,29 @@ public class SessionResource {
         final ParticipantDto dto = ParticipantDto.fromJoinSessionResult(joinedUser, uriInfo, id);
         return Response.created(SessionUriUtils.getParticipantUri(uriInfo, id, loggedUser.getU_id()))
                 .entity(dto)
+                .build();
+    }
+
+    //TODO: habría que paginar si son muchos participantes o asi?
+    @GET
+    @Path("{id:\\d+}/participants")
+    @Produces(MIMETypes.SESSION_PARTICIPANT_STATUS_TYPE)
+    @PreAuthorize( "!#status.equalsIgnoreCase('pending') or @accessHelper.isSessionCreator(#id)")
+    //Todo por ahi usar el enum en vez de string para el status
+    public Response getParticipants(@PathParam("id") long id, @QueryParam("status")String status) {
+        List<JoinSessionResult> participantsWithStatus = requestsService.getParticipantsWithStatus(id,status);
+        if (participantsWithStatus.isEmpty()) {
+            return Response
+                    .noContent()
+                    .build();
+        }
+        final List<ParticipantWithStatusDto> participantDtos = participantsWithStatus
+                .stream()
+                .map(ParticipantWithStatusDto.mapper(uriInfo, id))
+                .toList();
+
+        return Response
+                .ok(new GenericEntity<List<ParticipantWithStatusDto>>(participantDtos) {})
                 .build();
     }
 

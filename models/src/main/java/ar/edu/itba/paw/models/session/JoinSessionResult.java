@@ -5,27 +5,25 @@ import ar.edu.itba.paw.models.User;
 
 public class JoinSessionResult {
 
-    public enum Type { JOINED, REQUEST_SENT }
-
-    private final Type type;
+    private final ParticipantStatus status;
     private final User user;
 
-    public JoinSessionResult(Type type, User user) {
-        this.type = type;
+    public JoinSessionResult(ParticipantStatus status, User user) {
+        this.status = status;
         this.user = user;
     }
 
     public static JoinSessionResult joined(User user) {
-        return new JoinSessionResult(Type.JOINED, user);
+        return new JoinSessionResult(ParticipantStatus.JOINED, user);
     }
 
     public static JoinSessionResult requestSent(User user) {
-        return new JoinSessionResult(Type.REQUEST_SENT, user);
+        return new JoinSessionResult(ParticipantStatus.PENDING, user);
     }
 
-    public boolean isJoined() { return type == Type.JOINED; }
-    public boolean isRequestSent() { return type == Type.REQUEST_SENT; }
-    public Type getType() { return type; }
+    public boolean isJoined() { return status == ParticipantStatus.JOINED; }
+    public boolean isRequestSent() { return status == ParticipantStatus.PENDING; }
+    public ParticipantStatus getType() { return status; }
     public User getUser() { return user; }
 
 }
