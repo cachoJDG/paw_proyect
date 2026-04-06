@@ -9,18 +9,13 @@ import java.util.List;
 
 public class EventStatsListDto {
 
-
-
     private Sports sports;
     private List<EventStatBaseDto> team1;
     private List<EventStatBaseDto> team2;
 
-
     public EventStatsListDto() {
 
     }
-
-
 
     public static EventStatsListDto fromUserWithEventStat(final List<UserWithEventStats<? extends EventStat>> usersWithStats, final UriInfo uriInfo) {
         final EventStatsListDto eventStatsListDto = new EventStatsListDto();
@@ -45,9 +40,6 @@ public class EventStatsListDto {
                 .map(EventStatBaseDto.mapper(uriInfo)).toList();
 
         return eventStatsListDto;
-
-
-
 
     }
 

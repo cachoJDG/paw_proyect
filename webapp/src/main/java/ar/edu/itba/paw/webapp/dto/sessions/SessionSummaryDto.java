@@ -105,8 +105,10 @@ public class SessionSummaryDto {
         this.groupName = groupName;
     }
 
+    //TODO: ¿Está bien devolver el puntero a la lista o debería devolver una copia?
     public Map<String, URI> getLinks() {
         return links;
+        // return new HashMap<>(links);
     }
 
     public void setLinks(Map<String, URI> links) {

@@ -104,7 +104,7 @@ public class EventResource {
     @GET
     @Produces(MIMETypes.EVENT_STATS_TYPE)
     @Path("{id:\\d+}")
-
+    //TODO: use pre authorize for this and the previous endpoint if possible
     public Response getEventStats(@PathParam("id") long eventId,
                                   @Context Request request){
         final PawAuthUser loggedUser = Utils.getLoggedUser();
