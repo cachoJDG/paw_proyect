@@ -7,7 +7,7 @@ import ar.edu.itba.paw.interfaces.exceptions.*;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.friends.FriendRequest;
 import ar.edu.itba.paw.models.session.JoinSessionResult;
-import ar.edu.itba.paw.models.session.ParticipantStatus;
+import ar.edu.itba.paw.models.session.Participation;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
@@ -20,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.UUID;
 
 
@@ -44,26 +43,30 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Override
     @Transactional
-    public void requestJoin(long sessionId, UUID userId) {
-        LOGGER.info("Request to join session {}, by user {}",sessionId, userId);
+    public Participation requestJoin(Session session, User user) {
+        LOGGER.info("Request to join session {}, by user {}",session.getsId(), user.getuId());
+
+        UUID userId = user.getuId();
+        long sessionId = session.getsId();
 
         if(sessionService.isUserJoinedInSession(userId, sessionId)) {
             throw new UserAlreadyInSessionException();
         }
 
-        if (findRequest(sessionId, userId) != null) {
+        if (findRequest(sessionId, userId)) {
             throw new RequestAlreadyExistsException();
         }
 
         sendSessionRequestEmail(sessionId, userId);
 
-        requestsDao.requestJoin(sessionId, userId);
+        Participation requestParticipation = requestsDao.requestJoin(session, user);
         LOGGER.info("Join request for session {} from user {} saved successfully", sessionId, userId);
+        return requestParticipation;
     }
 
     @Override
     @Transactional
-    public JoinSessionResult joinSession(long sessionId, UUID userID){
+    public Participation joinSession(long sessionId, UUID userID){
         Session session = sessionService.findSessionById(sessionId);
 
         int currentCount = sessionService.countParticipants(sessionId);
@@ -75,8 +78,7 @@ public class RequestsServiceImpl implements RequestsService {
         if(session.isPrivate()){
             User newMember = userDao.findById(userID)
                     .orElseThrow(() -> new UserNotFoundException("User not found"));
-            requestJoin(sessionId, userID);
-            return JoinSessionResult.requestSent(newMember);
+            return requestJoin(session, newMember);
         }
         return sessionService.joinSession(userID, sessionId);
     }
@@ -172,7 +174,7 @@ public class RequestsServiceImpl implements RequestsService {
     @Override
     @Transactional
     public void acceptJoin(long sessionId, UUID userId) {
-        if(findRequest(sessionId, userId) == null) {
+        if(!findRequest(sessionId, userId)) {
             throw new SessionRequestNotExistsException("Session request does not exist");
         }
         sessionService.joinSession(userId,sessionId);
@@ -234,7 +236,7 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Transactional
     @Override
-    public Long findRequest(long sessionId, UUID userId) {
+    public boolean findRequest(long sessionId, UUID userId) {
         return requestsDao.findRequest(sessionId, userId);
     }
 

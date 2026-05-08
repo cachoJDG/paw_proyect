@@ -29,7 +29,7 @@ public interface SessionDao {
 
         Integer getSessionMaxPlayers(long sessionId);
 
-        boolean joinSession(UUID userId, long sessionId);
+        Participation joinSession(UUID userId, long sessionId);
 
         boolean isUserJoinedInSession(UUID userId, long sessionId);
 

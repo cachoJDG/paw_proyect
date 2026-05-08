@@ -4,9 +4,8 @@ import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
-import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.session.JoinSessionResult;
-import ar.edu.itba.paw.models.session.ParticipantStatus;
+import ar.edu.itba.paw.models.session.Participation;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.auth.AccessHelper;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
@@ -176,8 +175,8 @@ public class SessionResource {
     @Produces(MIMETypes.SESSION_PARTICIPANT_TYPE)
     public Response joinSession(@PathParam("id") long id) {
         final PawAuthUser loggedUser = Utils.getLoggedUser();
-        final JoinSessionResult joinedUser = requestsService.joinSession(id, loggedUser.getU_id());
-        final ParticipantDto dto = ParticipantDto.fromJoinSessionResult(joinedUser, uriInfo, id);
+        final Participation participation = requestsService.joinSession(id, loggedUser.getU_id());
+        final ParticipantDto dto = ParticipantDto.fromParticipation(participation, uriInfo);
         return Response.created(SessionUriUtils.getParticipantUri(uriInfo, id, loggedUser.getU_id()))
                 .entity(dto)
                 .build();

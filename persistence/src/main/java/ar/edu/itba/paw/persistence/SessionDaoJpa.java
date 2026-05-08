@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.Location;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
@@ -14,8 +13,6 @@ import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
 import javax.persistence.Query;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.format.ResolverStyle;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -60,17 +57,23 @@ public class SessionDaoJpa implements SessionDao {
     @Override
     public int countParticipants(long sessionId) {
         Session session = em.find(Session.class, sessionId);
-        return session != null ? session.getParticipants().size() : 0;
+        return session != null ? session.getCurrentPlayers(): 0;
     }
 
     @Override
-    public boolean joinSession(UUID userId, long sessionId) {
+    public Participation joinSession(UUID userId, long sessionId) {
         Session session = em.find(Session.class, sessionId);
         if (session == null)
-            return false;
+            return null;
         User user = em.getReference(User.class, userId);
-        boolean added = session.getParticipants().add(user);
-        return added;
+        Participation participation = new Participation(session, user, ParticipationStatus.ACCEPTED);
+
+        boolean added = session.getParticipations().add(participation);
+        if (added) {
+            em.persist(participation);
+            return participation;
+        }
+        return null;
     }
 
     @Override
@@ -78,10 +81,9 @@ public class SessionDaoJpa implements SessionDao {
         Session session = em.find(Session.class, sessionId);
         if (session == null)
             return false;
-        return session.getParticipants().stream()
-                .anyMatch(u -> u.getuId().equals(userId));
+        return session.getParticipations().stream()
+                .anyMatch(p -> p.getUser().getuId().equals(userId));
     }
-
 
     @Override
     public List<Long> getUserSessionsIDs(UUID userId) {
@@ -89,9 +91,9 @@ public class SessionDaoJpa implements SessionDao {
         if (user == null) {
             return Collections.emptyList();
         }
-        return user.getJoinedSessions()
+        return user.getParticipations()
                 .stream()
-                .map(Session::getsId)
+                .map(p -> p.getSession().getsId())
                 .collect(Collectors.toList());
     }
 
@@ -100,7 +102,7 @@ public class SessionDaoJpa implements SessionDao {
         Session session = em.find(Session.class, sessionId);
         if (session == null)
             return Collections.emptyList();
-        return new ArrayList<>(session.getParticipants());
+        return session.getParticipations().stream().map(Participation::getUser).collect(Collectors.toList());
     }
 
     @Override
@@ -244,7 +246,7 @@ public class SessionDaoJpa implements SessionDao {
         // Remover participantes (ManyToMany)
         Session session = em.find(Session.class, sessionId);
         if (session != null) {
-            session.getParticipants().clear();
+            session.getParticipations().clear();
             em.remove(session);
         }
     }
@@ -253,7 +255,7 @@ public class SessionDaoJpa implements SessionDao {
     public boolean deleteUserFromSession(UUID userId, long sessionId) {
         Session session = em.find(Session.class, sessionId);
         if (session != null) {
-            session.getParticipants().removeIf(u -> u.getuId().equals(userId));
+            session.getParticipations().removeIf(u -> u.getUser().getuId().equals(userId));
             return true;
         }
         return false;

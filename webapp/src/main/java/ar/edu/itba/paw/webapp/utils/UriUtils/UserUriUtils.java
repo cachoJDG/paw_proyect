@@ -24,6 +24,13 @@ public class UserUriUtils extends UriUtils {
                 .build();
     }
 
+    public static URI getParticipantsInSessionUri(UriInfo uriInfo, long sessionId) {
+        return uriInfo.getBaseUriBuilder()
+                .path(USERS)
+                .queryParam("joinedInSessionId", sessionId)
+                .build();
+    }
+
     public static URI getUserFriendsUri(UriInfo uriInfo, UUID userId) {
         return uriInfo.getBaseUriBuilder()
                 .path(USERS)

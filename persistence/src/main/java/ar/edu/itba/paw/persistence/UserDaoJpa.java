@@ -281,7 +281,7 @@ public class UserDaoJpa implements UserDao {
     @Override
     public int getNumberOfSessionsJoined(UUID id) {
         Long count = em.createQuery(
-                        "SELECT COUNT(s) FROM Session s JOIN s.participants p WHERE p.uId = :uid", Long.class
+                        "SELECT COUNT(s) FROM Session s JOIN s.participations p WHERE p.uId = :uid", Long.class
                 )
                 .setParameter("uid", id)
                 .getSingleResult();

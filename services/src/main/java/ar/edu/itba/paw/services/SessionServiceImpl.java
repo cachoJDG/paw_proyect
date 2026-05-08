@@ -101,7 +101,7 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional
-    public JoinSessionResult joinSession(UUID userId, long sessionId) {
+    public Participation joinSession(UUID userId, long sessionId) {
 
         LOGGER.info("Joining session {} with user {}", sessionId, userId);
         if (isUserJoinedInSession(userId, sessionId)) {
@@ -116,12 +116,14 @@ public class SessionServiceImpl implements SessionService {
 
         User newMember = userDao.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found"));
 
-        if(sessionDao.joinSession(userId, sessionId)) {
+        Participation participation = sessionDao.joinSession(userId, sessionId);
+
+        if(participation != null) {
             LOGGER.info("User {} successfully joined session {}", userId, sessionId);
             if (!Objects.equals(sessionCreator.getMail(), newMember.getMail())) {
                 sendMailToCreator(sessionId, sessionCreator, newMember, session);
             }
-            return JoinSessionResult.joined(newMember);
+            return participation;
         } else {
             LOGGER.error("Failed to join session {} with user {}", sessionId, userId);
             //TODO: Hacer una excepción personalizada para este caso, porque no sé en qué casos puede fallar el joinSession y sería bueno tener un mensaje más específico que "Failed to join session"

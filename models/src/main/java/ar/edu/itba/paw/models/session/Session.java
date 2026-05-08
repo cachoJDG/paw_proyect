@@ -5,6 +5,8 @@ import ar.edu.itba.paw.models.event.Events;
 import org.hibernate.annotations.Formula;
 
 import javax.persistence.*;
+import java.io.Serial;
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -13,7 +15,10 @@ import java.util.Set;
 
 @Entity
 @Table(name = "sport_session")
-public class Session {
+public class Session implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     @Id
 //    @GeneratedValue(strategy = GenerationType.IDENTITY) porque no le pongo esto y listo
@@ -54,17 +59,19 @@ public class Session {
     private Image image;
 
 
-    // TODO preguntar si es correcto hacer esto
-    @ManyToMany
-    @JoinTable(
-            name = "users_per_session",
-            joinColumns = @JoinColumn(name = "s_id"),
-            inverseJoinColumns = @JoinColumn(name = "u_id")
-    )
-    private Set<User> participants = new HashSet<>();
+//    // TODO preguntar si es correcto hacer esto
+//    @ManyToMany
+//    @JoinTable(
+//            name = "users_per_session",
+//            joinColumns = @JoinColumn(name = "s_id"),
+//            inverseJoinColumns = @JoinColumn(name = "u_id")
+//    )
+//    private Set<User> participants = new HashSet<>();
+    @OneToMany(mappedBy = "session", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<Participation> participations = new HashSet<>();
 
     //TODO Revisar si esto está bien. La idea es evitar hacer un participants.size().
-    @Formula("(SELECT count(*) FROM users_per_session p WHERE p.s_id = s_id)")
+    @Formula("(SELECT count(*) FROM users_per_session p WHERE p.s_id = s_id AND p.status = 'ACCEPTED')")
     private int currentsParticipants;
 
     @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
@@ -90,7 +97,7 @@ public class Session {
     @OneToMany(orphanRemoval = false,mappedBy = "session", fetch = FetchType.LAZY,cascade = CascadeType.DETACH)
     private Set<SessionTennisStats> sessionTennisStats;
 
-    Session() { }
+    public Session() { }
 
     public Session(Sports sport,
                    User creator,
@@ -120,7 +127,8 @@ public class Session {
     public LocalDate getDateCreated(){ return dateCreated; }
     public int getMaxPlayers()           { return maxPlayers; }
     public int getCurrentPlayers()       { return currentsParticipants; }
-    public Set<User> getParticipants()   { return participants; }
+//    public Set<User> getParticipants()   { return participants; }
+    public Set<Participation> getParticipations() { return participations; }
     public String getGroupName()         { return groupName; }
     public boolean getIsPrivate()           { return isPrivate; }
 
@@ -161,8 +169,12 @@ public class Session {
         isPrivate = aPrivate;
     }
 
-    public void setParticipants(Set<User> participants) {
-        this.participants = participants;
+//    public void setParticipants(Set<User> participants) {
+//        this.participants = participants;
+//    }
+
+    public void setParticipations(Set<Participation> participations) {
+        this.participations = participations;
     }
 
     public Set<Events> getEvents() {

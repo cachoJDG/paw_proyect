@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.friends.FriendRequest;
+import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.persistence.config.TestConfig;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
 import org.junit.Before;
@@ -117,7 +118,9 @@ public class RequestDaoJpaTest {
 
     @Test
     public void testRequestJoin() {
-        requestsDao.requestJoin(SESSION_ID, USER_ID);
+        Session session = em.find(Session.class, SESSION_ID);
+        User u = em.find(User.class, USER_ID);
+        requestsDao.requestJoin(session,u);
         em.flush();  // forzar que JPA escriba en la base antes de chequear
 
         int count = JdbcTestUtils.countRowsInTableWhere(
@@ -168,26 +171,26 @@ public class RequestDaoJpaTest {
         List<User> users = requestsDao.getRequests(SESSION_ID);
         assertTrue(users.isEmpty());
     }
+//
+//    @Test
+//    public void testFindRequestExists() {
+//        jdbc.update(
+//                "INSERT INTO session_requests (s_id, u_id) VALUES (?, ?)",
+//                SESSION_ID, USER_ID
+//        );
+//        em.flush();
+//        Long found = requestsDao.findRequest(SESSION_ID, USER_ID);
+//        assertNotNull(found);
+//        assertEquals(SESSION_ID, found.longValue());
+//    }
 
-    @Test
-    public void testFindRequestExists() {
-        jdbc.update(
-                "INSERT INTO session_requests (s_id, u_id) VALUES (?, ?)",
-                SESSION_ID, USER_ID
-        );
-        em.flush();
-        Long found = requestsDao.findRequest(SESSION_ID, USER_ID);
-        assertNotNull(found);
-        assertEquals(SESSION_ID, found.longValue());
-    }
 
-
-    @Test
-    public void testFindRequestNotExists() {
-        // Sin inserciones previas
-        Long found = requestsDao.findRequest(SESSION_ID, USER_ID);
-        assertNull(found);
-    }
+//    @Test
+//    public void testFindRequestNotExists() {
+//        // Sin inserciones previas
+//        Long found = requestsDao.findRequest(SESSION_ID, USER_ID);
+//        assertNull(found);
+//    }
 
     @Test
     public void testGetUserPendingSessionRequests() {

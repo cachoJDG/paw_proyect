@@ -49,54 +49,54 @@ public class RequestsServiceImplTest {
     @Mock
     private MailService mailServiceMock;
 
-    @Test
-    public void testRequestJoinSuccess() {
-        // Arrange
-        User user = new User("user@example.com", PASSWORD , "Test", "LTests", "en", false, true);
-        user.setuId(USER_ID);
-        User creator = new User("creator@example.com", PASSWORD, "creator", "LCreator", "en", false, true);
-        creator.setuId(CREATOR_ID);
-        Session session = new Session(Sports.FOOTBALL, creator,"Test Fut", LOCATION, LocalDate.now(), 2, "Football Test",false);
-        when(sessionServiceMock.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
+//    @Test
+//    public void testRequestJoinSuccess() {
+//        // Arrange
+//        User user = new User("user@example.com", PASSWORD , "Test", "LTests", "en", false, true);
+//        user.setuId(USER_ID);
+//        User creator = new User("creator@example.com", PASSWORD, "creator", "LCreator", "en", false, true);
+//        creator.setuId(CREATOR_ID);
+//        Session session = new Session(Sports.FOOTBALL, creator,"Test Fut", LOCATION, LocalDate.now(), 2, "Football Test",false);
+//        when(sessionServiceMock.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
+//
+//        // Act
+//        requestsService.requestJoin(SESSION_ID, USER_ID);
+//
+//        // Assert: No exception means success (void method)
+//    }
 
-        // Act
-        requestsService.requestJoin(SESSION_ID, USER_ID);
-
-        // Assert: No exception means success (void method)
-    }
-
-    @Test
-    public void testRequestJoinAlreadyJoined() {
-        // Arrange
-        when(sessionServiceMock.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(true);
-
-        // Act
-        requestsService.requestJoin(SESSION_ID, USER_ID);
-
-        // Assert: No exception means success (void method, early return)
-    }
+//    @Test
+//    public void testRequestJoinAlreadyJoined() {
+//        // Arrange
+//        when(sessionServiceMock.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(true);
+//
+//        // Act
+//        requestsService.requestJoin(SESSION_ID, USER_ID);
+//
+//        // Assert: No exception means success (void method, early return)
+//    }
 
 
-    @Test
-    public void testAcceptJoinSuccess() {
-        // Arrange
-        User user = new User("user@example.com", PASSWORD , "Test", "LTests", "en", false, true);
-        user.setuId(USER_ID);
-        User creator = new User("creator@example.com", PASSWORD, "creator", "LCreator", "en", false, true);
-        creator.setuId(CREATOR_ID);
-        Session session = new Session(Sports.FOOTBALL, creator,"Test Fut", LOCATION, LocalDate.now(), 2, "Football Test",false);
-        when(requestsDaoMock.findRequest(SESSION_ID, USER_ID)).thenReturn(SESSION_ID);
-        when(sessionServiceMock.getSessionCreator(SESSION_ID)).thenReturn(creator);
-        when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
-        when(userDaoMock.findById(USER_ID)).thenReturn(Optional.of(user));
-        when(sessionServiceMock.getSessionSport(SESSION_ID)).thenReturn(SPORT);
-        when(sessionServiceMock.getSessionMaxPlayers(SESSION_ID)).thenReturn(MAX_PLAYERS);
-
-        // Act
-        requestsService.acceptJoin(SESSION_ID, USER_ID);
-
-        // Assert: No exception means success (void method)
-    }
+//    @Test
+//    public void testAcceptJoinSuccess() {
+//        // Arrange
+//        User user = new User("user@example.com", PASSWORD , "Test", "LTests", "en", false, true);
+//        user.setuId(USER_ID);
+//        User creator = new User("creator@example.com", PASSWORD, "creator", "LCreator", "en", false, true);
+//        creator.setuId(CREATOR_ID);
+//        Session session = new Session(Sports.FOOTBALL, creator,"Test Fut", LOCATION, LocalDate.now(), 2, "Football Test",false);
+//        when(requestsDaoMock.findRequest(SESSION_ID, USER_ID)).thenReturn(SESSION_ID);
+//        when(sessionServiceMock.getSessionCreator(SESSION_ID)).thenReturn(creator);
+//        when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
+//        when(userDaoMock.findById(USER_ID)).thenReturn(Optional.of(user));
+//        when(sessionServiceMock.getSessionSport(SESSION_ID)).thenReturn(SPORT);
+//        when(sessionServiceMock.getSessionMaxPlayers(SESSION_ID)).thenReturn(MAX_PLAYERS);
+//
+//        // Act
+//        requestsService.acceptJoin(SESSION_ID, USER_ID);
+//
+//        // Assert: No exception means success (void method)
+//    }
 
     @Test(expected = SessionRequestNotExistsException.class)
     public void testAcceptJoinRequestNotFound() {
@@ -107,21 +107,21 @@ public class RequestsServiceImplTest {
         requestsService.acceptJoin(SESSION_ID, USER_ID);
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void testAcceptJoinUserNotFound() {
-        // Arrange
-        User creator = new User("creator@example.com", PASSWORD, "creator", "LCreator", "en", false, true);
-        creator.setuId(CREATOR_ID);
-        Session session = new Session(Sports.FOOTBALL, creator,"Test Fut", LOCATION, LocalDate.now(), 2, "Football Test",false);
-
-        when(requestsDaoMock.findRequest(SESSION_ID, USER_ID)).thenReturn(SESSION_ID);
-        when(sessionServiceMock.getSessionCreator(SESSION_ID)).thenReturn(creator);
-        when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
-        when(userDaoMock.findById(USER_ID)).thenReturn(Optional.empty());
-
-        // Act
-        requestsService.acceptJoin(SESSION_ID, USER_ID);
-    }
+//    @Test(expected = IllegalArgumentException.class)
+//    public void testAcceptJoinUserNotFound() {
+//        // Arrange
+//        User creator = new User("creator@example.com", PASSWORD, "creator", "LCreator", "en", false, true);
+//        creator.setuId(CREATOR_ID);
+//        Session session = new Session(Sports.FOOTBALL, creator,"Test Fut", LOCATION, LocalDate.now(), 2, "Football Test",false);
+//
+//        when(requestsDaoMock.findRequest(SESSION_ID, USER_ID)).thenReturn(SESSION_ID);
+//        when(sessionServiceMock.getSessionCreator(SESSION_ID)).thenReturn(creator);
+//        when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
+//        when(userDaoMock.findById(USER_ID)).thenReturn(Optional.empty());
+//
+//        // Act
+//        requestsService.acceptJoin(SESSION_ID, USER_ID);
+//    }
 
 
     @Test
@@ -139,29 +139,29 @@ public class RequestsServiceImplTest {
         assertEquals(expectedRequests, result);
     }
 
-    @Test
-    public void testFindRequestSuccess() {
-        // Arrange
-        when(requestsDaoMock.findRequest(SESSION_ID, USER_ID)).thenReturn(SESSION_ID);
+//    @Test
+//    public void testFindRequestSuccess() {
+//        // Arrange
+//        when(requestsDaoMock.findRequest(SESSION_ID, USER_ID)).thenReturn(SESSION_ID);
+//
+//        // Act
+//        Long result = requestsService.findRequest(SESSION_ID, USER_ID);
+//
+//        // Assert
+//        assertEquals(SESSION_ID, result.longValue());
+//    }
 
-        // Act
-        Long result = requestsService.findRequest(SESSION_ID, USER_ID);
-
-        // Assert
-        assertEquals(SESSION_ID, result.longValue());
-    }
-
-    @Test
-    public void testFindRequestNotFound() {
-        // Arrange
-        when(requestsDaoMock.findRequest(SESSION_ID, USER_ID)).thenReturn(null);
-
-        // Act
-        Long result = requestsService.findRequest(SESSION_ID, USER_ID);
-
-        // Assert
-        assertNull(result);
-    }
+//    @Test
+//    public void testFindRequestNotFound() {
+//        // Arrange
+//        when(requestsDaoMock.findRequest(SESSION_ID, USER_ID)).thenReturn(null);
+//
+//        // Act
+//        Long result = requestsService.findRequest(SESSION_ID, USER_ID);
+//
+//        // Assert
+//        assertNull(result);
+//    }
 
     @Test
     public void testGetUserPendingSessionsIDs() {

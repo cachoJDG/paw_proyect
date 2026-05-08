@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.models.session;
 
-public enum ParticipantStatus {
-    JOINED,
+public enum ParticipationStatus {
+    ACCEPTED,
     PENDING
 }

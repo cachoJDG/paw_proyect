@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.webapp.dto.sessions;
 
 import ar.edu.itba.paw.models.session.JoinSessionResult;
-import ar.edu.itba.paw.models.session.ParticipantStatus;
+import ar.edu.itba.paw.models.session.ParticipationStatus;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 
 import javax.ws.rs.core.UriInfo;
@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 public class ParticipantWithStatusDto {
-    private ParticipantStatus status;
+    private ParticipationStatus status;
     private Map<String, URI> links = new HashMap<>();
 
     public ParticipantWithStatusDto() {
@@ -29,11 +29,11 @@ public class ParticipantWithStatusDto {
         return dto;
     }
 
-    public ParticipantStatus getStatus() {
+    public ParticipationStatus getStatus() {
         return status;
     }
 
-    public void setStatus(ParticipantStatus status) {
+    public void setStatus(ParticipationStatus status) {
         this.status = status;
     }
 

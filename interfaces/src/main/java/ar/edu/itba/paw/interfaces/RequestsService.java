@@ -3,15 +3,15 @@ package ar.edu.itba.paw.interfaces;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.friends.FriendRequest;
 import ar.edu.itba.paw.models.session.JoinSessionResult;
-import ar.edu.itba.paw.models.session.ParticipantStatus;
+import ar.edu.itba.paw.models.session.Participation;
+import ar.edu.itba.paw.models.session.Session;
 
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 public interface RequestsService {
 
-    void requestJoin(long sessionId, UUID userId);
+    Participation requestJoin(Session session, User user);
 
     void acceptJoin(long sessionId, UUID userId);
 
@@ -21,7 +21,7 @@ public interface RequestsService {
 
     void sendFriendRequest(UUID sender, String receiver);
 
-    Long findRequest(long sessionId, UUID userId);
+    boolean findRequest(long sessionId, UUID userId);
 
     List<Long> getUserPendingSessionsIDs(UUID uId);
 
@@ -37,7 +37,7 @@ public interface RequestsService {
 
     void removeFriend(UUID userId, UUID friendId);
 
-    JoinSessionResult joinSession(long sessionId, UUID userID);
+    Participation joinSession(long sessionId, UUID userID);
 
     List<JoinSessionResult> getParticipantsWithStatus(long sessionId, String status);
 

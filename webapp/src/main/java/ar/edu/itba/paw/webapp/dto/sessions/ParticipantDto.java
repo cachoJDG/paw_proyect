@@ -1,7 +1,8 @@
 package ar.edu.itba.paw.webapp.dto.sessions;
 
 import ar.edu.itba.paw.models.session.JoinSessionResult;
-import ar.edu.itba.paw.models.session.ParticipantStatus;
+import ar.edu.itba.paw.models.session.Participation;
+import ar.edu.itba.paw.models.session.ParticipationStatus;
 import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 
@@ -19,30 +20,32 @@ public class ParticipantDto {
     // Si quisiera devolver esto también debería cambiar lo que devuelve el joinSession?
     private String email;
 
-    private ParticipantStatus joinType;
+    private ParticipationStatus joinType;
+
     private Map<String, URI> links = new HashMap<>();
 
     // Constructor vacío necesario para la serialización JSON (Jackson/Jersey)
     public ParticipantDto() {
     }
 
-    public static Function<JoinSessionResult, ParticipantDto> mapper(final UriInfo uriInfo, long sessionId) {
-        return user -> fromJoinSessionResult(user, uriInfo, sessionId);
+    public static Function<Participation, ParticipantDto> mapper(final UriInfo uriInfo) {
+        return participation -> fromParticipation(participation, uriInfo);
     }
 
-    public static ParticipantDto fromJoinSessionResult(JoinSessionResult participant, UriInfo uriInfo, long sessionId) {
+    public static ParticipantDto fromParticipation(Participation participant, UriInfo uriInfo) {
         final ParticipantDto dto = new ParticipantDto();
 
+        long sessionId = participant.getSession().getsId();
         dto.userId = participant.getUser().getuId();
         dto.email = participant.getUser().getMail();
 
+
         //Todo: esto es para tener un /session/{sessionId}/participants/{userId} como para el DELETE, ¿Está bien?
         //Es como "esta participacion"
-        dto.links.put("self", SessionUriUtils.getParticipantUri(uriInfo, sessionId, participant.getUser().getuId()));
         dto.links.put("user", UserUriUtils.getUserUri(uriInfo, participant.getUser().getuId()));
         dto.links.put("session", SessionUriUtils.getSessionUri(uriInfo, sessionId));
-
-        dto.joinType = participant.getType();
+        dto.links.put("participants", UserUriUtils.getParticipantsInSessionUri(uriInfo,sessionId));
+        dto.joinType = participant.getStatus();
 
         return dto;
     }
@@ -59,11 +62,11 @@ public class ParticipantDto {
 
     public void setEmail(String email) {this.email = email;}
 
-    public ParticipantStatus getJoinType() {
+    public ParticipationStatus getJoinType() {
         return joinType;
     }
 
-    public void setJoinType(ParticipantStatus joinType) {
+    public void setJoinType(ParticipationStatus joinType) {
         this.joinType = joinType;
     }
 

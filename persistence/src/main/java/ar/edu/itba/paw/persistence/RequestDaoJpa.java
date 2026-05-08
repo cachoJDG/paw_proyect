@@ -3,6 +3,8 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.friends.FriendRequest;
 import ar.edu.itba.paw.models.friends.FriendRequestId;
+import ar.edu.itba.paw.models.session.Participation;
+import ar.edu.itba.paw.models.session.ParticipationStatus;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
 import org.springframework.stereotype.Repository;
@@ -13,7 +15,6 @@ import javax.persistence.Query;
 import javax.persistence.TypedQuery;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 
@@ -25,9 +26,10 @@ public class RequestDaoJpa implements RequestsDao {
     private EntityManager em;
 
     @Override
-    public void requestJoin(long sessionId, UUID user){
-        RequestModel request = new RequestModel(sessionId, user);
-        em.persist(request);
+    public Participation requestJoin(Session session, User user) {
+        Participation request_participation = new Participation(session, user, ParticipationStatus.PENDING);
+        em.persist(request_participation);
+        return request_participation;
     }
 
     @Override
@@ -49,9 +51,15 @@ public class RequestDaoJpa implements RequestsDao {
     }
 
     @Override
-    public Long findRequest(long sessionId, UUID userId) {
-        RequestModel request = em.find(RequestModel.class, new RequestModelId(sessionId, userId));
-        return request != null ? request.getsId() : null;
+    public boolean findRequest(long sessionId, UUID userId) {
+        String query = "SELECT COUNT(p) FROM Participation p WHERE p.session.sId = :sessionId AND p.user.uId = :userId";
+
+        Long count = em.createQuery(query, Long.class)
+                .setParameter("sessionId", sessionId)
+                .setParameter("userId", userId)
+                .getSingleResult();
+
+        return count > 0;
     }
 
     @Override
@@ -73,7 +81,7 @@ public class RequestDaoJpa implements RequestsDao {
             em.remove(existingInvitation);
         }
         /// TODO esto por las dudas para que no explote agregue este chequeo pero no se si es necesario
-        if(s.getParticipants().contains(u)){
+        if(s.getParticipations().contains(u)){
             return false;
         }
 

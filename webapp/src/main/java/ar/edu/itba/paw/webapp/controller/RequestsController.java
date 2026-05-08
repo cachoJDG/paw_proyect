@@ -27,11 +27,11 @@ public class RequestsController {
         this.requestsService = requestsService;
     }
 
-    @RequestMapping(value = "/join",method = RequestMethod.POST)
-    public ModelAndView requestJoin(@PathVariable long sessionId) {
-        requestsService.requestJoin(sessionId, Utils.getLoggedUser().getU_id());
-        return new ModelAndView("redirect:/session/");
-    }
+//    @RequestMapping(value = "/join",method = RequestMethod.POST)
+//    public ModelAndView requestJoin(@PathVariable long sessionId) {
+//        requestsService.requestJoin(sessionId, Utils.getLoggedUser().getU_id());
+//        return new ModelAndView("redirect:/session/");
+//    }
 
     @RequestMapping(value = "/accept",method = RequestMethod.POST)
     public ModelAndView acceptJoin(@RequestParam UUID userId, @PathVariable long sessionId) {
