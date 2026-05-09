@@ -2,12 +2,12 @@ package ar.edu.itba.paw.persistenceinterface;
 
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.friends.FriendRequest;
+import ar.edu.itba.paw.models.friends.Friendship;
 import ar.edu.itba.paw.models.session.Participation;
 import ar.edu.itba.paw.models.session.Session;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 public interface RequestsDao {
@@ -30,9 +30,9 @@ public interface RequestsDao {
 
     void sendFriendRequest(UUID sender, UUID receiver);
 
-    List<FriendRequest> getFriendRequests(UUID uId, int page, int pageSize);
+    List<Friendship> getFriendRequests(UUID uId, int page, int pageSize);
 
-    List<FriendRequest> getSentFriendRequests(UUID uId, int page, int pageSize);
+    List<Friendship> getSentFriendRequests(UUID uId, int page, int pageSize);
 
     void cancelFriendRequest(UUID userId, UUID friendId);
 
