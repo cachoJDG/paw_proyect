@@ -6,6 +6,7 @@ import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.session.JoinSessionResult;
 import ar.edu.itba.paw.models.session.Participation;
+import ar.edu.itba.paw.models.session.ParticipationStatus;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.auth.AccessHelper;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
@@ -16,6 +17,7 @@ import ar.edu.itba.paw.webapp.dto.sessions.SessionSummaryDto;
 import ar.edu.itba.paw.webapp.form.rest.CreateSessionForm;
 import ar.edu.itba.paw.webapp.form.rest.EditGroupForm;
 import ar.edu.itba.paw.webapp.form.rest.SessionFilterForm;
+import ar.edu.itba.paw.webapp.form.rest.SessionPatchRequestForm;
 import ar.edu.itba.paw.webapp.utils.*;
 import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -205,6 +207,23 @@ public class SessionResource {
                 .build();
     }
 
+    @PATCH
+    @Path("{id:\\d+}/participants/{userId}")
+    @PreAuthorize("@accessHelper.isSessionCreator(#sessionId)")
+    @Consumes(MIMETypes.SESSION_PATCH_REQUEST_TYPE)
+    @Produces (MIMETypes.SESSION_PARTICIPANT_TYPE)
+    public Response handleParticipation(
+            @PathParam("id") long sessionId,
+            @PathParam("userId") UUID userId,
+            @Valid @NotNull(message = "{null.body}") SessionPatchRequestForm form) {
+
+        Participation participation = requestsService.handleJoinRequest(sessionId, userId, form.getStatus());
+        final ParticipantDto dto = ParticipantDto.fromParticipation(participation, uriInfo);
+        return Response
+                .ok(dto)
+                .build();
+    }
+
     //TODO: IMPORTANTE VER QUE HACER EN CASO DEL QUE SE QUIERA IR SEA EL CREADOR. ACTUALMENTE SE PERMITÍA PERO EL FRONT LO TAPABA.
     @DELETE
     @Path("{id:\\d+}/participants/{userId}")
@@ -217,7 +236,7 @@ public class SessionResource {
         final PawAuthUser loggedUser = Utils.getLoggedUser();
 
         //TODO: Creo que está bien así, ya que si te echan tenes q mandar un mail asi que delego esa lógica al service.
-        sessionService.removeParticipant(loggedUser.getU_id(),userId,sessionId);
+        requestsService.handleJoinRequest(sessionId, userId, ParticipationStatus.REJECTED);
         return Response.noContent().build();
     }
 }

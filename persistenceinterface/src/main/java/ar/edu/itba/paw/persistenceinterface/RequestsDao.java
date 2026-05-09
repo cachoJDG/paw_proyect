@@ -14,11 +14,15 @@ public interface RequestsDao {
 
     Participation requestJoin(Session session, User user);
 
-    void cleanUpRequest(long sessionId, UUID userId);
+    Optional<Participation> cleanUpRequest(long sessionId, UUID userId);
+
+    Optional<Participation> acceptSessionRequest(long sessionId, UUID userId);
 
     List<User> getRequests(long sessionId);
 
     boolean findRequest(long sessionId, UUID userId);
+
+    Optional<Participation> findParticipation(long sessionId, UUID userId);
 
     List<Long> getUserPendingSessionRequests(UUID uId);
 

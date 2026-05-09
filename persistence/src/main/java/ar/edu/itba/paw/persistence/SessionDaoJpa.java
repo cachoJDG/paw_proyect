@@ -66,6 +66,7 @@ public class SessionDaoJpa implements SessionDao {
         if (session == null)
             return null;
         User user = em.getReference(User.class, userId);
+
         Participation participation = new Participation(session, user, ParticipationStatus.ACCEPTED);
 
         boolean added = session.getParticipations().add(participation);
@@ -82,7 +83,7 @@ public class SessionDaoJpa implements SessionDao {
         if (session == null)
             return false;
         return session.getParticipations().stream()
-                .anyMatch(p -> p.getUser().getuId().equals(userId));
+                .anyMatch(p -> p.getUser().getuId().equals(userId) && p.getStatus() == ParticipationStatus.ACCEPTED);
     }
 
     @Override
@@ -251,6 +252,7 @@ public class SessionDaoJpa implements SessionDao {
         }
     }
 
+    //TODO: check correct behavior
     @Override
     public boolean deleteUserFromSession(UUID userId, long sessionId) {
         Session session = em.find(Session.class, sessionId);

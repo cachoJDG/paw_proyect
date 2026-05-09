@@ -44,7 +44,7 @@ public class ParticipantDto {
         //Es como "esta participacion"
         dto.links.put("user", UserUriUtils.getUserUri(uriInfo, participant.getUser().getuId()));
         dto.links.put("session", SessionUriUtils.getSessionUri(uriInfo, sessionId));
-        dto.links.put("participants", UserUriUtils.getParticipantsInSessionUri(uriInfo,sessionId));
+        dto.links.put("self", SessionUriUtils.getParticipantUri(uriInfo, sessionId, participant.getUser().getuId()));
         dto.joinType = participant.getStatus();
 
         return dto;
