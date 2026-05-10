@@ -6,6 +6,8 @@ import java.util.UUID;
 
 public class UserUriUtils extends UriUtils {
     public static final String USERS = API_PATH + "/users";
+    public static final String FRIEND_REQUESTS = API_PATH + USERS + "/friend-requests";
+
     private UserUriUtils() {
         super();
     }
@@ -51,6 +53,14 @@ public class UserUriUtils extends UriUtils {
                 .path(USERS)
                 .queryParam("joinedInEventId", String.valueOf(eventId))
                 .build();
+    }
+
+    public static URI getFriendRequestsUri(UriInfo uriInfo, long requestId) {
+        return uriInfo.getBaseUriBuilder()
+                .path(FRIEND_REQUESTS)
+                .path(String.valueOf(requestId))
+                .build();
+
     }
 
 

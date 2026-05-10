@@ -60,6 +60,7 @@ public class UserDetailsDto {
         userDetailsDto.links.put("friends", UserUriUtils.getUserFriendsUri(uriInfo, user.getuId()));
         userDetailsDto.links.put("changePassword", UserUriUtils.getChangePasswordUri(uriInfo, user.getuId()));
         //TODO stats
+        //TODO add links section for friend requests handling
 
 
 

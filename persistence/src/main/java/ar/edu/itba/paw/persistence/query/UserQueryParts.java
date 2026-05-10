@@ -12,7 +12,12 @@ public class UserQueryParts implements QueryParts {
 
 
 
-    public UserQueryParts(String firstName, String lastName, String mail, UUID userId, Long joinedInSessionId, UUID friendsWithUserId,Long eventId) {
+    public UserQueryParts(String firstName,
+                          String lastName, String mail, UUID userId, Long joinedInSessionId,
+                          UUID friendsWithUserId,
+                          UUID friendRequestSentByUserId,
+                          UUID friendRequestReceivedByUserId,
+                          Long eventId) {
         StringBuilder joins = new StringBuilder();
         StringBuilder where = new StringBuilder(" WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
@@ -23,11 +28,24 @@ public class UserQueryParts implements QueryParts {
             where.append(" and users_per_session.s_id = ? ");
             params.add(joinedInSessionId);
         }
-        if(friendsWithUserId != null) {
+        // if any friends field is set make the join
+        if(friendsWithUserId != null || friendRequestSentByUserId != null || friendRequestReceivedByUserId != null) {
             joins.append(" join friendships on user_accounts.u_id = friendships.user_id ");
-            where.append(" and friendships.friend_id = ? ");
+        }
+        // handle friend request or friendship
+        if(friendsWithUserId != null) {
+            where.append(" and friendships.friend_id = ? and friendships.status = 'ACCEPTED'");
             params.add(friendsWithUserId);
         }
+        if(friendRequestSentByUserId != null) {
+            where.append(" and friendships.user_id = ? and friendships.status = 'PENDING'");
+            params.add(friendRequestSentByUserId);
+        }
+        if(friendRequestReceivedByUserId != null) {
+            where.append(" and friendships.friend_id = ? and friendships.status = 'PENDING'");
+            params.add(friendRequestReceivedByUserId);
+        }
+
         if(eventId != null) {
             where.append(" exists(select 1 from event_tennis_stats ets where ua.u_id = ets.u_id and ets.ev_id = ?) or exists(select 1 from event_futbol_stats efs where ua.u_id = efs.u_id and efs.ev_id = ?) ");
             params.add(eventId);

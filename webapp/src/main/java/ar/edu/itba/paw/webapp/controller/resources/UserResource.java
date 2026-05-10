@@ -1,24 +1,27 @@
 package ar.edu.itba.paw.webapp.controller.resources;
 
 
+import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.friends.Friendship;
+import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.dto.users.UserDetailsDto;
 import ar.edu.itba.paw.webapp.dto.users.UserDto;
-import ar.edu.itba.paw.webapp.form.rest.user.EditUserForm;
-import ar.edu.itba.paw.webapp.form.rest.user.ForgotPasswordForm;
-import ar.edu.itba.paw.webapp.form.rest.user.PasswordForm;
-import ar.edu.itba.paw.webapp.form.rest.user.UserFilterForm;
+import ar.edu.itba.paw.webapp.form.rest.user.*;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import ar.edu.itba.paw.webapp.utils.MIMETypes;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
+import ar.edu.itba.paw.webapp.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.util.List;
@@ -30,11 +33,15 @@ import java.util.UUID;
 public class UserResource {
 
     private final UserService userService;
+    private final RequestsService requestsService;
 
     @Autowired
-    public UserResource(UserService userService) {
+    public UserResource(UserService userService, RequestsService requestsService) {
         this.userService = userService;
+        this.requestsService = requestsService;
     }
+
+
 
     @Context
     private UriInfo uriInfo;
@@ -49,6 +56,8 @@ public class UserResource {
                 filterForm.getUserId(),
                 filterForm.getJoinedInSessionId(),
                 filterForm.getFriendsWithUserId(),
+                filterForm.getFriendRequestSentByUserId(),
+                filterForm.getFriendRequestReceivedByUserId(),
                 filterForm.getJoinedInEventId(),
                 filterForm.getPage(),
                 filterForm.getPageSize()
@@ -66,7 +75,6 @@ public class UserResource {
         PaginationUtils.addPagingLinks(builder, users.currentPage(), users.totalPages(), uriInfo);
         builder.header("X-Total-Count", users.totalCount());
         return builder.build();
-
     }
 
     @GET
@@ -120,6 +128,56 @@ public class UserResource {
         userService.changePasswordWithRequestToken(form.getPassword(),form.getRequestToken());
         return Response.noContent().build();
     }
+
+
+    //TODO che juamba aca por default tenias q estar autenticado, no?
+    @POST
+    @Path("/friend-requests")
+    @Consumes(MIMETypes.FRIENDS_SEND_REQUEST_TYPE)
+    public Response sendFriendRequest(@Valid @NotNull FriendRequestForm form){
+        final PawAuthUser loggedUser = Utils.getLoggedUser();
+        if(!loggedUser.getU_id().equals(form.getSenderId())){
+            //TODO bad request sender must be logued user o forbiden no se
+        }
+        //TODO ojo que esto esta hecho para que reciba el email del receptor
+        //habria que ver que es mas comodo si el mail o el uuid
+
+        Friendship f = requestsService.sendFriendRequest(loggedUser.getU_id(),form.getRecipientEmail());
+        return Response.created(UserUriUtils.getFriendRequestsUri(uriInfo,f.getId()))
+                .entity(f)
+                .build();
+    }
+
+    @PATCH
+    @Path("/friend-requests/{friendRequestId:\\d+}")
+    @Consumes(MIMETypes.FRIENDS_ACCEPT_REQUEST_TYPE)
+    public Response acceptFriendRequest(@PathParam("friendRequestId") long friendRequestId){
+        PawAuthUser loggedUser = Utils.getLoggedUser();
+
+        if(!requestsService.acceptFriendRequest(loggedUser.getU_id(),friendRequestId)){
+            //TODO check error
+            return Response.status(Response.Status.FORBIDDEN).build();
+        }
+        return Response.noContent().build();
+    }
+
+    @DELETE
+    @Path("/friend-requests/{friendRequestId:\\d+}")
+    public Response rejectFriendRequest(@PathParam("friendRequestId") long friendRequestId){
+        PawAuthUser loggedUser = Utils.getLoggedUser();
+        requestsService.cancelFriendship(loggedUser.getU_id(),friendRequestId);
+        return Response.noContent().build();
+    }
+
+
+    @GET
+    @Path("/friend-requests")
+    @Produces(MIMETypes.FRIENDS_REQUEST_TYPE)
+    public Response getFriendRequests(@Valid @BeanParam FriendRequestFilterForm filterForm){
+        //TODO get friend request
+        return null;
+    }
+
 
 //    @PUT
 //    @Path("/{id:\\d+}/password")

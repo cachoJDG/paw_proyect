@@ -17,6 +17,8 @@ public interface UserService {
                                     UUID userId,
                                     Long joinedInSessionId,
                                     UUID friendsWithUserId,
+                                    UUID friendRequestSentByUserId,
+                                    UUID friendRequestReceivedByUserId,
                                     Long eventId,
                                     int page, int pageSize);
 

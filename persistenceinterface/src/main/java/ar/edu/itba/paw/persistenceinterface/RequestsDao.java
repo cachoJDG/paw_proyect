@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.persistenceinterface;
 
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.friends.FriendRequest;
 import ar.edu.itba.paw.models.friends.Friendship;
 import ar.edu.itba.paw.models.session.Participation;
 import ar.edu.itba.paw.models.session.Session;
@@ -28,7 +27,9 @@ public interface RequestsDao {
 
     boolean deleteInvitation(long sessionId, UUID userId);
 
-    void sendFriendRequest(UUID sender, UUID receiver);
+    Friendship sendFriendRequest(UUID sender, UUID receiver);
+
+    Friendship getFriendship(long friendshipId);
 
     List<Friendship> getFriendRequests(UUID uId, int page, int pageSize);
 

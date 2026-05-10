@@ -29,6 +29,8 @@ public class UserDaoJpa implements UserDao {
             UUID userId,
             Long joinedInSessionId,
             UUID friendsWithUserId,
+            UUID friendRequestSentByUserId,
+            UUID friendRequestReceivedByUserId,
             long eventId,
             int page, int pageSize) {
 
@@ -36,7 +38,9 @@ public class UserDaoJpa implements UserDao {
         int currentPage = Math.max(page, 1);
         int offset      = (currentPage - 1) * pageSize;
 
-        QueryParts queryParts = new UserQueryParts(firstName, lastName, mail, userId, joinedInSessionId, friendsWithUserId,eventId);
+        QueryParts queryParts = new UserQueryParts(firstName, lastName, mail, userId,
+                joinedInSessionId, friendsWithUserId, friendRequestSentByUserId,
+                friendRequestReceivedByUserId,eventId);
 
 
         String countSql = "select count(distinct user_accounts.u_id) from user_accounts " +

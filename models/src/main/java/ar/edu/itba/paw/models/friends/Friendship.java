@@ -2,22 +2,30 @@ package ar.edu.itba.paw.models.friends;
 
 import ar.edu.itba.paw.models.User;
 import javax.persistence.*;
+import java.io.Serial;
+import java.io.Serializable;
 
 
 @Entity
 @Table(name = "friendships", uniqueConstraints = {
         @UniqueConstraint(columnNames = {"user_id", "friend_id"})
 })
-@IdClass(FriendshipId.class)
-public class Friendship {
+public class Friendship implements Serializable {
 
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private long id;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id")
     private User user;
 
-    @Id
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "friend_id")
     private User friend;
@@ -60,5 +68,13 @@ public class Friendship {
 
     public void setStatus(FriendshipStatus status) {
         this.status = status;
+    }
+
+    public long getId() {
+        return id;
+    }
+
+    public void setId(long id) {
+        this.id = id;
     }
 }

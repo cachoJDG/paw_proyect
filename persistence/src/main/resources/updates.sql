@@ -342,3 +342,20 @@ SELECT sender_id, receiver_id, 'PENDING'
 FROM friend_requests;
 
 DROP TABLE friend_requests;
+
+
+
+ALTER TABLE friendships
+    DROP CONSTRAINT friendships_pkey;
+
+
+ALTER TABLE friendships
+    ADD COLUMN id SERIAL;
+
+
+ALTER TABLE friendships
+    ADD CONSTRAINT friendships_pkey PRIMARY KEY (id);
+
+
+ALTER TABLE friendships
+    ADD CONSTRAINT friendships_user_friend_uniq UNIQUE (user_id, friend_id);

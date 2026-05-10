@@ -28,6 +28,12 @@ public class UserFilterForm {
     @QueryParam("friendsWithUserId")
     private UUID friendsWithUserId;
 
+    @QueryParam("friendRequestSentByUserId")
+    private UUID friendRequestSentByUserId;
+
+    @QueryParam("friendRequestReceivedByUserId")
+    private UUID friendRequestReceivedByUserId;
+
     @QueryParam("page")
     @DefaultValue("1")
     @Min(1)
@@ -90,6 +96,22 @@ public class UserFilterForm {
         this.friendsWithUserId = friendsWithUserId;
     }
 
+    public UUID getFriendRequestSentByUserId() {
+        return friendRequestSentByUserId;
+    }
+
+    public void setFriendRequestSentByUserId(UUID friendRequestSentByUserId) {
+        this.friendRequestSentByUserId = friendRequestSentByUserId;
+    }
+
+    public UUID getFriendRequestReceivedByUserId() {
+        return friendRequestReceivedByUserId;
+    }
+
+    public void setFriendRequestReceivedByUserId(UUID friendRequestReceivedByUserId) {
+        this.friendRequestReceivedByUserId = friendRequestReceivedByUserId;
+    }
+
     public Integer getPage() {
         return page;
     }
@@ -115,4 +137,6 @@ public class UserFilterForm {
     public void setJoinedInEventId(Long joinedInEventId) {
         this.joinedInEventId = joinedInEventId;
     }
+
+
 }

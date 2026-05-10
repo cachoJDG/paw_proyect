@@ -137,8 +137,10 @@ public class RequestDaoJpa implements RequestsDao {
     /// sets, it wont update for the current transaction, so it is safe to update it manually.
     /// hibernate will update the database, and the sets will be updated next time the entity is fetched.
     /// but it wont have them ready for the current transaction, unless we add them manually.
+    ///
+
     @Override
-    public void sendFriendRequest(UUID sender, UUID receiver) {
+    public Friendship sendFriendRequest(UUID sender, UUID receiver) {
         User senderUser = em.find(User.class, sender);
         User receiverUser = em.find(User.class, receiver);
         Friendship fr = new Friendship(senderUser, receiverUser, FriendshipStatus.PENDING);
@@ -146,7 +148,14 @@ public class RequestDaoJpa implements RequestsDao {
         em.persist(senderUser);
         em.persist(receiverUser);
 
+        return fr;
     }
+
+    @Override
+    public Friendship getFriendship(long friendshipId) {
+        return em.find(Friendship.class, friendshipId);
+    }
+
     @Override
     public void cancelFriendRequest(UUID userId, UUID friendId) {
         removeFriendRequestFromDatabase(userId, friendId);
@@ -213,6 +222,8 @@ public class RequestDaoJpa implements RequestsDao {
         em.flush();
     }
 
+
+
     @Override
     public void removeFriend(UUID userId, UUID friendId) {
         User userOne = em.find(User.class, userId);
@@ -222,10 +233,10 @@ public class RequestDaoJpa implements RequestsDao {
         Friendship friendshipTwo = em.find(Friendship.class, new FriendshipId(userTwo,userOne));
 
         if(friendshipOne == null){
-            throw new FriendshipNotFoundException(userOne,userTwo);
+            throw new FriendshipNotFoundException(userId,friendId);
         }
         if(friendshipTwo == null){
-            throw new FriendshipNotFoundException(userTwo,userOne);
+            throw new FriendshipNotFoundException(userId,friendId);
         }
         em.remove(friendshipOne);
         em.remove(friendshipTwo);

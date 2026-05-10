@@ -1,7 +1,8 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.friends.FriendRequest;
+
+import ar.edu.itba.paw.models.friends.Friendship;
 import ar.edu.itba.paw.models.session.JoinSessionResult;
 import ar.edu.itba.paw.models.session.Participation;
 import ar.edu.itba.paw.models.session.Session;
@@ -19,21 +20,31 @@ public interface RequestsService {
 
     List<User> getRequests(long sessionId);
 
-    void sendFriendRequest(UUID sender, String receiver);
+    Friendship sendFriendRequest(UUID sender, String receiver);
 
     boolean findRequest(long sessionId, UUID userId);
 
     List<Long> getUserPendingSessionsIDs(UUID uId);
 
-    List<FriendRequest> getFriendRequests(UUID uId, int page, int pageSize);
+    List<Friendship> getFriendRequests(UUID uId, int page, int pageSize);
 
-    List<FriendRequest> getSentFriendRequests(UUID uId, int page, int pageSize);
+    List<Friendship> getSentFriendRequests(UUID uId, int page, int pageSize);
 
+
+    boolean cancelFriendship(UUID userOrFriendId, long friendshipId);
+
+    boolean cancelFriendship(UUID userId, UUID friendId);
+
+
+    //TODO borrar
     void cancelFriendRequest(UUID userId, UUID friendId);
 
+    //TODO borrar
     void rejectFriendRequest(UUID userId, UUID friendId);
 
     void acceptFriendRequest(UUID userId, UUID friendId);
+
+    boolean acceptFriendRequest(UUID userId, long requestId);
 
     void removeFriend(UUID userId, UUID friendId);
 

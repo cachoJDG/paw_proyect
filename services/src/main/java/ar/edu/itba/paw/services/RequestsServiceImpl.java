@@ -5,7 +5,7 @@ import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.exceptions.*;
 import ar.edu.itba.paw.models.Sports;
-import ar.edu.itba.paw.models.friends.FriendRequest;
+import ar.edu.itba.paw.models.friends.Friendship;
 import ar.edu.itba.paw.models.session.JoinSessionResult;
 import ar.edu.itba.paw.models.session.Participation;
 import ar.edu.itba.paw.models.session.Session;
@@ -200,7 +200,7 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Transactional
     @Override
-    public void sendFriendRequest(UUID sender, String receiver) {
+    public Friendship sendFriendRequest(UUID sender, String receiver) {
         User senderUser = userDao.findById(sender)
                 .orElseThrow(() -> new UserNotFoundException("Sender user not found"));
         User receiverUser = userDao.findByEmail(receiver)
@@ -222,7 +222,7 @@ public class RequestsServiceImpl implements RequestsService {
         String senderMail = senderUser.getMail();
         sendFriendRequestEmail(receiverUser, senderMail, receiverUser.getuId());
 
-        requestsDao.sendFriendRequest(sender, receiverUser.getuId());
+        return requestsDao.sendFriendRequest(sender, receiverUser.getuId());
     }
 
     @Transactional
@@ -232,7 +232,7 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<FriendRequest> getFriendRequests(UUID uId, int page, int pageSize) {
+    public List<Friendship> getFriendRequests(UUID uId, int page, int pageSize) {
         return requestsDao.getFriendRequests(uId, page, pageSize);
     }
 
@@ -250,8 +250,35 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Override
     @Transactional
-    public List<FriendRequest> getSentFriendRequests(UUID uId, int page, int pageSize) {
+    public List<Friendship> getSentFriendRequests(UUID uId, int page, int pageSize) {
         return requestsDao.getSentFriendRequests(uId, page, pageSize);
+    }
+
+    @Transactional
+    @Override
+    public boolean cancelFriendship(UUID userOrFriendId, long friendshipId) {
+            Friendship f = requestsDao.getFriendship(friendshipId);
+            if (f==null) {
+                throw new FriendshipNotFoundException(friendshipId);
+            }
+            if(!f.getUser().getuId().equals(userOrFriendId) && !f.getFriend().getuId().equals(userOrFriendId))
+            {
+                //todo check if exception
+                return false;
+            }
+            requestsDao.removeFriend(f.getUser().getuId(), f.getFriend().getuId());
+        return false;
+    }
+
+    @Transactional
+    @Override
+    public boolean cancelFriendship(UUID userId, UUID friendId) {
+        if(!existsFriendRequestOrFriendship(userId, friendId)) {
+            throw new FriendshipNotFoundException(userId, friendId);
+        }
+        requestsDao.removeFriend(friendId, userId);
+
+        return true;
     }
 
     @Override
@@ -297,6 +324,21 @@ public class RequestsServiceImpl implements RequestsService {
     public void acceptFriendRequest(UUID userId, UUID friendId) {
         requestsDao.acceptFriendRequest(userId, friendId);
         sendFriendRequestAcceptedEmail(userId, friendId);
+    }
+
+    @Override
+    public boolean acceptFriendRequest(UUID friendId, long requestId) {
+        Friendship f = requestsDao.getFriendship(requestId);
+        if (f==null) {
+            throw new FriendshipNotFoundException(requestId);
+        }
+        if(!f.getFriend().getuId().equals(friendId))
+        {
+            //todo check if exception
+            return false;
+        }
+        requestsDao.acceptFriendRequest(f.getUser().getuId(), friendId);
+        return true;
     }
 
     private void sendFriendRequestAcceptedEmail(UUID userId, UUID friendId) {

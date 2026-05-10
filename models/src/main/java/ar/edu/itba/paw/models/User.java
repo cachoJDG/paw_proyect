@@ -2,7 +2,9 @@ package ar.edu.itba.paw.models;
 
 import ar.edu.itba.paw.models.event.FootballEventStat;
 import ar.edu.itba.paw.models.event.TennisEventStat;
-import ar.edu.itba.paw.models.friends.FriendRequest;
+
+import ar.edu.itba.paw.models.friends.Friendship;
+import ar.edu.itba.paw.models.friends.FriendshipStatus;
 import ar.edu.itba.paw.models.profile.ProfileFootballStats;
 import ar.edu.itba.paw.models.profile.ProfileTennisStats;
 import ar.edu.itba.paw.models.session.Participation;
@@ -17,7 +19,7 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-
+import java.util.stream.Collectors;
 
 
 @Entity
@@ -101,22 +103,14 @@ public class User implements Serializable {
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<Participation> participations = new HashSet<>();
 
-    //todo se borra todo esto?
-    @ManyToMany
-    @JoinTable(
-            name = "friendships",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "friend_id")
-    )
-    private Set<User> friends = new HashSet<>();
 
     //todo se borra todo esto?
-    @OneToMany(mappedBy = "sender")
-    private Set<FriendRequest> sentFriendRequests;
+    @OneToMany(mappedBy = "user_id")
+    private Set<Friendship> sentFriendships;
 
     //todo se borra todo esto?
-    @OneToMany(mappedBy = "receiver")
-    private Set<FriendRequest> receivedFriendRequests;
+    @OneToMany(mappedBy = "friend_id")
+    private Set<Friendship> receivedFriendships;
 
     public User() {
         // Just for Hibernate, we love you!
@@ -344,29 +338,48 @@ public class User implements Serializable {
                 '}';
     }
 
-    public Set<User> getFriends() {
-        return friends;
+
+
+
+
+    public Set<Friendship> getSentFriendships() {
+        return sentFriendships;
     }
 
-    public void setFriends(Set<User> friends) {
-        this.friends = friends;
+    public void setSentFriendships(Set<Friendship> friendRequests) {
+        this.sentFriendships = friendRequests;
     }
 
-    public Set<FriendRequest> getSentFriendRequests() {
-        return sentFriendRequests;
+    public Set<Friendship> getReceivedFriendships() {
+        return receivedFriendships;
     }
 
-    public void setSentFriendRequests(Set<FriendRequest> friendRequests) {
-        this.sentFriendRequests = friendRequests;
+    public void setReceivedFriendships(Set<Friendship> receivedFriendRequests) {
+        this.receivedFriendships = receivedFriendRequests;
     }
 
-    public Set<FriendRequest> getReceivedFriendRequests() {
-        return receivedFriendRequests;
+
+    // Utility methods for easier filtering by friendshipStatus
+    // sentFriendships with status accepted should be the same as received friendships with status accepted
+
+    public Set<Friendship> getFriendships() {
+        return sentFriendships.stream().filter(f -> f.getStatus() == FriendshipStatus.ACCEPTED).collect(Collectors.toSet());
     }
 
-    public void setReceivedFriendRequests(Set<FriendRequest> receivedFriendRequests) {
-        this.receivedFriendRequests = receivedFriendRequests;
+    public Set<Friendship> getReceivedFriendRequests() {
+        return receivedFriendships.stream().filter(f -> f.getStatus() == FriendshipStatus.PENDING).collect(Collectors.toSet());
+    }
+
+    public Set<Friendship> getSentFriendRequests() {
+        return sentFriendships.stream().filter(f -> f.getStatus() == FriendshipStatus.PENDING).collect(Collectors.toSet());
+    }
+
+    //    public Set<Friendship> getAcceptedReceivedFriendships() {
+//        return receivedFriendships.stream().filter(f -> f.getStatus() == FriendshipStatus.ACCEPTED).collect(Collectors.toSet());
+//    }
+
+
+
+
+
 }
-
-
-    }

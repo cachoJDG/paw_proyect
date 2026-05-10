@@ -19,6 +19,8 @@ public interface UserDao {
                                     UUID userId,
                                     Long joinedInSessionId,
                                     UUID friendsWithUserId,
+                                    UUID friendRequestSentByUserId,
+                                    UUID friendRequestReceivedByUserId,
                                     long eventId,
                                     int page, int pageSize);
 
