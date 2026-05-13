@@ -19,7 +19,7 @@ public interface RequestsService {
 
    // ParticipationrejectJoin(long sessionId, UUID userId);
 
-    Participation handleJoinRequest(long sessionId, UUID userId, ParticipationStatus status);
+    Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status);
 
     List<User> getRequests(long sessionId);
 

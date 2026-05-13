@@ -27,6 +27,13 @@ public class RequestDaoJpa implements RequestsDao {
 
     @Override
     public Participation requestJoin(Session session, User user) {
+        Optional<Participation> maybeParticipation = findParticipation(session.getsId(), user.getuId());
+        if(maybeParticipation.isPresent() && maybeParticipation.get().getStatus() == ParticipationStatus.REJECTED){
+            Participation p = maybeParticipation.get();
+            p.setStatus(ParticipationStatus.PENDING);
+            em.persist(p);
+            return p;
+        }
         Participation request_participation = new Participation(session, user, ParticipationStatus.PENDING);
         em.persist(request_participation);
         return request_participation;
@@ -44,11 +51,37 @@ public class RequestDaoJpa implements RequestsDao {
     }
 
     @Override
+    public Optional<Participation> rejectJoinRequest(long sessionId, UUID userId){
+        Optional<Participation> participation = findParticipation(sessionId, userId);
+        if(participation.isPresent()){
+            Participation p = participation.get();
+            p.setStatus(ParticipationStatus.REJECTED);
+            em.persist(p);
+            return Optional.of(p);
+        } else {
+            return Optional.empty();
+        }
+    }
+
+    @Override
     public Optional<Participation> acceptSessionRequest(long sessionId, UUID userId) {
         Optional<Participation> participation = findParticipation(sessionId, userId);
         if(participation.isPresent()){
             Participation p = participation.get();
             p.setStatus(ParticipationStatus.ACCEPTED);
+            em.persist(p);
+            return Optional.of(p);
+        } else {
+            return Optional.empty();
+        }
+    }
+
+    @Override
+    public Optional<Participation> handleParticipation(long sessionId, UUID userId, ParticipationStatus status) {
+        Optional<Participation> participation = findParticipation(sessionId, userId);
+        if(participation.isPresent()){
+            Participation p = participation.get();
+            p.setStatus(status);
             em.persist(p);
             return Optional.of(p);
         } else {

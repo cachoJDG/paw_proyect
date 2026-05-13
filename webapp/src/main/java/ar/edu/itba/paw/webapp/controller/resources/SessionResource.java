@@ -217,7 +217,7 @@ public class SessionResource {
             @PathParam("userId") UUID userId,
             @Valid @NotNull(message = "{null.body}") SessionPatchRequestForm form) {
 
-        Participation participation = requestsService.handleJoinRequest(sessionId, userId, form.getStatus());
+        Participation participation = requestsService.handleParticipation(sessionId, userId, form.getStatus());
         final ParticipantDto dto = ParticipantDto.fromParticipation(participation, uriInfo);
         return Response
                 .ok(dto)
@@ -234,9 +234,8 @@ public class SessionResource {
             @PathParam("userId") UUID userId) {
 
         final PawAuthUser loggedUser = Utils.getLoggedUser();
-
         //TODO: Creo que está bien así, ya que si te echan tenes q mandar un mail asi que delego esa lógica al service.
-        requestsService.handleJoinRequest(sessionId, userId, ParticipationStatus.REJECTED);
+        sessionService.removeParticipant(loggedUser.getU_id(), userId, sessionId);
         return Response.noContent().build();
     }
 }

@@ -55,7 +55,9 @@ public class RequestsServiceImpl implements RequestsService {
             throw new UserAlreadyInSessionException();
         }
 
-        if (findParticipation(sessionId, userId).isPresent()) {
+        Optional<Participation> maybeParticipation = findParticipation(sessionId, userId);
+
+        if (maybeParticipation.isPresent() && !maybeParticipation.get().getStatus().equals(ParticipationStatus.REJECTED)) {
             throw new RequestAlreadyExistsException();
         }
 
@@ -187,7 +189,7 @@ public class RequestsServiceImpl implements RequestsService {
 
     public Participation rejectJoin(long sessionId, UUID userId) {
         sendRejectedRequestEmail(sessionId, userId);
-        Optional<Participation> participation = requestsDao.cleanUpRequest(sessionId, userId);
+        Optional<Participation> participation = requestsDao.rejectJoinRequest(sessionId, userId);
         LOGGER.info("Join request for session {} from user {} marked as rejected", sessionId, userId);
         if (participation.isEmpty()) {
             throw new SessionRequestNotExistsException("Session request does not exist");
@@ -196,20 +198,20 @@ public class RequestsServiceImpl implements RequestsService {
     }
 
     @Transactional
-    public Participation handleJoinRequest(long sessionId, UUID userId, ParticipationStatus status) {
-        if(findParticipation(sessionId, userId).isEmpty()) {
-            throw new SessionRequestNotExistsException("Session request does not exist");
-        }
-        if (status == ParticipationStatus.ACCEPTED) {
-            return acceptJoin(sessionId, userId);
-        }
-        else if (status == ParticipationStatus.REJECTED) {
-            return rejectJoin(sessionId, userId);
-        }
-        else {
-            throw new IllegalArgumentException("Invalid participation status");
+    public Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status) {
+        Optional<Participation> maybeParticipation = findParticipation(sessionId, userId);
+
+        if (maybeParticipation.isPresent() && maybeParticipation.get().getStatus() != ParticipationStatus.PENDING) {
+            //TODO: proper exception
+            throw new SessionRequestNotExistsException("Session request has already been handled");
         }
 
+        Optional<Participation> participation = requestsDao.handleParticipation(sessionId, userId, status);
+
+        if (participation.isEmpty()) {
+            throw new SessionRequestNotExistsException("Session request does not exist");
+        }
+        return participation.get();
     }
 
     @Override
