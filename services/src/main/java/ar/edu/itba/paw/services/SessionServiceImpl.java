@@ -137,7 +137,6 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.isUserJoinedInSession(userId, sessionId);
     }
 
-
     @Override
     @Transactional(readOnly = true)
     public List<Long> getUserSessionsIDs(UUID userId) {
@@ -148,6 +147,12 @@ public class SessionServiceImpl implements SessionService {
     @Transactional(readOnly = true)
     public List<User> getSesionParticipants(long sessionId) {
         return sessionDao.getSesionParticipants(sessionId);
+    }
+
+    @Override
+    @Transactional
+    public List<Participation> getSessionParticipations(long sessionId, String status) {
+        return sessionDao.getSessionParticipations(sessionId, status);
     }
 
     @Override

@@ -39,7 +39,6 @@ public class ParticipantDto {
         dto.userId = participant.getUser().getuId();
         dto.email = participant.getUser().getMail();
 
-
         //Todo: esto es para tener un /session/{sessionId}/participants/{userId} como para el DELETE, ¿Está bien?
         //Es como "esta participacion"
         dto.links.put("user", UserUriUtils.getUserUri(uriInfo, participant.getUser().getuId()));

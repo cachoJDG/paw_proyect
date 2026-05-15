@@ -199,19 +199,23 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Transactional
     public Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status) {
-        Optional<Participation> maybeParticipation = findParticipation(sessionId, userId);
+        Participation existing = findParticipation(sessionId, userId)
+                .orElseThrow(() -> new SessionRequestNotExistsException("Session request does not exist"));
 
-        if (maybeParticipation.isPresent() && maybeParticipation.get().getStatus() != ParticipationStatus.PENDING) {
-            //TODO: proper exception
-            throw new SessionRequestNotExistsException("Session request has already been handled");
+        if (existing.getStatus() != ParticipationStatus.PENDING) {
+            throw new RequestAlreadyHandledException("Session request has already been handled");
         }
 
-        Optional<Participation> participation = requestsDao.handleParticipation(sessionId, userId, status);
+        Participation updated = requestsDao.handleParticipation(sessionId, userId, status)
+                .orElseThrow(() -> new SessionRequestNotExistsException("Session request does not exist"));
 
-        if (participation.isEmpty()) {
-            throw new SessionRequestNotExistsException("Session request does not exist");
+        if (updated.getStatus() == ParticipationStatus.ACCEPTED) {
+            sendAcceptedRequestEmail(sessionId, userId);
+        } else if (updated.getStatus() == ParticipationStatus.REJECTED) {
+            sendRejectedRequestEmail(sessionId, userId);
         }
-        return participation.get();
+
+        return updated;
     }
 
     @Override

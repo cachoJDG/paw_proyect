@@ -15,7 +15,6 @@ public class ParticipationStatusValidator implements ConstraintValidator<Partici
         validStatuses = Set.of(
             ParticipationStatus.ACCEPTED.name(),
             ParticipationStatus.PENDING.name(),
-            ParticipationStatus.KICKED.name(),
             ParticipationStatus.REJECTED.name()
         );
     }

@@ -107,6 +107,17 @@ public class SessionDaoJpa implements SessionDao {
     }
 
     @Override
+    public List<Participation> getSessionParticipations(long sessionId, String status){
+        Session session = em.find(Session.class, sessionId);
+        if (session == null){
+            return Collections.emptyList();
+        }
+        return session.getParticipations().stream()
+                .filter(p -> p.getStatus().name().equalsIgnoreCase(status))
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public Optional<User> getSessionCreator(long sessionId) {
         Session session = em.find(Session.class, sessionId);
         return session != null ? Optional.of(session.getCreator()) : Optional.empty();

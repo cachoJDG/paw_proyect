@@ -179,6 +179,7 @@ public class SessionResource {
         final PawAuthUser loggedUser = Utils.getLoggedUser();
         final Participation participation = requestsService.joinSession(id, loggedUser.getU_id());
         final ParticipantDto dto = ParticipantDto.fromParticipation(participation, uriInfo);
+        //Esto es unirse o enviar petición de unirse nueva
         return Response.created(SessionUriUtils.getParticipantUri(uriInfo, id, loggedUser.getU_id()))
                 .entity(dto)
                 .build();
@@ -191,19 +192,20 @@ public class SessionResource {
     @PreAuthorize( "!#status.equalsIgnoreCase('pending') or @accessHelper.isSessionCreator(#id)")
     //Todo por ahi usar el enum en vez de string para el status
     public Response getParticipants(@PathParam("id") long id, @QueryParam("status")String status) {
-        List<JoinSessionResult> participantsWithStatus = requestsService.getParticipantsWithStatus(id,status);
-        if (participantsWithStatus.isEmpty()) {
+        List<Participation> participations = sessionService.getSessionParticipations(id, status);
+        if (participations.isEmpty()) {
             return Response
                     .noContent()
                     .build();
         }
-        final List<ParticipantWithStatusDto> participantDtos = participantsWithStatus
+        final List<ParticipantDto> participantDtos = participations
                 .stream()
-                .map(ParticipantWithStatusDto.mapper(uriInfo, id))
+                .map(ParticipantDto.mapper(uriInfo))
                 .toList();
 
+        //Esto es obtener participación por estado, (ACCEPTED = unidos, PENDING = requests)
         return Response
-                .ok(new GenericEntity<List<ParticipantWithStatusDto>>(participantDtos) {})
+                .ok(new GenericEntity<List<ParticipantDto>>(participantDtos) {})
                 .build();
     }
 
@@ -217,8 +219,10 @@ public class SessionResource {
             @PathParam("userId") UUID userId,
             @Valid @NotNull(message = "{null.body}") SessionPatchRequestForm form) {
 
+        //Todo: Al usar el enum como type, el mensaje de error de la validación no es claro si pasa algo que no sea del enum pero de todas formas lo bloquea
         Participation participation = requestsService.handleParticipation(sessionId, userId, form.getStatus());
         final ParticipantDto dto = ParticipantDto.fromParticipation(participation, uriInfo);
+        //Esto es que te acepten o rechacen la invitación
         return Response
                 .ok(dto)
                 .build();
@@ -234,8 +238,8 @@ public class SessionResource {
             @PathParam("userId") UUID userId) {
 
         final PawAuthUser loggedUser = Utils.getLoggedUser();
-        //TODO: Creo que está bien así, ya que si te echan tenes q mandar un mail asi que delego esa lógica al service.
         sessionService.removeParticipant(loggedUser.getU_id(), userId, sessionId);
+        //Esto es abandonar o que te expulsen
         return Response.noContent().build();
     }
 }
