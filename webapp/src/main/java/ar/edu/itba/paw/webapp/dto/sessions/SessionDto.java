@@ -45,6 +45,11 @@ public class SessionDto extends SessionSummaryDto {
         dto.getLinks().put("participants", SessionUriUtils.getUsersJoinedInSessionUri(uriInfo, session.getsId()));
         dto.getLinks().put("join", SessionUriUtils.getSessionParticipantsUri(uriInfo, session.getsId()));
 
+        // /session/id/participants
+
+        //TODO: falta el link de las requests: /participants?status=PENDING
+        //participants: /participants?status=ACCEPTED
+
         if (session.getSport() != null) {
             dto.getLinks().put("stats", SessionUriUtils.getSportStatsUri(uriInfo, session.getsId(), session.getSport().name()));
         }

@@ -3,6 +3,7 @@ package ar.edu.itba.paw.persistenceinterface;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.friends.FriendRequest;
 import ar.edu.itba.paw.models.session.Participation;
+import ar.edu.itba.paw.models.session.ParticipationStatus;
 import ar.edu.itba.paw.models.session.Session;
 
 import java.util.List;
@@ -14,11 +15,19 @@ public interface RequestsDao {
 
     Participation requestJoin(Session session, User user);
 
-    void cleanUpRequest(long sessionId, UUID userId);
+    Optional<Participation> rejectJoinRequest(long sessionId, UUID userId);
+
+    Optional<Participation> cleanUpRequest(long sessionId, UUID userId);
+
+    Optional<Participation> acceptSessionRequest(long sessionId, UUID userId);
+
+    Optional<Participation> handleParticipation(long sessionId, UUID userId, ParticipationStatus status);
 
     List<User> getRequests(long sessionId);
 
     boolean findRequest(long sessionId, UUID userId);
+
+    Optional<Participation> findParticipation(long sessionId, UUID userId);
 
     List<Long> getUserPendingSessionRequests(UUID uId);
 

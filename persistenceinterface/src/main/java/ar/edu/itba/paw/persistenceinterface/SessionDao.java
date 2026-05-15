@@ -37,6 +37,8 @@ public interface SessionDao {
 
         List<User> getSesionParticipants(long sessionId);
 
+        List<Participation> getSessionParticipations(long sessionId, String status);
+
         List<SessionStats> getSessionStats(long sessionId, Sports sport);
 
         List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport);

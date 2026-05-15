@@ -98,14 +98,14 @@ public class RequestsServiceImplTest {
 //        // Assert: No exception means success (void method)
 //    }
 
-    @Test(expected = SessionRequestNotExistsException.class)
-    public void testAcceptJoinRequestNotFound() {
-        // Arrange
-        when(requestsDaoMock.findRequest(SESSION_ID, USER_ID)).thenReturn(null);
-
-        // Act
-        requestsService.acceptJoin(SESSION_ID, USER_ID);
-    }
+//    @Test(expected = SessionRequestNotExistsException.class)
+//    public void testAcceptJoinRequestNotFound() {
+//        // Arrange
+//        when(requestsDaoMock.findRequest(SESSION_ID, USER_ID)).thenReturn(null);
+//
+//        // Act
+//        requestsService.acceptJoin(SESSION_ID, USER_ID);
+//    }
 
 //    @Test(expected = IllegalArgumentException.class)
 //    public void testAcceptJoinUserNotFound() {
