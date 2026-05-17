@@ -56,6 +56,7 @@ public interface SessionService {
 
     List<User> getSesionParticipants(long sessionId);
 
+    List<Participation> getSessionParticipations(long sessionId, String status);
 
     User getSessionCreator(long sessionId);
 

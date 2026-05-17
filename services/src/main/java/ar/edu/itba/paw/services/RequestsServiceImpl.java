@@ -10,6 +10,7 @@ import ar.edu.itba.paw.models.friends.Friendship;
 import ar.edu.itba.paw.models.friends.FriendshipStatus;
 import ar.edu.itba.paw.models.session.JoinSessionResult;
 import ar.edu.itba.paw.models.session.Participation;
+import ar.edu.itba.paw.models.session.ParticipationStatus;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 
@@ -55,7 +57,9 @@ public class RequestsServiceImpl implements RequestsService {
             throw new UserAlreadyInSessionException();
         }
 
-        if (findRequest(sessionId, userId)) {
+        Optional<Participation> maybeParticipation = findParticipation(sessionId, userId);
+
+        if (maybeParticipation.isPresent() && !maybeParticipation.get().getStatus().equals(ParticipationStatus.REJECTED)) {
             throw new RequestAlreadyExistsException();
         }
 
@@ -173,25 +177,47 @@ public class RequestsServiceImpl implements RequestsService {
         }
     }
 
-    @Override
-    @Transactional
-    public void acceptJoin(long sessionId, UUID userId) {
-        if(!findRequest(sessionId, userId)) {
+    private Participation acceptJoin(long sessionId, UUID userId) {
+        Optional<Participation> participation = requestsDao.acceptSessionRequest(sessionId, userId);
+        sendAcceptedRequestEmail(sessionId, userId);
+        if(participation.isEmpty()) {
+            LOGGER.warn("Join request for session {} from user {} does not exist", sessionId, userId);
             throw new SessionRequestNotExistsException("Session request does not exist");
         }
-        sessionService.joinSession(userId,sessionId);
-        sendAcceptedRequestEmail(sessionId, userId);
-        requestsDao.cleanUpRequest(sessionId, userId);
+        //requestsDao.cleanUpRequest(sessionId, userId);
         LOGGER.info("Join request for session {} from user {} marked as handled", sessionId, userId);
+        return participation.get();
     }
 
-
-    @Override
-    @Transactional
-    public void rejectJoin(long sessionId, UUID userId) {
+    public Participation rejectJoin(long sessionId, UUID userId) {
         sendRejectedRequestEmail(sessionId, userId);
-        requestsDao.cleanUpRequest(sessionId, userId);
+        Optional<Participation> participation = requestsDao.rejectJoinRequest(sessionId, userId);
         LOGGER.info("Join request for session {} from user {} marked as rejected", sessionId, userId);
+        if (participation.isEmpty()) {
+            throw new SessionRequestNotExistsException("Session request does not exist");
+        }
+        return participation.get();
+    }
+
+    @Transactional
+    public Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status) {
+        Participation existing = findParticipation(sessionId, userId)
+                .orElseThrow(() -> new SessionRequestNotExistsException("Session request does not exist"));
+
+        if (existing.getStatus() != ParticipationStatus.PENDING) {
+            throw new RequestAlreadyHandledException("Session request has already been handled");
+        }
+
+        Participation updated = requestsDao.handleParticipation(sessionId, userId, status)
+                .orElseThrow(() -> new SessionRequestNotExistsException("Session request does not exist"));
+
+        if (updated.getStatus() == ParticipationStatus.ACCEPTED) {
+            sendAcceptedRequestEmail(sessionId, userId);
+        } else if (updated.getStatus() == ParticipationStatus.REJECTED) {
+            sendRejectedRequestEmail(sessionId, userId);
+        }
+
+        return updated;
     }
 
     @Override
@@ -242,6 +268,12 @@ public class RequestsServiceImpl implements RequestsService {
     @Override
     public boolean findRequest(long sessionId, UUID userId) {
         return requestsDao.findRequest(sessionId, userId);
+    }
+
+    @Transactional
+    @Override
+    public Optional<Participation> findParticipation(long sessionId, UUID userId) {
+        return requestsDao.findParticipation(sessionId, userId);
     }
 
     @Override
