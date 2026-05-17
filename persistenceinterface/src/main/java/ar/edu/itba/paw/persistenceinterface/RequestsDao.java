@@ -1,7 +1,9 @@
 package ar.edu.itba.paw.persistenceinterface;
 
+import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.friends.Friendship;
+import ar.edu.itba.paw.models.friends.FriendshipStatus;
 import ar.edu.itba.paw.models.session.Participation;
 import ar.edu.itba.paw.models.session.Session;
 
@@ -52,4 +54,6 @@ public interface RequestsDao {
     List<User> getSessionInvitations(long sessionId, int page, int pageSize);
 
     Optional<User> getInvitationBySessionIdAndUserId(long sessionId, UUID userId);
+
+    PaginatedResult<Friendship> getFriendships(FriendshipStatus status,Long id, UUID sentBy, UUID sentTo, String sentByMail, String sentToMail, int page, int pageSize);
 }

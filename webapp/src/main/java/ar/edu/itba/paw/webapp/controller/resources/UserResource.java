@@ -7,6 +7,7 @@ import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.friends.Friendship;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
+import ar.edu.itba.paw.webapp.dto.users.FriendshipDto;
 import ar.edu.itba.paw.webapp.dto.users.UserDetailsDto;
 import ar.edu.itba.paw.webapp.dto.users.UserDto;
 import ar.edu.itba.paw.webapp.form.rest.user.*;
@@ -17,7 +18,6 @@ import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 import ar.edu.itba.paw.webapp.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
@@ -76,6 +76,8 @@ public class UserResource {
         builder.header("X-Total-Count", users.totalCount());
         return builder.build();
     }
+
+
 
     @GET
     @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}")
@@ -169,14 +171,38 @@ public class UserResource {
         return Response.noContent().build();
     }
 
-
     @GET
     @Path("/friend-requests")
+    @PreAuthorize("@accessHelper.canAccessFriendship(#filterForm.sentBy,#filterForm.sentTo,#filterForm.sentByMail,#filterForm.sentToMail)")
     @Produces(MIMETypes.FRIENDS_REQUEST_TYPE)
-    public Response getFriendRequests(@Valid @BeanParam FriendRequestFilterForm filterForm){
-        //TODO get friend request
-        return null;
+    public Response getFriendships(@Valid @BeanParam FriendRequestFilterForm filterForm){
+        PaginatedResult<Friendship> friends = requestsService.getFriendships(
+                filterForm.getStatus(),
+                filterForm.getId(),
+                filterForm.getSentBy(),
+                filterForm.getSentTo(),
+                filterForm.getSentByMail(),
+                filterForm.getSentToMail(),
+                filterForm.getPage(),
+                filterForm.getPageSize()
+        );
+
+        if(friends.results().isEmpty()){
+            return Response.noContent().build();
+        }
+        final List<FriendshipDto> dtos = friends.results().stream()
+                .map(FriendshipDto.mapper(uriInfo))
+                .toList();
+        GenericEntity<List<FriendshipDto>> entity = new GenericEntity<>(dtos) {
+        };
+        Response.ResponseBuilder builder = Response.ok(entity);
+        PaginationUtils.addPagingLinks(builder, friends.currentPage(), friends.totalPages(), uriInfo);
+        builder.header("X-Total-Count", friends.totalCount());
+        return builder.build();
     }
+
+
+
 
 
 //    @PUT

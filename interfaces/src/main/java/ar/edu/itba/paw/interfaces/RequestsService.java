@@ -1,8 +1,10 @@
 package ar.edu.itba.paw.interfaces;
 
+import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.User;
 
 import ar.edu.itba.paw.models.friends.Friendship;
+import ar.edu.itba.paw.models.friends.FriendshipStatus;
 import ar.edu.itba.paw.models.session.JoinSessionResult;
 import ar.edu.itba.paw.models.session.Participation;
 import ar.edu.itba.paw.models.session.Session;
@@ -26,7 +28,7 @@ public interface RequestsService {
 
     List<Long> getUserPendingSessionsIDs(UUID uId);
 
-    List<Friendship> getFriendRequests(UUID uId, int page, int pageSize);
+    PaginatedResult<Friendship> getFriendships(FriendshipStatus status,Long id, UUID sentBy, UUID sentTo, String sentByMail, String sentToMail, int page, int pageSize);
 
     List<Friendship> getSentFriendRequests(UUID uId, int page, int pageSize);
 

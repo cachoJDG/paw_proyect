@@ -49,6 +49,26 @@ public class AccessHelper {
         return user.filter(pawAuthUser -> pawAuthUser.getU_id().equals(userId)).isPresent();
     }
 
+    public boolean canAccessFriendship(
+                                       UUID sentBy, UUID sentTo,
+                                       String sentByMail, String sentToMail) {
+        Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
+        if(user.isEmpty()){
+            return false;
+        }
+        UUID userId = user.get().getU_id();
+        String userMail = user.get().getUsername();
+
+
+        if(sentBy == null && sentTo == null && sentByMail == null && sentToMail == null) {
+            //tira bad request en el recurso
+            return true;
+        }
+        return userId.equals(sentBy) || userId.equals(sentTo) || userMail.equals(sentByMail) || userMail.equals(sentToMail);
+
+
+    }
+
     public boolean canAccessSession(long sessionId) {
         Optional<Session> s = sessionService.findByIdOptional(sessionId);
 

@@ -1,5 +1,7 @@
 package ar.edu.itba.paw.webapp.form.rest.user;
 
+import ar.edu.itba.paw.models.friends.FriendshipStatus;
+
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
 import javax.ws.rs.DefaultValue;
@@ -28,6 +30,14 @@ public class FriendRequestFilterForm {
     @DefaultValue("18")
     @Min(1) @Max(30)
     private Integer pageSize;
+
+    @QueryParam("status")
+    private FriendshipStatus status;
+
+    @QueryParam("id")
+    private Long id;
+
+
 
     public FriendRequestFilterForm() {
     }
@@ -72,11 +82,27 @@ public class FriendRequestFilterForm {
         this.page = page;
     }
 
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public Integer getPageSize() {
         return pageSize;
     }
 
     public void setPageSize(Integer pageSize) {
         this.pageSize = pageSize;
+    }
+
+    public FriendshipStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(FriendshipStatus status) {
+        this.status = status;
     }
 }

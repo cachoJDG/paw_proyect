@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.dto.users;
 
 
 import ar.edu.itba.paw.models.friends.Friendship;
+import ar.edu.itba.paw.models.friends.FriendshipStatus;
 
 import javax.ws.rs.core.UriInfo;
 import java.util.UUID;
@@ -12,6 +13,7 @@ public class FriendshipDto {
     private UUID senderId;
     private UUID receiverId;
     private long id;
+    private FriendshipStatus status;
 
     public FriendshipDto(){
 
@@ -26,6 +28,7 @@ public class FriendshipDto {
         friendshipDto.id = friendship.getId();
         friendshipDto.receiverId = friendship.getFriend().getuId();
         friendshipDto.senderId = friendship.getUser().getuId();
+        friendshipDto.status = friendship.getStatus();
 
         return friendshipDto;
     }
@@ -52,5 +55,13 @@ public class FriendshipDto {
 
     public void setId(long id) {
         this.id = id;
+    }
+
+    public FriendshipStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(FriendshipStatus status) {
+        this.status = status;
     }
 }

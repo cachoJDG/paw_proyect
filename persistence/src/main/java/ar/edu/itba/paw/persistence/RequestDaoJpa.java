@@ -8,6 +8,8 @@ import ar.edu.itba.paw.models.friends.FriendshipStatus;
 import ar.edu.itba.paw.models.session.Participation;
 import ar.edu.itba.paw.models.session.ParticipationStatus;
 import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.persistence.query.FriendshipQueryParts;
+import ar.edu.itba.paw.persistence.query.QueryParts;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
 import org.springframework.stereotype.Repository;
 
@@ -15,9 +17,7 @@ import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import javax.persistence.TypedQuery;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 
 //TODO handle error?
@@ -333,6 +333,66 @@ public class RequestDaoJpa implements RequestsDao {
         User user = em.find(User.class, userId);
         SessionInvitation s = em.find(SessionInvitation.class, new SessionInvitationId(session, user));
         return Optional.ofNullable(s != null ? s.getUser() : null);
+    }
+
+    @Override
+    public PaginatedResult<Friendship> getFriendships(FriendshipStatus status,Long id, UUID sentBy, UUID sentTo, String sentByMail, String sentToMail, int page, int pageSize) {
+        int currentPage = Math.max(page, 1);
+        int offset      = (currentPage - 1) * pageSize;
+
+        QueryParts queryParts = new FriendshipQueryParts(status,id, sentBy,sentTo,sentByMail,sentToMail);
+
+        String countSql = "select count(f.id) from friendships f " +
+                queryParts.getJoins() + queryParts.getWhere();
+
+        Query countQuery = em.createNativeQuery(countSql);
+        queryParts.applyParameters(countQuery, queryParts.getParameters());
+
+        int totalCount = ((Number) countQuery.getSingleResult()).intValue();
+
+
+
+        int totalPages = (int) Math.ceil((double) totalCount / pageSize);
+
+        if (totalCount == 0) {
+            return new PaginatedResult<>(Collections.emptyList(), 0, totalPages, pageSize, 1);
+        }
+
+        // ---------------------------------------------------------
+        // Obtener los IDs paginados con los mismos filtros (en la página solicitada)
+        // ---------------------------------------------------------
+        String idsSql = "select f.id from friendships f " +
+                queryParts.getJoins() + queryParts.getWhere() +
+                " LIMIT ? OFFSET ?";
+
+        Query idQuery = em.createNativeQuery(idsSql);
+        queryParts.applyParameters(idQuery, queryParts.getParameters());
+
+        idQuery.setParameter(queryParts.getParameters().size() + 1, pageSize);
+        idQuery.setParameter(queryParts.getParameters().size() + 2, offset);
+
+
+        @SuppressWarnings("unchecked")
+        List<Number> rawResults = idQuery.getResultList();
+
+        List<Long> ids = rawResults.stream()
+                .map(Number::longValue)
+                .toList();
+
+        List<Friendship> friendships = new ArrayList<>();
+        if (!ids.isEmpty()) {
+            TypedQuery<Friendship> friendshipQ = em.createQuery(
+                    "FROM Friendship f WHERE f.id IN :ids", Friendship.class);
+            friendshipQ.setParameter("ids", ids);
+            friendships = friendshipQ.getResultList();
+        }
+
+
+        return new PaginatedResult<>(friendships,totalPages,pageSize,page,currentPage);
+
+
+
+
     }
 
 

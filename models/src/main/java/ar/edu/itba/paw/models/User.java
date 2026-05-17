@@ -105,11 +105,11 @@ public class User implements Serializable {
 
 
     //todo se borra todo esto?
-    @OneToMany(mappedBy = "user_id")
+    @OneToMany(mappedBy = "user")
     private Set<Friendship> sentFriendships;
 
     //todo se borra todo esto?
-    @OneToMany(mappedBy = "friend_id")
+    @OneToMany(mappedBy = "friend")
     private Set<Friendship> receivedFriendships;
 
     public User() {
