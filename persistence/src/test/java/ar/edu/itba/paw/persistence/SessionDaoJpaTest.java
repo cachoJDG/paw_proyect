@@ -2,6 +2,7 @@ package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.session.Participation;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.session.SessionDetails;
 import ar.edu.itba.paw.persistence.config.TestConfig;
@@ -90,8 +91,6 @@ public class SessionDaoJpaTest {
         em.clear();
     }
 
-
-
     @Test
     public void testCreateSession() {
         int before = JdbcTestUtils.countRowsInTable(jdbc, "sport_session");
@@ -119,8 +118,8 @@ public class SessionDaoJpaTest {
         User user = new User("joiner@example.com", "pw", "Alice", "Smith", "en", false, true);
         user.setuId(joiner);
         em.persist(user);
-        boolean joined = sessionDao.joinSession(joiner, EMPTY_SESSION_ID);
-        assertTrue(joined);
+        Participation joined = sessionDao.joinSession(joiner, EMPTY_SESSION_ID);
+        assertNotNull(joined);
         em.flush();
         int count = JdbcTestUtils.countRowsInTableWhere(
                 jdbc, "users_per_session", "s_id = " + EMPTY_SESSION_ID + " AND u_id = '" + joiner + "'"

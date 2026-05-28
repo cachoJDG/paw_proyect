@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.auth.handlers; // O el paquete que uses
 
+import ar.edu.itba.paw.webapp.dto.ErrorDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.AuthenticationException;
@@ -32,7 +33,7 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
         String finalMessage = (specificError != null) ? specificError : "Unauthorized";
 
-        AuthErrorDto error = new AuthErrorDto(finalMessage);
+        ErrorDto error = new ErrorDto(finalMessage);
 
         this.objectMapper.writeValue(response.getOutputStream(), error);
     }

@@ -4,10 +4,10 @@ import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.VerifyRequestModel;
-import ar.edu.itba.paw.models.profile.ProfileFootballStats;
 import ar.edu.itba.paw.models.profile.ProfileStats;
-import ar.edu.itba.paw.models.profile.ProfileTennisStats;
 //import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
+import ar.edu.itba.paw.persistence.query.QueryParts;
+import ar.edu.itba.paw.persistence.query.UserQueryParts;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.springframework.stereotype.Repository;
 
@@ -22,38 +22,79 @@ public class UserDaoJpa implements UserDao {
     private EntityManager em;
 
     @Override
-    public PaginatedResult<User> findUsers(int page, int pageSize) {
-        PaginatedResult<User> result;
+    public PaginatedResult<User> findUsers(
+            String firstName,
+            String lastName,
+            String mail,
+            UUID userId,
+            Long joinedInSessionId,
+            UUID friendsWithUserId,
+            UUID friendRequestSentByUserId,
+            UUID friendRequestReceivedByUserId,
+            long eventId,
+            int page, int pageSize) {
+
 
         int currentPage = Math.max(page, 1);
         int offset      = (currentPage - 1) * pageSize;
 
-        // 1) Construir SQL nativo para obtener sólo los IDs paginados
-        StringBuilder idSql = new StringBuilder(
-                "SELECT select * from user_accounts ");
+        QueryParts queryParts = new UserQueryParts(firstName, lastName, mail, userId,
+                joinedInSessionId, friendsWithUserId, friendRequestSentByUserId,
+                friendRequestReceivedByUserId,eventId);
 
-        List<Object> params = new ArrayList<>();
-        //TODO params
 
-        idSql.append("LIMIT ? OFFSET ?");
-        params.add(pageSize);
-        params.add(offset);
+        String countSql = "select count(distinct user_accounts.u_id) from user_accounts " +
+                queryParts.getJoins() + queryParts.getWhere();
 
-        Query idQuery = em.createNativeQuery(idSql.toString());
-        for (int i = 0; i < params.size(); i++) {
-            idQuery.setParameter(i + 1, params.get(i));
+
+
+        Query countQuery = em.createNativeQuery(countSql);
+        queryParts.applyParameters(countQuery, queryParts.getParameters());
+
+
+
+        int totalCount = ((Number) countQuery.getSingleResult()).intValue();
+
+
+
+        int totalPages = (int) Math.ceil((double) totalCount / pageSize);
+
+        if (totalCount == 0) {
+            return new PaginatedResult<>(Collections.emptyList(), 0, totalPages, pageSize, 1);
         }
 
+        // ---------------------------------------------------------
+        // Obtener los IDs paginados con los mismos filtros (en la página solicitada)
+        // ---------------------------------------------------------
+        String idsSql = "select distinct CAST(user_accounts.u_id AS text) from user_accounts " +
+                queryParts.getJoins() + queryParts.getWhere() +
+                " LIMIT ? OFFSET ?";
+
+        Query idQuery = em.createNativeQuery(idsSql);
+        queryParts.applyParameters(idQuery, queryParts.getParameters());
+
+        idQuery.setParameter(queryParts.getParameters().size() + 1, pageSize);
+        idQuery.setParameter(queryParts.getParameters().size() + 2, offset);
+
+
         @SuppressWarnings("unchecked")
-        List<Object[]> rawResults = idQuery.getResultList();
+        List<String> rawResults = idQuery.getResultList();
+
+        List<UUID> ids = rawResults.stream()
+                .map(UUID::fromString)
+                .toList();
 
 
+        List<User> users = new ArrayList<>();
+        if (!ids.isEmpty()) {
+            TypedQuery<User> userQ = em.createQuery(
+                    "FROM User u WHERE u.uId IN :ids", User.class);
+            userQ.setParameter("ids", ids);
+            users = userQ.getResultList();
+        }
 
-        //TODO add COUNT query
-        return null;
-//        if (rawResults.isEmpty()) {
-//            return new PaginatedResult<>(Collections.emptyList(),1,pageSize)
-//        }
+
+        return new PaginatedResult<>(users,totalPages,pageSize,page,currentPage);
     }
 
     @Override
@@ -133,7 +174,7 @@ public class UserDaoJpa implements UserDao {
     }
 
     @Override
-    public boolean updateUserDetails(UUID id, String password, String firstName, String lastName) {
+    public boolean updateUserDetails(UUID id, String password, String firstName, String lastName, String language) {
         User user = em.find(User.class, id);
         if (user == null) {
             return false;
@@ -141,6 +182,7 @@ public class UserDaoJpa implements UserDao {
         user.setPassword(password);
         user.setFirstName(firstName);
         user.setLastName(lastName);
+        user.setuLanguage(language);
         return true;
     }
 
@@ -243,7 +285,7 @@ public class UserDaoJpa implements UserDao {
     @Override
     public int getNumberOfSessionsJoined(UUID id) {
         Long count = em.createQuery(
-                        "SELECT COUNT(s) FROM Session s JOIN s.participants p WHERE p.uId = :uid", Long.class
+                        "SELECT COUNT(s) FROM Session s JOIN s.participations p WHERE p.uId = :uid", Long.class
                 )
                 .setParameter("uid", id)
                 .getSingleResult();
@@ -322,6 +364,11 @@ public class UserDaoJpa implements UserDao {
 
         return query.getResultList();
     }
+
+
+
+
+
 
 
 }

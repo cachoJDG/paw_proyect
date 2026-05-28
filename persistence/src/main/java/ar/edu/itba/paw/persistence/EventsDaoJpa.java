@@ -4,11 +4,14 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.interfaces.exceptions.EventNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
+import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.event.*;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.session.SessionFootballStats;
+import ar.edu.itba.paw.persistence.query.EventQueryParts;
+import ar.edu.itba.paw.persistence.query.QueryParts;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import org.springframework.stereotype.Repository;
 
@@ -444,6 +447,10 @@ public class EventsDaoJpa implements EventsDao {
                 FootballEventStat.class
         );
         List<FootballEventStat> stats = query.setParameter("eventId", eventId).getResultList();
+        if(stats.isEmpty()) {
+            return Optional.empty();
+        }
+
         int goals1 = stats.stream().filter(stat -> stat.getTeam() == 1).mapToInt(FootballEventStat::getGoals).sum();
         int goals2 = stats.stream().filter(stat -> stat.getTeam() == 2).mapToInt(FootballEventStat::getGoals).sum();
         return Optional.of(new FootballScore(eventId,goals1, goals2));
@@ -466,6 +473,10 @@ public class EventsDaoJpa implements EventsDao {
                 .findFirst()
                 .orElse(null);
         /// No deberia tirar null pointer xq el evento tendria que tener 2 equipos con 1 player cada uno minimo
+        if(team1Stat == null || team2Stat == null) {
+            return Optional.empty();
+        }
+
 
         TennisScore t = TennisScore.builder(eventId).withSet1(team1Stat.getSet1GamesWon(), team2Stat.getSet1GamesWon())
                 .withSet2(team1Stat.getSet2GamesWon(), team2Stat.getSet2GamesWon())
@@ -474,5 +485,63 @@ public class EventsDaoJpa implements EventsDao {
                 .withSet5(team1Stat.getSet5GamesWon(), team2Stat.getSet5GamesWon())
                 .build();
         return Optional.of(t);
+    }
+
+
+
+
+    @Override
+    public PaginatedResult<Events> getFilteredEventsWithPage(UUID eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize) {
+
+
+        int currentPage = Math.max(page, 1);
+        int offset      = (currentPage - 1) * pageSize;
+
+        QueryParts queryParts = new EventQueryParts(eventId, sessionId, joinedBy, startDate, endDate);
+
+        String countSql = "select count(distinct es.ev_id) from event_sport es " +
+                queryParts.getJoins() + queryParts.getWhere();
+
+        Query countQuery = em.createNativeQuery(countSql);
+        queryParts.applyParameters(countQuery, queryParts.getParameters());
+
+        int totalCount = ((Number) countQuery.getSingleResult()).intValue();
+
+
+        int totalPages = (int) Math.ceil((double) totalCount / pageSize);
+
+        if (totalCount == 0) {
+            return new PaginatedResult<>(Collections.emptyList(), 0, totalPages, pageSize, 1);
+        }
+
+        String idsSql = "select distinct es.ev_id, es.scheduled_at from event_sport es " +
+                queryParts.getJoins()  + queryParts.getWhere() +
+                " ORDER BY es.scheduled_at DESC LIMIT ? OFFSET ?";
+
+        Query idQuery = em.createNativeQuery(idsSql);
+        queryParts.applyParameters(idQuery, queryParts.getParameters());
+
+        idQuery.setParameter(queryParts.getParameters().size() + 1, pageSize);
+        idQuery.setParameter(queryParts.getParameters().size() + 2, offset);
+
+
+        @SuppressWarnings("unchecked")
+        List<Object[]> rawResults = idQuery.getResultList();
+
+        List<Long> ids = rawResults.stream()
+                .map(row -> ((Number) row[0]).longValue())
+                .collect(Collectors.toList());
+
+        // Esto evita el problema N+1
+        List<Events> events = Collections.emptyList();
+        if (!ids.isEmpty()) {
+            TypedQuery<Events> eventsQ = em.createQuery(
+                    "FROM Events e WHERE e.evId IN :ids ORDER BY e.scheduledAt", Events.class);
+            eventsQ.setParameter("ids", ids);
+            events = eventsQ.getResultList();
+        }
+
+        return new PaginatedResult<>(events,totalPages,pageSize,page,currentPage);
+
     }
 }

@@ -694,7 +694,7 @@ public class EventsDaoJpaTest {
         List<UserWithEventStats<? extends EventStat>> list = eventsDao.getEventUsersWithStats(TEST_EVENT_ID, Sports.FOOTBALL);
         assertEquals(1, list.size());
 
-        FootballEventStat stat = (FootballEventStat) list.getFirst().getEvent();
+        FootballEventStat stat = (FootballEventStat) list.getFirst().getEventStat();
         assertEquals(2, stat.getGoals());
         assertEquals(1, stat.getAssists());
     }
@@ -712,7 +712,7 @@ public class EventsDaoJpaTest {
                 eventsDao.getEventUsersWithStats(TEST_EVENT_ID, Sports.FOOTBALL);
         assertEquals(1, list.size());
 
-        FootballEventStat stat = (FootballEventStat) list.getFirst().getEvent();
+        FootballEventStat stat = (FootballEventStat) list.getFirst().getEventStat();
         assertEquals(3, stat.getGoals());
     }
 }

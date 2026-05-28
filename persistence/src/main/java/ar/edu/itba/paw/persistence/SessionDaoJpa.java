@@ -1,13 +1,11 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.Location;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.session.*;
+import ar.edu.itba.paw.persistence.query.QueryParts;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
@@ -15,9 +13,6 @@ import javax.persistence.PersistenceContext;
 import javax.persistence.TypedQuery;
 import javax.persistence.Query;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.ResolverStyle;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -62,17 +57,24 @@ public class SessionDaoJpa implements SessionDao {
     @Override
     public int countParticipants(long sessionId) {
         Session session = em.find(Session.class, sessionId);
-        return session != null ? session.getParticipants().size() : 0;
+        return session != null ? session.getCurrentPlayers(): 0;
     }
 
     @Override
-    public boolean joinSession(UUID userId, long sessionId) {
+    public Participation joinSession(UUID userId, long sessionId) {
         Session session = em.find(Session.class, sessionId);
         if (session == null)
-            return false;
+            return null;
         User user = em.getReference(User.class, userId);
-        boolean added = session.getParticipants().add(user);
-        return added;
+
+        Participation participation = new Participation(session, user, ParticipationStatus.ACCEPTED);
+
+        boolean added = session.getParticipations().add(participation);
+        if (added) {
+            em.persist(participation);
+            return participation;
+        }
+        return null;
     }
 
     @Override
@@ -80,10 +82,9 @@ public class SessionDaoJpa implements SessionDao {
         Session session = em.find(Session.class, sessionId);
         if (session == null)
             return false;
-        return session.getParticipants().stream()
-                .anyMatch(u -> u.getuId().equals(userId));
+        return session.getParticipations().stream()
+                .anyMatch(p -> p.getUser().getuId().equals(userId) && p.getStatus() == ParticipationStatus.ACCEPTED);
     }
-
 
     @Override
     public List<Long> getUserSessionsIDs(UUID userId) {
@@ -91,9 +92,9 @@ public class SessionDaoJpa implements SessionDao {
         if (user == null) {
             return Collections.emptyList();
         }
-        return user.getJoinedSessions()
+        return user.getParticipations()
                 .stream()
-                .map(Session::getsId)
+                .map(p -> p.getSession().getsId())
                 .collect(Collectors.toList());
     }
 
@@ -102,7 +103,18 @@ public class SessionDaoJpa implements SessionDao {
         Session session = em.find(Session.class, sessionId);
         if (session == null)
             return Collections.emptyList();
-        return new ArrayList<>(session.getParticipants());
+        return session.getParticipations().stream().map(Participation::getUser).collect(Collectors.toList());
+    }
+
+    @Override
+    public List<Participation> getSessionParticipations(long sessionId, String status){
+        Session session = em.find(Session.class, sessionId);
+        if (session == null){
+            return Collections.emptyList();
+        }
+        return session.getParticipations().stream()
+                .filter(p -> p.getStatus().name().equalsIgnoreCase(status))
+                .collect(Collectors.toList());
     }
 
     @Override
@@ -179,25 +191,23 @@ public class SessionDaoJpa implements SessionDao {
     @Override
     public PaginatedResult<Session> getFilteredSessionsWithPage(
             String location, String groupName, String startDate, String endDate,
-            UUID loggedUserId, boolean joinedGroup, boolean myGroup,
-            boolean isPrivate, boolean withFriends, Sports sport,
+            UUID loggedUserId, UUID joinedBy, UUID ownedBy,
+            boolean isPrivate, UUID friendsOf, Sports sport,
             int page, int pageSize) {
 
         int currentPage = Math.max(page, 1);
         String sportName = sport != null ? sport.name() : null;
 
-        //Armo la parte común de JOINs, WHERE y parámetros para ambas queries (count e ids paginados)
-        QueryParts queryParts = buildWhereClause(location, groupName, startDate, endDate,
-                loggedUserId, joinedGroup, myGroup, isPrivate, withFriends, sportName);
+        QueryParts queryParts = new SessionQueryParts(location, groupName, startDate, endDate, loggedUserId, joinedBy, ownedBy, isPrivate, friendsOf, sportName);
 
         // ---------------------------------------------------------
         // Contar el total de resultados filtrados (sin paginar)
         // ---------------------------------------------------------
         String countSql = "SELECT COUNT(DISTINCT ss.s_id) FROM sport_session ss " +
-                queryParts.joins + queryParts.where;
+                queryParts.getJoins() + queryParts.getWhere();
 
         Query countQuery = em.createNativeQuery(countSql);
-        applyParameters(countQuery, queryParts.parameters);
+        queryParts.applyParameters(countQuery, queryParts.getParameters());
 
         int totalCount = ((Number) countQuery.getSingleResult()).intValue();
 
@@ -213,16 +223,16 @@ public class SessionDaoJpa implements SessionDao {
         int offset = (currentPage - 1) * pageSize;
 
         String idsSql = "SELECT DISTINCT ss.s_id, ss.group_name FROM sport_session ss " +
-                queryParts.joins  + queryParts.where +
+                queryParts.getJoins()  + queryParts.getWhere() +
                 " ORDER BY ss.group_name ASC LIMIT ? OFFSET ?";
 
         Query idQuery = em.createNativeQuery(idsSql);
-        applyParameters(idQuery, queryParts.parameters);
+        queryParts.applyParameters(idQuery, queryParts.getParameters());
 
         //Todo definamos un pageSize maximo para evitar que alguien pida un numero gigante y reviente la consulta,
         // o al menos que no permita un pageSize negativo
-        idQuery.setParameter(queryParts.parameters.size() + 1, pageSize);
-        idQuery.setParameter(queryParts.parameters.size() + 2, offset);
+        idQuery.setParameter(queryParts.getParameters().size() + 1, pageSize);
+        idQuery.setParameter(queryParts.getParameters().size() + 2, offset);
 
         List<Object[]> rawResults = idQuery.getResultList();
 
@@ -248,32 +258,52 @@ public class SessionDaoJpa implements SessionDao {
         // Remover participantes (ManyToMany)
         Session session = em.find(Session.class, sessionId);
         if (session != null) {
-            session.getParticipants().clear();
+            session.getParticipations().clear();
             em.remove(session);
         }
     }
 
+    //TODO: check correct behavior
     @Override
-    public void deleteUserFromSession(UUID userId, long sessionId) {
+    public boolean deleteUserFromSession(UUID userId, long sessionId) {
         Session session = em.find(Session.class, sessionId);
         if (session != null) {
-            session.getParticipants().removeIf(u -> u.getuId().equals(userId));
+            session.getParticipations().removeIf(u -> u.getUser().getuId().equals(userId));
+            return true;
         }
+        return false;
     }
 
+    //Todo: Esta seguidilla de ifs va acá o en el service?
     @Override
-    public void updateSession(long sessionId,
-            String description,
-            String location,
-            int maxPlayers,
-            String groupName) {
+    public Session updateSession(long sessionId,
+                                 String description,
+                                 String location,
+                                 Integer maxPlayers,
+                                 String groupName) {
+
         Session session = em.find(Session.class, sessionId);
-        if (session != null) {
+
+        if (session == null) {
+            return null;
+        }
+
+        if (description != null) {
             session.setDescription(description);
+        }
+
+        if (location != null) {
             session.setLocation(location);
+        }
+
+        if (maxPlayers != null) {
             session.setMaxPlayers(maxPlayers);
+        }
+
+        if (groupName != null) {
             session.setGroupName(groupName);
         }
+        return session;
     }
 
     @Override
@@ -469,103 +499,4 @@ public class SessionDaoJpa implements SessionDao {
 
         return sessions;
     }
-
-
-
-
-    private void applyParameters(Query query, List<Object> params) {
-        for (int i = 0; i < params.size(); i++) {
-            query.setParameter(i + 1, params.get(i));
-        }
-    }
-
-    //Helper para construir la parte de JOINs, WHERE y parámetros de las queries de filtrado (tanto para contar como para traer paginado)
-    // TODO: Podría verse de usar algo similar en otros métodos que necesiten filtros similares
-
-    private static class QueryParts {
-        String joins;
-        String where;
-        List<Object> parameters;
-
-        public QueryParts(String joins, String where, List<Object> parameters) {
-            this.joins = joins;
-            this.where = where;
-            this.parameters = parameters;
-        }
-    }
-
-    private QueryParts buildWhereClause(String location,
-            String groupName,
-            String startDate,
-            String endDate,
-            UUID loggedUserId,
-            boolean joinedGroup,
-            boolean myGroup,
-            boolean isPrivate,
-            boolean withFriends,
-            String sport) {
-
-        StringBuilder joins = new StringBuilder();
-        StringBuilder where = new StringBuilder("WHERE 1=1 ");
-        List<Object> params = new ArrayList<>();
-
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("uuuu-MM-dd")
-                .withResolverStyle(ResolverStyle.STRICT);
-
-        //Armo los JOINs necesarios según los filtros
-        if (startDate != null || endDate != null) {
-            joins.append("LEFT JOIN event_sport es ON ss.s_id = es.s_id ");
-        }
-        if (joinedGroup && loggedUserId != null) {
-            joins.append("JOIN users_per_session ups ON ss.s_id = ups.s_id ");
-        }
-        if (withFriends && loggedUserId != null) {
-            joins.append("JOIN users_per_session ups_friends ON ss.s_id = ups_friends.s_id ");
-            joins.append("JOIN friendships f ON ups_friends.u_id = f.friend_id AND f.user_id = ? ");
-            params.add(loggedUserId);
-        }
-
-        // Armo el WHERE según los filtros
-        if (location != null && !location.isEmpty()) {
-            where.append("AND ss.location = ? ");
-            params.add(location);
-        }
-        if (groupName != null && !groupName.isEmpty()) {
-            String esc = groupName.replace("\\", "\\\\")
-                    .replace("%", "\\%")
-                    .replace("_", "\\_");
-            where.append("AND LOWER(ss.group_name) LIKE LOWER(?) ");
-            params.add("%" + esc + "%");
-        }
-        if (startDate != null && !startDate.trim().isEmpty()) {
-            LocalDate startLocal = LocalDate.parse(startDate.trim(), formatter);
-            where.append("AND CAST(es.scheduled_at AS date) >= ?");
-            params.add(startLocal);
-        }
-        if (endDate != null && !endDate.trim().isEmpty()) {
-            LocalDate endLocal = LocalDate.parse(endDate.trim(), formatter);
-            where.append("AND CAST(es.scheduled_at AS date) <= ?");
-            params.add(endLocal);
-        }
-        if (sport != null) {
-            where.append("AND ss.sport = ? ");
-            params.add(sport);
-        }
-        if (loggedUserId != null) {
-            if (myGroup) {
-                where.append("AND ss.creator_id = ? ");
-                params.add(loggedUserId);
-            }
-            if (joinedGroup) {
-                where.append("AND ups.u_id = ? ");
-                params.add(loggedUserId);
-            }
-        }
-        if (isPrivate) {
-            where.append("AND ss.is_private = ? ");
-            params.add(true);
-        }
-        return new QueryParts(joins.toString(), where.toString(), params);
-    }
-
 }

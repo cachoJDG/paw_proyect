@@ -29,13 +29,15 @@ public interface SessionDao {
 
         Integer getSessionMaxPlayers(long sessionId);
 
-        boolean joinSession(UUID userId, long sessionId);
+        Participation joinSession(UUID userId, long sessionId);
 
         boolean isUserJoinedInSession(UUID userId, long sessionId);
 
         List<Long> getUserSessionsIDs(UUID userId);
 
         List<User> getSesionParticipants(long sessionId);
+
+        List<Participation> getSessionParticipations(long sessionId, String status);
 
         List<SessionStats> getSessionStats(long sessionId, Sports sport);
 
@@ -49,15 +51,15 @@ public interface SessionDao {
                         int pagesize);
 
         PaginatedResult<Session> getFilteredSessionsWithPage(String location, String groupName, String startDate, String endDate,
-                        UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport,
+                        UUID loggedUserId, UUID joinedBy, UUID ownedBy, boolean isPrivate, UUID friendsOf, Sports sport,
                         int page,
                         int pagesize);
 
         void deleteSession(long sessionId);
 
-        void deleteUserFromSession(UUID userId, long sessionId);
+        boolean deleteUserFromSession(UUID userId, long sessionId);
 
-        void updateSession(long sessionId, String description, String location, int max_players, String groupName);
+        Session updateSession(long sessionId, String description, String location, Integer max_players, String groupName);
 
         List<User> getUserFriendsNotInSessionNorInvited(UUID userId, long sessionId, int page, int pageSize);
 }

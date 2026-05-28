@@ -4,8 +4,13 @@ import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.exceptions.*;
+import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
-import ar.edu.itba.paw.models.friends.FriendRequest;
+import ar.edu.itba.paw.models.friends.Friendship;
+import ar.edu.itba.paw.models.friends.FriendshipStatus;
+import ar.edu.itba.paw.models.session.JoinSessionResult;
+import ar.edu.itba.paw.models.session.Participation;
+import ar.edu.itba.paw.models.session.ParticipationStatus;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
@@ -18,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 
@@ -41,15 +47,46 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Override
     @Transactional
-    public void requestJoin(long sessionId, UUID userId) {
-        LOGGER.info("Request to join session {}, by user {}",sessionId, userId);
-        if(sessionService.isUserJoinedInSession(userId, sessionId) || requestsDao.findRequest(sessionId, userId) != null) {
-            return;
+    public Participation requestJoin(Session session, User user) {
+        LOGGER.info("Request to join session {}, by user {}",session.getsId(), user.getuId());
+
+        UUID userId = user.getuId();
+        long sessionId = session.getsId();
+
+        if(sessionService.isUserJoinedInSession(userId, sessionId)) {
+            throw new UserAlreadyInSessionException();
         }
+
+        Optional<Participation> maybeParticipation = findParticipation(sessionId, userId);
+
+        if (maybeParticipation.isPresent() && !maybeParticipation.get().getStatus().equals(ParticipationStatus.REJECTED)) {
+            throw new RequestAlreadyExistsException();
+        }
+
         sendSessionRequestEmail(sessionId, userId);
 
-        requestsDao.requestJoin(sessionId, userId);
+        Participation requestParticipation = requestsDao.requestJoin(session, user);
         LOGGER.info("Join request for session {} from user {} saved successfully", sessionId, userId);
+        return requestParticipation;
+    }
+
+    @Override
+    @Transactional
+    public Participation joinSession(long sessionId, UUID userID){
+        Session session = sessionService.findSessionById(sessionId);
+
+        int currentCount = sessionService.countParticipants(sessionId);
+        if (currentCount >= session.getMaxPlayers()) {
+            LOGGER.warn("Session {} is full", sessionId);
+            throw new SessionFullException("The Session Is Full");
+        }
+
+        if(session.isPrivate()){
+            User newMember = userDao.findById(userID)
+                    .orElseThrow(() -> new UserNotFoundException("User not found"));
+            return requestJoin(session, newMember);
+        }
+        return sessionService.joinSession(userID, sessionId);
     }
 
     private void sendSessionRequestEmail(long sessionId, UUID userId) {
@@ -67,6 +104,27 @@ public class RequestsServiceImpl implements RequestsService {
         } catch (Exception e) {
             LOGGER.error("Error sending session request email, trying one more time...", e);
             mailService.sendSessionRequestEmail(creatorMail, groupName, userMail, sessionId, locale);
+        }
+    }
+
+    @Override
+    @Transactional
+    public List<JoinSessionResult> getParticipantsWithStatus(long sessionId, String status) {
+        //Todo: chequear excepciones si no existe la session o el status no es valido
+        //Todo: Estoy usando esta clase JoinSessionResult porque me sirve pero por ahi habria que crear una clase nueva para esto.
+        List<User> participants = sessionService.getSesionParticipants(sessionId);
+        List<User> pendingUsers = getRequests(sessionId);
+        if (status != null && status.equalsIgnoreCase("pending")) {
+            return pendingUsers.stream()
+                    .map(JoinSessionResult::requestSent)
+                    .toList();
+        }
+        //Todo: chequear si no es mejor devolver vacío si el status no es válido o algo así, capaz es un poco raro devolver los aceptados ante casos no tolerados.
+        else{
+            return participants.stream()
+                    .filter(user -> !pendingUsers.contains(user))
+                    .map(JoinSessionResult::joined)
+                    .toList();
         }
     }
 
@@ -119,25 +177,47 @@ public class RequestsServiceImpl implements RequestsService {
         }
     }
 
-    @Override
-    @Transactional
-    public void acceptJoin(long sessionId, UUID userId) {
-        if(findRequest(sessionId, userId) == null) {
+    private Participation acceptJoin(long sessionId, UUID userId) {
+        Optional<Participation> participation = requestsDao.acceptSessionRequest(sessionId, userId);
+        sendAcceptedRequestEmail(sessionId, userId);
+        if(participation.isEmpty()) {
+            LOGGER.warn("Join request for session {} from user {} does not exist", sessionId, userId);
             throw new SessionRequestNotExistsException("Session request does not exist");
         }
-        sessionService.joinSession(userId,sessionId);
-        sendAcceptedRequestEmail(sessionId, userId);
-        requestsDao.cleanUpRequest(sessionId, userId);
+        //requestsDao.cleanUpRequest(sessionId, userId);
         LOGGER.info("Join request for session {} from user {} marked as handled", sessionId, userId);
+        return participation.get();
     }
 
-
-    @Override
-    @Transactional
-    public void rejectJoin(long sessionId, UUID userId) {
+    public Participation rejectJoin(long sessionId, UUID userId) {
         sendRejectedRequestEmail(sessionId, userId);
-        requestsDao.cleanUpRequest(sessionId, userId);
+        Optional<Participation> participation = requestsDao.rejectJoinRequest(sessionId, userId);
         LOGGER.info("Join request for session {} from user {} marked as rejected", sessionId, userId);
+        if (participation.isEmpty()) {
+            throw new SessionRequestNotExistsException("Session request does not exist");
+        }
+        return participation.get();
+    }
+
+    @Transactional
+    public Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status) {
+        Participation existing = findParticipation(sessionId, userId)
+                .orElseThrow(() -> new SessionRequestNotExistsException("Session request does not exist"));
+
+        if (existing.getStatus() != ParticipationStatus.PENDING) {
+            throw new RequestAlreadyHandledException("Session request has already been handled");
+        }
+
+        Participation updated = requestsDao.handleParticipation(sessionId, userId, status)
+                .orElseThrow(() -> new SessionRequestNotExistsException("Session request does not exist"));
+
+        if (updated.getStatus() == ParticipationStatus.ACCEPTED) {
+            sendAcceptedRequestEmail(sessionId, userId);
+        } else if (updated.getStatus() == ParticipationStatus.REJECTED) {
+            sendRejectedRequestEmail(sessionId, userId);
+        }
+
+        return updated;
     }
 
     @Override
@@ -148,7 +228,7 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Transactional
     @Override
-    public void sendFriendRequest(UUID sender, String receiver) {
+    public Friendship sendFriendRequest(UUID sender, String receiver) {
         User senderUser = userDao.findById(sender)
                 .orElseThrow(() -> new UserNotFoundException("Sender user not found"));
         User receiverUser = userDao.findByEmail(receiver)
@@ -165,10 +245,12 @@ public class RequestsServiceImpl implements RequestsService {
             throw new AlreadySentFriendRequestException(sender, receiverUser.getuId());
         }
 
+        //TODO check if other side has a pending friend request, and create friendship instead of request
+
         String senderMail = senderUser.getMail();
         sendFriendRequestEmail(receiverUser, senderMail, receiverUser.getuId());
 
-        requestsDao.sendFriendRequest(sender, receiverUser.getuId());
+        return requestsDao.sendFriendRequest(sender, receiverUser.getuId());
     }
 
     @Transactional
@@ -178,14 +260,20 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<FriendRequest> getFriendRequests(UUID uId, int page, int pageSize) {
-        return requestsDao.getFriendRequests(uId, page, pageSize);
+    public PaginatedResult<Friendship> getFriendships(FriendshipStatus status,Long id, UUID sentBy, UUID sentTo, String sentByMail, String sentToMail, int page, int pageSize) {
+        return requestsDao.getFriendships(status,id,sentBy,sentTo,sentByMail,sentToMail,page,pageSize);
     }
 
     @Transactional
     @Override
-    public Long findRequest(long sessionId, UUID userId) {
+    public boolean findRequest(long sessionId, UUID userId) {
         return requestsDao.findRequest(sessionId, userId);
+    }
+
+    @Transactional
+    @Override
+    public Optional<Participation> findParticipation(long sessionId, UUID userId) {
+        return requestsDao.findParticipation(sessionId, userId);
     }
 
     @Override
@@ -196,8 +284,35 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Override
     @Transactional
-    public List<FriendRequest> getSentFriendRequests(UUID uId, int page, int pageSize) {
+    public List<Friendship> getSentFriendRequests(UUID uId, int page, int pageSize) {
         return requestsDao.getSentFriendRequests(uId, page, pageSize);
+    }
+
+    @Transactional
+    @Override
+    public boolean cancelFriendship(UUID userOrFriendId, long friendshipId) {
+            Friendship f = requestsDao.getFriendship(friendshipId);
+            if (f==null) {
+                throw new FriendshipNotFoundException(friendshipId);
+            }
+            if(!f.getUser().getuId().equals(userOrFriendId) && !f.getFriend().getuId().equals(userOrFriendId))
+            {
+                //todo check if exception
+                return false;
+            }
+            requestsDao.removeFriend(f.getUser().getuId(), f.getFriend().getuId());
+        return false;
+    }
+
+    @Transactional
+    @Override
+    public boolean cancelFriendship(UUID userId, UUID friendId) {
+        if(!existsFriendRequestOrFriendship(userId, friendId)) {
+            throw new FriendshipNotFoundException(userId, friendId);
+        }
+        requestsDao.removeFriend(friendId, userId);
+
+        return true;
     }
 
     @Override
@@ -243,6 +358,21 @@ public class RequestsServiceImpl implements RequestsService {
     public void acceptFriendRequest(UUID userId, UUID friendId) {
         requestsDao.acceptFriendRequest(userId, friendId);
         sendFriendRequestAcceptedEmail(userId, friendId);
+    }
+
+    @Override
+    public boolean acceptFriendRequest(UUID friendId, long requestId) {
+        Friendship f = requestsDao.getFriendship(requestId);
+        if (f==null) {
+            throw new FriendshipNotFoundException(requestId);
+        }
+        if(!f.getFriend().getuId().equals(friendId))
+        {
+            //todo check if exception
+            return false;
+        }
+        requestsDao.acceptFriendRequest(f.getUser().getuId(), friendId);
+        return true;
     }
 
     private void sendFriendRequestAcceptedEmail(UUID userId, UUID friendId) {

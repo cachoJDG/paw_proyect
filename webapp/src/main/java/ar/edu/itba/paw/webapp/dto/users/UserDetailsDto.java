@@ -1,18 +1,19 @@
-package ar.edu.itba.paw.webapp.dto;
+package ar.edu.itba.paw.webapp.dto.users;
 
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.session.Session;
-import ar.edu.itba.paw.webapp.utils.UriUtils;
+import ar.edu.itba.paw.webapp.utils.UriUtils.EventsUriUtils;
+import ar.edu.itba.paw.webapp.utils.UriUtils.ImageUriUtils;
+import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
+import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 
-public class UserDto {
+public class UserDetailsDto {
 
     private UUID id;
     private String mail;
@@ -28,43 +29,42 @@ public class UserDto {
 
     private Map<String, URI> links = new HashMap<>();
 
-    public static Function<User, UserDto> mapper(final UriInfo uriInfo) {
+    public static Function<User, UserDetailsDto> mapper(final UriInfo uriInfo) {
         return user -> fromUser(user, uriInfo);
     }
 
 
-    public UserDto() {
+    public UserDetailsDto() {
 
     }
 
-    public static UserDto fromUser(final User user, final UriInfo uriInfo) {
-        final UserDto userDto = new UserDto();
+    public static UserDetailsDto fromUser(final User user, final UriInfo uriInfo) {
+        final UserDetailsDto userDetailsDto = new UserDetailsDto();
 
-        if (user == null) return userDto;
-        userDto.mail = user.getMail();
-        userDto.firstName = user.getFirstName();
-        userDto.lastName = user.getLastName();
-        userDto.language = user.getuLanguage();
-        userDto.isGuest = user.isGuest();
-        userDto.isVerified = user.isVerified();
+        if (user == null) return userDetailsDto;
+        userDetailsDto.mail = user.getMail();
+        userDetailsDto.firstName = user.getFirstName();
+        userDetailsDto.lastName = user.getLastName();
+        userDetailsDto.language = user.getuLanguage();
+        userDetailsDto.isGuest = user.isGuest();
+        userDetailsDto.isVerified = user.isVerified();
 
         // Primary self link
         if (user.getuId() != null) {
-            userDto.links.put("self", UriUtils.getUserUri(uriInfo, user.getuId()));
+            userDetailsDto.links.put("self", UserUriUtils.getUserUri(uriInfo, user.getuId()));
         }
+        userDetailsDto.links.put("Events", EventsUriUtils.getEventsJoinedByUserUri(uriInfo, user.getuId()));
+        userDetailsDto.links.put("CreatedGroups", SessionUriUtils.getSessionsByCreatorUri(uriInfo, user.getuId()));
+        userDetailsDto.links.put("JoinedGroups", SessionUriUtils.getSessionsJoinedByUserUri(uriInfo, user.getuId()));
+        userDetailsDto.links.put("Image", ImageUriUtils.getUserImageUri(uriInfo, user.getuId()));
+        userDetailsDto.links.put("friends", UserUriUtils.getUserFriendsUri(uriInfo, user.getuId()));
+        userDetailsDto.links.put("changePassword", UserUriUtils.getChangePasswordUri(uriInfo, user.getuId()));
+        //TODO stats
+        //TODO add links section for friend requests handling
 
-        // Add a link per created session (keys: "session-{id}")
-        final Set<Session> sessions = user.getSessionsCreated();
-        if (sessions != null) {
-            for (Session s : sessions) {
-                if (s != null && s.getsId() != null) {
-                    userDto.links.put("created-group-" + s.getsId(), UriUtils.getSessionUri(uriInfo, s.getsId()));
-                }
-            }
-        }
-        //TODO add more links for relations
 
-        return userDto;
+
+        return userDetailsDto;
     }
 
     public UUID getId() {

@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.webapp.dto;
+package ar.edu.itba.paw.webapp.dto.sessions;
 
 import ar.edu.itba.paw.models.session.Session;
 
@@ -9,14 +9,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 
-import ar.edu.itba.paw.webapp.utils.UriUtils;
+import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
 
 public class SessionSummaryDto {
     private Long id;
     private String groupName;
     private String description;
     private String location;
-    private String sport;      // String para desacoplar del Enum interno
+    private String sport; // String para desacoplar del Enum interno
     private int maxPlayers;
     private int currentPlayers;
     private boolean isPrivate;
@@ -31,21 +31,21 @@ public class SessionSummaryDto {
         return session -> fromSession(session, uriInfo);
     }
 
+    protected static void populate(SessionSummaryDto dto, Session session, UriInfo uriInfo) {
+        dto.setId(session.getsId());
+        dto.setDescription(session.getDescription());
+        dto.setLocation(session.getLocation());
+        dto.setSport((session.getSport() != null) ? session.getSport().name() : null);
+        dto.setMaxPlayers(session.getMaxPlayers());
+        dto.setPrivate(session.getIsPrivate());
+        dto.setGroupName(session.getGroupName());
+        dto.setCurrentPlayers(session.getCurrentPlayers());
+        dto.getLinks().put("self", SessionUriUtils.getSessionUri(uriInfo, session.getsId()));
+    }
+
     public static SessionSummaryDto fromSession(Session session, UriInfo uriInfo) {
         final SessionSummaryDto dto = new SessionSummaryDto();
-
-        dto.id = session.getsId();
-        dto.description = session.getDescription();
-        dto.location = session.getLocation();
-        dto.sport = (session.getSport() != null) ? session.getSport().name() : null;
-        dto.maxPlayers = session.getMaxPlayers();
-        dto.isPrivate = session.getIsPrivate();
-        dto.groupName = session.getGroupName();
-
-        dto.currentPlayers = session.getCurrentPlayers(); //TODO revisar si esto no manda muchas queries por atrás
-
-        dto.links.put("self", UriUtils.getSessionUri(uriInfo, session.getsId()));
-
+        populate(dto, session, uriInfo);
         return dto;
     }
 
@@ -105,8 +105,10 @@ public class SessionSummaryDto {
         this.groupName = groupName;
     }
 
+    //TODO: ¿Está bien devolver el puntero a la lista o debería devolver una copia?
     public Map<String, URI> getLinks() {
         return links;
+        // return new HashMap<>(links);
     }
 
     public void setLinks(Map<String, URI> links) {
@@ -124,7 +126,7 @@ public class SessionSummaryDto {
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof SessionSummaryDto that)) return false;
-        return maxPlayers == that.maxPlayers && currentPlayers == that.currentPlayers && isPrivate == that.isPrivate && Objects.equals(id, that.id) && Objects.equals(groupName, that.groupName) && Objects.equals(description, that.description) && Objects.equals(location, that.location) && Objects.equals(sport, that.sport);
+        return Objects.equals(id, that.id);
     }
 
     @Override

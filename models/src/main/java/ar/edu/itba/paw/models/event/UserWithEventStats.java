@@ -4,11 +4,11 @@ import ar.edu.itba.paw.models.User;
 
 public class UserWithEventStats<T extends EventStat> {
     private User user;
-    private T event;
-    public UserWithEventStats(User user, T event) {
+    private T eventStat;
+    public UserWithEventStats(User user, T eventStat) {
 
         this.user = user;
-        this.event = event;
+        this.eventStat = eventStat;
 
     }
 
@@ -18,11 +18,11 @@ public class UserWithEventStats<T extends EventStat> {
     public void setUser(User user) {
         this.user = user;
     }
-    public T getEvent() {
-        return event;
+    public T getEventStat() {
+        return eventStat;
     }
-    public void setEvent(T event) {
-        this.event = event;
+    public void setEventStat(T eventStat) {
+        this.eventStat = eventStat;
     }
 
 
@@ -31,7 +31,7 @@ public class UserWithEventStats<T extends EventStat> {
     public String toString() {
         return "UserWithEventStats{" +
                 "user=" + user +
-                ", event=" + event +
+                ", event=" + eventStat +
                 '}';
     }
 }

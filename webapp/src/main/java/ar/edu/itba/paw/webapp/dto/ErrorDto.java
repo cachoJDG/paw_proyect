@@ -1,11 +1,11 @@
-package ar.edu.itba.paw.webapp.auth.handlers;
+package ar.edu.itba.paw.webapp.dto;
 
-public class AuthErrorDto {
+public class ErrorDto {
     private String message;
 
-    public AuthErrorDto() { }
+    public ErrorDto() { }
 
-    public AuthErrorDto(String message) {
+    public ErrorDto(String message) {
         this.message = message;
     }
 

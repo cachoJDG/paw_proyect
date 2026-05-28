@@ -4,16 +4,23 @@ import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.profile.ProfileStats;
 
-import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 public interface UserService {
     void createUser(String username, String password, String firstName, String lastName);
 
-    PaginatedResult<User> findUsers();
+    PaginatedResult<User> findUsers(String firstName,
+                                    String lastName,
+                                    String mail,
+                                    UUID userId,
+                                    Long joinedInSessionId,
+                                    UUID friendsWithUserId,
+                                    UUID friendRequestSentByUserId,
+                                    UUID friendRequestReceivedByUserId,
+                                    Long eventId,
+                                    int page, int pageSize);
 
     User verifyUser(UUID requestId);
 
@@ -37,23 +44,18 @@ public interface UserService {
 
     boolean isTokenValid(UUID requestId);
 
-    boolean isTokenAndPasswordValid(String password, String repeatPassword, UUID requestId);
+    void changePasswordWithRequestToken(String password, UUID requestId);
 
     void registerGuest(UUID userId, String rawPassword, long sessionId);
 
-    void updateUserDetails(UUID id, String password, String firstName, String lastName);
+    void updateUserDetails(UUID id, String password, String firstName, String lastName, String language);
 
     /**
      * Actualiza sólo los datos personales (sin contraseña).
      */
     void updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language);
 
-    /**
-     * Cambia la contraseña.
-     */
-    void updatePassword(UUID id, String newPassword);
 
-    boolean updatePassword(String password, String repeatPassword, UUID requestId);
 
     String getLanguage(UUID id);
 
@@ -74,4 +76,6 @@ public interface UserService {
     boolean isProfileOwner(UUID profileId, UUID loggedUserId);
 
     boolean updatePasswordWithCheck(UUID id, String password, String oldPassword);
+
+    //boolean updatePassword(UUID optLoggedId, UUID id, String oldPassword, String password, String email);
 }

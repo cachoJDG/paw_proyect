@@ -13,7 +13,16 @@ import java.util.UUID;
 
 public interface UserDao {
 
-    PaginatedResult<User> findUsers(int page, int pageSize);
+    PaginatedResult<User> findUsers(String firstName,
+                                    String lastName,
+                                    String mail,
+                                    UUID userId,
+                                    Long joinedInSessionId,
+                                    UUID friendsWithUserId,
+                                    UUID friendRequestSentByUserId,
+                                    UUID friendRequestReceivedByUserId,
+                                    long eventId,
+                                    int page, int pageSize);
 
     Optional<User> create(final String username, final String password, String language, String firstName, String lastName);
 
@@ -35,7 +44,7 @@ public interface UserDao {
 
     boolean registerGuest(UUID userId, String rawPassword);
 
-    boolean updateUserDetails(UUID id, String encode, String firstName, String lastName);
+    boolean updateUserDetails(UUID id, String encode, String firstName, String lastName, String language);
 
     boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language);
 

@@ -2,6 +2,26 @@ package ar.edu.itba.paw.webapp.utils;
 
 public class MIMETypes {
     public static final String USER_TYPE = "application/vnd.sportrack.user.v1+json";
+    public static final String USER_DETAILS_TYPE = "application/vnd.sportrack.userdetails.v1+json";
+    public static final String USER_PATCH_TYPE = "application/vnd.sportrack.userpatch.v1+json";
+    public static final String USER_FORGOT_PASSWORD_TYPE = "application/vnd.sportrack.userforgotpassword.v1+json";
+    public static final String USER_PASSWORD_CHANGE_TYPE = "application/vnd.sportrack.userpasswordchange.v1+json";
+
+    public static final String FRIENDS_SEND_REQUEST_TYPE = "application/vnd.sportrack.friendsendrequest.v1+json";
+    public static final String FRIENDS_REQUEST_TYPE = "application/vnd.sportrack.friendrequest.v1+json";
+    public static final String FRIENDS_ACCEPT_REQUEST_TYPE = "application/vnd.sportrack.friendacceptrequest.v1+json";
+
     public static final String SESSION_TYPE = "application/vnd.sportrack.session.v1+json";
     public static final String SESSION_DETAILS_TYPE = "application/vnd.sportrack.sessiondetails.v1+json";
+    public static final String SESSION_CREATE_TYPE = "application/vnd.sportrack.sessioncreate.v1+json";
+    public static final String SESSION_PARTICIPANT_TYPE = "application/vnd.sportrack.sessionparticipant.v1+json";
+    public static final String SESSION_PATCH_REQUEST_TYPE = "application/vnd.sportrack.sessionpatchrequest.v1+json";
+
+    public static final String EVENT_TYPE = "application/vnd.sportrack.event.v1+json";
+    public static final String EVENT_DETAILS_TYPE = "application/vnd.sportrack.eventdetails.v1+json";
+    public static final String EVENT_CREATE_TYPE = "application/vnd.sportrack.eventcreate.v1+json";
+    public static final String EVENT_ADD_PARTICIPANT_TYPE = "application/vnd.sportrack.addparticipant.v1+json";
+    public static final String EVENT_STATS_TYPE = "application/vnd.sportrack.eventstats.v1+json";
+
+    public static final String SESSION_PARTICIPANT_STATUS_TYPE = "application/vnd.sportrack.sessionparticipantstatus.v1+json";
 }
