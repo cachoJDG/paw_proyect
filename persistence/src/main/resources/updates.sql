@@ -319,3 +319,43 @@ FROM event_tennis_stats ets
 
 WHERE es.finished = TRUE AND ets.team != 0
 GROUP BY es.s_id, ets.u_id;
+
+
+
+------------------------------------------ migrate to rest
+
+-- session participations
+ALTER TABLE users_per_session DROP CONSTRAINT users_per_session_pkey;
+ALTER TABLE users_per_session ADD COLUMN id SERIAL PRIMARY KEY;
+ALTER TABLE users_per_session ADD COLUMN status VARCHAR(20) DEFAULT 'ACCEPTED';
+ALTER TABLE users_per_session ADD COLUMN created_at DATE DEFAULT CURRENT_DATE;
+
+ALTER TABLE users_per_session ADD CONSTRAINT uk_users_per_session UNIQUE (s_id, u_id);
+
+
+-- friendships with status for requests
+
+ALTER TABLE friendships add column status varchar(20) default 'ACCEPTED';
+
+INSERT INTO friendships (user_id, friend_id, status)
+SELECT sender_id, receiver_id, 'PENDING'
+FROM friend_requests;
+
+DROP TABLE friend_requests;
+
+
+
+ALTER TABLE friendships
+    DROP CONSTRAINT friendships_pkey;
+
+
+ALTER TABLE friendships
+    ADD COLUMN id SERIAL;
+
+
+ALTER TABLE friendships
+    ADD CONSTRAINT friendships_pkey PRIMARY KEY (id);
+
+
+ALTER TABLE friendships
+    ADD CONSTRAINT friendships_user_friend_uniq UNIQUE (user_id, friend_id);

@@ -305,7 +305,7 @@ public class UserDaoJpaTest {
                 id, mail, OLD_PASS, "", "", LANGUAGE, false, true, 0
         );
 
-        boolean ok = userDao.updateUserDetails(id, NEW_PASS, FIRST, LAST);
+        boolean ok = userDao.updateUserDetails(id, NEW_PASS, FIRST, LAST, "en");
         assertTrue(ok);
         em.flush();
 

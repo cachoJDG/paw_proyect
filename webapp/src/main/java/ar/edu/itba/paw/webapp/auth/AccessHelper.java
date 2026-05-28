@@ -2,6 +2,8 @@ package ar.edu.itba.paw.webapp.auth;
 
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.exceptions.EventNotFoundException;
+import ar.edu.itba.paw.models.event.Events;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,6 +49,26 @@ public class AccessHelper {
         return user.filter(pawAuthUser -> pawAuthUser.getU_id().equals(userId)).isPresent();
     }
 
+    public boolean canAccessFriendship(
+                                       UUID sentBy, UUID sentTo,
+                                       String sentByMail, String sentToMail) {
+        Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
+        if(user.isEmpty()){
+            return false;
+        }
+        UUID userId = user.get().getU_id();
+        String userMail = user.get().getUsername();
+
+
+        if(sentBy == null && sentTo == null && sentByMail == null && sentToMail == null) {
+            //tira bad request en el recurso
+            return true;
+        }
+        return userId.equals(sentBy) || userId.equals(sentTo) || userMail.equals(sentByMail) || userMail.equals(sentToMail);
+
+
+    }
+
     public boolean canAccessSession(long sessionId) {
         Optional<Session> s = sessionService.findByIdOptional(sessionId);
 
@@ -60,8 +82,22 @@ public class AccessHelper {
         return user.filter(pawAuthUser -> sessionService.isUserJoinedInSession(pawAuthUser.getU_id(), sessionId)).isPresent();
     }
 
+    public boolean canAccessEvent(long eventId) {
+        Events e = eventsService.getEventDetails(eventId);
+        return canAccessSession(e.getSession().getsId());
+    }
+
     public boolean isProfileOwner(UUID profileId) {
         Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
         return user.filter(pawAuthUser -> pawAuthUser.getU_id().equals(profileId)).isPresent();
     }
+    public boolean isInSession(long sessionId) {
+        Optional<Session> s = sessionService.findByIdOptional(sessionId);
+        if(s.isEmpty()){
+            return false;
+        }
+        Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
+        return user.filter(pawAuthUser -> sessionService.isUserJoinedInSession(pawAuthUser.getU_id(), sessionId)).isPresent();
+    }
+
 }

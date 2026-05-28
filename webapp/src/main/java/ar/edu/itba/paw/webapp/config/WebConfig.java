@@ -42,7 +42,7 @@ import java.util.Properties;
 import java.nio.charset.StandardCharsets;
 import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
-@EnableWebMvc
+//@EnableWebMvc
 @ComponentScan({ "ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.services", "ar.edu.itba.paw.persistence",
         "ar.edu.itba.paw.webapp.config" })
 @PropertySource("classpath:application.properties")
@@ -52,15 +52,15 @@ import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 @EnableTransactionManagement
 @Configuration
 @EnableAsync
-public class WebConfig implements WebMvcConfigurer {
-    @Bean
-    public ViewResolver viewResolver() {
-        final InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
-        viewResolver.setViewClass(JstlView.class);
-        viewResolver.setPrefix("/WEB-INF/jsp/");
-        viewResolver.setSuffix(".jsp");
-        return viewResolver;
-    }
+public class WebConfig /*implements WebMvcConfigurer*/ {
+//    @Bean
+//    public ViewResolver viewResolver() {
+//        final InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
+//        viewResolver.setViewClass(JstlView.class);
+//        viewResolver.setPrefix("/WEB-INF/jsp/");
+//        viewResolver.setSuffix(".jsp");
+//        return viewResolver;
+//    }
 
     @Bean
     public static PropertySourcesPlaceholderConfigurer propertySourcesPlaceholderConfigurer() {
@@ -140,27 +140,27 @@ public class WebConfig implements WebMvcConfigurer {
         return dbp;
     }
 
-    @Override
-    public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/css/**").addResourceLocations("/css/");
-        registry.addResourceHandler("/js/**").addResourceLocations("/js/");
-        registry.addResourceHandler("/images/**").addResourceLocations("/images/");
-    }
+//    @Override
+//    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+//        registry.addResourceHandler("/css/**").addResourceLocations("/css/");
+//        registry.addResourceHandler("/js/**").addResourceLocations("/js/");
+//        registry.addResourceHandler("/images/**").addResourceLocations("/images/");
+//    }
 
 //    @Override
 //    public void configurePathMatch(PathMatchConfigurer configurer) {
 //        configurer.setUseSuffixPatternMatch(false);
 //    }
 
-    @Bean
-    public SimpleMappingExceptionResolver exceptionResolver() {
-        SimpleMappingExceptionResolver exceptionResolver = new SimpleMappingExceptionResolver();
-        Properties exceptionMappings = new Properties();
-        exceptionMappings.setProperty("org.springframework.web.servlet.NoHandlerFoundException", "404");
-        exceptionMappings.setProperty("org.springframework.web.HttpRequestMethodNotSupportedException", "400");
-        exceptionResolver.setExceptionMappings(exceptionMappings);
-        return exceptionResolver;
-    }
+//    @Bean
+//    public SimpleMappingExceptionResolver exceptionResolver() {
+//        SimpleMappingExceptionResolver exceptionResolver = new SimpleMappingExceptionResolver();
+//        Properties exceptionMappings = new Properties();
+//        exceptionMappings.setProperty("org.springframework.web.servlet.NoHandlerFoundException", "404");
+//        exceptionMappings.setProperty("org.springframework.web.HttpRequestMethodNotSupportedException", "400");
+//        exceptionResolver.setExceptionMappings(exceptionMappings);
+//        return exceptionResolver;
+//    }
 
     @Configuration
     public class CacheConfig {

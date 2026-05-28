@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.auth.handlers;
 
+import ar.edu.itba.paw.webapp.dto.ErrorDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
@@ -28,7 +29,7 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
         response.setContentType("application/json;charset=UTF-8");
         response.setStatus(HttpServletResponse.SC_FORBIDDEN); // 403
 
-        AuthErrorDto error = new AuthErrorDto("Access Denied");
+        ErrorDto error = new ErrorDto("Access Denied");
 
         objectMapper.writeValue(response.getOutputStream(), error);
     }

@@ -83,4 +83,6 @@ public interface EventsDao {
     Optional<FootballScore> getFootballEventResult(long eventId);
 
     Optional<TennisScore> getTennisEventResult(long eventId);
+
+    PaginatedResult<Events> getFilteredEventsWithPage(UUID eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize);
 }

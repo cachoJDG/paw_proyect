@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.webapp.form;
+package ar.edu.itba.paw.webapp.form.rest;
 
 import ar.edu.itba.paw.webapp.form.annotations.LocationConstraintForFilterForm;
 import ar.edu.itba.paw.webapp.form.annotations.SportCheckForFilterForm;
@@ -6,11 +6,11 @@ import ar.edu.itba.paw.webapp.form.annotations.ValidDate;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
-import javax.validation.constraints.Pattern;
 import javax.ws.rs.DefaultValue;
 import javax.ws.rs.QueryParam;
+import java.util.UUID;
 
-public class FilterForm {
+public class SessionFilterForm {
 
     @QueryParam("location")
     @LocationConstraintForFilterForm
@@ -27,58 +27,40 @@ public class FilterForm {
     @ValidDate
     private String endDate;
 
-    @QueryParam("myGroups")
-    @DefaultValue("false")
-    private boolean myGroups;
+    @QueryParam("sport")
+    @SportCheckForFilterForm
+    private String sport;
 
-    @QueryParam("joinedGroups")
-    @DefaultValue("false")
-    private boolean joinedGroups;
+    @QueryParam("ownedBy")
+    private UUID ownedBy;
+
+    @QueryParam("joinedBy")
+    private UUID joinedBy;
+
+    @QueryParam("friendsOf")
+    private UUID friendsOf;
 
     @QueryParam("isPrivate")
     @DefaultValue("false")
     private boolean isPrivate;
 
-    @QueryParam("sport")
-    @SportCheckForFilterForm
-    private String sport;
-
-    @QueryParam("withFriends")
-    @DefaultValue("false")
-    private boolean withFriends;
-
-    // Paginación estándar
+    // Paginación única y estándar
     @QueryParam("page")
     @DefaultValue("1")
-    @Min(1)
+    @Min(value = 1, message = "{filterForm.page.invalid}")
     private Integer page;
-
-    @QueryParam("pageMy")
-    @DefaultValue("1")
-    @Min(1)
-    private Integer pageMy;
-
-    @QueryParam("pageJoined")
-    @DefaultValue("1")
-    @Min(1)
-    private Integer pageJoined;
 
     @QueryParam("pageSize")
     @DefaultValue("18")
     @Min(1) @Max(30)
     private Integer pageSize;
 
-    public FilterForm() {
+    public SessionFilterForm() {
 
     }
 
 
     // getters y setters
-    public Integer getPageMy()      { return pageMy; }
-    public void    setPageMy(Integer p){ this.pageMy = p; }
-    public Integer getPageJoined()      { return pageJoined; }
-    public void    setPageJoined(Integer p){ this.pageJoined = p; }
-
     public Integer getPageSize() { return pageSize; }
     public void setPageSize(Integer pageSize) { this.pageSize = pageSize; }
     public Integer getPageSizeOrDefault() { return pageSize == null ? 18 : pageSize; }
@@ -87,11 +69,6 @@ public class FilterForm {
     public void setPage(Integer page) { this.page = page; }
 
     public int getPageOrDefault() { return page == null ? 1 : page; }
-
-    // métodos “orDefault”
-    public int getPageMyOrDefault()     { return pageMy     == null ? 1  : pageMy; }
-    public int getPageJoinedOrDefault() { return pageJoined == null ? 1  : pageJoined; }
-
 
     public String getLocation() { return location; }
     public void setLocation(String location) { this.location = location; }
@@ -105,19 +82,19 @@ public class FilterForm {
     public String getEndDate() { return endDate; }
     public void setEndDate(String endDate) { this.endDate = endDate; }
 
-    public boolean getMyGroups() { return myGroups; }
-    public void setMyGroups(boolean myGroups) { this.myGroups = myGroups; }
-
-    public boolean getJoinedGroups() { return joinedGroups; }
-    public void setJoinedGroups(boolean joinedGroups) { this.joinedGroups = joinedGroups; }
+    public String getSport() { return sport; }
+    public void setSport(String sport) { this.sport = sport; }
 
     public boolean getIsPrivate() { return isPrivate; }
     public void setIsPrivate(boolean isPrivate) { this.isPrivate = isPrivate; }
 
-    public String getSport() { return sport; }
-    public void setSport(String sport) { this.sport = sport; }
+    public UUID getOwnedBy() { return ownedBy; }
+    public void setOwnedBy(UUID ownedBy) { this.ownedBy = ownedBy;}
 
-    public boolean getWithFriends() {return withFriends;}
-    public void setWithFriends(boolean withFriends) {this.withFriends = withFriends;}
+    public UUID getJoinedBy() { return joinedBy; }
+    public void setJoinedBy(UUID joinedBy) { this.joinedBy = joinedBy;}
+
+    public UUID getFriendsOf() { return friendsOf; }
+    public void setFriendsOf(UUID friendsOf) { this.friendsOf = friendsOf;}
 
 }

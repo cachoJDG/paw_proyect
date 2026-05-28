@@ -1,10 +1,7 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.models.session.Session;
-import ar.edu.itba.paw.models.session.SessionDetails;
-import ar.edu.itba.paw.models.session.SessionStats;
-import ar.edu.itba.paw.models.session.UserWithSessionStats;
+import ar.edu.itba.paw.models.session.*;
 
 import java.util.List;
 import java.util.Map;
@@ -25,12 +22,11 @@ public interface SessionService {
 
     Optional<Session> findByIdOptional(long id);
 
-
     int countParticipants(long sessionId);
 
     SessionDetails findSessionDetailsById(long id);
 
-    boolean joinSession(UUID userId, long sessionId);
+    Participation joinSession(UUID userId, long sessionIdm);
 
     boolean joinSessionByEmail(String email, long sessionId);
 
@@ -60,6 +56,7 @@ public interface SessionService {
 
     List<User> getSesionParticipants(long sessionId);
 
+    List<Participation> getSessionParticipations(long sessionId, String status);
 
     User getSessionCreator(long sessionId);
 
@@ -89,10 +86,10 @@ public interface SessionService {
             String startDate,
             String endDate,
             UUID loggedUserId,
-            boolean joinedGroup,
-            boolean myGroup,
+            UUID joinedBy,
+            UUID ownedBy,
             boolean isPrivate,
-            boolean withFriends,
+            UUID friendsOf,
             Sports sport,
             int page,
             int pageSize
@@ -130,7 +127,9 @@ public interface SessionService {
 
     void deleteUserFromSession(UUID userId, long sessionId);
 
-    void updateSession(long sessionId, String description, String location, int max_players, String groupName);
+    void removeParticipant(UUID actorId, UUID targetUserId, long sessionId);
+
+    Session updateSession(long sessionId, String description, String location, Integer max_players, String groupName);
 
     List<User> getFriendsInSession(UUID userId, long sessionId);
 

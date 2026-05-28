@@ -2,24 +2,32 @@ package ar.edu.itba.paw.models;
 
 import ar.edu.itba.paw.models.event.FootballEventStat;
 import ar.edu.itba.paw.models.event.TennisEventStat;
-import ar.edu.itba.paw.models.friends.FriendRequest;
+
+import ar.edu.itba.paw.models.friends.Friendship;
+import ar.edu.itba.paw.models.friends.FriendshipStatus;
 import ar.edu.itba.paw.models.profile.ProfileFootballStats;
 import ar.edu.itba.paw.models.profile.ProfileTennisStats;
+import ar.edu.itba.paw.models.session.Participation;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.session.SessionFootballStats;
 import ar.edu.itba.paw.models.session.SessionTennisStats;
 
 import javax.persistence.*;
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-
+import java.util.stream.Collectors;
 
 
 @Entity
 @Table(name = "user_accounts")
-public class User {
+public class User implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 // Si quiero tener una sequencia
 //    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "users_user_id_seq")
 //    @SequenceGenerator(sequenceName = "users_user_id_seq", name = "users_user_id_seq", allocationSize = 1)
@@ -84,36 +92,29 @@ public class User {
     private Set<VerifyRequestModel> verifyRequestModel;
 
     // TODO preguntar si es correcto hacer esto
-    @ManyToMany
-    @JoinTable(
-            name = "users_per_session",
-            joinColumns = @JoinColumn(name = "u_id"),
-            inverseJoinColumns = @JoinColumn(name = "s_id")
-    )
-    private Set<Session> joinedSessions;
+//    @ManyToMany
+//    @JoinTable(
+//            name = "users_per_session",
+//            joinColumns = @JoinColumn(name = "u_id"),
+//            inverseJoinColumns = @JoinColumn(name = "s_id")
+//    )
+//    private Set<Session> joinedSessions;
+
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private Set<Participation> participations = new HashSet<>();
 
 
     //todo se borra todo esto?
-    @ManyToMany
-    @JoinTable(
-            name = "friendships",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "friend_id")
-    )
-    private Set<User> friends = new HashSet<>();
+    @OneToMany(mappedBy = "user")
+    private Set<Friendship> sentFriendships;
 
     //todo se borra todo esto?
-    @OneToMany(mappedBy = "sender")
-    private Set<FriendRequest> sentFriendRequests;
+    @OneToMany(mappedBy = "friend")
+    private Set<Friendship> receivedFriendships;
 
-    //todo se borra todo esto?
-    @OneToMany(mappedBy = "receiver")
-    private Set<FriendRequest> receivedFriendRequests;
-
-    User() {
+    public User() {
         // Just for Hibernate, we love you!
     }
-
 
     /// TODO si no anda, gago dice que puede ser xq imageId tiene que ser un Long
     public User(String mail,
@@ -286,8 +287,16 @@ public class User {
         this.sessionTennisStats = sessionTennisStats;
     }
 
-    public Set<Session> getJoinedSessions() {
-        return joinedSessions;
+//    public Set<Session> getJoinedSessions() {
+//        return joinedSessions;
+//    }
+
+    public Set<Participation> getParticipations() {
+        return participations;
+    }
+
+    public void setParticipations(Set<Participation> participations) {
+        this.participations = participations;
     }
 
     public Image getProfileImg() {
@@ -298,9 +307,9 @@ public class User {
         this.profileImg = profileImg;
     }
 
-    public void setJoinedSessions(Set<Session> joinedSessions) {
-        this.joinedSessions = joinedSessions;
-    }
+//    public void setJoinedSessions(Set<Session> joinedSessions) {
+//        this.joinedSessions = joinedSessions;
+//    }
 
     @Override
     public boolean equals(Object o) {
@@ -329,29 +338,48 @@ public class User {
                 '}';
     }
 
-    public Set<User> getFriends() {
-        return friends;
+
+
+
+
+    public Set<Friendship> getSentFriendships() {
+        return sentFriendships;
     }
 
-    public void setFriends(Set<User> friends) {
-        this.friends = friends;
+    public void setSentFriendships(Set<Friendship> friendRequests) {
+        this.sentFriendships = friendRequests;
     }
 
-    public Set<FriendRequest> getSentFriendRequests() {
-        return sentFriendRequests;
+    public Set<Friendship> getReceivedFriendships() {
+        return receivedFriendships;
     }
 
-    public void setSentFriendRequests(Set<FriendRequest> friendRequests) {
-        this.sentFriendRequests = friendRequests;
+    public void setReceivedFriendships(Set<Friendship> receivedFriendRequests) {
+        this.receivedFriendships = receivedFriendRequests;
     }
 
-    public Set<FriendRequest> getReceivedFriendRequests() {
-        return receivedFriendRequests;
+
+    // Utility methods for easier filtering by friendshipStatus
+    // sentFriendships with status accepted should be the same as received friendships with status accepted
+
+    public Set<Friendship> getFriendships() {
+        return sentFriendships.stream().filter(f -> f.getStatus() == FriendshipStatus.ACCEPTED).collect(Collectors.toSet());
     }
 
-    public void setReceivedFriendRequests(Set<FriendRequest> receivedFriendRequests) {
-        this.receivedFriendRequests = receivedFriendRequests;
+    public Set<Friendship> getReceivedFriendRequests() {
+        return receivedFriendships.stream().filter(f -> f.getStatus() == FriendshipStatus.PENDING).collect(Collectors.toSet());
+    }
+
+    public Set<Friendship> getSentFriendRequests() {
+        return sentFriendships.stream().filter(f -> f.getStatus() == FriendshipStatus.PENDING).collect(Collectors.toSet());
+    }
+
+    //    public Set<Friendship> getAcceptedReceivedFriendships() {
+//        return receivedFriendships.stream().filter(f -> f.getStatus() == FriendshipStatus.ACCEPTED).collect(Collectors.toSet());
+//    }
+
+
+
+
+
 }
-
-
-    }

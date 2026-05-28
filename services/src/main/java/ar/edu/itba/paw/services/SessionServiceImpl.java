@@ -3,15 +3,14 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.*;
 
 import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.UserAlreadyInSessionException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import ar.edu.itba.paw.models.*;
-import ar.edu.itba.paw.models.session.Session;
-import ar.edu.itba.paw.models.session.SessionDetails;
-import ar.edu.itba.paw.models.session.SessionStats;
-import ar.edu.itba.paw.models.session.UserWithSessionStats;
+import ar.edu.itba.paw.models.session.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
+import org.hibernate.mapping.Join;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,16 +28,18 @@ public class SessionServiceImpl implements SessionService {
     private final UserDao userDao;
     private final UserService userService;
     private final MailService mailService;
+    private final RequestsService requestsService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
     public SessionServiceImpl(final SessionDao sessionDao, @Lazy final UserService userService, final UserDao userDao,
-                              final MailService mailService) {
+                              final MailService mailService, @Lazy final RequestsService requestsService) {
         this.sessionDao = sessionDao;
         this.userDao = userDao;
         this.userService = userService;
         this.mailService = mailService;
+        this.requestsService = requestsService;
 
     }
 
@@ -49,22 +50,27 @@ public class SessionServiceImpl implements SessionService {
         User u = userService.findUserByUsername(email);
 
         // 2) Delego al joinSession existente
-        return joinSession(u.getuId(), sessionId);
+        return joinSession(u.getuId(), sessionId) != null;
     }
 
     @Override
     @Transactional
     public Session createSession(UUID creatorId, String description, String location, Sports sport, Integer maxPlayers,
                                  String groupName, boolean isPrivate) {
-        return sessionDao
+
+        Session createdSession = sessionDao
                 .create(creatorId, description, location, sport, maxPlayers, groupName, isPrivate)
                 .orElseThrow();
+
+        joinSession(creatorId, createdSession.getsId());
+
+        return createdSession;
     }
 
     @Override
     @Transactional(readOnly = true)
     public Session findSessionById(long id) {
-        return findByIdOptional(id).orElseThrow(() -> new SessionNotFoundException("Session not found"));
+        return findByIdOptional(id).orElseThrow(SessionNotFoundException::new);
     }
 
     @Override
@@ -77,7 +83,7 @@ public class SessionServiceImpl implements SessionService {
     @Transactional(readOnly = true)
     public SessionDetails findSessionDetailsById(long id) {
         return sessionDao.findSessionDetailsById(id)
-                .orElseThrow(() -> new SessionNotFoundException("Session not found"));
+                .orElseThrow(SessionNotFoundException::new);
     }
 
     private void sendMailToCreator(long sessionId, User creator, User newMember, Session session) {
@@ -95,31 +101,34 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional
-    public boolean joinSession(UUID userId, long sessionId) {
+    public Participation joinSession(UUID userId, long sessionId) {
 
         LOGGER.info("Joining session {} with user {}", sessionId, userId);
         if (isUserJoinedInSession(userId, sessionId)) {
-            return false;
+            throw new UserAlreadyInSessionException("User is already in the session");
         }
 
-        // 2) Compruebo el máximo de jugadores
         Session session = sessionDao.findSessionById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
-
-        int currentCount = sessionDao.countParticipants(sessionId);
-        if (currentCount >= session.getMaxPlayers()) {
-            LOGGER.warn("Session {} is full", sessionId);
-            throw new SessionFullException("The Session Is Full");
-        }
+                .orElseThrow(SessionNotFoundException::new);
 
         User sessionCreator = sessionDao.getSessionCreator(sessionId)
                 .orElseThrow(() -> new UserNotFoundException("Creator not found"));
+
         User newMember = userDao.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found"));
 
-        if (!Objects.equals(sessionCreator.getMail(), newMember.getMail())) {
-            sendMailToCreator(sessionId, sessionCreator, newMember, session);
+        Participation participation = sessionDao.joinSession(userId, sessionId);
+
+        if(participation != null) {
+            LOGGER.info("User {} successfully joined session {}", userId, sessionId);
+            if (!Objects.equals(sessionCreator.getMail(), newMember.getMail())) {
+                sendMailToCreator(sessionId, sessionCreator, newMember, session);
+            }
+            return participation;
+        } else {
+            LOGGER.error("Failed to join session {} with user {}", sessionId, userId);
+            //TODO: Hacer una excepción personalizada para este caso, porque no sé en qué casos puede fallar el joinSession y sería bueno tener un mensaje más específico que "Failed to join session"
+            throw new SessionNotFoundException();
         }
-        return sessionDao.joinSession(userId, sessionId);
     }
 
     @Override
@@ -127,7 +136,6 @@ public class SessionServiceImpl implements SessionService {
     public boolean isUserJoinedInSession(UUID userId, long sessionId) {
         return sessionDao.isUserJoinedInSession(userId, sessionId);
     }
-
 
     @Override
     @Transactional(readOnly = true)
@@ -142,16 +150,23 @@ public class SessionServiceImpl implements SessionService {
     }
 
     @Override
+    @Transactional
+    public List<Participation> getSessionParticipations(long sessionId, String status) {
+        return sessionDao.getSessionParticipations(sessionId, status);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public int countParticipants(long sessionId) {
         return sessionDao.countParticipants(sessionId);
     }
 
+    //Todo: Antes tiraba userNotFoundException pero con mensaje Session not found. Ver si queda mejor así
     @Override
     @Transactional(readOnly = true)
     public User getSessionCreator(long sessionId) {
         return sessionDao.getSessionCreator(sessionId)
-                .orElseThrow(() -> new UserNotFoundException("Session not found"));
+                .orElseThrow(SessionNotFoundException::new);
     }
 
     @Override
@@ -159,7 +174,7 @@ public class SessionServiceImpl implements SessionService {
     public Sports getSessionSport(long sessionId) {
         Sports sport = sessionDao.getSessionSport(sessionId);
         if (sport == null) {
-            throw new SessionNotFoundException("Session not found");
+            throw new SessionNotFoundException();
         }
         return sport;
     }
@@ -169,7 +184,7 @@ public class SessionServiceImpl implements SessionService {
     public int getSessionMaxPlayers(long sessionId) {
         Integer i = sessionDao.getSessionMaxPlayers(sessionId);
         if (i == null) {
-            throw new SessionNotFoundException("Session not found");
+            throw new SessionNotFoundException();
         }
         return i;
     }
@@ -207,14 +222,15 @@ public class SessionServiceImpl implements SessionService {
     }
 
     public PaginatedResult<Session> getFilteredSessionsWithPage(String location, String groupName, String startDate, String endDate,
-                                                                UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport, int page,
+                                                                UUID loggedUserId, UUID joinedBy, UUID ownedBy, boolean isPrivate, UUID friendsOf, Sports sport, int page,
                                                                 int pageSize) {
         if (loggedUserId == null) {
-            joinedGroup = false;
-            myGroup = false;
+            joinedBy = null;
+            ownedBy = null;
+            friendsOf = null;
         }
-        return sessionDao.getFilteredSessionsWithPage(location, groupName, startDate, endDate, loggedUserId, joinedGroup,
-                myGroup, isPrivate, withFriends, sport, page, pageSize);
+        return sessionDao.getFilteredSessionsWithPage(location, groupName, startDate, endDate, loggedUserId, joinedBy,
+                ownedBy, isPrivate, friendsOf, sport, page, pageSize);
     }
 
     @Override
@@ -259,6 +275,11 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional
     public void deleteSession(long sessionId) {
+
+        //TODO: No sé si esta búsqueda hace falta o mejor chequear esto en el DAO antes de eliminar, para evitar hacer una query extra
+        //Pero sino está tirando un 500 si no encuentra la sesión, y me parece que es mejor tirar un 404
+        Session session = findSessionById(sessionId);
+
         LOGGER.info("SESSION BEING DELETED WITH ID {}", sessionId);
         sessionDao.deleteSession(sessionId);
     }
@@ -267,7 +288,7 @@ public class SessionServiceImpl implements SessionService {
         String kickedMember = userDao.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException("USER NOT FOUND")).getMail();
         Session session = sessionDao.findSessionById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
+                .orElseThrow(SessionNotFoundException::new);
         String groupName = session.getGroupName();
         String groupCreator = sessionDao.getSessionCreator(sessionId)
                 .orElseThrow(() -> new UserNotFoundException("CREATOR NOT FOUND")).getMail();
@@ -292,11 +313,44 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional
-    public void updateSession(long sessionId, String description, String location, int maxPlayers, String groupName) {
-        if (findByIdOptional(sessionId).isEmpty()) {
-            throw new SessionNotFoundException("SESSION NOT FOUND");
+    public void removeParticipant(UUID actorId, UUID targetUserId, long sessionId) {
+        LOGGER.info("Attempting to remove user {} from session {} by actor {}", targetUserId, sessionId, actorId);
+
+        if (!isUserJoinedInSession(targetUserId, sessionId)) {
+            throw new UserNotFoundException("User is not a participant of the session");
         }
-        sessionDao.updateSession(sessionId, description, location, maxPlayers, groupName);
+
+        if (targetUserId.equals(getSessionCreator(sessionId).getuId())){
+            //TODO: Hacer custom o ver este caso. MEjor manera que hacer todos los ifs? ATAJARLA
+            throw new IllegalArgumentException("Cannot remove the session creator from the session");
+        }
+
+        boolean success = sessionDao.deleteUserFromSession(targetUserId, sessionId);
+
+        if (!success) {
+            LOGGER.error("Failed to remove user {} from session {}", targetUserId, sessionId);
+            throw new SessionNotFoundException();
+        }
+
+        if (!actorId.equals(targetUserId)) {
+            LOGGER.info("User {} was kicked from session {} by {}", targetUserId, sessionId, actorId);
+            sendMailToKickedMember(targetUserId, sessionId);
+        } else {
+            LOGGER.info("User {} voluntarily exited session {}", targetUserId, sessionId);
+        }
+    }
+
+    @Override
+    @Transactional
+    public Session updateSession(long sessionId, String description, String location, Integer maxPlayers, String groupName) {
+        Session sessionOptional = findSessionById(sessionId);
+        if (maxPlayers != null) {
+            if (maxPlayers < sessionOptional.getCurrentPlayers()) {
+                //TODO: Hacer custom exception
+                throw new IllegalArgumentException("Max players cannot be less than current players");
+            }
+        }
+        return sessionDao.updateSession(sessionId, description, location, maxPlayers, groupName);
     }
 
     @Override
@@ -310,7 +364,7 @@ public class SessionServiceImpl implements SessionService {
     @Transactional(readOnly = true)
     public Integer getNumberOfMatchesPlayedLastMonth(long sessionId) {
         Session s = sessionDao.findSessionById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND"));
+                .orElseThrow(SessionNotFoundException::new);
         return (int) s.getEvents().stream()
                 .filter(event -> event.getScheduledAt().isAfter(LocalDateTime.now().minusMonths(1)))
                 .count();

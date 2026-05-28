@@ -2,6 +2,7 @@ package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.event.*;
+import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.session.SessionFootballStats;
 
 import java.time.LocalDateTime;
@@ -12,8 +13,20 @@ import java.util.UUID;
 
 public interface EventsService {
 
+
+    PaginatedResult<EventsWithScore> getFilteredEventsWithPage(UUID eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize);
+
+
+
+
+
+
+
+
+
     List<Events> findEventsBySessionId(long sessionId, int page, int pageSize);
 
+    Session findSessionByEventId(long eventId);
 
     EventScore getEventScore(long eventId, long sessionId);
 
@@ -44,7 +57,11 @@ public interface EventsService {
     void addUserListToEvent(long eventId,List<UUID> uIds, long sessionId);
 
 
+
+
     void addUserToEvent(long eventId, long sessionId, UUID uId);
+
+    void addUserToEvent(long eventId, UUID uId);
 
     void saveTeams(long eventId,long sessionId, Map<Integer,List<UUID>> teams);
 
@@ -52,7 +69,10 @@ public interface EventsService {
 
     List<UserWithEventStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId);
 
-    List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId,long sessionId);
+
+    List<UserWithEventStats<? extends EventStat>> getEventStatsWithUser(long eventId);
+
+    List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId, long sessionId);
 
     <T extends EventStat> List<UserWithEventStats<T>> getSportEventStatsWithUser(long eventId, long sessionId, Sports sports);
 

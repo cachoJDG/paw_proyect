@@ -215,14 +215,18 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
-        public void sendPasswordResetEmail(String to, UUID requestId, Locale locale) {
+        public void sendPasswordResetEmail(String to,UUID userId, UUID requestId, Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("email", to);
+                        context.setVariable("userId", userId);
                         context.setVariable("requestId", requestId);
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
 
+
+                        //TODO i have added the userId to the email button url
+                        //so check that it still works
                         final String htmlContent = templateEngine.process("password-reset-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
                         final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
