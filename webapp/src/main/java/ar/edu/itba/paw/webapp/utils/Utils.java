@@ -45,7 +45,6 @@ public final class Utils {
         }
     }
 
-    /// TODO ya mismo tengo que entender que hace esto. lo hizo gpt y si no entiendo lo que hace no lo
     /// pienso usar
     public static void loginAfterVerifyMail(User user, PawUserDetailsService userDetailsService, AuthenticationManager authManager){
         // 1) Grab the current request & session

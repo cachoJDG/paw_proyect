@@ -98,7 +98,7 @@ http://java.sun.com/xml/ns/j2ee/web-app_2_4.xsd">
       <param-value>
         ar.edu.itba.paw.webapp.controller,
         ar.edu.itba.paw.webapp.config,
-        ar.edu.itba.paw.webapp.mappers
+        ar.edu.itba.paw.webapp.mappers,
         org.glassfish.jersey.jackson
       </param-value>
     </init-param>
@@ -108,5 +108,45 @@ http://java.sun.com/xml/ns/j2ee/web-app_2_4.xsd">
     <filter-name>jersey</filter-name>
     <url-pattern>/api/*</url-pattern>
   </filter-mapping>
+
+  <servlet>
+    <servlet-name>spa-forward</servlet-name>
+    <servlet-class>ar.edu.itba.paw.webapp.servlet.SpaForwardServlet</servlet-class>
+  </servlet>
+
+  <servlet-mapping>
+    <servlet-name>default</servlet-name>
+    <url-pattern>/index.html</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>default</servlet-name>
+    <url-pattern>/assets/*</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>default</servlet-name>
+    <url-pattern>/css/*</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>default</servlet-name>
+    <url-pattern>/js/*</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>default</servlet-name>
+    <url-pattern>/images/*</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>default</servlet-name>
+    <url-pattern>/vite.svg</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>spa-forward</servlet-name>
+    <url-pattern>/</url-pattern>
+  </servlet-mapping>
 
 </web-app>
