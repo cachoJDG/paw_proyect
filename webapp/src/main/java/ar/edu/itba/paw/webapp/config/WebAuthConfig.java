@@ -119,11 +119,10 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers("/session/{id}/events/**")
                 .access("@accessHelper.canAccessSession(#id)")
 
-
                 .antMatchers("/session/create", "/session/join/**", "/session/*/stats/**").authenticated()
                 .antMatchers("/session/", "/session").permitAll()
                 .antMatchers("/session/{id:[\\d+]}").permitAll()
-                .antMatchers("/").permitAll()
+
 
                 //REST API:
                 .antMatchers(HttpMethod.GET, "/api/sessions").permitAll()
@@ -137,11 +136,13 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.DELETE, "/api/sessions/{id}/participants/{userId}").authenticated()
                 .antMatchers(HttpMethod.PATCH, "/api/sessions/{id}/participants/{userId}").authenticated()
                 .antMatchers(HttpMethod.GET, "/api/sessions/{id}/participants").authenticated()
-                        .antMatchers(HttpMethod.GET, "api/users/friend-requests").authenticated()
-                        .antMatchers(HttpMethod.POST, "/api/users/friend-requests").authenticated()
-                        .antMatchers(HttpMethod.PATCH, "/api/users/friend-requests/{requestId}").authenticated()
-                        .antMatchers(HttpMethod.DELETE, "/api/users/friend-requests/{requestId}").authenticated()
+                .antMatchers(HttpMethod.GET, "/api/users/friend-requests").authenticated()
+                .antMatchers(HttpMethod.POST, "/api/users/friend-requests").authenticated()
+                .antMatchers(HttpMethod.PATCH, "/api/users/friend-requests/{requestId}").authenticated()
+                .antMatchers(HttpMethod.DELETE, "/api/users/friend-requests/{requestId}").authenticated()
                 .antMatchers("/api/ping").authenticated() //TODO quitar esto despues de probar
+                .antMatchers("/api/**").authenticated()
+                .antMatchers(HttpMethod.GET, "/**").permitAll()
                 .antMatchers("/**").authenticated()
                 .and().headers().cacheControl().disable()
                 .and()
@@ -155,7 +156,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     @Override
     public void configure(final WebSecurity web) throws Exception {
         web.ignoring()
-                .antMatchers("/css/**", "/js/**", "/images/**", "/favicon.ico", "/error/**");
+                .antMatchers("/index.html", "/css/**", "/js/**", "/images/**", "/assets/**", "/favicon.ico", "/vite.svg", "/error/**");
     }
 
     @Bean
