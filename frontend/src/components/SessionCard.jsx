@@ -1,8 +1,12 @@
+import { Link, useLocation } from "react-router-dom";
+
 function formatPrivacy(isPrivate) {
   return isPrivate ? "Privada" : "Publica";
 }
 
 function SessionCard({ session }) {
+  const location = useLocation();
+
   return (
     <article className="session-card">
       <div className="session-card__header">
@@ -32,6 +36,16 @@ function SessionCard({ session }) {
           <span className="stat__label">ID</span>
           <span className="stat__value">#{session.id}</span>
         </div>
+      </div>
+
+      <div className="actions">
+        <Link
+          className="button-secondary button-link"
+          to={`/sessions/${session.id}`}
+          state={{ from: `${location.pathname}${location.search}` }}
+        >
+          Ver detalle
+        </Link>
       </div>
     </article>
   );

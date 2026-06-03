@@ -2,6 +2,7 @@ import { Navigate, createBrowserRouter } from "react-router-dom";
 import AppShell from "./components/AppShell";
 import ProtectedRoute from "./components/ProtectedRoute";
 import LoginPage from "./pages/LoginPage";
+import SessionDetailPage from "./pages/SessionDetailPage";
 import SessionsPage from "./pages/SessionsPage";
 
 export const router = createBrowserRouter(
@@ -22,6 +23,14 @@ export const router = createBrowserRouter(
           element: (
             <ProtectedRoute>
               <SessionsPage />
+            </ProtectedRoute>
+          ),
+        },
+        {
+          path: "/sessions/:sessionId",
+          element: (
+            <ProtectedRoute>
+              <SessionDetailPage />
             </ProtectedRoute>
           ),
         },

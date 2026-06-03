@@ -29,6 +29,10 @@ a {
   text-decoration: none;
 }
 
+a:hover {
+  text-decoration: none;
+}
+
 button,
 input {
   font: inherit;
@@ -230,6 +234,12 @@ select:focus {
   padding: 0.85rem 1.2rem;
 }
 
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .inline-meta {
   display: flex;
   flex-wrap: wrap;
@@ -277,6 +287,121 @@ select:focus {
 .session-card__description {
   margin: 0;
   color: #292524;
+}
+
+.detail-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.detail-hero__main {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.detail-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  letter-spacing: -0.03em;
+}
+
+.detail-description {
+  margin: 0;
+  color: #44403c;
+}
+
+.detail-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1rem;
+}
+
+.detail-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.api-links-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.participants-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.participant-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #ece7e2;
+  border-radius: 18px;
+  background: #fcfcfb;
+  flex-wrap: wrap;
+}
+
+.participant-card__main {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.participant-card__title {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.participant-card__subtitle {
+  margin: 0;
+  color: #78716c;
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+
+.api-link-row {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #ece7e2;
+  border-radius: 16px;
+  background: #fcfcfb;
+}
+
+.api-link-row__label {
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #78716c;
+}
+
+.api-link-row__value {
+  color: #292524;
+  overflow-wrap: anywhere;
+}
+
+.page__eyebrow {
+  margin-bottom: 0.6rem;
+}
+
+.back-link {
+  color: #57534e;
+  font-size: 0.92rem;
+}
+
+.back-link:hover {
+  color: #111827;
 }
 
 .session-card__meta {
@@ -395,5 +520,9 @@ select:focus {
 
   .page__title {
     font-size: 1.7rem;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
   }
 }

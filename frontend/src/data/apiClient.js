@@ -2,7 +2,7 @@ import axios from "axios";
 import { getStoredAccessToken, saveJwtTokensFromHeaders } from "./authStorage";
 
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE ?? "http://localhost:8080",
+  baseURL: import.meta.env.VITE_API_BASE ?? "http://localhost:8080/paw-2025a-07",
   withCredentials: true,
 });
 
