@@ -66,6 +66,20 @@ input:focus {
   outline-offset: 1px;
 }
 
+select {
+  width: 100%;
+  border: 1px solid #d6d3d1;
+  border-radius: 14px;
+  padding: 0.85rem 0.95rem;
+  background: #ffffff;
+  color: #111827;
+}
+
+select:focus {
+  outline: 2px solid #d6d3d1;
+  outline-offset: 1px;
+}
+
 #root {
   min-height: 100vh;
 }
@@ -307,6 +321,44 @@ input:focus {
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
+}
+
+.toolbar--start {
+  justify-content: flex-start;
+  margin-bottom: 1rem;
+}
+
+.section-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.filters-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  align-items: end;
+}
+
+.filters-form__actions {
+  align-self: end;
+}
+
+.checkbox-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 52px;
+  color: #44403c;
+}
+
+.checkbox-field input {
+  width: auto;
+  margin: 0;
+}
+
+.select-input {
+  appearance: none;
 }
 
 .pager {

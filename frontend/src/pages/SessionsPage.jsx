@@ -1,8 +1,18 @@
 import { useCallback } from "react";
+import SessionsFilters from "../components/SessionsFilters";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import SessionCard from "../components/SessionCard";
 import { useAuth } from "../hooks/useAuth";
 import { useSessionsPage } from "../hooks/useSessionsPage";
+
+function buildFiltersFromSearchParams(searchParams) {
+  return {
+    groupName: searchParams.get("groupName") ?? "",
+    location: searchParams.get("location") ?? "",
+    sport: searchParams.get("sport") ?? "",
+    isPrivate: searchParams.get("isPrivate") === "true",
+  };
+}
 
 function getPageFromSearchParams(searchParams) {
   const rawPage = Number(searchParams.get("page"));
@@ -25,6 +35,7 @@ function SessionsPage() {
   const { logout } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const page = getPageFromSearchParams(searchParams);
+  const filters = buildFiltersFromSearchParams(searchParams);
 
   const handleUnauthorized = useCallback(() => {
     logout();
@@ -38,17 +49,68 @@ function SessionsPage() {
 
   const { status, items, links, totalCount, error } = useSessionsPage({
     page,
+    filters,
     onUnauthorized: handleUnauthorized,
   });
 
+  function updateSearchParams(nextValues) {
+    const nextSearchParams = new URLSearchParams();
+
+    if (nextValues.page > 1) {
+      nextSearchParams.set("page", String(nextValues.page));
+    }
+
+    if (nextValues.groupName) {
+      nextSearchParams.set("groupName", nextValues.groupName);
+    }
+
+    if (nextValues.location) {
+      nextSearchParams.set("location", nextValues.location);
+    }
+
+    if (nextValues.sport) {
+      nextSearchParams.set("sport", nextValues.sport);
+    }
+
+    if (nextValues.isPrivate) {
+      nextSearchParams.set("isPrivate", "true");
+    }
+
+    setSearchParams(nextSearchParams);
+  }
+
   function goToPage(nextPage) {
     if (!nextPage || nextPage === page) return;
-    setSearchParams({ page: String(nextPage) });
+    updateSearchParams({ ...filters, page: nextPage });
   }
 
   function goToLink(rel) {
     goToPage(getPageFromLink(links[rel]));
   }
+
+  function handleApplyFilters(nextFilters) {
+    updateSearchParams({
+      page: 1,
+      groupName: nextFilters.groupName.trim(),
+      location: nextFilters.location.trim(),
+      sport: nextFilters.sport,
+      isPrivate: nextFilters.isPrivate,
+    });
+  }
+
+  function handleResetFilters() {
+    updateSearchParams({
+      page: 1,
+      groupName: "",
+      location: "",
+      sport: "",
+      isPrivate: false,
+    });
+  }
+
+  const hasActiveFilters = Boolean(
+    filters.groupName || filters.location || filters.sport || filters.isPrivate,
+  );
 
   return (
     <section className="page">
@@ -56,7 +118,7 @@ function SessionsPage() {
         <div>
           <h1 className="page__title">Sesiones</h1>
           <p className="page__description">
-            Primera pantalla de la SPA consumiendo `GET /api/sessions` con paginacion real.
+            Primera pantalla de la SPA consumiendo `GET /api/sessions` con paginacion y filtros reales.
           </p>
         </div>
 
@@ -73,9 +135,26 @@ function SessionsPage() {
             <span className="tag">Pagina {page}</span>
             {totalCount !== null ? <span className="tag">Total {totalCount}</span> : null}
             <span className="tag">Endpoint /api/sessions</span>
+            {hasActiveFilters ? <span className="tag">Filtros activos</span> : null}
           </div>
           <p className="helper-text">Base preparada para sumar mas modulos y rutas.</p>
         </div>
+      </div>
+
+      <div className="panel panel--padded">
+        <div className="toolbar toolbar--start">
+          <div>
+            <h2 className="section-title">Filtros</h2>
+            <p className="helper-text">La URL guarda el estado para compartir o recargar esta vista.</p>
+          </div>
+        </div>
+
+        <SessionsFilters
+          initialValues={filters}
+          onApply={handleApplyFilters}
+          onReset={handleResetFilters}
+          isLoading={status === "loading"}
+        />
       </div>
 
       <div className="panel panel--padded">

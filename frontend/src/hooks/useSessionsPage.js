@@ -9,8 +9,9 @@ const initialState = {
   error: "",
 };
 
-export function useSessionsPage({ page, onUnauthorized }) {
+export function useSessionsPage({ page, filters, onUnauthorized }) {
   const [state, setState] = useState(initialState);
+  const { groupName, location, sport, isPrivate } = filters;
 
   useEffect(() => {
     const abortController = new AbortController();
@@ -25,6 +26,7 @@ export function useSessionsPage({ page, onUnauthorized }) {
       try {
         const response = await fetchSessionsPage({
           page,
+          filters: { groupName, location, sport, isPrivate },
           signal: abortController.signal,
         });
 
@@ -83,7 +85,7 @@ export function useSessionsPage({ page, onUnauthorized }) {
     return () => {
       abortController.abort();
     };
-  }, [onUnauthorized, page]);
+  }, [groupName, isPrivate, location, onUnauthorized, page, sport]);
 
   return state;
 }

@@ -19,18 +19,6 @@ export async function authenticateWithBasicCredentials({ email, password }) {
 
   const accessToken = saveJwtTokensFromHeaders(response.headers) ?? getStoredAccessToken();
 
-  if (import.meta.env.DEV) {
-    const headerDump = typeof response.headers?.toJSON === "function"
-      ? response.headers.toJSON()
-      : response.headers;
-
-    console.info("[auth] login attempt", {
-      status: response.status,
-      hasAccessToken: Boolean(accessToken),
-      headers: headerDump,
-    });
-  }
-
   return {
     status: response.status,
     accessToken,

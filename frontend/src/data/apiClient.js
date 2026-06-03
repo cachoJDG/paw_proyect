@@ -17,38 +17,11 @@ apiClient.interceptors.request.use((config) => {
     };
   }
 
-  if (import.meta.env.DEV) {
-    const authorizationHeader =
-      nextConfig.headers?.Authorization ?? nextConfig.headers?.authorization ?? null;
-
-    console.info("[api] request", {
-      url: nextConfig.url,
-      method: nextConfig.method,
-      authorizationType: typeof authorizationHeader === "string"
-        ? authorizationHeader.split(" ")[0]
-        : null,
-      hasAuthorization: Boolean(authorizationHeader),
-    });
-  }
-
   return nextConfig;
 });
 
 apiClient.interceptors.response.use((response) => {
-  const savedAccessToken = saveJwtTokensFromHeaders(response.headers);
-
-  if (import.meta.env.DEV) {
-    const headerKeys = typeof response.headers?.toJSON === "function"
-      ? Object.keys(response.headers.toJSON())
-      : Object.keys(response.headers ?? {});
-
-    console.info("[api] response", {
-      url: response.config?.url,
-      status: response.status,
-      headerKeys,
-      savedAccessToken: Boolean(savedAccessToken),
-    });
-  }
+  saveJwtTokensFromHeaders(response.headers);
 
   return response;
 });
