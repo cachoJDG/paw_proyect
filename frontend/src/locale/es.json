@@ -134,6 +134,7 @@
   "errors.sessions.requestFailed": "La API devolvio HTTP {{status}} al pedir sesiones.",
   "errors.sessions.network": "No se pudo conectar con el backend.",
   "errors.sessionDetail.notFound": "La sesion que buscaste no existe o ya no esta disponible.",
+  "errors.sessionDetail.forbidden": "No tenes acceso a esta sesion privada todavia.",
   "errors.sessionDetail.requestFailed": "La API devolvio HTTP {{status}} al pedir el detalle.",
   "errors.sessionDetail.network": "No se pudo conectar con el backend.",
   "errors.sessionJoin.requestFailed": "La API devolvio HTTP {{status}} al unirte a la sesion.",

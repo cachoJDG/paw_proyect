@@ -1,5 +1,5 @@
 // Session detail page with summary and participants.
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { PARTICIPATION_STATUS } from "../constants/domain";
@@ -119,6 +119,15 @@ function SessionDetailPage() {
     ? resolveJoinState({ sessionId, item, participantsState })
     : null;
 
+  useEffect(() => {
+    if (status === "forbidden") {
+      navigate(APP_ROUTES.sessions, {
+        replace: true,
+        state: { accessDenied: true },
+      });
+    }
+  }, [navigate, status]);
+
   async function handleUpdateSession(payload) {
     try {
       await updateSessionMutation.mutateAsync({ sessionId, payload });
@@ -209,6 +218,8 @@ function SessionDetailPage() {
       {status === "error" ? <div className="status-panel status-panel--error">{t(error.key, error.values)}</div> : null}
 
       {status === "not_found" ? <div className="status-panel">{t(error.key, error.values)}</div> : null}
+
+      {status === "forbidden" ? <div className="status-panel">{t(error.key, error.values)}</div> : null}
 
       {status === "success" && item ? (
         <>

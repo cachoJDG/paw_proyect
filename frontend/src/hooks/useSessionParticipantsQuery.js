@@ -3,9 +3,11 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PARTICIPATION_STATUS } from "../constants/domain";
 import {
+  buildAppError,
   buildNetworkError,
   buildRequestError,
   buildUnauthorizedError,
+  isForbiddenStatus,
   isNoContentStatus,
   isUnauthorizedStatus,
 } from "../data/apiErrors";
@@ -71,6 +73,14 @@ export function useSessionParticipantsQuery({
       ...initialState,
       status: "unauthorized",
       error: buildUnauthorizedError(),
+    };
+  }
+
+  if (isForbiddenStatus(responseStatus)) {
+    return {
+      ...initialState,
+      status: "forbidden",
+      error: buildAppError(requestErrorKey),
     };
   }
 

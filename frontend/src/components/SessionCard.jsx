@@ -2,6 +2,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { APP_ROUTES } from "../constants/routes";
+import SessionJoinButton from "./SessionJoinButton";
 
 function formatPrivacy(isPrivate, t) {
   return isPrivate ? t("session.visibility.private") : t("session.visibility.public");
@@ -43,6 +44,7 @@ function SessionCard({ session }) {
       </div>
 
       <div className="actions">
+        <SessionJoinButton sessionId={session.id} isPrivate={session.private} />
         <Link
           className="button-secondary button-link"
           to={APP_ROUTES.sessionDetail(session.id)}

@@ -2,9 +2,11 @@
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
+  buildAppError,
   buildNetworkError,
   buildRequestError,
   buildUnauthorizedError,
+  isForbiddenStatus,
   isNotFoundStatus,
   isUnauthorizedStatus,
 } from "../data/apiErrors";
@@ -54,6 +56,14 @@ export function useSessionDetailQuery({ sessionId, onUnauthorized }) {
       ...initialState,
       status: "unauthorized",
       error: buildUnauthorizedError(),
+    };
+  }
+
+  if (isForbiddenStatus(responseStatus)) {
+    return {
+      ...initialState,
+      status: "forbidden",
+      error: buildAppError("errors.sessionDetail.forbidden"),
     };
   }
 

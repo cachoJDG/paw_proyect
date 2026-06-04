@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import CreateSessionPanel from "../components/CreateSessionPanel";
 import SessionsFilters from "../components/SessionsFilters";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { APP_ROUTES } from "../constants/routes";
 import SessionCard from "../components/SessionCard";
 import { useCreateSessionMutation } from "../hooks/useCreateSessionMutation";
@@ -37,6 +37,7 @@ function getPageFromLink(url) {
 
 function SessionsPage() {
   const { t } = useTranslation();
+  const location = useLocation();
   const navigate = useNavigate();
   const { logout } = useAuth();
   const createSessionMutation = useCreateSessionMutation();
@@ -140,6 +141,10 @@ function SessionsPage() {
       </div>
 
       <div className="panel panel--padded">
+        {location.state?.accessDenied ? (
+          <div className="status-panel status-panel--error">{t("errors.sessionDetail.forbidden")}</div>
+        ) : null}
+
         <div className="toolbar">
           <div className="inline-meta">
             <span className="tag">{t("sessions.meta.page", { page })}</span>

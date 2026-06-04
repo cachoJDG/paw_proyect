@@ -5,7 +5,11 @@ export function buildAppError(key, values) {
 }
 
 export function isUnauthorizedStatus(status) {
-  return status === 401 || status === 403;
+  return status === 401;
+}
+
+export function isForbiddenStatus(status) {
+  return status === 403;
 }
 
 export function isNoContentStatus(status) {
