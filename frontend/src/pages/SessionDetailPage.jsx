@@ -1,7 +1,10 @@
 // Session detail page with summary and participants.
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { PARTICIPATION_STATUS } from "../constants/domain";
+import { getStoredUserEmail, getStoredUserId } from "../data/authStorage";
+import { getStoredJoinState, saveJoinState } from "../data/sessionJoinState";
 import ParticipantsList from "../components/ParticipantsList";
 import UpdateSessionPanel from "../components/UpdateSessionPanel";
 import { APP_ROUTES } from "../constants/routes";
@@ -28,8 +31,49 @@ function buildCreatorLabel(creator) {
   }
 }
 
+function extractCreatorId(creator) {
+  if (!creator) return null;
+
+  try {
+    const pathname = new URL(creator).pathname;
+    const parts = pathname.split("/").filter(Boolean);
+    return parts.at(-1) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function getJoinButtonLabel(isPrivate, t) {
   return isPrivate ? t("sessionJoin.requestAction") : t("sessionJoin.joinAction");
+}
+
+function resolveJoinState({ sessionId, item, participantsState }) {
+  const currentUserEmail = getStoredUserEmail();
+  const storedJoinState = getStoredJoinState(sessionId);
+
+  if (currentUserEmail && participantsState.status === "success") {
+    const isAcceptedParticipant = participantsState.items.some(
+      (participant) => participant.email === currentUserEmail,
+    );
+
+    if (isAcceptedParticipant) {
+      return PARTICIPATION_STATUS.accepted;
+    }
+  }
+
+  if (storedJoinState === PARTICIPATION_STATUS.pending) {
+    return PARTICIPATION_STATUS.pending;
+  }
+
+  if (storedJoinState === PARTICIPATION_STATUS.accepted) {
+    return PARTICIPATION_STATUS.accepted;
+  }
+
+  if (item.currentPlayers >= item.maxPlayers) {
+    return null;
+  }
+
+  return null;
 }
 
 function SessionDetailPage() {
@@ -38,7 +82,6 @@ function SessionDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { logout } = useAuth();
-  const [joinFeedback, setJoinFeedback] = useState(null);
   const joinSessionMutation = useJoinSessionMutation();
   const deleteSessionMutation = useDeleteSessionMutation();
   const updateSessionMutation = useUpdateSessionMutation();
@@ -54,7 +97,16 @@ function SessionDetailPage() {
     sessionId,
     onUnauthorized: handleUnauthorized,
   });
-  const participantsState = useSessionParticipantsQuery({ sessionId });
+  const participantsState = useSessionParticipantsQuery({
+    sessionId,
+    onUnauthorized: handleUnauthorized,
+  });
+  const joinFeedback = status === "success" && item
+    ? resolveJoinState({ sessionId, item, participantsState })
+    : null;
+  const isSessionOwner = status === "success" && item
+    ? extractCreatorId(item.creator) === getStoredUserId()
+    : false;
 
   async function handleUpdateSession(payload) {
     try {
@@ -87,18 +139,26 @@ function SessionDetailPage() {
   }
 
   async function handleJoinSession() {
-    setJoinFeedback(null);
-
     try {
       const participation = await joinSessionMutation.mutateAsync(sessionId);
-      setJoinFeedback(participation?.joinType ?? null);
+      if (participation?.joinType) {
+        saveJoinState(sessionId, participation.joinType);
+      }
     } catch (joinError) {
       if (joinError?.key === "errors.auth.sessionExpired") {
         handleUnauthorized();
         return;
       }
 
-      setJoinFeedback({ error: joinError?.key ? joinError : { key: "errors.sessionJoin.network" } });
+      if (joinError?.key === "errors.sessionJoin.conflict") {
+        saveJoinState(
+          sessionId,
+          item?.private ? PARTICIPATION_STATUS.pending : PARTICIPATION_STATUS.accepted,
+        );
+        return;
+      }
+
+      alert(t(joinError?.key ?? "errors.sessionJoin.network", joinError?.values));
     }
   }
 
@@ -136,44 +196,9 @@ function SessionDetailPage() {
             </div>
 
             <div className="detail-actions">
-              <button className="button-primary" type="button" onClick={handleJoinSession} disabled={joinSessionMutation.isPending || joinFeedback === "ACCEPTED" || joinFeedback === "PENDING"}>
-                {joinSessionMutation.isPending
-                  ? t("sessionJoin.loading")
-                  : joinFeedback === "ACCEPTED"
-                    ? t("sessionJoin.joined")
-                    : joinFeedback === "PENDING"
-                      ? t("sessionJoin.pending")
-                      : getJoinButtonLabel(item.private, t)}
-              </button>
-              <button className="button-secondary" type="button" onClick={handleDeleteSession} disabled={deleteSessionMutation.isPending}>
-                {deleteSessionMutation.isPending ? t("sessionDelete.loading") : t("sessionDelete.action")}
-              </button>
-              {item.links?.participants ? (
-                <a className="button-secondary button-link" href={item.links.participants} target="_blank" rel="noreferrer">
-                  {t("session.detail.apiParticipants")}
-                </a>
-              ) : null}
-              {item.links?.events ? (
-                <a className="button-secondary button-link" href={item.links.events} target="_blank" rel="noreferrer">
-                  {t("session.detail.apiEvents")}
-                </a>
-              ) : null}
+              <span className="tag">{item.currentPlayers ?? 0} / {item.maxPlayers ?? "-"}</span>
             </div>
           </div>
-
-          {joinFeedback && typeof joinFeedback === "object" && joinFeedback.error ? (
-            <div className="status-panel status-panel--error">{t(joinFeedback.error.key, joinFeedback.error.values)}</div>
-          ) : null}
-
-          {joinFeedback === "ACCEPTED" ? (
-            <div className="status-panel">{t("sessionJoin.successAccepted")}</div>
-          ) : null}
-
-          {joinFeedback === "PENDING" ? (
-            <div className="status-panel">{t("sessionJoin.successPending")}</div>
-          ) : null}
-
-          <UpdateSessionPanel key={`${item.id}-${item.description}-${item.groupName}-${item.location}-${item.maxPlayers}`} session={item} onSubmit={handleUpdateSession} />
 
           <div className="detail-grid">
             <section className="panel panel--padded">
@@ -201,17 +226,42 @@ function SessionDetailPage() {
             </section>
 
             <section className="panel panel--padded">
-              <h3 className="section-title">{t("session.detail.links")}</h3>
-              <div className="api-links-list">
-                {Object.entries(item.links ?? {}).map(([rel, href]) => (
-                  <a key={rel} className="api-link-row" href={href} target="_blank" rel="noreferrer">
-                    <span className="api-link-row__label">{rel}</span>
-                    <span className="api-link-row__value">{href}</span>
-                  </a>
-                ))}
+              <h3 className="section-title">{isSessionOwner ? t("sessionManage.title") : t("sessionAccess.title")}</h3>
+              <p className="helper-text">{isSessionOwner ? t("sessionManage.description") : t("sessionAccess.description")}</p>
+
+              <div className="detail-access-panel">
+                {!isSessionOwner ? (
+                  <>
+                    <button className="button-primary" type="button" onClick={handleJoinSession} disabled={joinSessionMutation.isPending || joinFeedback === PARTICIPATION_STATUS.accepted || joinFeedback === PARTICIPATION_STATUS.pending}>
+                      {joinSessionMutation.isPending
+                        ? t("sessionJoin.loading")
+                        : joinFeedback === PARTICIPATION_STATUS.accepted
+                          ? t("sessionJoin.joined")
+                          : joinFeedback === PARTICIPATION_STATUS.pending
+                            ? t("sessionJoin.pending")
+                            : getJoinButtonLabel(item.private, t)}
+                    </button>
+
+                    {joinFeedback === PARTICIPATION_STATUS.accepted ? (
+                      <div className="status-panel">{t("sessionJoin.successAccepted")}</div>
+                    ) : null}
+
+                    {joinFeedback === PARTICIPATION_STATUS.pending ? (
+                      <div className="status-panel">{t("sessionJoin.successPending")}</div>
+                    ) : null}
+                  </>
+                ) : (
+                  <button className="button-secondary" type="button" onClick={handleDeleteSession} disabled={deleteSessionMutation.isPending}>
+                    {deleteSessionMutation.isPending ? t("sessionDelete.loading") : t("sessionDelete.action")}
+                  </button>
+                )}
               </div>
             </section>
           </div>
+
+          {isSessionOwner ? (
+            <UpdateSessionPanel key={`${item.id}-${item.description}-${item.groupName}-${item.location}-${item.maxPlayers}`} session={item} onSubmit={handleUpdateSession} />
+          ) : null}
 
           <section className="panel panel--padded">
             <div className="toolbar toolbar--start">

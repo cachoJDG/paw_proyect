@@ -1,7 +1,14 @@
 // Loads accepted session participants with React Query.
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PARTICIPATION_STATUS } from "../constants/domain";
-import { buildNetworkError, buildRequestError, isNoContentStatus } from "../data/apiErrors";
+import {
+  buildNetworkError,
+  buildRequestError,
+  buildUnauthorizedError,
+  isNoContentStatus,
+  isUnauthorizedStatus,
+} from "../data/apiErrors";
 import { fetchSessionParticipants } from "../data/sessionsApi";
 
 const initialState = {
@@ -10,7 +17,7 @@ const initialState = {
   error: null,
 };
 
-export function useSessionParticipantsQuery({ sessionId }) {
+export function useSessionParticipantsQuery({ sessionId, onUnauthorized }) {
   const query = useQuery({
     queryKey: ["session-participants", sessionId, PARTICIPATION_STATUS.accepted],
     queryFn: ({ signal }) => fetchSessionParticipants({
@@ -21,6 +28,12 @@ export function useSessionParticipantsQuery({ sessionId }) {
   });
 
   const responseStatus = query.data?.status;
+
+  useEffect(() => {
+    if (isUnauthorizedStatus(responseStatus)) {
+      onUnauthorized?.();
+    }
+  }, [onUnauthorized, responseStatus]);
 
   if (query.isPending) {
     return {
@@ -39,6 +52,14 @@ export function useSessionParticipantsQuery({ sessionId }) {
 
   if (!query.data) {
     return initialState;
+  }
+
+  if (isUnauthorizedStatus(responseStatus)) {
+    return {
+      ...initialState,
+      status: "unauthorized",
+      error: buildUnauthorizedError(),
+    };
   }
 
   if (isNoContentStatus(responseStatus)) {
