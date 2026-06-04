@@ -90,7 +90,7 @@ export async function joinSession({ sessionId }) {
     url: API_ROUTES.sessionParticipants(sessionId),
     data: "",
     headers: {
-      [API_HEADERS.accept]: "application/json",
+      [API_HEADERS.accept]: API_ACCEPT.sessionParticipant,
     },
     validateStatus: () => true,
   });
@@ -108,7 +108,7 @@ export async function handleSessionParticipation({ sessionId, userId, status }) 
     data: { status },
     headers: {
       [API_HEADERS.contentType]: API_ACCEPT.sessionPatchRequest,
-      [API_HEADERS.accept]: "application/vnd.sportrack.sessionparticipant.v1+json",
+      [API_HEADERS.accept]: API_ACCEPT.sessionParticipant,
     },
     validateStatus: () => true,
   });
