@@ -594,6 +594,11 @@ select:focus {
   gap: 1rem;
 }
 
+.detail-update-panel {
+  display: grid;
+  gap: 1rem;
+}
+
 .create-session-form {
   display: grid;
   gap: 1rem;

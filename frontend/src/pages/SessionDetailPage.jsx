@@ -3,10 +3,12 @@ import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import ParticipantsList from "../components/ParticipantsList";
+import UpdateSessionPanel from "../components/UpdateSessionPanel";
 import { APP_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
 import { useSessionDetailQuery } from "../hooks/useSessionDetailQuery";
 import { useSessionParticipantsQuery } from "../hooks/useSessionParticipantsQuery";
+import { useUpdateSessionMutation } from "../hooks/useUpdateSessionMutation";
 
 function formatPrivacy(isPrivate, t) {
   return isPrivate ? t("session.visibility.private") : t("session.visibility.public");
@@ -30,6 +32,7 @@ function SessionDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { logout } = useAuth();
+  const updateSessionMutation = useUpdateSessionMutation();
 
   const backTo = location.state?.from ?? APP_ROUTES.sessions;
 
@@ -43,6 +46,18 @@ function SessionDetailPage() {
     onUnauthorized: handleUnauthorized,
   });
   const participantsState = useSessionParticipantsQuery({ sessionId });
+
+  async function handleUpdateSession(payload) {
+    try {
+      await updateSessionMutation.mutateAsync({ sessionId, payload });
+    } catch (updateError) {
+      if (updateError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+      }
+
+      throw updateError;
+    }
+  }
 
   return (
     <section className="page">
@@ -90,6 +105,8 @@ function SessionDetailPage() {
               ) : null}
             </div>
           </div>
+
+          <UpdateSessionPanel key={`${item.id}-${item.description}-${item.groupName}-${item.location}-${item.maxPlayers}`} session={item} onSubmit={handleUpdateSession} />
 
           <div className="detail-grid">
             <section className="panel panel--padded">
