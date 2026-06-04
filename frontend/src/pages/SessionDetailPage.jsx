@@ -1,16 +1,17 @@
 import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import ParticipantsList from "../components/ParticipantsList";
 import { useAuth } from "../hooks/useAuth";
 import { useSessionDetail } from "../hooks/useSessionDetail";
 import { useSessionParticipants } from "../hooks/useSessionParticipants";
 
-function formatPrivacy(isPrivate) {
-  return isPrivate ? "Privada" : "Publica";
+function formatPrivacy(isPrivate, t) {
+  return isPrivate ? t("session.visibility.private") : t("session.visibility.public");
 }
 
 function buildCreatorLabel(creator) {
-  if (!creator) return "No disponible";
+  if (!creator) return null;
 
   try {
     const pathname = new URL(creator).pathname;
@@ -22,6 +23,7 @@ function buildCreatorLabel(creator) {
 }
 
 function SessionDetailPage() {
+  const { t } = useTranslation();
   const { sessionId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -45,22 +47,20 @@ function SessionDetailPage() {
       <div className="page__hero">
         <div>
           <div className="page__eyebrow">
-            <Link className="back-link" to={backTo}>
-              Volver a sesiones
+              <Link className="back-link" to={backTo}>
+              {t("session.detail.back")}
             </Link>
           </div>
-          <h1 className="page__title">Detalle de sesion</h1>
-          <p className="page__description">
-            Vista preparada para crecer con participantes, eventos y acciones del modulo.
-          </p>
+          <h1 className="page__title">{t("session.detail.title")}</h1>
+          <p className="page__description">{t("session.detail.description")}</p>
         </div>
       </div>
 
-      {status === "loading" ? <div className="status-panel">Cargando detalle de la sesion...</div> : null}
+      {status === "loading" ? <div className="status-panel">{t("session.detail.loading")}</div> : null}
 
-      {status === "error" ? <div className="status-panel status-panel--error">{error}</div> : null}
+      {status === "error" ? <div className="status-panel status-panel--error">{t(error.key, error.values)}</div> : null}
 
-      {status === "not_found" ? <div className="status-panel">{error}</div> : null}
+      {status === "not_found" ? <div className="status-panel">{t(error.key, error.values)}</div> : null}
 
       {status === "success" && item ? (
         <>
@@ -68,22 +68,22 @@ function SessionDetailPage() {
             <div className="detail-hero__main">
               <div className="inline-meta">
                 <span className="tag">#{item.id}</span>
-                <span className="tag">{item.sport || "Sin deporte"}</span>
-                <span className="tag">{formatPrivacy(item.private)}</span>
+                <span className="tag">{item.sport ? t(`sports.${item.sport}`, { defaultValue: item.sport }) : t("session.card.noSport")}</span>
+                <span className="tag">{formatPrivacy(item.private, t)}</span>
               </div>
-              <h2 className="detail-title">{item.groupName || "Sesion sin nombre"}</h2>
-              <p className="detail-description">{item.description || "Sin descripcion"}</p>
+              <h2 className="detail-title">{item.groupName || t("session.card.unnamed")}</h2>
+              <p className="detail-description">{item.description || t("session.card.noDescription")}</p>
             </div>
 
             <div className="detail-actions">
               {item.links?.participants ? (
                 <a className="button-secondary button-link" href={item.links.participants} target="_blank" rel="noreferrer">
-                  Ver participantes API
+                  {t("session.detail.apiParticipants")}
                 </a>
               ) : null}
               {item.links?.events ? (
                 <a className="button-secondary button-link" href={item.links.events} target="_blank" rel="noreferrer">
-                  Ver eventos API
+                  {t("session.detail.apiEvents")}
                 </a>
               ) : null}
             </div>
@@ -91,31 +91,31 @@ function SessionDetailPage() {
 
           <div className="detail-grid">
             <section className="panel panel--padded">
-              <h3 className="section-title">Resumen</h3>
+              <h3 className="section-title">{t("session.detail.summary")}</h3>
               <div className="detail-stats-grid">
                 <div className="stat">
-                  <span className="stat__label">Ubicacion</span>
-                  <span className="stat__value">{item.location || "Sin ubicacion"}</span>
+                  <span className="stat__label">{t("session.detail.location")}</span>
+                  <span className="stat__value">{item.location || t("session.card.noLocation")}</span>
                 </div>
                 <div className="stat">
-                  <span className="stat__label">Jugadores</span>
+                  <span className="stat__label">{t("session.detail.players")}</span>
                   <span className="stat__value">
                     {item.currentPlayers ?? 0} / {item.maxPlayers ?? "-"}
                   </span>
                 </div>
                 <div className="stat">
-                  <span className="stat__label">Fecha de creacion</span>
-                  <span className="stat__value">{item.dateCreated || "No disponible"}</span>
+                  <span className="stat__label">{t("session.detail.createdAt")}</span>
+                  <span className="stat__value">{item.dateCreated || t("session.detail.notAvailable")}</span>
                 </div>
                 <div className="stat">
-                  <span className="stat__label">Creador</span>
-                  <span className="stat__value">{buildCreatorLabel(item.creator)}</span>
+                  <span className="stat__label">{t("session.detail.creator")}</span>
+                  <span className="stat__value">{buildCreatorLabel(item.creator) || t("session.detail.notAvailable")}</span>
                 </div>
               </div>
             </section>
 
             <section className="panel panel--padded">
-              <h3 className="section-title">Links de la API</h3>
+              <h3 className="section-title">{t("session.detail.links")}</h3>
               <div className="api-links-list">
                 {Object.entries(item.links ?? {}).map(([rel, href]) => (
                   <a key={rel} className="api-link-row" href={href} target="_blank" rel="noreferrer">
@@ -130,23 +130,23 @@ function SessionDetailPage() {
           <section className="panel panel--padded">
             <div className="toolbar toolbar--start">
               <div>
-                <h3 className="section-title">Participantes</h3>
+                <h3 className="section-title">{t("session.detail.participants.title")}</h3>
                 <p className="helper-text">
-                  Se muestran participantes con estado `ACCEPTED` porque hoy es el flujo estable del backend.
+                  {t("session.detail.participants.description")}
                 </p>
               </div>
             </div>
 
             {participantsState.status === "loading" ? (
-              <div className="status-panel">Cargando participantes...</div>
+              <div className="status-panel">{t("session.detail.participants.loading")}</div>
             ) : null}
 
             {participantsState.status === "error" ? (
-              <div className="status-panel status-panel--error">{participantsState.error}</div>
+              <div className="status-panel status-panel--error">{t(participantsState.error.key, participantsState.error.values)}</div>
             ) : null}
 
             {participantsState.status === "empty" ? (
-              <div className="status-panel">Esta sesion todavia no tiene participantes aceptados.</div>
+              <div className="status-panel">{t("session.detail.participants.empty")}</div>
             ) : null}
 
             {participantsState.status === "success" ? (

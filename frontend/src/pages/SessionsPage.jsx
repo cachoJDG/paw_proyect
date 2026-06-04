@@ -1,4 +1,5 @@
 import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import SessionsFilters from "../components/SessionsFilters";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import SessionCard from "../components/SessionCard";
@@ -31,6 +32,7 @@ function getPageFromLink(url) {
 }
 
 function SessionsPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { logout } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -116,15 +118,13 @@ function SessionsPage() {
     <section className="page">
       <div className="page__hero">
         <div>
-          <h1 className="page__title">Sesiones</h1>
-          <p className="page__description">
-            Primera pantalla de la SPA consumiendo `GET /api/sessions` con paginacion y filtros reales.
-          </p>
+          <h1 className="page__title">{t("sessions.title")}</h1>
+          <p className="page__description">{t("sessions.description")}</p>
         </div>
 
         <div className="actions">
           <button className="button-secondary" type="button" onClick={handleLogout}>
-            Cerrar sesion
+            {t("sessions.logout")}
           </button>
         </div>
       </div>
@@ -132,20 +132,20 @@ function SessionsPage() {
       <div className="panel panel--padded">
         <div className="toolbar">
           <div className="inline-meta">
-            <span className="tag">Pagina {page}</span>
-            {totalCount !== null ? <span className="tag">Total {totalCount}</span> : null}
-            <span className="tag">Endpoint /api/sessions</span>
-            {hasActiveFilters ? <span className="tag">Filtros activos</span> : null}
+            <span className="tag">{t("sessions.meta.page", { page })}</span>
+            {totalCount !== null ? <span className="tag">{t("sessions.meta.total", { count: totalCount })}</span> : null}
+            <span className="tag">{t("sessions.meta.endpoint")}</span>
+            {hasActiveFilters ? <span className="tag">{t("sessions.meta.filtersActive")}</span> : null}
           </div>
-          <p className="helper-text">Base preparada para sumar mas modulos y rutas.</p>
+          <p className="helper-text">{t("sessions.meta.baseReady")}</p>
         </div>
       </div>
 
       <div className="panel panel--padded">
         <div className="toolbar toolbar--start">
           <div>
-            <h2 className="section-title">Filtros</h2>
-            <p className="helper-text">La URL guarda el estado para compartir o recargar esta vista.</p>
+            <h2 className="section-title">{t("sessions.filters.title")}</h2>
+            <p className="helper-text">{t("sessions.filters.description")}</p>
           </div>
         </div>
 
@@ -159,15 +159,15 @@ function SessionsPage() {
 
       <div className="panel panel--padded">
         {status === "loading" ? (
-          <div className="status-panel">Cargando sesiones desde la API...</div>
+          <div className="status-panel">{t("sessions.loading")}</div>
         ) : null}
 
         {status === "error" ? (
-          <div className="status-panel status-panel--error">{error}</div>
+          <div className="status-panel status-panel--error">{t(error.key, error.values)}</div>
         ) : null}
 
         {status === "empty" ? (
-          <div className="status-panel">No hay sesiones disponibles para mostrar.</div>
+          <div className="status-panel">{t("sessions.empty")}</div>
         ) : null}
 
         {status === "success" ? (
@@ -186,7 +186,7 @@ function SessionsPage() {
               onClick={() => goToLink("prev")}
               disabled={!links.prev}
             >
-              Anterior
+              {t("sessions.pagination.prev")}
             </button>
             <button
               className="button-secondary"
@@ -194,7 +194,7 @@ function SessionsPage() {
               onClick={() => goToLink("next")}
               disabled={!links.next}
             >
-              Siguiente
+              {t("sessions.pagination.next")}
             </button>
           </div>
 
@@ -205,7 +205,7 @@ function SessionsPage() {
               onClick={() => goToLink("first")}
               disabled={!links.first}
             >
-              Primera
+              {t("sessions.pagination.first")}
             </button>
             <button
               className="button-secondary"
@@ -213,7 +213,7 @@ function SessionsPage() {
               onClick={() => goToLink("last")}
               disabled={!links.last}
             >
-              Ultima
+              {t("sessions.pagination.last")}
             </button>
           </div>
         </div>

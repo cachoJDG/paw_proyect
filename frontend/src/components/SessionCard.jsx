@@ -1,39 +1,41 @@
 import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
-function formatPrivacy(isPrivate) {
-  return isPrivate ? "Privada" : "Publica";
+function formatPrivacy(isPrivate, t) {
+  return isPrivate ? t("session.visibility.private") : t("session.visibility.public");
 }
 
 function SessionCard({ session }) {
+  const { t } = useTranslation();
   const location = useLocation();
 
   return (
     <article className="session-card">
       <div className="session-card__header">
         <div>
-          <h2 className="session-card__title">{session.groupName || "Sesion sin nombre"}</h2>
-          <p className="session-card__description">{session.description || "Sin descripcion"}</p>
+          <h2 className="session-card__title">{session.groupName || t("session.card.unnamed")}</h2>
+          <p className="session-card__description">{session.description || t("session.card.noDescription")}</p>
         </div>
-        <span className="tag">{session.sport || "Sin deporte"}</span>
+        <span className="tag">{session.sport ? t(`sports.${session.sport}`, { defaultValue: session.sport }) : t("session.card.noSport")}</span>
       </div>
 
       <div className="session-card__meta">
         <div className="stat">
-          <span className="stat__label">Ubicacion</span>
-          <span className="stat__value">{session.location || "Sin ubicacion"}</span>
+          <span className="stat__label">{t("session.card.location")}</span>
+          <span className="stat__value">{session.location || t("session.card.noLocation")}</span>
         </div>
         <div className="stat">
-          <span className="stat__label">Jugadores</span>
+          <span className="stat__label">{t("session.card.players")}</span>
           <span className="stat__value">
             {session.currentPlayers ?? 0} / {session.maxPlayers ?? "-"}
           </span>
         </div>
         <div className="stat">
-          <span className="stat__label">Visibilidad</span>
-          <span className="stat__value">{formatPrivacy(session.private)}</span>
+          <span className="stat__label">{t("session.card.visibility")}</span>
+          <span className="stat__value">{formatPrivacy(session.private, t)}</span>
         </div>
         <div className="stat">
-          <span className="stat__label">ID</span>
+          <span className="stat__label">{t("session.card.id")}</span>
           <span className="stat__value">#{session.id}</span>
         </div>
       </div>
@@ -44,7 +46,7 @@ function SessionCard({ session }) {
           to={`/sessions/${session.id}`}
           state={{ from: `${location.pathname}${location.search}` }}
         >
-          Ver detalle
+          {t("session.card.detail")}
         </Link>
       </div>
     </article>

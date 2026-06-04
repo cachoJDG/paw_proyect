@@ -4,8 +4,12 @@ import { fetchSessionParticipants } from "../data/sessionsApi";
 const initialState = {
   status: "idle",
   items: [],
-  error: "",
+  error: null,
 };
+
+function buildError(key, values) {
+  return { key, values };
+}
 
 export function useSessionParticipants({ sessionId }) {
   const [state, setState] = useState(initialState);
@@ -17,7 +21,7 @@ export function useSessionParticipants({ sessionId }) {
       setState((current) => ({
         ...current,
         status: "loading",
-        error: "",
+        error: null,
       }));
 
       try {
@@ -28,7 +32,7 @@ export function useSessionParticipants({ sessionId }) {
         });
 
         if (response.status === 204) {
-          setState({ status: "empty", items: [], error: "" });
+          setState({ status: "empty", items: [], error: null });
           return;
         }
 
@@ -36,7 +40,7 @@ export function useSessionParticipants({ sessionId }) {
           setState({
             status: "error",
             items: [],
-            error: "No se pudieron cargar los participantes de la sesion.",
+            error: buildError("errors.participants.requestFailed"),
           });
           return;
         }
@@ -44,7 +48,7 @@ export function useSessionParticipants({ sessionId }) {
         setState({
           status: response.items.length > 0 ? "success" : "empty",
           items: response.items,
-          error: "",
+          error: null,
         });
       } catch (error) {
         if (error.name === "CanceledError" || error.name === "AbortError") {
@@ -54,7 +58,7 @@ export function useSessionParticipants({ sessionId }) {
         setState({
           status: "error",
           items: [],
-          error: "No se pudo conectar con el backend para pedir participantes.",
+          error: buildError("errors.participants.network"),
         });
       }
     }

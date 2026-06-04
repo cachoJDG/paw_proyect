@@ -4,8 +4,12 @@ import { fetchSessionDetail } from "../data/sessionsApi";
 const initialState = {
   status: "idle",
   item: null,
-  error: "",
+  error: null,
 };
+
+function buildError(key, values) {
+  return { key, values };
+}
 
 export function useSessionDetail({ sessionId, onUnauthorized }) {
   const [state, setState] = useState(initialState);
@@ -14,7 +18,7 @@ export function useSessionDetail({ sessionId, onUnauthorized }) {
     const abortController = new AbortController();
 
     async function loadSessionDetail() {
-      setState({ status: "loading", item: null, error: "" });
+      setState({ status: "loading", item: null, error: null });
 
       try {
         const response = await fetchSessionDetail({
@@ -26,7 +30,7 @@ export function useSessionDetail({ sessionId, onUnauthorized }) {
           setState({
             status: "unauthorized",
             item: null,
-            error: "La sesion ya no es valida. Volve a autenticarte.",
+            error: buildError("errors.auth.sessionExpired"),
           });
           onUnauthorized?.();
           return;
@@ -36,7 +40,7 @@ export function useSessionDetail({ sessionId, onUnauthorized }) {
           setState({
             status: "not_found",
             item: null,
-            error: "La sesion que buscaste no existe o ya no esta disponible.",
+            error: buildError("errors.sessionDetail.notFound"),
           });
           return;
         }
@@ -45,7 +49,7 @@ export function useSessionDetail({ sessionId, onUnauthorized }) {
           setState({
             status: "error",
             item: null,
-            error: `La API devolvio HTTP ${response.status} al pedir el detalle.`,
+            error: buildError("errors.sessionDetail.requestFailed", { status: response.status }),
           });
           return;
         }
@@ -53,7 +57,7 @@ export function useSessionDetail({ sessionId, onUnauthorized }) {
         setState({
           status: "success",
           item: response.item,
-          error: "",
+          error: null,
         });
       } catch (error) {
         if (error.name === "CanceledError" || error.name === "AbortError") {
@@ -63,7 +67,7 @@ export function useSessionDetail({ sessionId, onUnauthorized }) {
         setState({
           status: "error",
           item: null,
-          error: "No se pudo conectar con el backend.",
+          error: buildError("errors.sessionDetail.network"),
         });
       }
     }

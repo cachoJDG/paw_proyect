@@ -9,6 +9,10 @@ function buildInitialState() {
   };
 }
 
+function buildError(key, values) {
+  return { key, values };
+}
+
 export function AuthProvider({ children }) {
   const [authState, setAuthState] = useState(buildInitialState);
 
@@ -26,20 +30,19 @@ export function AuthProvider({ children }) {
       setAuthState({ isAuthenticated: false });
 
       if (response.status === 401 || response.status === 403) {
-        return { ok: false, message: "Las credenciales no son validas." };
+        return { ok: false, error: buildError("errors.auth.invalidCredentials") };
       }
 
       if ((response.status === 200 || response.status === 204) && !response.accessToken) {
         return {
           ok: false,
-          message:
-            "La API devolvio 200 pero no emitio tokens. Verifica el email/password o revisa en consola si el request salio con Authorization: Basic.",
+          error: buildError("errors.auth.apiReturnedNoToken"),
         };
       }
 
       return {
         ok: false,
-        message: `No se pudo iniciar sesion contra la API. HTTP ${response.status}.`,
+        error: buildError("errors.auth.loginHttp", { status: response.status }),
       };
     },
     logout() {

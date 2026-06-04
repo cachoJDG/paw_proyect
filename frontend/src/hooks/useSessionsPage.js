@@ -6,8 +6,12 @@ const initialState = {
   items: [],
   links: {},
   totalCount: null,
-  error: "",
+  error: null,
 };
+
+function buildError(key, values) {
+  return { key, values };
+}
 
 export function useSessionsPage({ page, filters, onUnauthorized }) {
   const [state, setState] = useState(initialState);
@@ -20,7 +24,7 @@ export function useSessionsPage({ page, filters, onUnauthorized }) {
       setState((current) => ({
         ...current,
         status: "loading",
-        error: "",
+        error: null,
       }));
 
       try {
@@ -34,7 +38,7 @@ export function useSessionsPage({ page, filters, onUnauthorized }) {
           setState({
             ...initialState,
             status: "unauthorized",
-            error: "La sesion ya no es valida. Volve a autenticarte.",
+            error: buildError("errors.auth.sessionExpired"),
           });
           onUnauthorized?.();
           return;
@@ -46,7 +50,7 @@ export function useSessionsPage({ page, filters, onUnauthorized }) {
             items: [],
             links: response.links,
             totalCount: 0,
-            error: "",
+            error: null,
           });
           return;
         }
@@ -55,7 +59,7 @@ export function useSessionsPage({ page, filters, onUnauthorized }) {
           setState({
             ...initialState,
             status: "error",
-            error: `La API devolvio HTTP ${response.status} al pedir sesiones.`,
+            error: buildError("errors.sessions.requestFailed", { status: response.status }),
           });
           return;
         }
@@ -65,7 +69,7 @@ export function useSessionsPage({ page, filters, onUnauthorized }) {
           items: response.items,
           links: response.links,
           totalCount: response.totalCount,
-          error: "",
+          error: null,
         });
       } catch (error) {
         if (error.name === "CanceledError" || error.name === "AbortError") {
@@ -75,7 +79,7 @@ export function useSessionsPage({ page, filters, onUnauthorized }) {
         setState({
           ...initialState,
           status: "error",
-          error: "No se pudo conectar con el backend.",
+          error: buildError("errors.sessions.network"),
         });
       }
     }
