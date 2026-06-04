@@ -83,6 +83,36 @@ export function hasStoredSession() {
   return Boolean(getStoredAccessToken());
 }
 
+function decodeJwtPayload(token) {
+  if (!token) return null;
+
+  try {
+    const payload = token.split(".")[1];
+    if (!payload) return null;
+
+    const normalized = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
+    const decoded = atob(padded);
+    return JSON.parse(decoded);
+  } catch {
+    return null;
+  }
+}
+
+export function getStoredUserEmail() {
+  const token = getStoredAccessToken();
+  const payload = decodeJwtPayload(token);
+
+  return typeof payload?.sub === "string" && payload.sub.trim() ? payload.sub.trim() : null;
+}
+
+export function getStoredUserId() {
+  const token = getStoredAccessToken();
+  const payload = decodeJwtPayload(token);
+
+  return typeof payload?.id === "string" && payload.id.trim() ? payload.id.trim() : null;
+}
+
 export function saveJwtTokensFromHeaders(headers) {
   if (typeof window === "undefined" || !window.localStorage || !headers) return null;
 

@@ -451,11 +451,6 @@ select:focus {
   gap: 1rem;
 }
 
-.api-links-list {
-  display: grid;
-  gap: 0.75rem;
-}
-
 .participants-list {
   display: grid;
   gap: 0.85rem;
@@ -490,25 +485,10 @@ select:focus {
   overflow-wrap: anywhere;
 }
 
-.api-link-row {
+.detail-access-panel {
   display: grid;
-  gap: 0.25rem;
-  padding: 0.9rem 1rem;
-  border: 1px solid #ece7e2;
-  border-radius: 16px;
-  background: #fcfcfb;
-}
-
-.api-link-row__label {
-  font-size: 0.8rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #78716c;
-}
-
-.api-link-row__value {
-  color: #292524;
-  overflow-wrap: anywhere;
+  gap: 1rem;
+  margin-top: 1rem;
 }
 
 .page__eyebrow {

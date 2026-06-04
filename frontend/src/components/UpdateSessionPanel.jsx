@@ -31,7 +31,7 @@ function UpdateSessionPanel({ session, onSubmit }) {
   }
 
   return (
-    <section className="panel panel--padded create-session-panel">
+    <section className="panel panel--padded detail-update-panel">
       <div className="toolbar">
         <div>
           <h3 className="section-title">{t("sessionUpdate.title")}</h3>
