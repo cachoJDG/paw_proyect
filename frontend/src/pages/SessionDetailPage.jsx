@@ -6,7 +6,7 @@ import ParticipantsList from "../components/ParticipantsList";
 import { APP_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
 import { useSessionDetailQuery } from "../hooks/useSessionDetailQuery";
-import { useSessionParticipants } from "../hooks/useSessionParticipants";
+import { useSessionParticipantsQuery } from "../hooks/useSessionParticipantsQuery";
 
 function formatPrivacy(isPrivate, t) {
   return isPrivate ? t("session.visibility.private") : t("session.visibility.public");
@@ -42,7 +42,7 @@ function SessionDetailPage() {
     sessionId,
     onUnauthorized: handleUnauthorized,
   });
-  const participantsState = useSessionParticipants({ sessionId });
+  const participantsState = useSessionParticipantsQuery({ sessionId });
 
   return (
     <section className="page">
