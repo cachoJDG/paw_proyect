@@ -5,9 +5,11 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { PARTICIPATION_STATUS } from "../constants/domain";
 import { getStoredUserEmail, getStoredUserId } from "../data/authStorage";
 import { getStoredJoinState, saveJoinState } from "../data/sessionJoinState";
+import PendingParticipantsList from "../components/PendingParticipantsList";
 import ParticipantsList from "../components/ParticipantsList";
 import UpdateSessionPanel from "../components/UpdateSessionPanel";
 import { APP_ROUTES } from "../constants/routes";
+import { useHandleSessionParticipationMutation } from "../hooks/useHandleSessionParticipationMutation";
 import { useJoinSessionMutation } from "../hooks/useJoinSessionMutation";
 import { useDeleteSessionMutation } from "../hooks/useDeleteSessionMutation";
 import { useAuth } from "../hooks/useAuth";
@@ -82,6 +84,7 @@ function SessionDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { logout } = useAuth();
+  const handleParticipationMutation = useHandleSessionParticipationMutation();
   const joinSessionMutation = useJoinSessionMutation();
   const deleteSessionMutation = useDeleteSessionMutation();
   const updateSessionMutation = useUpdateSessionMutation();
@@ -97,16 +100,24 @@ function SessionDetailPage() {
     sessionId,
     onUnauthorized: handleUnauthorized,
   });
+  const isSessionOwner = status === "success" && item
+    ? extractCreatorId(item.creator) === getStoredUserId()
+    : false;
   const participantsState = useSessionParticipantsQuery({
     sessionId,
     onUnauthorized: handleUnauthorized,
   });
+  const pendingParticipantsState = useSessionParticipantsQuery({
+    sessionId,
+    status: PARTICIPATION_STATUS.pending,
+    enabled: isSessionOwner,
+    onUnauthorized: handleUnauthorized,
+    requestErrorKey: "errors.sessionRequests.requestFailed",
+    networkErrorKey: "errors.sessionRequests.network",
+  });
   const joinFeedback = status === "success" && item
     ? resolveJoinState({ sessionId, item, participantsState })
     : null;
-  const isSessionOwner = status === "success" && item
-    ? extractCreatorId(item.creator) === getStoredUserId()
-    : false;
 
   async function handleUpdateSession(payload) {
     try {
@@ -159,6 +170,23 @@ function SessionDetailPage() {
       }
 
       alert(t(joinError?.key ?? "errors.sessionJoin.network", joinError?.values));
+    }
+  }
+
+  async function handleResolveParticipation(userId, nextStatus) {
+    try {
+      await handleParticipationMutation.mutateAsync({
+        sessionId,
+        userId,
+        status: nextStatus,
+      });
+    } catch (requestError) {
+      if (requestError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+
+      alert(t(requestError?.key ?? "errors.sessionRequests.network", requestError?.values));
     }
   }
 
@@ -261,6 +289,37 @@ function SessionDetailPage() {
 
           {isSessionOwner ? (
             <UpdateSessionPanel key={`${item.id}-${item.description}-${item.groupName}-${item.location}-${item.maxPlayers}`} session={item} onSubmit={handleUpdateSession} />
+          ) : null}
+
+          {isSessionOwner ? (
+            <section className="panel panel--padded">
+              <div className="toolbar toolbar--start">
+                <div>
+                  <h3 className="section-title">{t("sessionRequests.title")}</h3>
+                  <p className="helper-text">{t("sessionRequests.description")}</p>
+                </div>
+              </div>
+
+              {pendingParticipantsState.status === "loading" ? (
+                <div className="status-panel">{t("sessionRequests.loading")}</div>
+              ) : null}
+
+              {pendingParticipantsState.status === "error" ? (
+                <div className="status-panel status-panel--error">{t(pendingParticipantsState.error.key, pendingParticipantsState.error.values)}</div>
+              ) : null}
+
+              {pendingParticipantsState.status === "empty" ? (
+                <div className="status-panel">{t("sessionRequests.empty")}</div>
+              ) : null}
+
+              {pendingParticipantsState.status === "success" ? (
+                <PendingParticipantsList
+                  participants={pendingParticipantsState.items}
+                  onResolve={handleResolveParticipation}
+                  isSubmitting={handleParticipationMutation.isPending}
+                />
+              ) : null}
+            </section>
           ) : null}
 
           <section className="panel panel--padded">

@@ -1,4 +1,4 @@
-// Loads accepted session participants with React Query.
+// Loads session participants by status with React Query.
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PARTICIPATION_STATUS } from "../constants/domain";
@@ -17,12 +17,20 @@ const initialState = {
   error: null,
 };
 
-export function useSessionParticipantsQuery({ sessionId, onUnauthorized }) {
+export function useSessionParticipantsQuery({
+  sessionId,
+  status = PARTICIPATION_STATUS.accepted,
+  enabled = true,
+  onUnauthorized,
+  requestErrorKey = "errors.participants.requestFailed",
+  networkErrorKey = "errors.participants.network",
+}) {
   const query = useQuery({
-    queryKey: ["session-participants", sessionId, PARTICIPATION_STATUS.accepted],
+    queryKey: ["session-participants", String(sessionId), status],
+    enabled,
     queryFn: ({ signal }) => fetchSessionParticipants({
       sessionId,
-      status: PARTICIPATION_STATUS.accepted,
+      status,
       signal,
     }),
   });
@@ -35,6 +43,10 @@ export function useSessionParticipantsQuery({ sessionId, onUnauthorized }) {
     }
   }, [onUnauthorized, responseStatus]);
 
+  if (!enabled) {
+    return initialState;
+  }
+
   if (query.isPending) {
     return {
       ...initialState,
@@ -46,7 +58,7 @@ export function useSessionParticipantsQuery({ sessionId, onUnauthorized }) {
     return {
       ...initialState,
       status: "error",
-      error: buildNetworkError("errors.participants.network"),
+      error: buildNetworkError(networkErrorKey),
     };
   }
 
@@ -74,7 +86,7 @@ export function useSessionParticipantsQuery({ sessionId, onUnauthorized }) {
     return {
       status: "error",
       items: [],
-      error: buildRequestError("errors.participants.requestFailed", responseStatus),
+      error: buildRequestError(requestErrorKey, responseStatus),
     };
   }
 

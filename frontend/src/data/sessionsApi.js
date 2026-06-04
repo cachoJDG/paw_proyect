@@ -101,6 +101,24 @@ export async function joinSession({ sessionId }) {
   };
 }
 
+export async function handleSessionParticipation({ sessionId, userId, status }) {
+  const response = await sendAuthenticatedRequest({
+    method: "patch",
+    url: `${API_ROUTES.sessionParticipants(sessionId)}/${userId}`,
+    data: { status },
+    headers: {
+      [API_HEADERS.contentType]: API_ACCEPT.sessionPatchRequest,
+      [API_HEADERS.accept]: "application/vnd.sportrack.sessionparticipant.v1+json",
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    item: response.data && typeof response.data === "object" ? response.data : null,
+  };
+}
+
 export async function fetchSessionDetail({ sessionId, signal }) {
   const response = await sendAuthenticatedRequest({
     method: "get",

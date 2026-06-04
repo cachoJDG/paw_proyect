@@ -12,6 +12,7 @@ export const API_ACCEPT = {
   sessionList: "application/vnd.sportrack.session.v1+json",
   sessionDetail: "application/vnd.sportrack.sessiondetails.v1+json",
   sessionParticipants: "application/vnd.sportrack.sessionparticipantstatus.v1+json",
+  sessionPatchRequest: "application/vnd.sportrack.sessionpatchrequest.v1+json",
 };
 
 export const API_HEADERS = {

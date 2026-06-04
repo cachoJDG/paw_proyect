@@ -491,6 +491,10 @@ select:focus {
   margin-top: 1rem;
 }
 
+.pending-actions {
+  align-items: center;
+}
+
 .page__eyebrow {
   margin-bottom: 0.6rem;
 }
