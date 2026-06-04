@@ -1,7 +1,7 @@
 // Shared visual shell for all routed pages.
 import { Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import LanguageSwitcher from "./LanguageSwitcher";
+import SettingsMenu from "./SettingsMenu";
 
 function AppShell() {
   const { t } = useTranslation();
@@ -14,7 +14,7 @@ function AppShell() {
             <p className="brand__title">{t("app.brand.title")}</p>
             <p className="brand__subtitle">{t("app.brand.subtitle")}</p>
           </div>
-          <LanguageSwitcher />
+          <SettingsMenu />
         </div>
       </header>
 

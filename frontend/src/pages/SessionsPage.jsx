@@ -46,11 +46,6 @@ function SessionsPage() {
     navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.sessions } });
   }, [logout, navigate]);
 
-  const handleLogout = useCallback(() => {
-    logout();
-    navigate(APP_ROUTES.login, { replace: true });
-  }, [logout, navigate]);
-
   const { status, items, links, totalCount, error } = useSessionsPage({
     page,
     filters,
@@ -122,12 +117,6 @@ function SessionsPage() {
         <div>
           <h1 className="page__title">{t("sessions.title")}</h1>
           <p className="page__description">{t("sessions.description")}</p>
-        </div>
-
-        <div className="actions">
-          <button className="button-secondary" type="button" onClick={handleLogout}>
-            {t("sessions.logout")}
-          </button>
         </div>
       </div>
 

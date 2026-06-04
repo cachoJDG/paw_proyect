@@ -1,6 +1,9 @@
 {
   "app.brand.title": "SportTrack",
   "app.brand.subtitle": "SPA frontend en migracion hacia una API REST",
+  "settings.trigger": "Configuracion",
+  "settings.language": "Idioma",
+  "settings.logout": "Cerrar sesion",
   "language.es": "ES",
   "language.en": "EN",
   "login.eyebrow": "Acceso inicial",
@@ -14,7 +17,6 @@
   "login.submitting": "Conectando...",
   "sessions.title": "Sesiones",
   "sessions.description": "Primera pantalla de la SPA consumiendo `GET /api/sessions` con paginacion y filtros reales.",
-  "sessions.logout": "Cerrar sesion",
   "sessions.meta.page": "Pagina {{page}}",
   "sessions.meta.total": "Total {{count}}",
   "sessions.meta.endpoint": "Endpoint /api/sessions",
