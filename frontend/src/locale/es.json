@@ -88,6 +88,7 @@
   "errors.sessionDetail.notFound": "La sesion que buscaste no existe o ya no esta disponible.",
   "errors.sessionDetail.requestFailed": "La API devolvio HTTP {{status}} al pedir el detalle.",
   "errors.sessionDetail.network": "No se pudo conectar con el backend.",
+  "errors.sessionCreate.requestFailed": "La API devolvio HTTP {{status}} al crear la sesion.",
   "errors.participants.requestFailed": "No se pudieron cargar los participantes de la sesion.",
   "errors.participants.network": "No se pudo conectar con el backend para pedir participantes.",
   "errors.useAuth.outsideProvider": "useAuth must be used within AuthProvider"

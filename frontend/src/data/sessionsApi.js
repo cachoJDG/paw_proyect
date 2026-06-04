@@ -32,6 +32,25 @@ export async function fetchSessionsPage({ page = 1, filters = {}, signal }) {
   };
 }
 
+export async function createSession({ payload }) {
+  const response = await sendAuthenticatedRequest({
+    method: "post",
+    url: API_ROUTES.sessions,
+    data: payload,
+    headers: {
+      [API_HEADERS.contentType]: API_ACCEPT.sessionCreate,
+      [API_HEADERS.accept]: API_ACCEPT.sessionDetail,
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    item: response.data && typeof response.data === "object" ? response.data : null,
+    location: response.headers.location ?? null,
+  };
+}
+
 export async function fetchSessionDetail({ sessionId, signal }) {
   const response = await sendAuthenticatedRequest({
     method: "get",

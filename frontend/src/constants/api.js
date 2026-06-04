@@ -8,6 +8,7 @@ export const API_ROUTES = {
 };
 
 export const API_ACCEPT = {
+  sessionCreate: "application/vnd.sportrack.sessioncreate.v1+json",
   sessionList: "application/vnd.sportrack.session.v1+json",
   sessionDetail: "application/vnd.sportrack.sessiondetails.v1+json",
   sessionParticipants: "application/vnd.sportrack.sessionparticipantstatus.v1+json",
@@ -16,6 +17,7 @@ export const API_ACCEPT = {
 export const API_HEADERS = {
   authorization: "Authorization",
   accept: "Accept",
+  contentType: "Content-Type",
   accessToken: "x-sporttrack-access-token",
   refreshToken: "x-sporttrack-refresh-token",
   totalCount: "x-total-count",
