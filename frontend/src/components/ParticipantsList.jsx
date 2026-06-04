@@ -1,3 +1,4 @@
+// Renders accepted participants for a session detail view.
 import { useTranslation } from "react-i18next";
 
 function ParticipantsList({ participants }) {

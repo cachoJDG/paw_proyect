@@ -1,3 +1,4 @@
+// Loads and tracks the session detail state.
 import { useEffect, useState } from "react";
 import { fetchSessionDetail } from "../data/sessionsApi";
 

@@ -1,10 +1,7 @@
+// Shared visual shell for all routed pages.
 import { Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "./LanguageSwitcher";
-
-// header
-// - branding
-// - contenedor principal
 
 function AppShell() {
   const { t } = useTranslation();

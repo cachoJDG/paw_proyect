@@ -1,5 +1,7 @@
+// Controlled filters form for the sessions list.
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { SPORTS } from "../constants/domain";
 
 function SessionsFilters({ initialValues, onApply, onReset, isLoading }) {
   const { t } = useTranslation();
@@ -7,8 +9,8 @@ function SessionsFilters({ initialValues, onApply, onReset, isLoading }) {
 
   const sportOptions = [
     { value: "", label: t("sessions.filters.sport.all") },
-    { value: "FOOTBALL", label: t("sports.FOOTBALL") },
-    { value: "TENNIS", label: t("sports.TENNIS") },
+    { value: SPORTS.football, label: t(`sports.${SPORTS.football}`) },
+    { value: SPORTS.tennis, label: t(`sports.${SPORTS.tennis}`) },
   ];
 
   useEffect(() => {

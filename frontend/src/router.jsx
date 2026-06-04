@@ -1,4 +1,6 @@
+// Central route map for the SPA screens.
 import { Navigate, createBrowserRouter } from "react-router-dom";
+import { APP_ROUTES } from "./constants/routes";
 import AppShell from "./components/AppShell";
 import ProtectedRoute from "./components/ProtectedRoute";
 import LoginPage from "./pages/LoginPage";
@@ -12,14 +14,14 @@ export const router = createBrowserRouter(
       children: [
         {
           index: true,
-          element: <Navigate to="/sessions" replace />,
+          element: <Navigate to={APP_ROUTES.sessions} replace />,
         },
         {
-          path: "/login",
+          path: APP_ROUTES.login,
           element: <LoginPage />,
         },
         {
-          path: "/sessions",
+          path: APP_ROUTES.sessions,
           element: (
             <ProtectedRoute>
               <SessionsPage />
@@ -27,7 +29,7 @@ export const router = createBrowserRouter(
           ),
         },
         {
-          path: "/sessions/:sessionId",
+          path: `${APP_ROUTES.sessions}/:sessionId`,
           element: (
             <ProtectedRoute>
               <SessionDetailPage />
@@ -36,7 +38,7 @@ export const router = createBrowserRouter(
         },
         {
           path: "*",
-          element: <Navigate to="/sessions" replace />,
+          element: <Navigate to={APP_ROUTES.sessions} replace />,
         },
       ],
     },

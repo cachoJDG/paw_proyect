@@ -1,6 +1,8 @@
+// Configures i18n resources and language detection.
 import i18n from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
+import { FALLBACK_LANGUAGE, LANGUAGE_QUERY_PARAM } from "./constants/i18n";
 import englishTranslations from "./locale/en.json";
 import spanishTranslations from "./locale/es.json";
 
@@ -19,10 +21,10 @@ i18n
   .init({
     detection: {
       order: ["querystring", "navigator"],
-      lookupQuerystring: "lng",
+      lookupQuerystring: LANGUAGE_QUERY_PARAM,
     },
     resources,
-    fallbackLng: "en",
+    fallbackLng: FALLBACK_LANGUAGE,
     interpolation: {
       escapeValue: false,
     },

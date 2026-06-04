@@ -1,3 +1,4 @@
+// Holds the global auth state for the SPA.
 import { useMemo, useState } from "react";
 import { authenticateWithBasicCredentials } from "../data/authApi";
 import { clearStoredSession, hasStoredSession } from "../data/authStorage";

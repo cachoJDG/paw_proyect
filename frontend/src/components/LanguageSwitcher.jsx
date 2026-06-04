@@ -1,14 +1,14 @@
+// Small language toggle for the current UI locale.
 import { useTranslation } from "react-i18next";
-
-const LANGUAGES = ["es", "en"];
+import { FALLBACK_LANGUAGE, SUPPORTED_LANGUAGES } from "../constants/i18n";
 
 function LanguageSwitcher() {
   const { i18n, t } = useTranslation();
-  const currentLanguage = i18n.resolvedLanguage?.startsWith("es") ? "es" : "en";
+  const currentLanguage = i18n.resolvedLanguage?.startsWith("es") ? "es" : FALLBACK_LANGUAGE;
 
   return (
     <div className="language-switcher" aria-label="Language switcher">
-      {LANGUAGES.map((language) => (
+      {SUPPORTED_LANGUAGES.map((language) => (
         <button
           key={language}
           type="button"

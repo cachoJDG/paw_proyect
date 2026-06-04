@@ -1,3 +1,4 @@
+// Reads the shared auth context safely.
 import { useContext } from "react";
 import { AuthContext } from "../contexts/authContextObject";
 import i18n from "../i18n";

@@ -1,7 +1,9 @@
+// Session detail page with summary and participants.
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import ParticipantsList from "../components/ParticipantsList";
+import { APP_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
 import { useSessionDetail } from "../hooks/useSessionDetail";
 import { useSessionParticipants } from "../hooks/useSessionParticipants";
@@ -29,11 +31,11 @@ function SessionDetailPage() {
   const location = useLocation();
   const { logout } = useAuth();
 
-  const backTo = location.state?.from ?? "/sessions";
+  const backTo = location.state?.from ?? APP_ROUTES.sessions;
 
   const handleUnauthorized = useCallback(() => {
     logout();
-    navigate("/login", { replace: true, state: { from: `/sessions/${sessionId}` } });
+    navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.sessionDetail(sessionId) } });
   }, [logout, navigate, sessionId]);
 
   const { status, item, error } = useSessionDetail({

@@ -1,12 +1,11 @@
+// REST endpoints for the sessions module.
+import { API_ACCEPT, API_HEADERS, API_ROUTES } from "../constants/api";
+import { PARTICIPATION_STATUS } from "../constants/domain";
 import apiClient from "./apiClient";
 import { parseLinkHeader } from "./http";
 
-const SESSIONS_ACCEPT = "application/vnd.sportrack.session.v1+json";
-const SESSION_DETAILS_ACCEPT = "application/vnd.sportrack.sessiondetails.v1+json";
-const SESSION_PARTICIPANTS_ACCEPT = "application/vnd.sportrack.sessionparticipantstatus.v1+json";
-
 export async function fetchSessionsPage({ page = 1, filters = {}, signal }) {
-  const response = await apiClient.get("/api/sessions", {
+  const response = await apiClient.get(API_ROUTES.sessions, {
     params: {
       page,
       location: filters.location || undefined,
@@ -16,7 +15,7 @@ export async function fetchSessionsPage({ page = 1, filters = {}, signal }) {
     },
     signal,
     headers: {
-      Accept: SESSIONS_ACCEPT,
+      [API_HEADERS.accept]: API_ACCEPT.sessionList,
     },
     validateStatus: () => true,
   });
@@ -24,18 +23,18 @@ export async function fetchSessionsPage({ page = 1, filters = {}, signal }) {
   return {
     status: response.status,
     items: Array.isArray(response.data) ? response.data : [],
-    links: parseLinkHeader(response.headers.link),
-    totalCount: Number.isNaN(Number(response.headers["x-total-count"]))
+    links: parseLinkHeader(response.headers[API_HEADERS.link]),
+    totalCount: Number.isNaN(Number(response.headers[API_HEADERS.totalCount]))
       ? null
-      : Number(response.headers["x-total-count"]),
+      : Number(response.headers[API_HEADERS.totalCount]),
   };
 }
 
 export async function fetchSessionDetail({ sessionId, signal }) {
-  const response = await apiClient.get(`/api/sessions/${sessionId}`, {
+  const response = await apiClient.get(API_ROUTES.sessionDetail(sessionId), {
     signal,
     headers: {
-      Accept: SESSION_DETAILS_ACCEPT,
+      [API_HEADERS.accept]: API_ACCEPT.sessionDetail,
     },
     validateStatus: () => true,
   });
@@ -46,12 +45,12 @@ export async function fetchSessionDetail({ sessionId, signal }) {
   };
 }
 
-export async function fetchSessionParticipants({ sessionId, status = "ACCEPTED", signal }) {
-  const response = await apiClient.get(`/api/sessions/${sessionId}/participants`, {
+export async function fetchSessionParticipants({ sessionId, status = PARTICIPATION_STATUS.accepted, signal }) {
+  const response = await apiClient.get(API_ROUTES.sessionParticipants(sessionId), {
     signal,
     params: { status },
     headers: {
-      Accept: SESSION_PARTICIPANTS_ACCEPT,
+      [API_HEADERS.accept]: API_ACCEPT.sessionParticipants,
     },
     validateStatus: () => true,
   });

@@ -1,6 +1,8 @@
+// Login screen for the initial Basic Auth handshake.
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
 
 function LoginPage() {
@@ -13,7 +15,7 @@ function LoginPage() {
   const [error, setError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const redirectTo = location.state?.from ?? "/sessions";
+  const redirectTo = location.state?.from ?? APP_ROUTES.sessions;
 
   if (isAuthenticated) {
     return <Navigate to={redirectTo} replace />;

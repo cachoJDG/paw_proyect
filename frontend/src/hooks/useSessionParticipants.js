@@ -1,4 +1,6 @@
+// Loads accepted participants for a session.
 import { useEffect, useState } from "react";
+import { PARTICIPATION_STATUS } from "../constants/domain";
 import { fetchSessionParticipants } from "../data/sessionsApi";
 
 const initialState = {
@@ -27,7 +29,7 @@ export function useSessionParticipants({ sessionId }) {
       try {
         const response = await fetchSessionParticipants({
           sessionId,
-          status: "ACCEPTED",
+          status: PARTICIPATION_STATUS.accepted,
           signal: abortController.signal,
         });
 

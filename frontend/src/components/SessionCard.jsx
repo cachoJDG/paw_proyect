@@ -1,5 +1,7 @@
+// Shows a compact session summary card.
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { APP_ROUTES } from "../constants/routes";
 
 function formatPrivacy(isPrivate, t) {
   return isPrivate ? t("session.visibility.private") : t("session.visibility.public");
@@ -43,7 +45,7 @@ function SessionCard({ session }) {
       <div className="actions">
         <Link
           className="button-secondary button-link"
-          to={`/sessions/${session.id}`}
+          to={APP_ROUTES.sessionDetail(session.id)}
           state={{ from: `${location.pathname}${location.search}` }}
         >
           {t("session.card.detail")}

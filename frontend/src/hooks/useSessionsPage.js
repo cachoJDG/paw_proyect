@@ -1,3 +1,4 @@
+// Loads and tracks the sessions list state.
 import { useEffect, useState } from "react";
 import { fetchSessionsPage } from "../data/sessionsApi";
 

@@ -1,7 +1,9 @@
+// Sessions list page with filters and pagination.
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import SessionsFilters from "../components/SessionsFilters";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { APP_ROUTES } from "../constants/routes";
 import SessionCard from "../components/SessionCard";
 import { useAuth } from "../hooks/useAuth";
 import { useSessionsPage } from "../hooks/useSessionsPage";
@@ -41,12 +43,12 @@ function SessionsPage() {
 
   const handleUnauthorized = useCallback(() => {
     logout();
-    navigate("/login", { replace: true, state: { from: "/sessions" } });
+    navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.sessions } });
   }, [logout, navigate]);
 
   const handleLogout = useCallback(() => {
     logout();
-    navigate("/login", { replace: true });
+    navigate(APP_ROUTES.login, { replace: true });
   }, [logout, navigate]);
 
   const { status, items, links, totalCount, error } = useSessionsPage({

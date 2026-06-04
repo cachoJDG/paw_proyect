@@ -1,6 +1,6 @@
-const ACCESS_TOKEN_KEYS = ["jwt", "accessToken", "access_token", "jwtToken", "token", "authToken"];
-const REFRESH_TOKEN_KEY = "refreshToken";
-const PRIMARY_ACCESS_TOKEN_KEY = "jwt";
+// Helpers for reading and persisting auth tokens locally.
+import { API_HEADERS } from "../constants/api";
+import { AUTH_SCHEMES, STORAGE_KEYS } from "../constants/auth";
 
 function readHeader(headers, headerName) {
   if (!headers) return null;
@@ -38,8 +38,8 @@ export function extractJwt(value) {
   const trimmed = value.trim();
   if (!trimmed) return null;
 
-  if (trimmed.startsWith("Bearer ")) {
-    const token = trimmed.slice(7).trim();
+  if (trimmed.startsWith(`${AUTH_SCHEMES.bearer} `)) {
+    const token = trimmed.slice(`${AUTH_SCHEMES.bearer} `.length).trim();
     return isLikelyJwt(token) ? token : null;
   }
 
@@ -49,7 +49,7 @@ export function extractJwt(value) {
     const parsed = JSON.parse(trimmed);
     if (!parsed || typeof parsed !== "object") return null;
 
-    for (const key of ACCESS_TOKEN_KEYS) {
+    for (const key of STORAGE_KEYS.accessTokenCandidates) {
       const token = extractJwt(parsed[key]);
       if (token) return token;
     }
@@ -63,7 +63,7 @@ export function extractJwt(value) {
 export function getStoredAccessToken() {
   if (typeof window === "undefined" || !window.localStorage) return null;
 
-  for (const key of ACCESS_TOKEN_KEYS) {
+  for (const key of STORAGE_KEYS.accessTokenCandidates) {
     const token = extractJwt(window.localStorage.getItem(key));
     if (token) return token;
   }
@@ -86,15 +86,15 @@ export function hasStoredSession() {
 export function saveJwtTokensFromHeaders(headers) {
   if (typeof window === "undefined" || !window.localStorage || !headers) return null;
 
-  const accessToken = readHeader(headers, "x-sporttrack-access-token");
-  const refreshToken = readHeader(headers, "x-sporttrack-refresh-token");
+  const accessToken = readHeader(headers, API_HEADERS.accessToken);
+  const refreshToken = readHeader(headers, API_HEADERS.refreshToken);
 
   if (accessToken) {
-    window.localStorage.setItem(PRIMARY_ACCESS_TOKEN_KEY, accessToken);
+    window.localStorage.setItem(STORAGE_KEYS.primaryAccessToken, accessToken);
   }
 
   if (refreshToken) {
-    window.localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+    window.localStorage.setItem(STORAGE_KEYS.refreshToken, refreshToken);
   }
 
   return accessToken;
@@ -103,13 +103,13 @@ export function saveJwtTokensFromHeaders(headers) {
 export function clearStoredSession() {
   if (typeof window === "undefined" || !window.localStorage) return;
 
-  for (const key of ACCESS_TOKEN_KEYS) {
+  for (const key of STORAGE_KEYS.accessTokenCandidates) {
     window.localStorage.removeItem(key);
   }
 
-  window.localStorage.removeItem(REFRESH_TOKEN_KEY);
+  window.localStorage.removeItem(STORAGE_KEYS.refreshToken);
 }
 
 export function buildBasicAuthorization(email, password) {
-  return `Basic ${btoa(`${email}:${password}`)}`;
+  return `${AUTH_SCHEMES.basic} ${btoa(`${email}:${password}`)}`;
 }

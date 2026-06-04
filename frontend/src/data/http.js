@@ -1,3 +1,4 @@
+// Shared HTTP helpers for low-level response parsing.
 export function parseLinkHeader(linkHeader) {
   if (!linkHeader) return {};
 
