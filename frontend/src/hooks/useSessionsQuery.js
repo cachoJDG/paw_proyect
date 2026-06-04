@@ -1,6 +1,13 @@
 // Loads the sessions list state with React Query.
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import {
+  buildNetworkError,
+  buildRequestError,
+  buildUnauthorizedError,
+  isNoContentStatus,
+  isUnauthorizedStatus,
+} from "../data/apiErrors";
 import { fetchSessionsPage } from "../data/sessionsApi";
 
 const initialState = {
@@ -10,10 +17,6 @@ const initialState = {
   totalCount: null,
   error: null,
 };
-
-function buildError(key, values) {
-  return { key, values };
-}
 
 export function useSessionsQuery({ page, filters, onUnauthorized }) {
   const { groupName, location, sport, isPrivate } = filters;
@@ -30,7 +33,7 @@ export function useSessionsQuery({ page, filters, onUnauthorized }) {
   const responseStatus = query.data?.status;
 
   useEffect(() => {
-    if (responseStatus === 401 || responseStatus === 403) {
+    if (isUnauthorizedStatus(responseStatus)) {
       onUnauthorized?.();
     }
   }, [onUnauthorized, responseStatus]);
@@ -46,7 +49,7 @@ export function useSessionsQuery({ page, filters, onUnauthorized }) {
     return {
       ...initialState,
       status: "error",
-      error: buildError("errors.sessions.network"),
+      error: buildNetworkError("errors.sessions.network"),
     };
   }
 
@@ -54,15 +57,15 @@ export function useSessionsQuery({ page, filters, onUnauthorized }) {
     return initialState;
   }
 
-  if (responseStatus === 401 || responseStatus === 403) {
+  if (isUnauthorizedStatus(responseStatus)) {
     return {
       ...initialState,
       status: "unauthorized",
-      error: buildError("errors.auth.sessionExpired"),
+      error: buildUnauthorizedError(),
     };
   }
 
-  if (responseStatus === 204) {
+  if (isNoContentStatus(responseStatus)) {
     return {
       status: "empty",
       items: [],
@@ -76,7 +79,7 @@ export function useSessionsQuery({ page, filters, onUnauthorized }) {
     return {
       ...initialState,
       status: "error",
-      error: buildError("errors.sessions.requestFailed", { status: responseStatus }),
+      error: buildRequestError("errors.sessions.requestFailed", responseStatus),
     };
   }
 

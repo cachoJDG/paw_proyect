@@ -1,6 +1,13 @@
 // Loads the session detail state with React Query.
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import {
+  buildNetworkError,
+  buildRequestError,
+  buildUnauthorizedError,
+  isNotFoundStatus,
+  isUnauthorizedStatus,
+} from "../data/apiErrors";
 import { fetchSessionDetail } from "../data/sessionsApi";
 
 const initialState = {
@@ -8,10 +15,6 @@ const initialState = {
   item: null,
   error: null,
 };
-
-function buildError(key, values) {
-  return { key, values };
-}
 
 export function useSessionDetailQuery({ sessionId, onUnauthorized }) {
   const query = useQuery({
@@ -22,7 +25,7 @@ export function useSessionDetailQuery({ sessionId, onUnauthorized }) {
   const responseStatus = query.data?.status;
 
   useEffect(() => {
-    if (responseStatus === 401 || responseStatus === 403) {
+    if (isUnauthorizedStatus(responseStatus)) {
       onUnauthorized?.();
     }
   }, [onUnauthorized, responseStatus]);
@@ -38,7 +41,7 @@ export function useSessionDetailQuery({ sessionId, onUnauthorized }) {
     return {
       ...initialState,
       status: "error",
-      error: buildError("errors.sessionDetail.network"),
+      error: buildNetworkError("errors.sessionDetail.network"),
     };
   }
 
@@ -46,19 +49,19 @@ export function useSessionDetailQuery({ sessionId, onUnauthorized }) {
     return initialState;
   }
 
-  if (responseStatus === 401 || responseStatus === 403) {
+  if (isUnauthorizedStatus(responseStatus)) {
     return {
       ...initialState,
       status: "unauthorized",
-      error: buildError("errors.auth.sessionExpired"),
+      error: buildUnauthorizedError(),
     };
   }
 
-  if (responseStatus === 404) {
+  if (isNotFoundStatus(responseStatus)) {
     return {
       ...initialState,
       status: "not_found",
-      error: buildError("errors.sessionDetail.notFound"),
+      error: buildRequestError("errors.sessionDetail.notFound"),
     };
   }
 
@@ -66,7 +69,7 @@ export function useSessionDetailQuery({ sessionId, onUnauthorized }) {
     return {
       ...initialState,
       status: "error",
-      error: buildError("errors.sessionDetail.requestFailed", { status: responseStatus }),
+      error: buildRequestError("errors.sessionDetail.requestFailed", responseStatus),
     };
   }
 

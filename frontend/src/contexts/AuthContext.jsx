@@ -1,5 +1,6 @@
 // Holds the global auth state for the SPA.
 import { useMemo, useState } from "react";
+import { buildAppError, isUnauthorizedStatus, isNoContentStatus } from "../data/apiErrors";
 import { authenticateWithBasicCredentials } from "../data/authApi";
 import { clearStoredSession, hasStoredSession } from "../data/authStorage";
 import { AuthContext } from "./authContextObject";
@@ -10,10 +11,6 @@ function buildInitialState() {
   };
 }
 
-function buildError(key, values) {
-  return { key, values };
-}
-
 export function AuthProvider({ children }) {
   const [authState, setAuthState] = useState(buildInitialState);
 
@@ -22,7 +19,7 @@ export function AuthProvider({ children }) {
     async login(email, password) {
       const response = await authenticateWithBasicCredentials({ email, password });
 
-      if ((response.status === 200 || response.status === 204) && response.accessToken) {
+      if ((response.status === 200 || isNoContentStatus(response.status)) && response.accessToken) {
         setAuthState({ isAuthenticated: true });
         return { ok: true };
       }
@@ -30,20 +27,20 @@ export function AuthProvider({ children }) {
       clearStoredSession();
       setAuthState({ isAuthenticated: false });
 
-      if (response.status === 401 || response.status === 403) {
-        return { ok: false, error: buildError("errors.auth.invalidCredentials") };
+      if (isUnauthorizedStatus(response.status)) {
+        return { ok: false, error: buildAppError("errors.auth.invalidCredentials") };
       }
 
-      if ((response.status === 200 || response.status === 204) && !response.accessToken) {
+      if ((response.status === 200 || isNoContentStatus(response.status)) && !response.accessToken) {
         return {
           ok: false,
-          error: buildError("errors.auth.apiReturnedNoToken"),
+          error: buildAppError("errors.auth.apiReturnedNoToken"),
         };
       }
 
       return {
         ok: false,
-        error: buildError("errors.auth.loginHttp", { status: response.status }),
+        error: buildAppError("errors.auth.loginHttp", { status: response.status }),
       };
     },
     logout() {

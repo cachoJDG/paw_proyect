@@ -1,6 +1,7 @@
 // Loads accepted session participants with React Query.
 import { useQuery } from "@tanstack/react-query";
 import { PARTICIPATION_STATUS } from "../constants/domain";
+import { buildNetworkError, buildRequestError, isNoContentStatus } from "../data/apiErrors";
 import { fetchSessionParticipants } from "../data/sessionsApi";
 
 const initialState = {
@@ -8,10 +9,6 @@ const initialState = {
   items: [],
   error: null,
 };
-
-function buildError(key, values) {
-  return { key, values };
-}
 
 export function useSessionParticipantsQuery({ sessionId }) {
   const query = useQuery({
@@ -36,7 +33,7 @@ export function useSessionParticipantsQuery({ sessionId }) {
     return {
       ...initialState,
       status: "error",
-      error: buildError("errors.participants.network"),
+      error: buildNetworkError("errors.participants.network"),
     };
   }
 
@@ -44,7 +41,7 @@ export function useSessionParticipantsQuery({ sessionId }) {
     return initialState;
   }
 
-  if (responseStatus === 204) {
+  if (isNoContentStatus(responseStatus)) {
     return {
       status: "empty",
       items: [],
@@ -56,7 +53,7 @@ export function useSessionParticipantsQuery({ sessionId }) {
     return {
       status: "error",
       items: [],
-      error: buildError("errors.participants.requestFailed"),
+      error: buildRequestError("errors.participants.requestFailed", responseStatus),
     };
   }
 
