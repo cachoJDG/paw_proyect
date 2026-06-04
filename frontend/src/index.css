@@ -589,6 +589,39 @@ select:focus {
   align-self: end;
 }
 
+.create-session-panel {
+  display: grid;
+  gap: 1rem;
+}
+
+.create-session-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.create-session-form__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.create-session-form__field--wide {
+  grid-column: 1 / -1;
+}
+
+.create-session-form__privacy {
+  align-self: center;
+}
+
+.create-session-form__actions {
+  justify-content: flex-start;
+}
+
+.form-error-text {
+  color: #991b1b;
+  font-size: 0.88rem;
+}
+
 .checkbox-field {
   display: inline-flex;
   align-items: center;

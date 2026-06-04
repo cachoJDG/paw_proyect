@@ -1,10 +1,12 @@
 // Sessions list page with filters and pagination.
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import CreateSessionPanel from "../components/CreateSessionPanel";
 import SessionsFilters from "../components/SessionsFilters";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { APP_ROUTES } from "../constants/routes";
 import SessionCard from "../components/SessionCard";
+import { useCreateSessionMutation } from "../hooks/useCreateSessionMutation";
 import { useAuth } from "../hooks/useAuth";
 import { useSessionsQuery } from "../hooks/useSessionsQuery";
 
@@ -37,6 +39,7 @@ function SessionsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { logout } = useAuth();
+  const createSessionMutation = useCreateSessionMutation();
   const [searchParams, setSearchParams] = useSearchParams();
   const page = getPageFromSearchParams(searchParams);
   const filters = buildFiltersFromSearchParams(searchParams);
@@ -51,6 +54,22 @@ function SessionsPage() {
     filters,
     onUnauthorized: handleUnauthorized,
   });
+
+  async function handleCreateSession(payload) {
+    try {
+      const createdSession = await createSessionMutation.mutateAsync(payload);
+      navigate(APP_ROUTES.sessionDetail(createdSession.id), {
+        replace: true,
+        state: { from: `${APP_ROUTES.sessions}${window.location.search}` },
+      });
+    } catch (createError) {
+      if (createError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+      }
+
+      throw createError;
+    }
+  }
 
   function updateSearchParams(nextValues) {
     const nextSearchParams = new URLSearchParams();
@@ -131,6 +150,8 @@ function SessionsPage() {
           <p className="helper-text">{t("sessions.meta.baseReady")}</p>
         </div>
       </div>
+
+      <CreateSessionPanel onSubmit={handleCreateSession} />
 
       <div className="panel panel--padded">
         <div className="toolbar toolbar--start">
