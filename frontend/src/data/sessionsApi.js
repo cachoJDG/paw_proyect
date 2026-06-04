@@ -69,6 +69,38 @@ export async function updateSession({ sessionId, payload }) {
   };
 }
 
+export async function deleteSession({ sessionId }) {
+  const response = await sendAuthenticatedRequest({
+    method: "delete",
+    url: API_ROUTES.sessionDetail(sessionId),
+    headers: {
+      [API_HEADERS.contentType]: "text/plain",
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+  };
+}
+
+export async function joinSession({ sessionId }) {
+  const response = await sendAuthenticatedRequest({
+    method: "post",
+    url: API_ROUTES.sessionParticipants(sessionId),
+    data: "",
+    headers: {
+      [API_HEADERS.accept]: "application/json",
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    item: response.data && typeof response.data === "object" ? response.data : null,
+  };
+}
+
 export async function fetchSessionDetail({ sessionId, signal }) {
   const response = await sendAuthenticatedRequest({
     method: "get",

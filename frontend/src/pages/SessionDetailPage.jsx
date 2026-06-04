@@ -1,10 +1,12 @@
 // Session detail page with summary and participants.
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import ParticipantsList from "../components/ParticipantsList";
 import UpdateSessionPanel from "../components/UpdateSessionPanel";
 import { APP_ROUTES } from "../constants/routes";
+import { useJoinSessionMutation } from "../hooks/useJoinSessionMutation";
+import { useDeleteSessionMutation } from "../hooks/useDeleteSessionMutation";
 import { useAuth } from "../hooks/useAuth";
 import { useSessionDetailQuery } from "../hooks/useSessionDetailQuery";
 import { useSessionParticipantsQuery } from "../hooks/useSessionParticipantsQuery";
@@ -26,12 +28,19 @@ function buildCreatorLabel(creator) {
   }
 }
 
+function getJoinButtonLabel(isPrivate, t) {
+  return isPrivate ? t("sessionJoin.requestAction") : t("sessionJoin.joinAction");
+}
+
 function SessionDetailPage() {
   const { t } = useTranslation();
   const { sessionId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const { logout } = useAuth();
+  const [joinFeedback, setJoinFeedback] = useState(null);
+  const joinSessionMutation = useJoinSessionMutation();
+  const deleteSessionMutation = useDeleteSessionMutation();
   const updateSessionMutation = useUpdateSessionMutation();
 
   const backTo = location.state?.from ?? APP_ROUTES.sessions;
@@ -56,6 +65,40 @@ function SessionDetailPage() {
       }
 
       throw updateError;
+    }
+  }
+
+  async function handleDeleteSession() {
+    if (!window.confirm(t("sessionDelete.confirm"))) {
+      return;
+    }
+
+    try {
+      await deleteSessionMutation.mutateAsync(sessionId);
+      navigate(APP_ROUTES.sessions, { replace: true });
+    } catch (deleteError) {
+      if (deleteError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+
+      alert(t(deleteError?.key ?? "errors.sessionDelete.network", deleteError?.values));
+    }
+  }
+
+  async function handleJoinSession() {
+    setJoinFeedback(null);
+
+    try {
+      const participation = await joinSessionMutation.mutateAsync(sessionId);
+      setJoinFeedback(participation?.joinType ?? null);
+    } catch (joinError) {
+      if (joinError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+
+      setJoinFeedback({ error: joinError?.key ? joinError : { key: "errors.sessionJoin.network" } });
     }
   }
 
@@ -93,6 +136,18 @@ function SessionDetailPage() {
             </div>
 
             <div className="detail-actions">
+              <button className="button-primary" type="button" onClick={handleJoinSession} disabled={joinSessionMutation.isPending || joinFeedback === "ACCEPTED" || joinFeedback === "PENDING"}>
+                {joinSessionMutation.isPending
+                  ? t("sessionJoin.loading")
+                  : joinFeedback === "ACCEPTED"
+                    ? t("sessionJoin.joined")
+                    : joinFeedback === "PENDING"
+                      ? t("sessionJoin.pending")
+                      : getJoinButtonLabel(item.private, t)}
+              </button>
+              <button className="button-secondary" type="button" onClick={handleDeleteSession} disabled={deleteSessionMutation.isPending}>
+                {deleteSessionMutation.isPending ? t("sessionDelete.loading") : t("sessionDelete.action")}
+              </button>
               {item.links?.participants ? (
                 <a className="button-secondary button-link" href={item.links.participants} target="_blank" rel="noreferrer">
                   {t("session.detail.apiParticipants")}
@@ -105,6 +160,18 @@ function SessionDetailPage() {
               ) : null}
             </div>
           </div>
+
+          {joinFeedback && typeof joinFeedback === "object" && joinFeedback.error ? (
+            <div className="status-panel status-panel--error">{t(joinFeedback.error.key, joinFeedback.error.values)}</div>
+          ) : null}
+
+          {joinFeedback === "ACCEPTED" ? (
+            <div className="status-panel">{t("sessionJoin.successAccepted")}</div>
+          ) : null}
+
+          {joinFeedback === "PENDING" ? (
+            <div className="status-panel">{t("sessionJoin.successPending")}</div>
+          ) : null}
 
           <UpdateSessionPanel key={`${item.id}-${item.description}-${item.groupName}-${item.location}-${item.maxPlayers}`} session={item} onSubmit={handleUpdateSession} />
 

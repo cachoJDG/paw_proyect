@@ -1,0 +1,51 @@
+// Joins a public session or sends a private join request.
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  buildAppError,
+  buildNetworkError,
+  buildRequestError,
+  isNotFoundStatus,
+  isUnauthorizedStatus,
+} from "../data/apiErrors";
+import { joinSession } from "../data/sessionsApi";
+
+export function useJoinSessionMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (sessionId) => {
+      let response;
+
+      try {
+        response = await joinSession({ sessionId });
+      } catch {
+        throw buildNetworkError("errors.sessionJoin.network");
+      }
+
+      if (response.status === 201 && response.item) {
+        return response.item;
+      }
+
+      if (isUnauthorizedStatus(response.status)) {
+        throw buildAppError("errors.auth.sessionExpired");
+      }
+
+      if (response.status === 409) {
+        throw buildAppError("errors.sessionJoin.conflict");
+      }
+
+      if (isNotFoundStatus(response.status)) {
+        throw buildAppError("errors.sessionDetail.notFound");
+      }
+
+      throw buildRequestError("errors.sessionJoin.requestFailed", response.status);
+    },
+    onSuccess: async (_result, sessionId) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["session-detail", String(sessionId)] }),
+        queryClient.invalidateQueries({ queryKey: ["sessions"] }),
+        queryClient.invalidateQueries({ queryKey: ["session-participants", String(sessionId)] }),
+      ]);
+    },
+  });
+}
