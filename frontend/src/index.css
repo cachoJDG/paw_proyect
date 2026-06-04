@@ -192,6 +192,10 @@ select:focus {
   display: none;
 }
 
+.settings-menu__trigger::marker {
+  content: "";
+}
+
 .settings-menu__content {
   position: absolute;
   top: calc(100% + 0.65rem);

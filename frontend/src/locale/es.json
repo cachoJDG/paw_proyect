@@ -16,7 +16,7 @@
   "login.submit": "Ingresar",
   "login.submitting": "Conectando...",
   "sessions.title": "Sesiones",
-  "sessions.description": "Primera pantalla de la SPA consumiendo `GET /api/sessions` con paginacion y filtros reales.",
+  "sessions.description": "Primera pantalla de la SPA consumiendo",
   "sessions.meta.page": "Pagina {{page}}",
   "sessions.meta.total": "Total {{count}}",
   "sessions.meta.endpoint": "Endpoint /api/sessions",

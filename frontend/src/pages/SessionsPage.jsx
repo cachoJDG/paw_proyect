@@ -6,7 +6,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { APP_ROUTES } from "../constants/routes";
 import SessionCard from "../components/SessionCard";
 import { useAuth } from "../hooks/useAuth";
-import { useSessionsPage } from "../hooks/useSessionsPage";
+import { useSessionsQuery } from "../hooks/useSessionsQuery";
 
 function buildFiltersFromSearchParams(searchParams) {
   return {
@@ -46,7 +46,7 @@ function SessionsPage() {
     navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.sessions } });
   }, [logout, navigate]);
 
-  const { status, items, links, totalCount, error } = useSessionsPage({
+  const { status, items, links, totalCount, error } = useSessionsQuery({
     page,
     filters,
     onUnauthorized: handleUnauthorized,

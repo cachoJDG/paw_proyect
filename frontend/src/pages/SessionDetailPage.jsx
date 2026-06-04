@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import ParticipantsList from "../components/ParticipantsList";
 import { APP_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
-import { useSessionDetail } from "../hooks/useSessionDetail";
+import { useSessionDetailQuery } from "../hooks/useSessionDetailQuery";
 import { useSessionParticipants } from "../hooks/useSessionParticipants";
 
 function formatPrivacy(isPrivate, t) {
@@ -38,7 +38,7 @@ function SessionDetailPage() {
     navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.sessionDetail(sessionId) } });
   }, [logout, navigate, sessionId]);
 
-  const { status, item, error } = useSessionDetail({
+  const { status, item, error } = useSessionDetailQuery({
     sessionId,
     onUnauthorized: handleUnauthorized,
   });
