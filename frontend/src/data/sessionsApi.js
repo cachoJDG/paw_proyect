@@ -1,11 +1,13 @@
 // REST endpoints for the sessions module.
 import { API_ACCEPT, API_HEADERS, API_ROUTES } from "../constants/api";
 import { PARTICIPATION_STATUS } from "../constants/domain";
-import apiClient from "./apiClient";
+import { sendAuthenticatedRequest } from "./authHttp";
 import { parseLinkHeader } from "./http";
 
 export async function fetchSessionsPage({ page = 1, filters = {}, signal }) {
-  const response = await apiClient.get(API_ROUTES.sessions, {
+  const response = await sendAuthenticatedRequest({
+    method: "get",
+    url: API_ROUTES.sessions,
     params: {
       page,
       location: filters.location || undefined,
@@ -31,7 +33,9 @@ export async function fetchSessionsPage({ page = 1, filters = {}, signal }) {
 }
 
 export async function fetchSessionDetail({ sessionId, signal }) {
-  const response = await apiClient.get(API_ROUTES.sessionDetail(sessionId), {
+  const response = await sendAuthenticatedRequest({
+    method: "get",
+    url: API_ROUTES.sessionDetail(sessionId),
     signal,
     headers: {
       [API_HEADERS.accept]: API_ACCEPT.sessionDetail,
@@ -46,7 +50,9 @@ export async function fetchSessionDetail({ sessionId, signal }) {
 }
 
 export async function fetchSessionParticipants({ sessionId, status = PARTICIPATION_STATUS.accepted, signal }) {
-  const response = await apiClient.get(API_ROUTES.sessionParticipants(sessionId), {
+  const response = await sendAuthenticatedRequest({
+    method: "get",
+    url: API_ROUTES.sessionParticipants(sessionId),
     signal,
     params: { status },
     headers: {

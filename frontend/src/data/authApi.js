@@ -1,6 +1,6 @@
 // Handles the initial login handshake with the API.
 import { API_ACCEPT, API_HEADERS, API_ROUTES } from "../constants/api";
-import apiClient from "./apiClient";
+import { sendAuthorizedRequest } from "./authHttp";
 import {
   buildBasicAuthorization,
   getStoredAccessToken,
@@ -8,11 +8,13 @@ import {
 } from "./authStorage";
 
 export async function authenticateWithBasicCredentials({ email, password }) {
-  const response = await apiClient.get(API_ROUTES.sessions, {
+  const response = await sendAuthorizedRequest({
+    method: "get",
+    url: API_ROUTES.sessions,
     params: { page: 1 },
+    authorization: buildBasicAuthorization(email, password),
     headers: {
       [API_HEADERS.accept]: API_ACCEPT.sessionList,
-      [API_HEADERS.authorization]: buildBasicAuthorization(email, password),
     },
     validateStatus: () => true,
   });
