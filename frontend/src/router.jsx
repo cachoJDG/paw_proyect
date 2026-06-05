@@ -4,6 +4,7 @@ import { APP_ROUTES } from "./constants/routes";
 import AppShell from "./components/AppShell";
 import ProtectedRoute from "./components/ProtectedRoute";
 import LoginPage from "./pages/LoginPage";
+import SettingsEditPage from "./pages/SettingsEditPage";
 import SessionDetailPage from "./pages/SessionDetailPage";
 import SessionsPage from "./pages/SessionsPage";
 
@@ -33,6 +34,14 @@ export const router = createBrowserRouter(
           element: (
             <ProtectedRoute>
               <SessionDetailPage />
+            </ProtectedRoute>
+          ),
+        },
+        {
+          path: APP_ROUTES.settingsEdit,
+          element: (
+            <ProtectedRoute>
+              <SettingsEditPage />
             </ProtectedRoute>
           ),
         },

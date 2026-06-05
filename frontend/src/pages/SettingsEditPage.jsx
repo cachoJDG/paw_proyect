@@ -1,0 +1,88 @@
+// Page for editing the current user profile details.
+import { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import UpdateUserForm from "../components/UpdateUserForm";
+import { APP_ROUTES } from "../constants/routes";
+import { getStoredUserId } from "../data/authStorage";
+import { useAuth } from "../hooks/useAuth";
+import { useUpdateUserDetailMutation } from "../hooks/useUpdateUserDetailMutation";
+import { useUserDetailQuery } from "../hooks/useUserDetailQuery";
+
+function SettingsEditPage() {
+  const { t, i18n } = useTranslation();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { logout } = useAuth();
+  const updateUserDetailMutation = useUpdateUserDetailMutation();
+  const [submitError, setSubmitError] = useState(null);
+  const userId = getStoredUserId();
+  const backTo = location.state?.from ?? APP_ROUTES.sessions;
+
+  const handleUnauthorized = useCallback(() => {
+    logout();
+    navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.settingsEdit } });
+  }, [logout, navigate]);
+
+  const { status, item, error } = useUserDetailQuery({
+    userId,
+    enabled: Boolean(userId),
+    onUnauthorized: handleUnauthorized,
+  });
+
+  async function handleSubmit(payload) {
+    try {
+      const updatedUser = await updateUserDetailMutation.mutateAsync({ userId, payload });
+      if (updatedUser.language && updatedUser.language !== i18n.resolvedLanguage) {
+        await i18n.changeLanguage(updatedUser.language);
+      }
+      navigate(backTo, { replace: true });
+    } catch (updateError) {
+      if (updateError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+
+      setSubmitError(updateError?.key ? updateError : { key: "errors.userUpdate.network" });
+    }
+  }
+
+  function handleCancel() {
+    navigate(backTo);
+  }
+
+  return (
+    <section className="page">
+      <div>
+        <Link className="back-link" to={backTo}>{t("settingsEdit.back")}</Link>
+      </div>
+
+      <div className="panel panel--padded settings-edit-page">
+        <div className="toolbar toolbar--start">
+          <div>
+            <p className="page__eyebrow muted">{t("settings.title")}</p>
+            <h1 className="page__title">{t("settingsEdit.title")}</h1>
+            <p className="page__description">{t("settingsEdit.description")}</p>
+          </div>
+        </div>
+
+        {status === "loading" ? <div className="status-panel">{t("settings.loading")}</div> : null}
+        {status === "error" ? <div className="status-panel status-panel--error">{t(error.key, error.values)}</div> : null}
+        {status === "not_found" ? <div className="status-panel status-panel--error">{t(error.key, error.values)}</div> : null}
+
+        {status === "success" && item ? (
+          <UpdateUserForm
+            initialValues={item}
+            onSubmit={handleSubmit}
+            onCancel={handleCancel}
+            isSubmitting={updateUserDetailMutation.isPending}
+            submitError={submitError}
+            onChangeWhileError={() => setSubmitError(null)}
+          />
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+export default SettingsEditPage;
