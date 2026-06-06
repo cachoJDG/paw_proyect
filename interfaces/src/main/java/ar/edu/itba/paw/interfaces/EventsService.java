@@ -54,7 +54,7 @@ public interface EventsService {
 
     void addUserToEvent(long eventId, UUID uId, Sports sports);
 
-    void addUserListToEvent(long eventId,List<UUID> uIds, long sessionId);
+    boolean addUserListToEvent(long eventId, List<UUID> uIds, UUID currentUserId);
 
 
 
@@ -63,9 +63,14 @@ public interface EventsService {
 
     void addUserToEvent(long eventId, UUID uId);
 
+    //TODO Deprecated
     void saveTeams(long eventId,long sessionId, Map<Integer,List<UUID>> teams);
 
+    void saveTeams(long eventId, List<TeamAssignmentNew> teams);
+
     Teams getTeams(long eventId, long sessionId);
+
+    List<TeamAssignmentNew> getTeams(long eventId);
 
     List<UserWithEventStats<? extends EventStat>> getEventStatsWithUser(long eventId, long sessionId);
 

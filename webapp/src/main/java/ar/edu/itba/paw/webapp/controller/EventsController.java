@@ -220,16 +220,16 @@ public class EventsController {
         return mav;
     }
 
-    @RequestMapping(value = "/{eventId}/addPlayersToMatch", method = RequestMethod.POST)
-    public ModelAndView addPlayersToMatch(
-            @PathVariable long sessionId,
-            @PathVariable long eventId,
-            @RequestParam("newParticipants") List<UUID> newParticipants) {
-
-        eventsService.addUserListToEvent(eventId, newParticipants, sessionId);
-        return new ModelAndView("redirect:/session/" + sessionId
-                + "/events/" + eventId + "/assignTeams?added=" + newParticipants.size());
-    }
+//    @RequestMapping(value = "/{eventId}/addPlayersToMatch", method = RequestMethod.POST)
+//    public ModelAndView addPlayersToMatch(
+//            @PathVariable long sessionId,
+//            @PathVariable long eventId,
+//            @RequestParam("newParticipants") List<UUID> newParticipants) {
+//
+//        eventsService.addUserListToEvent(eventId, newParticipants, sessionId);
+//        return new ModelAndView("redirect:/session/" + sessionId
+//                + "/events/" + eventId + "/assignTeams?added=" + newParticipants.size());
+//    }
 
     @RequestMapping(value = "/{eventId}/details", method = RequestMethod.GET)
     public ModelAndView getDetails(@PathVariable("sessionId") long sessionId,
