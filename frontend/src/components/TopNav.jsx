@@ -22,6 +22,12 @@ function TopNav() {
       </NavLink>
       <NavLink
         className={({ isActive }) => `top-nav__link${isActive ? " top-nav__link--active" : ""}`}
+        to={APP_ROUTES.events}
+      >
+        {t("navigation.events")}
+      </NavLink>
+      <NavLink
+        className={({ isActive }) => `top-nav__link${isActive ? " top-nav__link--active" : ""}`}
         to={APP_ROUTES.users}
       >
         {t("navigation.users")}

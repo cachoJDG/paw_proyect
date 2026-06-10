@@ -282,6 +282,14 @@ function SessionDetailPage() {
                   <span className="stat__label">{t("session.detail.creator")}</span>
                   <span className="stat__value">{buildCreatorLabel(item.creator) || t("session.detail.notAvailable")}</span>
                 </div>
+                <div className="stat">
+                  <span className="stat__label">{t("session.detail.events")}</span>
+                  <span className="stat__value">
+                    <Link className="back-link" to={`${APP_ROUTES.events}?sessionId=${item.id}`}>
+                      {t("session.detail.viewEvents")}
+                    </Link>
+                  </span>
+                </div>
               </div>
             </section>
 
