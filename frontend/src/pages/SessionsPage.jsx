@@ -1,39 +1,20 @@
 // Sessions list page with filters and pagination.
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import CreateSessionPanel from "../components/CreateSessionPanel";
 import SessionsFilters from "../components/SessionsFilters";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { APP_ROUTES } from "../constants/routes";
+import {
+  buildSessionFiltersFromSearchParams,
+  buildSessionsSearchParams,
+  getSessionsPageFromLink,
+  getSessionsPageFromSearchParams,
+} from "../data/sessionSearch";
 import SessionCard from "../components/SessionCard";
 import { useCreateSessionMutation } from "../hooks/useCreateSessionMutation";
 import { useAuth } from "../hooks/useAuth";
 import { useSessionsQuery } from "../hooks/useSessionsQuery";
-
-function buildFiltersFromSearchParams(searchParams) {
-  return {
-    groupName: searchParams.get("groupName") ?? "",
-    location: searchParams.get("location") ?? "",
-    sport: searchParams.get("sport") ?? "",
-    isPrivate: searchParams.get("isPrivate") === "true",
-  };
-}
-
-function getPageFromSearchParams(searchParams) {
-  const rawPage = Number(searchParams.get("page"));
-  return Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
-}
-
-function getPageFromLink(url) {
-  if (!url) return null;
-
-  try {
-    const page = Number(new URL(url).searchParams.get("page"));
-    return Number.isInteger(page) && page > 0 ? page : null;
-  } catch {
-    return null;
-  }
-}
 
 function SessionsPage() {
   const { t } = useTranslation();
@@ -42,8 +23,8 @@ function SessionsPage() {
   const { logout } = useAuth();
   const createSessionMutation = useCreateSessionMutation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const page = getPageFromSearchParams(searchParams);
-  const filters = buildFiltersFromSearchParams(searchParams);
+  const page = getSessionsPageFromSearchParams(searchParams);
+  const filters = buildSessionFiltersFromSearchParams(searchParams);
 
   const handleUnauthorized = useCallback(() => {
     logout();
@@ -73,62 +54,42 @@ function SessionsPage() {
   }
 
   function updateSearchParams(nextValues) {
-    const nextSearchParams = new URLSearchParams();
-
-    if (nextValues.page > 1) {
-      nextSearchParams.set("page", String(nextValues.page));
-    }
-
-    if (nextValues.groupName) {
-      nextSearchParams.set("groupName", nextValues.groupName);
-    }
-
-    if (nextValues.location) {
-      nextSearchParams.set("location", nextValues.location);
-    }
-
-    if (nextValues.sport) {
-      nextSearchParams.set("sport", nextValues.sport);
-    }
-
-    if (nextValues.isPrivate) {
-      nextSearchParams.set("isPrivate", "true");
-    }
-
-    setSearchParams(nextSearchParams);
+    setSearchParams(buildSessionsSearchParams(nextValues));
   }
 
   function goToPage(nextPage) {
     if (!nextPage || nextPage === page) return;
-    updateSearchParams({ ...filters, page: nextPage });
+    updateSearchParams({ page: nextPage, filters });
   }
 
   function goToLink(rel) {
-    goToPage(getPageFromLink(links[rel]));
+    goToPage(getSessionsPageFromLink(links[rel]));
   }
 
   function handleApplyFilters(nextFilters) {
     updateSearchParams({
       page: 1,
-      groupName: nextFilters.groupName.trim(),
-      location: nextFilters.location.trim(),
-      sport: nextFilters.sport,
-      isPrivate: nextFilters.isPrivate,
+      filters: nextFilters,
     });
   }
 
   function handleResetFilters() {
     updateSearchParams({
       page: 1,
-      groupName: "",
-      location: "",
-      sport: "",
-      isPrivate: false,
+      filters: buildSessionFiltersFromSearchParams(new URLSearchParams()),
     });
   }
 
   const hasActiveFilters = Boolean(
-    filters.groupName || filters.location || filters.sport || filters.isPrivate,
+    filters.groupName
+    || filters.location
+    || filters.startDate
+    || filters.endDate
+    || filters.sport
+    || filters.ownedBy
+    || filters.joinedBy
+    || filters.friendsOf
+    || filters.isPrivate,
   );
 
   return (

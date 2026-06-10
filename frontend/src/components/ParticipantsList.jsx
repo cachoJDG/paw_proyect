@@ -1,7 +1,13 @@
 // Renders accepted participants for a session detail view.
 import { useTranslation } from "react-i18next";
 
-function ParticipantsList({ participants }) {
+function ParticipantsList({
+  participants,
+  currentUserId = null,
+  canManageParticipants = false,
+  isSubmitting = false,
+  onRemove = null,
+}) {
   const { t } = useTranslation();
 
   return (
@@ -18,6 +24,16 @@ function ParticipantsList({ participants }) {
               <a className="button-secondary button-link" href={participant.links.user} target="_blank" rel="noreferrer">
                 {t("participants.viewUserApi")}
               </a>
+            ) : null}
+            {canManageParticipants && participant.userId !== currentUserId && onRemove ? (
+              <button
+                className="button-secondary"
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => onRemove(participant.userId)}
+              >
+                {t("participants.remove")}
+              </button>
             ) : null}
           </div>
         </article>
