@@ -8,6 +8,7 @@ import {
   isNoContentStatus,
   isUnauthorizedStatus,
 } from "../data/apiErrors";
+import { buildSessionsQueryKey } from "../data/sessionSearch";
 import { fetchSessionsPage } from "../data/sessionsApi";
 
 const initialState = {
@@ -19,13 +20,11 @@ const initialState = {
 };
 
 export function useSessionsQuery({ page, filters, onUnauthorized }) {
-  const { groupName, location, sport, isPrivate } = filters;
-
   const query = useQuery({
-    queryKey: ["sessions", page, groupName, location, sport, isPrivate],
+    queryKey: buildSessionsQueryKey({ page, filters }),
     queryFn: ({ signal }) => fetchSessionsPage({
       page,
-      filters: { groupName, location, sport, isPrivate },
+      filters,
       signal,
     }),
   });
