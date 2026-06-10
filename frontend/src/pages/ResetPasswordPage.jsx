@@ -1,0 +1,54 @@
+// Public page to complete a password reset with a token.
+import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import ResetPasswordForm from "../components/ResetPasswordForm";
+import { APP_ROUTES } from "../constants/routes";
+import { useResetPasswordMutation } from "../hooks/useResetPasswordMutation";
+
+function ResetPasswordPage() {
+  const { t } = useTranslation();
+  const { userId } = useParams();
+  const [searchParams] = useSearchParams();
+  const resetPasswordMutation = useResetPasswordMutation();
+  const [submitError, setSubmitError] = useState(null);
+  const [successMessage, setSuccessMessage] = useState("");
+  const initialToken = useMemo(() => searchParams.get("token") ?? "", [searchParams]);
+
+  async function handleSubmit({ userId: submittedUserId, password, requestToken }) {
+    setSubmitError(null);
+    setSuccessMessage("");
+
+    try {
+      await resetPasswordMutation.mutateAsync({ userId: submittedUserId, password, requestToken });
+      setSuccessMessage(t("passwordReset.success"));
+    } catch (requestError) {
+      setSubmitError(requestError?.key ? requestError : { key: "errors.passwordReset.network" });
+    }
+  }
+
+  return (
+    <section className="auth-page">
+      <div className="panel panel--padded auth-card">
+        <div className="auth-card__header">
+          <p className="helper-text">{t("passwordReset.eyebrow")}</p>
+          <h1 className="auth-card__title">{t("passwordReset.title")}</h1>
+          <p className="muted">{t("passwordReset.description", { userId: userId ?? "?" })}</p>
+        </div>
+
+        <ResetPasswordForm
+          initialUserId={userId ?? ""}
+          initialToken={initialToken}
+          onSubmit={handleSubmit}
+          isSubmitting={resetPasswordMutation.isPending}
+          submitError={submitError}
+          successMessage={successMessage}
+        />
+
+        <Link className="back-link" to={APP_ROUTES.login}>{t("passwordReset.back")}</Link>
+      </div>
+    </section>
+  );
+}
+
+export default ResetPasswordPage;

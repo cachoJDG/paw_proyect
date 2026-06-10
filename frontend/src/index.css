@@ -113,6 +113,7 @@ select:focus {
   justify-content: space-between;
   gap: 1rem;
   min-height: 72px;
+  flex-wrap: wrap;
 }
 
 .brand {
@@ -132,6 +133,26 @@ select:focus {
   margin: 0;
   font-size: 0.86rem;
   color: #57534e;
+}
+
+.top-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.top-nav__link {
+  padding: 0.55rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #57534e;
+}
+
+.top-nav__link--active {
+  border-color: #d6d3d1;
+  background: #ffffff;
+  color: #111827;
 }
 
 .language-switcher {
@@ -285,6 +306,12 @@ select:focus {
 
 .settings-menu__logout {
   width: 100%;
+}
+
+.settings-menu__links {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
 }
 
 .language-switcher {
@@ -447,6 +474,46 @@ select:focus {
   gap: 1rem;
 }
 
+.entity-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.entity-card {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid #ece7e2;
+  border-radius: 20px;
+  background: #fcfcfb;
+}
+
+.entity-card__main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.entity-card__title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.entity-card__subtitle {
+  margin: 0.25rem 0 0;
+  color: #57534e;
+  overflow-wrap: anywhere;
+}
+
+.entity-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
 .session-card {
   display: grid;
   gap: 1rem;
@@ -518,6 +585,10 @@ select:focus {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
   gap: 1rem;
+}
+
+.detail-grid--single {
+  grid-template-columns: 1fr;
 }
 
 .detail-stats-grid {
@@ -726,6 +797,10 @@ select:focus {
     width: min(100%, calc(100% - 1rem));
   }
 
+  .app-header__inner {
+    justify-content: center;
+  }
+
   .app-main {
     padding-top: 1.25rem;
   }
@@ -747,6 +822,10 @@ select:focus {
 
   .settings-menu__stats {
     grid-template-columns: 1fr;
+  }
+
+  .entity-card__main {
+    flex-direction: column;
   }
 
   .detail-grid {

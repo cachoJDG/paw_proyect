@@ -1,0 +1,99 @@
+// Loads friend requests for the current user.
+import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  buildNetworkError,
+  buildRequestError,
+  buildUnauthorizedError,
+  isNoContentStatus,
+  isUnauthorizedStatus,
+} from "../data/apiErrors";
+import { fetchFriendRequests } from "../data/usersApi";
+
+const initialState = {
+  status: "idle",
+  items: [],
+  links: {},
+  totalCount: null,
+  error: null,
+};
+
+export function useFriendRequestsQuery({ page = 1, filters, currentUserId, enabled = true, onUnauthorized }) {
+  const { sentBy, sentTo, status } = filters;
+
+  const query = useQuery({
+    queryKey: ["friend-requests", page, sentBy, sentTo, status, currentUserId],
+    enabled,
+    queryFn: ({ signal }) => fetchFriendRequests({
+      page,
+      filters: { sentBy, sentTo, status },
+      currentUserId,
+      signal,
+    }),
+  });
+
+  const responseStatus = query.data?.status;
+
+  useEffect(() => {
+    if (isUnauthorizedStatus(responseStatus)) {
+      onUnauthorized?.();
+    }
+  }, [onUnauthorized, responseStatus]);
+
+  if (!enabled) {
+    return initialState;
+  }
+
+  if (query.isPending) {
+    return {
+      ...initialState,
+      status: "loading",
+    };
+  }
+
+  if (query.isError) {
+    return {
+      ...initialState,
+      status: "error",
+      error: buildNetworkError("errors.friendRequests.network"),
+    };
+  }
+
+  if (!query.data) {
+    return initialState;
+  }
+
+  if (isUnauthorizedStatus(responseStatus)) {
+    return {
+      ...initialState,
+      status: "unauthorized",
+      error: buildUnauthorizedError(),
+    };
+  }
+
+  if (isNoContentStatus(responseStatus)) {
+    return {
+      status: "empty",
+      items: [],
+      links: query.data.links,
+      totalCount: 0,
+      error: null,
+    };
+  }
+
+  if (responseStatus !== 200) {
+    return {
+      ...initialState,
+      status: "error",
+      error: buildRequestError("errors.friendRequests.requestFailed", responseStatus),
+    };
+  }
+
+  return {
+    status: query.data.items.length > 0 ? "success" : "empty",
+    items: query.data.items,
+    links: query.data.links,
+    totalCount: query.data.totalCount,
+    error: null,
+  };
+}
