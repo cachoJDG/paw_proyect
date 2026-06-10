@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SPORTS } from "../constants/domain";
+import { SESSION_PAGE_SIZE_OPTIONS } from "../data/sessionSearch";
 
 function SessionsFilters({ initialValues, onApply, onReset, isLoading }) {
   const { t } = useTranslation();
@@ -21,7 +22,7 @@ function SessionsFilters({ initialValues, onApply, onReset, isLoading }) {
     const { name, value, type, checked } = event.target;
     setFormValues((current) => ({
       ...current,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: type === "checkbox" ? checked : name === "pageSize" ? Number(value) : value,
     }));
   }
 
@@ -55,6 +56,26 @@ function SessionsFilters({ initialValues, onApply, onReset, isLoading }) {
       </label>
 
       <label className="field">
+        <span className="field__label">{t("sessions.filters.startDate.label")}</span>
+        <input
+          type="date"
+          name="startDate"
+          value={formValues.startDate}
+          onChange={handleChange}
+        />
+      </label>
+
+      <label className="field">
+        <span className="field__label">{t("sessions.filters.endDate.label")}</span>
+        <input
+          type="date"
+          name="endDate"
+          value={formValues.endDate}
+          onChange={handleChange}
+        />
+      </label>
+
+      <label className="field">
         <span className="field__label">{t("sessions.filters.sport.label")}</span>
         <select name="sport" value={formValues.sport} onChange={handleChange} className="select-input">
           {sportOptions.map((option) => (
@@ -73,6 +94,50 @@ function SessionsFilters({ initialValues, onApply, onReset, isLoading }) {
           onChange={handleChange}
         />
         <span>{t("sessions.filters.privateOnly")}</span>
+      </label>
+
+      <label className="field">
+        <span className="field__label">{t("sessions.filters.ownedBy.label")}</span>
+        <input
+          type="text"
+          name="ownedBy"
+          value={formValues.ownedBy}
+          onChange={handleChange}
+          placeholder={t("sessions.filters.userId.placeholder")}
+        />
+      </label>
+
+      <label className="field">
+        <span className="field__label">{t("sessions.filters.joinedBy.label")}</span>
+        <input
+          type="text"
+          name="joinedBy"
+          value={formValues.joinedBy}
+          onChange={handleChange}
+          placeholder={t("sessions.filters.userId.placeholder")}
+        />
+      </label>
+
+      <label className="field">
+        <span className="field__label">{t("sessions.filters.friendsOf.label")}</span>
+        <input
+          type="text"
+          name="friendsOf"
+          value={formValues.friendsOf}
+          onChange={handleChange}
+          placeholder={t("sessions.filters.userId.placeholder")}
+        />
+      </label>
+
+      <label className="field">
+        <span className="field__label">{t("sessions.filters.pageSize.label")}</span>
+        <select name="pageSize" value={String(formValues.pageSize)} onChange={handleChange} className="select-input">
+          {SESSION_PAGE_SIZE_OPTIONS.map((pageSizeOption) => (
+            <option key={pageSizeOption} value={pageSizeOption}>
+              {t("sessions.filters.pageSize.option", { count: pageSizeOption })}
+            </option>
+          ))}
+        </select>
       </label>
 
       <div className="actions filters-form__actions">
