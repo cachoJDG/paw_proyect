@@ -5,7 +5,10 @@ export const API_ROUTES = {
   sessions: "/api/sessions",
   sessionDetail: (sessionId) => `/api/sessions/${sessionId}`,
   sessionParticipants: (sessionId) => `/api/sessions/${sessionId}/participants`,
+  users: "/api/users",
   userDetail: (userId) => `/api/users/${userId}`,
+  friendRequests: "/api/users/friend-requests",
+  friendRequestDetail: (requestId) => `/api/users/friend-requests/${requestId}`,
 };
 
 export const API_ACCEPT = {
@@ -15,7 +18,13 @@ export const API_ACCEPT = {
   sessionParticipant: "application/vnd.sportrack.sessionparticipant.v1+json",
   sessionParticipants: "application/vnd.sportrack.sessionparticipantstatus.v1+json",
   sessionPatchRequest: "application/vnd.sportrack.sessionpatchrequest.v1+json",
+  userList: "application/vnd.sportrack.user.v1+json",
   userDetail: "application/vnd.sportrack.userdetails.v1+json",
+  userForgotPassword: "application/vnd.sportrack.userforgotpassword.v1+json",
+  userPasswordChange: "application/vnd.sportrack.userpasswordchange.v1+json",
+  friendRequestCreate: "application/vnd.sportrack.friendsendrequest.v1+json",
+  friendRequestList: "application/vnd.sportrack.friendrequest.v1+json",
+  friendRequestAccept: "application/vnd.sportrack.friendacceptrequest.v1+json",
 };
 
 export const API_HEADERS = {

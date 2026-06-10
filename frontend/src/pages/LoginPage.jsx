@@ -1,7 +1,7 @@
 // Login screen for the initial Basic Auth handshake.
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { APP_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
 
@@ -85,6 +85,12 @@ function LoginPage() {
             <button className="button-primary" type="submit" disabled={isSubmitting}>
               {isSubmitting ? t("login.submitting") : t("login.submit")}
             </button>
+            <Link className="button-secondary button-link" to={APP_ROUTES.forgotPassword}>
+              {t("login.forgotPassword")}
+            </Link>
+            <Link className="button-secondary button-link" to={APP_ROUTES.resetPassword}>
+              {t("login.resetPassword")}
+            </Link>
           </div>
         </form>
 
