@@ -43,7 +43,7 @@ function extractUserId(userLink) {
 function EventStatsTeamList({ title, items }) {
   const { t } = useTranslation();
   const location = useLocation();
-  const from = ``;
+  const from = location.pathname + location.search;
 
   return (
     <section className="panel panel--padded">
