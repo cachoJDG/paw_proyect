@@ -1,6 +1,7 @@
 // REST endpoints for the sessions module.
 import { API_ACCEPT, API_HEADERS, API_ROUTES } from "../constants/api";
 import { PARTICIPATION_STATUS } from "../constants/domain";
+import { buildSessionsRequestParams } from "./sessionSearch";
 import { sendAuthenticatedRequest } from "./authHttp";
 import { parseLinkHeader } from "./http";
 
@@ -8,13 +9,7 @@ export async function fetchSessionsPage({ page = 1, filters = {}, signal }) {
   const response = await sendAuthenticatedRequest({
     method: "get",
     url: API_ROUTES.sessions,
-    params: {
-      page,
-      location: filters.location || undefined,
-      groupName: filters.groupName || undefined,
-      sport: filters.sport || undefined,
-      isPrivate: filters.isPrivate ? true : undefined,
-    },
+    params: buildSessionsRequestParams({ page, filters }),
     signal,
     headers: {
       [API_HEADERS.accept]: API_ACCEPT.sessionList,
@@ -151,5 +146,17 @@ export async function fetchSessionParticipants({ sessionId, status = PARTICIPATI
   return {
     status: response.status,
     items: Array.isArray(response.data) ? response.data : [],
+  };
+}
+
+export async function removeSessionParticipant({ sessionId, userId }) {
+  const response = await sendAuthenticatedRequest({
+    method: "delete",
+    url: `${API_ROUTES.sessionParticipants(sessionId)}/${userId}`,
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
   };
 }

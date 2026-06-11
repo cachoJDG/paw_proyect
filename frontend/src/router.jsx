@@ -3,10 +3,17 @@ import { Navigate, createBrowserRouter } from "react-router-dom";
 import { APP_ROUTES } from "./constants/routes";
 import AppShell from "./components/AppShell";
 import ProtectedRoute from "./components/ProtectedRoute";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import FriendRequestsPage from "./pages/FriendRequestsPage";
+import EventDetailPage from "./pages/EventDetailPage";
+import EventsPage from "./pages/EventsPage";
 import LoginPage from "./pages/LoginPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import SettingsEditPage from "./pages/SettingsEditPage";
 import SessionDetailPage from "./pages/SessionDetailPage";
 import SessionsPage from "./pages/SessionsPage";
+import UserDetailPage from "./pages/UserDetailPage";
+import UsersPage from "./pages/UsersPage";
 
 export const router = createBrowserRouter(
   [
@@ -20,6 +27,18 @@ export const router = createBrowserRouter(
         {
           path: APP_ROUTES.login,
           element: <LoginPage />,
+        },
+        {
+          path: APP_ROUTES.forgotPassword,
+          element: <ForgotPasswordPage />,
+        },
+        {
+          path: APP_ROUTES.resetPassword,
+          element: <ResetPasswordPage />,
+        },
+        {
+          path: `${APP_ROUTES.resetPassword}/:userId`,
+          element: <ResetPasswordPage />,
         },
         {
           path: APP_ROUTES.sessions,
@@ -38,10 +57,50 @@ export const router = createBrowserRouter(
           ),
         },
         {
+          path: APP_ROUTES.events,
+          element: (
+            <ProtectedRoute>
+              <EventsPage />
+            </ProtectedRoute>
+          ),
+        },
+        {
+          path: `${APP_ROUTES.events}/:eventId`,
+          element: (
+            <ProtectedRoute>
+              <EventDetailPage />
+            </ProtectedRoute>
+          ),
+        },
+        {
           path: APP_ROUTES.settingsEdit,
           element: (
             <ProtectedRoute>
               <SettingsEditPage />
+            </ProtectedRoute>
+          ),
+        },
+        {
+          path: APP_ROUTES.users,
+          element: (
+            <ProtectedRoute>
+              <UsersPage />
+            </ProtectedRoute>
+          ),
+        },
+        {
+          path: `${APP_ROUTES.users}/:userId`,
+          element: (
+            <ProtectedRoute>
+              <UserDetailPage />
+            </ProtectedRoute>
+          ),
+        },
+        {
+          path: APP_ROUTES.friendRequests,
+          element: (
+            <ProtectedRoute>
+              <FriendRequestsPage />
             </ProtectedRoute>
           ),
         },

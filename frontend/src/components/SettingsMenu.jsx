@@ -108,6 +108,14 @@ function SettingsMenu() {
         </div>
 
         <div className="settings-menu__section">
+          <p className="settings-menu__label">{t("settings.navigation")}</p>
+          <div className="settings-menu__links">
+            <Link className="button-secondary button-link" to={APP_ROUTES.users}>{t("navigation.users")}</Link>
+            <Link className="button-secondary button-link" to={APP_ROUTES.friendRequests}>{t("navigation.friendRequests")}</Link>
+          </div>
+        </div>
+
+        <div className="settings-menu__section">
           <p className="settings-menu__label">{t("settings.language")}</p>
           <LanguageSwitcher />
         </div>

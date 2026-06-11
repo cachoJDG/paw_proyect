@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { PARTICIPATION_STATUS } from "../constants/domain";
 import { getStoredUserEmail, getStoredUserId } from "../data/authStorage";
-import { getStoredJoinState, saveJoinState } from "../data/sessionJoinState";
+import { clearJoinState, getStoredJoinState, saveJoinState } from "../data/sessionJoinState";
 import PendingParticipantsList from "../components/PendingParticipantsList";
 import ParticipantsList from "../components/ParticipantsList";
 import UpdateSessionPanel from "../components/UpdateSessionPanel";
@@ -12,6 +12,7 @@ import { APP_ROUTES } from "../constants/routes";
 import { useHandleSessionParticipationMutation } from "../hooks/useHandleSessionParticipationMutation";
 import { useJoinSessionMutation } from "../hooks/useJoinSessionMutation";
 import { useDeleteSessionMutation } from "../hooks/useDeleteSessionMutation";
+import { useRemoveSessionParticipantMutation } from "../hooks/useRemoveSessionParticipantMutation";
 import { useAuth } from "../hooks/useAuth";
 import { useSessionDetailQuery } from "../hooks/useSessionDetailQuery";
 import { useSessionParticipantsQuery } from "../hooks/useSessionParticipantsQuery";
@@ -53,21 +54,22 @@ function resolveJoinState({ sessionId, item, participantsState }) {
   const currentUserEmail = getStoredUserEmail();
   const storedJoinState = getStoredJoinState(sessionId);
 
-  if (currentUserEmail && participantsState.status === "success") {
-    const isAcceptedParticipant = participantsState.items.some(
-      (participant) => participant.email === currentUserEmail,
-    );
+  if (currentUserEmail && ["success", "empty"].includes(participantsState.status)) {
+    const isAcceptedParticipant = participantsState.status === "success"
+      ? participantsState.items.some((participant) => participant.email === currentUserEmail)
+      : false;
 
-    if (isAcceptedParticipant) {
-      return PARTICIPATION_STATUS.accepted;
-    }
+    if (isAcceptedParticipant) return PARTICIPATION_STATUS.accepted;
   }
 
   if (storedJoinState === PARTICIPATION_STATUS.pending) {
     return PARTICIPATION_STATUS.pending;
   }
 
-  if (storedJoinState === PARTICIPATION_STATUS.accepted) {
+  if (
+    storedJoinState === PARTICIPATION_STATUS.accepted
+    && !["success", "empty"].includes(participantsState.status)
+  ) {
     return PARTICIPATION_STATUS.accepted;
   }
 
@@ -87,9 +89,12 @@ function SessionDetailPage() {
   const handleParticipationMutation = useHandleSessionParticipationMutation();
   const joinSessionMutation = useJoinSessionMutation();
   const deleteSessionMutation = useDeleteSessionMutation();
+  const removeParticipantMutation = useRemoveSessionParticipantMutation();
   const updateSessionMutation = useUpdateSessionMutation();
+  const currentUserId = getStoredUserId();
 
   const backTo = location.state?.from ?? APP_ROUTES.sessions;
+  const currentPath = location.pathname + location.search;
 
   const handleUnauthorized = useCallback(() => {
     logout();
@@ -101,7 +106,7 @@ function SessionDetailPage() {
     onUnauthorized: handleUnauthorized,
   });
   const isSessionOwner = status === "success" && item
-    ? extractCreatorId(item.creator) === getStoredUserId()
+    ? extractCreatorId(item.creator) === currentUserId
     : false;
   const participantsState = useSessionParticipantsQuery({
     sessionId,
@@ -199,6 +204,23 @@ function SessionDetailPage() {
     }
   }
 
+  async function handleRemoveParticipation(userId) {
+    try {
+      await removeParticipantMutation.mutateAsync({ sessionId, userId });
+
+      if (userId === currentUserId) {
+        clearJoinState(sessionId);
+      }
+    } catch (removeError) {
+      if (removeError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+
+      alert(t(removeError?.key ?? "errors.sessionParticipantRemove.network", removeError?.values));
+    }
+  }
+
   return (
     <section className="page">
       <div className="page__hero">
@@ -259,7 +281,15 @@ function SessionDetailPage() {
                 </div>
                 <div className="stat">
                   <span className="stat__label">{t("session.detail.creator")}</span>
-                  <span className="stat__value">{buildCreatorLabel(item.creator) || t("session.detail.notAvailable")}</span>
+                  <span className="stat__value">{extractCreatorId(item.creator) ? (<Link className="back-link" to={APP_ROUTES.userDetail(extractCreatorId(item.creator))} state={{ from: currentPath }}>{buildCreatorLabel(item.creator)}</Link>) : (buildCreatorLabel(item.creator) || t("session.detail.notAvailable"))}</span>
+                </div>
+                <div className="stat">
+                  <span className="stat__label">{t("session.detail.events")}</span>
+                  <span className="stat__value">
+                    <Link className="back-link" to={`${APP_ROUTES.events}?sessionId=${item.id}`}>
+                      {t("session.detail.viewEvents")}
+                    </Link>
+                  </span>
                 </div>
               </div>
             </section>
@@ -280,6 +310,21 @@ function SessionDetailPage() {
                             ? t("sessionJoin.pending")
                             : getJoinButtonLabel(item.private, t)}
                     </button>
+
+                    {joinFeedback === PARTICIPATION_STATUS.accepted || joinFeedback === PARTICIPATION_STATUS.pending ? (
+                      <button
+                        className="button-secondary"
+                        type="button"
+                        onClick={() => handleRemoveParticipation(currentUserId)}
+                        disabled={removeParticipantMutation.isPending || !currentUserId}
+                      >
+                        {removeParticipantMutation.isPending
+                          ? t("sessionParticipantRemove.loading")
+                          : joinFeedback === PARTICIPATION_STATUS.pending
+                            ? t("sessionParticipantRemove.cancel")
+                            : t("sessionParticipantRemove.leave")}
+                      </button>
+                    ) : null}
 
                     {joinFeedback === PARTICIPATION_STATUS.accepted ? (
                       <div className="status-panel">{t("sessionJoin.successAccepted")}</div>
@@ -356,7 +401,13 @@ function SessionDetailPage() {
             ) : null}
 
             {participantsState.status === "success" ? (
-              <ParticipantsList participants={participantsState.items} />
+              <ParticipantsList
+                participants={participantsState.items}
+                currentUserId={currentUserId}
+                canManageParticipants={isSessionOwner}
+                isSubmitting={removeParticipantMutation.isPending}
+                onRemove={handleRemoveParticipation}
+              />
             ) : null}
           </section>
         </>
