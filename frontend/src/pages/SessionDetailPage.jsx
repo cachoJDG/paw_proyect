@@ -94,6 +94,7 @@ function SessionDetailPage() {
   const currentUserId = getStoredUserId();
 
   const backTo = location.state?.from ?? APP_ROUTES.sessions;
+  const currentPath = location.pathname + location.search;
 
   const handleUnauthorized = useCallback(() => {
     logout();
@@ -280,7 +281,7 @@ function SessionDetailPage() {
                 </div>
                 <div className="stat">
                   <span className="stat__label">{t("session.detail.creator")}</span>
-                  <span className="stat__value">{buildCreatorLabel(item.creator) || t("session.detail.notAvailable")}</span>
+                  <span className="stat__value">{extractCreatorId(item.creator) ? (<Link className="back-link" to={APP_ROUTES.userDetail(extractCreatorId(item.creator))} state={{ from: currentPath }}>{buildCreatorLabel(item.creator)}</Link>) : (buildCreatorLabel(item.creator) || t("session.detail.notAvailable"))}</span>
                 </div>
                 <div className="stat">
                   <span className="stat__label">{t("session.detail.events")}</span>
