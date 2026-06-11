@@ -7,11 +7,13 @@ import EventsFilters from "../components/EventsFilters";
 import { APP_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
 import { useEventsQuery } from "../hooks/useEventsQuery";
+import { DEFAULT_EVENT_PAGE_SIZE, normalizeEventPageSize } from "../data/eventSearch";
 
 function buildFiltersFromSearchParams(searchParams) {
   return {
     sessionId: searchParams.get("sessionId") ?? "",
     joinedBy: searchParams.get("joinedBy") ?? "",
+    pageSize: normalizeEventPageSize(searchParams.get("pageSize")),
     startDate: searchParams.get("startDate") ?? "",
     endDate: searchParams.get("endDate") ?? "",
   };
@@ -67,6 +69,10 @@ function EventsPage() {
       nextSearchParams.set("joinedBy", nextValues.joinedBy);
     }
 
+    if (nextValues.pageSize !== DEFAULT_EVENT_PAGE_SIZE) {
+      nextSearchParams.set("pageSize", String(nextValues.pageSize));
+    }
+
     if (nextValues.startDate) {
       nextSearchParams.set("startDate", nextValues.startDate);
     }
@@ -92,6 +98,7 @@ function EventsPage() {
       page: 1,
       sessionId: nextFilters.sessionId.trim(),
       joinedBy: nextFilters.joinedBy.trim(),
+      pageSize: Number(nextFilters.pageSize),
       startDate: nextFilters.startDate,
       endDate: nextFilters.endDate,
     });
@@ -102,6 +109,7 @@ function EventsPage() {
       page: 1,
       sessionId: resetValues.sessionId,
       joinedBy: resetValues.joinedBy,
+      pageSize: resetValues.pageSize,
       startDate: resetValues.startDate,
       endDate: resetValues.endDate,
     });

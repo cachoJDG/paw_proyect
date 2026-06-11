@@ -1,16 +1,21 @@
 // URL-backed filters for the events list.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DEFAULT_EVENT_PAGE_SIZE, EVENT_PAGE_SIZE_OPTIONS } from "../data/eventSearch";
 
 function EventsFilters({ initialValues, onApply, onReset, isLoading }) {
   const { t } = useTranslation();
   const [values, setValues] = useState(initialValues);
 
+  useEffect(() => {
+    setValues(initialValues);
+  }, [initialValues]);
+
   function handleChange(event) {
     const { name, value } = event.target;
     setValues((currentValues) => ({
       ...currentValues,
-      [name]: value,
+      [name]: name === "pageSize" ? Number(value) : value,
     }));
   }
 
@@ -44,6 +49,17 @@ function EventsFilters({ initialValues, onApply, onReset, isLoading }) {
       </label>
 
       <label className="field">
+        <span className="field__label">{t("events.filters.pageSize.label")}</span>
+        <select name="pageSize" value={String(values.pageSize)} onChange={handleChange} className="select-input">
+          {EVENT_PAGE_SIZE_OPTIONS.map((pageSizeOption) => (
+            <option key={pageSizeOption} value={pageSizeOption}>
+              {t("sessions.filters.pageSize.option", { count: pageSizeOption })}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="field">
         <span className="field__label">{t("events.filters.startDate.label")}</span>
         <input
           name="startDate"
@@ -74,6 +90,7 @@ function EventsFilters({ initialValues, onApply, onReset, isLoading }) {
             const resetValues = {
               sessionId: "",
               joinedBy: "",
+              pageSize: DEFAULT_EVENT_PAGE_SIZE,
               startDate: "",
               endDate: "",
             };

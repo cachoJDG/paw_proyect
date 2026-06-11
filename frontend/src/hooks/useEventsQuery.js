@@ -19,13 +19,13 @@ const initialState = {
 };
 
 export function useEventsQuery({ page, filters, onUnauthorized }) {
-  const { sessionId, joinedBy, startDate, endDate } = filters;
+  const { sessionId, joinedBy, pageSize, startDate, endDate } = filters;
 
   const query = useQuery({
-    queryKey: ["events", page, sessionId, joinedBy, startDate, endDate],
+    queryKey: ["events", page, sessionId, joinedBy, pageSize, startDate, endDate],
     queryFn: ({ signal }) => fetchEventsPage({
       page,
-      filters: { sessionId, joinedBy, startDate, endDate },
+      filters: { sessionId, joinedBy, pageSize, startDate, endDate },
       signal,
     }),
   });

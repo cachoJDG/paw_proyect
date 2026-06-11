@@ -1,6 +1,7 @@
 // REST endpoints for the events module.
 import { API_ACCEPT, API_HEADERS, API_ROUTES } from "../constants/api";
 import { sendAuthenticatedRequest } from "./authHttp";
+import { DEFAULT_EVENT_PAGE_SIZE } from "./eventSearch";
 import { normalizeEventListItem, normalizeEventStatsResponse } from "./helpers/events";
 import { parseLinkHeader } from "./http";
 
@@ -11,7 +12,7 @@ export async function fetchEventsPage({ page = 1, filters = {}, signal }) {
     signal,
     params: {
       page,
-      pageSize: 18,
+      pageSize: filters.pageSize || DEFAULT_EVENT_PAGE_SIZE,
       sessionId: filters.sessionId || undefined,
       joinedBy: filters.joinedBy || undefined,
       startDate: filters.startDate || undefined,

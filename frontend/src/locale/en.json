@@ -168,6 +168,7 @@
   "events.filters.sessionId.label": "Session ID",
   "events.filters.sessionId.placeholder": "e.g. 42",
   "events.filters.joinedBy.label": "Joined by user",
+  "events.filters.pageSize.label": "Page size",
   "events.filters.startDate.label": "Start date",
   "events.filters.endDate.label": "End date",
   "events.filters.apply": "Apply filters",

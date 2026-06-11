@@ -168,6 +168,7 @@
   "events.filters.sessionId.label": "ID de sesion",
   "events.filters.sessionId.placeholder": "Ej. 42",
   "events.filters.joinedBy.label": "Unido por usuario",
+  "events.filters.pageSize.label": "Tamano de pagina",
   "events.filters.startDate.label": "Fecha desde",
   "events.filters.endDate.label": "Fecha hasta",
   "events.filters.apply": "Aplicar filtros",
