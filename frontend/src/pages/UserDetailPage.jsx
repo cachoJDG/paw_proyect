@@ -1,7 +1,7 @@
 // Read-only user detail page for any listed user.
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { APP_ROUTES } from "../constants/routes";
 import { buildUserDisplayName } from "../data/helpers/users";
 import { useAuth } from "../hooks/useAuth";
@@ -10,6 +10,7 @@ import { useUserDetailQuery } from "../hooks/useUserDetailQuery";
 function UserDetailPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const { userId } = useParams();
   const { logout } = useAuth();
 
@@ -24,10 +25,12 @@ function UserDetailPage() {
     onUnauthorized: handleUnauthorized,
   });
 
+  const backTo = location.state?.from ?? APP_ROUTES.users;
+
   return (
     <section className="page">
       <div>
-        <Link className="back-link" to={APP_ROUTES.users}>{t("users.detail.back")}</Link>
+        <Link className="back-link" to={backTo}>{t("users.detail.back")}</Link>
       </div>
 
       <div className="panel panel--padded">
