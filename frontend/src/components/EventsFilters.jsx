@@ -34,6 +34,16 @@ function EventsFilters({ initialValues, onApply, onReset, isLoading }) {
       </label>
 
       <label className="field">
+        <span className="field__label">{t("events.filters.joinedBy.label")}</span>
+        <input
+          name="joinedBy"
+          placeholder={t("sessions.filters.userId.placeholder")}
+          value={values.joinedBy}
+          onChange={handleChange}
+        />
+      </label>
+
+      <label className="field">
         <span className="field__label">{t("events.filters.startDate.label")}</span>
         <input
           name="startDate"
@@ -63,6 +73,7 @@ function EventsFilters({ initialValues, onApply, onReset, isLoading }) {
           onClick={() => {
             const resetValues = {
               sessionId: "",
+              joinedBy: "",
               startDate: "",
               endDate: "",
             };

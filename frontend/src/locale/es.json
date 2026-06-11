@@ -167,6 +167,7 @@
   "events.filters.description": "Usa filtros por sesion y fecha para acotar el feed REST de eventos.",
   "events.filters.sessionId.label": "ID de sesion",
   "events.filters.sessionId.placeholder": "Ej. 42",
+  "events.filters.joinedBy.label": "Unido por usuario",
   "events.filters.startDate.label": "Fecha desde",
   "events.filters.endDate.label": "Fecha hasta",
   "events.filters.apply": "Aplicar filtros",

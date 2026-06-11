@@ -91,7 +91,7 @@ function EventsPage() {
     updateSearchParams({
       page: 1,
       sessionId: nextFilters.sessionId.trim(),
-      joinedBy: filters.joinedBy,
+      joinedBy: nextFilters.joinedBy.trim(),
       startDate: nextFilters.startDate,
       endDate: nextFilters.endDate,
     });
@@ -101,7 +101,7 @@ function EventsPage() {
     updateSearchParams({
       page: 1,
       sessionId: resetValues.sessionId,
-      joinedBy: "",
+      joinedBy: resetValues.joinedBy,
       startDate: resetValues.startDate,
       endDate: resetValues.endDate,
     });
@@ -125,6 +125,7 @@ function EventsPage() {
             {totalCount !== null ? <span className="tag">{t("events.meta.total", { count: totalCount })}</span> : null}
             <span className="tag">{t("events.meta.endpoint")}</span>
             {filters.sessionId ? <span className="tag">{t("events.meta.session", { sessionId: filters.sessionId })}</span> : null}
+            {filters.joinedBy ? <span className="tag">{t("events.filters.joinedBy.label")}: {filters.joinedBy}</span> : null}
             {hasActiveFilters ? <span className="tag">{t("events.meta.filtersActive")}</span> : null}
           </div>
           <p className="helper-text">{t("events.meta.baseReady")}</p>

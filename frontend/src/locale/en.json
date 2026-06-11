@@ -167,6 +167,7 @@
   "events.filters.description": "Use session and date filters to narrow the REST events feed.",
   "events.filters.sessionId.label": "Session ID",
   "events.filters.sessionId.placeholder": "e.g. 42",
+  "events.filters.joinedBy.label": "Joined by user",
   "events.filters.startDate.label": "Start date",
   "events.filters.endDate.label": "End date",
   "events.filters.apply": "Apply filters",
