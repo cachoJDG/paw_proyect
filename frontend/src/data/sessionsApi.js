@@ -153,9 +153,6 @@ export async function removeSessionParticipant({ sessionId, userId }) {
   const response = await sendAuthenticatedRequest({
     method: "delete",
     url: `${API_ROUTES.sessionParticipants(sessionId)}/${userId}`,
-    headers: {
-      [API_HEADERS.accept]: API_ACCEPT.sessionParticipant,
-    },
     validateStatus: () => true,
   });
 
