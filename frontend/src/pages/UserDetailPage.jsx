@@ -1,18 +1,73 @@
-// Read-only user detail page for any listed user.
-import { useCallback } from "react";
+// Rich user detail page adapted to the SPA routes and available APIs.
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { APP_ROUTES } from "../constants/routes";
+import { getStoredUserId } from "../data/authStorage";
 import { buildUserDisplayName } from "../data/helpers/users";
 import { useAuth } from "../hooks/useAuth";
+import { useCreateFriendRequestMutation } from "../hooks/useCreateFriendRequestMutation";
 import { useUserDetailQuery } from "../hooks/useUserDetailQuery";
+
+const USER_DETAIL_TABS = new Set(["overview", "activity", "network"]);
+
+function buildUserInitials(user, fallback) {
+  const initials = [user?.firstName?.[0], user?.lastName?.[0]].filter(Boolean).join("").toUpperCase();
+  if (initials) return initials;
+
+  return user?.mail?.[0]?.toUpperCase() ?? fallback;
+}
+
+function buildFilteredRoute(basePath, filters) {
+  const searchParams = new URLSearchParams();
+
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value) {
+      searchParams.set(key, value);
+    }
+  });
+
+  const query = searchParams.toString();
+  return query ? `${basePath}?${query}` : basePath;
+}
+
+function resolveActiveTab(searchParams) {
+  const requestedTab = searchParams.get("tab");
+  return USER_DETAIL_TABS.has(requestedTab) ? requestedTab : "overview";
+}
+
+function UserActivityCard({ title, description, to, cta }) {
+  return (
+    <article className="entity-card user-activity-card">
+      <div className="entity-card__main">
+        <div>
+          <h3 className="entity-card__title">{title}</h3>
+          <p className="entity-card__subtitle">{description}</p>
+        </div>
+      </div>
+
+      <div className="entity-card__actions">
+        <Link className="button-secondary button-link" to={to}>
+          {cta}
+        </Link>
+      </div>
+    </article>
+  );
+}
 
 function UserDetailPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { userId } = useParams();
   const { logout } = useAuth();
+  const createFriendRequestMutation = useCreateFriendRequestMutation();
+  const [actionError, setActionError] = useState(null);
+  const currentUserId = getStoredUserId();
+  const isCurrentUser = Boolean(currentUserId) && currentUserId === userId;
+  const currentPath = `${location.pathname}${location.search}`;
+  const activeTab = resolveActiveTab(searchParams);
 
   const handleUnauthorized = useCallback(() => {
     logout();
@@ -27,49 +82,234 @@ function UserDetailPage() {
 
   const backTo = location.state?.from ?? APP_ROUTES.users;
 
+  async function handleSendFriendRequest() {
+    if (!currentUserId || !item?.mail || isCurrentUser) return;
+
+    setActionError(null);
+
+    try {
+      await createFriendRequestMutation.mutateAsync({
+        payload: {
+          senderId: currentUserId,
+          recipientEmail: item.mail,
+        },
+      });
+    } catch (requestError) {
+      if (requestError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+
+      setActionError(requestError?.key ? requestError : { key: "errors.friendRequests.network" });
+    }
+  }
+
+  function handleTabChange(tab) {
+    const nextSearchParams = new URLSearchParams(searchParams);
+    nextSearchParams.set("tab", tab);
+    setSearchParams(nextSearchParams, { replace: true });
+  }
+
   return (
     <section className="page">
       <div>
         <Link className="back-link" to={backTo}>{t("users.detail.back")}</Link>
       </div>
 
-      <div className="panel panel--padded">
-        {status === "loading" ? <div className="status-panel">{t("users.detail.loading")}</div> : null}
-        {status === "error" || status === "not_found" ? (
-          <div className="status-panel status-panel--error">{t(error.key, error.values)}</div>
-        ) : null}
+      {status === "loading" ? <div className="panel panel--padded status-panel">{t("users.detail.loading")}</div> : null}
+      {status === "error" || status === "not_found" ? (
+        <div className="panel panel--padded status-panel status-panel--error">{t(error.key, error.values)}</div>
+      ) : null}
 
-        {status === "success" && item ? (
-          <div className="detail-grid detail-grid--single">
-            <div className="detail-hero__main">
-              <div className="inline-meta">
-                <span className="tag">{t("users.detail.endpoint")}</span>
+      {status === "success" && item ? (
+        <>
+          <div className="panel panel--padded detail-hero user-profile-hero">
+            <div className="user-profile-hero__identity">
+              <div className="user-profile-avatar" aria-hidden="true">
+                {buildUserInitials(item, "?")}
               </div>
-              <h1 className="detail-title">{buildUserDisplayName(item, t("users.card.unknown"))}</h1>
-              <p className="detail-description">{item.mail ?? t("settings.notAvailable")}</p>
+
+              <div className="detail-hero__main">
+                <div className="inline-meta">
+                  <span className="tag">{t("users.detail.endpoint")}</span>
+                  {isCurrentUser ? <span className="tag">{t("users.card.currentUser")}</span> : null}
+                  <span className="tag">{item.guest ? t("settings.guestUser") : t("settings.registeredUser")}</span>
+                </div>
+                <h1 className="detail-title">{buildUserDisplayName(item, t("users.card.unknown"))}</h1>
+                <p className="detail-description">{item.mail ?? t("settings.notAvailable")}</p>
+              </div>
             </div>
 
-            <div className="detail-stats-grid">
-              <div className="stat">
-                <p className="stat__label">{t("settings.firstName")}</p>
-                <p className="stat__value">{item.firstName ?? t("settings.notAvailable")}</p>
-              </div>
-              <div className="stat">
-                <p className="stat__label">{t("settings.lastName")}</p>
-                <p className="stat__value">{item.lastName ?? t("settings.notAvailable")}</p>
-              </div>
-              <div className="stat">
-                <p className="stat__label">{t("settings.language")}</p>
-                <p className="stat__value">{item.language ?? t("settings.notAvailable")}</p>
-              </div>
-              <div className="stat">
-                <p className="stat__label">{t("settings.verified")}</p>
-                <p className="stat__value">{item.verified ? t("settings.yes") : t("settings.no")}</p>
-              </div>
+            <div className="detail-actions">
+              {isCurrentUser ? (
+                <>
+                  <Link className="button-primary button-link" to={APP_ROUTES.settingsEdit} state={{ from: currentPath }}>
+                    {t("users.detail.actions.edit")}
+                  </Link>
+                  <Link className="button-secondary button-link" to={APP_ROUTES.friendRequests}>
+                    {t("users.detail.actions.friendRequests")}
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <button
+                    className="button-primary"
+                    type="button"
+                    onClick={handleSendFriendRequest}
+                    disabled={createFriendRequestMutation.isPending || !item.mail}
+                  >
+                    {createFriendRequestMutation.isPending
+                      ? t("friendRequests.create.loading")
+                      : t("friendRequests.create.action")}
+                  </button>
+                  <Link className="button-secondary button-link" to={APP_ROUTES.users}>
+                    {t("users.detail.actions.browseUsers")}
+                  </Link>
+                </>
+              )}
             </div>
           </div>
-        ) : null}
-      </div>
+
+          {actionError ? <div className="status-panel status-panel--error">{t(actionError.key, actionError.values)}</div> : null}
+
+          <div className="panel panel--padded">
+            <div className="user-detail-tabs" role="tablist" aria-label={t("users.detail.tabs.ariaLabel")}>
+              {[
+                ["overview", t("users.detail.tabs.overview")],
+                ["activity", t("users.detail.tabs.activity")],
+                ["network", t("users.detail.tabs.network")],
+              ].map(([tab, label]) => (
+                <button
+                  key={tab}
+                  className={tab === activeTab ? "button-primary" : "button-secondary"}
+                  type="button"
+                  onClick={() => handleTabChange(tab)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {activeTab === "overview" ? (
+            <div className="detail-grid">
+              <section className="panel panel--padded">
+                <h2 className="section-title">{t("users.detail.sections.profile")}</h2>
+                <p className="helper-text">{t("users.detail.sections.profileDescription")}</p>
+
+                <div className="detail-stats-grid">
+                  <div className="stat">
+                    <p className="stat__label">{t("settings.firstName")}</p>
+                    <p className="stat__value">{item.firstName ?? t("settings.notAvailable")}</p>
+                  </div>
+                  <div className="stat">
+                    <p className="stat__label">{t("settings.lastName")}</p>
+                    <p className="stat__value">{item.lastName ?? t("settings.notAvailable")}</p>
+                  </div>
+                  <div className="stat">
+                    <p className="stat__label">{t("settings.email")}</p>
+                    <p className="stat__value">{item.mail ?? t("settings.notAvailable")}</p>
+                  </div>
+                  <div className="stat">
+                    <p className="stat__label">{t("settings.language")}</p>
+                    <p className="stat__value">{item.language ?? t("settings.notAvailable")}</p>
+                  </div>
+                </div>
+              </section>
+
+              <section className="panel panel--padded">
+                <h2 className="section-title">{t("users.detail.sections.account")}</h2>
+                <p className="helper-text">{t("users.detail.sections.accountDescription")}</p>
+
+                <div className="detail-stats-grid">
+                  <div className="stat">
+                    <p className="stat__label">{t("settings.verified")}</p>
+                    <p className="stat__value">{item.verified ? t("settings.yes") : t("settings.no")}</p>
+                  </div>
+                  <div className="stat">
+                    <p className="stat__label">{t("settings.guest")}</p>
+                    <p className="stat__value">{item.guest ? t("settings.yes") : t("settings.no")}</p>
+                  </div>
+                  <div className="stat">
+                    <p className="stat__label">{t("settings.accountType")}</p>
+                    <p className="stat__value">{item.guest ? t("settings.guestUser") : t("settings.registeredUser")}</p>
+                  </div>
+                  <div className="stat">
+                    <p className="stat__label">{t("users.detail.userId")}</p>
+                    <p className="stat__value">{userId ?? t("settings.notAvailable")}</p>
+                  </div>
+                </div>
+              </section>
+            </div>
+          ) : null}
+
+          {activeTab === "activity" ? (
+            <section className="panel panel--padded">
+              <div className="toolbar toolbar--start">
+                <div>
+                  <h2 className="section-title">{t("users.detail.sections.activity")}</h2>
+                  <p className="helper-text">{t("users.detail.sections.activityDescription")}</p>
+                </div>
+              </div>
+
+              <div className="entity-grid">
+                <UserActivityCard
+                  title={t("users.detail.activity.ownedSessions.title")}
+                  description={t("users.detail.activity.ownedSessions.description")}
+                  to={buildFilteredRoute(APP_ROUTES.sessions, { ownedBy: userId })}
+                  cta={t("users.detail.actions.viewSessions")}
+                />
+                <UserActivityCard
+                  title={t("users.detail.activity.joinedSessions.title")}
+                  description={t("users.detail.activity.joinedSessions.description")}
+                  to={buildFilteredRoute(APP_ROUTES.sessions, { joinedBy: userId })}
+                  cta={t("users.detail.actions.viewSessions")}
+                />
+                <UserActivityCard
+                  title={t("users.detail.activity.events.title")}
+                  description={t("users.detail.activity.events.description")}
+                  to={buildFilteredRoute(APP_ROUTES.events, { joinedBy: userId })}
+                  cta={t("users.detail.actions.viewEvents")}
+                />
+              </div>
+            </section>
+          ) : null}
+
+          {activeTab === "network" ? (
+            <section className="panel panel--padded">
+              <div className="toolbar toolbar--start">
+                <div>
+                  <h2 className="section-title">{t("users.detail.sections.network")}</h2>
+                  <p className="helper-text">{t("users.detail.sections.networkDescription")}</p>
+                </div>
+              </div>
+
+              <div className="entity-grid">
+                <UserActivityCard
+                  title={t("users.detail.network.friendsSessions.title")}
+                  description={t("users.detail.network.friendsSessions.description")}
+                  to={buildFilteredRoute(APP_ROUTES.sessions, { friendsOf: userId })}
+                  cta={t("users.detail.actions.viewSessions")}
+                />
+                <UserActivityCard
+                  title={t("users.detail.network.directory.title")}
+                  description={t("users.detail.network.directory.description")}
+                  to={APP_ROUTES.users}
+                  cta={t("users.detail.actions.browseUsers")}
+                />
+                {isCurrentUser ? (
+                  <UserActivityCard
+                    title={t("users.detail.network.requests.title")}
+                    description={t("users.detail.network.requests.description")}
+                    to={APP_ROUTES.friendRequests}
+                    cta={t("users.detail.actions.friendRequests")}
+                  />
+                ) : null}
+              </div>
+            </section>
+          ) : null}
+        </>
+      ) : null}
     </section>
   );
 }

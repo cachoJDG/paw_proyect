@@ -15,7 +15,7 @@ function readBoolean(value) {
   return typeof value === "boolean" ? value : null;
 }
 
-function extractUserIdFromLink(value) {
+export function extractUserIdFromLink(value) {
   const href = readString(value);
   if (!href) return null;
 

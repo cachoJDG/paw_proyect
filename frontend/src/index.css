@@ -597,6 +597,41 @@ select:focus {
   gap: 1rem;
 }
 
+.user-profile-hero {
+  align-items: center;
+}
+
+.user-profile-hero__identity {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.user-profile-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #111827, #334155);
+  color: #fafaf9;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+}
+
+.user-detail-tabs {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.user-activity-card {
+  height: 100%;
+}
+
 .participants-list {
   display: grid;
   gap: 0.85rem;
@@ -843,6 +878,10 @@ select:focus {
 
   .detail-grid {
     grid-template-columns: 1fr;
+  }
+
+  .user-profile-hero__identity {
+    align-items: flex-start;
   }
 
   .event-teams-grid {
