@@ -2,12 +2,25 @@
   min-height: calc(100vh - 140px);
   display: grid;
   place-items: center;
+  position: relative;
+}
+
+.auth-page--sport {
+  overflow: hidden;
 }
 
 .auth-card {
   width: min(460px, 100%);
   display: grid;
   gap: 1.4rem;
+  position: relative;
+  z-index: 1;
+}
+
+.auth-card--featured {
+  background:
+    radial-gradient(circle at top right, rgba(87, 108, 168, 0.2), transparent 30%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.99) 0%, rgba(244, 247, 253, 0.98) 100%);
 }
 
 .auth-card__header {
@@ -15,10 +28,89 @@
   gap: 0.5rem;
 }
 
+.auth-card__eyebrow {
+  margin: 0;
+  color: var(--color-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
 .auth-card__title {
   margin: 0;
   font-size: 2rem;
   letter-spacing: -0.04em;
+}
+
+.auth-card__footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.auth-inline-link {
+  color: var(--color-secondary);
+  font-weight: 600;
+}
+
+.auth-inline-link:hover {
+  color: var(--color-primary);
+}
+
+.auth-footer-separator {
+  width: 42px;
+  height: 1px;
+  background: rgba(87, 108, 168, 0.26);
+}
+
+.auth-orb {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: rgba(27, 38, 79, 0.5);
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(87, 108, 168, 0.14);
+  box-shadow: 0 10px 24px rgba(27, 38, 79, 0.08);
+  backdrop-filter: blur(6px);
+  user-select: none;
+  pointer-events: none;
+  font-weight: 700;
+}
+
+.auth-orb--a {
+  top: 10%;
+  left: 8%;
+  width: 62px;
+  height: 62px;
+  font-size: 1.3rem;
+}
+
+.auth-orb--b {
+  top: 18%;
+  right: 11%;
+  width: 54px;
+  height: 54px;
+  font-size: 1.05rem;
+}
+
+.auth-orb--c {
+  bottom: 12%;
+  right: 14%;
+  width: 70px;
+  height: 70px;
+  font-size: 1.45rem;
+}
+
+.auth-orb--d {
+  bottom: 18%;
+  left: 12%;
+  width: 58px;
+  height: 58px;
+  font-size: 1.12rem;
 }
 
 .auth-form,

@@ -48,10 +48,14 @@ function LoginPage() {
   }
 
   return (
-    <section className="auth-page">
-      <div className="panel panel--padded auth-card">
+    <section className="auth-page auth-page--sport">
+      <div className="auth-orb auth-orb--a" aria-hidden="true">T</div>
+      <div className="auth-orb auth-orb--b" aria-hidden="true">F</div>
+      <div className="auth-orb auth-orb--c" aria-hidden="true">P</div>
+
+      <div className="panel panel--padded auth-card auth-card--featured">
         <div className="auth-card__header">
-          <p className="helper-text">{t("login.eyebrow")}</p>
+          <p className="auth-card__eyebrow">{t("login.eyebrow")}</p>
           <h1 className="auth-card__title">{t("login.title")}</h1>
           <p className="muted">
             {t("login.description")}
@@ -95,6 +99,16 @@ function LoginPage() {
         </form>
 
         {error ? <div className="status-panel status-panel--error">{t(error.key, error.values)}</div> : null}
+
+        <div className="auth-card__footer-links">
+          <Link className="auth-inline-link" to={APP_ROUTES.forgotPassword}>
+            {t("login.forgotPassword")}
+          </Link>
+          <span className="auth-footer-separator" aria-hidden="true"></span>
+          <Link className="auth-inline-link" to={APP_ROUTES.resetPassword}>
+            {t("login.resetPassword")}
+          </Link>
+        </div>
       </div>
     </section>
   );

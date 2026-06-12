@@ -28,10 +28,13 @@ function ResetPasswordPage() {
   }
 
   return (
-    <section className="auth-page">
-      <div className="panel panel--padded auth-card">
+    <section className="auth-page auth-page--sport">
+      <div className="auth-orb auth-orb--b" aria-hidden="true">R</div>
+      <div className="auth-orb auth-orb--c" aria-hidden="true">B</div>
+
+      <div className="panel panel--padded auth-card auth-card--featured">
         <div className="auth-card__header">
-          <p className="helper-text">{t("passwordReset.eyebrow")}</p>
+          <p className="auth-card__eyebrow">{t("passwordReset.eyebrow")}</p>
           <h1 className="auth-card__title">{t("passwordReset.title")}</h1>
           <p className="muted">{t("passwordReset.description", { userId: userId ?? "?" })}</p>
         </div>
@@ -45,7 +48,9 @@ function ResetPasswordPage() {
           successMessage={successMessage}
         />
 
-        <Link className="back-link" to={APP_ROUTES.login}>{t("passwordReset.back")}</Link>
+        <div className="auth-card__footer-links">
+          <Link className="back-link" to={APP_ROUTES.login}>{t("passwordReset.back")}</Link>
+        </div>
       </div>
     </section>
   );
