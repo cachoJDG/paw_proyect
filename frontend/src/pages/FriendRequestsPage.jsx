@@ -59,18 +59,46 @@ function FriendRequestsPage() {
   const sentStatus = sentQuery.status;
   const pageError = receivedStatus === "error" ? receivedQuery.error : sentStatus === "error" ? sentQuery.error : actionState.error;
   const isLoading = receivedStatus === "loading" || sentStatus === "loading";
+  const receivedCount = receivedQuery.items.length;
+  const sentCount = sentQuery.items.length;
 
   return (
     <section className="page">
-      <div className="page__hero">
-        <div>
-          <h1 className="page__title">{t("friendRequests.title")}</h1>
-          <p className="page__description">{t("friendRequests.description")}</p>
+      <div className="list-page-hero">
+        <div className="list-page-hero__content">
+          <p className="list-page-hero__eyebrow">{t("navigation.friendRequests")}</p>
+
+          <div className="list-page-hero__summary">
+            <div className="list-page-hero__copy">
+              <h1 className="page__title">{t("friendRequests.title")}</h1>
+              <p className="page__description">{t("friendRequests.description")}</p>
+            </div>
+
+            <div className="list-page-hero__actions inline-meta">
+              <span className="tag">{t("friendRequests.received.title")}</span>
+              <span className="tag">{t("friendRequests.sent.title")}</span>
+            </div>
+          </div>
+
+          <div className="list-page-highlights">
+            <div className="list-page-highlight">
+              <p className="list-page-highlight__label">{t("friendRequests.received.title")}</p>
+              <p className="list-page-highlight__value">{receivedCount}</p>
+            </div>
+            <div className="list-page-highlight">
+              <p className="list-page-highlight__label">{t("friendRequests.sent.title")}</p>
+              <p className="list-page-highlight__value">{sentCount}</p>
+            </div>
+            <div className="list-page-highlight">
+              <p className="list-page-highlight__label">{t("friendRequests.title")}</p>
+              <p className="list-page-highlight__value">{isLoading ? t("friendRequests.loading") : t("navigation.users")}</p>
+            </div>
+          </div>
         </div>
       </div>
 
-      {isLoading ? <div className="status-panel">{t("friendRequests.loading")}</div> : null}
-      {pageError ? <div className="status-panel status-panel--error">{t(pageError.key, pageError.values)}</div> : null}
+      {isLoading ? <div className="panel panel--padded list-page-panel"><div className="status-panel">{t("friendRequests.loading")}</div></div> : null}
+      {pageError ? <div className="panel panel--padded list-page-panel"><div className="status-panel status-panel--error">{t(pageError.key, pageError.values)}</div></div> : null}
 
       {receivedStatus !== "loading" ? (
         <FriendRequestList

@@ -94,14 +94,40 @@ function SessionsPage() {
 
   return (
     <section className="page">
-      <div className="page__hero">
-        <div>
-          <h1 className="page__title">{t("sessions.title")}</h1>
-          <p className="page__description">{t("sessions.description")}</p>
+      <div className="list-page-hero">
+        <div className="list-page-hero__content">
+          <p className="list-page-hero__eyebrow">{t("sessions.meta.endpoint")}</p>
+
+          <div className="list-page-hero__summary">
+            <div className="list-page-hero__copy">
+              <h1 className="page__title">{t("sessions.title")}</h1>
+              <p className="page__description">{t("sessions.description")}</p>
+            </div>
+
+            <div className="list-page-hero__actions inline-meta">
+              <span className="tag">{t("sessions.meta.page", { page })}</span>
+              {hasActiveFilters ? <span className="tag">{t("sessions.meta.filtersActive")}</span> : null}
+            </div>
+          </div>
+
+          <div className="list-page-highlights">
+            <div className="list-page-highlight">
+              <p className="list-page-highlight__label">{t("sessions.meta.page", { page })}</p>
+              <p className="list-page-highlight__value">{page}</p>
+            </div>
+            <div className="list-page-highlight">
+              <p className="list-page-highlight__label">{t("sessions.meta.total", { count: totalCount ?? 0 })}</p>
+              <p className="list-page-highlight__value">{totalCount ?? "-"}</p>
+            </div>
+            <div className="list-page-highlight">
+              <p className="list-page-highlight__label">{t("sessions.filters.title")}</p>
+              <p className="list-page-highlight__value">{hasActiveFilters ? t("sessions.meta.filtersActive") : t("sessions.filters.reset")}</p>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="panel panel--padded">
+      <div className="panel panel--padded list-page-panel">
         {location.state?.accessDenied ? (
           <div className="status-panel status-panel--error">{t("errors.sessionDetail.forbidden")}</div>
         ) : null}
@@ -119,12 +145,13 @@ function SessionsPage() {
 
       <CreateSessionPanel onSubmit={handleCreateSession} />
 
-      <div className="panel panel--padded">
-        <div className="toolbar toolbar--start">
+      <div className="panel panel--padded list-page-panel">
+        <div className="list-page-section__header">
           <div>
             <h2 className="section-title">{t("sessions.filters.title")}</h2>
             <p className="helper-text">{t("sessions.filters.description")}</p>
           </div>
+          <span className="tag">{t("sessions.meta.endpoint")}</span>
         </div>
 
         <SessionsFilters
@@ -135,7 +162,7 @@ function SessionsPage() {
         />
       </div>
 
-      <div className="panel panel--padded">
+      <div className="panel panel--padded list-page-panel">
         {status === "loading" ? (
           <div className="status-panel">{t("sessions.loading")}</div>
         ) : null}

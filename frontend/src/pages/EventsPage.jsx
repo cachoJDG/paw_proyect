@@ -119,14 +119,40 @@ function EventsPage() {
 
   return (
     <section className="page">
-      <div className="page__hero">
-        <div>
-          <h1 className="page__title">{t("events.title")}</h1>
-          <p className="page__description">{t("events.description")}</p>
+      <div className="list-page-hero">
+        <div className="list-page-hero__content">
+          <p className="list-page-hero__eyebrow">{t("events.meta.endpoint")}</p>
+
+          <div className="list-page-hero__summary">
+            <div className="list-page-hero__copy">
+              <h1 className="page__title">{t("events.title")}</h1>
+              <p className="page__description">{t("events.description")}</p>
+            </div>
+
+            <div className="list-page-hero__actions inline-meta">
+              <span className="tag">{t("events.meta.page", { page })}</span>
+              {hasActiveFilters ? <span className="tag">{t("events.meta.filtersActive")}</span> : null}
+            </div>
+          </div>
+
+          <div className="list-page-highlights">
+            <div className="list-page-highlight">
+              <p className="list-page-highlight__label">{t("events.meta.page", { page })}</p>
+              <p className="list-page-highlight__value">{page}</p>
+            </div>
+            <div className="list-page-highlight">
+              <p className="list-page-highlight__label">{t("events.meta.total", { count: totalCount ?? 0 })}</p>
+              <p className="list-page-highlight__value">{totalCount ?? "-"}</p>
+            </div>
+            <div className="list-page-highlight">
+              <p className="list-page-highlight__label">{t("events.filters.title")}</p>
+              <p className="list-page-highlight__value">{hasActiveFilters ? t("events.meta.filtersActive") : t("events.filters.reset")}</p>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="panel panel--padded">
+      <div className="panel panel--padded list-page-panel">
         <div className="toolbar">
           <div className="inline-meta">
             <span className="tag">{t("events.meta.page", { page })}</span>
@@ -140,12 +166,13 @@ function EventsPage() {
         </div>
       </div>
 
-      <div className="panel panel--padded">
-        <div className="toolbar toolbar--start">
+      <div className="panel panel--padded list-page-panel">
+        <div className="list-page-section__header">
           <div>
             <h2 className="section-title">{t("events.filters.title")}</h2>
             <p className="helper-text">{t("events.filters.description")}</p>
           </div>
+          <span className="tag">{t("events.meta.endpoint")}</span>
         </div>
 
         <EventsFilters
@@ -156,7 +183,7 @@ function EventsPage() {
         />
       </div>
 
-      <div className="panel panel--padded">
+      <div className="panel panel--padded list-page-panel">
         {status === "loading" ? <div className="status-panel">{t("events.loading")}</div> : null}
         {status === "error" ? <div className="status-panel status-panel--error">{t(error.key, error.values)}</div> : null}
         {status === "empty" ? <div className="status-panel">{t("events.empty")}</div> : null}

@@ -120,14 +120,40 @@ function UsersPage() {
 
   return (
     <section className="page">
-      <div className="page__hero">
-        <div>
-          <h1 className="page__title">{t("users.title")}</h1>
-          <p className="page__description">{t("users.description")}</p>
+      <div className="list-page-hero">
+        <div className="list-page-hero__content">
+          <p className="list-page-hero__eyebrow">{t("users.meta.endpoint")}</p>
+
+          <div className="list-page-hero__summary">
+            <div className="list-page-hero__copy">
+              <h1 className="page__title">{t("users.title")}</h1>
+              <p className="page__description">{t("users.description")}</p>
+            </div>
+
+            <div className="list-page-hero__actions inline-meta">
+              <span className="tag">{t("users.meta.page", { page })}</span>
+              {hasActiveFilters ? <span className="tag">{t("users.meta.filtersActive")}</span> : null}
+            </div>
+          </div>
+
+          <div className="list-page-highlights">
+            <div className="list-page-highlight">
+              <p className="list-page-highlight__label">{t("users.meta.page", { page })}</p>
+              <p className="list-page-highlight__value">{page}</p>
+            </div>
+            <div className="list-page-highlight">
+              <p className="list-page-highlight__label">{t("users.meta.total", { count: totalCount ?? 0 })}</p>
+              <p className="list-page-highlight__value">{totalCount ?? "-"}</p>
+            </div>
+            <div className="list-page-highlight">
+              <p className="list-page-highlight__label">{t("friendRequests.title")}</p>
+              <p className="list-page-highlight__value">{t("navigation.friendRequests")}</p>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="panel panel--padded">
+      <div className="panel panel--padded list-page-panel">
         <div className="toolbar">
           <div className="inline-meta">
             <span className="tag">{t("users.meta.page", { page })}</span>
@@ -138,12 +164,13 @@ function UsersPage() {
         </div>
       </div>
 
-      <div className="panel panel--padded">
-        <div className="toolbar toolbar--start">
+      <div className="panel panel--padded list-page-panel">
+        <div className="list-page-section__header">
           <div>
             <h2 className="section-title">{t("users.filters.title")}</h2>
             <p className="helper-text">{t("users.filters.description")}</p>
           </div>
+          <span className="tag">{t("users.meta.endpoint")}</span>
         </div>
 
         <UsersFilters
@@ -154,7 +181,7 @@ function UsersPage() {
         />
       </div>
 
-      <div className="panel panel--padded">
+      <div className="panel panel--padded list-page-panel">
         {status === "loading" ? <div className="status-panel">{t("users.loading")}</div> : null}
         {status === "error" ? <div className="status-panel status-panel--error">{t(error.key, error.values)}</div> : null}
         {status === "empty" ? <div className="status-panel">{t("users.empty")}</div> : null}

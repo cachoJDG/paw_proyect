@@ -1,0 +1,60 @@
+@media (max-width: 640px) {
+  .app-header__inner,
+  .app-main {
+    width: min(100%, calc(100% - 1rem));
+  }
+
+  .app-header__inner {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .app-header__actions {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .app-header__brand-block {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .top-nav {
+    justify-content: center;
+  }
+
+  .app-main {
+    padding-top: 1.25rem;
+  }
+
+  .panel--padded,
+  .session-card,
+  .list-page-hero {
+    padding: 1rem;
+  }
+
+  .page__title {
+    font-size: 1.7rem;
+  }
+
+  .entity-card__main {
+    flex-direction: column;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .user-profile-hero__identity {
+    align-items: flex-start;
+  }
+
+  .event-teams-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .list-page-hero__summary,
+  .list-page-section__header {
+    flex-direction: column;
+  }
+}
