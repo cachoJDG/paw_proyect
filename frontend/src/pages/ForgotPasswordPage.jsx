@@ -26,9 +26,6 @@ function ForgotPasswordPage() {
 
   return (
     <section className="auth-page auth-page--sport">
-      <div className="auth-orb auth-orb--a" aria-hidden="true">T</div>
-      <div className="auth-orb auth-orb--d" aria-hidden="true">S</div>
-
       <div className="panel panel--padded auth-card auth-card--featured">
         <div className="auth-card__header">
           <p className="auth-card__eyebrow">{t("passwordForgot.eyebrow")}</p>

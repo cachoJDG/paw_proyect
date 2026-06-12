@@ -29,9 +29,6 @@ function ResetPasswordPage() {
 
   return (
     <section className="auth-page auth-page--sport">
-      <div className="auth-orb auth-orb--b" aria-hidden="true">R</div>
-      <div className="auth-orb auth-orb--c" aria-hidden="true">B</div>
-
       <div className="panel panel--padded auth-card auth-card--featured">
         <div className="auth-card__header">
           <p className="auth-card__eyebrow">{t("passwordReset.eyebrow")}</p>

@@ -1,6 +1,6 @@
 {
   "app.brand.title": "SportTrack",
-  "app.brand.subtitle": "SPA frontend migrating to a REST API",
+  "app.brand.subtitle": "Sports sessions and events",
   "navigation.label": "Main navigation",
   "navigation.sessions": "Sessions",
   "navigation.events": "Events",
