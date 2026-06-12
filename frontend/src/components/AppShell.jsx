@@ -11,13 +11,18 @@ function AppShell() {
     <div className="app-shell">
       <header className="app-header">
         <div className="app-header__inner">
-          <div className="brand">
-            <p className="brand__title">{t("app.brand.title")}</p>
-            <p className="brand__subtitle">{t("app.brand.subtitle")}</p>
+          <div className="app-header__brand-block">
+            <div className="brand-mark" aria-hidden="true">PAW</div>
+            <div className="brand">
+              <p className="brand__title">{t("app.brand.title")}</p>
+              <p className="brand__subtitle">{t("app.brand.subtitle")}</p>
+            </div>
           </div>
 
-          <TopNav />
-          <SettingsMenu />
+          <div className="app-header__actions">
+            <TopNav />
+            <SettingsMenu />
+          </div>
         </div>
       </header>
 

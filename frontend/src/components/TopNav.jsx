@@ -8,36 +8,28 @@ function TopNav() {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
 
+  const navItems = [
+    [APP_ROUTES.sessions, t("navigation.sessions")],
+    [APP_ROUTES.events, t("navigation.events")],
+    [APP_ROUTES.users, t("navigation.users")],
+    [APP_ROUTES.friendRequests, t("navigation.friendRequests")],
+  ];
+
   if (!isAuthenticated) {
     return null;
   }
 
   return (
     <nav className="top-nav" aria-label={t("navigation.label")}>
-      <NavLink
-        className={({ isActive }) => `top-nav__link${isActive ? " top-nav__link--active" : ""}`}
-        to={APP_ROUTES.sessions}
-      >
-        {t("navigation.sessions")}
-      </NavLink>
-      <NavLink
-        className={({ isActive }) => `top-nav__link${isActive ? " top-nav__link--active" : ""}`}
-        to={APP_ROUTES.events}
-      >
-        {t("navigation.events")}
-      </NavLink>
-      <NavLink
-        className={({ isActive }) => `top-nav__link${isActive ? " top-nav__link--active" : ""}`}
-        to={APP_ROUTES.users}
-      >
-        {t("navigation.users")}
-      </NavLink>
-      <NavLink
-        className={({ isActive }) => `top-nav__link${isActive ? " top-nav__link--active" : ""}`}
-        to={APP_ROUTES.friendRequests}
-      >
-        {t("navigation.friendRequests")}
-      </NavLink>
+      {navItems.map(([to, label]) => (
+        <NavLink
+          key={to}
+          className={({ isActive }) => `top-nav__link${isActive ? " top-nav__link--active" : ""}`}
+          to={to}
+        >
+          {label}
+        </NavLink>
+      ))}
     </nav>
   );
 }

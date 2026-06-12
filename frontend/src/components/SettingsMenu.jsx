@@ -15,6 +15,13 @@ function buildDisplayName(item, t) {
   return fullName || item.mail || t("settings.notAvailable");
 }
 
+function buildUserInitials(item, fallback) {
+  const initials = [item?.firstName?.[0], item?.lastName?.[0]].filter(Boolean).join("").toUpperCase();
+  if (initials) return initials;
+
+  return item?.mail?.[0]?.toUpperCase() ?? fallback;
+}
+
 function SettingsMenu() {
   const { t } = useTranslation();
   const location = useLocation();
@@ -39,6 +46,7 @@ function SettingsMenu() {
   }
 
   const displayName = buildDisplayName(item, t);
+  const displayInitials = buildUserInitials(item, "?");
 
   function handleLogout() {
     logout();
@@ -48,7 +56,8 @@ function SettingsMenu() {
   return (
     <details className="settings-menu" open={isOpen} onToggle={(event) => setIsOpen(event.currentTarget.open)}>
       <summary className="settings-menu__trigger">
-        {t("settings.trigger")}
+        <span className="settings-menu__trigger-avatar" aria-hidden="true">{displayInitials}</span>
+        <span className="settings-menu__trigger-label">{t("settings.trigger")}</span>
       </summary>
 
       <div className="settings-menu__content panel">
