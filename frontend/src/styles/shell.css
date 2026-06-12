@@ -39,6 +39,22 @@
   min-width: 0;
 }
 
+.app-header__primary-action {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  border-color: #7bd389;
+  background: linear-gradient(135deg, #7bd389 0%, #32a852 100%);
+  color: #f5fdf7;
+  box-shadow: 0 10px 22px rgba(50, 168, 82, 0.3);
+}
+
+.app-header__primary-action:hover:not(:disabled) {
+  border-color: #9be7a7;
+  background: linear-gradient(135deg, #9be7a7 0%, #42bf66 100%);
+  color: #f5fdf7;
+  box-shadow: 0 12px 26px rgba(50, 168, 82, 0.36);
+}
+
 .brand-mark {
   width: 46px;
   height: 46px;
@@ -114,38 +130,6 @@
   box-shadow: 0 4px 12px rgba(16, 24, 40, 0.16);
 }
 
-.language-switcher {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.2rem;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: var(--shadow-soft);
-}
-
-.language-switcher__button {
-  min-width: 48px;
-  padding: 0.5rem 0.7rem;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-muted);
-}
-
-.language-switcher__button:hover:not(:disabled) {
-  background: var(--color-surface-accent);
-}
-
-.language-switcher__button--active {
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.language-switcher__button--active:hover:not(:disabled) {
-  background: var(--color-primary);
-}
-
 .settings-menu {
   display: inline-flex;
   align-items: center;
@@ -205,4 +189,28 @@
   background: rgba(245, 243, 245, 0.18);
   color: var(--color-on-primary);
   border-color: rgba(245, 243, 245, 0.22);
+}
+
+.app-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.app-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(4px);
+}
+
+.app-modal__card {
+  position: relative;
+  z-index: 1;
+  width: min(760px, 100%);
+  max-height: min(88vh, 920px);
+  overflow: auto;
 }

@@ -1,6 +1,7 @@
 // Shared visual shell for all routed pages.
 import { Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import CreateSessionQuickAction from "./CreateSessionQuickAction";
 import SettingsMenu from "./SettingsMenu";
 import TopNav from "./TopNav";
 
@@ -21,6 +22,7 @@ function AppShell() {
 
           <div className="app-header__actions">
             <TopNav />
+            <CreateSessionQuickAction />
             <SettingsMenu />
           </div>
         </div>

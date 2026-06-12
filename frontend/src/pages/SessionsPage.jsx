@@ -2,7 +2,6 @@
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import CreateSessionPanel from "../components/CreateSessionPanel";
 import SessionsFilters from "../components/SessionsFilters";
 import { APP_ROUTES } from "../constants/routes";
 import {
@@ -12,7 +11,6 @@ import {
   getSessionsPageFromSearchParams,
 } from "../data/sessionSearch";
 import SessionCard from "../components/SessionCard";
-import { useCreateSessionMutation } from "../hooks/useCreateSessionMutation";
 import { useAuth } from "../hooks/useAuth";
 import { useSessionsQuery } from "../hooks/useSessionsQuery";
 
@@ -21,7 +19,6 @@ function SessionsPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const { logout } = useAuth();
-  const createSessionMutation = useCreateSessionMutation();
   const [searchParams, setSearchParams] = useSearchParams();
   const page = getSessionsPageFromSearchParams(searchParams);
   const filters = buildSessionFiltersFromSearchParams(searchParams);
@@ -36,22 +33,6 @@ function SessionsPage() {
     filters,
     onUnauthorized: handleUnauthorized,
   });
-
-  async function handleCreateSession(payload) {
-    try {
-      const createdSession = await createSessionMutation.mutateAsync(payload);
-      navigate(APP_ROUTES.sessionDetail(createdSession.id), {
-        replace: true,
-        state: { from: `${APP_ROUTES.sessions}${window.location.search}` },
-      });
-    } catch (createError) {
-      if (createError?.key === "errors.auth.sessionExpired") {
-        handleUnauthorized();
-      }
-
-      throw createError;
-    }
-  }
 
   function updateSearchParams(nextValues) {
     setSearchParams(buildSessionsSearchParams(nextValues));
@@ -110,20 +91,6 @@ function SessionsPage() {
             </div>
           </div>
 
-          <div className="list-page-highlights">
-            <div className="list-page-highlight">
-              <p className="list-page-highlight__label">{t("sessions.meta.page", { page })}</p>
-              <p className="list-page-highlight__value">{page}</p>
-            </div>
-            <div className="list-page-highlight">
-              <p className="list-page-highlight__label">{t("sessions.meta.total", { count: totalCount ?? 0 })}</p>
-              <p className="list-page-highlight__value">{totalCount ?? "-"}</p>
-            </div>
-            <div className="list-page-highlight">
-              <p className="list-page-highlight__label">{t("sessions.filters.title")}</p>
-              <p className="list-page-highlight__value">{hasActiveFilters ? t("sessions.meta.filtersActive") : t("sessions.filters.reset")}</p>
-            </div>
-          </div>
         </div>
       </div>
 
@@ -140,8 +107,6 @@ function SessionsPage() {
           </div>
         </div>
       </div>
-
-      <CreateSessionPanel onSubmit={handleCreateSession} />
 
       <div className="panel panel--padded list-page-panel">
         <div className="list-page-section__header">

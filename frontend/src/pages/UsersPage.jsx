@@ -136,20 +136,6 @@ function UsersPage() {
             </div>
           </div>
 
-          <div className="list-page-highlights">
-            <div className="list-page-highlight">
-              <p className="list-page-highlight__label">{t("users.meta.page", { page })}</p>
-              <p className="list-page-highlight__value">{page}</p>
-            </div>
-            <div className="list-page-highlight">
-              <p className="list-page-highlight__label">{t("users.meta.total", { count: totalCount ?? 0 })}</p>
-              <p className="list-page-highlight__value">{totalCount ?? "-"}</p>
-            </div>
-            <div className="list-page-highlight">
-              <p className="list-page-highlight__label">{t("friendRequests.title")}</p>
-              <p className="list-page-highlight__value">{t("navigation.friendRequests")}</p>
-            </div>
-          </div>
         </div>
       </div>
 

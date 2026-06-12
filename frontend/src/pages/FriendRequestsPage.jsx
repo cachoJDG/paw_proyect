@@ -80,20 +80,6 @@ function FriendRequestsPage() {
             </div>
           </div>
 
-          <div className="list-page-highlights">
-            <div className="list-page-highlight">
-              <p className="list-page-highlight__label">{t("friendRequests.received.title")}</p>
-              <p className="list-page-highlight__value">{receivedCount}</p>
-            </div>
-            <div className="list-page-highlight">
-              <p className="list-page-highlight__label">{t("friendRequests.sent.title")}</p>
-              <p className="list-page-highlight__value">{sentCount}</p>
-            </div>
-            <div className="list-page-highlight">
-              <p className="list-page-highlight__label">{t("friendRequests.title")}</p>
-              <p className="list-page-highlight__value">{isLoading ? t("friendRequests.loading") : t("navigation.users")}</p>
-            </div>
-          </div>
         </div>
       </div>
 

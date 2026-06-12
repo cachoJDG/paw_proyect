@@ -1,9 +1,8 @@
-// Header shortcuts for settings, locale, and logout.
+// Header shortcuts for settings and logout.
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { APP_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
-import LanguageSwitcher from "./LanguageSwitcher";
 
 function SettingsMenu() {
   const { t } = useTranslation();
@@ -16,14 +15,10 @@ function SettingsMenu() {
     navigate(APP_ROUTES.login, { replace: true });
   }
 
-  if (!isAuthenticated) {
-    return <LanguageSwitcher />;
-  }
+  if (!isAuthenticated) return null;
 
   return (
     <div className="settings-menu">
-      <LanguageSwitcher />
-
       <Link
         className="settings-menu__trigger"
         to={APP_ROUTES.settingsEdit}

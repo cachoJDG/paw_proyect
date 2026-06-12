@@ -135,20 +135,6 @@ function EventsPage() {
             </div>
           </div>
 
-          <div className="list-page-highlights">
-            <div className="list-page-highlight">
-              <p className="list-page-highlight__label">{t("events.meta.page", { page })}</p>
-              <p className="list-page-highlight__value">{page}</p>
-            </div>
-            <div className="list-page-highlight">
-              <p className="list-page-highlight__label">{t("events.meta.total", { count: totalCount ?? 0 })}</p>
-              <p className="list-page-highlight__value">{totalCount ?? "-"}</p>
-            </div>
-            <div className="list-page-highlight">
-              <p className="list-page-highlight__label">{t("events.filters.title")}</p>
-              <p className="list-page-highlight__value">{hasActiveFilters ? t("events.meta.filtersActive") : t("events.filters.reset")}</p>
-            </div>
-          </div>
         </div>
       </div>
 

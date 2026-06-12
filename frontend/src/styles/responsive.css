@@ -14,6 +14,10 @@
     flex-wrap: wrap;
   }
 
+  .app-header__primary-action {
+    width: 100%;
+  }
+
   .app-header__brand-block {
     width: 100%;
     justify-content: center;
