@@ -131,7 +131,6 @@ function UserDetailPage() {
 
               <div className="detail-hero__main">
                 <div className="inline-meta">
-                  <span className="tag">{t("users.detail.endpoint")}</span>
                   {isCurrentUser ? <span className="tag">{t("users.card.currentUser")}</span> : null}
                   <span className="tag">{item.guest ? t("settings.guestUser") : t("settings.registeredUser")}</span>
                 </div>

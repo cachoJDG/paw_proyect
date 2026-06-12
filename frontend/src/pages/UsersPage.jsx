@@ -122,7 +122,7 @@ function UsersPage() {
     <section className="page">
       <div className="list-page-hero">
         <div className="list-page-hero__content">
-          <p className="list-page-hero__eyebrow">{t("users.meta.endpoint")}</p>
+          <p className="list-page-hero__eyebrow">{t("users.filters.title")}</p>
 
           <div className="list-page-hero__summary">
             <div className="list-page-hero__copy">
@@ -158,7 +158,6 @@ function UsersPage() {
           <div className="inline-meta">
             <span className="tag">{t("users.meta.page", { page })}</span>
             {totalCount !== null ? <span className="tag">{t("users.meta.total", { count: totalCount })}</span> : null}
-            <span className="tag">{t("users.meta.endpoint")}</span>
             {hasActiveFilters ? <span className="tag">{t("users.meta.filtersActive")}</span> : null}
           </div>
         </div>
@@ -170,7 +169,6 @@ function UsersPage() {
             <h2 className="section-title">{t("users.filters.title")}</h2>
             <p className="helper-text">{t("users.filters.description")}</p>
           </div>
-          <span className="tag">{t("users.meta.endpoint")}</span>
         </div>
 
         <UsersFilters

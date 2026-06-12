@@ -96,7 +96,7 @@ function SessionsPage() {
     <section className="page">
       <div className="list-page-hero">
         <div className="list-page-hero__content">
-          <p className="list-page-hero__eyebrow">{t("sessions.meta.endpoint")}</p>
+          <p className="list-page-hero__eyebrow">{t("sessions.filters.title")}</p>
 
           <div className="list-page-hero__summary">
             <div className="list-page-hero__copy">
@@ -136,10 +136,8 @@ function SessionsPage() {
           <div className="inline-meta">
             <span className="tag">{t("sessions.meta.page", { page })}</span>
             {totalCount !== null ? <span className="tag">{t("sessions.meta.total", { count: totalCount })}</span> : null}
-            <span className="tag">{t("sessions.meta.endpoint")}</span>
             {hasActiveFilters ? <span className="tag">{t("sessions.meta.filtersActive")}</span> : null}
           </div>
-          <p className="helper-text">{t("sessions.meta.baseReady")}</p>
         </div>
       </div>
 
@@ -151,7 +149,6 @@ function SessionsPage() {
             <h2 className="section-title">{t("sessions.filters.title")}</h2>
             <p className="helper-text">{t("sessions.filters.description")}</p>
           </div>
-          <span className="tag">{t("sessions.meta.endpoint")}</span>
         </div>
 
         <SessionsFilters

@@ -121,7 +121,7 @@ function EventsPage() {
     <section className="page">
       <div className="list-page-hero">
         <div className="list-page-hero__content">
-          <p className="list-page-hero__eyebrow">{t("events.meta.endpoint")}</p>
+          <p className="list-page-hero__eyebrow">{t("events.filters.title")}</p>
 
           <div className="list-page-hero__summary">
             <div className="list-page-hero__copy">
@@ -157,12 +157,10 @@ function EventsPage() {
           <div className="inline-meta">
             <span className="tag">{t("events.meta.page", { page })}</span>
             {totalCount !== null ? <span className="tag">{t("events.meta.total", { count: totalCount })}</span> : null}
-            <span className="tag">{t("events.meta.endpoint")}</span>
             {filters.sessionId ? <span className="tag">{t("events.meta.session", { sessionId: filters.sessionId })}</span> : null}
             {filters.joinedBy ? <span className="tag">{t("events.filters.joinedBy.label")}: {filters.joinedBy}</span> : null}
             {hasActiveFilters ? <span className="tag">{t("events.meta.filtersActive")}</span> : null}
           </div>
-          <p className="helper-text">{t("events.meta.baseReady")}</p>
         </div>
       </div>
 
@@ -172,7 +170,6 @@ function EventsPage() {
             <h2 className="section-title">{t("events.filters.title")}</h2>
             <p className="helper-text">{t("events.filters.description")}</p>
           </div>
-          <span className="tag">{t("events.meta.endpoint")}</span>
         </div>
 
         <EventsFilters
