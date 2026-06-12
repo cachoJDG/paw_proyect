@@ -39,20 +39,20 @@
   min-width: 0;
 }
 
-.app-header__primary-action {
+.app-header__primary-action.button-primary {
   flex: 0 0 auto;
   white-space: nowrap;
-  border-color: #7bd389;
-  background: linear-gradient(135deg, #7bd389 0%, #32a852 100%);
+  border-color: #86efac;
+  background: linear-gradient(135deg, #4ade80 0%, #16a34a 100%);
   color: #f5fdf7;
-  box-shadow: 0 10px 22px rgba(50, 168, 82, 0.3);
+  box-shadow: 0 10px 22px rgba(22, 163, 74, 0.34);
 }
 
-.app-header__primary-action:hover:not(:disabled) {
-  border-color: #9be7a7;
-  background: linear-gradient(135deg, #9be7a7 0%, #42bf66 100%);
+.app-header__primary-action.button-primary:hover:not(:disabled) {
+  border-color: #bbf7d0;
+  background: linear-gradient(135deg, #6ee7a1 0%, #22c55e 100%);
   color: #f5fdf7;
-  box-shadow: 0 12px 26px rgba(50, 168, 82, 0.36);
+  box-shadow: 0 12px 26px rgba(22, 163, 74, 0.4);
 }
 
 .brand-mark {
