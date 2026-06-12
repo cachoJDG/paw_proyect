@@ -245,7 +245,7 @@ function SessionDetailPage() {
 
       {status === "success" && item ? (
         <>
-          <div className="panel panel--padded detail-hero">
+          <div className="panel panel--padded detail-hero detail-hero--feature">
             <div className="detail-hero__main">
               <div className="inline-meta">
                 <span className="tag">#{item.id}</span>
@@ -261,8 +261,8 @@ function SessionDetailPage() {
             </div>
           </div>
 
-          <div className="detail-grid">
-            <section className="panel panel--padded">
+          <div className="detail-grid detail-grid--feature">
+            <section className="panel panel--padded detail-section-card">
               <h3 className="section-title">{t("session.detail.summary")}</h3>
               <div className="detail-stats-grid">
                 <div className="stat">
@@ -294,7 +294,7 @@ function SessionDetailPage() {
               </div>
             </section>
 
-            <section className="panel panel--padded">
+            <section className="panel panel--padded detail-section-card">
               <h3 className="section-title">{isSessionOwner ? t("sessionManage.title") : t("sessionAccess.title")}</h3>
               <p className="helper-text">{isSessionOwner ? t("sessionManage.description") : t("sessionAccess.description")}</p>
 
@@ -348,7 +348,7 @@ function SessionDetailPage() {
           ) : null}
 
           {isSessionOwner ? (
-            <section className="panel panel--padded">
+            <section className="panel panel--padded detail-section-card">
               <div className="toolbar toolbar--start">
                 <div>
                   <h3 className="section-title">{t("sessionRequests.title")}</h3>
@@ -378,7 +378,7 @@ function SessionDetailPage() {
             </section>
           ) : null}
 
-          <section className="panel panel--padded">
+          <section className="panel panel--padded detail-section-card">
             <div className="toolbar toolbar--start">
               <div>
                 <h3 className="section-title">{t("session.detail.participants.title")}</h3>

@@ -123,7 +123,7 @@ function UserDetailPage() {
 
       {status === "success" && item ? (
         <>
-          <div className="panel panel--padded detail-hero user-profile-hero">
+          <div className="panel panel--padded detail-hero detail-hero--feature user-profile-hero">
             <div className="user-profile-hero__identity">
               <div className="user-profile-avatar" aria-hidden="true">
                 {buildUserInitials(item, "?")}
@@ -172,7 +172,7 @@ function UserDetailPage() {
 
           {actionError ? <div className="status-panel status-panel--error">{t(actionError.key, actionError.values)}</div> : null}
 
-          <div className="panel panel--padded">
+          <div className="panel panel--padded detail-section-card">
             <div className="user-detail-tabs" role="tablist" aria-label={t("users.detail.tabs.ariaLabel")}>
               {[
                 ["overview", t("users.detail.tabs.overview")],
@@ -192,8 +192,8 @@ function UserDetailPage() {
           </div>
 
           {activeTab === "overview" ? (
-            <div className="detail-grid">
-              <section className="panel panel--padded">
+            <div className="detail-grid detail-grid--feature">
+              <section className="panel panel--padded detail-section-card">
                 <h2 className="section-title">{t("users.detail.sections.profile")}</h2>
                 <p className="helper-text">{t("users.detail.sections.profileDescription")}</p>
 
@@ -217,7 +217,7 @@ function UserDetailPage() {
                 </div>
               </section>
 
-              <section className="panel panel--padded">
+              <section className="panel panel--padded detail-section-card">
                 <h2 className="section-title">{t("users.detail.sections.account")}</h2>
                 <p className="helper-text">{t("users.detail.sections.accountDescription")}</p>
 
@@ -244,7 +244,7 @@ function UserDetailPage() {
           ) : null}
 
           {activeTab === "activity" ? (
-            <section className="panel panel--padded">
+            <section className="panel panel--padded detail-section-card">
               <div className="toolbar toolbar--start">
                 <div>
                   <h2 className="section-title">{t("users.detail.sections.activity")}</h2>
@@ -276,7 +276,7 @@ function UserDetailPage() {
           ) : null}
 
           {activeTab === "network" ? (
-            <section className="panel panel--padded">
+            <section className="panel panel--padded detail-section-card">
               <div className="toolbar toolbar--start">
                 <div>
                   <h2 className="section-title">{t("users.detail.sections.network")}</h2>

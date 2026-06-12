@@ -82,7 +82,7 @@ function EventDetailPage() {
 
       {(status === "success" || status === "empty") ? (
         <>
-          <div className="panel panel--padded detail-hero">
+          <div className="panel panel--padded detail-hero detail-hero--feature">
             <div className="detail-hero__main">
               <div className="inline-meta">
                 <span className="tag">#{eventId}</span>
@@ -110,8 +110,8 @@ function EventDetailPage() {
             </div>
           </div>
 
-          <div className="detail-grid">
-            <section className="panel panel--padded">
+          <div className="detail-grid detail-grid--feature">
+            <section className="panel panel--padded detail-section-card">
               <h3 className="section-title">{t("event.detail.summary")}</h3>
               <div className="detail-stats-grid">
                 <div className="stat">
@@ -135,7 +135,7 @@ function EventDetailPage() {
               </div>
             </section>
 
-            <section className="panel panel--padded">
+            <section className="panel panel--padded detail-section-card">
               <h3 className="section-title">{t("event.detail.accessTitle")}</h3>
               <p className="helper-text">{t("event.detail.accessDescription")}</p>
 
@@ -154,7 +154,7 @@ function EventDetailPage() {
           </div>
 
           {status === "success" && item ? (
-            <div className="event-teams-grid">
+            <div className="event-teams-grid detail-grid--teams">
               <EventStatsTeamList title={t("event.detail.team1")} items={item.team1} />
               <EventStatsTeamList title={t("event.detail.team2")} items={item.team2} />
             </div>

@@ -53,16 +53,32 @@ function SettingsEditPage() {
 
   return (
     <section className="page">
-      <div>
-        <Link className="back-link" to={backTo}>{t("settingsEdit.back")}</Link>
+      <div className="list-page-hero settings-page-hero">
+        <div className="list-page-hero__content">
+          <div className="page__eyebrow">
+            <Link className="back-link" to={backTo}>{t("settingsEdit.back")}</Link>
+          </div>
+
+          <div className="list-page-hero__summary">
+            <div className="list-page-hero__copy">
+              <p className="list-page-hero__eyebrow">{t("settings.title")}</p>
+              <h1 className="page__title">{t("settingsEdit.title")}</h1>
+              <p className="page__description">{t("settingsEdit.description")}</p>
+            </div>
+
+            <div className="list-page-hero__actions inline-meta">
+              <span className="tag">{t("settingsEdit.title")}</span>
+              <span className="tag">{t("settings.language")}</span>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div className="panel panel--padded settings-edit-page">
+      <div className="panel panel--padded settings-edit-page detail-section-card">
         <div className="toolbar toolbar--start">
           <div>
-            <p className="page__eyebrow muted">{t("settings.title")}</p>
-            <h1 className="page__title">{t("settingsEdit.title")}</h1>
-            <p className="page__description">{t("settingsEdit.description")}</p>
+            <h2 className="section-title">{t("settings.profile")}</h2>
+            <p className="helper-text">{t("settingsEdit.description")}</p>
           </div>
         </div>
 

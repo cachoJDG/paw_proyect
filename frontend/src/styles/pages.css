@@ -3,6 +3,11 @@
   gap: 1rem;
 }
 
+.settings-page-hero {
+  padding-top: 1.4rem;
+  padding-bottom: 1.4rem;
+}
+
 .detail-hero {
   display: flex;
   align-items: flex-start;
@@ -11,9 +16,18 @@
   flex-wrap: wrap;
 }
 
+.detail-hero--feature {
+  padding-top: 1.8rem;
+  padding-bottom: 1.8rem;
+  background:
+    radial-gradient(circle at top right, rgba(87, 108, 168, 0.22), transparent 28%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(240, 244, 252, 0.96) 100%);
+}
+
 .detail-hero__main {
   display: grid;
   gap: 0.85rem;
+  max-width: 760px;
 }
 
 .detail-title {
@@ -33,14 +47,27 @@
   gap: 1rem;
 }
 
+.detail-grid--feature {
+  align-items: start;
+}
+
 .detail-grid--single {
   grid-template-columns: 1fr;
+}
+
+.detail-grid--teams {
+  margin-top: 0.5rem;
 }
 
 .detail-stats-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 1rem;
+}
+
+.detail-section-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 248, 253, 0.98) 100%);
 }
 
 .user-profile-hero {
