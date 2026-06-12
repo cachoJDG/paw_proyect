@@ -85,16 +85,10 @@ function LoginPage() {
             />
           </label>
 
-          <div className="actions">
+          <div className="actions auth-form__actions">
             <button className="button-primary" type="submit" disabled={isSubmitting}>
               {isSubmitting ? t("login.submitting") : t("login.submit")}
             </button>
-            <Link className="button-secondary button-link" to={APP_ROUTES.forgotPassword}>
-              {t("login.forgotPassword")}
-            </Link>
-            <Link className="button-secondary button-link" to={APP_ROUTES.resetPassword}>
-              {t("login.resetPassword")}
-            </Link>
           </div>
         </form>
 

@@ -5,7 +5,7 @@ function FriendRequestList({ title, description, items, emptyKey, onAccept, onRe
   const { t } = useTranslation();
 
   return (
-    <section className="panel panel--padded">
+    <section className="panel panel--padded list-page-panel">
       <div className="toolbar toolbar--start">
         <div>
           <h2 className="section-title">{title}</h2>

@@ -119,6 +119,14 @@
   gap: 1rem;
 }
 
+.auth-form__actions {
+  justify-content: stretch;
+}
+
+.auth-form__actions .button-primary {
+  width: 100%;
+}
+
 .field {
   display: grid;
   gap: 0.55rem;

@@ -46,7 +46,7 @@ function EventStatsTeamList({ title, items }) {
   const from = location.pathname + location.search;
 
   return (
-    <section className="panel panel--padded">
+    <section className="panel panel--padded detail-section-card">
       <h3 className="section-title">{title}</h3>
 
       {items.length === 0 ? (

@@ -51,10 +51,6 @@
   align-items: start;
 }
 
-.detail-grid--single {
-  grid-template-columns: 1fr;
-}
-
 .detail-grid--teams {
   margin-top: 0.5rem;
 }
