@@ -201,7 +201,8 @@ public class UserResource {
         builder.header("X-Total-Count", friends.totalCount());
         return builder.build();
     }
-    //Todo: check CACHE
+    //Todo: check CACHE & CHECK IMAGE IS NULL WHEN NOT UPLOADED.
+    // EVIDENTEMENTE ESE PLACEHOLDER QUE TENIAMOS ERA TEMA DE FRONT PERO NO TENEMOS UNA IMAGEN DEFAULT EN BD.
     @GET
     @Path("/{uuid:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}/image")
     //Todo: revisar si guardar el tipo de imagen en la bd.

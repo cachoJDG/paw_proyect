@@ -64,7 +64,7 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "sessionImage", key = "#sessionId")
+    //Todo: Check cache
     public byte[] getSessionImage(long sessionId) {
         Optional<byte[]> imageData = imageDao.getSessionImage(sessionId);
         if(imageData.isEmpty()) {

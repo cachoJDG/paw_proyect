@@ -15,10 +15,7 @@ import ar.edu.itba.paw.webapp.dto.sessions.ParticipantDto;
 import ar.edu.itba.paw.webapp.dto.sessions.ParticipantWithStatusDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionSummaryDto;
-import ar.edu.itba.paw.webapp.form.rest.CreateSessionForm;
-import ar.edu.itba.paw.webapp.form.rest.EditGroupForm;
-import ar.edu.itba.paw.webapp.form.rest.SessionFilterForm;
-import ar.edu.itba.paw.webapp.form.rest.SessionPatchRequestForm;
+import ar.edu.itba.paw.webapp.form.rest.*;
 import ar.edu.itba.paw.webapp.utils.*;
 import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -260,7 +257,7 @@ public class SessionResource {
         return Response.noContent().build();
     }
 
-    //Todo: check image type management...
+    //Todo: check image type management... & Check cache! (in users too)
     @GET
     @Path("{id:\\d+}/image")
     @Produces("image/jpeg")
@@ -273,5 +270,19 @@ public class SessionResource {
 
         return responseBuilder.build();
     }
+
+//    @PUT
+//    @Path("{id:\\d+}/image")
+//    @Consumes(MediaType.MULTIPART_FORM_DATA)
+//    @Produces(MIMETypes.SESSION_IMAGE_TYPE)
+//    public Response uploadSessionImage(@PathParam("id") long id,
+//            @Valid @BeanParam UploadImageForm uploadImageForm){
+//
+//        imageService.uploadSessionImage(id, uploadImageForm.getBytes());
+//        return Response.noContent().build();
+//
+//    }
+    //TODO: terminar esto, revisarlo
+
 
 }

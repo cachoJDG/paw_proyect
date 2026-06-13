@@ -28,4 +28,8 @@ public class MIMETypes {
 
     public static final String SESSION_PARTICIPANT_STATUS_TYPE = "application/vnd.sportrack.sessionparticipantstatus.v1+json";
     public static final String SESSION_SINGLE_PARTICIPANT_STATUS_TYPE = "application/vnd.sportrack.sessionsingleparticipantstatus.v1+json";
+
+    public static final String SESSION_IMAGE_TYPE = "application/vnd.sportrack.sessionimage.v1+json";
+    public static final String USER_IMAGE_TYPE = "application/vnd.sportrack.userimage.v1+json";
+
 }
