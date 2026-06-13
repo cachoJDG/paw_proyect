@@ -188,6 +188,13 @@ public class UserResource {
     @PreAuthorize("@accessHelper.canAccessFriendship(#filterForm.sentBy,#filterForm.sentTo,#filterForm.sentByMail,#filterForm.sentToMail)")
     @Produces(MIMETypes.FRIENDS_REQUEST_TYPE)
     public Response getFriendships(@Valid @BeanParam FriendRequestFilterForm filterForm){
+
+        if(filterForm.getSentBy() == null && filterForm.getSentByMail() == null &&
+                filterForm.getSentTo() == null && filterForm.getSentToMail() == null){
+            //TODO error message explaining and proper response
+            return Response.status(Response.Status.BAD_REQUEST).build();
+        }
+
         PaginatedResult<Friendship> friends = requestsService.getFriendships(
                 filterForm.getStatus(),
                 filterForm.getId(),

@@ -15,6 +15,9 @@ import java.util.function.Function;
 
 public class UserDetailsDto {
 
+    //TODO check if id and password handling is
+    //correct
+    //maybe try patch password in PATCH /user/id ??
     private UUID id;
     private String mail;
     private String firstName;
@@ -22,9 +25,6 @@ public class UserDetailsDto {
     private String language;
     private boolean isGuest;
     private boolean isVerified;
-
-
-
     private String password;
 
     private Map<String, URI> links = new HashMap<>();
@@ -67,9 +67,7 @@ public class UserDetailsDto {
         return userDetailsDto;
     }
 
-    public UUID getId() {
-        return id;
-    }
+
 
     public void setId(UUID id) {
         this.id = id;
@@ -130,9 +128,7 @@ public class UserDetailsDto {
     public void setLinks(Map<String, URI> links) {
         this.links = links;
     }
-    public String getPassword() {
-        return password;
-    }
+
 
     public void setPassword(String password) {
         this.password = password;
