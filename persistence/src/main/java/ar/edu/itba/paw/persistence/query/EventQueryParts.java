@@ -14,12 +14,12 @@ public class EventQueryParts implements QueryParts {
 
     @Override
     public String getJoins() {
-        return where;
+        return joins;
     }
 
     @Override
     public String getWhere() {
-        return joins;
+        return where;
     }
 
     @Override
@@ -34,7 +34,7 @@ public class EventQueryParts implements QueryParts {
 
         //select * from event_sport es
         if(joinedBy != null){
-            joins.append(" join event_futbol_stats efs on es.ev_id = efs.ev_id join event_tennis_stats ets on es.ev_id = ets.ev_id ");
+            joins.append(" left join event_futbol_stats efs on es.ev_id = efs.ev_id left join event_tennis_stats ets on es.ev_id = ets.ev_id ");
             where.append(" AND (efs.u_id = ? or ets.u_id = ?) ");
             params.add(joinedBy);
             params.add(joinedBy);
