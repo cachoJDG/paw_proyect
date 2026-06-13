@@ -1,7 +1,17 @@
 // Displays a friend-request collection and available actions.
 import { useTranslation } from "react-i18next";
 
-function FriendRequestList({ title, description, items, emptyKey, onAccept, onReject, isSubmitting, activeRequestId }) {
+function FriendRequestList({
+  title,
+  description,
+  items,
+  emptyKey,
+  onAccept,
+  onReject,
+  rejectLabel,
+  isSubmitting,
+  activeRequestId,
+}) {
   const { t } = useTranslation();
 
   return (
@@ -33,6 +43,7 @@ function FriendRequestList({ title, description, items, emptyKey, onAccept, onRe
                   </p>
                 </div>
 
+                {onAccept || onReject ? (
                 <div className="actions">
                   {onAccept ? (
                     <button
@@ -44,15 +55,18 @@ function FriendRequestList({ title, description, items, emptyKey, onAccept, onRe
                       {isWorking ? t("friendRequests.action.loading") : t("friendRequests.accept")}
                     </button>
                   ) : null}
-                  <button
-                    className="button-secondary"
-                    type="button"
-                    onClick={() => onReject(request)}
-                    disabled={isWorking}
-                  >
-                    {isWorking ? t("friendRequests.action.loading") : t("friendRequests.reject")}
-                  </button>
+                  {onReject ? (
+                    <button
+                      className="button-secondary"
+                      type="button"
+                      onClick={() => onReject(request)}
+                      disabled={isWorking}
+                    >
+                      {isWorking ? t("friendRequests.action.loading") : rejectLabel || t("friendRequests.reject")}
+                    </button>
+                  ) : null}
                 </div>
+                ) : null}
               </article>
             );
           })}
