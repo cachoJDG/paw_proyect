@@ -16,6 +16,8 @@ import ar.edu.itba.paw.webapp.utils.MIMETypes;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 import ar.edu.itba.paw.webapp.utils.Utils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
@@ -32,6 +34,7 @@ import java.util.UUID;
 @Component
 public class UserResource {
 
+    private static final Logger log = LoggerFactory.getLogger(UserResource.class);
     private final UserService userService;
     private final RequestsService requestsService;
 
@@ -136,6 +139,7 @@ public class UserResource {
     @POST
     @Path("/friend-requests")
     @Consumes(MIMETypes.FRIENDS_SEND_REQUEST_TYPE)
+    @Produces(MIMETypes.FRIENDS_SEND_REQUEST_TYPE)
     public Response sendFriendRequest(@Valid @NotNull FriendRequestForm form){
         final PawAuthUser loggedUser = Utils.getLoggedUser();
         if(!loggedUser.getU_id().equals(form.getSenderId())){
@@ -144,9 +148,17 @@ public class UserResource {
         //TODO ojo que esto esta hecho para que reciba el email del receptor
         //habria que ver que es mas comodo si el mail o el uuid
 
+
         Friendship f = requestsService.sendFriendRequest(loggedUser.getU_id(),form.getRecipientEmail());
-        return Response.created(UserUriUtils.getFriendRequestsUri(uriInfo,f.getId()))
-                .entity(f)
+        FriendshipDto dto = FriendshipDto.fromFriendship(f,uriInfo);
+
+
+
+
+        //TODO if by business logic, a friendShip request got accepted instead of creating a new request
+        // what should the response be? in that case an existing resource got updated
+        return Response.created(UserUriUtils.getFriendRequestsUri(uriInfo,dto.getId()))
+                .entity(dto)
                 .build();
     }
 

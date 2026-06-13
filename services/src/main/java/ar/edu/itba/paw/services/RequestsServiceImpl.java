@@ -245,7 +245,13 @@ public class RequestsServiceImpl implements RequestsService {
             throw new AlreadySentFriendRequestException(sender, receiverUser.getuId());
         }
 
-        //TODO check if other side has a pending friend request, and create friendship instead of request
+        //check if other side has a pending friend request, and create friendship instead of request
+        if(requestsDao.existsFriendRequest(receiverUser.getuId(), sender)) {
+            sendFriendRequestAcceptedEmail(sender, receiverUser.getuId());
+           requestsDao.acceptFriendRequest(sender, receiverUser.getuId());
+           return new Friendship(senderUser,receiverUser,FriendshipStatus.ACCEPTED);
+
+        }
 
         String senderMail = senderUser.getMail();
         sendFriendRequestEmail(receiverUser, senderMail, receiverUser.getuId());
