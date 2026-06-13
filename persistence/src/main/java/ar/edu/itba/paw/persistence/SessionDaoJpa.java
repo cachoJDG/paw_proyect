@@ -53,7 +53,6 @@ public class SessionDaoJpa implements SessionDao {
         return Optional.of(session);
     }
 
-
     @Override
     public int countParticipants(long sessionId) {
         Session session = em.find(Session.class, sessionId);
@@ -115,6 +114,17 @@ public class SessionDaoJpa implements SessionDao {
         return session.getParticipations().stream()
                 .filter(p -> p.getStatus().name().equalsIgnoreCase(status))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Optional<Participation> getSessionParticipation(long sessionId, UUID userId){
+        Session session = em.find(Session.class, sessionId);
+        if (session == null){
+            return Optional.empty();
+        }
+        return session.getParticipations().stream()
+                .filter(p -> p.getUser().getuId().equals(userId))
+                .findFirst();
     }
 
     @Override

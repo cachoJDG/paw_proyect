@@ -152,7 +152,21 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional
     public List<Participation> getSessionParticipations(long sessionId, String status) {
+        //Todo: Any better way to say session does not exist without looking for it?
+        Session session = findSessionById(sessionId);
         return sessionDao.getSessionParticipations(sessionId, status);
+    }
+
+    @Override
+    @Transactional
+    public Participation getSessionParticipation(long sessionId, UUID userId){
+        //Todo: Any better way to say session does not exist without looking for it?
+        Session session = findSessionById(sessionId);
+        Optional<Participation> participation = sessionDao.getSessionParticipation(sessionId, userId);
+        if (participation.isEmpty()) {
+            throw new UserNotFoundException("User is not a participant of the session or does not have pending invites");
+        }
+        return participation.get();
     }
 
     @Override

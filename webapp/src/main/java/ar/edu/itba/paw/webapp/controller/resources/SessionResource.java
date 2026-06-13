@@ -209,6 +209,20 @@ public class SessionResource {
                 .build();
     }
 
+    @GET
+    @Path("{id:\\d+}/participants/{userId}")
+    @Produces(MIMETypes.SESSION_SINGLE_PARTICIPANT_STATUS_TYPE)
+    @PreAuthorize("@accessHelper.isSessionCreator(#id) or @accessHelper.isYourId(#userId)")
+    public Response getParticipantStatus(@PathParam("id") long id, @PathParam("userId") UUID userId) {
+        Participation participation = sessionService.getSessionParticipation(id, userId);
+
+        final ParticipantDto dto = ParticipantDto.fromParticipation(participation, uriInfo);
+        //Esto es obtener la participación de un usuario específico, para ver si está unido, pendiente.
+        return Response
+                .ok(dto)
+                .build();
+    }
+
     @PATCH
     @Path("{id:\\d+}/participants/{userId}")
     @PreAuthorize("@accessHelper.isSessionCreator(#sessionId)")

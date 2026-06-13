@@ -9,7 +9,7 @@ import java.lang.annotation.*;
 @Target({ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface SportCheckForFilterForm {
-    String message() default "{filterForm.sport.invalid}";
+    String message() default "{sessionFilterForm.sport.invalid}";
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
 }

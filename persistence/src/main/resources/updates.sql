@@ -322,7 +322,7 @@ GROUP BY es.s_id, ets.u_id;
 
 
 
------------------------------------------- migrate to rest
+----------- MIGRACIÓN A REST (APLICAR)  -------------
 
 -- session participations
 ALTER TABLE users_per_session DROP CONSTRAINT users_per_session_pkey;

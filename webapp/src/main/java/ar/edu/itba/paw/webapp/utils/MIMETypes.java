@@ -27,4 +27,5 @@ public class MIMETypes {
     public static final String EVENT_TEAMS_TYPE = "application/vnd.sportrack.eventteams.v1+json";
 
     public static final String SESSION_PARTICIPANT_STATUS_TYPE = "application/vnd.sportrack.sessionparticipantstatus.v1+json";
+    public static final String SESSION_SINGLE_PARTICIPANT_STATUS_TYPE = "application/vnd.sportrack.sessionsingleparticipantstatus.v1+json";
 }
