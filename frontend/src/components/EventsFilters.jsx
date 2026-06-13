@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DEFAULT_EVENT_PAGE_SIZE, EVENT_PAGE_SIZE_OPTIONS } from "../data/eventSearch";
 
-function EventsFilters({ initialValues, onApply, onReset, isLoading }) {
+function EventsFilters({ initialValues, currentUserId, onApply, onReset, isLoading }) {
   const { t } = useTranslation();
   const [values, setValues] = useState(initialValues);
 
@@ -34,16 +34,6 @@ function EventsFilters({ initialValues, onApply, onReset, isLoading }) {
           min="1"
           placeholder={t("events.filters.sessionId.placeholder")}
           value={values.sessionId}
-          onChange={handleChange}
-        />
-      </label>
-
-      <label className="field">
-        <span className="field__label">{t("events.filters.joinedBy.label")}</span>
-        <input
-          name="joinedBy"
-          placeholder={t("sessions.filters.userId.placeholder")}
-          value={values.joinedBy}
           onChange={handleChange}
         />
       </label>
@@ -89,7 +79,7 @@ function EventsFilters({ initialValues, onApply, onReset, isLoading }) {
           onClick={() => {
             const resetValues = {
               sessionId: "",
-              joinedBy: "",
+              joinedBy: currentUserId ?? "",
               pageSize: DEFAULT_EVENT_PAGE_SIZE,
               startDate: "",
               endDate: "",

@@ -80,7 +80,7 @@ function UserDetailPage() {
     onUnauthorized: handleUnauthorized,
   });
 
-  const backTo = location.state?.from ?? APP_ROUTES.users;
+  const backTo = location.state?.from ?? APP_ROUTES.sessions;
 
   async function handleSendFriendRequest() {
     if (!currentUserId || !item?.mail || isCurrentUser) return;
@@ -161,8 +161,8 @@ function UserDetailPage() {
                       ? t("friendRequests.create.loading")
                       : t("friendRequests.create.action")}
                   </button>
-                  <Link className="button-secondary button-link" to={APP_ROUTES.users}>
-                    {t("users.detail.actions.browseUsers")}
+                  <Link className="button-secondary button-link" to={APP_ROUTES.friendRequests}>
+                    {t("users.detail.actions.friendRequests")}
                   </Link>
                 </>
               )}
@@ -289,12 +289,6 @@ function UserDetailPage() {
                   description={t("users.detail.network.friendsSessions.description")}
                   to={buildFilteredRoute(APP_ROUTES.sessions, { friendsOf: userId })}
                   cta={t("users.detail.actions.viewSessions")}
-                />
-                <UserActivityCard
-                  title={t("users.detail.network.directory.title")}
-                  description={t("users.detail.network.directory.description")}
-                  to={APP_ROUTES.users}
-                  cta={t("users.detail.actions.browseUsers")}
                 />
                 {isCurrentUser ? (
                   <UserActivityCard

@@ -5,14 +5,15 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import EventCard from "../components/EventCard";
 import EventsFilters from "../components/EventsFilters";
 import { APP_ROUTES } from "../constants/routes";
+import { getStoredUserId } from "../data/authStorage";
 import { useAuth } from "../hooks/useAuth";
 import { useEventsQuery } from "../hooks/useEventsQuery";
 import { DEFAULT_EVENT_PAGE_SIZE, normalizeEventPageSize } from "../data/eventSearch";
 
-function buildFiltersFromSearchParams(searchParams) {
+function buildFiltersFromSearchParams(searchParams, currentUserId) {
   return {
     sessionId: searchParams.get("sessionId") ?? "",
-    joinedBy: searchParams.get("joinedBy") ?? "",
+    joinedBy: searchParams.get("joinedBy") ?? currentUserId ?? "",
     pageSize: normalizeEventPageSize(searchParams.get("pageSize")),
     startDate: searchParams.get("startDate") ?? "",
     endDate: searchParams.get("endDate") ?? "",
@@ -40,8 +41,9 @@ function EventsPage() {
   const navigate = useNavigate();
   const { logout } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
+  const currentUserId = getStoredUserId();
   const page = getPageFromSearchParams(searchParams);
-  const filters = buildFiltersFromSearchParams(searchParams);
+  const filters = buildFiltersFromSearchParams(searchParams, currentUserId);
 
   const handleUnauthorized = useCallback(() => {
     logout();
@@ -65,7 +67,7 @@ function EventsPage() {
       nextSearchParams.set("sessionId", nextValues.sessionId);
     }
 
-    if (nextValues.joinedBy) {
+    if (nextValues.joinedBy && nextValues.joinedBy !== currentUserId) {
       nextSearchParams.set("joinedBy", nextValues.joinedBy);
     }
 
@@ -97,7 +99,7 @@ function EventsPage() {
     updateSearchParams({
       page: 1,
       sessionId: nextFilters.sessionId.trim(),
-      joinedBy: nextFilters.joinedBy.trim(),
+      joinedBy: currentUserId ?? nextFilters.joinedBy.trim(),
       pageSize: Number(nextFilters.pageSize),
       startDate: nextFilters.startDate,
       endDate: nextFilters.endDate,
@@ -108,7 +110,7 @@ function EventsPage() {
     updateSearchParams({
       page: 1,
       sessionId: resetValues.sessionId,
-      joinedBy: resetValues.joinedBy,
+      joinedBy: currentUserId ?? resetValues.joinedBy,
       pageSize: resetValues.pageSize,
       startDate: resetValues.startDate,
       endDate: resetValues.endDate,
@@ -130,6 +132,7 @@ function EventsPage() {
             </div>
 
             <div className="list-page-hero__actions inline-meta">
+              {currentUserId ? <span className="tag">{t("events.meta.mine")}</span> : null}
               <span className="tag">{t("events.meta.page", { page })}</span>
               {hasActiveFilters ? <span className="tag">{t("events.meta.filtersActive")}</span> : null}
             </div>
@@ -143,8 +146,8 @@ function EventsPage() {
           <div className="inline-meta">
             <span className="tag">{t("events.meta.page", { page })}</span>
             {totalCount !== null ? <span className="tag">{t("events.meta.total", { count: totalCount })}</span> : null}
+            {currentUserId ? <span className="tag">{t("events.meta.mine")}</span> : null}
             {filters.sessionId ? <span className="tag">{t("events.meta.session", { sessionId: filters.sessionId })}</span> : null}
-            {filters.joinedBy ? <span className="tag">{t("events.filters.joinedBy.label")}: {filters.joinedBy}</span> : null}
             {hasActiveFilters ? <span className="tag">{t("events.meta.filtersActive")}</span> : null}
           </div>
         </div>
@@ -160,6 +163,7 @@ function EventsPage() {
 
         <EventsFilters
           initialValues={filters}
+          currentUserId={currentUserId}
           onApply={handleApplyFilters}
           onReset={handleResetFilters}
           isLoading={status === "loading"}
@@ -174,7 +178,7 @@ function EventsPage() {
         {status === "success" ? (
           <div className="sessions-grid">
             {items.map((event) => (
-              <EventCard key={event.id ?? event.links.self} event={event} />
+              <EventCard key={event.id ?? event.links.self} event={event} activeSessionId={filters.sessionId} />
             ))}
           </div>
         ) : null}

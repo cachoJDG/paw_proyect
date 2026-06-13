@@ -11,7 +11,6 @@ function TopNav() {
   const navItems = [
     [APP_ROUTES.sessions, t("navigation.sessions")],
     [APP_ROUTES.events, t("navigation.events")],
-    [APP_ROUTES.users, t("navigation.users")],
     [APP_ROUTES.friendRequests, t("navigation.friendRequests")],
   ];
 

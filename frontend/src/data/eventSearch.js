@@ -1,6 +1,6 @@
 // Shared search-state helpers for the events list.
-export const EVENT_PAGE_SIZE_OPTIONS = [9, 18, 36, 72];
-export const DEFAULT_EVENT_PAGE_SIZE = EVENT_PAGE_SIZE_OPTIONS[1];
+export const EVENT_PAGE_SIZE_OPTIONS = [10, 20, 30];
+export const DEFAULT_EVENT_PAGE_SIZE = EVENT_PAGE_SIZE_OPTIONS[0];
 
 export function normalizeEventPageSize(value) {
   const parsedValue = Number(value);

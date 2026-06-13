@@ -1,5 +1,6 @@
 // Global header action to create a session without leaving the current screen.
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import CreateSessionForm from "./CreateSessionForm";
@@ -45,38 +46,41 @@ function CreateSessionQuickAction() {
     setIsOpen(false);
   }
 
+  const modal = isOpen ? createPortal(
+    <div className="app-modal" role="dialog" aria-modal="true" aria-label={t("sessionCreate.title")}>
+      <div className="app-modal__backdrop" onClick={handleClose} aria-hidden="true"></div>
+
+      <div className="app-modal__card panel panel--padded create-session-panel">
+        <div className="toolbar">
+          <div>
+            <h2 className="section-title">{t("sessionCreate.title")}</h2>
+            <p className="helper-text">{t("sessionCreate.description")}</p>
+          </div>
+
+          <button className="button-secondary" type="button" onClick={handleClose}>
+            {t("sessionCreate.cancel")}
+          </button>
+        </div>
+
+        <CreateSessionForm
+          onSubmit={handleSubmit}
+          onCancel={handleClose}
+          isSubmitting={createSessionMutation.isPending}
+          submitError={submitError}
+          onChangeWhileError={() => setSubmitError(null)}
+        />
+      </div>
+    </div>,
+    document.body,
+  ) : null;
+
   return (
     <>
       <button className="app-header__primary-action button-primary" type="button" onClick={() => setIsOpen(true)}>
         {t("sessionCreate.title")}
       </button>
 
-      {isOpen ? (
-        <div className="app-modal" role="dialog" aria-modal="true" aria-label={t("sessionCreate.title")}>
-          <div className="app-modal__backdrop" onClick={handleClose} aria-hidden="true"></div>
-
-          <div className="app-modal__card panel panel--padded create-session-panel">
-            <div className="toolbar">
-              <div>
-                <h2 className="section-title">{t("sessionCreate.title")}</h2>
-                <p className="helper-text">{t("sessionCreate.description")}</p>
-              </div>
-
-              <button className="button-secondary" type="button" onClick={handleClose}>
-                {t("sessionCreate.cancel")}
-              </button>
-            </div>
-
-            <CreateSessionForm
-              onSubmit={handleSubmit}
-              onCancel={handleClose}
-              isSubmitting={createSessionMutation.isPending}
-              submitError={submitError}
-              onChangeWhileError={() => setSubmitError(null)}
-            />
-          </div>
-        </div>
-      ) : null}
+      {modal}
     </>
   );
 }

@@ -12,7 +12,7 @@ function formatScore(score, t) {
   return score.summary;
 }
 
-function EventCard({ event }) {
+function EventCard({ event, activeSessionId }) {
   const { t } = useTranslation();
   const location = useLocation();
   const from = `${location.pathname}${location.search}`;
@@ -36,6 +36,12 @@ function EventCard({ event }) {
       </div>
 
       <div className="session-card__meta">
+        {activeSessionId ? (
+          <div className="stat">
+            <span className="stat__label">{t("event.card.session")}</span>
+            <span className="stat__value">#{activeSessionId}</span>
+          </div>
+        ) : null}
         <div className="stat">
           <span className="stat__label">{t("event.card.location")}</span>
           <span className="stat__value">{event.location || t("event.card.notAvailable")}</span>

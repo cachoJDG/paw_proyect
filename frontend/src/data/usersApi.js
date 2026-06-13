@@ -2,39 +2,10 @@
 import { API_ACCEPT, API_HEADERS, API_ROUTES } from "../constants/api";
 import apiClient from "./apiClient";
 import { sendAuthenticatedRequest } from "./authHttp";
-import { parseLinkHeader } from "./http";
 import {
   normalizeFriendRequest,
   normalizeUserDetail,
-  normalizeUserSummary,
 } from "./helpers/users";
-
-export async function fetchUsersPage({ page = 1, filters = {}, signal }) {
-  const response = await sendAuthenticatedRequest({
-    method: "get",
-    url: API_ROUTES.users,
-    params: {
-      page,
-      firstName: filters.firstName || undefined,
-      lastName: filters.lastName || undefined,
-      mail: filters.mail || undefined,
-    },
-    signal,
-    headers: {
-      [API_HEADERS.accept]: API_ACCEPT.userList,
-    },
-    validateStatus: () => true,
-  });
-
-  return {
-    status: response.status,
-    items: Array.isArray(response.data) ? response.data.map(normalizeUserSummary) : [],
-    links: parseLinkHeader(response.headers[API_HEADERS.link]),
-    totalCount: Number.isNaN(Number(response.headers[API_HEADERS.totalCount]))
-      ? null
-      : Number(response.headers[API_HEADERS.totalCount]),
-  };
-}
 
 export async function fetchUserDetail({ userId, signal }) {
   const response = await sendAuthenticatedRequest({

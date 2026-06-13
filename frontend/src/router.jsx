@@ -13,7 +13,6 @@ import SettingsEditPage from "./pages/SettingsEditPage";
 import SessionDetailPage from "./pages/SessionDetailPage";
 import SessionsPage from "./pages/SessionsPage";
 import UserDetailPage from "./pages/UserDetailPage";
-import UsersPage from "./pages/UsersPage";
 
 export const router = createBrowserRouter(
   [
@@ -77,14 +76,6 @@ export const router = createBrowserRouter(
           element: (
             <ProtectedRoute>
               <SettingsEditPage />
-            </ProtectedRoute>
-          ),
-        },
-        {
-          path: APP_ROUTES.users,
-          element: (
-            <ProtectedRoute>
-              <UsersPage />
             </ProtectedRoute>
           ),
         },
