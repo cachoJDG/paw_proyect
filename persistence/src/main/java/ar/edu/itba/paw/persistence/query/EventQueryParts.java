@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.persistence.query;
 
 import javax.persistence.Query;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -12,17 +14,17 @@ public class EventQueryParts implements QueryParts {
 
     @Override
     public String getJoins() {
-        return "";
+        return where;
     }
 
     @Override
     public String getWhere() {
-        return "";
+        return joins;
     }
 
     @Override
     public List<Object> getParameters() {
-        return List.of();
+        return parameters;
     }
 
     public EventQueryParts(UUID eventId, Long sessionId, UUID joinedBy, String startDate, String endDate){
@@ -46,13 +48,13 @@ public class EventQueryParts implements QueryParts {
             where.append(" AND es.s_id = ? ");
             params.add(sessionId);
         }
-        if(startDate != null){
+        if (startDate != null) {
             where.append(" AND es.scheduled_at >= ? ");
-            params.add(startDate);
+            params.add(LocalDate.parse(startDate).atStartOfDay());
         }
-        if(endDate != null){
+        if (endDate != null) {
             where.append(" AND es.scheduled_at <= ? ");
-            params.add(endDate);
+            params.add(LocalDate.parse(endDate).atTime(LocalTime.MAX));
         }
         this.joins = joins.toString();
         this.where = where.toString();
