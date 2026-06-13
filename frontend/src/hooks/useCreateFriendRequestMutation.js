@@ -40,10 +40,7 @@ export function useCreateFriendRequestMutation() {
       throw buildRequestError("errors.friendRequests.requestFailed", response.status);
     },
     onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["users"] }),
-        queryClient.invalidateQueries({ queryKey: ["friend-requests"] }),
-      ]);
+      await queryClient.invalidateQueries({ queryKey: ["friend-requests"] });
     },
   });
 }

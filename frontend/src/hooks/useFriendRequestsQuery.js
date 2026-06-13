@@ -19,17 +19,40 @@ const initialState = {
 };
 
 export function useFriendRequestsQuery({ page = 1, filters, currentUserId, enabled = true, onUnauthorized }) {
-  const { sentBy, sentTo, status } = filters;
+  const { sentBy, sentTo, sentByMail, sentToMail, status } = filters;
 
   const query = useQuery({
-    queryKey: ["friend-requests", page, sentBy, sentTo, status, currentUserId],
+    queryKey: ["friend-requests", page, sentBy, sentTo, sentByMail, sentToMail, status, currentUserId],
     enabled,
-    queryFn: ({ signal }) => fetchFriendRequests({
-      page,
-      filters: { sentBy, sentTo, status },
-      currentUserId,
-      signal,
-    }),
+    retry: false,
+    queryFn: async ({ signal }) => {
+      try {
+        return await fetchFriendRequests({
+          page,
+          filters: { sentBy, sentTo, sentByMail, sentToMail, status },
+          currentUserId,
+          signal,
+        });
+      } catch (error) {
+        const isCanceled = error?.code === "ERR_CANCELED" || error?.name === "CanceledError";
+
+        console.error("[friend-requests-query] request failed", {
+          page,
+          filters: { sentBy, sentTo, sentByMail, sentToMail, status },
+          isCanceled,
+          error,
+        });
+
+        return {
+          status: null,
+          items: [],
+          links: {},
+          totalCount: null,
+          canceled: isCanceled,
+          networkError: !isCanceled,
+        };
+      }
+    },
   });
 
   const responseStatus = query.data?.status;
@@ -61,6 +84,21 @@ export function useFriendRequestsQuery({ page = 1, filters, currentUserId, enabl
 
   if (!query.data) {
     return initialState;
+  }
+
+  if (query.data.canceled) {
+    return {
+      ...initialState,
+      status: "loading",
+    };
+  }
+
+  if (query.data.networkError) {
+    return {
+      ...initialState,
+      status: "error",
+      error: buildNetworkError("errors.friendRequests.network"),
+    };
   }
 
   if (isUnauthorizedStatus(responseStatus)) {
