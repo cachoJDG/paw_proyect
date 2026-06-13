@@ -36,6 +36,8 @@ public class FriendshipDto {
         friendshipDto.senderId = friendship.getUser().getuId();
         friendshipDto.status = friendship.getStatus();
         friendshipDto.getLinks().put("self", UserUriUtils.getFriendRequestsUri(uriInfo, friendship.getId()));
+        friendshipDto.getLinks().put("sender", UserUriUtils.getUserUri(uriInfo, friendship.getUser().getuId()));
+        friendshipDto.getLinks().put("receiver", UserUriUtils.getUserUri(uriInfo, friendship.getFriend().getuId()));
 
         return friendshipDto;
     }
