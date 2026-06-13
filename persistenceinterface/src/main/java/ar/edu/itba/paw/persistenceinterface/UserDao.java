@@ -21,7 +21,7 @@ public interface UserDao {
                                     UUID friendsWithUserId,
                                     UUID friendRequestSentByUserId,
                                     UUID friendRequestReceivedByUserId,
-                                    long eventId,
+                                    Long eventId,
                                     int page, int pageSize);
 
     Optional<User> create(final String username, final String password, String language, String firstName, String lastName);

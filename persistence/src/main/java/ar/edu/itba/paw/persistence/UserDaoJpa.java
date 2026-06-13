@@ -31,7 +31,7 @@ public class UserDaoJpa implements UserDao {
             UUID friendsWithUserId,
             UUID friendRequestSentByUserId,
             UUID friendRequestReceivedByUserId,
-            long eventId,
+            Long eventId,
             int page, int pageSize) {
 
 
