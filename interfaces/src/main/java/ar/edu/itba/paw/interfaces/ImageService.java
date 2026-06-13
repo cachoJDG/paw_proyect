@@ -17,5 +17,5 @@ public interface ImageService {
 
     public void uploadUserImage(UUID userId, MultipartFile image);
 
-    Optional<byte[]> getUserImage(UUID userId);
+    byte[] getUserImage(UUID userId);
 }

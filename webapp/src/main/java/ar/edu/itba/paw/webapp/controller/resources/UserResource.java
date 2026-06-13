@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller.resources;
 
 
+import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.PaginatedResult;
@@ -34,14 +35,14 @@ public class UserResource {
 
     private final UserService userService;
     private final RequestsService requestsService;
+    private final ImageService imageService;
 
     @Autowired
-    public UserResource(UserService userService, RequestsService requestsService) {
+    public UserResource(UserService userService, RequestsService requestsService, ImageService imageService) {
         this.userService = userService;
         this.requestsService = requestsService;
+        this.imageService = imageService;
     }
-
-
 
     @Context
     private UriInfo uriInfo;
@@ -200,7 +201,20 @@ public class UserResource {
         builder.header("X-Total-Count", friends.totalCount());
         return builder.build();
     }
+    //Todo: check CACHE
+    @GET
+    @Path("/{uuid:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}/image")
+    //Todo: revisar si guardar el tipo de imagen en la bd.
+    @Produces("image/jpeg")
+    public Response getUserImage(@PathParam("uuid") UUID uuid) {
+        final byte[] imageData = imageService.getUserImage(uuid);
 
+        final Response.ResponseBuilder responseBuilder = Response
+                .ok(imageData)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"profilepicture.jpg\"");
+
+        return responseBuilder.build();
+    }
 
 
 

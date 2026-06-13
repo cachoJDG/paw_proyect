@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.ImageService;
+import ar.edu.itba.paw.interfaces.exceptions.ImageNotFoundException;
 import ar.edu.itba.paw.persistenceinterface.ImageDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -78,8 +79,14 @@ public class ImageServiceImpl implements ImageService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(value = "userImage", key = "#userId")
-    public Optional<byte[]> getUserImage(UUID userId) {
-        return imageDao.getUserImage(userId);
+    //TODO: Check cache
+    public byte[] getUserImage(UUID userId) {
+        Optional<byte[]> image = imageDao.getUserImage(userId);
+
+        if (image.isEmpty()) {
+            LOGGER.info("No image found for user {}", userId);
+            throw new ImageNotFoundException("User image not found for user " + userId);
+        }
+        return image.get();
     }
 }

@@ -62,16 +62,16 @@ public class ImageController {
         return new ModelAndView("redirect:/profile/" + userId);
     }
 
-    @RequestMapping(path = "/profile/{userId}", method = RequestMethod.GET)
-    public ResponseEntity<byte[]> getUserImage(@PathVariable("userId") final UUID userId) {
-        final Optional<byte[]> imageBytes = imageService.getUserImage(userId);
-        if (imageBytes.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.IMAGE_JPEG);
-        return new ResponseEntity<>(imageBytes.get(), headers, HttpStatus.OK);
-    }
+//    @RequestMapping(path = "/profile/{userId}", method = RequestMethod.GET)
+//    public ResponseEntity<byte[]> getUserImage(@PathVariable("userId") final UUID userId) {
+//        final Optional<byte[]> imageBytes = imageService.getUserImage(userId);
+//        if (imageBytes.isEmpty()) {
+//            return ResponseEntity.notFound().build();
+//        }
+//        HttpHeaders headers = new HttpHeaders();
+//        headers.setContentType(MediaType.IMAGE_JPEG);
+//        return new ResponseEntity<>(imageBytes.get(), headers, HttpStatus.OK);
+//    }
 
 
     @RequestMapping(path = "/users/{userId}", method = RequestMethod.POST)
