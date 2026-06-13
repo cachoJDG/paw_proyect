@@ -2,10 +2,28 @@
 import { API_ACCEPT, API_HEADERS, API_ROUTES } from "../constants/api";
 import apiClient from "./apiClient";
 import { sendAuthenticatedRequest } from "./authHttp";
+import { parseLinkHeader } from "./http";
 import {
   normalizeFriendRequest,
   normalizeUserDetail,
 } from "./helpers/users";
+
+function readArrayPayload(data) {
+  if (Array.isArray(data)) {
+    return data;
+  }
+
+  if (typeof data === "string") {
+    try {
+      const parsed = JSON.parse(data);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  return [];
+}
 
 export async function fetchUserDetail({ userId, signal }) {
   const response = await sendAuthenticatedRequest({
@@ -75,15 +93,20 @@ export async function resetPasswordWithToken({ userId, password, requestToken })
 }
 
 export async function fetchFriendRequests({ page = 1, filters = {}, currentUserId, signal }) {
+  const requestParams = {
+    page,
+    pageSize: 18,
+    sentBy: filters.sentBy || undefined,
+    sentTo: filters.sentTo || undefined,
+    sentByMail: filters.sentByMail || undefined,
+    sentToMail: filters.sentToMail || undefined,
+    status: filters.status || undefined,
+  };
+
   const response = await sendAuthenticatedRequest({
     method: "get",
     url: API_ROUTES.friendRequests,
-    params: {
-      page,
-      sentBy: filters.sentBy || undefined,
-      sentTo: filters.sentTo || undefined,
-      status: filters.status || undefined,
-    },
+    params: requestParams,
     signal,
     headers: {
       [API_HEADERS.accept]: API_ACCEPT.friendRequestList,
@@ -91,11 +114,13 @@ export async function fetchFriendRequests({ page = 1, filters = {}, currentUserI
     validateStatus: () => true,
   });
 
+  const rawItems = readArrayPayload(response.data);
+
+  const normalizedItems = rawItems.map((item) => normalizeFriendRequest(item, currentUserId));
+
   return {
     status: response.status,
-    items: Array.isArray(response.data)
-      ? response.data.map((item) => normalizeFriendRequest(item, currentUserId))
-      : [],
+    items: normalizedItems,
     links: parseLinkHeader(response.headers[API_HEADERS.link]),
     totalCount: Number.isNaN(Number(response.headers[API_HEADERS.totalCount]))
       ? null

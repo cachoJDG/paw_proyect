@@ -79,6 +79,12 @@ export function getStoredAccessToken() {
   return null;
 }
 
+export function getStoredRefreshToken() {
+  if (typeof window === "undefined" || !window.localStorage) return null;
+
+  return extractJwt(window.localStorage.getItem(STORAGE_KEYS.refreshToken));
+}
+
 export function hasStoredSession() {
   return Boolean(getStoredAccessToken());
 }

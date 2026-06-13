@@ -2,7 +2,11 @@
 import { API_HEADERS } from "../constants/api";
 import { AUTH_SCHEMES } from "../constants/auth";
 import apiClient from "./apiClient";
-import { getStoredAccessToken, saveJwtTokensFromHeaders } from "./authStorage";
+import {
+  getStoredAccessToken,
+  getStoredRefreshToken,
+  saveJwtTokensFromHeaders,
+} from "./authStorage";
 
 function syncTokensFromResponse(response) {
   saveJwtTokensFromHeaders(response.headers);
@@ -34,5 +38,25 @@ export async function sendAuthenticatedRequest(config) {
     },
   });
 
-  return syncTokensFromResponse(response);
+  const syncedResponse = syncTokensFromResponse(response);
+
+  if (syncedResponse.status !== 401) {
+    return syncedResponse;
+  }
+
+  const refreshToken = getStoredRefreshToken();
+
+  if (!refreshToken) {
+    return syncedResponse;
+  }
+
+  const refreshedResponse = await apiClient.request({
+    ...config,
+    headers: {
+      ...config.headers,
+      [API_HEADERS.authorization]: `${AUTH_SCHEMES.bearer} ${refreshToken}`,
+    },
+  });
+
+  return syncTokensFromResponse(refreshedResponse);
 }
