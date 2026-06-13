@@ -139,7 +139,7 @@ public class UserResource {
     @POST
     @Path("/friend-requests")
     @Consumes(MIMETypes.FRIENDS_SEND_REQUEST_TYPE)
-    @Produces(MIMETypes.FRIENDS_SEND_REQUEST_TYPE)
+    @Produces(MIMETypes.FRIENDS_REQUEST_TYPE)
     public Response sendFriendRequest(@Valid @NotNull FriendRequestForm form){
         final PawAuthUser loggedUser = Utils.getLoggedUser();
         if(!loggedUser.getU_id().equals(form.getSenderId())){
