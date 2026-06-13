@@ -13,7 +13,7 @@ public interface ImageService {
 
     public void uploadSessionImage(long sessionId, MultipartFile image);
 
-    Optional<byte[]> getSessionImage(long sessionId);
+    byte[] getSessionImage(long sessionId);
 
     public void uploadUserImage(UUID userId, MultipartFile image);
 

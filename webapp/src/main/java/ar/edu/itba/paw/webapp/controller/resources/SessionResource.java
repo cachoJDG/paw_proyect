@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.controller.resources;
 
+import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.PaginatedResult;
@@ -41,12 +42,14 @@ public class SessionResource {
     private final SessionService sessionService;
     private final AccessHelper accessHelper;
     private final RequestsService requestsService;
+    private final ImageService imageService;
 
     @Autowired
-    public SessionResource(SessionService sessionService, AccessHelper accessHelper, RequestsService requestsService) {
+    public SessionResource(SessionService sessionService, AccessHelper accessHelper, RequestsService requestsService, ImageService imageService) {
         this.sessionService = sessionService;
         this.accessHelper = accessHelper;
         this.requestsService = requestsService;
+        this.imageService = imageService;
     }
 
     @Context
@@ -256,4 +259,19 @@ public class SessionResource {
         //Esto es abandonar o que te expulsen
         return Response.noContent().build();
     }
+
+    //Todo: check image type management...
+    @GET
+    @Path("{id:\\d+}/image")
+    @Produces("image/jpeg")
+    public Response getSessionImage(@PathParam("id") long sessionId) {
+        byte[] imageData = imageService.getSessionImage(sessionId);
+
+        final Response.ResponseBuilder responseBuilder = Response
+                .ok(imageData)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"sessionpicture.jpg\"");
+
+        return responseBuilder.build();
+    }
+
 }

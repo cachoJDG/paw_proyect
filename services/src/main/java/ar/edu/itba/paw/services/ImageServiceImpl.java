@@ -65,9 +65,13 @@ public class ImageServiceImpl implements ImageService {
     @Override
     @Transactional(readOnly = true)
     @Cacheable(value = "sessionImage", key = "#sessionId")
-    public Optional<byte[]> getSessionImage(long sessionId) {
-
-        return imageDao.getSessionImage(sessionId);
+    public byte[] getSessionImage(long sessionId) {
+        Optional<byte[]> imageData = imageDao.getSessionImage(sessionId);
+        if(imageData.isEmpty()) {
+            LOGGER.info("No image found for session {}", sessionId);
+            throw new ImageNotFoundException("Session image not found for session " + sessionId);
+        }
+        return imageData.get();
     }
 
     @Override

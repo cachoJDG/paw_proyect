@@ -43,17 +43,17 @@ public class ImageController {
     // si lo lees se explica solo mas o menos, al final yo te devuelvo una
     // responseEntity con el content (imageBytes), los headers y un httpStatus
 
-    @RequestMapping(path = "/session/{sessionId}", method = RequestMethod.GET)
-    public ResponseEntity<byte[]> getSessionImage(@PathVariable("sessionId") final long sessionId) {
-
-        final Optional<byte[]> imageBytes = imageService.getSessionImage(sessionId);
-        if (imageBytes.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.IMAGE_JPEG);
-        return new ResponseEntity<>(imageBytes.get(), headers, HttpStatus.OK);
-    }
+//    @RequestMapping(path = "/session/{sessionId}", method = RequestMethod.GET)
+//    public ResponseEntity<byte[]> getSessionImage(@PathVariable("sessionId") final long sessionId) {
+//
+//        final Optional<byte[]> imageBytes = imageService.getSessionImage(sessionId);
+//        if (imageBytes.isEmpty()) {
+//            return ResponseEntity.notFound().build();
+//        }
+//        HttpHeaders headers = new HttpHeaders();
+//        headers.setContentType(MediaType.IMAGE_JPEG);
+//        return new ResponseEntity<>(imageBytes.get(), headers, HttpStatus.OK);
+//    }
 
     @RequestMapping(path = "/profile/{userId}", method = RequestMethod.POST)
     public ModelAndView addUserImage(@PathVariable("userId") final UUID userId,
