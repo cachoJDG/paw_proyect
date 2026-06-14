@@ -10,6 +10,9 @@ import java.util.UUID;
 
 public class SaveTeamsForm {
 
+
+    //TODO deprecated. use TeamAssignmentForm instead
+
     @NotEmpty
     private List<@NotNull UUID> team1 = new ArrayList<>();
 

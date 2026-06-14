@@ -2,6 +2,7 @@ package ar.edu.itba.paw.models;
 
 import java.util.List;
 
+//TODO deprecated
 public class TeamAssignment {
 
     private final List<User> team1;

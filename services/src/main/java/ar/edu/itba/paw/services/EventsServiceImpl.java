@@ -240,13 +240,23 @@ public class EventsServiceImpl implements EventsService {
         LOGGER.info("User {} added correctly to event {}", uId, eventId);
     }
 
+    //TODO should i throw an exception for a bad request check?
+    //should the resource use a try catch in that case?
     @Override
     @Transactional
-    public void addUserListToEvent(long eventId, List<UUID> uIds, long sessionId) {
-        Sports sports = sessionService.findSessionById(sessionId).getSport();
-        for (UUID u : uIds) {
-            addUserToEvent(eventId, u, sports);
+    public boolean addUserListToEvent(long eventId, List<UUID> uIds, UUID currentUserId) {
+        Session session = eventsDao.getEvent(eventId).get().getSession();
+        Sports sport = session.getSport();
+        User creator = session.getCreator();
+        if(uIds.size() > 1 && !creator.getuId().equals(currentUserId))
+        {
+            //user trying to add others to event
+            return false;
         }
+        for (UUID u : uIds) {
+            addUserToEvent(eventId, u, sport);
+        }
+        return true;
     }
 
     @Override
@@ -393,6 +403,17 @@ public class EventsServiceImpl implements EventsService {
         }
     }
 
+    @Override
+    @Transactional
+    public void saveTeams(long eventId, List<TeamAssignmentNew> teams) {
+        long sessionId = eventsDao.getEvent(eventId).get().getSession().getsId();
+
+        Map<Integer, List<UUID>> teamsMap = new HashMap<>();
+        for (TeamAssignmentNew team : teams) {
+            teamsMap.get(team.getTeamNumber()).add(team.getUserId());
+        }
+        saveTeams(eventId, sessionId, teamsMap);
+    }
 
 
     @Override
@@ -400,6 +421,21 @@ public class EventsServiceImpl implements EventsService {
     public Teams getTeams(long eventId, long sessionId){
         Sports s = sessionService.findSessionById(sessionId).getSport();
         return new Teams(eventsDao.getTeams(eventId,s));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TeamAssignmentNew> getTeams(long eventId) {
+        Events e = getEventDetails(eventId);
+        Map<Integer, List<User>> teams = eventsDao.getTeams(eventId, e.getSession().getSport());
+        List<TeamAssignmentNew> teamAssignments = new ArrayList<>();
+        for (Map.Entry<Integer, List<User>> entry : teams.entrySet()) {
+            int teamNumber = entry.getKey();
+            for (User user : entry.getValue()) {
+                teamAssignments.add(new TeamAssignmentNew(user.getuId(), teamNumber));
+            }
+        }
+        return teamAssignments;
     }
 
 

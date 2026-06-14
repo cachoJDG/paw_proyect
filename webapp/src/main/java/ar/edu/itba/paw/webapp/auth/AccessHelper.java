@@ -2,7 +2,6 @@ package ar.edu.itba.paw.webapp.auth;
 
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.interfaces.exceptions.EventNotFoundException;
 import ar.edu.itba.paw.models.event.Events;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.utils.Utils;
@@ -32,6 +31,14 @@ public class AccessHelper {
     public boolean isSessionCreator(PawAuthUser user, long sessionId) {
         return sessionService.getSessionCreator(sessionId).getuId().equals(user.getU_id());
     }
+
+
+    public boolean isEventCreator(long eventId) {
+        Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
+        Session s = eventsService.getEventDetails(eventId).getSession();
+        return user.filter(pawAuthUser -> s.getCreator().getuId().equals(pawAuthUser.getU_id())).isPresent();
+    }
+
 
     public boolean isNotCreator(long sessionId) {
         return !isSessionCreator(sessionId);
@@ -82,8 +89,19 @@ public class AccessHelper {
         return user.filter(pawAuthUser -> sessionService.isUserJoinedInSession(pawAuthUser.getU_id(), sessionId)).isPresent();
     }
 
+    //returns true if user has joined the corresponding session and can join the event
+    public boolean canJoinEvent(long eventId) {
+        Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
+        if(user.isEmpty()){
+            return false;
+        }
+        Optional<Session> s = sessionService.findByIdOptional(eventId);
+        return s.filter(session -> user.filter(pawAuthUser -> sessionService.isUserJoinedInSession(pawAuthUser.getU_id(), session.getsId())).isPresent()).isPresent();
+    }
+
     public boolean canAccessEvent(long eventId) {
         Events e = eventsService.getEventDetails(eventId);
+
         return canAccessSession(e.getSession().getsId());
     }
 
