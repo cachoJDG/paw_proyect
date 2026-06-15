@@ -8,15 +8,17 @@ import java.util.UUID;
 
 public interface ImageDao {
 
-    boolean uploadProfileImage(UUID userId, MultipartFile image);
+    boolean uploadProfileImage(UUID userId, byte[] image, String mimeType);
 
     Optional<byte[]> getProfileImage(UUID userId);
 
-    boolean uploadSessionImage(long sessionId, MultipartFile image);
+    Optional<Image> uploadSessionImage(long sessionId,  byte[] image, String mimeType);
+
+    Optional<Image> updateSessionImage(long sessionId,  byte[] image, String mimeType);
 
     Optional<Image> getSessionImage(long sessionId);
 
-    boolean uploadUserImage(UUID userId, MultipartFile image);
+    boolean uploadUserImage(UUID userId, byte[] image, String mimeType);
 
     Optional<byte[]> getUserImage(UUID userId);
 }

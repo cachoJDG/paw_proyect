@@ -29,12 +29,12 @@ public class ImageController {
         this.imageService = imageService;
     }
 
-    @RequestMapping(path = "/session/{sessionId}", method = RequestMethod.POST)
-    public ModelAndView addSessionImage(@PathVariable("sessionId") final long sessionId,
-            @RequestParam("image") final MultipartFile image) {
-        imageService.uploadSessionImage(sessionId, image);
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-    }
+//    @RequestMapping(path = "/session/{sessionId}", method = RequestMethod.POST)
+//    public ModelAndView addSessionImage(@PathVariable("sessionId") final long sessionId,
+//            @RequestParam("image") final MultipartFile image) {
+//        imageService.uploadSessionImage(sessionId, image);
+//        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+//    }
 
     // ResponseEntity<T> te permite basicamente devolver una custom HTTP response
     // vos le podes meter los headers que quieras, el content que quieras y el
@@ -55,12 +55,12 @@ public class ImageController {
 //        return new ResponseEntity<>(imageBytes.get(), headers, HttpStatus.OK);
 //    }
 
-    @RequestMapping(path = "/profile/{userId}", method = RequestMethod.POST)
-    public ModelAndView addUserImage(@PathVariable("userId") final UUID userId,
-                                     @RequestParam("image") final MultipartFile image) {
-        imageService.uploadUserImage(userId,image);
-        return new ModelAndView("redirect:/profile/" + userId);
-    }
+//    @RequestMapping(path = "/profile/{userId}", method = RequestMethod.POST)
+//    public ModelAndView addUserImage(@PathVariable("userId") final UUID userId,
+//                                     @RequestParam("image") final MultipartFile image) {
+//        imageService.uploadUserImage(userId,image);
+//        return new ModelAndView("redirect:/profile/" + userId);
+//    }
 
 //    @RequestMapping(path = "/profile/{userId}", method = RequestMethod.GET)
 //    public ResponseEntity<byte[]> getUserImage(@PathVariable("userId") final UUID userId) {
@@ -74,12 +74,12 @@ public class ImageController {
 //    }
 
 
-    @RequestMapping(path = "/users/{userId}", method = RequestMethod.POST)
-    public ModelAndView addUserProfileImage(@PathVariable("userId") final UUID userId,
-            @RequestParam("image") final MultipartFile image) {
-            imageService.uploadProfileImage(userId, image);
-            return new ModelAndView("redirect:/profile/" + userId);
-    }
+//    @RequestMapping(path = "/users/{userId}", method = RequestMethod.POST)
+//    public ModelAndView addUserProfileImage(@PathVariable("userId") final UUID userId,
+//            @RequestParam("image") final MultipartFile image) {
+//            imageService.uploadProfileImage(userId, image);
+//            return new ModelAndView("redirect:/profile/" + userId);
+//    }
 
 
     @RequestMapping(path = "/users/{userId}", method = RequestMethod.GET)

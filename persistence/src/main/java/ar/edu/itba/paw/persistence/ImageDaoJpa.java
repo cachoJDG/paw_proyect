@@ -21,24 +21,21 @@ public class ImageDaoJpa implements ImageDao {
     @PersistenceContext
     private EntityManager em;
 
-    private Image toImageEntity(MultipartFile file) {
-        try {
-            Image img = new Image(); // todo preguntar si esta bien q el contructor sea publico para todo
-            img.setContent(file.getBytes());
-            img.setUploadedAt(LocalDateTime.now());
-            return img;
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to read image bytes", e);
-        }
+    private Image toImageEntity( byte[] image, String mimeType) {
+        Image img = new Image(); // todo preguntar si esta bien q el contructor sea publico para todo
+        img.setContent(image);
+        img.setUploadedAt(LocalDateTime.now());
+        img.setImageType(mimeType);
+        return img;
     }
 
     @Override
-    public boolean uploadProfileImage(UUID userId, MultipartFile file) {
+    public boolean uploadProfileImage(UUID userId, byte[] image, String mimeType) {
 
         User user = em.find(User.class, userId);
         if (user == null) return false;
 
-        Image img = toImageEntity(file);
+        Image img = toImageEntity(image, mimeType);
         em.persist(img);
         user.setProfileImg(img);
         return true;
@@ -57,16 +54,28 @@ public class ImageDaoJpa implements ImageDao {
     }
 
     @Override
-    public boolean uploadSessionImage(long sessionId, MultipartFile file) {
+    public Optional<Image> uploadSessionImage(long sessionId,  byte[] image, String mimeType) {
 
         Session session = em.find(Session.class, sessionId);
-        if (session == null) return false;
 
-        Image img = toImageEntity(file);
+        Image img = toImageEntity(image, mimeType);
         em.persist(img);
 
         session.setImage(img);
-        return true;
+        return Optional.of(img);
+    }
+
+    public Optional<Image> updateSessionImage(long sessionId,  byte[] image, String mimeType) {
+
+        Session session = em.find(Session.class, sessionId);
+
+        Image img = session.getImage();
+
+        img.setContent(image);
+        img.setImageType(mimeType);
+        em.merge(img);
+
+        return Optional.of(img);
     }
 
     @Override
@@ -80,11 +89,11 @@ public class ImageDaoJpa implements ImageDao {
     }
 
     @Override
-    public boolean uploadUserImage(UUID userId, MultipartFile file) {
+    public boolean uploadUserImage(UUID userId, byte[] image, String mimeType) {
         User user = em.find(User.class, userId);
         if (user == null) return false;
 
-        Image img = toImageEntity(file);
+        Image img = toImageEntity(image, mimeType);
         em.persist(img);
         user.setProfileImg(img);
         return true;

@@ -72,4 +72,12 @@ public class SessionUriUtils extends UriUtils {
                 .queryParam("joinedBy",userId)
                 .build();
     }
+
+    public static URI getSessionImageUri(UriInfo uriInfo, long sessionId){
+        return uriInfo.getBaseUriBuilder()
+                .path(SESSIONS)
+                .path(String.valueOf(sessionId))
+                .path("image")
+                .build();
+    }
 }

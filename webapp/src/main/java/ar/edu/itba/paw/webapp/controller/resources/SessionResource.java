@@ -257,7 +257,7 @@ public class SessionResource {
         return Response.noContent().build();
     }
 
-    //Todo: check image type management... & Check cache! (in users too)
+    //Todo: Check cache! (in users too)
     @GET
     @Path("{id:\\d+}/image")
     public Response getSessionImage(@PathParam("id") long sessionId) {
@@ -273,18 +273,26 @@ public class SessionResource {
                 .build();
     }
 
-//    @PUT
-//    @Path("{id:\\d+}/image")
-//    @Consumes(MediaType.MULTIPART_FORM_DATA)
-//    @Produces(MIMETypes.SESSION_IMAGE_TYPE)
-//    public Response uploadSessionImage(@PathParam("id") long id,
-//            @Valid @BeanParam UploadImageForm uploadImageForm){
-//
-//        imageService.uploadSessionImage(id, uploadImageForm.getBytes());
-//        return Response.noContent().build();
-//
-//    }
-//    //TODO: terminar esto, revisarlo
+    @PUT
+    @Path("{id:\\d+}/image")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @PreAuthorize("@accessHelper.isSessionCreator(#id)")
+    public Response uploadSessionImage(@PathParam("id") long id,
+            @Valid @BeanParam UploadImageForm uploadImageForm){
+
+        boolean isUpdate = imageService.uploadSessionImage(
+                id,
+                uploadImageForm.getBytes(),
+                uploadImageForm.getFormDataBodyPart().getMediaType().toString());
+
+        if(isUpdate){
+            return Response.ok().build();
+        }
+        else{
+            return Response.created(SessionUriUtils.getSessionImageUri(uriInfo, id))
+                    .build();
+        }
+    }
 
 
 }

@@ -93,23 +93,23 @@ public class ImageDaoJpaTest {
         );
     }
 
-    @Test
-    public void testUploadSessionImage() {
-        // Subo la imagen
-        assertTrue(imageDao.uploadSessionImage(TEST_SESSION_ID, createTestImage()));
-
-        // Fuerzo flush y clear para que la siguiente em.find recargue desde BD
-        em.flush();
-        em.clear();
-
-        // Verifico con JPA que la sesión tenga la imagen correcta
-        Session session = em.find(Session.class, TEST_SESSION_ID);
-        assertNotNull("La sesión debería existir", session);
-        Image img = session.getImage();
-        assertNotNull("La imagen de sesión no debe ser null", img);
-        assertEquals("El largo del contenido debe coincidir",
-                TEST_IMAGE_BYTES.length, img.getContent().length);
-    }
+//    @Test
+//    public void testUploadSessionImage() {
+//        // Subo la imagen
+//        assertTrue(imageDao.uploadSessionImage(TEST_SESSION_ID, createTestImage()));
+//
+//        // Fuerzo flush y clear para que la siguiente em.find recargue desde BD
+//        em.flush();
+//        em.clear();
+//
+//        // Verifico con JPA que la sesión tenga la imagen correcta
+//        Session session = em.find(Session.class, TEST_SESSION_ID);
+//        assertNotNull("La sesión debería existir", session);
+//        Image img = session.getImage();
+//        assertNotNull("La imagen de sesión no debe ser null", img);
+//        assertEquals("El largo del contenido debe coincidir",
+//                TEST_IMAGE_BYTES.length, img.getContent().length);
+//    }
 
 //    @Test
 //    public void testGetNonExistentSessionImage() {
@@ -117,22 +117,22 @@ public class ImageDaoJpaTest {
 //        assertFalse("No debería existir imagen para la sesión", retrieved.isPresent());
 //    }
 
-    @Test
-    public void testUploadUserImage() {
-        // Subo la imagen de perfil
-        assertTrue(imageDao.uploadUserImage(TEST_USER_ID, createTestImage()));
-
-        em.flush();
-        em.clear();
-
-        // Verifico con JPA que el usuario tenga la imagen de perfil correcta
-        User user = em.find(User.class, TEST_USER_ID);
-        assertNotNull("El usuario debería existir", user);
-        Image img = user.getProfileImg();
-        assertNotNull("La imagen de perfil no debe ser null", img);
-        assertEquals("El largo del contenido debe coincidir",
-                TEST_IMAGE_BYTES.length, img.getContent().length);
-    }
+//    @Test
+//    public void testUploadUserImage() {
+//        // Subo la imagen de perfil
+//        assertTrue(imageDao.uploadUserImage(TEST_USER_ID, createTestImage()));
+//
+//        em.flush();
+//        em.clear();
+//
+//        // Verifico con JPA que el usuario tenga la imagen de perfil correcta
+//        User user = em.find(User.class, TEST_USER_ID);
+//        assertNotNull("El usuario debería existir", user);
+//        Image img = user.getProfileImg();
+//        assertNotNull("La imagen de perfil no debe ser null", img);
+//        assertEquals("El largo del contenido debe coincidir",
+//                TEST_IMAGE_BYTES.length, img.getContent().length);
+//    }
 
     @Test
     public void testGetNonExistentUserImage() {

@@ -14,6 +14,9 @@ public class ValidImageValidatorConstraint implements ConstraintValidator<ValidI
     }
     @Override
     public boolean isValid(FormDataBodyPart formDataBodyPart, ConstraintValidatorContext constraintValidatorContext) {
+        if (formDataBodyPart == null) {
+            System.out.printf("FormDataBodyPart is null%n");
+        }
         return formDataBodyPart != null && formDataBodyPart.getMediaType().toString().startsWith("image/");
     }
 }

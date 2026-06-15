@@ -1,14 +1,18 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.ImageService;
+import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.exceptions.ImageNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
 import ar.edu.itba.paw.models.Image;
+import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.persistenceinterface.ImageDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,23 +28,19 @@ public class ImageServiceImpl implements ImageService {
     private static final Logger LOGGER = LoggerFactory.getLogger(ImageServiceImpl.class);
 
     ImageDao imageDao;
+    SessionService sessionService;
 
     @Autowired
-    public ImageServiceImpl(ImageDao imageDao) {
+    public ImageServiceImpl(ImageDao imageDao, @Lazy SessionService sessionService) {
         this.imageDao = imageDao;
+        this.sessionService = sessionService;
     }
-
-
 
     @Override
     @Transactional
     @CacheEvict(value = "profileImage", key = "#userId")
-    public void uploadProfileImage(UUID userId, MultipartFile image) {
-        if(image.isEmpty() || image.getContentType() == null || !image.getContentType().startsWith("image/")) {
-            return;
-        }
-
-        imageDao.uploadProfileImage(userId, image);
+    public void uploadProfileImage(UUID userId, byte[] image, String mimeType) {
+        imageDao.uploadProfileImage(userId, image, mimeType);
         LOGGER.info("Image uploaded successfully to user {}", userId);
     }
 
@@ -55,12 +55,22 @@ public class ImageServiceImpl implements ImageService {
     @Override
     @Transactional
     @CacheEvict(value = "sessionImage", key = "#sessionId")
-    public void uploadSessionImage(long sessionId, MultipartFile image) {
-        if(image.isEmpty() || image.getContentType() == null || !image.getContentType().startsWith("image/")){
-            return;
+    public boolean uploadSessionImage(long sessionId,  byte[] image, String mimeType) {
+
+        Session session = sessionService.findSessionById(sessionId);
+        Optional<Image> newOrUpdatedImage;
+        boolean isUpdate = false;
+
+        if(session.getImage() == null){
+            newOrUpdatedImage = imageDao.uploadSessionImage(sessionId, image, mimeType);
+            LOGGER.info("Image created for session {}", sessionId);
         }
-        imageDao.uploadSessionImage(sessionId, image);
-        LOGGER.info("Image uploaded successfully to session {}", sessionId);
+        else{
+            newOrUpdatedImage = imageDao.updateSessionImage(sessionId, image, mimeType);
+            LOGGER.info("Image updated for session {}", sessionId);
+            isUpdate = true;
+        }
+        return isUpdate;
     }
 
     @Override
@@ -78,8 +88,8 @@ public class ImageServiceImpl implements ImageService {
     @Override
     @Transactional
     @CacheEvict(value = "userImage", key = "#userId")
-    public void uploadUserImage(UUID userId, MultipartFile image) {
-        imageDao.uploadUserImage(userId, image);
+    public void uploadUserImage(UUID userId, byte[] image, String mimeType) {
+        imageDao.uploadUserImage(userId, image, mimeType);
     }
 
     @Override
