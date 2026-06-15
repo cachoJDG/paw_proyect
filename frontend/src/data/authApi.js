@@ -1,18 +1,20 @@
-import apiClient from "./apiClient";
+// Handles the initial login handshake with the API.
+import { API_ACCEPT, API_HEADERS, API_ROUTES } from "../constants/api";
+import { sendAuthorizedRequest } from "./authHttp";
 import {
   buildBasicAuthorization,
   getStoredAccessToken,
   saveJwtTokensFromHeaders,
 } from "./authStorage";
 
-const SESSIONS_ACCEPT = "application/vnd.sportrack.session.v1+json";
-
 export async function authenticateWithBasicCredentials({ email, password }) {
-  const response = await apiClient.get("/api/sessions", {
+  const response = await sendAuthorizedRequest({
+    method: "get",
+    url: API_ROUTES.sessions,
     params: { page: 1 },
+    authorization: buildBasicAuthorization(email, password),
     headers: {
-      Accept: SESSIONS_ACCEPT,
-      Authorization: buildBasicAuthorization(email, password),
+      [API_HEADERS.accept]: API_ACCEPT.sessionList,
     },
     validateStatus: () => true,
   });

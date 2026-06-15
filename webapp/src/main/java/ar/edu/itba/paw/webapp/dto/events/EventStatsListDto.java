@@ -12,6 +12,7 @@ public class EventStatsListDto {
     private Sports sports;
     private List<EventStatBaseDto> team1;
     private List<EventStatBaseDto> team2;
+    private List<EventStatBaseDto> unassigned;
 
     public EventStatsListDto() {
 
@@ -23,6 +24,7 @@ public class EventStatsListDto {
         if (usersWithStats == null || usersWithStats.isEmpty()) {
             eventStatsListDto.team1 = List.of();
             eventStatsListDto.team2 = List.of();
+            eventStatsListDto.unassigned = List.of();
             return eventStatsListDto;
         }
 
@@ -37,6 +39,10 @@ public class EventStatsListDto {
 
         eventStatsListDto.team2 = usersWithStats.stream()
                 .filter(stat -> stat.getEventStat().getTeam() == 2)
+                .map(EventStatBaseDto.mapper(uriInfo)).toList();
+
+        eventStatsListDto.unassigned = usersWithStats.stream()
+                .filter(stat -> stat.getEventStat().getTeam() != 1 && stat.getEventStat().getTeam() != 2)
                 .map(EventStatBaseDto.mapper(uriInfo)).toList();
 
         return eventStatsListDto;
@@ -57,5 +63,9 @@ public class EventStatsListDto {
 
     public List<EventStatBaseDto> getTeam2() {
         return team2;
+    }
+
+    public List<EventStatBaseDto> getUnassigned() {
+        return unassigned;
     }
 }

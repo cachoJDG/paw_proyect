@@ -1,173 +1,200 @@
-import { useCallback } from "react";
+// Sessions list page with filters and pagination.
+import { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import SessionsFilters from "../components/SessionsFilters";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { APP_ROUTES } from "../constants/routes";
+import { getStoredUserId } from "../data/authStorage";
+import {
+  buildSessionFiltersFromSearchParams,
+  buildSessionsSearchParams,
+  getSessionsPageFromLink,
+  getSessionsPageFromSearchParams,
+  getSessionScopeFromSearchParams,
+  SESSION_SCOPE,
+} from "../data/sessionSearch";
 import SessionCard from "../components/SessionCard";
 import { useAuth } from "../hooks/useAuth";
-import { useSessionsPage } from "../hooks/useSessionsPage";
+import { useSessionsQuery } from "../hooks/useSessionsQuery";
 
-function buildFiltersFromSearchParams(searchParams) {
+function buildScopedFilters(filters, scope, currentUserId) {
   return {
-    groupName: searchParams.get("groupName") ?? "",
-    location: searchParams.get("location") ?? "",
-    sport: searchParams.get("sport") ?? "",
-    isPrivate: searchParams.get("isPrivate") === "true",
+    ...filters,
+    ownedBy: scope === SESSION_SCOPE.mine ? (currentUserId ?? "") : "",
+    joinedBy: scope === SESSION_SCOPE.joined ? (currentUserId ?? "") : "",
   };
 }
 
-function getPageFromSearchParams(searchParams) {
-  const rawPage = Number(searchParams.get("page"));
-  return Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
-}
-
-function getPageFromLink(url) {
-  if (!url) return null;
-
-  try {
-    const page = Number(new URL(url).searchParams.get("page"));
-    return Number.isInteger(page) && page > 0 ? page : null;
-  } catch {
-    return null;
-  }
-}
-
 function SessionsPage() {
+  const { t } = useTranslation();
+  const location = useLocation();
   const navigate = useNavigate();
   const { logout } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const page = getPageFromSearchParams(searchParams);
-  const filters = buildFiltersFromSearchParams(searchParams);
+  const [filtersOpen, setFiltersOpen] = useState(true);
+  const currentUserId = getStoredUserId();
+  const page = getSessionsPageFromSearchParams(searchParams);
+  const filters = buildSessionFiltersFromSearchParams(searchParams);
+  const scope = getSessionScopeFromSearchParams(searchParams);
+  const scopedFilters = buildScopedFilters(filters, scope, currentUserId);
 
   const handleUnauthorized = useCallback(() => {
     logout();
-    navigate("/login", { replace: true, state: { from: "/sessions" } });
+    navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.sessions } });
   }, [logout, navigate]);
 
-  const handleLogout = useCallback(() => {
-    logout();
-    navigate("/login", { replace: true });
-  }, [logout, navigate]);
-
-  const { status, items, links, totalCount, error } = useSessionsPage({
+  const { status, items, links, error } = useSessionsQuery({
     page,
-    filters,
+    filters: scopedFilters,
     onUnauthorized: handleUnauthorized,
   });
 
   function updateSearchParams(nextValues) {
-    const nextSearchParams = new URLSearchParams();
-
-    if (nextValues.page > 1) {
-      nextSearchParams.set("page", String(nextValues.page));
-    }
-
-    if (nextValues.groupName) {
-      nextSearchParams.set("groupName", nextValues.groupName);
-    }
-
-    if (nextValues.location) {
-      nextSearchParams.set("location", nextValues.location);
-    }
-
-    if (nextValues.sport) {
-      nextSearchParams.set("sport", nextValues.sport);
-    }
-
-    if (nextValues.isPrivate) {
-      nextSearchParams.set("isPrivate", "true");
-    }
-
-    setSearchParams(nextSearchParams);
+    setSearchParams(buildSessionsSearchParams(nextValues));
   }
 
   function goToPage(nextPage) {
     if (!nextPage || nextPage === page) return;
-    updateSearchParams({ ...filters, page: nextPage });
+    updateSearchParams({ page: nextPage, filters, scope });
   }
 
   function goToLink(rel) {
-    goToPage(getPageFromLink(links[rel]));
+    goToPage(getSessionsPageFromLink(links[rel]));
   }
 
   function handleApplyFilters(nextFilters) {
     updateSearchParams({
       page: 1,
-      groupName: nextFilters.groupName.trim(),
-      location: nextFilters.location.trim(),
-      sport: nextFilters.sport,
-      isPrivate: nextFilters.isPrivate,
+      filters: nextFilters,
+      scope,
     });
   }
 
   function handleResetFilters() {
     updateSearchParams({
       page: 1,
-      groupName: "",
-      location: "",
-      sport: "",
-      isPrivate: false,
+      filters: buildSessionFiltersFromSearchParams(new URLSearchParams()),
+      scope,
+    });
+  }
+
+  function handleScopeChange(nextScope) {
+    updateSearchParams({
+      page: 1,
+      filters,
+      scope: nextScope,
     });
   }
 
   const hasActiveFilters = Boolean(
-    filters.groupName || filters.location || filters.sport || filters.isPrivate,
+    filters.groupName
+    || filters.location
+    || filters.startDate
+    || filters.endDate
+    || filters.sport
+    || filters.friendsOf
+    || filters.isPrivate,
   );
 
   return (
     <section className="page">
-      <div className="page__hero">
-        <div>
-          <h1 className="page__title">Sesiones</h1>
-          <p className="page__description">
-            Primera pantalla de la SPA consumiendo `GET /api/sessions` con paginacion y filtros reales.
-          </p>
-        </div>
+      <div className="list-page-hero">
+        <div className="list-page-hero__content">
+          <p className="list-page-hero__eyebrow">{t("sessions.filters.title")}</p>
 
-        <div className="actions">
-          <button className="button-secondary" type="button" onClick={handleLogout}>
-            Cerrar sesion
+          <div className="list-page-hero__summary">
+            <div className="list-page-hero__copy">
+              <h1 className="page__title">{t("sessions.title")}</h1>
+              <p className="page__description">{t("sessions.description")}</p>
+            </div>
+
+            {hasActiveFilters ? (
+              <div className="list-page-hero__actions inline-meta">
+                <span className="tag">{t("sessions.meta.filtersActive")}</span>
+              </div>
+            ) : null}
+          </div>
+
+        </div>
+      </div>
+
+      {location.state?.accessDenied ? (
+        <div className="panel panel--padded list-page-panel">
+          <div className="status-panel status-panel--error">{t("errors.sessionDetail.forbidden")}</div>
+        </div>
+      ) : null}
+
+      <div className="panel panel--padded list-page-panel">
+        <div className="list-page-section__header">
+          <button
+            className="filters-toggle"
+            type="button"
+            onClick={() => setFiltersOpen((current) => !current)}
+            aria-expanded={filtersOpen}
+          >
+            <span className="filters-toggle__copy">
+              <span className="filters-toggle__eyebrow">{t("sessions.filters.title")}</span>
+              <span className="filters-toggle__title">
+                {filtersOpen ? t("sessions.filters.collapse") : t("sessions.filters.expand")}
+              </span>
+              <span className="filters-toggle__description">{t("sessions.filters.description")}</span>
+            </span>
+            <span className="filters-toggle__icon" aria-hidden="true">{filtersOpen ? "▴" : "▾"}</span>
           </button>
         </div>
-      </div>
 
-      <div className="panel panel--padded">
-        <div className="toolbar">
-          <div className="inline-meta">
-            <span className="tag">Pagina {page}</span>
-            {totalCount !== null ? <span className="tag">Total {totalCount}</span> : null}
-            <span className="tag">Endpoint /api/sessions</span>
-            {hasActiveFilters ? <span className="tag">Filtros activos</span> : null}
+        <div className="group-scope-switch">
+          <span className="group-scope-switch__label">{t("groups.scope.label")}</span>
+          <div className="group-scope-tabs" role="tablist" aria-label={t("groups.scope.label")}>
+            <button
+              className={`group-scope-tabs__button ${scope === SESSION_SCOPE.all ? "group-scope-tabs__button--active" : ""}`.trim()}
+              type="button"
+              onClick={() => handleScopeChange(SESSION_SCOPE.all)}
+            >
+              {t("groups.scope.all")}
+            </button>
+            <button
+              className={`group-scope-tabs__button ${scope === SESSION_SCOPE.mine ? "group-scope-tabs__button--active" : ""}`.trim()}
+              type="button"
+              onClick={() => handleScopeChange(SESSION_SCOPE.mine)}
+              disabled={!currentUserId}
+            >
+              {t("groups.scope.mine")}
+            </button>
+            <button
+              className={`group-scope-tabs__button ${scope === SESSION_SCOPE.joined ? "group-scope-tabs__button--active" : ""}`.trim()}
+              type="button"
+              onClick={() => handleScopeChange(SESSION_SCOPE.joined)}
+              disabled={!currentUserId}
+            >
+              {t("groups.scope.joined")}
+            </button>
           </div>
-          <p className="helper-text">Base preparada para sumar mas modulos y rutas.</p>
-        </div>
-      </div>
-
-      <div className="panel panel--padded">
-        <div className="toolbar toolbar--start">
-          <div>
-            <h2 className="section-title">Filtros</h2>
-            <p className="helper-text">La URL guarda el estado para compartir o recargar esta vista.</p>
-          </div>
         </div>
 
-        <SessionsFilters
-          initialValues={filters}
-          onApply={handleApplyFilters}
-          onReset={handleResetFilters}
-          isLoading={status === "loading"}
-        />
+        {filtersOpen ? (
+          <>
+            <SessionsFilters
+              initialValues={filters}
+              onApply={handleApplyFilters}
+              onReset={handleResetFilters}
+              isLoading={status === "loading"}
+            />
+          </>
+        ) : null}
       </div>
 
-      <div className="panel panel--padded">
+      <div className="panel panel--padded list-page-panel">
         {status === "loading" ? (
-          <div className="status-panel">Cargando sesiones desde la API...</div>
+          <div className="status-panel">{t("sessions.loading")}</div>
         ) : null}
 
         {status === "error" ? (
-          <div className="status-panel status-panel--error">{error}</div>
+          <div className="status-panel status-panel--error">{t(error.key, error.values)}</div>
         ) : null}
 
         {status === "empty" ? (
-          <div className="status-panel">No hay sesiones disponibles para mostrar.</div>
+          <div className="status-panel">{t("sessions.empty")}</div>
         ) : null}
 
         {status === "success" ? (
@@ -186,7 +213,7 @@ function SessionsPage() {
               onClick={() => goToLink("prev")}
               disabled={!links.prev}
             >
-              Anterior
+              {t("sessions.pagination.prev")}
             </button>
             <button
               className="button-secondary"
@@ -194,7 +221,7 @@ function SessionsPage() {
               onClick={() => goToLink("next")}
               disabled={!links.next}
             >
-              Siguiente
+              {t("sessions.pagination.next")}
             </button>
           </div>
 
@@ -205,7 +232,7 @@ function SessionsPage() {
               onClick={() => goToLink("first")}
               disabled={!links.first}
             >
-              Primera
+              {t("sessions.pagination.first")}
             </button>
             <button
               className="button-secondary"
@@ -213,7 +240,7 @@ function SessionsPage() {
               onClick={() => goToLink("last")}
               disabled={!links.last}
             >
-              Ultima
+              {t("sessions.pagination.last")}
             </button>
           </div>
         </div>

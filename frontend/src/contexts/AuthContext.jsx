@@ -1,4 +1,6 @@
+// Holds the global auth state for the SPA.
 import { useMemo, useState } from "react";
+import { buildAppError, isUnauthorizedStatus, isNoContentStatus } from "../data/apiErrors";
 import { authenticateWithBasicCredentials } from "../data/authApi";
 import { clearStoredSession, hasStoredSession } from "../data/authStorage";
 import { AuthContext } from "./authContextObject";
@@ -17,7 +19,7 @@ export function AuthProvider({ children }) {
     async login(email, password) {
       const response = await authenticateWithBasicCredentials({ email, password });
 
-      if ((response.status === 200 || response.status === 204) && response.accessToken) {
+      if ((response.status === 200 || isNoContentStatus(response.status)) && response.accessToken) {
         setAuthState({ isAuthenticated: true });
         return { ok: true };
       }
@@ -25,21 +27,20 @@ export function AuthProvider({ children }) {
       clearStoredSession();
       setAuthState({ isAuthenticated: false });
 
-      if (response.status === 401 || response.status === 403) {
-        return { ok: false, message: "Las credenciales no son validas." };
+      if (isUnauthorizedStatus(response.status)) {
+        return { ok: false, error: buildAppError("errors.auth.invalidCredentials") };
       }
 
-      if ((response.status === 200 || response.status === 204) && !response.accessToken) {
+      if ((response.status === 200 || isNoContentStatus(response.status)) && !response.accessToken) {
         return {
           ok: false,
-          message:
-            "La API devolvio 200 pero no emitio tokens. Verifica el email/password o revisa en consola si el request salio con Authorization: Basic.",
+          error: buildAppError("errors.auth.apiReturnedNoToken"),
         };
       }
 
       return {
         ok: false,
-        message: `No se pudo iniciar sesion contra la API. HTTP ${response.status}.`,
+        error: buildAppError("errors.auth.loginHttp", { status: response.status }),
       };
     },
     logout() {

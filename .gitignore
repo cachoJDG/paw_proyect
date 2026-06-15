@@ -57,3 +57,6 @@ deploy.sh
 
 #secrets
 jwtSecret.key
+
+frontend/node/*
+frontend/node/

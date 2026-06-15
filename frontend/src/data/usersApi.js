@@ -1,0 +1,212 @@
+// REST endpoints for the users module.
+import { API_ACCEPT, API_HEADERS, API_ROUTES } from "../constants/api";
+import apiClient from "./apiClient";
+import { sendAuthenticatedRequest } from "./authHttp";
+import { parseLinkHeader } from "./http";
+import {
+  extractUserIdFromLink,
+  normalizeFriendRequest,
+  normalizeUserDetail,
+} from "./helpers/users";
+
+async function enrichFriendRequestsWithUsers(items, signal) {
+  const userIds = [...new Set(items.flatMap((item) => [
+    extractUserIdFromLink(item.links?.sender),
+    extractUserIdFromLink(item.links?.receiver),
+  ].filter(Boolean)))];
+
+  if (userIds.length === 0) {
+    return items;
+  }
+
+  const responses = await Promise.all(userIds.map(async (userId) => {
+    try {
+      const response = await fetchUserDetail({ userId, signal });
+      return response.status === 200 && response.item ? [userId, response.item] : [userId, null];
+    } catch {
+      return [userId, null];
+    }
+  }));
+
+  const usersById = new Map(responses);
+
+  return items.map((item) => {
+    const senderUserId = extractUserIdFromLink(item.links?.sender);
+    const receiverUserId = extractUserIdFromLink(item.links?.receiver);
+
+    return {
+      ...item,
+      senderUser: senderUserId ? usersById.get(senderUserId) ?? null : null,
+      receiverUser: receiverUserId ? usersById.get(receiverUserId) ?? null : null,
+    };
+  });
+}
+
+function readArrayPayload(data) {
+  if (Array.isArray(data)) {
+    return data;
+  }
+
+  if (typeof data === "string") {
+    try {
+      const parsed = JSON.parse(data);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  return [];
+}
+
+export async function fetchUserDetail({ userId, signal }) {
+  const response = await sendAuthenticatedRequest({
+    method: "get",
+    url: API_ROUTES.userDetail(userId),
+    signal,
+    headers: {
+      [API_HEADERS.accept]: API_ACCEPT.userDetail,
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    item: response.data && typeof response.data === "object" ? normalizeUserDetail(response.data) : null,
+  };
+}
+
+export async function updateUserDetail({ userId, payload }) {
+  const response = await sendAuthenticatedRequest({
+    method: "patch",
+    url: API_ROUTES.userDetail(userId),
+    data: payload,
+    headers: {
+      [API_HEADERS.contentType]: API_ACCEPT.userDetail,
+      [API_HEADERS.accept]: API_ACCEPT.userDetail,
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    item: response.data && typeof response.data === "object" ? normalizeUserDetail(response.data) : null,
+  };
+}
+
+export async function requestPasswordReset({ email }) {
+  const response = await apiClient.request({
+    method: "post",
+    url: API_ROUTES.users,
+    data: { email },
+    headers: {
+      [API_HEADERS.contentType]: API_ACCEPT.userForgotPassword,
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+  };
+}
+
+export async function resetPasswordWithToken({ userId, password, requestToken }) {
+  const response = await apiClient.request({
+    method: "patch",
+    url: API_ROUTES.userDetail(userId),
+    data: { password, requestToken },
+    headers: {
+      [API_HEADERS.contentType]: API_ACCEPT.userPasswordChange,
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+  };
+}
+
+export async function fetchFriendRequests({ page = 1, filters = {}, currentUserId, signal }) {
+  const requestParams = {
+    page,
+    pageSize: 18,
+    sentBy: filters.sentBy || undefined,
+    sentTo: filters.sentTo || undefined,
+    sentByMail: filters.sentByMail || undefined,
+    sentToMail: filters.sentToMail || undefined,
+    status: filters.status || undefined,
+  };
+
+  const response = await sendAuthenticatedRequest({
+    method: "get",
+    url: API_ROUTES.friendRequests,
+    params: requestParams,
+    signal,
+    headers: {
+      [API_HEADERS.accept]: API_ACCEPT.friendRequestList,
+    },
+    validateStatus: () => true,
+  });
+
+  const rawItems = readArrayPayload(response.data);
+
+  const normalizedItems = rawItems.map((item) => normalizeFriendRequest(item, currentUserId));
+  const enrichedItems = response.status === 200
+    ? await enrichFriendRequestsWithUsers(normalizedItems, signal)
+    : normalizedItems;
+
+  return {
+    status: response.status,
+    items: enrichedItems,
+    links: parseLinkHeader(response.headers[API_HEADERS.link]),
+    totalCount: Number.isNaN(Number(response.headers[API_HEADERS.totalCount]))
+      ? null
+      : Number(response.headers[API_HEADERS.totalCount]),
+  };
+}
+
+export async function createFriendRequest({ payload }) {
+  const response = await sendAuthenticatedRequest({
+    method: "post",
+    url: API_ROUTES.friendRequests,
+    data: payload,
+    headers: {
+      [API_HEADERS.contentType]: API_ACCEPT.friendRequestCreate,
+      [API_HEADERS.accept]: API_ACCEPT.friendRequestList,
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    location: response.headers.location ?? null,
+  };
+}
+
+export async function acceptFriendRequest({ requestId }) {
+  const response = await sendAuthenticatedRequest({
+    method: "patch",
+    url: API_ROUTES.friendRequestDetail(requestId),
+    data: "",
+    headers: {
+      [API_HEADERS.contentType]: API_ACCEPT.friendRequestAccept,
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+  };
+}
+
+export async function rejectFriendRequest({ requestId }) {
+  const response = await sendAuthenticatedRequest({
+    method: "delete",
+    url: API_ROUTES.friendRequestDetail(requestId),
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+  };
+}
