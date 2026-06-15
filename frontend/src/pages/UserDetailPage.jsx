@@ -36,13 +36,16 @@ function resolveActiveTab(searchParams) {
   return USER_DETAIL_TABS.has(requestedTab) ? requestedTab : "overview";
 }
 
-function UserActivityCard({ title, description, to, cta }) {
+function UserActivityCard({ title, description, to, cta, icon = "📂" }) {
   return (
     <article className="entity-card user-activity-card">
       <div className="entity-card__main">
-        <div>
-          <h3 className="entity-card__title">{title}</h3>
-          <p className="entity-card__subtitle">{description}</p>
+        <div className="entity-card__lead">
+          <span className="identity-avatar entity-card__icon" aria-hidden="true">{icon}</span>
+          <div>
+            <h3 className="entity-card__title">{title}</h3>
+            <p className="entity-card__subtitle">{description}</p>
+          </div>
         </div>
       </div>
 
@@ -123,7 +126,8 @@ function UserDetailPage() {
 
       {status === "success" && item ? (
         <>
-          <div className="panel panel--padded detail-hero detail-hero--feature user-profile-hero">
+          <div className="panel panel--padded detail-hero detail-hero--feature detail-hero--sport sport-theme--generic user-profile-hero">
+            <span className="detail-hero__glyph" aria-hidden="true">👤</span>
             <div className="user-profile-hero__identity">
               <div className="user-profile-avatar" aria-hidden="true">
                 {buildUserInitials(item, "?")}
@@ -253,18 +257,21 @@ function UserDetailPage() {
 
               <div className="entity-grid">
                 <UserActivityCard
+                  icon="📋"
                   title={t("users.detail.activity.ownedSessions.title")}
                   description={t("users.detail.activity.ownedSessions.description")}
                   to={buildFilteredRoute(APP_ROUTES.sessions, { ownedBy: userId })}
                   cta={t("users.detail.actions.viewSessions")}
                 />
                 <UserActivityCard
+                  icon="✅"
                   title={t("users.detail.activity.joinedSessions.title")}
                   description={t("users.detail.activity.joinedSessions.description")}
                   to={buildFilteredRoute(APP_ROUTES.sessions, { joinedBy: userId })}
                   cta={t("users.detail.actions.viewSessions")}
                 />
                 <UserActivityCard
+                  icon="🏟️"
                   title={t("users.detail.activity.events.title")}
                   description={t("users.detail.activity.events.description")}
                   to={buildFilteredRoute(APP_ROUTES.events, { joinedBy: userId })}
@@ -285,6 +292,7 @@ function UserDetailPage() {
 
               <div className="entity-grid">
                 <UserActivityCard
+                  icon="🤝"
                   title={t("users.detail.network.friendsSessions.title")}
                   description={t("users.detail.network.friendsSessions.description")}
                   to={buildFilteredRoute(APP_ROUTES.sessions, { friendsOf: userId })}
@@ -292,6 +300,7 @@ function UserDetailPage() {
                 />
                 {isCurrentUser ? (
                   <UserActivityCard
+                    icon="📨"
                     title={t("users.detail.network.requests.title")}
                     description={t("users.detail.network.requests.description")}
                     to={APP_ROUTES.friendRequests}
