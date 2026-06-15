@@ -146,6 +146,7 @@ export function normalizeEventStatsResponse(rawResponse) {
     sport: asString(response?.sports),
     team1: Array.isArray(response?.team1) ? response.team1.map(normalizeEventStatsItem) : [],
     team2: Array.isArray(response?.team2) ? response.team2.map(normalizeEventStatsItem) : [],
+    unassigned: Array.isArray(response?.unassigned) ? response.unassigned.map(normalizeEventStatsItem) : [],
   };
 }
 

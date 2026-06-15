@@ -1,5 +1,5 @@
 {
-  "app.brand.title": "SportTrack",
+  "app.brand.title": "SportTrack&Meet",
   "app.brand.subtitle": "Sesiones y eventos deportivos",
   "navigation.label": "Navegacion principal",
   "navigation.sessions": "Sesiones",
@@ -259,6 +259,7 @@
   "event.detail.empty": "Este evento todavia no tiene estadisticas de equipos cargadas.",
   "event.detail.team1": "Equipo 1",
   "event.detail.team2": "Equipo 2",
+  "event.detail.unassigned": "Sin equipo",
   "event.detail.teamEmpty": "Este equipo todavia no tiene participantes registrados.",
   "event.detail.userLinkUnavailable": "Link de usuario no disponible",
   "eventJoin.action": "Unirme al evento",

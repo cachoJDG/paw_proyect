@@ -1,9 +1,8 @@
-// Event stats page with join action and team detail.
+// Event stats page with team detail.
 import { useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import EventJoinButton from "../components/EventJoinButton";
 import EventStatsTeamList from "../components/EventStatsTeamList";
 import { APP_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
@@ -39,10 +38,6 @@ function EventDetailPage() {
     () => location.state?.eventSummary ?? findCachedEventSummary(queryClient, eventId),
     [eventId, location.state, queryClient],
   );
-  const isFull = eventSummary?.participantsJoined !== null
-    && eventSummary?.participantsLimit !== null
-    && eventSummary.participantsJoined >= eventSummary.participantsLimit;
-
   const handleUnauthorized = useCallback(() => {
     logout();
     navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.eventDetail(eventId) } });
@@ -133,23 +128,10 @@ function EventDetailPage() {
                   </span>
                 </div>
               </div>
-            </section>
 
-            <section className="panel panel--padded detail-section-card">
-              <h3 className="section-title">{t("event.detail.accessTitle")}</h3>
-              <p className="helper-text">{t("event.detail.accessDescription")}</p>
-
-              <div className="detail-access-panel">
-                <EventJoinButton
-                  eventId={eventId}
-                  fallbackRoute={APP_ROUTES.eventDetail(eventId)}
-                  isFull={isFull}
-                />
-
-                {status === "empty" ? (
-                  <div className="status-panel">{t("event.detail.empty")}</div>
-                ) : null}
-              </div>
+              {status === "empty" ? (
+                <div className="status-panel">{t("event.detail.empty")}</div>
+              ) : null}
             </section>
           </div>
 
@@ -157,6 +139,9 @@ function EventDetailPage() {
             <div className="event-teams-grid detail-grid--teams">
               <EventStatsTeamList title={t("event.detail.team1")} items={item.team1} />
               <EventStatsTeamList title={t("event.detail.team2")} items={item.team2} />
+              {item.unassigned.length > 0 ? (
+                <EventStatsTeamList title={t("event.detail.unassigned")} items={item.unassigned} className="event-teams-grid__full-width" />
+              ) : null}
             </div>
           ) : null}
         </>

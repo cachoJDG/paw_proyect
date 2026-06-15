@@ -317,6 +317,10 @@
   gap: 1rem;
 }
 
+.event-teams-grid__full-width {
+  grid-column: 1 / -1;
+}
+
 .event-stats-inline {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));

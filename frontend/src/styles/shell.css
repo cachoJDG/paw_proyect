@@ -27,6 +27,17 @@
   display: flex;
   align-items: center;
   gap: 0.9rem;
+  padding: 0.35rem 0.55rem 0.35rem 0.25rem;
+  border-radius: 999px;
+  color: var(--color-on-primary);
+  text-decoration: none;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.app-header__brand-block:hover,
+.app-header__brand-block:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .app-header__actions {
@@ -68,6 +79,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
 }
 
 .brand {
@@ -80,14 +92,33 @@
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--color-on-primary);
+  transition: color 160ms ease;
 }
 
 .brand__subtitle {
   margin: 0;
   font-size: 0.86rem;
   color: rgba(245, 243, 245, 0.78);
+  transition: color 160ms ease;
+}
+
+.app-header__brand-block:hover .brand-mark,
+.app-header__brand-block:focus-visible .brand-mark {
+  background: #ffffff;
+  border-color: rgba(255, 255, 255, 0.3);
+  color: var(--color-primary);
+  transform: translateY(-1px);
+}
+
+.app-header__brand-block:hover .brand__title,
+.app-header__brand-block:focus-visible .brand__title {
+  color: #dbeafe;
+}
+
+.app-header__brand-block:hover .brand__subtitle,
+.app-header__brand-block:focus-visible .brand__subtitle {
+  color: rgba(219, 234, 254, 0.92);
 }
 
 .top-nav {

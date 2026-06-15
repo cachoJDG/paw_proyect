@@ -83,6 +83,7 @@ export function useEventDetailQuery({ eventId, onUnauthorized }) {
         sport: null,
         team1: [],
         team2: [],
+        unassigned: [],
       },
       error: null,
     };
