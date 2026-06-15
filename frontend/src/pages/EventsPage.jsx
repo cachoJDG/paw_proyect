@@ -13,7 +13,7 @@ import { DEFAULT_EVENT_PAGE_SIZE, normalizeEventPageSize } from "../data/eventSe
 function buildFiltersFromSearchParams(searchParams, currentUserId) {
   return {
     sessionId: searchParams.get("sessionId") ?? "",
-    joinedBy: searchParams.get("joinedBy") ?? currentUserId ?? "",
+    joinedBy: currentUserId ?? "",
     pageSize: normalizeEventPageSize(searchParams.get("pageSize")),
     startDate: searchParams.get("startDate") ?? "",
     endDate: searchParams.get("endDate") ?? "",
@@ -67,10 +67,6 @@ function EventsPage() {
       nextSearchParams.set("sessionId", nextValues.sessionId);
     }
 
-    if (nextValues.joinedBy && nextValues.joinedBy !== currentUserId) {
-      nextSearchParams.set("joinedBy", nextValues.joinedBy);
-    }
-
     if (nextValues.pageSize !== DEFAULT_EVENT_PAGE_SIZE) {
       nextSearchParams.set("pageSize", String(nextValues.pageSize));
     }
@@ -99,7 +95,7 @@ function EventsPage() {
     updateSearchParams({
       page: 1,
       sessionId: nextFilters.sessionId.trim(),
-      joinedBy: currentUserId ?? nextFilters.joinedBy.trim(),
+      joinedBy: currentUserId ?? "",
       pageSize: Number(nextFilters.pageSize),
       startDate: nextFilters.startDate,
       endDate: nextFilters.endDate,
@@ -110,14 +106,14 @@ function EventsPage() {
     updateSearchParams({
       page: 1,
       sessionId: resetValues.sessionId,
-      joinedBy: currentUserId ?? resetValues.joinedBy,
+      joinedBy: currentUserId ?? "",
       pageSize: resetValues.pageSize,
       startDate: resetValues.startDate,
       endDate: resetValues.endDate,
     });
   }
 
-  const hasActiveFilters = Boolean(filters.sessionId || filters.joinedBy || filters.startDate || filters.endDate);
+  const hasActiveFilters = Boolean(filters.sessionId || filters.startDate || filters.endDate);
 
   return (
     <section className="page">

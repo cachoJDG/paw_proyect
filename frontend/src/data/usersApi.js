@@ -4,9 +4,43 @@ import apiClient from "./apiClient";
 import { sendAuthenticatedRequest } from "./authHttp";
 import { parseLinkHeader } from "./http";
 import {
+  extractUserIdFromLink,
   normalizeFriendRequest,
   normalizeUserDetail,
 } from "./helpers/users";
+
+async function enrichFriendRequestsWithUsers(items, signal) {
+  const userIds = [...new Set(items.flatMap((item) => [
+    extractUserIdFromLink(item.links?.sender),
+    extractUserIdFromLink(item.links?.receiver),
+  ].filter(Boolean)))];
+
+  if (userIds.length === 0) {
+    return items;
+  }
+
+  const responses = await Promise.all(userIds.map(async (userId) => {
+    try {
+      const response = await fetchUserDetail({ userId, signal });
+      return response.status === 200 && response.item ? [userId, response.item] : [userId, null];
+    } catch {
+      return [userId, null];
+    }
+  }));
+
+  const usersById = new Map(responses);
+
+  return items.map((item) => {
+    const senderUserId = extractUserIdFromLink(item.links?.sender);
+    const receiverUserId = extractUserIdFromLink(item.links?.receiver);
+
+    return {
+      ...item,
+      senderUser: senderUserId ? usersById.get(senderUserId) ?? null : null,
+      receiverUser: receiverUserId ? usersById.get(receiverUserId) ?? null : null,
+    };
+  });
+}
 
 function readArrayPayload(data) {
   if (Array.isArray(data)) {
@@ -117,10 +151,13 @@ export async function fetchFriendRequests({ page = 1, filters = {}, currentUserI
   const rawItems = readArrayPayload(response.data);
 
   const normalizedItems = rawItems.map((item) => normalizeFriendRequest(item, currentUserId));
+  const enrichedItems = response.status === 200
+    ? await enrichFriendRequestsWithUsers(normalizedItems, signal)
+    : normalizedItems;
 
   return {
     status: response.status,
-    items: normalizedItems,
+    items: enrichedItems,
     links: parseLinkHeader(response.headers[API_HEADERS.link]),
     totalCount: Number.isNaN(Number(response.headers[API_HEADERS.totalCount]))
       ? null

@@ -3,6 +3,11 @@
 export const DEFAULT_SESSIONS_PAGE = 1;
 export const DEFAULT_SESSIONS_PAGE_SIZE = 18;
 export const SESSION_PAGE_SIZE_OPTIONS = [6, 12, 18, 24, 30];
+export const SESSION_SCOPE = {
+  all: "all",
+  mine: "mine",
+  joined: "joined",
+};
 
 export const DEFAULT_SESSION_FILTERS = {
   groupName: "",
@@ -16,6 +21,10 @@ export const DEFAULT_SESSION_FILTERS = {
   isPrivate: false,
   pageSize: DEFAULT_SESSIONS_PAGE_SIZE,
 };
+
+export function normalizeSessionScope(value) {
+  return Object.values(SESSION_SCOPE).includes(value) ? value : SESSION_SCOPE.all;
+}
 
 function normalizePositiveInteger(value, fallback, { min = 1, max = Number.MAX_SAFE_INTEGER } = {}) {
   const parsedValue = Number(value);
@@ -57,7 +66,11 @@ export function buildSessionFiltersFromSearchParams(searchParams) {
   };
 }
 
-export function buildSessionsSearchParams({ page, filters }) {
+export function getSessionScopeFromSearchParams(searchParams) {
+  return normalizeSessionScope(searchParams.get("scope"));
+}
+
+export function buildSessionsSearchParams({ page, filters, scope = SESSION_SCOPE.all }) {
   const nextSearchParams = new URLSearchParams();
 
   if (page > DEFAULT_SESSIONS_PAGE) {
@@ -68,7 +81,11 @@ export function buildSessionsSearchParams({ page, filters }) {
     nextSearchParams.set("pageSize", String(filters.pageSize));
   }
 
-  for (const key of ["groupName", "location", "startDate", "endDate", "sport", "ownedBy", "joinedBy", "friendsOf"]) {
+  if (scope !== SESSION_SCOPE.all) {
+    nextSearchParams.set("scope", scope);
+  }
+
+  for (const key of ["groupName", "location", "startDate", "endDate", "sport", "friendsOf"]) {
     const value = normalizeString(filters[key]);
     if (value) {
       nextSearchParams.set(key, value);

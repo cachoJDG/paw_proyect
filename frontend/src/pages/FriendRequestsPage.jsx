@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { APP_ROUTES } from "../constants/routes";
 import { getStoredUserEmail, getStoredUserId } from "../data/authStorage";
+import { buildUserDisplayName } from "../data/helpers/users";
 import {
   buildNetworkError,
   buildRequestError,
@@ -22,17 +23,27 @@ const REQUESTS_INITIAL_STATE = {
   error: null,
 };
 
+function shortenIdentifier(value) {
+  if (!value || value.length <= 12) return value ?? "-";
+  return `${value.slice(0, 8)}...${value.slice(-4)}`;
+}
+
 function FriendRequestPreviewCard({ request, currentUserId, cancelLabel, isWorking, onCancel }) {
-  const friendId = request.senderId === currentUserId ? request.receiverId : request.senderId;
+  const receiverFallback = shortenIdentifier(request.receiverId);
+  const senderFallback = shortenIdentifier(request.senderId);
+  const receiverLabel = buildUserDisplayName(request.receiverUser, receiverFallback);
+  const senderLabel = buildUserDisplayName(request.senderUser, senderFallback);
+  const isOutgoing = request.senderId === currentUserId;
 
   return (
     <article className="entity-card">
       <div className="entity-card__main">
         <div>
-          <h3 className="entity-card__title">Request #{request.id ?? "-"}</h3>
-          <p className="entity-card__subtitle">Sender {request.senderId ?? "-"}</p>
-          <p className="entity-card__subtitle">Receiver {request.receiverId ?? "-"}</p>
-          {friendId ? <p className="entity-card__subtitle">Friend {friendId}</p> : null}
+          <h3 className="entity-card__title">{`#${request.id ?? "-"}`}</h3>
+          <p className="entity-card__subtitle">
+            {isOutgoing ? `Sent to ${receiverLabel}` : `Received from ${senderLabel}`}
+          </p>
+          <p className="entity-card__subtitle">Status: {request.status ?? "UNKNOWN"}</p>
         </div>
 
         <div className="inline-meta">

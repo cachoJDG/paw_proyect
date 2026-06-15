@@ -2,7 +2,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { APP_ROUTES } from "../constants/routes";
-import EventJoinButton from "./EventJoinButton";
 
 function formatScore(score, t) {
   if (!score?.summary) {
@@ -16,12 +15,13 @@ function EventCard({ event, activeSessionId }) {
   const { t } = useTranslation();
   const location = useLocation();
   const from = `${location.pathname}${location.search}`;
-  const isFull = event.participantsJoined !== null
-    && event.participantsLimit !== null
-    && event.participantsJoined >= event.participantsLimit;
 
   return (
-    <article className="session-card">
+    <Link
+      className="session-card session-card--link"
+      to={APP_ROUTES.eventDetail(event.id)}
+      state={{ from, eventSummary: event }}
+    >
       <div className="session-card__header">
         <div>
           <h2 className="session-card__title">{t("event.card.title", { id: event.id ?? "-" })}</h2>
@@ -63,18 +63,7 @@ function EventCard({ event, activeSessionId }) {
           </span>
         </div>
       </div>
-
-      <div className="actions">
-        <EventJoinButton eventId={event.id} fallbackRoute={from} isFull={isFull} />
-        <Link
-          className="button-secondary button-link"
-          to={APP_ROUTES.eventDetail(event.id)}
-          state={{ from, eventSummary: event }}
-        >
-          {t("event.card.detail")}
-        </Link>
-      </div>
-    </article>
+    </Link>
   );
 }
 

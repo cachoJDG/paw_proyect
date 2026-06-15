@@ -55,6 +55,7 @@ export function normalizeUserDetail(rawUser) {
 
 export function normalizeFriendRequest(rawFriendRequest, currentUserId) {
   const request = isObject(rawFriendRequest) ? rawFriendRequest : {};
+  const links = normalizeLinks(request.links);
   const senderId = readString(request.senderId);
   const receiverId = readString(request.receiverId);
   const status = readString(request.status);
@@ -64,6 +65,9 @@ export function normalizeFriendRequest(rawFriendRequest, currentUserId) {
     senderId,
     receiverId,
     status,
+    links,
+    senderUser: null,
+    receiverUser: null,
     direction: currentUserId && currentUserId === senderId
       ? "outgoing"
       : currentUserId && currentUserId === receiverId

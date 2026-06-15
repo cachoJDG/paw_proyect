@@ -40,13 +40,13 @@ function extractUserId(userLink) {
   }
 }
 
-function EventStatsTeamList({ title, items }) {
+function EventStatsTeamList({ title, items, className = "" }) {
   const { t } = useTranslation();
   const location = useLocation();
   const from = location.pathname + location.search;
 
   return (
-    <section className="panel panel--padded detail-section-card">
+    <section className={`panel panel--padded detail-section-card ${className}`.trim()}>
       <h3 className="section-title">{title}</h3>
 
       {items.length === 0 ? (
