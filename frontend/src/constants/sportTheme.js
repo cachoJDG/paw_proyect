@@ -4,11 +4,11 @@
 import { SPORTS } from "./domain";
 
 const SPORT_THEMES = {
-  [SPORTS.football]: { glyph: "⚽", modifier: "market-card--football" },
-  [SPORTS.tennis]: { glyph: "🎾", modifier: "market-card--tennis" },
+  [SPORTS.football]: { glyph: "⚽", modifier: "sport-theme--football" },
+  [SPORTS.tennis]: { glyph: "🎾", modifier: "sport-theme--tennis" },
 };
 
-const DEFAULT_THEME = { glyph: "🏅", modifier: "market-card--generic" };
+const DEFAULT_THEME = { glyph: "🏅", modifier: "sport-theme--generic" };
 
 export function getSportTheme(sport) {
   return SPORT_THEMES[sport] ?? DEFAULT_THEME;
