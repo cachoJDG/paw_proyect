@@ -4,6 +4,7 @@ package ar.edu.itba.paw.webapp.controller.resources;
 import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.friends.Friendship;
@@ -11,10 +12,12 @@ import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.dto.users.FriendshipDto;
 import ar.edu.itba.paw.webapp.dto.users.UserDetailsDto;
 import ar.edu.itba.paw.webapp.dto.users.UserDto;
+import ar.edu.itba.paw.webapp.form.rest.UploadImageForm;
 import ar.edu.itba.paw.webapp.form.rest.user.*;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import ar.edu.itba.paw.webapp.utils.MIMETypes;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
+import ar.edu.itba.paw.webapp.utils.UriUtils.ImageUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 import ar.edu.itba.paw.webapp.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -206,19 +209,41 @@ public class UserResource {
     @GET
     @Path("/{uuid:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}/image")
     //Todo: revisar si guardar el tipo de imagen en la bd.
-    @Produces("image/jpeg")
     public Response getUserImage(@PathParam("uuid") UUID uuid) {
-        final byte[] imageData = imageService.getUserImage(uuid);
 
-        final Response.ResponseBuilder responseBuilder = Response
-                .ok(imageData)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"profilepicture.jpg\"");
+        final Image image = imageService.getUserImage(uuid);
 
-        return responseBuilder.build();
+        String extension = "image/png".equals(image.getImageType()) ? ".png" : ".jpg";
+        String filename = "userpicture" + extension;
+
+        return Response.ok(image.getContent())
+                .type(image.getImageType())
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"")
+                .build();
     }
 
+    @PUT
+    @Path("/{uuid:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}/image")
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @PreAuthorize("@accessHelper.isProfileOwner(#uuid)")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response uploadUserImage(@PathParam("uuid") UUID uuid,
+                                    @Valid @BeanParam UploadImageForm uploadImageForm) {
 
+        boolean isUpdate = imageService.uploadUserImage(
+                uuid,
+                uploadImageForm.getBytes(),
+                uploadImageForm.getFormDataBodyPart().getMediaType().toString()
+        );
 
+        if (isUpdate){
+            return Response.ok().build();
+        }
+        else {
+            return Response.created(ImageUriUtils.getUserImageUri(uriInfo, uuid))
+                    .build();
+        }
+    }
 
 //    @PUT
 //    @Path("/{id:\\d+}/password")
@@ -234,9 +259,5 @@ public class UserResource {
 //        );
 //        return Response.noContent().build();
 //    }
-
-
-
-
 
 }

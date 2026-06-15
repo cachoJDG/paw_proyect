@@ -89,25 +89,36 @@ public class ImageDaoJpa implements ImageDao {
     }
 
     @Override
-    public boolean uploadUserImage(UUID userId, byte[] image, String mimeType) {
+    public Optional<Image> uploadUserImage(UUID userId, byte[] image, String mimeType) {
         User user = em.find(User.class, userId);
-        if (user == null) return false;
 
         Image img = toImageEntity(image, mimeType);
         em.persist(img);
         user.setProfileImg(img);
-        return true;
+        return Optional.of(img);
     }
 
     @Override
-    public Optional<byte[]> getUserImage(UUID userId) {
+    public Optional<Image> updateUserImage(UUID userId, byte[] image, String mimeType) {
+        User user = em.find(User.class, userId);
+        Image img = user.getProfileImg();
+
+        img.setContent(image);
+        img.setImageType(mimeType);
+        em.merge(img);
+
+        return Optional.of(img);
+    }
+
+    @Override
+    public Optional<Image> getUserImage(UUID userId) {
         User user = em.find(User.class, userId);
         if (user == null || user.getProfileImg() == null) {
             return Optional.empty();
         }
         Image img = user.getProfileImg();
         return img != null
-                ? Optional.of(img.getContent())
+                ? Optional.of(img)
                 : Optional.empty();
     }
 }

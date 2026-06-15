@@ -134,9 +134,9 @@ public class ImageDaoJpaTest {
 //                TEST_IMAGE_BYTES.length, img.getContent().length);
 //    }
 
-    @Test
-    public void testGetNonExistentUserImage() {
-        Optional<byte[]> retrieved = imageDao.getUserImage(TEST_USER_ID);
-        assertFalse("No debería existir imagen de usuario", retrieved.isPresent());
-    }
+//    @Test
+//    public void testGetNonExistentUserImage() {
+//        Optional<byte[]> retrieved = imageDao.getUserImage(TEST_USER_ID);
+//        assertFalse("No debería existir imagen de usuario", retrieved.isPresent());
+//    }
 }

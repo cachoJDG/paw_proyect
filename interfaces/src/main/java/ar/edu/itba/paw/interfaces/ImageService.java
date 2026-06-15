@@ -12,11 +12,11 @@ public interface ImageService {
 
     Optional<byte[]> getProfileImage(UUID userId);
 
-    public boolean uploadSessionImage(long sessionId, byte[] image, String mimeType);
+    boolean uploadSessionImage(long sessionId, byte[] image, String mimeType);
 
     Image getSessionImage(long sessionId);
 
-    public void uploadUserImage(UUID userId, byte[] image, String mimeType);
+    boolean uploadUserImage(UUID userId, byte[] image, String mimeType);
 
-    byte[] getUserImage(UUID userId);
+    Image getUserImage(UUID userId);
 }

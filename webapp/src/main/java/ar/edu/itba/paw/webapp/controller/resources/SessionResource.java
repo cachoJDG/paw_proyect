@@ -18,6 +18,7 @@ import ar.edu.itba.paw.webapp.dto.sessions.SessionDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionSummaryDto;
 import ar.edu.itba.paw.webapp.form.rest.*;
 import ar.edu.itba.paw.webapp.utils.*;
+import ar.edu.itba.paw.webapp.utils.UriUtils.ImageUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -277,6 +278,8 @@ public class SessionResource {
     @Path("{id:\\d+}/image")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     @PreAuthorize("@accessHelper.isSessionCreator(#id)")
+    //Todo: solo para errores, ¿está bien?
+    @Produces(MediaType.APPLICATION_JSON)
     public Response uploadSessionImage(@PathParam("id") long id,
             @Valid @BeanParam UploadImageForm uploadImageForm){
 
@@ -289,7 +292,7 @@ public class SessionResource {
             return Response.ok().build();
         }
         else{
-            return Response.created(SessionUriUtils.getSessionImageUri(uriInfo, id))
+            return Response.created(ImageUriUtils.getSessionImageUri(uriInfo, id))
                     .build();
         }
     }

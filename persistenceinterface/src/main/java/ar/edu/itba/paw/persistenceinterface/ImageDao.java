@@ -18,7 +18,9 @@ public interface ImageDao {
 
     Optional<Image> getSessionImage(long sessionId);
 
-    boolean uploadUserImage(UUID userId, byte[] image, String mimeType);
+    Optional<Image> uploadUserImage(UUID userId, byte[] image, String mimeType);
 
-    Optional<byte[]> getUserImage(UUID userId);
+    Optional<Image> updateUserImage(UUID userId, byte[] image, String mimeType);
+
+    Optional<Image> getUserImage(UUID userId);
 }
