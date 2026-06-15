@@ -132,42 +132,48 @@ function SessionsPage() {
             onClick={() => setFiltersOpen((current) => !current)}
             aria-expanded={filtersOpen}
           >
-            <span>
-            <h2 className="section-title">{t("sessions.filters.title")}</h2>
-            <p className="helper-text">{t("sessions.filters.description")}</p>
+            <span className="filters-toggle__copy">
+              <span className="filters-toggle__eyebrow">{t("sessions.filters.title")}</span>
+              <span className="filters-toggle__title">
+                {filtersOpen ? t("sessions.filters.collapse") : t("sessions.filters.expand")}
+              </span>
+              <span className="filters-toggle__description">{t("sessions.filters.description")}</span>
             </span>
-            <span className="filters-toggle__icon" aria-hidden="true">{filtersOpen ? "-" : "+"}</span>
+            <span className="filters-toggle__icon" aria-hidden="true">{filtersOpen ? "▴" : "▾"}</span>
           </button>
+        </div>
+
+        <div className="group-scope-switch">
+          <span className="group-scope-switch__label">{t("groups.scope.label")}</span>
+          <div className="group-scope-tabs" role="tablist" aria-label={t("groups.scope.label")}>
+            <button
+              className={`group-scope-tabs__button ${scope === SESSION_SCOPE.all ? "group-scope-tabs__button--active" : ""}`.trim()}
+              type="button"
+              onClick={() => handleScopeChange(SESSION_SCOPE.all)}
+            >
+              {t("groups.scope.all")}
+            </button>
+            <button
+              className={`group-scope-tabs__button ${scope === SESSION_SCOPE.mine ? "group-scope-tabs__button--active" : ""}`.trim()}
+              type="button"
+              onClick={() => handleScopeChange(SESSION_SCOPE.mine)}
+              disabled={!currentUserId}
+            >
+              {t("groups.scope.mine")}
+            </button>
+            <button
+              className={`group-scope-tabs__button ${scope === SESSION_SCOPE.joined ? "group-scope-tabs__button--active" : ""}`.trim()}
+              type="button"
+              onClick={() => handleScopeChange(SESSION_SCOPE.joined)}
+              disabled={!currentUserId}
+            >
+              {t("groups.scope.joined")}
+            </button>
+          </div>
         </div>
 
         {filtersOpen ? (
           <>
-            <div className="group-scope-tabs" role="tablist" aria-label={t("groups.scope.label")}>
-              <button
-                className={`group-scope-tabs__button ${scope === SESSION_SCOPE.all ? "group-scope-tabs__button--active" : ""}`.trim()}
-                type="button"
-                onClick={() => handleScopeChange(SESSION_SCOPE.all)}
-              >
-                {t("groups.scope.all")}
-              </button>
-              <button
-                className={`group-scope-tabs__button ${scope === SESSION_SCOPE.mine ? "group-scope-tabs__button--active" : ""}`.trim()}
-                type="button"
-                onClick={() => handleScopeChange(SESSION_SCOPE.mine)}
-                disabled={!currentUserId}
-              >
-                {t("groups.scope.mine")}
-              </button>
-              <button
-                className={`group-scope-tabs__button ${scope === SESSION_SCOPE.joined ? "group-scope-tabs__button--active" : ""}`.trim()}
-                type="button"
-                onClick={() => handleScopeChange(SESSION_SCOPE.joined)}
-                disabled={!currentUserId}
-              >
-                {t("groups.scope.joined")}
-              </button>
-            </div>
-
             <SessionsFilters
               initialValues={filters}
               onApply={handleApplyFilters}

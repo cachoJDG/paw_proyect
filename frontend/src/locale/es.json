@@ -135,6 +135,8 @@
   "sessions.meta.filtersActive": "Filtros activos",
   "sessions.filters.title": "Filtros",
   "sessions.filters.description": "La URL guarda el estado para compartir o recargar esta vista.",
+  "sessions.filters.expand": "Mostrar filtros",
+  "sessions.filters.collapse": "Ocultar filtros",
   "sessions.loading": "Cargando grupos...",
   "sessions.empty": "No hay grupos disponibles para mostrar.",
   "sessionCreate.title": "Crear grupo",

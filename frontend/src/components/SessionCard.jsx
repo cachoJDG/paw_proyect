@@ -40,10 +40,6 @@ function SessionCard({ session }) {
           <span className="stat__label">{t("session.card.visibility")}</span>
           <span className="stat__value">{formatPrivacy(session.private, t)}</span>
         </div>
-        <div className="stat">
-          <span className="stat__label">{t("session.card.id")}</span>
-          <span className="stat__value">#{session.id}</span>
-        </div>
       </div>
     </Link>
   );
