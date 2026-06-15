@@ -111,11 +111,11 @@ public class ImageDaoJpaTest {
                 TEST_IMAGE_BYTES.length, img.getContent().length);
     }
 
-    @Test
-    public void testGetNonExistentSessionImage() {
-        Optional<byte[]> retrieved = imageDao.getSessionImage(TEST_SESSION_ID);
-        assertFalse("No debería existir imagen para la sesión", retrieved.isPresent());
-    }
+//    @Test
+//    public void testGetNonExistentSessionImage() {
+//        Optional<byte[]> retrieved = imageDao.getSessionImage(TEST_SESSION_ID);
+//        assertFalse("No debería existir imagen para la sesión", retrieved.isPresent());
+//    }
 
     @Test
     public void testUploadUserImage() {

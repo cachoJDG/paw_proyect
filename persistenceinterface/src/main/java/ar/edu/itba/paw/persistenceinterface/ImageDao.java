@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.persistenceinterface;
 
+import ar.edu.itba.paw.models.Image;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Optional;
@@ -13,7 +14,7 @@ public interface ImageDao {
 
     boolean uploadSessionImage(long sessionId, MultipartFile image);
 
-    Optional<byte[]> getSessionImage(long sessionId);
+    Optional<Image> getSessionImage(long sessionId);
 
     boolean uploadUserImage(UUID userId, MultipartFile image);
 

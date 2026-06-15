@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.interfaces.exceptions.ImageNotFoundException;
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.persistenceinterface.ImageDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,8 +66,8 @@ public class ImageServiceImpl implements ImageService {
     @Override
     @Transactional(readOnly = true)
     //Todo: Check cache
-    public byte[] getSessionImage(long sessionId) {
-        Optional<byte[]> imageData = imageDao.getSessionImage(sessionId);
+    public Image getSessionImage(long sessionId) {
+        Optional<Image> imageData = imageDao.getSessionImage(sessionId);
         if(imageData.isEmpty()) {
             LOGGER.info("No image found for session {}", sessionId);
             throw new ImageNotFoundException("Session image not found for session " + sessionId);

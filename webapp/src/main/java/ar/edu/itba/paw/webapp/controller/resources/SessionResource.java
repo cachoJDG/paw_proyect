@@ -3,6 +3,7 @@ package ar.edu.itba.paw.webapp.controller.resources;
 import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.session.JoinSessionResult;
@@ -189,8 +190,7 @@ public class SessionResource {
     @GET
     @Path("{id:\\d+}/participants")
     @Produces(MIMETypes.SESSION_PARTICIPANT_STATUS_TYPE)
-    @PreAuthorize( "!#status.equalsIgnoreCase('pending') or @accessHelper.isSessionCreator(#id)")
-    //Todo por ahi usar el enum en vez de string para el status
+    @PreAuthorize("(#status != null and #status.equalsIgnoreCase('accepted')) or @accessHelper.isSessionCreator(#id)")    //Todo por ahi usar el enum en vez de string para el status
     public Response getParticipants(@PathParam("id") long id, @QueryParam("status")String status) {
         List<Participation> participations = sessionService.getSessionParticipations(id, status);
         if (participations.isEmpty()) {
@@ -260,15 +260,17 @@ public class SessionResource {
     //Todo: check image type management... & Check cache! (in users too)
     @GET
     @Path("{id:\\d+}/image")
-    @Produces("image/jpeg")
     public Response getSessionImage(@PathParam("id") long sessionId) {
-        byte[] imageData = imageService.getSessionImage(sessionId);
 
-        final Response.ResponseBuilder responseBuilder = Response
-                .ok(imageData)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"sessionpicture.jpg\"");
+        Image image = imageService.getSessionImage(sessionId);
 
-        return responseBuilder.build();
+        String extension = "image/png".equals(image.getImageType()) ? ".png" : ".jpg";
+        String filename = "sessionpicture" + extension;
+
+        return Response.ok(image.getContent())
+                .type(image.getImageType())
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"")
+                .build();
     }
 
 //    @PUT
@@ -282,7 +284,7 @@ public class SessionResource {
 //        return Response.noContent().build();
 //
 //    }
-    //TODO: terminar esto, revisarlo
+//    //TODO: terminar esto, revisarlo
 
 
 }

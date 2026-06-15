@@ -70,13 +70,13 @@ public class ImageDaoJpa implements ImageDao {
     }
 
     @Override
-    public Optional<byte[]> getSessionImage(long sessionId) {
+    public Optional<Image> getSessionImage(long sessionId) {
         Session session = em.find(Session.class, sessionId);
         if (session == null) return Optional.empty();
         Image img = session.getImage();
         if (img == null) return Optional.empty();
 
-        return Optional.ofNullable(img.getContent());
+        return Optional.of(img);
     }
 
     @Override
