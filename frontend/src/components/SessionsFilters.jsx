@@ -97,28 +97,6 @@ function SessionsFilters({ initialValues, onApply, onReset, isLoading }) {
       </label>
 
       <label className="field">
-        <span className="field__label">{t("sessions.filters.ownedBy.label")}</span>
-        <input
-          type="text"
-          name="ownedBy"
-          value={formValues.ownedBy}
-          onChange={handleChange}
-          placeholder={t("sessions.filters.userId.placeholder")}
-        />
-      </label>
-
-      <label className="field">
-        <span className="field__label">{t("sessions.filters.joinedBy.label")}</span>
-        <input
-          type="text"
-          name="joinedBy"
-          value={formValues.joinedBy}
-          onChange={handleChange}
-          placeholder={t("sessions.filters.userId.placeholder")}
-        />
-      </label>
-
-      <label className="field">
         <span className="field__label">{t("sessions.filters.friendsOf.label")}</span>
         <input
           type="text"
