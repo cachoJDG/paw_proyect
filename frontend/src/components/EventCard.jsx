@@ -17,7 +17,11 @@ function EventCard({ event, activeSessionId }) {
   const from = `${location.pathname}${location.search}`;
 
   return (
-    <article className="session-card">
+    <Link
+      className="session-card session-card--link"
+      to={APP_ROUTES.eventDetail(event.id)}
+      state={{ from, eventSummary: event }}
+    >
       <div className="session-card__header">
         <div>
           <h2 className="session-card__title">{t("event.card.title", { id: event.id ?? "-" })}</h2>
@@ -59,17 +63,7 @@ function EventCard({ event, activeSessionId }) {
           </span>
         </div>
       </div>
-
-      <div className="actions">
-        <Link
-          className="button-secondary button-link"
-          to={APP_ROUTES.eventDetail(event.id)}
-          state={{ from, eventSummary: event }}
-        >
-          {t("event.card.detail")}
-        </Link>
-      </div>
-    </article>
+    </Link>
   );
 }
 
