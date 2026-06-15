@@ -38,12 +38,15 @@ function FriendRequestPreviewCard({ request, currentUserId, cancelLabel, isWorki
   return (
     <article className="entity-card">
       <div className="entity-card__main">
-        <div>
-          <h3 className="entity-card__title">{`#${request.id ?? "-"}`}</h3>
-          <p className="entity-card__subtitle">
-            {isOutgoing ? `Sent to ${receiverLabel}` : `Received from ${senderLabel}`}
-          </p>
-          <p className="entity-card__subtitle">Status: {request.status ?? "UNKNOWN"}</p>
+        <div className="entity-card__lead">
+          <span className="identity-avatar entity-card__icon" aria-hidden="true">📨</span>
+          <div>
+            <h3 className="entity-card__title">{`#${request.id ?? "-"}`}</h3>
+            <p className="entity-card__subtitle">
+              {isOutgoing ? `Sent to ${receiverLabel}` : `Received from ${senderLabel}`}
+            </p>
+            <p className="entity-card__subtitle">Status: {request.status ?? "UNKNOWN"}</p>
+          </div>
         </div>
 
         <div className="inline-meta">

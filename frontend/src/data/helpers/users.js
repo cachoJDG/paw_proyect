@@ -28,6 +28,16 @@ export function buildUserDisplayName(user, fallback) {
   return fullName || user?.mail || fallback;
 }
 
+// Builds up-to-two-letter initials from an email or display name for avatars.
+export function buildInitials(value, fallback = "?") {
+  const text = readString(value);
+  if (!text) return fallback;
+
+  const parts = text.replace(/@.*/, "").split(/[.\s_+-]+/).filter(Boolean);
+  const initials = parts.slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  return initials || text[0].toUpperCase();
+}
+
 export function normalizeUserSummary(rawUser) {
   const user = isObject(rawUser) ? rawUser : {};
   const links = normalizeLinks(user.links);
