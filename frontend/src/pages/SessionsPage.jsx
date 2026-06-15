@@ -1,5 +1,5 @@
 // Sessions list page with filters and pagination.
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import SessionsFilters from "../components/SessionsFilters";
@@ -31,6 +31,7 @@ function SessionsPage() {
   const navigate = useNavigate();
   const { logout } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [filtersOpen, setFiltersOpen] = useState(true);
   const currentUserId = getStoredUserId();
   const page = getSessionsPageFromSearchParams(searchParams);
   const filters = buildSessionFiltersFromSearchParams(searchParams);
@@ -42,7 +43,7 @@ function SessionsPage() {
     navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.sessions } });
   }, [logout, navigate]);
 
-  const { status, items, links, totalCount, error } = useSessionsQuery({
+  const { status, items, links, error } = useSessionsQuery({
     page,
     filters: scopedFilters,
     onUnauthorized: handleUnauthorized,
@@ -107,69 +108,74 @@ function SessionsPage() {
               <p className="page__description">{t("sessions.description")}</p>
             </div>
 
-            <div className="list-page-hero__actions inline-meta">
-              <span className="tag">{t("sessions.meta.page", { page })}</span>
-              {hasActiveFilters ? <span className="tag">{t("sessions.meta.filtersActive")}</span> : null}
-            </div>
+            {hasActiveFilters ? (
+              <div className="list-page-hero__actions inline-meta">
+                <span className="tag">{t("sessions.meta.filtersActive")}</span>
+              </div>
+            ) : null}
           </div>
 
         </div>
       </div>
 
-      <div className="panel panel--padded list-page-panel">
-        {location.state?.accessDenied ? (
+      {location.state?.accessDenied ? (
+        <div className="panel panel--padded list-page-panel">
           <div className="status-panel status-panel--error">{t("errors.sessionDetail.forbidden")}</div>
-        ) : null}
-
-        <div className="toolbar">
-          <div className="inline-meta">
-            <span className="tag">{t("sessions.meta.page", { page })}</span>
-            {totalCount !== null ? <span className="tag">{t("sessions.meta.total", { count: totalCount })}</span> : null}
-            {hasActiveFilters ? <span className="tag">{t("sessions.meta.filtersActive")}</span> : null}
-          </div>
         </div>
-      </div>
+      ) : null}
 
       <div className="panel panel--padded list-page-panel">
         <div className="list-page-section__header">
-          <div>
+          <button
+            className="filters-toggle"
+            type="button"
+            onClick={() => setFiltersOpen((current) => !current)}
+            aria-expanded={filtersOpen}
+          >
+            <span>
             <h2 className="section-title">{t("sessions.filters.title")}</h2>
             <p className="helper-text">{t("sessions.filters.description")}</p>
-          </div>
-        </div>
-
-        <div className="group-scope-tabs" role="tablist" aria-label={t("groups.scope.label")}>
-          <button
-            className={`group-scope-tabs__button ${scope === SESSION_SCOPE.all ? "group-scope-tabs__button--active" : ""}`.trim()}
-            type="button"
-            onClick={() => handleScopeChange(SESSION_SCOPE.all)}
-          >
-            {t("groups.scope.all")}
-          </button>
-          <button
-            className={`group-scope-tabs__button ${scope === SESSION_SCOPE.mine ? "group-scope-tabs__button--active" : ""}`.trim()}
-            type="button"
-            onClick={() => handleScopeChange(SESSION_SCOPE.mine)}
-            disabled={!currentUserId}
-          >
-            {t("groups.scope.mine")}
-          </button>
-          <button
-            className={`group-scope-tabs__button ${scope === SESSION_SCOPE.joined ? "group-scope-tabs__button--active" : ""}`.trim()}
-            type="button"
-            onClick={() => handleScopeChange(SESSION_SCOPE.joined)}
-            disabled={!currentUserId}
-          >
-            {t("groups.scope.joined")}
+            </span>
+            <span className="filters-toggle__icon" aria-hidden="true">{filtersOpen ? "-" : "+"}</span>
           </button>
         </div>
 
-        <SessionsFilters
-          initialValues={filters}
-          onApply={handleApplyFilters}
-          onReset={handleResetFilters}
-          isLoading={status === "loading"}
-        />
+        {filtersOpen ? (
+          <>
+            <div className="group-scope-tabs" role="tablist" aria-label={t("groups.scope.label")}>
+              <button
+                className={`group-scope-tabs__button ${scope === SESSION_SCOPE.all ? "group-scope-tabs__button--active" : ""}`.trim()}
+                type="button"
+                onClick={() => handleScopeChange(SESSION_SCOPE.all)}
+              >
+                {t("groups.scope.all")}
+              </button>
+              <button
+                className={`group-scope-tabs__button ${scope === SESSION_SCOPE.mine ? "group-scope-tabs__button--active" : ""}`.trim()}
+                type="button"
+                onClick={() => handleScopeChange(SESSION_SCOPE.mine)}
+                disabled={!currentUserId}
+              >
+                {t("groups.scope.mine")}
+              </button>
+              <button
+                className={`group-scope-tabs__button ${scope === SESSION_SCOPE.joined ? "group-scope-tabs__button--active" : ""}`.trim()}
+                type="button"
+                onClick={() => handleScopeChange(SESSION_SCOPE.joined)}
+                disabled={!currentUserId}
+              >
+                {t("groups.scope.joined")}
+              </button>
+            </div>
+
+            <SessionsFilters
+              initialValues={filters}
+              onApply={handleApplyFilters}
+              onReset={handleResetFilters}
+              isLoading={status === "loading"}
+            />
+          </>
+        ) : null}
       </div>
 
       <div className="panel panel--padded list-page-panel">
