@@ -5,7 +5,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import EventCard from "../components/EventCard";
 import EventsFilters from "../components/EventsFilters";
 import { APP_ROUTES } from "../constants/routes";
-import { getStoredUserId } from "../data/authStorage";
 import { useAuth } from "../hooks/useAuth";
 import { useEventsQuery } from "../hooks/useEventsQuery";
 import { DEFAULT_EVENT_PAGE_SIZE, normalizeEventPageSize } from "../data/eventSearch";
@@ -39,9 +38,8 @@ function getPageFromLink(url) {
 function EventsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, currentUserId } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const currentUserId = getStoredUserId();
   const page = getPageFromSearchParams(searchParams);
   const filters = buildFiltersFromSearchParams(searchParams, currentUserId);
 
