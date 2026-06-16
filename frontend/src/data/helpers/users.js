@@ -1,4 +1,6 @@
 // Centralized normalization helpers for users and friend-request API payloads.
+import { extractUuidFromLink } from "./links";
+
 function isObject(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
@@ -16,11 +18,7 @@ function readBoolean(value) {
 }
 
 export function extractUserIdFromLink(value) {
-  const href = readString(value);
-  if (!href) return null;
-
-  const match = href.match(/\/api\/users\/([0-9a-fA-F-]{36})(?:\/)?$/);
-  return match?.[1] ?? null;
+  return extractUuidFromLink(value);
 }
 
 export function buildUserDisplayName(user, fallback) {

@@ -2,7 +2,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { APP_ROUTES } from "../constants/routes";
-import { buildInitials } from "../data/helpers/users";
+import { buildInitials, extractUserIdFromLink } from "../data/helpers/users";
 
 function buildStatRows(stats, t) {
   if (!stats) {
@@ -29,18 +29,6 @@ function buildStatRows(stats, t) {
   ];
 }
 
-function extractUserId(userLink) {
-  if (!userLink) return null;
-
-  try {
-    const pathname = new URL(userLink).pathname;
-    const parts = pathname.split("/").filter(Boolean);
-    return parts.at(-1) ?? null;
-  } catch {
-    return null;
-  }
-}
-
 function EventStatsTeamList({ title, items, className = "" }) {
   const { t } = useTranslation();
   const location = useLocation();
@@ -55,7 +43,7 @@ function EventStatsTeamList({ title, items, className = "" }) {
       ) : (
         <div className="participants-list">
           {items.map((participant, index) => {
-            const userId = extractUserId(participant.userLink);
+            const userId = extractUserIdFromLink(participant.userLink);
 
             return (
             <article className="participant-card" key={`${participant.email ?? "participant"}-${index}`}>

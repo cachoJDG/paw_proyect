@@ -3,6 +3,8 @@ import { useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { PARTICIPATION_STATUS } from "../constants/domain";
+import { extractLastPathSegment } from "../data/helpers/links";
+import { extractUserIdFromLink } from "../data/helpers/users";
 import { clearJoinState, getStoredJoinState, saveJoinState } from "../data/sessionJoinState";
 import PendingParticipantsList from "../components/PendingParticipantsList";
 import ParticipantsList from "../components/ParticipantsList";
@@ -23,27 +25,11 @@ function formatPrivacy(isPrivate, t) {
 }
 
 function buildCreatorLabel(creator) {
-  if (!creator) return null;
-
-  try {
-    const pathname = new URL(creator).pathname;
-    const parts = pathname.split("/").filter(Boolean);
-    return parts.at(-1) ?? creator;
-  } catch {
-    return creator;
-  }
+  return extractLastPathSegment(creator) ?? creator ?? null;
 }
 
 function extractCreatorId(creator) {
-  if (!creator) return null;
-
-  try {
-    const pathname = new URL(creator).pathname;
-    const parts = pathname.split("/").filter(Boolean);
-    return parts.at(-1) ?? null;
-  } catch {
-    return null;
-  }
+  return extractUserIdFromLink(creator);
 }
 
 function getJoinButtonLabel(isPrivate, t) {

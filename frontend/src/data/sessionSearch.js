@@ -1,5 +1,7 @@
 // Centralizes sessions URL state, query keys and request params.
 
+import { getPositiveIntegerQueryParamFromUrl } from "./helpers/links";
+
 export const DEFAULT_SESSIONS_PAGE = 1;
 export const DEFAULT_SESSIONS_PAGE_SIZE = 18;
 export const SESSION_PAGE_SIZE_OPTIONS = [6, 12, 18, 24, 30];
@@ -135,12 +137,5 @@ export function buildSessionsQueryKey({ page, filters }) {
 }
 
 export function getSessionsPageFromLink(url) {
-  if (!url) return null;
-
-  try {
-    const page = Number(new URL(url).searchParams.get("page"));
-    return Number.isInteger(page) && page > 0 ? page : null;
-  } catch {
-    return null;
-  }
+  return getPositiveIntegerQueryParamFromUrl(url, "page");
 }
