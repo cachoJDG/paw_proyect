@@ -372,3 +372,44 @@
   display: grid;
   gap: 1rem;
 }
+
+/* Social section theming — a violet accent that signals the "network" area
+   (profile, friends) as a place distinct from the marketplace, while staying
+   in the blue family. It overrides the shared sport-accent tokens so avatars,
+   accent bars, chips and stat icons recolor automatically. */
+.social-scope {
+  --sport-accent: #7c3aed;
+  --sport-accent-soft: #a855f7;
+  --sport-cover-from: #6d28d9;
+  --sport-cover-to: #a855f7;
+  --social-tint-strong: rgba(124, 58, 237, 0.2);
+}
+
+.social-scope .panel::before {
+  background: linear-gradient(90deg, var(--sport-accent), var(--sport-accent-soft));
+}
+
+.social-scope .list-page-hero,
+.social-scope .detail-hero--feature {
+  background:
+    radial-gradient(circle at top right, var(--social-tint-strong), transparent 30%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 244, 255, 0.96) 100%);
+}
+
+.social-scope .list-page-hero {
+  border-color: rgba(124, 58, 237, 0.2);
+}
+
+.social-scope .list-page-hero::after {
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.18) 0%, transparent 70%);
+}
+
+.social-scope .list-page-hero__eyebrow {
+  color: var(--sport-accent);
+}
+
+.social-scope .tag {
+  border-color: rgba(124, 58, 237, 0.26);
+  background: linear-gradient(180deg, #faf8ff 0%, #f1ebfe 100%);
+  color: #6d28d9;
+}

@@ -198,7 +198,7 @@ function FriendRequestsPage() {
   const sentCount = sentItems.length;
 
   return (
-    <section className="page">
+    <section className="page social-scope">
       <div className="list-page-hero">
         <div className="list-page-hero__content">
           <p className="list-page-hero__eyebrow">{t("navigation.friendRequests")}</p>

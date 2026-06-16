@@ -114,7 +114,7 @@ function UserDetailPage() {
   }
 
   return (
-    <section className="page">
+    <section className="page social-scope">
       <div>
         <Link className="back-link" to={backTo}>{t("users.detail.back")}</Link>
       </div>
@@ -126,7 +126,7 @@ function UserDetailPage() {
 
       {status === "success" && item ? (
         <>
-          <div className="panel panel--padded detail-hero detail-hero--feature detail-hero--sport sport-theme--generic user-profile-hero">
+          <div className="panel panel--padded detail-hero detail-hero--feature detail-hero--sport user-profile-hero">
             <span className="detail-hero__glyph" aria-hidden="true">👤</span>
             <div className="user-profile-hero__identity">
               <div className="user-profile-avatar__wrap">
