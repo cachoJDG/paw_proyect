@@ -129,17 +129,25 @@ function UserDetailPage() {
           <div className="panel panel--padded detail-hero detail-hero--feature detail-hero--sport sport-theme--generic user-profile-hero">
             <span className="detail-hero__glyph" aria-hidden="true">👤</span>
             <div className="user-profile-hero__identity">
-              <div className="user-profile-avatar" aria-hidden="true">
-                {buildUserInitials(item, "?")}
+              <div className="user-profile-avatar__wrap">
+                <div className="user-profile-avatar" aria-hidden="true">
+                  {buildUserInitials(item, "?")}
+                </div>
+                {item.verified ? (
+                  <span className="user-profile-avatar__status" title={t("settings.verified")} aria-hidden="true">✓</span>
+                ) : null}
               </div>
 
               <div className="detail-hero__main">
-                <div className="inline-meta">
-                  {isCurrentUser ? <span className="tag">{t("users.card.currentUser")}</span> : null}
-                  <span className="tag">{item.guest ? t("settings.guestUser") : t("settings.registeredUser")}</span>
-                </div>
+                <p className="detail-hero__eyebrow">{t("users.detail.sections.profile")}</p>
                 <h1 className="detail-title">{buildUserDisplayName(item, t("users.card.unknown"))}</h1>
                 <p className="detail-description">{item.mail ?? t("settings.notAvailable")}</p>
+                <div className="inline-meta">
+                  {isCurrentUser ? <span className="tag tag--accent">★ {t("users.card.currentUser")}</span> : null}
+                  <span className="tag">{item.guest ? `👤 ${t("settings.guestUser")}` : `✅ ${t("settings.registeredUser")}`}</span>
+                  {item.verified ? <span className="tag">🛡️ {t("settings.verified")}</span> : null}
+                  {item.language ? <span className="tag">🌐 {item.language}</span> : null}
+                </div>
               </div>
             </div>
 
@@ -201,21 +209,33 @@ function UserDetailPage() {
                 <p className="helper-text">{t("users.detail.sections.profileDescription")}</p>
 
                 <div className="detail-stats-grid">
-                  <div className="stat">
-                    <p className="stat__label">{t("settings.firstName")}</p>
-                    <p className="stat__value">{item.firstName ?? t("settings.notAvailable")}</p>
+                  <div className="stat stat--lead">
+                    <span className="stat__icon" aria-hidden="true">🧑</span>
+                    <div className="stat__body">
+                      <p className="stat__label">{t("settings.firstName")}</p>
+                      <p className="stat__value">{item.firstName ?? t("settings.notAvailable")}</p>
+                    </div>
                   </div>
-                  <div className="stat">
-                    <p className="stat__label">{t("settings.lastName")}</p>
-                    <p className="stat__value">{item.lastName ?? t("settings.notAvailable")}</p>
+                  <div className="stat stat--lead">
+                    <span className="stat__icon" aria-hidden="true">🪪</span>
+                    <div className="stat__body">
+                      <p className="stat__label">{t("settings.lastName")}</p>
+                      <p className="stat__value">{item.lastName ?? t("settings.notAvailable")}</p>
+                    </div>
                   </div>
-                  <div className="stat">
-                    <p className="stat__label">{t("settings.email")}</p>
-                    <p className="stat__value">{item.mail ?? t("settings.notAvailable")}</p>
+                  <div className="stat stat--lead">
+                    <span className="stat__icon" aria-hidden="true">✉️</span>
+                    <div className="stat__body">
+                      <p className="stat__label">{t("settings.email")}</p>
+                      <p className="stat__value">{item.mail ?? t("settings.notAvailable")}</p>
+                    </div>
                   </div>
-                  <div className="stat">
-                    <p className="stat__label">{t("settings.language")}</p>
-                    <p className="stat__value">{item.language ?? t("settings.notAvailable")}</p>
+                  <div className="stat stat--lead">
+                    <span className="stat__icon" aria-hidden="true">🌐</span>
+                    <div className="stat__body">
+                      <p className="stat__label">{t("settings.language")}</p>
+                      <p className="stat__value">{item.language ?? t("settings.notAvailable")}</p>
+                    </div>
                   </div>
                 </div>
               </section>
@@ -225,21 +245,33 @@ function UserDetailPage() {
                 <p className="helper-text">{t("users.detail.sections.accountDescription")}</p>
 
                 <div className="detail-stats-grid">
-                  <div className="stat">
-                    <p className="stat__label">{t("settings.verified")}</p>
-                    <p className="stat__value">{item.verified ? t("settings.yes") : t("settings.no")}</p>
+                  <div className="stat stat--lead">
+                    <span className="stat__icon" aria-hidden="true">🛡️</span>
+                    <div className="stat__body">
+                      <p className="stat__label">{t("settings.verified")}</p>
+                      <p className="stat__value">{item.verified ? t("settings.yes") : t("settings.no")}</p>
+                    </div>
                   </div>
-                  <div className="stat">
-                    <p className="stat__label">{t("settings.guest")}</p>
-                    <p className="stat__value">{item.guest ? t("settings.yes") : t("settings.no")}</p>
+                  <div className="stat stat--lead">
+                    <span className="stat__icon" aria-hidden="true">👤</span>
+                    <div className="stat__body">
+                      <p className="stat__label">{t("settings.guest")}</p>
+                      <p className="stat__value">{item.guest ? t("settings.yes") : t("settings.no")}</p>
+                    </div>
                   </div>
-                  <div className="stat">
-                    <p className="stat__label">{t("settings.accountType")}</p>
-                    <p className="stat__value">{item.guest ? t("settings.guestUser") : t("settings.registeredUser")}</p>
+                  <div className="stat stat--lead">
+                    <span className="stat__icon" aria-hidden="true">🏷️</span>
+                    <div className="stat__body">
+                      <p className="stat__label">{t("settings.accountType")}</p>
+                      <p className="stat__value">{item.guest ? t("settings.guestUser") : t("settings.registeredUser")}</p>
+                    </div>
                   </div>
-                  <div className="stat">
-                    <p className="stat__label">{t("users.detail.userId")}</p>
-                    <p className="stat__value">{userId ?? t("settings.notAvailable")}</p>
+                  <div className="stat stat--lead">
+                    <span className="stat__icon" aria-hidden="true">🆔</span>
+                    <div className="stat__body">
+                      <p className="stat__label">{t("users.detail.userId")}</p>
+                      <p className="stat__value">{userId ?? t("settings.notAvailable")}</p>
+                    </div>
                   </div>
                 </div>
               </section>
