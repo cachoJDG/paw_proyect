@@ -32,15 +32,18 @@ function FriendRequestList({
 
             return (
               <article key={request.id} className="participant-card">
-                <div className="participant-card__main">
-                  <p className="participant-card__title">{t("friendRequests.requestLabel", { id: request.id })}</p>
-                  <p className="participant-card__subtitle">
-                    {t("friendRequests.requestMeta", {
-                      senderId: request.senderId,
-                      receiverId: request.receiverId,
-                      status: request.status ?? t("participants.noStatus"),
-                    })}
-                  </p>
+                <div className="participant-card__identity">
+                  <span className="identity-avatar participant-card__avatar" aria-hidden="true">🤝</span>
+                  <div className="participant-card__main">
+                    <p className="participant-card__title">{t("friendRequests.requestLabel", { id: request.id })}</p>
+                    <p className="participant-card__subtitle">
+                      {t("friendRequests.requestMeta", {
+                        senderId: request.senderId,
+                        receiverId: request.receiverId,
+                        status: request.status ?? t("participants.noStatus"),
+                      })}
+                    </p>
+                  </div>
                 </div>
 
                 {onAccept || onReject ? (

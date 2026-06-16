@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import EventStatsTeamList from "../components/EventStatsTeamList";
 import { APP_ROUTES } from "../constants/routes";
+import { getSportTheme } from "../constants/sportTheme";
 import { useAuth } from "../hooks/useAuth";
 import { useEventDetailQuery } from "../hooks/useEventDetailQuery";
 
@@ -47,6 +48,7 @@ function EventDetailPage() {
     eventId,
     onUnauthorized: handleUnauthorized,
   });
+  const sportTheme = getSportTheme(item?.sport ?? eventSummary?.sport);
 
   useEffect(() => {
     if (status === "forbidden") {
@@ -77,11 +79,12 @@ function EventDetailPage() {
 
       {(status === "success" || status === "empty") ? (
         <>
-          <div className="panel panel--padded detail-hero detail-hero--feature">
+          <div className={`panel panel--padded detail-hero detail-hero--feature detail-hero--sport ${sportTheme.modifier}`}>
+            <span className="detail-hero__glyph" aria-hidden="true">{sportTheme.glyph}</span>
             <div className="detail-hero__main">
               <div className="inline-meta">
                 <span className="tag">#{eventId}</span>
-                <span className="tag">
+                <span className="tag tag--accent">
                   {(item?.sport || eventSummary?.sport)
                     ? t(`sports.${item?.sport || eventSummary?.sport}`, {
                       defaultValue: item?.sport || eventSummary?.sport,

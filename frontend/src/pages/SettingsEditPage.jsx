@@ -52,7 +52,7 @@ function SettingsEditPage() {
   }
 
   return (
-    <section className="page">
+    <section className="page social-scope">
       <div className="list-page-hero settings-page-hero">
         <div className="list-page-hero__content">
           <div className="page__eyebrow">

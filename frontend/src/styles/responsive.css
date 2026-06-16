@@ -32,9 +32,13 @@
   }
 
   .panel--padded,
-  .session-card,
   .list-page-hero {
     padding: 1rem;
+  }
+
+  .detail-hero__glyph {
+    font-size: 4.5rem;
+    opacity: 0.12;
   }
 
   .page__title {

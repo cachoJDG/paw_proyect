@@ -9,6 +9,7 @@ import PendingParticipantsList from "../components/PendingParticipantsList";
 import ParticipantsList from "../components/ParticipantsList";
 import UpdateSessionPanel from "../components/UpdateSessionPanel";
 import { APP_ROUTES } from "../constants/routes";
+import { getSportTheme } from "../constants/sportTheme";
 import { useHandleSessionParticipationMutation } from "../hooks/useHandleSessionParticipationMutation";
 import { useJoinSessionMutation } from "../hooks/useJoinSessionMutation";
 import { useDeleteSessionMutation } from "../hooks/useDeleteSessionMutation";
@@ -105,6 +106,7 @@ function SessionDetailPage() {
     sessionId,
     onUnauthorized: handleUnauthorized,
   });
+  const sportTheme = getSportTheme(item?.sport);
   const isSessionOwner = status === "success" && item
     ? extractCreatorId(item.creator) === currentUserId
     : false;
@@ -245,11 +247,12 @@ function SessionDetailPage() {
 
       {status === "success" && item ? (
         <>
-          <div className="panel panel--padded detail-hero detail-hero--feature">
+          <div className={`panel panel--padded detail-hero detail-hero--feature detail-hero--sport ${sportTheme.modifier}`}>
+            <span className="detail-hero__glyph" aria-hidden="true">{sportTheme.glyph}</span>
             <div className="detail-hero__main">
               <div className="inline-meta">
                 <span className="tag">#{item.id}</span>
-                <span className="tag">{item.sport ? t(`sports.${item.sport}`, { defaultValue: item.sport }) : t("session.card.noSport")}</span>
+                <span className="tag tag--accent">{item.sport ? t(`sports.${item.sport}`, { defaultValue: item.sport }) : t("session.card.noSport")}</span>
                 <span className="tag">{formatPrivacy(item.private, t)}</span>
               </div>
               <h2 className="detail-title">{item.groupName || t("session.card.unnamed")}</h2>

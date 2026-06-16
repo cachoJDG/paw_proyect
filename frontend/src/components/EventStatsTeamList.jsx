@@ -2,6 +2,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { APP_ROUTES } from "../constants/routes";
+import { buildInitials } from "../data/helpers/users";
 
 function buildStatRows(stats, t) {
   if (!stats) {
@@ -58,17 +59,22 @@ function EventStatsTeamList({ title, items, className = "" }) {
 
             return (
             <article className="participant-card" key={`${participant.email ?? "participant"}-${index}`}>
-              <div className="participant-card__main">
-                <h4 className="participant-card__title">{participant.email || t("participants.noEmail")}</h4>
-                <p className="participant-card__subtitle">
-                  {userId ? (
-                    <Link className="back-link" to={APP_ROUTES.userDetail(userId)} state={{ from }}>
-                      {t("users.card.viewDetail")}
-                    </Link>
-                  ) : (
-                    participant.userLink || t("event.detail.userLinkUnavailable")
-                  )}
-                </p>
+              <div className="participant-card__identity">
+                <span className="identity-avatar participant-card__avatar" aria-hidden="true">
+                  {buildInitials(participant.email)}
+                </span>
+                <div className="participant-card__main">
+                  <h4 className="participant-card__title">{participant.email || t("participants.noEmail")}</h4>
+                  <p className="participant-card__subtitle">
+                    {userId ? (
+                      <Link className="back-link" to={APP_ROUTES.userDetail(userId)} state={{ from }}>
+                        {t("users.card.viewDetail")}
+                      </Link>
+                    ) : (
+                      participant.userLink || t("event.detail.userLinkUnavailable")
+                    )}
+                  </p>
+                </div>
               </div>
 
               <div className="event-stats-inline">
