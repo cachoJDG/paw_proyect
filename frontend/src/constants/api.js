@@ -1,5 +1,22 @@
 // Shared API paths, headers and media types.
-export const API_BASE_FALLBACK = "http://localhost:8080/paw-2025a-07";
+const LOCAL_API_BASE = "http://localhost:8080/paw-2025a-07";
+
+function normalizeApiBase(value) {
+  return typeof value === "string" && value.trim() ? value.trim().replace(/\/$/, "") : null;
+}
+
+export function resolveApiBase() {
+  const configuredApiBase = normalizeApiBase(import.meta.env.VITE_API_BASE);
+  if (configuredApiBase) {
+    return configuredApiBase;
+  }
+
+  if (import.meta.env.DEV) {
+    return LOCAL_API_BASE;
+  }
+
+  return "";
+}
 
 export const API_ROUTES = {
   sessions: "/api/sessions",
