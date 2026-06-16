@@ -3,12 +3,13 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { APP_ROUTES } from "../constants/routes";
-import { getStoredUserId } from "../data/authStorage";
+import { useAuth } from "../hooks/useAuth";
 import { useJoinEventMutation } from "../hooks/useJoinEventMutation";
 
 function EventJoinButton({ eventId, fallbackRoute, isFull = false }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { currentUserId: userId } = useAuth();
   const joinEventMutation = useJoinEventMutation();
   const [joined, setJoined] = useState(false);
   const [error, setError] = useState(null);
@@ -16,7 +17,6 @@ function EventJoinButton({ eventId, fallbackRoute, isFull = false }) {
   async function handleJoin() {
     setError(null);
 
-    const userId = getStoredUserId();
     if (!userId) {
       navigate(APP_ROUTES.login, { replace: true, state: { from: fallbackRoute } });
       return;
