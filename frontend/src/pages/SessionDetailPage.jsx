@@ -3,7 +3,8 @@ import { useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { PARTICIPATION_STATUS } from "../constants/domain";
-import { getStoredUserEmail, getStoredUserId } from "../data/authStorage";
+import { extractLastPathSegment } from "../data/helpers/links";
+import { extractUserIdFromLink } from "../data/helpers/users";
 import { clearJoinState, getStoredJoinState, saveJoinState } from "../data/sessionJoinState";
 import PendingParticipantsList from "../components/PendingParticipantsList";
 import ParticipantsList from "../components/ParticipantsList";
@@ -24,35 +25,18 @@ function formatPrivacy(isPrivate, t) {
 }
 
 function buildCreatorLabel(creator) {
-  if (!creator) return null;
-
-  try {
-    const pathname = new URL(creator).pathname;
-    const parts = pathname.split("/").filter(Boolean);
-    return parts.at(-1) ?? creator;
-  } catch {
-    return creator;
-  }
+  return extractLastPathSegment(creator) ?? creator ?? null;
 }
 
 function extractCreatorId(creator) {
-  if (!creator) return null;
-
-  try {
-    const pathname = new URL(creator).pathname;
-    const parts = pathname.split("/").filter(Boolean);
-    return parts.at(-1) ?? null;
-  } catch {
-    return null;
-  }
+  return extractUserIdFromLink(creator);
 }
 
 function getJoinButtonLabel(isPrivate, t) {
   return isPrivate ? t("sessionJoin.requestAction") : t("sessionJoin.joinAction");
 }
 
-function resolveJoinState({ sessionId, item, participantsState }) {
-  const currentUserEmail = getStoredUserEmail();
+function resolveJoinState({ sessionId, item, participantsState, currentUserEmail }) {
   const storedJoinState = getStoredJoinState(sessionId);
 
   if (currentUserEmail && ["success", "empty"].includes(participantsState.status)) {
@@ -86,13 +70,12 @@ function SessionDetailPage() {
   const { sessionId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { logout } = useAuth();
+  const { logout, currentUserEmail, currentUserId } = useAuth();
   const handleParticipationMutation = useHandleSessionParticipationMutation();
   const joinSessionMutation = useJoinSessionMutation();
   const deleteSessionMutation = useDeleteSessionMutation();
   const removeParticipantMutation = useRemoveSessionParticipantMutation();
   const updateSessionMutation = useUpdateSessionMutation();
-  const currentUserId = getStoredUserId();
 
   const backTo = location.state?.from ?? APP_ROUTES.sessions;
   const currentPath = location.pathname + location.search;
@@ -123,7 +106,7 @@ function SessionDetailPage() {
     networkErrorKey: "errors.sessionRequests.network",
   });
   const joinFeedback = status === "success" && item
-    ? resolveJoinState({ sessionId, item, participantsState })
+    ? resolveJoinState({ sessionId, item, participantsState, currentUserEmail })
     : null;
 
   useEffect(() => {

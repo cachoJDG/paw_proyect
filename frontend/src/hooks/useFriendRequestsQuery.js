@@ -36,13 +36,6 @@ export function useFriendRequestsQuery({ page = 1, filters, currentUserId, enabl
       } catch (error) {
         const isCanceled = error?.code === "ERR_CANCELED" || error?.name === "CanceledError";
 
-        console.error("[friend-requests-query] request failed", {
-          page,
-          filters: { sentBy, sentTo, sentByMail, sentToMail, status },
-          isCanceled,
-          error,
-        });
-
         return {
           status: null,
           items: [],

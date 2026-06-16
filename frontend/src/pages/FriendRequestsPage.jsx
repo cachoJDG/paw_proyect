@@ -1,27 +1,15 @@
 // Friend-request management screen for the current user.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { APP_ROUTES } from "../constants/routes";
-import { getStoredUserEmail, getStoredUserId } from "../data/authStorage";
 import { buildUserDisplayName } from "../data/helpers/users";
-import {
-  buildNetworkError,
-  buildRequestError,
-  isNoContentStatus,
-  isUnauthorizedStatus,
-} from "../data/apiErrors";
-import { fetchFriendRequests } from "../data/usersApi";
 import { useAuth } from "../hooks/useAuth";
 import { useCreateFriendRequestMutation } from "../hooks/useCreateFriendRequestMutation";
+import { useFriendRequestsQuery } from "../hooks/useFriendRequestsQuery";
 import { useHandleFriendRequestMutation } from "../hooks/useHandleFriendRequestMutation";
 import { useNavigate } from "react-router-dom";
 
 const FRIEND_TABS = ["friends", "pending", "sent"];
-const REQUESTS_INITIAL_STATE = {
-  status: "idle",
-  items: [],
-  error: null,
-};
 
 function shortenIdentifier(value) {
   if (!value || value.length <= 12) return value ?? "-";
@@ -65,71 +53,27 @@ function FriendRequestPreviewCard({ request, currentUserId, cancelLabel, isWorki
 function FriendRequestsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { logout } = useAuth();
-  const currentUserId = getStoredUserId();
-  const currentUserEmail = getStoredUserEmail();
+  const { logout, currentUserId, currentUserEmail } = useAuth();
   const [activeTab, setActiveTab] = useState("friends");
   const [actionState, setActionState] = useState({ requestId: null, error: null });
   const [createForm, setCreateForm] = useState({ recipientEmail: "", error: null, success: false });
-  const [sentState, setSentState] = useState(REQUESTS_INITIAL_STATE);
   const handleFriendRequestMutation = useHandleFriendRequestMutation();
   const createFriendRequestMutation = useCreateFriendRequestMutation();
   const queryEnabled = Boolean(currentUserId || currentUserEmail);
+  const sentFilters = currentUserId ? { sentBy: currentUserId } : { sentByMail: currentUserEmail };
 
   const handleUnauthorized = useCallback(() => {
     logout();
     navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.friendRequests } });
   }, [logout, navigate]);
 
-  const loadFriendRequests = useCallback(async () => {
-    if (!queryEnabled) {
-      setSentState(REQUESTS_INITIAL_STATE);
-      return;
-    }
-
-    setSentState((currentState) => ({ ...currentState, status: "loading", error: null }));
-
-    const sentFilters = currentUserId ? { sentBy: currentUserId } : { sentByMail: currentUserEmail };
-
-    const sentResponse = await fetchFriendRequests({ filters: sentFilters, currentUserId });
-
-    if (isUnauthorizedStatus(sentResponse.status)) {
-      handleUnauthorized();
-      return;
-    }
-
-    setSentState(() => {
-      if (isNoContentStatus(sentResponse.status)) {
-        return { status: "empty", items: [], error: null };
-      }
-
-      if (sentResponse.status !== 200) {
-        return {
-          status: "error",
-          items: [],
-          error: buildRequestError("errors.friendRequests.requestFailed", sentResponse.status),
-        };
-      }
-
-      return {
-        status: sentResponse.items.length > 0 ? "success" : "empty",
-        items: sentResponse.items,
-        error: null,
-      };
-    });
-
-    setActionState((currentState) => ({
-      ...currentState,
-      error: null,
-    }));
-  }, [currentUserEmail, currentUserId, handleUnauthorized, queryEnabled]);
-
-  useEffect(() => {
-    loadFriendRequests().catch(() => {
-      setSentState({ status: "error", items: [], error: buildNetworkError("errors.friendRequests.network") });
-    });
-  }, [loadFriendRequests]);
-
+  const sentState = useFriendRequestsQuery({
+    page: 1,
+    filters: sentFilters,
+    currentUserId,
+    enabled: queryEnabled,
+    onUnauthorized: handleUnauthorized,
+  });
   const sentItems = sentState.items;
 
   async function handleCreateRequest(event) {
@@ -153,9 +97,9 @@ function FriendRequestsPage() {
         },
       });
 
+      setActionState({ requestId: null, error: null });
       setCreateForm({ recipientEmail: "", error: null, success: true });
       setActiveTab("sent");
-      await loadFriendRequests();
     } catch (requestError) {
       if (requestError?.key === "errors.auth.sessionExpired") {
         handleUnauthorized();
@@ -175,8 +119,7 @@ function FriendRequestsPage() {
 
     try {
       await handleFriendRequestMutation.mutateAsync({ action, requestId: request.id });
-      setActionState({ requestId: request.id, error: null });
-      await loadFriendRequests();
+      setActionState({ requestId: null, error: null });
     } catch (requestError) {
       if (requestError?.key === "errors.auth.sessionExpired") {
         handleUnauthorized();
