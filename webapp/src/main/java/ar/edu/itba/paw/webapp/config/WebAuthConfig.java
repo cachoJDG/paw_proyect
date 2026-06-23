@@ -156,7 +156,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     @Override
     public void configure(final WebSecurity web) throws Exception {
         web.ignoring()
-                .antMatchers("/index.html", "/css/**", "/js/**", "/images/**", "/assets/**", "/favicon.ico", "/vite.svg", "/error/**");
+                .antMatchers("/index.html", "/css/**", "/js/**", "/images/**", "/assets/**", "/error/**");
     }
 
     @Bean

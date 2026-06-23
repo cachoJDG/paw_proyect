@@ -109,6 +109,26 @@ http://java.sun.com/xml/ns/j2ee/web-app_2_4.xsd">
     <url-pattern>/api/*</url-pattern>
   </filter-mapping>
 
+  <filter>
+    <filter-name>static-asset-cache</filter-name>
+    <filter-class>ar.edu.itba.paw.webapp.filter.StaticAssetCacheFilter</filter-class>
+  </filter>
+
+  <filter-mapping>
+    <filter-name>static-asset-cache</filter-name>
+    <url-pattern>/assets/*</url-pattern>
+  </filter-mapping>
+
+  <filter>
+    <filter-name>no-cache-index</filter-name>
+    <filter-class>ar.edu.itba.paw.webapp.filter.NoCacheIndexFilter</filter-class>
+  </filter>
+
+  <filter-mapping>
+    <filter-name>no-cache-index</filter-name>
+    <url-pattern>/index.html</url-pattern>
+  </filter-mapping>
+
   <servlet>
     <servlet-name>spa-forward</servlet-name>
     <servlet-class>ar.edu.itba.paw.webapp.servlet.SpaForwardServlet</servlet-class>
@@ -137,11 +157,6 @@ http://java.sun.com/xml/ns/j2ee/web-app_2_4.xsd">
   <servlet-mapping>
     <servlet-name>default</servlet-name>
     <url-pattern>/images/*</url-pattern>
-  </servlet-mapping>
-
-  <servlet-mapping>
-    <servlet-name>default</servlet-name>
-    <url-pattern>/vite.svg</url-pattern>
   </servlet-mapping>
 
   <servlet-mapping>
