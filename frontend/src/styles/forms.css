@@ -7,6 +7,9 @@
 
 .auth-page--sport {
   overflow: hidden;
+  background:
+    linear-gradient(135deg, rgba(4, 18, 51, 0.92) 0%, rgba(7, 45, 100, 0.78) 100%),
+    url("../assets/branding/background.png") center/cover no-repeat;
 }
 
 .auth-card {
