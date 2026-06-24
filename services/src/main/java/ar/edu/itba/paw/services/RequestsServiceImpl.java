@@ -89,6 +89,28 @@ public class RequestsServiceImpl implements RequestsService {
         return sessionService.joinSession(userID, sessionId);
     }
 
+    //Todo: está bien llamar al userDAO o sería mejor llamar al servicio?
+    @Override
+    @Transactional
+    public Participation inviteToSession(long sessionId, String email) {
+        Session session = sessionService.findSessionById(sessionId);
+        User user = userDao.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        if(sessionService.isUserJoinedInSession(user.getuId(), sessionId)) {
+            throw new UserAlreadyInSessionException();
+        }
+
+        Optional<Participation> maybeParticipation = findParticipation(sessionId, user.getuId());
+
+        if (maybeParticipation.isPresent() && !maybeParticipation.get().getStatus().equals(ParticipationStatus.REJECTED)) {
+            throw new InvitationAlreadyExists();
+        }
+
+        //Todo: No puede llegar null acá con las validaciones previas.
+        return requestsDao.sendInvitationToSession(sessionId, user.getuId()).get();
+    }
+
     private void sendSessionRequestEmail(long sessionId, UUID userId) {
         User creator = sessionService.getSessionCreator(sessionId);
         String creatorMail = creator.getMail();

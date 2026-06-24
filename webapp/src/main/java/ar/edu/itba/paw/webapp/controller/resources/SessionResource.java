@@ -6,14 +6,11 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
-import ar.edu.itba.paw.models.session.JoinSessionResult;
 import ar.edu.itba.paw.models.session.Participation;
-import ar.edu.itba.paw.models.session.ParticipationStatus;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.auth.AccessHelper;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.dto.sessions.ParticipantDto;
-import ar.edu.itba.paw.webapp.dto.sessions.ParticipantWithStatusDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionSummaryDto;
 import ar.edu.itba.paw.webapp.form.rest.*;
@@ -177,12 +174,28 @@ public class SessionResource {
     @POST
     @Path("{id:\\d+}/participants")
     @Produces(MIMETypes.SESSION_PARTICIPANT_TYPE)
+    @Consumes(MIMETypes.SESSION_JOIN_TYPE)
     public Response joinSession(@PathParam("id") long id) {
         final PawAuthUser loggedUser = Utils.getLoggedUser();
         final Participation participation = requestsService.joinSession(id, loggedUser.getU_id());
         final ParticipantDto dto = ParticipantDto.fromParticipation(participation, uriInfo);
         //Esto es unirse o enviar petición de unirse nueva
         return Response.created(SessionUriUtils.getParticipantUri(uriInfo, id, loggedUser.getU_id()))
+                .entity(dto)
+                .build();
+    }
+
+    @POST
+    @Path("{id:\\d+}/participants")
+    @Consumes(MIMETypes.SESSION_INVITE_TYPE)
+    @Produces(MIMETypes.SESSION_PARTICIPANT_TYPE)
+    public Response inviteToSession(@PathParam("id") long id,
+                                    @Valid InviteToSessionForm form) {
+        final PawAuthUser loggedUser = Utils.getLoggedUser();
+        final Participation participation = requestsService.inviteToSession(id, form.getEmail());
+        final ParticipantDto dto = ParticipantDto.fromParticipation(participation, uriInfo);
+        //Esto es invitar a alguien a unirse a la sesión
+        return Response.created(SessionUriUtils.getParticipantUri(uriInfo, id, participation.getUser().getuId()))
                 .entity(dto)
                 .build();
     }

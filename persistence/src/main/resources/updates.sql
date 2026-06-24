@@ -360,7 +360,7 @@ ALTER TABLE friendships
 ALTER TABLE friendships
     ADD CONSTRAINT friendships_user_friend_uniq UNIQUE (user_id, friend_id);
 
--- For Image mime types
+-- For Image mime types - 24/06/2026 - NEW
 
 ALTER TABLE images ADD COLUMN mime_type VARCHAR(100);
 

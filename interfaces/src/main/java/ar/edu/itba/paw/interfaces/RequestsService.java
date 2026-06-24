@@ -58,6 +58,8 @@ public interface RequestsService {
 
     Participation joinSession(long sessionId, UUID userID);
 
-   List<JoinSessionResult> getParticipantsWithStatus(long sessionId, String status);
+    List<JoinSessionResult> getParticipantsWithStatus(long sessionId, String status);
+
+    Participation inviteToSession(long sessionId, String email);
 
     }

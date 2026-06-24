@@ -162,6 +162,22 @@ public class RequestDaoJpa implements RequestsDao {
     }
 
     @Override
+    public Optional<Participation> sendInvitationToSession(long sessionId, UUID userId) {
+        Session session = em.find(Session.class, sessionId);
+        User user = em.find(User.class, userId);
+        if (session == null || user == null){
+            return Optional.empty();
+        }
+        Participation participation = new Participation(session, user, ParticipationStatus.INVITED);
+        boolean added = session.getParticipations().add(participation);
+        if (added) {
+            em.persist(participation);
+            return Optional.of(participation);
+        }
+        return Optional.empty();
+    }
+
+    @Override
     public boolean acceptInvitation(long sessionId, UUID userId) {
         // Buscamos la invitación usando la clave compuesta
         Session s = em.find(Session.class, sessionId);
