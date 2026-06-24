@@ -108,6 +108,7 @@ public class RequestsServiceImpl implements RequestsService {
         }
 
         //Todo: No puede llegar null acá con las validaciones previas.
+        //TODO: SEND MAIL (ACTUALMENTE PRIVADO EN INVITATION SERVICE)
         return requestsDao.sendInvitationToSession(sessionId, user.getuId()).get();
     }
 
@@ -222,9 +223,25 @@ public class RequestsServiceImpl implements RequestsService {
     }
 
     @Transactional
-    public Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status) {
+    public Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status, UUID loggedUser) {
         Participation existing = findParticipation(sessionId, userId)
                 .orElseThrow(() -> new SessionRequestNotExistsException("Session request does not exist"));
+
+        User owner = sessionService.getSessionCreator(sessionId);
+
+        if(!loggedUser.equals(owner.getuId()) && !loggedUser.equals(userId)) {
+            //TODO hacer custom
+            throw new IllegalArgumentException("User is not authorized to handle this request");
+        }
+
+        if(existing.getStatus() == ParticipationStatus.INVITED && loggedUser.equals(owner.getuId())){
+            throw new IllegalArgumentException("Please wait until user accepts or rejects the invitation");
+        }
+
+        if (existing.getStatus() == ParticipationStatus.INVITED && existing.getUser().getuId().equals(loggedUser)) {
+            return requestsDao.handleParticipation(sessionId, userId, status)
+                    .orElseThrow(() -> new SessionRequestNotExistsException("Session request does not exist"));
+        }
 
         if (existing.getStatus() != ParticipationStatus.PENDING) {
             throw new RequestAlreadyHandledException("Session request has already been handled");

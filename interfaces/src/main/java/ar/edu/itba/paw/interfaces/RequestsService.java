@@ -22,7 +22,7 @@ public interface RequestsService {
 
    // ParticipationrejectJoin(long sessionId, UUID userId);
 
-    Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status);
+    Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status, UUID loggedUser);
 
     List<User> getRequests(long sessionId);
 

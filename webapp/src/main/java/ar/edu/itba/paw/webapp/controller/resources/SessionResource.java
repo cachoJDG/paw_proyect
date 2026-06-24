@@ -7,6 +7,7 @@ import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.session.Participation;
+import ar.edu.itba.paw.models.session.ParticipationStatus;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.auth.AccessHelper;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
@@ -239,7 +240,7 @@ public class SessionResource {
 
     @PATCH
     @Path("{id:\\d+}/participants/{userId}")
-    @PreAuthorize("@accessHelper.isSessionCreator(#sessionId)")
+    @PreAuthorize("@accessHelper.isSessionCreator(#sessionId) or @accessHelper.isYourId(#userId)")
     @Consumes(MIMETypes.SESSION_HANDLE_PARTICIPATION)
     @Produces (MIMETypes.SESSION_PARTICIPANT_TYPE)
     public Response handleParticipation(
@@ -247,8 +248,10 @@ public class SessionResource {
             @PathParam("userId") UUID userId,
             @Valid @NotNull(message = "{null.body}") SessionPatchRequestForm form) {
 
+        final PawAuthUser loggedUser = Utils.getLoggedUser();
+
         //Todo: Al usar el enum como type, el mensaje de error de la validación no es claro si pasa algo que no sea del enum pero de todas formas lo bloquea
-        Participation participation = requestsService.handleParticipation(sessionId, userId, form.getStatus());
+        Participation participation = requestsService.handleParticipation(sessionId, userId, ParticipationStatus.valueOf(form.getStatus().toUpperCase()), loggedUser.getU_id());
         final ParticipantDto dto = ParticipantDto.fromParticipation(participation, uriInfo);
         //Esto es que te acepten o rechacen la invitación
         return Response

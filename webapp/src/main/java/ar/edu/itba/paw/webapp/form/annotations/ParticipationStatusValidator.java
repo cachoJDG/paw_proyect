@@ -7,24 +7,25 @@ import java.util.Set;
 import javax.validation.ConstraintValidatorContext;
 
 
-public class ParticipationStatusValidator implements ConstraintValidator<ParticipationStatusConstraint, ParticipationStatus> {
+public class ParticipationStatusValidator implements ConstraintValidator<ParticipationStatusConstraint, String> {
 
     private Set<String> validStatuses;
+
     @Override
     public void initialize(ParticipationStatusConstraint constraintAnnotation) {
         validStatuses = Set.of(
-            ParticipationStatus.ACCEPTED.name(),
-            ParticipationStatus.PENDING.name(),
-            ParticipationStatus.REJECTED.name(),
-            ParticipationStatus.INVITED.name()
+                ParticipationStatus.ACCEPTED.name(),
+                ParticipationStatus.PENDING.name(),
+                ParticipationStatus.REJECTED.name(),
+                ParticipationStatus.INVITED.name()
         );
     }
 
     @Override
-    public boolean isValid(ParticipationStatus value, ConstraintValidatorContext context) {
+    public boolean isValid(String value, ConstraintValidatorContext context) {
         if (value == null) {
             return false;
         }
-        return validStatuses.contains(value.name());
+        return validStatuses.contains(value.toUpperCase());
     }
 }
