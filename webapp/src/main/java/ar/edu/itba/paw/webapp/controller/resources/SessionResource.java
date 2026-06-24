@@ -240,7 +240,7 @@ public class SessionResource {
     @PATCH
     @Path("{id:\\d+}/participants/{userId}")
     @PreAuthorize("@accessHelper.isSessionCreator(#sessionId)")
-    @Consumes(MIMETypes.SESSION_PATCH_REQUEST_TYPE)
+    @Consumes(MIMETypes.SESSION_HANDLE_PARTICIPATION)
     @Produces (MIMETypes.SESSION_PARTICIPANT_TYPE)
     public Response handleParticipation(
             @PathParam("id") long sessionId,

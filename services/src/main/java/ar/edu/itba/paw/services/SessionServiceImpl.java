@@ -2,14 +2,11 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.*;
 
-import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
-import ar.edu.itba.paw.interfaces.exceptions.UserAlreadyInSessionException;
-import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.*;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.session.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
-import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
 import org.hibernate.mapping.Join;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -154,6 +151,13 @@ public class SessionServiceImpl implements SessionService {
     public List<Participation> getSessionParticipations(long sessionId, String status) {
         //Todo: Any better way to say session does not exist without looking for it?
         Session session = findSessionById(sessionId);
+        List<String> possibleStatuses = Arrays.stream(ParticipationStatus.values()).map(Enum::name).toList();
+        if(status == null){
+            return sessionDao.getSessionParticipations(sessionId, ParticipationStatus.ACCEPTED.toString());
+        }
+        if (!possibleStatuses.contains(status)) {
+            throw new InvalidStatusException("Invalid status");
+        }
         return sessionDao.getSessionParticipations(sessionId, status);
     }
 
