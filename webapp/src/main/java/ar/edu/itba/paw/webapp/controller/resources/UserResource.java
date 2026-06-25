@@ -120,6 +120,19 @@ public class UserResource {
     }
 
     @POST
+    @Consumes(MIMETypes.USER_REGISTER_TYPE)
+    @Produces(MIMETypes.USER_TYPE)
+    public Response registerUser(@Valid @NotNull(message = "{null.body}") RegisterUserForm form) {
+        final User user = userService.createUser(
+                form.getEmail(),
+                form.getPassword(),
+                form.getFirstName(),
+                form.getLastName()
+        );
+        return Response.created(UserUriUtils.getUserUri(uriInfo, user.getuId())).build();
+    }
+
+    @POST
     @Consumes(MIMETypes.USER_FORGOT_PASSWORD_TYPE)
     public Response forgotPassword(@Valid ForgotPasswordForm form) {
         userService.createTokenPasswordChange(form.getEmail());

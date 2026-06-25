@@ -46,7 +46,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void createUser(String username, String password, String firstName, String lastName) {
+    public User createUser(String username, String password, String firstName, String lastName) {
         // Paso a minuscula el username (mail en el register)
         username = Optional.ofNullable(username)
                 .map(String::toLowerCase)
@@ -74,6 +74,8 @@ public class UserServiceImpl implements UserService {
         UUID requestIdUUID = requestId.get().getRequestId();
 
         sendVerificationEmail(username, requestIdUUID, locale);
+
+        return u.get();
     }
 
     //TODO proper params
