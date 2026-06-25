@@ -5,6 +5,7 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.exceptions.InvalidEmailException;
 import ar.edu.itba.paw.interfaces.exceptions.InvalidRequestId;
 import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
+import ar.edu.itba.paw.interfaces.exceptions.UserIsNotGuestException;
 import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
@@ -231,8 +232,11 @@ public class UserServiceImpl implements UserService {
 
         Optional<User> u = userDao.findById(userId);
 
-        if (u.isPresent() && !u.get().isGuest()) {
-            throw new IllegalStateException("User is not guest");
+        if (u.isEmpty()) {
+            throw new UserNotFoundException(userId.toString());
+        }
+        if (!u.get().isGuest()) {
+            throw new UserIsNotGuestException(userId);
         }
         String hashed = passwordEncoder.encode(rawPassword);
 
@@ -353,7 +357,7 @@ public class UserServiceImpl implements UserService {
     public User createInvitedUser(String email) {
         // 1) si el mail ya existe, no creamos
         if (userDao.findByEmail(email).isPresent()) {
-            throw new UserExistsException("USER ALREADY EXISTS" + email);
+            throw new UserExistsException(email);
         }
         // 2) delegamos al DAO, que inserta con contraseña vacía e is_guest = true
         Optional<User> invited = userDao.createInvitedUser(email);
