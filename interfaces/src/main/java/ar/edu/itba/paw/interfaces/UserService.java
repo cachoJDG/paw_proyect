@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface UserService {
-    void createUser(String username, String password, String firstName, String lastName);
+    User createUser(String username, String password, String firstName, String lastName);
 
     PaginatedResult<User> findUsers(String firstName,
                                     String lastName,
