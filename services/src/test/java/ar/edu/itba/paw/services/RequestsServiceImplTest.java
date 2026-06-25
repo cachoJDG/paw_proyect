@@ -2,10 +2,8 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.interfaces.exceptions.SessionRequestNotExistsException;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.junit.Test;
@@ -14,9 +12,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.Assert.*;

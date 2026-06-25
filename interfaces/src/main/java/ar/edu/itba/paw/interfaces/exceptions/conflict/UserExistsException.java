@@ -1,6 +1,6 @@
-package ar.edu.itba.paw.interfaces.exceptions;
+package ar.edu.itba.paw.interfaces.exceptions.conflict;
 
-public class UserExistsException extends RuntimeException {
+public class UserExistsException extends ConflictException {
 
     private final String email;
 

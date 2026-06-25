@@ -4,7 +4,12 @@ import ar.edu.itba.paw.interfaces.InvitationService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.interfaces.exceptions.*;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.AlreadySentSessionInvitationException;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.SessionFullException;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.UserAlreadyInSessionException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.SessionNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.SessionRequestNotExistsException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.UserNotFoundException;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
@@ -155,7 +160,7 @@ public class InvitationServiceImpl implements InvitationService {
         }
     }
 
-    private void sendInvitationEmailToExistingUser(String email, String creatorEmail, String groupName, Sports sport,
+    public void sendInvitationEmailToExistingUser(String email, String creatorEmail, String groupName, Sports sport,
                                                    String location, int maxPlayers, long sessionId, UUID userId, String userLanguage) {
         Locale locale = Locale.forLanguageTag(userLanguage);
         try {

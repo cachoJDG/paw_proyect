@@ -2,12 +2,14 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.*;
 
-import ar.edu.itba.paw.interfaces.exceptions.*;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidStatusException;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.UserAlreadyInSessionException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.SessionNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.UserNotFoundException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.session.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
-import org.hibernate.mapping.Join;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

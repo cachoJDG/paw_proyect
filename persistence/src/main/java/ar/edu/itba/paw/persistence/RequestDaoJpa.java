@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.interfaces.exceptions.FriendshipNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.FriendshipNotFoundException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.friends.Friendship;
 import ar.edu.itba.paw.models.friends.FriendshipId;

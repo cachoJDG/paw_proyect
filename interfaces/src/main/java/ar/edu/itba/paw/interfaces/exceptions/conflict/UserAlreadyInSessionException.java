@@ -1,6 +1,6 @@
-package ar.edu.itba.paw.interfaces.exceptions;
+package ar.edu.itba.paw.interfaces.exceptions.conflict;
 
-public class UserAlreadyInSessionException extends RuntimeException {
+public class UserAlreadyInSessionException extends ConflictException {
 
     private static final String DEFAULT_MESSAGE = "User is already in the session";
 

@@ -3,7 +3,9 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.interfaces.exceptions.*;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidStatusException;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.*;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.*;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.friends.Friendship;
@@ -73,7 +75,8 @@ public class RequestsServiceImpl implements RequestsService {
     @Override
     @Transactional
     public Participation joinSession(long sessionId, UUID userID){
-        Session session = sessionService.findSessionById(sessionId);
+        Session session = sessionService.findByIdOptional(sessionId)
+                .orElseThrow(() -> new SessionNotFoundException("Session not found"));
 
         int currentCount = sessionService.countParticipants(sessionId);
         if (currentCount >= session.getMaxPlayers()) {
@@ -229,8 +232,12 @@ public class RequestsServiceImpl implements RequestsService {
 
         User owner = sessionService.getSessionCreator(sessionId);
 
+        if(status.equals(ParticipationStatus.PENDING)){
+            throw new InvalidStatusException("Cannot change status to PENDING");
+        }
+
         if(!loggedUser.equals(owner.getuId()) && !loggedUser.equals(userId)) {
-            //TODO hacer custom
+            //TODO hacer custom Forbidden / BAD REQUEST?
             throw new IllegalArgumentException("User is not authorized to handle this request");
         }
 
@@ -239,8 +246,9 @@ public class RequestsServiceImpl implements RequestsService {
         }
 
         if (existing.getStatus() == ParticipationStatus.INVITED && existing.getUser().getuId().equals(loggedUser)) {
-            return requestsDao.handleParticipation(sessionId, userId, status)
+            Participation invitationAnswer = requestsDao.handleParticipation(sessionId, userId, status)
                     .orElseThrow(() -> new SessionRequestNotExistsException("Session request does not exist"));
+
         }
 
         if (existing.getStatus() != ParticipationStatus.PENDING) {

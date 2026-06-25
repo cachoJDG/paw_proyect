@@ -2,10 +2,10 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.interfaces.exceptions.InvalidEmailException;
-import ar.edu.itba.paw.interfaces.exceptions.InvalidRequestId;
-import ar.edu.itba.paw.interfaces.exceptions.UserExistsException;
-import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidEmailException;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidRequestId;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.UserExistsException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.UserNotFoundException;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.profile.ProfileStats;

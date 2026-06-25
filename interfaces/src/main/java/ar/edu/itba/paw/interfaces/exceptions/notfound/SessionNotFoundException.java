@@ -1,6 +1,6 @@
-package ar.edu.itba.paw.interfaces.exceptions;
+package ar.edu.itba.paw.interfaces.exceptions.notfound;
 
-public class SessionNotFoundException extends RuntimeException {
+public class SessionNotFoundException extends NotFoundException {
     private static final String DEFAULT_MESSAGE = "Session not found";
 
     public SessionNotFoundException() {

@@ -1,7 +1,7 @@
 //package ar.edu.itba.paw.webapp.controller.resources;
 //
 //import ar.edu.itba.paw.interfaces.ImageService;
-//import ar.edu.itba.paw.interfaces.exceptions.ImageNotFoundException;
+//import ar.edu.itba.paw.interfaces.exceptions.notfound.ImageNotFoundException;
 //import ar.edu.itba.paw.webapp.utils.UriUtils.ImageUriUtils;
 //import org.springframework.beans.factory.annotation.Autowired;
 //import org.springframework.stereotype.Component;

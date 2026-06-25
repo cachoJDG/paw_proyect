@@ -1,8 +1,8 @@
-package ar.edu.itba.paw.interfaces.exceptions;
+package ar.edu.itba.paw.interfaces.exceptions.notfound;
 
 import java.util.UUID;
 
-public class ReceiverNotFoundException extends RuntimeException {
+public class ReceiverNotFoundException extends NotFoundException {
 
     private final String email;
     private final UUID sender;

@@ -1,6 +1,6 @@
-package ar.edu.itba.paw.interfaces.exceptions;
+package ar.edu.itba.paw.interfaces.exceptions.notfound;
 
-public class ImageNotFoundException extends RuntimeException {
+public class ImageNotFoundException extends NotFoundException {
     private static final String DEFAULT_MESSAGE = "Image not found";
 
     public ImageNotFoundException(){

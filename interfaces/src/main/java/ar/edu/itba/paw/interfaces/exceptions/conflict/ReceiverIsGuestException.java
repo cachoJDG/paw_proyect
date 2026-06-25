@@ -1,8 +1,8 @@
-package ar.edu.itba.paw.interfaces.exceptions;
+package ar.edu.itba.paw.interfaces.exceptions.conflict;
 
 import java.util.UUID;
 
-public class ReceiverIsGuestException extends RuntimeException {
+public class ReceiverIsGuestException extends ConflictException {
   private final String email;
   private final UUID sender;
 

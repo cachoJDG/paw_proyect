@@ -1,6 +1,6 @@
-package ar.edu.itba.paw.interfaces.exceptions;
+package ar.edu.itba.paw.interfaces.exceptions.conflict;
 
-public class RequestAlreadyExistsException extends RuntimeException {
+public class RequestAlreadyExistsException extends ConflictException {
     private static final String DEFAULT_MESSAGE = "A request for this session already exists";
 
     public RequestAlreadyExistsException() {

@@ -1,10 +1,10 @@
-package ar.edu.itba.paw.interfaces.exceptions;
-
-import ar.edu.itba.paw.models.User;
+package ar.edu.itba.paw.interfaces.exceptions.notfound;
 
 import java.util.UUID;
 
-public class FriendshipNotFoundException extends RuntimeException {
+public class FriendshipNotFoundException extends NotFoundException {
+
+    private static final String DEFAULT_MESSAGE = "No friendships found between these users";
 
     private final UUID sender;
     private final UUID receiver;
@@ -13,14 +13,14 @@ public class FriendshipNotFoundException extends RuntimeException {
 
     //TODO check if null is ok
     public FriendshipNotFoundException(UUID sender, UUID receiver) {
-        super();
+        super(DEFAULT_MESSAGE);
         this.sender = sender;
         this.receiver = receiver;
         this.friendshipId = -1;
     }
 
     public FriendshipNotFoundException(long friendshipId){
-        super();
+        super(DEFAULT_MESSAGE);
         this.friendshipId = friendshipId;
         this.sender = null;
         this.receiver = null;
