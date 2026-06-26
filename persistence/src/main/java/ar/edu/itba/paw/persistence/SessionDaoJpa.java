@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
@@ -290,7 +291,8 @@ public class SessionDaoJpa implements SessionDao {
                                  String description,
                                  String location,
                                  Integer maxPlayers,
-                                 String groupName) {
+                                 String groupName,
+                                 Long imageId) {
 
         Session session = em.find(Session.class, sessionId);
 
@@ -313,6 +315,12 @@ public class SessionDaoJpa implements SessionDao {
         if (groupName != null) {
             session.setGroupName(groupName);
         }
+
+        if(imageId != null){
+            Image image = em.find(Image.class, imageId);
+            session.setImage(image);
+        }
+
         return session;
     }
 
@@ -334,9 +342,6 @@ public class SessionDaoJpa implements SessionDao {
         @SuppressWarnings("unchecked")
         List<User> users = query.getResultList();
         return users;
-
-
-
     }
 
     // Todo preguntar como hago para sacar la cuenta de las filtradas, mirar la

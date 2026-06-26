@@ -222,29 +222,6 @@ public class UserResource {
                 .build();
     }
 
-    @PUT
-    @Path("/{uuid:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}/image")
-    @Consumes(MediaType.MULTIPART_FORM_DATA)
-    @PreAuthorize("@accessHelper.isProfileOwner(#uuid)")
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response uploadUserImage(@PathParam("uuid") UUID uuid,
-                                    @Valid @BeanParam UploadImageForm uploadImageForm) {
-
-        boolean isUpdate = imageService.uploadUserImage(
-                uuid,
-                uploadImageForm.getBytes(),
-                uploadImageForm.getFormDataBodyPart().getMediaType().toString()
-        );
-
-        if (isUpdate){
-            return Response.ok().build();
-        }
-        else {
-            return Response.created(ImageUriUtils.getUserImageUri(uriInfo, uuid))
-                    .build();
-        }
-    }
-
 //    @PUT
 //    @Path("/{id:\\d+}/password")
 //    @Consumes(MediaType.APPLICATION_JSON)

@@ -14,6 +14,10 @@ public interface ImageDao {
 
     Optional<Image> uploadSessionImage(long sessionId,  byte[] image, String mimeType);
 
+    Optional<Image> createImage(byte[] image, String mimeType);
+
+    Optional<Image> getImageById(long imageId);
+
     Optional<Image> updateSessionImage(long sessionId,  byte[] image, String mimeType);
 
     Optional<Image> getSessionImage(long sessionId);
@@ -23,4 +27,6 @@ public interface ImageDao {
     Optional<Image> updateUserImage(UUID userId, byte[] image, String mimeType);
 
     Optional<Image> getUserImage(UUID userId);
+
+    boolean exists(long imageId);
 }

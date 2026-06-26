@@ -158,7 +158,8 @@ public class SessionResource {
                 form.getDescription(),
                 form.getLocation(),
                 form.getMaxPlayers(),
-                form.getGroupName()
+                form.getGroupName(),
+                form.getImageId()
         );
 
         final SessionDto dto = SessionDto.fromSession(updatedSession, uriInfo);
@@ -274,45 +275,4 @@ public class SessionResource {
         //Esto es abandonar o que te expulsen
         return Response.noContent().build();
     }
-
-    //Todo: Check cache! (in users too)
-    @GET
-    @Path("{id:\\d+}/image")
-    public Response getSessionImage(@PathParam("id") long sessionId) {
-
-        Image image = imageService.getSessionImage(sessionId);
-
-        String extension = "image/png".equals(image.getImageType()) ? ".png" : ".jpg";
-        String filename = "sessionpicture" + extension;
-
-        return Response.ok(image.getContent())
-                .type(image.getImageType())
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"")
-                .build();
-    }
-
-    @PUT
-    @Path("{id:\\d+}/image")
-    @Consumes(MediaType.MULTIPART_FORM_DATA)
-    @PreAuthorize("@accessHelper.isSessionCreator(#id)")
-    //Todo: solo para errores, ¿está bien?
-    @Produces(MediaType.APPLICATION_JSON)
-    public Response uploadSessionImage(@PathParam("id") long id,
-            @Valid @BeanParam UploadImageForm uploadImageForm){
-
-        boolean isUpdate = imageService.uploadSessionImage(
-                id,
-                uploadImageForm.getBytes(),
-                uploadImageForm.getFormDataBodyPart().getMediaType().toString());
-
-        if(isUpdate){
-            return Response.ok().build();
-        }
-        else{
-            return Response.created(ImageUriUtils.getSessionImageUri(uriInfo, id))
-                    .build();
-        }
-    }
-
-
 }

@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.*;
 
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidStatusException;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.UserAlreadyInSessionException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.ImageNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.SessionNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.UserNotFoundException;
 import ar.edu.itba.paw.models.*;
@@ -27,16 +28,18 @@ public class SessionServiceImpl implements SessionService {
     private final UserDao userDao;
     private final UserService userService;
     private final MailService mailService;
+    private final ImageService imageService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
     public SessionServiceImpl(final SessionDao sessionDao, @Lazy final UserService userService, final UserDao userDao,
-                              final MailService mailService) {
+                              final MailService mailService, ImageService imageService) {
         this.sessionDao = sessionDao;
         this.userDao = userDao;
         this.userService = userService;
         this.mailService = mailService;
+        this.imageService = imageService;
     }
 
     @Override
@@ -370,15 +373,22 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional
-    public Session updateSession(long sessionId, String description, String location, Integer maxPlayers, String groupName) {
+    public Session updateSession(long sessionId, String description, String location, Integer maxPlayers, String groupName, Long imageId) {
         Session sessionOptional = findSessionById(sessionId);
+
+        if(imageId != null){
+            if(!imageService.exists(imageId)){
+                throw new ImageNotFoundException("Image with id " + imageId + " does not exist");
+            }
+        }
+
         if (maxPlayers != null) {
             if (maxPlayers < sessionOptional.getCurrentPlayers()) {
                 //TODO: Hacer custom exception
                 throw new IllegalArgumentException("Max players cannot be less than current players");
             }
         }
-        return sessionDao.updateSession(sessionId, description, location, maxPlayers, groupName);
+        return sessionDao.updateSession(sessionId, description, location, maxPlayers, groupName, imageId);
     }
 
     @Override

@@ -132,7 +132,7 @@ public interface SessionService {
 
     void removeParticipant(UUID actorId, UUID targetUserId, long sessionId);
 
-    Session updateSession(long sessionId, String description, String location, Integer max_players, String groupName);
+    Session updateSession(long sessionId, String description, String location, Integer max_players, String groupName, Long imageId);
 
     List<User> getFriendsInSession(UUID userId, long sessionId);
 

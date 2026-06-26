@@ -61,7 +61,7 @@ public interface SessionDao {
 
         boolean deleteUserFromSession(UUID userId, long sessionId);
 
-        Session updateSession(long sessionId, String description, String location, Integer max_players, String groupName);
+        Session updateSession(long sessionId, String description, String location, Integer max_players, String groupName, Long imageId);
 
         List<User> getUserFriendsNotInSessionNorInvited(UUID userId, long sessionId, int page, int pageSize);
 }

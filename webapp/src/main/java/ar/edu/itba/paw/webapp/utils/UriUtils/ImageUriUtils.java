@@ -8,24 +8,15 @@ import static ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils.SESSIONS;
 import static ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils.USERS;
 
 public class ImageUriUtils extends UriUtils {
-    public static final String IMAGES = "/images";
+    public static final String IMAGES = API_PATH + "/images";
     private ImageUriUtils() {
         super();
     }
 
-    public static URI getUserImageUri(UriInfo uriInfo, UUID uuid) {
+    public static URI getImageUri(UriInfo uriInfo, long imageId) {
         return uriInfo.getBaseUriBuilder()
-                .path(USERS)
-                .path(String.valueOf(uuid))
-                .path("image")
-                .build();
-    }
-
-    public static URI getSessionImageUri(UriInfo uriInfo, long sessionId){
-        return uriInfo.getBaseUriBuilder()
-                .path(SESSIONS)
-                .path(String.valueOf(sessionId))
-                .path("image")
+                .path(IMAGES)
+                .path(String.valueOf(imageId))
                 .build();
     }
 }

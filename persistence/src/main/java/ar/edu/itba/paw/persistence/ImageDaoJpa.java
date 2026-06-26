@@ -65,7 +65,22 @@ public class ImageDaoJpa implements ImageDao {
         return Optional.of(img);
     }
 
-    public Optional<Image> updateSessionImage(long sessionId,  byte[] image, String mimeType) {
+    @Override
+    public Optional<Image> createImage(byte[] image, String mimeType){
+        Image img = toImageEntity(image, mimeType);
+        em.persist(img);
+        return Optional.of(img);
+    }
+
+    @Override
+    public Optional<Image> getImageById(long imageId) {
+        Image img = em.find(Image.class, imageId);
+        return img != null
+                ? Optional.of(img)
+                : Optional.empty();
+    }
+
+    public Optional<Image> updateSessionImage(long sessionId, byte[] image, String mimeType) {
 
         Session session = em.find(Session.class, sessionId);
 
@@ -120,5 +135,12 @@ public class ImageDaoJpa implements ImageDao {
         return img != null
                 ? Optional.of(img)
                 : Optional.empty();
+    }
+
+    public boolean exists(long imageId) {
+        Long count = em.createQuery("SELECT count(i) FROM Image i WHERE i.id = :id", Long.class)
+                .setParameter("id", imageId)
+                .getSingleResult();
+        return count > 0;
     }
 }

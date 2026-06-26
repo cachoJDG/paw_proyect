@@ -28,13 +28,11 @@ public class ImageServiceImpl implements ImageService {
     private static final Logger LOGGER = LoggerFactory.getLogger(ImageServiceImpl.class);
 
     ImageDao imageDao;
-    SessionService sessionService;
     UserService userService;
 
     @Autowired
-    public ImageServiceImpl(ImageDao imageDao, @Lazy SessionService sessionService, @Lazy UserService userService) {
+    public ImageServiceImpl(ImageDao imageDao, @Lazy UserService userService) {
         this.imageDao = imageDao;
-        this.sessionService = sessionService;
         this.userService = userService;
     }
 
@@ -54,25 +52,47 @@ public class ImageServiceImpl implements ImageService {
         return imageDao.getProfileImage(userId);
     }
 
+//    @Override
+//    @Transactional
+//    @CacheEvict(value = "sessionImage", key = "#sessionId")
+//    public boolean uploadSessionImage(long sessionId,  byte[] image, String mimeType) {
+//
+//        Session session = sessionService.findSessionById(sessionId);
+//        Optional<Image> newOrUpdatedImage;
+//        boolean isUpdate = false;
+//
+//        if(session.getImage() == null){
+//            newOrUpdatedImage = imageDao.uploadSessionImage(sessionId, image, mimeType);
+//            LOGGER.info("Image created for session {}", sessionId);
+//        }
+//        else{
+//            newOrUpdatedImage = imageDao.updateSessionImage(sessionId, image, mimeType);
+//            LOGGER.info("Image updated for session {}", sessionId);
+//            isUpdate = true;
+//        }
+//        return isUpdate;
+//    }
+
     @Override
     @Transactional
-    @CacheEvict(value = "sessionImage", key = "#sessionId")
-    public boolean uploadSessionImage(long sessionId,  byte[] image, String mimeType) {
-
-        Session session = sessionService.findSessionById(sessionId);
-        Optional<Image> newOrUpdatedImage;
-        boolean isUpdate = false;
-
-        if(session.getImage() == null){
-            newOrUpdatedImage = imageDao.uploadSessionImage(sessionId, image, mimeType);
-            LOGGER.info("Image created for session {}", sessionId);
+    public Image createImage(byte[] image, String mimeType) {
+        Optional<Image> maybeImage = imageDao.createImage(image, mimeType);
+        if(maybeImage.isEmpty()) {
+            LOGGER.error("Failed to create image");
+            throw new RuntimeException("Failed to create image");
         }
-        else{
-            newOrUpdatedImage = imageDao.updateSessionImage(sessionId, image, mimeType);
-            LOGGER.info("Image updated for session {}", sessionId);
-            isUpdate = true;
+        return maybeImage.get();
+    }
+
+    @Override
+    @Transactional
+    public Image getImageById(long imageId) {
+        Optional<Image> img = imageDao.getImageById(imageId);
+        if(img.isEmpty()) {
+            LOGGER.error("Image not found for ID {}", imageId);
+            throw new ImageNotFoundException("Image not found for ID " + imageId);
         }
-        return isUpdate;
+        return img.get();
     }
 
     @Override
@@ -118,5 +138,11 @@ public class ImageServiceImpl implements ImageService {
             throw new ImageNotFoundException("User image not found for user " + userId);
         }
         return image.get();
+    }
+
+    @Override
+    @Transactional
+    public boolean exists(long imageId){
+        return imageDao.exists(imageId);
     }
 }
