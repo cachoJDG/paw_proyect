@@ -24,6 +24,7 @@ import java.util.UUID;
 @Service
 public class ImageServiceImpl implements ImageService {
 
+    //TODO: check cache in images, it used to be used here!
 
     private static final Logger LOGGER = LoggerFactory.getLogger(ImageServiceImpl.class);
 
@@ -36,21 +37,21 @@ public class ImageServiceImpl implements ImageService {
         this.userService = userService;
     }
 
-    @Override
-    @Transactional
-    @CacheEvict(value = "profileImage", key = "#userId")
-    public void uploadProfileImage(UUID userId, byte[] image, String mimeType) {
-        imageDao.uploadProfileImage(userId, image, mimeType);
-        LOGGER.info("Image uploaded successfully to user {}", userId);
-    }
+//    @Override
+//    @Transactional
+//    @CacheEvict(value = "profileImage", key = "#userId")
+//    public void uploadProfileImage(UUID userId, byte[] image, String mimeType) {
+//        imageDao.uploadProfileImage(userId, image, mimeType);
+//        LOGGER.info("Image uploaded successfully to user {}", userId);
+//    }
 
-    @Override
-    @Transactional(readOnly = true)
-    @Cacheable(value = "profileImage", key = "#userId")
-    public Optional<byte[]> getProfileImage(UUID userId) {
-
-        return imageDao.getProfileImage(userId);
-    }
+//    @Override
+//    @Transactional(readOnly = true)
+//    @Cacheable(value = "profileImage", key = "#userId")
+//    public Optional<byte[]> getProfileImage(UUID userId) {
+//
+//        return imageDao.getProfileImage(userId);
+//    }
 
 //    @Override
 //    @Transactional
@@ -95,50 +96,50 @@ public class ImageServiceImpl implements ImageService {
         return img.get();
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    //Todo: Check cache
-    public Image getSessionImage(long sessionId) {
-        Optional<Image> imageData = imageDao.getSessionImage(sessionId);
-        if(imageData.isEmpty()) {
-            LOGGER.info("No image found for session {}", sessionId);
-            throw new ImageNotFoundException("Session image not found for session " + sessionId);
-        }
-        return imageData.get();
-    }
+//    @Override
+//    @Transactional(readOnly = true)
+//    //Todo: Check cache
+//    public Image getSessionImage(long sessionId) {
+//        Optional<Image> imageData = imageDao.getSessionImage(sessionId);
+//        if(imageData.isEmpty()) {
+//            LOGGER.info("No image found for session {}", sessionId);
+//            throw new ImageNotFoundException("Session image not found for session " + sessionId);
+//        }
+//        return imageData.get();
+//    }
 
-    @Override
-    @Transactional
-    @CacheEvict(value = "userImage", key = "#userId")
-    public boolean uploadUserImage(UUID userId, byte[] image, String mimeType) {
+//    @Override
+//    @Transactional
+//    @CacheEvict(value = "userImage", key = "#userId")
+//    public boolean uploadUserImage(UUID userId, byte[] image, String mimeType) {
+//
+//        User user = userService.findUserById(userId);
+//        boolean isUpdate = false;
+//
+//        if(user.getProfileImg() == null){
+//            LOGGER.info("Updating image for user {}", userId);
+//            imageDao.uploadUserImage(userId, image, mimeType);
+//        }
+//        else{
+//            LOGGER.info("Creating image for user {}", userId);
+//            imageDao.updateUserImage(userId, image, mimeType);
+//            isUpdate = true;
+//        }
+//        return isUpdate;
+//    }
 
-        User user = userService.findUserById(userId);
-        boolean isUpdate = false;
-
-        if(user.getProfileImg() == null){
-            LOGGER.info("Updating image for user {}", userId);
-            imageDao.uploadUserImage(userId, image, mimeType);
-        }
-        else{
-            LOGGER.info("Creating image for user {}", userId);
-            imageDao.updateUserImage(userId, image, mimeType);
-            isUpdate = true;
-        }
-        return isUpdate;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    //TODO: Check cache
-    public Image getUserImage(UUID userId) {
-        Optional<Image> image = imageDao.getUserImage(userId);
-
-        if (image.isEmpty()) {
-            LOGGER.info("No image found for user {}", userId);
-            throw new ImageNotFoundException("User image not found for user " + userId);
-        }
-        return image.get();
-    }
+//    @Override
+//    @Transactional(readOnly = true)
+//    //TODO: Check cache
+//    public Image getUserImage(UUID userId) {
+//        Optional<Image> image = imageDao.getUserImage(userId);
+//
+//        if (image.isEmpty()) {
+//            LOGGER.info("No image found for user {}", userId);
+//            throw new ImageNotFoundException("User image not found for user " + userId);
+//        }
+//        return image.get();
+//    }
 
     @Override
     @Transactional

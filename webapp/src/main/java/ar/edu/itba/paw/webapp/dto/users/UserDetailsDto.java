@@ -62,8 +62,6 @@ public class UserDetailsDto {
         //TODO stats
         //TODO add links section for friend requests handling
 
-
-
         return userDetailsDto;
     }
 

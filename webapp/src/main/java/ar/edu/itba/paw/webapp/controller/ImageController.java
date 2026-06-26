@@ -82,16 +82,16 @@ public class ImageController {
 //    }
 
 
-    @RequestMapping(path = "/users/{userId}", method = RequestMethod.GET)
-    public ResponseEntity<byte[]> getUserProfileImage(@PathVariable("userId") final UUID userId) {
-
-
-            final Optional<byte[]> imageBytes = imageService.getProfileImage(userId);
-            if (imageBytes.isEmpty()) {
-                return ResponseEntity.notFound().build();
-            }
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.IMAGE_JPEG);
-            return new ResponseEntity<>(imageBytes.get(), headers, HttpStatus.OK);
-    }
+//    @RequestMapping(path = "/users/{userId}", method = RequestMethod.GET)
+//    public ResponseEntity<byte[]> getUserProfileImage(@PathVariable("userId") final UUID userId) {
+//
+//
+//            final Optional<byte[]> imageBytes = imageService.getProfileImage(userId);
+//            if (imageBytes.isEmpty()) {
+//                return ResponseEntity.notFound().build();
+//            }
+//            HttpHeaders headers = new HttpHeaders();
+//            headers.setContentType(MediaType.IMAGE_JPEG);
+//            return new ResponseEntity<>(imageBytes.get(), headers, HttpStatus.OK);
+//    }
 }

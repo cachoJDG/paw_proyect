@@ -204,23 +204,6 @@ public class UserResource {
         builder.header("X-Total-Count", friends.totalCount());
         return builder.build();
     }
-    //Todo: check CACHE & CHECK IMAGE IS NULL WHEN NOT UPLOADED.
-    // EVIDENTEMENTE ESE PLACEHOLDER QUE TENIAMOS ERA TEMA DE FRONT PERO NO TENEMOS UNA IMAGEN DEFAULT EN BD.
-    @GET
-    @Path("/{uuid:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}/image")
-    //Todo: revisar si guardar el tipo de imagen en la bd.
-    public Response getUserImage(@PathParam("uuid") UUID uuid) {
-
-        final Image image = imageService.getUserImage(uuid);
-
-        String extension = "image/png".equals(image.getImageType()) ? ".png" : ".jpg";
-        String filename = "userpicture" + extension;
-
-        return Response.ok(image.getContent())
-                .type(image.getImageType())
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"")
-                .build();
-    }
 
 //    @PUT
 //    @Path("/{id:\\d+}/password")
