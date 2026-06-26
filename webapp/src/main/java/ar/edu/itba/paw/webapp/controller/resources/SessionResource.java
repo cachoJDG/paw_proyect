@@ -74,6 +74,7 @@ public class SessionResource {
                 loggedUserId,
                 sessionFilterForm.getJoinedBy(),
                 sessionFilterForm.getOwnedBy(),
+                sessionFilterForm.getWithRequestsFrom(),
                 sessionFilterForm.getIsPrivate(),
                 sessionFilterForm.getFriendsOf(),
                 sport,

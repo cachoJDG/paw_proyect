@@ -27,19 +27,16 @@ public class SessionServiceImpl implements SessionService {
     private final UserDao userDao;
     private final UserService userService;
     private final MailService mailService;
-    private final RequestsService requestsService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
     public SessionServiceImpl(final SessionDao sessionDao, @Lazy final UserService userService, final UserDao userDao,
-                              final MailService mailService, @Lazy final RequestsService requestsService) {
+                              final MailService mailService) {
         this.sessionDao = sessionDao;
         this.userDao = userDao;
         this.userService = userService;
         this.mailService = mailService;
-        this.requestsService = requestsService;
-
     }
 
     @Override
@@ -242,15 +239,26 @@ public class SessionServiceImpl implements SessionService {
     }
 
     public PaginatedResult<Session> getFilteredSessionsWithPage(String location, String groupName, String startDate, String endDate,
-                                                                UUID loggedUserId, UUID joinedBy, UUID ownedBy, boolean isPrivate, UUID friendsOf, Sports sport, int page,
+                                                                UUID loggedUserId, UUID joinedBy, UUID ownedBy, UUID withRequestsFrom ,boolean isPrivate, UUID friendsOf, Sports sport, int page,
                                                                 int pageSize) {
+
+        //TODO: esto estaba pensado antes para que un usuario no logueado no pueda ver a las que está unido justamente
+        //porque no existían pero ahora medio que podría preguntar por las de cualquiera... ¿Cambiamos?¿Tiramos forbidden? ¿Es un atractivo para que creen cuenta?
+
         if (loggedUserId == null) {
             joinedBy = null;
             ownedBy = null;
             friendsOf = null;
         }
+        if(!(loggedUserId == null)) {
+            if (!loggedUserId.equals(withRequestsFrom)) {
+                //TODO: custom
+                throw new IllegalArgumentException("withRequestsFrom must be the same as loggedUserId");
+            }
+        }
+
         return sessionDao.getFilteredSessionsWithPage(location, groupName, startDate, endDate, loggedUserId, joinedBy,
-                ownedBy, isPrivate, friendsOf, sport, page, pageSize);
+                ownedBy, withRequestsFrom ,isPrivate, friendsOf, sport, page, pageSize);
     }
 
     @Override

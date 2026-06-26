@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.services;
 
-import ar.edu.itba.paw.interfaces.InvitationService;
-import ar.edu.itba.paw.interfaces.MailService;
-import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.*;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.AlreadySentSessionInvitationException;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.SessionFullException;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.UserAlreadyInSessionException;
@@ -11,6 +8,7 @@ import ar.edu.itba.paw.interfaces.exceptions.notfound.SessionNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.SessionRequestNotExistsException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.UserNotFoundException;
 import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.models.session.ParticipationStatus;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
@@ -34,15 +32,17 @@ public class InvitationServiceImpl implements InvitationService {
     private final SessionService sessionService;
     private final MailService mailService;
     private final RequestsDao requestsDao;
+    private final RequestsService requestsService;
 
     @Autowired
     public InvitationServiceImpl(UserService userService,
                                  SessionService sessionService,
-                                 MailService mailService, RequestsDao requestsDao) {
+                                 MailService mailService, RequestsDao requestsDao, RequestsService requestsService) {
         this.userService = userService;
         this.sessionService = sessionService;
         this.mailService = mailService;
         this.requestsDao = requestsDao;
+        this.requestsService = requestsService;
     }
 
     @Override
@@ -185,11 +185,13 @@ public class InvitationServiceImpl implements InvitationService {
     @Override
     @Transactional
     public void acceptInvitation(long sessionId, UUID uuid) {
-        if(!requestsDao.acceptInvitation(sessionId, uuid)){
-            LOGGER.warn("Failed to accept invitation for user {} in session {}", uuid, sessionId);
-            throw new SessionRequestNotExistsException("INVITATION NOT FOUND");
-        }
-        sessionService.joinSession(uuid,sessionId);
+//        if(!requestsDao.acceptInvitation(sessionId, uuid)){
+//            LOGGER.warn("Failed to accept invitation for user {} in session {}", uuid, sessionId);
+//            throw new SessionRequestNotExistsException("INVITATION NOT FOUND");
+//        }
+        //TODO: chequear este, por ahora lo dejo así que debería andar pero revisar logica del mail
+        requestsService.handleParticipation(sessionId, uuid, ParticipationStatus.ACCEPTED, uuid);
+
     }
 
     @Override

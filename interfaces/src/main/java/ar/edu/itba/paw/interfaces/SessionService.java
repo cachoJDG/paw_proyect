@@ -90,6 +90,7 @@ public interface SessionService {
             UUID loggedUserId,
             UUID joinedBy,
             UUID ownedBy,
+            UUID withRequestsFrom,
             boolean isPrivate,
             UUID friendsOf,
             Sports sport,

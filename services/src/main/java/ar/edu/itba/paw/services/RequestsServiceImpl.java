@@ -37,17 +37,15 @@ public class RequestsServiceImpl implements RequestsService {
     final private UserDao userDao;
     final private SessionService sessionService;
     final private MailService mailService;
-    final private InvitationService invitationService;
     private static final Logger LOGGER = LoggerFactory.getLogger(RequestsServiceImpl.class);
 
     @Autowired
     public RequestsServiceImpl(RequestsDao requestsDao, UserDao userDao,
-                               SessionService sessionService, MailService mailService, InvitationService invitationService) {
+                               SessionService sessionService, MailService mailService) {
         this.requestsDao = requestsDao;
         this.userDao = userDao;
         this.sessionService = sessionService;
         this.mailService = mailService;
-        this.invitationService = invitationService;
     }
 
     @Override
@@ -251,11 +249,16 @@ public class RequestsServiceImpl implements RequestsService {
         if (existing.getStatus() == ParticipationStatus.INVITED && existing.getUser().getuId().equals(loggedUser)) {
             Participation invitationAnswer = requestsDao.handleParticipation(sessionId, userId, status)
                     .orElseThrow(() -> new SessionRequestNotExistsException("Session request does not exist"));
-            invitationService.sendInvitationEmailToExistingUser
+
+            Locale locale = Locale.forLanguageTag(existing.getUser().getuLanguage());
+
+            //Todo check mailing error?
+
+            mailService.sendExistingUserInvitationEmail
                     (existing.getUser().getMail(), owner.getMail(), existing.getSession().getGroupName(),
                             existing.getSession().getSport(), existing.getSession().getLocation(),
                             existing.getSession().getMaxPlayers(), existing.getSession().getsId(),
-                            existing.getUser().getuId(), existing.getUser().getuLanguage());
+                            existing.getUser().getuId(), locale);
             return invitationAnswer;
         }
 
@@ -447,7 +450,6 @@ public class RequestsServiceImpl implements RequestsService {
             LOGGER.error("Error sending friend request accepted email", e);
         }
     }
-
 
     @Override
     @Transactional

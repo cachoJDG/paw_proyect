@@ -53,7 +53,7 @@ public interface SessionDao {
                         int pagesize);
 
         PaginatedResult<Session> getFilteredSessionsWithPage(String location, String groupName, String startDate, String endDate,
-                        UUID loggedUserId, UUID joinedBy, UUID ownedBy, boolean isPrivate, UUID friendsOf, Sports sport,
+                        UUID loggedUserId, UUID joinedBy, UUID ownedBy,UUID withRequestsFrom, boolean isPrivate, UUID friendsOf, Sports sport,
                         int page,
                         int pagesize);
 

@@ -40,6 +40,9 @@ public class SessionFilterForm {
     @QueryParam("friendsOf")
     private UUID friendsOf;
 
+    @QueryParam("withRequestsFrom")
+    private UUID withRequestsFrom;
+
     @QueryParam("isPrivate")
     @DefaultValue("false")
     private boolean isPrivate;
@@ -58,7 +61,6 @@ public class SessionFilterForm {
     public SessionFilterForm() {
 
     }
-
 
     // getters y setters
     public Integer getPageSize() { return pageSize; }
@@ -97,4 +99,6 @@ public class SessionFilterForm {
     public UUID getFriendsOf() { return friendsOf; }
     public void setFriendsOf(UUID friendsOf) { this.friendsOf = friendsOf;}
 
+    public UUID getWithRequestsFrom() { return withRequestsFrom; }
+    public void setWithRequestsFrom(UUID withRequestsFrom) { this.withRequestsFrom = withRequestsFrom;}
 }
