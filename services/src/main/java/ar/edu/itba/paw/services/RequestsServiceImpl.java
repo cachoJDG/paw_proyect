@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.services;
 
+import ar.edu.itba.paw.interfaces.InvitationService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
@@ -36,15 +37,17 @@ public class RequestsServiceImpl implements RequestsService {
     final private UserDao userDao;
     final private SessionService sessionService;
     final private MailService mailService;
+    final private InvitationService invitationService;
     private static final Logger LOGGER = LoggerFactory.getLogger(RequestsServiceImpl.class);
 
     @Autowired
     public RequestsServiceImpl(RequestsDao requestsDao, UserDao userDao,
-                               SessionService sessionService, MailService mailService) {
+                               SessionService sessionService, MailService mailService, InvitationService invitationService) {
         this.requestsDao = requestsDao;
         this.userDao = userDao;
         this.sessionService = sessionService;
         this.mailService = mailService;
+        this.invitationService = invitationService;
     }
 
     @Override
@@ -248,7 +251,12 @@ public class RequestsServiceImpl implements RequestsService {
         if (existing.getStatus() == ParticipationStatus.INVITED && existing.getUser().getuId().equals(loggedUser)) {
             Participation invitationAnswer = requestsDao.handleParticipation(sessionId, userId, status)
                     .orElseThrow(() -> new SessionRequestNotExistsException("Session request does not exist"));
-
+            invitationService.sendInvitationEmailToExistingUser
+                    (existing.getUser().getMail(), owner.getMail(), existing.getSession().getGroupName(),
+                            existing.getSession().getSport(), existing.getSession().getLocation(),
+                            existing.getSession().getMaxPlayers(), existing.getSession().getsId(),
+                            existing.getUser().getuId(), existing.getUser().getuLanguage());
+            return invitationAnswer;
         }
 
         if (existing.getStatus() != ParticipationStatus.PENDING) {
