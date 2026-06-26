@@ -43,6 +43,7 @@ export const API_ACCEPT = {
   eventAddParticipant: "application/vnd.sportrack.addparticipant.v1+json",
   userList: "application/vnd.sportrack.user.v1+json",
   userDetail: "application/vnd.sportrack.userdetails.v1+json",
+  userRegister: "application/vnd.sportrack.userregister.v1+json",
   userForgotPassword: "application/vnd.sportrack.userforgotpassword.v1+json",
   userPasswordChange: "application/vnd.sportrack.userpasswordchange.v1+json",
   friendRequestCreate: "application/vnd.sportrack.friendsendrequest.v1+json",

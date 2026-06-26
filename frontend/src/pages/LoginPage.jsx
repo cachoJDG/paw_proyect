@@ -98,6 +98,10 @@ function LoginPage() {
           <Link className="auth-inline-link" to={APP_ROUTES.resetPassword}>
             {t("login.resetPassword")}
           </Link>
+          <span className="auth-footer-separator" aria-hidden="true"></span>
+          <Link className="auth-inline-link" to={APP_ROUTES.register}>
+            {t("login.register")}
+          </Link>
         </div>
       </div>
     </section>
