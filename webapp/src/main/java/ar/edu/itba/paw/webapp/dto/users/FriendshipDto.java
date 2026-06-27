@@ -4,8 +4,12 @@ package ar.edu.itba.paw.webapp.dto.users;
 
 import ar.edu.itba.paw.models.friends.Friendship;
 import ar.edu.itba.paw.models.friends.FriendshipStatus;
+import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 
 import javax.ws.rs.core.UriInfo;
+import java.net.URI;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
 
@@ -15,6 +19,8 @@ public class FriendshipDto {
     private long id;
     private FriendshipStatus status;
 
+    private Map<String, URI> links = new HashMap<>();
+
     public FriendshipDto(){
 
     }
@@ -23,12 +29,15 @@ public class FriendshipDto {
         return friendship -> fromFriendship(friendship,uriInfo);
     }
 
-    private static FriendshipDto fromFriendship(Friendship friendship, UriInfo uriInfo) {
+    public static FriendshipDto fromFriendship(Friendship friendship, UriInfo uriInfo) {
         FriendshipDto friendshipDto = new FriendshipDto();
         friendshipDto.id = friendship.getId();
         friendshipDto.receiverId = friendship.getFriend().getuId();
         friendshipDto.senderId = friendship.getUser().getuId();
         friendshipDto.status = friendship.getStatus();
+        friendshipDto.getLinks().put("self", UserUriUtils.getFriendRequestsUri(uriInfo, friendship.getId()));
+        friendshipDto.getLinks().put("sender", UserUriUtils.getUserUri(uriInfo, friendship.getUser().getuId()));
+        friendshipDto.getLinks().put("receiver", UserUriUtils.getUserUri(uriInfo, friendship.getFriend().getuId()));
 
         return friendshipDto;
     }
@@ -63,5 +72,13 @@ public class FriendshipDto {
 
     public void setStatus(FriendshipStatus status) {
         this.status = status;
+    }
+
+    public Map<String, URI> getLinks() {
+        return links;
+    }
+
+    public void setLinks(Map<String, URI> links) {
+        this.links = links;
     }
 }

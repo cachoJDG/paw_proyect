@@ -1,13 +1,18 @@
+// Controlled filters form for the sessions list.
 import { useEffect, useState } from "react";
-
-const SPORT_OPTIONS = [
-  { value: "", label: "Todos los deportes" },
-  { value: "FOOTBALL", label: "Football" },
-  { value: "TENNIS", label: "Tennis" },
-];
+import { useTranslation } from "react-i18next";
+import { SPORTS } from "../constants/domain";
+import { SESSION_PAGE_SIZE_OPTIONS } from "../data/sessionSearch";
 
 function SessionsFilters({ initialValues, onApply, onReset, isLoading }) {
+  const { t } = useTranslation();
   const [formValues, setFormValues] = useState(initialValues);
+
+  const sportOptions = [
+    { value: "", label: t("sessions.filters.sport.all") },
+    { value: SPORTS.football, label: t(`sports.${SPORTS.football}`) },
+    { value: SPORTS.tennis, label: t(`sports.${SPORTS.tennis}`) },
+  ];
 
   useEffect(() => {
     setFormValues(initialValues);
@@ -17,7 +22,7 @@ function SessionsFilters({ initialValues, onApply, onReset, isLoading }) {
     const { name, value, type, checked } = event.target;
     setFormValues((current) => ({
       ...current,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: type === "checkbox" ? checked : name === "pageSize" ? Number(value) : value,
     }));
   }
 
@@ -29,31 +34,51 @@ function SessionsFilters({ initialValues, onApply, onReset, isLoading }) {
   return (
     <form className="filters-form" onSubmit={handleSubmit}>
       <label className="field">
-        <span className="field__label">Nombre del grupo</span>
+        <span className="field__label">{t("sessions.filters.groupName.label")}</span>
         <input
           type="text"
           name="groupName"
           value={formValues.groupName}
           onChange={handleChange}
-          placeholder="Ej. Los pibes del martes"
+          placeholder={t("sessions.filters.groupName.placeholder")}
         />
       </label>
 
       <label className="field">
-        <span className="field__label">Ubicacion</span>
+        <span className="field__label">{t("sessions.filters.location.label")}</span>
         <input
           type="text"
           name="location"
           value={formValues.location}
           onChange={handleChange}
-          placeholder="Ej. Palermo"
+          placeholder={t("sessions.filters.location.placeholder")}
         />
       </label>
 
       <label className="field">
-        <span className="field__label">Deporte</span>
+        <span className="field__label">{t("sessions.filters.startDate.label")}</span>
+        <input
+          type="date"
+          name="startDate"
+          value={formValues.startDate}
+          onChange={handleChange}
+        />
+      </label>
+
+      <label className="field">
+        <span className="field__label">{t("sessions.filters.endDate.label")}</span>
+        <input
+          type="date"
+          name="endDate"
+          value={formValues.endDate}
+          onChange={handleChange}
+        />
+      </label>
+
+      <label className="field">
+        <span className="field__label">{t("sessions.filters.sport.label")}</span>
         <select name="sport" value={formValues.sport} onChange={handleChange} className="select-input">
-          {SPORT_OPTIONS.map((option) => (
+          {sportOptions.map((option) => (
             <option key={option.value || "all"} value={option.value}>
               {option.label}
             </option>
@@ -68,15 +93,37 @@ function SessionsFilters({ initialValues, onApply, onReset, isLoading }) {
           checked={formValues.isPrivate}
           onChange={handleChange}
         />
-        <span>Solo sesiones privadas</span>
+        <span>{t("sessions.filters.privateOnly")}</span>
+      </label>
+
+      <label className="field">
+        <span className="field__label">{t("sessions.filters.friendsOf.label")}</span>
+        <input
+          type="text"
+          name="friendsOf"
+          value={formValues.friendsOf}
+          onChange={handleChange}
+          placeholder={t("sessions.filters.userId.placeholder")}
+        />
+      </label>
+
+      <label className="field">
+        <span className="field__label">{t("sessions.filters.pageSize.label")}</span>
+        <select name="pageSize" value={String(formValues.pageSize)} onChange={handleChange} className="select-input">
+          {SESSION_PAGE_SIZE_OPTIONS.map((pageSizeOption) => (
+            <option key={pageSizeOption} value={pageSizeOption}>
+              {t("sessions.filters.pageSize.option", { count: pageSizeOption })}
+            </option>
+          ))}
+        </select>
       </label>
 
       <div className="actions filters-form__actions">
         <button className="button-primary" type="submit" disabled={isLoading}>
-          {isLoading ? "Aplicando..." : "Aplicar filtros"}
+          {isLoading ? t("sessions.filters.applying") : t("sessions.filters.apply")}
         </button>
         <button className="button-secondary" type="button" onClick={onReset} disabled={isLoading}>
-          Limpiar
+          {t("sessions.filters.reset")}
         </button>
       </div>
     </form>

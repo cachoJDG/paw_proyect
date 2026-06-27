@@ -541,7 +541,7 @@ public class EventsDaoJpa implements EventsDao {
             events = eventsQ.getResultList();
         }
 
-        return new PaginatedResult<>(events,totalPages,pageSize,page,currentPage);
+        return new PaginatedResult<>(events,totalCount,totalPages,pageSize,currentPage);
 
     }
 }

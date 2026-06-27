@@ -1,0 +1,419 @@
+// Session detail page with summary and participants.
+import { useCallback, useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { PARTICIPATION_STATUS } from "../constants/domain";
+import { getStoredUserEmail, getStoredUserId } from "../data/authStorage";
+import { clearJoinState, getStoredJoinState, saveJoinState } from "../data/sessionJoinState";
+import PendingParticipantsList from "../components/PendingParticipantsList";
+import ParticipantsList from "../components/ParticipantsList";
+import UpdateSessionPanel from "../components/UpdateSessionPanel";
+import { APP_ROUTES } from "../constants/routes";
+import { useHandleSessionParticipationMutation } from "../hooks/useHandleSessionParticipationMutation";
+import { useJoinSessionMutation } from "../hooks/useJoinSessionMutation";
+import { useDeleteSessionMutation } from "../hooks/useDeleteSessionMutation";
+import { useRemoveSessionParticipantMutation } from "../hooks/useRemoveSessionParticipantMutation";
+import { useAuth } from "../hooks/useAuth";
+import { useSessionDetailQuery } from "../hooks/useSessionDetailQuery";
+import { useSessionParticipantsQuery } from "../hooks/useSessionParticipantsQuery";
+import { useUpdateSessionMutation } from "../hooks/useUpdateSessionMutation";
+
+function formatPrivacy(isPrivate, t) {
+  return isPrivate ? t("session.visibility.private") : t("session.visibility.public");
+}
+
+function buildCreatorLabel(creator) {
+  if (!creator) return null;
+
+  try {
+    const pathname = new URL(creator).pathname;
+    const parts = pathname.split("/").filter(Boolean);
+    return parts.at(-1) ?? creator;
+  } catch {
+    return creator;
+  }
+}
+
+function extractCreatorId(creator) {
+  if (!creator) return null;
+
+  try {
+    const pathname = new URL(creator).pathname;
+    const parts = pathname.split("/").filter(Boolean);
+    return parts.at(-1) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function getJoinButtonLabel(isPrivate, t) {
+  return isPrivate ? t("sessionJoin.requestAction") : t("sessionJoin.joinAction");
+}
+
+function resolveJoinState({ sessionId, item, participantsState }) {
+  const currentUserEmail = getStoredUserEmail();
+  const storedJoinState = getStoredJoinState(sessionId);
+
+  if (currentUserEmail && ["success", "empty"].includes(participantsState.status)) {
+    const isAcceptedParticipant = participantsState.status === "success"
+      ? participantsState.items.some((participant) => participant.email === currentUserEmail)
+      : false;
+
+    if (isAcceptedParticipant) return PARTICIPATION_STATUS.accepted;
+  }
+
+  if (storedJoinState === PARTICIPATION_STATUS.pending) {
+    return PARTICIPATION_STATUS.pending;
+  }
+
+  if (
+    storedJoinState === PARTICIPATION_STATUS.accepted
+    && !["success", "empty"].includes(participantsState.status)
+  ) {
+    return PARTICIPATION_STATUS.accepted;
+  }
+
+  if (item.currentPlayers >= item.maxPlayers) {
+    return null;
+  }
+
+  return null;
+}
+
+function SessionDetailPage() {
+  const { t } = useTranslation();
+  const { sessionId } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { logout } = useAuth();
+  const handleParticipationMutation = useHandleSessionParticipationMutation();
+  const joinSessionMutation = useJoinSessionMutation();
+  const deleteSessionMutation = useDeleteSessionMutation();
+  const removeParticipantMutation = useRemoveSessionParticipantMutation();
+  const updateSessionMutation = useUpdateSessionMutation();
+  const currentUserId = getStoredUserId();
+
+  const backTo = location.state?.from ?? APP_ROUTES.sessions;
+  const currentPath = location.pathname + location.search;
+
+  const handleUnauthorized = useCallback(() => {
+    logout();
+    navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.sessionDetail(sessionId) } });
+  }, [logout, navigate, sessionId]);
+
+  const { status, item, error } = useSessionDetailQuery({
+    sessionId,
+    onUnauthorized: handleUnauthorized,
+  });
+  const isSessionOwner = status === "success" && item
+    ? extractCreatorId(item.creator) === currentUserId
+    : false;
+  const participantsState = useSessionParticipantsQuery({
+    sessionId,
+    onUnauthorized: handleUnauthorized,
+  });
+  const pendingParticipantsState = useSessionParticipantsQuery({
+    sessionId,
+    status: PARTICIPATION_STATUS.pending,
+    enabled: isSessionOwner,
+    onUnauthorized: handleUnauthorized,
+    requestErrorKey: "errors.sessionRequests.requestFailed",
+    networkErrorKey: "errors.sessionRequests.network",
+  });
+  const joinFeedback = status === "success" && item
+    ? resolveJoinState({ sessionId, item, participantsState })
+    : null;
+
+  useEffect(() => {
+    if (status === "forbidden") {
+      navigate(APP_ROUTES.sessions, {
+        replace: true,
+        state: { accessDenied: true },
+      });
+    }
+  }, [navigate, status]);
+
+  async function handleUpdateSession(payload) {
+    try {
+      await updateSessionMutation.mutateAsync({ sessionId, payload });
+    } catch (updateError) {
+      if (updateError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+      }
+
+      throw updateError;
+    }
+  }
+
+  async function handleDeleteSession() {
+    if (!window.confirm(t("sessionDelete.confirm"))) {
+      return;
+    }
+
+    try {
+      await deleteSessionMutation.mutateAsync(sessionId);
+      navigate(APP_ROUTES.sessions, { replace: true });
+    } catch (deleteError) {
+      if (deleteError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+
+      alert(t(deleteError?.key ?? "errors.sessionDelete.network", deleteError?.values));
+    }
+  }
+
+  async function handleJoinSession() {
+    try {
+      const participation = await joinSessionMutation.mutateAsync(sessionId);
+      if (participation?.joinType) {
+        saveJoinState(sessionId, participation.joinType);
+      }
+    } catch (joinError) {
+      if (joinError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+
+      if (joinError?.key === "errors.sessionJoin.conflict") {
+        saveJoinState(
+          sessionId,
+          item?.private ? PARTICIPATION_STATUS.pending : PARTICIPATION_STATUS.accepted,
+        );
+        return;
+      }
+
+      alert(t(joinError?.key ?? "errors.sessionJoin.network", joinError?.values));
+    }
+  }
+
+  async function handleResolveParticipation(userId, nextStatus) {
+    try {
+      await handleParticipationMutation.mutateAsync({
+        sessionId,
+        userId,
+        status: nextStatus,
+      });
+    } catch (requestError) {
+      if (requestError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+
+      alert(t(requestError?.key ?? "errors.sessionRequests.network", requestError?.values));
+    }
+  }
+
+  async function handleRemoveParticipation(userId) {
+    try {
+      await removeParticipantMutation.mutateAsync({ sessionId, userId });
+
+      if (userId === currentUserId) {
+        clearJoinState(sessionId);
+      }
+    } catch (removeError) {
+      if (removeError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+
+      alert(t(removeError?.key ?? "errors.sessionParticipantRemove.network", removeError?.values));
+    }
+  }
+
+  return (
+    <section className="page">
+      <div className="page__hero">
+        <div>
+          <div className="page__eyebrow">
+              <Link className="back-link" to={backTo}>
+              {t("session.detail.back")}
+            </Link>
+          </div>
+          <h1 className="page__title">{t("session.detail.title")}</h1>
+          <p className="page__description">{t("session.detail.description")}</p>
+        </div>
+      </div>
+
+      {status === "loading" ? <div className="status-panel">{t("session.detail.loading")}</div> : null}
+
+      {status === "error" ? <div className="status-panel status-panel--error">{t(error.key, error.values)}</div> : null}
+
+      {status === "not_found" ? <div className="status-panel">{t(error.key, error.values)}</div> : null}
+
+      {status === "forbidden" ? <div className="status-panel">{t(error.key, error.values)}</div> : null}
+
+      {status === "success" && item ? (
+        <>
+          <div className="panel panel--padded detail-hero detail-hero--feature">
+            <div className="detail-hero__main">
+              <div className="inline-meta">
+                <span className="tag">#{item.id}</span>
+                <span className="tag">{item.sport ? t(`sports.${item.sport}`, { defaultValue: item.sport }) : t("session.card.noSport")}</span>
+                <span className="tag">{formatPrivacy(item.private, t)}</span>
+              </div>
+              <h2 className="detail-title">{item.groupName || t("session.card.unnamed")}</h2>
+              <p className="detail-description">{item.description || t("session.card.noDescription")}</p>
+            </div>
+
+            <div className="detail-actions">
+              <span className="tag">{item.currentPlayers ?? 0} / {item.maxPlayers ?? "-"}</span>
+            </div>
+          </div>
+
+          <div className="detail-grid detail-grid--feature">
+            <section className="panel panel--padded detail-section-card">
+              <h3 className="section-title">{t("session.detail.summary")}</h3>
+              <div className="detail-stats-grid">
+                <div className="stat">
+                  <span className="stat__label">{t("session.detail.location")}</span>
+                  <span className="stat__value">{item.location || t("session.card.noLocation")}</span>
+                </div>
+                <div className="stat">
+                  <span className="stat__label">{t("session.detail.players")}</span>
+                  <span className="stat__value">
+                    {item.currentPlayers ?? 0} / {item.maxPlayers ?? "-"}
+                  </span>
+                </div>
+                <div className="stat">
+                  <span className="stat__label">{t("session.detail.createdAt")}</span>
+                  <span className="stat__value">{item.dateCreated || t("session.detail.notAvailable")}</span>
+                </div>
+                <div className="stat">
+                  <span className="stat__label">{t("session.detail.creator")}</span>
+                  <span className="stat__value">{extractCreatorId(item.creator) ? (<Link className="back-link" to={APP_ROUTES.userDetail(extractCreatorId(item.creator))} state={{ from: currentPath }}>{buildCreatorLabel(item.creator)}</Link>) : (buildCreatorLabel(item.creator) || t("session.detail.notAvailable"))}</span>
+                </div>
+                <div className="stat">
+                  <span className="stat__label">{t("session.detail.events")}</span>
+                  <span className="stat__value">
+                    <Link className="back-link" to={`${APP_ROUTES.events}?sessionId=${item.id}`}>
+                      {t("session.detail.viewEvents")}
+                    </Link>
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            <section className="panel panel--padded detail-section-card">
+              <h3 className="section-title">{isSessionOwner ? t("sessionManage.title") : t("sessionAccess.title")}</h3>
+              <p className="helper-text">{isSessionOwner ? t("sessionManage.description") : t("sessionAccess.description")}</p>
+
+              <div className="detail-access-panel">
+                {!isSessionOwner ? (
+                  <>
+                    <button className="button-primary" type="button" onClick={handleJoinSession} disabled={joinSessionMutation.isPending || joinFeedback === PARTICIPATION_STATUS.accepted || joinFeedback === PARTICIPATION_STATUS.pending}>
+                      {joinSessionMutation.isPending
+                        ? t("sessionJoin.loading")
+                        : joinFeedback === PARTICIPATION_STATUS.accepted
+                          ? t("sessionJoin.joined")
+                          : joinFeedback === PARTICIPATION_STATUS.pending
+                            ? t("sessionJoin.pending")
+                            : getJoinButtonLabel(item.private, t)}
+                    </button>
+
+                    {joinFeedback === PARTICIPATION_STATUS.accepted || joinFeedback === PARTICIPATION_STATUS.pending ? (
+                      <button
+                        className="button-secondary"
+                        type="button"
+                        onClick={() => handleRemoveParticipation(currentUserId)}
+                        disabled={removeParticipantMutation.isPending || !currentUserId}
+                      >
+                        {removeParticipantMutation.isPending
+                          ? t("sessionParticipantRemove.loading")
+                          : joinFeedback === PARTICIPATION_STATUS.pending
+                            ? t("sessionParticipantRemove.cancel")
+                            : t("sessionParticipantRemove.leave")}
+                      </button>
+                    ) : null}
+
+                    {joinFeedback === PARTICIPATION_STATUS.accepted ? (
+                      <div className="status-panel">{t("sessionJoin.successAccepted")}</div>
+                    ) : null}
+
+                    {joinFeedback === PARTICIPATION_STATUS.pending ? (
+                      <div className="status-panel">{t("sessionJoin.successPending")}</div>
+                    ) : null}
+                  </>
+                ) : (
+                  <button className="button-secondary" type="button" onClick={handleDeleteSession} disabled={deleteSessionMutation.isPending}>
+                    {deleteSessionMutation.isPending ? t("sessionDelete.loading") : t("sessionDelete.action")}
+                  </button>
+                )}
+              </div>
+            </section>
+          </div>
+
+          {isSessionOwner ? (
+            <UpdateSessionPanel key={`${item.id}-${item.description}-${item.groupName}-${item.location}-${item.maxPlayers}`} session={item} onSubmit={handleUpdateSession} />
+          ) : null}
+
+          {isSessionOwner ? (
+            <section className="panel panel--padded detail-section-card">
+              <div className="toolbar toolbar--start">
+                <div>
+                  <h3 className="section-title">{t("sessionRequests.title")}</h3>
+                  <p className="helper-text">{t("sessionRequests.description")}</p>
+                </div>
+              </div>
+
+              {pendingParticipantsState.status === "loading" ? (
+                <div className="status-panel">{t("sessionRequests.loading")}</div>
+              ) : null}
+
+              {pendingParticipantsState.status === "error" ? (
+                <div className="status-panel status-panel--error">{t(pendingParticipantsState.error.key, pendingParticipantsState.error.values)}</div>
+              ) : null}
+
+              {pendingParticipantsState.status === "empty" ? (
+                <div className="status-panel">{t("sessionRequests.empty")}</div>
+              ) : null}
+
+              {pendingParticipantsState.status === "success" ? (
+                <PendingParticipantsList
+                  participants={pendingParticipantsState.items}
+                  onResolve={handleResolveParticipation}
+                  isSubmitting={handleParticipationMutation.isPending}
+                />
+              ) : null}
+            </section>
+          ) : null}
+
+          <section className="panel panel--padded detail-section-card">
+            <div className="toolbar toolbar--start">
+              <div>
+                <h3 className="section-title">{t("session.detail.participants.title")}</h3>
+                <p className="helper-text">
+                  {t("session.detail.participants.description")}
+                </p>
+              </div>
+            </div>
+
+            {participantsState.status === "loading" ? (
+              <div className="status-panel">{t("session.detail.participants.loading")}</div>
+            ) : null}
+
+            {participantsState.status === "error" ? (
+              <div className="status-panel status-panel--error">{t(participantsState.error.key, participantsState.error.values)}</div>
+            ) : null}
+
+            {participantsState.status === "empty" ? (
+              <div className="status-panel">{t("session.detail.participants.empty")}</div>
+            ) : null}
+
+            {participantsState.status === "success" ? (
+              <ParticipantsList
+                participants={participantsState.items}
+                currentUserId={currentUserId}
+                canManageParticipants={isSessionOwner}
+                isSubmitting={removeParticipantMutation.isPending}
+                onRemove={handleRemoveParticipation}
+              />
+            ) : null}
+          </section>
+        </>
+      ) : null}
+    </section>
+  );
+}
+
+export default SessionDetailPage;

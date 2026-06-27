@@ -1,0 +1,88 @@
+// Global header action to create a session without leaving the current screen.
+import { useState } from "react";
+import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import CreateSessionForm from "./CreateSessionForm";
+import { APP_ROUTES } from "../constants/routes";
+import { useAuth } from "../hooks/useAuth";
+import { useCreateSessionMutation } from "../hooks/useCreateSessionMutation";
+
+function CreateSessionQuickAction() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { isAuthenticated, logout } = useAuth();
+  const createSessionMutation = useCreateSessionMutation();
+  const [isOpen, setIsOpen] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
+
+  if (!isAuthenticated) {
+    return null;
+  }
+
+  async function handleSubmit(payload) {
+    setSubmitError(null);
+
+    try {
+      const createdSession = await createSessionMutation.mutateAsync(payload);
+      setIsOpen(false);
+      navigate(APP_ROUTES.sessionDetail(createdSession.id), {
+        replace: true,
+        state: { from: APP_ROUTES.sessions },
+      });
+    } catch (error) {
+      if (error?.key === "errors.auth.sessionExpired") {
+        logout();
+        navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.sessions } });
+        return;
+      }
+
+      setSubmitError(error?.key ? error : { key: "errors.sessionCreate.network" });
+    }
+  }
+
+  function handleClose() {
+    setSubmitError(null);
+    setIsOpen(false);
+  }
+
+  const modal = isOpen ? createPortal(
+    <div className="app-modal" role="dialog" aria-modal="true" aria-label={t("sessionCreate.title")}>
+      <div className="app-modal__backdrop" onClick={handleClose} aria-hidden="true"></div>
+
+      <div className="app-modal__card panel panel--padded create-session-panel">
+        <div className="toolbar">
+          <div>
+            <h2 className="section-title">{t("sessionCreate.title")}</h2>
+            <p className="helper-text">{t("sessionCreate.description")}</p>
+          </div>
+
+          <button className="button-secondary" type="button" onClick={handleClose}>
+            {t("sessionCreate.cancel")}
+          </button>
+        </div>
+
+        <CreateSessionForm
+          onSubmit={handleSubmit}
+          onCancel={handleClose}
+          isSubmitting={createSessionMutation.isPending}
+          submitError={submitError}
+          onChangeWhileError={() => setSubmitError(null)}
+        />
+      </div>
+    </div>,
+    document.body,
+  ) : null;
+
+  return (
+    <>
+      <button className="app-header__primary-action button-primary" type="button" onClick={() => setIsOpen(true)}>
+        {t("sessionCreate.title")}
+      </button>
+
+      {modal}
+    </>
+  );
+}
+
+export default CreateSessionQuickAction;

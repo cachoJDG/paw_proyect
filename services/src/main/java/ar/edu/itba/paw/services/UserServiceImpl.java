@@ -6,6 +6,7 @@ import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidEmailException;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidRequestId;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.UserExistsException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.UserNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.UserIsNotGuestException;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.profile.ProfileStats;
@@ -46,7 +47,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void createUser(String username, String password, String firstName, String lastName) {
+    public User createUser(String username, String password, String firstName, String lastName) {
         // Paso a minuscula el username (mail en el register)
         username = Optional.ofNullable(username)
                 .map(String::toLowerCase)
@@ -74,6 +75,8 @@ public class UserServiceImpl implements UserService {
         UUID requestIdUUID = requestId.get().getRequestId();
 
         sendVerificationEmail(username, requestIdUUID, locale);
+
+        return u.get();
     }
 
     //TODO proper params
@@ -229,8 +232,11 @@ public class UserServiceImpl implements UserService {
 
         Optional<User> u = userDao.findById(userId);
 
-        if (u.isPresent() && !u.get().isGuest()) {
-            throw new IllegalStateException("User is not guest");
+        if (u.isEmpty()) {
+            throw new UserNotFoundException(userId.toString());
+        }
+        if (!u.get().isGuest()) {
+            throw new UserIsNotGuestException(userId);
         }
         String hashed = passwordEncoder.encode(rawPassword);
 
@@ -351,7 +357,7 @@ public class UserServiceImpl implements UserService {
     public User createInvitedUser(String email) {
         // 1) si el mail ya existe, no creamos
         if (userDao.findByEmail(email).isPresent()) {
-            throw new UserExistsException("USER ALREADY EXISTS" + email);
+            throw new UserExistsException(email);
         }
         // 2) delegamos al DAO, que inserta con contraseña vacía e is_guest = true
         Optional<User> invited = userDao.createInvitedUser(email);

@@ -1,0 +1,91 @@
+// Loads the session detail state with React Query.
+import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  buildAppError,
+  buildNetworkError,
+  buildRequestError,
+  buildUnauthorizedError,
+  isForbiddenStatus,
+  isNotFoundStatus,
+  isUnauthorizedStatus,
+} from "../data/apiErrors";
+import { fetchSessionDetail } from "../data/sessionsApi";
+
+const initialState = {
+  status: "idle",
+  item: null,
+  error: null,
+};
+
+export function useSessionDetailQuery({ sessionId, onUnauthorized }) {
+  const query = useQuery({
+    queryKey: ["session-detail", sessionId],
+    queryFn: ({ signal }) => fetchSessionDetail({ sessionId, signal }),
+  });
+
+  const responseStatus = query.data?.status;
+
+  useEffect(() => {
+    if (isUnauthorizedStatus(responseStatus)) {
+      onUnauthorized?.();
+    }
+  }, [onUnauthorized, responseStatus]);
+
+  if (query.isPending) {
+    return {
+      ...initialState,
+      status: "loading",
+    };
+  }
+
+  if (query.isError) {
+    return {
+      ...initialState,
+      status: "error",
+      error: buildNetworkError("errors.sessionDetail.network"),
+    };
+  }
+
+  if (!query.data) {
+    return initialState;
+  }
+
+  if (isUnauthorizedStatus(responseStatus)) {
+    return {
+      ...initialState,
+      status: "unauthorized",
+      error: buildUnauthorizedError(),
+    };
+  }
+
+  if (isForbiddenStatus(responseStatus)) {
+    return {
+      ...initialState,
+      status: "forbidden",
+      error: buildAppError("errors.sessionDetail.forbidden"),
+    };
+  }
+
+  if (isNotFoundStatus(responseStatus)) {
+    return {
+      ...initialState,
+      status: "not_found",
+      error: buildRequestError("errors.sessionDetail.notFound"),
+    };
+  }
+
+  if (responseStatus !== 200 || !query.data.item) {
+    return {
+      ...initialState,
+      status: "error",
+      error: buildRequestError("errors.sessionDetail.requestFailed", responseStatus),
+    };
+  }
+
+  return {
+    status: "success",
+    item: query.data.item,
+    error: null,
+  };
+}

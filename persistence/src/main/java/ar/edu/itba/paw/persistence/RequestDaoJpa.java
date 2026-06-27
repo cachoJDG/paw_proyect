@@ -11,6 +11,8 @@ import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.persistence.query.FriendshipQueryParts;
 import ar.edu.itba.paw.persistence.query.QueryParts;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
@@ -272,10 +274,21 @@ public class RequestDaoJpa implements RequestsDao {
         User receiver = em.find(User.class, receiverId);
         User sender = em.find(User.class, senderId);
         if (!existsFriendship(senderId, receiverId)) {
-            Friendship newFriendshipOne = em.find(Friendship.class, new FriendshipId(sender, receiver));
-            newFriendshipOne.setStatus(FriendshipStatus.ACCEPTED);
             Friendship newFriendshipTwo = new Friendship(receiver,sender, FriendshipStatus.ACCEPTED);
-            em.persist(newFriendshipOne);
+
+            TypedQuery<Friendship> query = em.createQuery(
+                    "SELECT fr FROM Friendship fr WHERE fr.friend.id = :receiverId and " +
+                            " fr.user.id = :senderId and fr.status = :status ",
+                    Friendship.class
+            );
+            query.setParameter("receiverId", receiverId);
+            query.setParameter("senderId", senderId);
+            query.setParameter("status", FriendshipStatus.PENDING);
+            Friendship friendshipOne = query.getSingleResult();
+            friendshipOne.setStatus(FriendshipStatus.ACCEPTED);
+
+
+            em.persist(friendshipOne);
             em.persist(newFriendshipTwo);
             em.persist(sender);
             em.persist(receiver);
@@ -370,14 +383,14 @@ public class RequestDaoJpa implements RequestsDao {
 
     @Override
     public boolean existsFriendRequest(UUID senderId, UUID receiverId) {
-        User sender = em.find(User.class, senderId);
-        User receiver = em.find(User.class, receiverId);
-        Friendship f1 = em.find(Friendship.class, new FriendshipId(sender, receiver));
-        Friendship f2 = em.find(Friendship.class, new FriendshipId(receiver,sender));
-
-        return (f1 != null && f1.getStatus() == FriendshipStatus.PENDING)
-                ||
-                (f2 != null && f2.getStatus() == FriendshipStatus.PENDING);
+        Query query = em.createNativeQuery(
+                "SELECT COUNT(*) FROM friendships WHERE user_id = :userId" +
+                        " AND friend_id = :friendId AND status = :pendingStatus"
+        );
+        query.setParameter("userId", senderId);
+        query.setParameter("friendId", receiverId);
+        query.setParameter("pendingStatus", FriendshipStatus.PENDING.name());
+        return ((Number) query.getSingleResult()).intValue() > 0;
     }
 
     @Override
@@ -388,7 +401,7 @@ public class RequestDaoJpa implements RequestsDao {
         );
         query.setParameter("userId", senderId);
         query.setParameter("friendId", receiverId);
-        query.setParameter("acceptedStatus", FriendshipStatus.ACCEPTED);
+        query.setParameter("acceptedStatus", FriendshipStatus.ACCEPTED.name());
 
         return ((Number) query.getSingleResult()).intValue() > 0;
     }

@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.persistence.query;
 
 import javax.persistence.Query;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -12,17 +14,17 @@ public class EventQueryParts implements QueryParts {
 
     @Override
     public String getJoins() {
-        return "";
+        return joins;
     }
 
     @Override
     public String getWhere() {
-        return "";
+        return where;
     }
 
     @Override
     public List<Object> getParameters() {
-        return List.of();
+        return parameters;
     }
 
     public EventQueryParts(UUID eventId, Long sessionId, UUID joinedBy, String startDate, String endDate){
@@ -32,7 +34,7 @@ public class EventQueryParts implements QueryParts {
 
         //select * from event_sport es
         if(joinedBy != null){
-            joins.append(" join event_futbol_stats efs on es.ev_id = efs.ev_id join event_tennis_stats ets on es.ev_id = ets.ev_id ");
+            joins.append(" left join event_futbol_stats efs on es.ev_id = efs.ev_id left join event_tennis_stats ets on es.ev_id = ets.ev_id ");
             where.append(" AND (efs.u_id = ? or ets.u_id = ?) ");
             params.add(joinedBy);
             params.add(joinedBy);
@@ -46,13 +48,13 @@ public class EventQueryParts implements QueryParts {
             where.append(" AND es.s_id = ? ");
             params.add(sessionId);
         }
-        if(startDate != null){
+        if (startDate != null) {
             where.append(" AND es.scheduled_at >= ? ");
-            params.add(startDate);
+            params.add(LocalDate.parse(startDate).atStartOfDay());
         }
-        if(endDate != null){
+        if (endDate != null) {
             where.append(" AND es.scheduled_at <= ? ");
-            params.add(endDate);
+            params.add(LocalDate.parse(endDate).atTime(LocalTime.MAX));
         }
         this.joins = joins.toString();
         this.where = where.toString();

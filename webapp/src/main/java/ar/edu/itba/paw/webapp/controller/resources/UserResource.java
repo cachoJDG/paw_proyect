@@ -4,7 +4,6 @@ package ar.edu.itba.paw.webapp.controller.resources;
 import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.friends.Friendship;
@@ -12,14 +11,14 @@ import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.dto.users.FriendshipDto;
 import ar.edu.itba.paw.webapp.dto.users.UserDetailsDto;
 import ar.edu.itba.paw.webapp.dto.users.UserDto;
-import ar.edu.itba.paw.webapp.form.rest.UploadImageForm;
 import ar.edu.itba.paw.webapp.form.rest.user.*;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import ar.edu.itba.paw.webapp.utils.MIMETypes;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
-import ar.edu.itba.paw.webapp.utils.UriUtils.ImageUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 import ar.edu.itba.paw.webapp.utils.Utils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
@@ -36,6 +35,7 @@ import java.util.UUID;
 @Component
 public class UserResource {
 
+    private static final Logger log = LoggerFactory.getLogger(UserResource.class);
     private final UserService userService;
     private final RequestsService requestsService;
     private final ImageService imageService;
@@ -121,6 +121,37 @@ public class UserResource {
     }
 
     @POST
+    @Consumes(MIMETypes.USER_REGISTER_TYPE)
+    @Produces(MIMETypes.USER_TYPE)
+    public Response registerUser(@Valid @NotNull(message = "{null.body}") RegisterUserForm form) {
+        final User user = userService.createUser(
+                form.getEmail(),
+                form.getPassword(),
+                form.getFirstName(),
+                form.getLastName()
+        );
+        return Response.created(UserUriUtils.getUserUri(uriInfo, user.getuId())).build();
+    }
+
+    @POST
+    @Consumes(MIMETypes.USER_GUEST_TYPE)
+    @Produces(MIMETypes.USER_TYPE)
+    public Response createGuest(@Valid @NotNull(message = "{null.body}") CreateGuestForm form) {
+        final User user = userService.createInvitedUser(form.getEmail());
+        return Response.created(UserUriUtils.getUserUri(uriInfo, user.getuId())).build();
+    }
+
+    @PATCH
+    @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}")
+    @Consumes(MIMETypes.USER_GUEST_REGISTER_TYPE)
+    @Produces(MIMETypes.USER_TYPE)
+    public Response registerGuest(@PathParam("id") UUID id,
+                                  @Valid @NotNull(message = "{null.body}") RegisterGuestForm form) {
+        userService.registerGuest(id, form.getPassword(), form.getSessionId());
+        return Response.noContent().build();
+    }
+
+    @POST
     @Consumes(MIMETypes.USER_FORGOT_PASSWORD_TYPE)
     public Response forgotPassword(@Valid ForgotPasswordForm form) {
         userService.createTokenPasswordChange(form.getEmail());
@@ -140,6 +171,7 @@ public class UserResource {
     @POST
     @Path("/friend-requests")
     @Consumes(MIMETypes.FRIENDS_SEND_REQUEST_TYPE)
+    @Produces(MIMETypes.FRIENDS_REQUEST_TYPE)
     public Response sendFriendRequest(@Valid @NotNull FriendRequestForm form){
         final PawAuthUser loggedUser = Utils.getLoggedUser();
         if(!loggedUser.getU_id().equals(form.getSenderId())){
@@ -148,9 +180,17 @@ public class UserResource {
         //TODO ojo que esto esta hecho para que reciba el email del receptor
         //habria que ver que es mas comodo si el mail o el uuid
 
+
         Friendship f = requestsService.sendFriendRequest(loggedUser.getU_id(),form.getRecipientEmail());
-        return Response.created(UserUriUtils.getFriendRequestsUri(uriInfo,f.getId()))
-                .entity(f)
+        FriendshipDto dto = FriendshipDto.fromFriendship(f,uriInfo);
+
+
+
+
+        //TODO if by business logic, a friendShip request got accepted instead of creating a new request
+        // what should the response be? in that case an existing resource got updated
+        return Response.created(UserUriUtils.getFriendRequestsUri(uriInfo,dto.getId()))
+                .entity(dto)
                 .build();
     }
 
@@ -180,6 +220,13 @@ public class UserResource {
     @PreAuthorize("@accessHelper.canAccessFriendship(#filterForm.sentBy,#filterForm.sentTo,#filterForm.sentByMail,#filterForm.sentToMail)")
     @Produces(MIMETypes.FRIENDS_REQUEST_TYPE)
     public Response getFriendships(@Valid @BeanParam FriendRequestFilterForm filterForm){
+
+        if(filterForm.getSentBy() == null && filterForm.getSentByMail() == null &&
+                filterForm.getSentTo() == null && filterForm.getSentToMail() == null){
+            //TODO error message explaining and proper response
+            return Response.status(Response.Status.BAD_REQUEST).build();
+        }
+
         PaginatedResult<Friendship> friends = requestsService.getFriendships(
                 filterForm.getStatus(),
                 filterForm.getId(),

@@ -1,17 +1,21 @@
+// Login screen for the initial Basic Auth handshake.
 import { useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { APP_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
 
 function LoginPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated, login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const redirectTo = location.state?.from ?? "/sessions";
+  const redirectTo = location.state?.from ?? APP_ROUTES.sessions;
 
   if (isAuthenticated) {
     return <Navigate to={redirectTo} replace />;
@@ -21,7 +25,7 @@ function LoginPage() {
     event.preventDefault();
 
     if (!email.trim()) {
-      setError("Ingresa un email para autenticar contra la API.");
+      setError({ key: "errors.auth.emailRequired" });
       return;
     }
 
@@ -31,61 +35,70 @@ function LoginPage() {
     try {
       const result = await login(email.trim(), password);
       if (!result.ok) {
-        setError(result.message);
+        setError(result.error);
         return;
       }
 
       navigate(redirectTo, { replace: true });
     } catch {
-      setError("No se pudo conectar con el backend.");
+      setError({ key: "errors.auth.network" });
     } finally {
       setIsSubmitting(false);
     }
   }
 
   return (
-    <section className="auth-page">
-      <div className="panel panel--padded auth-card">
+    <section className="auth-page auth-page--sport">
+      <div className="panel panel--padded auth-card auth-card--featured">
         <div className="auth-card__header">
-          <p className="helper-text">Acceso inicial</p>
-          <h1 className="auth-card__title">Conectar la SPA con la nueva API</h1>
+          <p className="auth-card__eyebrow">{t("login.eyebrow")}</p>
+          <h1 className="auth-card__title">{t("login.title")}</h1>
           <p className="muted">
-            El front usa Basic Auth una sola vez para obtener tokens y dejar lista la sesion
-            del navegador.
+            {t("login.description")}
           </p>
         </div>
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <label className="field">
-            <span className="field__label">Email</span>
+            <span className="field__label">{t("login.email.label")}</span>
             <input
               type="email"
               autoComplete="username"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="example@example.com"
+              placeholder={t("login.email.placeholder")}
             />
           </label>
 
           <label className="field">
-            <span className="field__label">Password</span>
+            <span className="field__label">{t("login.password.label")}</span>
             <input
               type="password"
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="********"
+              placeholder={t("login.password.placeholder")}
             />
           </label>
 
-          <div className="actions">
+          <div className="actions auth-form__actions">
             <button className="button-primary" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Conectando..." : "Ingresar"}
+              {isSubmitting ? t("login.submitting") : t("login.submit")}
             </button>
           </div>
         </form>
 
-        {error ? <div className="status-panel status-panel--error">{error}</div> : null}
+        {error ? <div className="status-panel status-panel--error">{t(error.key, error.values)}</div> : null}
+
+        <div className="auth-card__footer-links">
+          <Link className="auth-inline-link" to={APP_ROUTES.forgotPassword}>
+            {t("login.forgotPassword")}
+          </Link>
+          <span className="auth-footer-separator" aria-hidden="true"></span>
+          <Link className="auth-inline-link" to={APP_ROUTES.resetPassword}>
+            {t("login.resetPassword")}
+          </Link>
+        </div>
       </div>
     </section>
   );
