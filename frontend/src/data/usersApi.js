@@ -94,6 +94,23 @@ export async function updateUserDetail({ userId, payload }) {
   };
 }
 
+export async function registerUser({ email, password, firstName, lastName }) {
+  const response = await apiClient.request({
+    method: "post",
+    url: API_ROUTES.users,
+    data: { email, password, firstName, lastName },
+    headers: {
+      [API_HEADERS.contentType]: API_ACCEPT.userRegister,
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    location: response.headers.location ?? null,
+  };
+}
+
 export async function requestPasswordReset({ email }) {
   const response = await apiClient.request({
     method: "post",

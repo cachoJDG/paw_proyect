@@ -1,6 +1,7 @@
 // Central route map for the SPA.
 export const APP_ROUTES = {
   login: "/login",
+  register: "/register",
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password",
   resetPasswordForUser: (userId) => `/reset-password/${userId}`,
