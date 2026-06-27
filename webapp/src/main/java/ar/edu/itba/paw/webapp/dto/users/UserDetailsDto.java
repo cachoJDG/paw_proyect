@@ -56,7 +56,9 @@ public class UserDetailsDto {
         userDetailsDto.links.put("Events", EventsUriUtils.getEventsJoinedByUserUri(uriInfo, user.getuId()));
         userDetailsDto.links.put("CreatedGroups", SessionUriUtils.getSessionsByCreatorUri(uriInfo, user.getuId()));
         userDetailsDto.links.put("JoinedGroups", SessionUriUtils.getSessionsJoinedByUserUri(uriInfo, user.getuId()));
-        userDetailsDto.links.put("Image", ImageUriUtils.getImageUri(uriInfo, user.getProfileImg().getImageId()));
+        if(user.getProfileImg() != null) {
+            userDetailsDto.links.put("Image", ImageUriUtils.getImageUri(uriInfo, user.getProfileImg().getImageId()));
+        }
         userDetailsDto.links.put("friends", UserUriUtils.getUserFriendsUri(uriInfo, user.getuId()));
         userDetailsDto.links.put("changePassword", UserUriUtils.getChangePasswordUri(uriInfo, user.getuId()));
         //TODO stats

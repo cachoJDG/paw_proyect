@@ -242,7 +242,7 @@ public class SessionServiceImpl implements SessionService {
     }
 
     public PaginatedResult<Session> getFilteredSessionsWithPage(String location, String groupName, String startDate, String endDate,
-                                                                UUID loggedUserId, UUID joinedBy, UUID ownedBy, UUID withRequestsFrom ,boolean isPrivate, UUID friendsOf, Sports sport, int page,
+                                                                UUID loggedUserId, UUID joinedBy, UUID ownedBy, UUID withRequestsFrom,UUID withInvitationsTo ,boolean isPrivate, UUID friendsOf, Sports sport, int page,
                                                                 int pageSize) {
 
         //TODO: esto estaba pensado antes para que un usuario no logueado no pueda ver a las que está unido justamente
@@ -254,14 +254,19 @@ public class SessionServiceImpl implements SessionService {
             friendsOf = null;
         }
         if(!(loggedUserId == null)) {
-            if (!loggedUserId.equals(withRequestsFrom)) {
+            if (withRequestsFrom != null && !loggedUserId.equals(withRequestsFrom)) {
                 //TODO: custom
-                throw new IllegalArgumentException("withRequestsFrom must be the same as loggedUserId");
+                throw new IllegalArgumentException("withRequestsFrom must be the same as loggedUserId (TODO custom exception)");
+            }
+        }
+        if(!(loggedUserId == null)) {
+            if (withInvitationsTo != null && !loggedUserId.equals(withInvitationsTo)) {
+                throw new IllegalArgumentException("withInvitationsTo must be the same as loggedUserId (TODO custom exception)");
             }
         }
 
         return sessionDao.getFilteredSessionsWithPage(location, groupName, startDate, endDate, loggedUserId, joinedBy,
-                ownedBy, withRequestsFrom ,isPrivate, friendsOf, sport, page, pageSize);
+                ownedBy, withRequestsFrom, withInvitationsTo ,isPrivate, friendsOf, sport, page, pageSize);
     }
 
     @Override

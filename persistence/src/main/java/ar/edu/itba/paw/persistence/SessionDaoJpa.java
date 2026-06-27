@@ -202,14 +202,14 @@ public class SessionDaoJpa implements SessionDao {
     @Override
     public PaginatedResult<Session> getFilteredSessionsWithPage(
             String location, String groupName, String startDate, String endDate,
-            UUID loggedUserId, UUID joinedBy, UUID ownedBy,UUID withRequestsFrom,
+            UUID loggedUserId, UUID joinedBy, UUID ownedBy,UUID withRequestsFrom,UUID withInvitationsTo,
             boolean isPrivate, UUID friendsOf, Sports sport,
             int page, int pageSize) {
 
         int currentPage = Math.max(page, 1);
         String sportName = sport != null ? sport.name() : null;
 
-        QueryParts queryParts = new SessionQueryParts(location, groupName, startDate, endDate, loggedUserId, joinedBy, ownedBy, withRequestsFrom,isPrivate, friendsOf, sportName);
+        QueryParts queryParts = new SessionQueryParts(location, groupName, startDate, endDate, loggedUserId, joinedBy, ownedBy, withRequestsFrom,withInvitationsTo,isPrivate, friendsOf, sportName);
 
         // ---------------------------------------------------------
         // Contar el total de resultados filtrados (sin paginar)

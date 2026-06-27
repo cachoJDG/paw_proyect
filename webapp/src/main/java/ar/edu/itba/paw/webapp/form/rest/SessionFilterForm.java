@@ -43,6 +43,9 @@ public class SessionFilterForm {
     @QueryParam("withRequestsFrom")
     private UUID withRequestsFrom;
 
+    @QueryParam("withInvitationsTo")
+    private UUID withInvitationsTo;
+
     @QueryParam("isPrivate")
     @DefaultValue("false")
     private boolean isPrivate;
@@ -101,4 +104,11 @@ public class SessionFilterForm {
 
     public UUID getWithRequestsFrom() { return withRequestsFrom; }
     public void setWithRequestsFrom(UUID withRequestsFrom) { this.withRequestsFrom = withRequestsFrom;}
+
+    public UUID getWithInvitationsTo(){
+        return withInvitationsTo;
+    }
+    public void setWithInvitationsTo(UUID withInvitationsTo){
+        this.withInvitationsTo = withInvitationsTo;
+    }
 }

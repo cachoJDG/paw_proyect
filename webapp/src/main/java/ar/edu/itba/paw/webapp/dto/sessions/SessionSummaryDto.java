@@ -42,7 +42,9 @@ public class SessionSummaryDto {
         dto.setGroupName(session.getGroupName());
         dto.setCurrentPlayers(session.getCurrentPlayers());
         dto.getLinks().put("self", SessionUriUtils.getSessionUri(uriInfo, session.getsId()));
-        dto.getLinks().put("image", ImageUriUtils.getImageUri(uriInfo, session.getImage().getImageId()));
+        if(session.getImage() != null) {
+            dto.getLinks().put("image", ImageUriUtils.getImageUri(uriInfo, session.getImage().getImageId()));
+        }
     }
 
     public static SessionSummaryDto fromSession(Session session, UriInfo uriInfo) {

@@ -91,6 +91,7 @@ public interface SessionService {
             UUID joinedBy,
             UUID ownedBy,
             UUID withRequestsFrom,
+            UUID withInvitationsTo,
             boolean isPrivate,
             UUID friendsOf,
             Sports sport,

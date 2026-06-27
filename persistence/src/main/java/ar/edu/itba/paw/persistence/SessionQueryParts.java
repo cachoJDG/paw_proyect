@@ -15,7 +15,7 @@ public class SessionQueryParts implements QueryParts {
     private final String where;
     private final List<Object> parameters;
 
-    public SessionQueryParts(String location, String groupName, String startDate, String endDate, UUID loggedUserId, UUID joinedBy, UUID ownedBy, UUID withRequestsFrom, boolean isPrivate, UUID friendsOf, String sport) {
+    public SessionQueryParts(String location, String groupName, String startDate, String endDate, UUID loggedUserId, UUID joinedBy, UUID ownedBy, UUID withRequestsFrom, UUID withInvitationsTo, boolean isPrivate, UUID friendsOf, String sport) {
         StringBuilder joins = new StringBuilder();
         StringBuilder where = new StringBuilder("WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
@@ -36,12 +36,17 @@ public class SessionQueryParts implements QueryParts {
             joins.append("JOIN users_per_session ups_req ON ss.s_id = ups_req.s_id AND ups_req.status = 'PENDING' ");
         }
 
+        if (withInvitationsTo != null) {
+            joins.append("JOIN users_per_session ups_inv ON ss.s_id = ups_inv.s_id AND ups_inv.status = 'INVITED' ");
+        }
+
         if (friendsOf != null && loggedUserId != null) {
             joins.append("JOIN users_per_session ups_friends ON ss.s_id = ups_friends.s_id AND ups_friends.status = 'ACCEPTED' ");
             joins.append("JOIN friendships f ON ups_friends.u_id = f.friend_id AND f.user_id = ? ");
             params.add(loggedUserId);
         }
 
+        // 2. CONDICIONES WHERE
         if (location != null && !location.isEmpty()) {
             where.append("AND ss.location = ? ");
             params.add(location);
@@ -85,6 +90,11 @@ public class SessionQueryParts implements QueryParts {
         if (withRequestsFrom != null) {
             where.append("AND ups_req.u_id = ? ");
             params.add(withRequestsFrom);
+        }
+
+        if (withInvitationsTo != null) {
+            where.append("AND ups_inv.u_id = ? ");
+            params.add(withInvitationsTo);
         }
 
         if (isPrivate) {
