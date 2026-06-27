@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -255,16 +256,12 @@ public class SessionServiceImpl implements SessionService {
         }
         if(!(loggedUserId == null)) {
             if (withRequestsFrom != null && !loggedUserId.equals(withRequestsFrom)) {
-                //TODO: custom
-                throw new IllegalArgumentException("withRequestsFrom must be the same as loggedUserId (TODO custom exception)");
+                throw new AccessDeniedException("Cannot filter by requests from another user");
             }
-        }
-        if(!(loggedUserId == null)) {
             if (withInvitationsTo != null && !loggedUserId.equals(withInvitationsTo)) {
-                throw new IllegalArgumentException("withInvitationsTo must be the same as loggedUserId (TODO custom exception)");
+                throw new AccessDeniedException("Cannot filter by invitations for other users");
             }
         }
-
         return sessionDao.getFilteredSessionsWithPage(location, groupName, startDate, endDate, loggedUserId, joinedBy,
                 ownedBy, withRequestsFrom, withInvitationsTo ,isPrivate, friendsOf, sport, page, pageSize);
     }
