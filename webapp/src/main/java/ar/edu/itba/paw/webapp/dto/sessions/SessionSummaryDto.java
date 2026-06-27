@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 
+import ar.edu.itba.paw.webapp.utils.UriUtils.ImageUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
 
 public class SessionSummaryDto {
@@ -41,6 +42,9 @@ public class SessionSummaryDto {
         dto.setGroupName(session.getGroupName());
         dto.setCurrentPlayers(session.getCurrentPlayers());
         dto.getLinks().put("self", SessionUriUtils.getSessionUri(uriInfo, session.getsId()));
+        if(session.getImage() != null) {
+            dto.getLinks().put("image", ImageUriUtils.getImageUri(uriInfo, session.getImage().getImageId()));
+        }
     }
 
     public static SessionSummaryDto fromSession(Session session, UriInfo uriInfo) {

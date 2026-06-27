@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.interfaces.exceptions.FriendshipNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.FriendshipNotFoundException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.friends.Friendship;
 import ar.edu.itba.paw.models.friends.FriendshipId;
@@ -161,6 +161,30 @@ public class RequestDaoJpa implements RequestsDao {
 //        SessionInvitation invitation = new SessionInvitation(s,u);
 //        em.persist(invitation);
         return true;
+    }
+
+    @Override
+    public Optional<Participation> sendInvitationToSession(long sessionId, UUID userId) {
+        Session session = em.find(Session.class, sessionId);
+        User user = em.find(User.class, userId);
+        if (session == null || user == null){
+            return Optional.empty();
+        }
+        Participation participation = findParticipation(sessionId, userId).orElse(null);
+        if (participation != null) {
+            participation.setStatus(ParticipationStatus.INVITED);
+            em.persist(participation);
+            return Optional.of(participation);
+        }
+        else {
+            participation = new Participation(session, user, ParticipationStatus.INVITED);
+            boolean added = session.getParticipations().add(participation);
+            if (added) {
+                em.persist(participation);
+                return Optional.of(participation);
+            }
+            return Optional.empty();
+        }
     }
 
     @Override

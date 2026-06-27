@@ -21,84 +21,126 @@ public class ImageDaoJpa implements ImageDao {
     @PersistenceContext
     private EntityManager em;
 
-    private Image toImageEntity(MultipartFile file) {
-        try {
-            Image img = new Image(); // todo preguntar si esta bien q el contructor sea publico para todo
-            img.setContent(file.getBytes());
-            img.setUploadedAt(LocalDateTime.now());
-            return img;
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to read image bytes", e);
-        }
+    private Image toImageEntity( byte[] image, String mimeType) {
+        Image img = new Image(); // todo preguntar si esta bien q el contructor sea publico para todo
+        img.setContent(image);
+        img.setUploadedAt(LocalDateTime.now());
+        img.setImageType(mimeType);
+        return img;
     }
 
+//    @Override
+//    public boolean uploadProfileImage(UUID userId, byte[] image, String mimeType) {
+//
+//        User user = em.find(User.class, userId);
+//        if (user == null) return false;
+//
+//        Image img = toImageEntity(image, mimeType);
+//        em.persist(img);
+//        user.setProfileImg(img);
+//        return true;
+//    }
+
+//    @Override
+//    public Optional<byte[]> getProfileImage(UUID userId) {
+//        User user = em.find(User.class, userId);
+//        if (user == null || user.getProfileImg() == null) {
+//            return Optional.empty();
+//        }
+//        Image img = user.getProfileImg();
+//        return img != null
+//                ? Optional.of(img.getContent())
+//                : Optional.empty();
+//    }
+
+//    @Override
+//    public Optional<Image> uploadSessionImage(long sessionId,  byte[] image, String mimeType) {
+//
+//        Session session = em.find(Session.class, sessionId);
+//
+//        Image img = toImageEntity(image, mimeType);
+//        em.persist(img);
+//
+//        session.setImage(img);
+//        return Optional.of(img);
+//    }
+
     @Override
-    public boolean uploadProfileImage(UUID userId, MultipartFile file) {
-
-        User user = em.find(User.class, userId);
-        if (user == null) return false;
-
-        Image img = toImageEntity(file);
+    public Optional<Image> createImage(byte[] image, String mimeType){
+        Image img = toImageEntity(image, mimeType);
         em.persist(img);
-        user.setProfileImg(img);
-        return true;
+        return Optional.of(img);
     }
 
     @Override
-    public Optional<byte[]> getProfileImage(UUID userId) {
-        User user = em.find(User.class, userId);
-        if (user == null || user.getProfileImg() == null) {
-            return Optional.empty();
-        }
-        Image img = user.getProfileImg();
+    public Optional<Image> getImageById(long imageId) {
+        Image img = em.find(Image.class, imageId);
         return img != null
-                ? Optional.of(img.getContent())
+                ? Optional.of(img)
                 : Optional.empty();
     }
 
-    @Override
-    public boolean uploadSessionImage(long sessionId, MultipartFile file) {
+//    public Optional<Image> updateSessionImage(long sessionId, byte[] image, String mimeType) {
+//
+//        Session session = em.find(Session.class, sessionId);
+//
+//        Image img = session.getImage();
+//
+//        img.setContent(image);
+//        img.setImageType(mimeType);
+//        em.merge(img);
+//
+//        return Optional.of(img);
+//    }
 
-        Session session = em.find(Session.class, sessionId);
-        if (session == null) return false;
+//    @Override
+//    public Optional<Image> getSessionImage(long sessionId) {
+//        Session session = em.find(Session.class, sessionId);
+//        if (session == null) return Optional.empty();
+//        Image img = session.getImage();
+//        if (img == null) return Optional.empty();
+//
+//        return Optional.of(img);
+//    }
 
-        Image img = toImageEntity(file);
-        em.persist(img);
+//    @Override
+//    public Optional<Image> uploadUserImage(UUID userId, byte[] image, String mimeType) {
+//        User user = em.find(User.class, userId);
+//
+//        Image img = toImageEntity(image, mimeType);
+//        em.persist(img);
+//        user.setProfileImg(img);
+//        return Optional.of(img);
+//    }
 
-        session.setImage(img);
-        return true;
-    }
+//    @Override
+//    public Optional<Image> updateUserImage(UUID userId, byte[] image, String mimeType) {
+//        User user = em.find(User.class, userId);
+//        Image img = user.getProfileImg();
+//
+//        img.setContent(image);
+//        img.setImageType(mimeType);
+//        em.merge(img);
+//
+//        return Optional.of(img);
+//    }
 
-    @Override
-    public Optional<byte[]> getSessionImage(long sessionId) {
-        Session session = em.find(Session.class, sessionId);
-        if (session == null) return Optional.empty();
-        Image img = session.getImage();
-        if (img == null) return Optional.empty();
+//    @Override
+//    public Optional<Image> getUserImage(UUID userId) {
+//        User user = em.find(User.class, userId);
+//        if (user == null || user.getProfileImg() == null) {
+//            return Optional.empty();
+//        }
+//        Image img = user.getProfileImg();
+//        return img != null
+//                ? Optional.of(img)
+//                : Optional.empty();
+//    }
 
-        return Optional.ofNullable(img.getContent());
-    }
-
-    @Override
-    public boolean uploadUserImage(UUID userId, MultipartFile file) {
-        User user = em.find(User.class, userId);
-        if (user == null) return false;
-
-        Image img = toImageEntity(file);
-        em.persist(img);
-        user.setProfileImg(img);
-        return true;
-    }
-
-    @Override
-    public Optional<byte[]> getUserImage(UUID userId) {
-        User user = em.find(User.class, userId);
-        if (user == null || user.getProfileImg() == null) {
-            return Optional.empty();
-        }
-        Image img = user.getProfileImg();
-        return img != null
-                ? Optional.of(img.getContent())
-                : Optional.empty();
+    public boolean exists(long imageId) {
+        Long count = em.createQuery("SELECT count(i) FROM Image i WHERE i.id = :id", Long.class)
+                .setParameter("id", imageId)
+                .getSingleResult();
+        return count > 0;
     }
 }

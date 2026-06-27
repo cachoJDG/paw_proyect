@@ -322,7 +322,7 @@ GROUP BY es.s_id, ets.u_id;
 
 
 
------------------------------------------- migrate to rest
+----------- MIGRACIÓN A REST (APLICAR)  -------------
 
 -- session participations
 ALTER TABLE users_per_session DROP CONSTRAINT users_per_session_pkey;
@@ -359,3 +359,17 @@ ALTER TABLE friendships
 
 ALTER TABLE friendships
     ADD CONSTRAINT friendships_user_friend_uniq UNIQUE (user_id, friend_id);
+
+-- For Image mime types - 24/06/2026 - NEW
+
+ALTER TABLE images ADD COLUMN mime_type VARCHAR(100);
+
+UPDATE images
+SET mime_type = 'image/png'
+WHERE mime_type IS NULL
+  AND substring(content from 1 for 4) = '\x89504e47'::bytea;
+
+UPDATE images
+SET mime_type = 'image/jpeg'
+WHERE mime_type IS NULL
+  AND substring(content from 1 for 3) = '\xffd8ff'::bytea;

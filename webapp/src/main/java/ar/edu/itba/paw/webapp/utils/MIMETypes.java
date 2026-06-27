@@ -18,7 +18,9 @@ public class MIMETypes {
     public static final String SESSION_DETAILS_TYPE = "application/vnd.sportrack.sessiondetails.v1+json";
     public static final String SESSION_CREATE_TYPE = "application/vnd.sportrack.sessioncreate.v1+json";
     public static final String SESSION_PARTICIPANT_TYPE = "application/vnd.sportrack.sessionparticipant.v1+json";
-    public static final String SESSION_PATCH_REQUEST_TYPE = "application/vnd.sportrack.sessionpatchrequest.v1+json";
+    public static final String SESSION_HANDLE_PARTICIPATION = "application/vnd.sportrack.sessionhandleparticipation.v1+json";
+    public static final String SESSION_INVITE_TYPE = "application/vnd.sportrack.sessioninvite.v1+json";
+    public static final String SESSION_JOIN_TYPE = "application/vnd.sportrack.sessionjoin.v1+json";
 
     public static final String EVENT_TYPE = "application/vnd.sportrack.event.v1+json";
     public static final String EVENT_DETAILS_TYPE = "application/vnd.sportrack.eventdetails.v1+json";
@@ -30,4 +32,9 @@ public class MIMETypes {
     public static final String EVENT_TEAMS_TYPE = "application/vnd.sportrack.eventteams.v1+json";
 
     public static final String SESSION_PARTICIPANT_STATUS_TYPE = "application/vnd.sportrack.sessionparticipantstatus.v1+json";
+    public static final String SESSION_SINGLE_PARTICIPANT_STATUS_TYPE = "application/vnd.sportrack.sessionsingleparticipantstatus.v1+json";
+
+    public static final String SESSION_IMAGE_TYPE = "application/vnd.sportrack.sessionimage.v1+json";
+    public static final String USER_IMAGE_TYPE = "application/vnd.sportrack.userimage.v1+json";
+
 }

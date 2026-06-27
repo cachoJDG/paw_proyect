@@ -1,9 +1,9 @@
 package ar.edu.itba.paw.persistence;
 
 
-import ar.edu.itba.paw.interfaces.exceptions.EventNotFoundException;
-import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
-import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.EventNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.SessionNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.UserNotFoundException;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;

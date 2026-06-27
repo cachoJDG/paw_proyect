@@ -22,7 +22,7 @@ public interface RequestsService {
 
    // ParticipationrejectJoin(long sessionId, UUID userId);
 
-    Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status);
+    Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status, UUID loggedUser);
 
     List<User> getRequests(long sessionId);
 
@@ -58,6 +58,8 @@ public interface RequestsService {
 
     Participation joinSession(long sessionId, UUID userID);
 
-   List<JoinSessionResult> getParticipantsWithStatus(long sessionId, String status);
+    List<JoinSessionResult> getParticipantsWithStatus(long sessionId, String status);
+
+    Participation inviteToSession(long sessionId, String email);
 
     }

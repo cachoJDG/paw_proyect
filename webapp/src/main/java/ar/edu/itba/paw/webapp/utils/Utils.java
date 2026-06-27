@@ -20,6 +20,7 @@ import java.util.*;
 
 
 public final class Utils {
+    public static final int IMAGE_MAX_SIZE = 1024 * 1024 * 5;
 
     public static PawAuthUser getLoggedUser() {
 

@@ -34,6 +34,8 @@ public interface RequestsDao {
 
     boolean createInvitation(long sessionId, UUID userId);
 
+    Optional<Participation> sendInvitationToSession(long sessionId, UUID userId);
+
     boolean acceptInvitation(long sessionId, UUID userId);
 
     boolean deleteInvitation(long sessionId, UUID userId);

@@ -19,6 +19,9 @@ public class Image {
     @Column(name = "uploaded_at")
     private LocalDateTime uploadedAt;
 
+    @Column(name = "mime_type", length = 100)
+    private String imageType;
+
     public Image(){
         // Just for Hibernate, we love you!
     }
@@ -45,6 +48,14 @@ public class Image {
 
     public void setUploadedAt(LocalDateTime uploadedAt) {
         this.uploadedAt = uploadedAt;
+    }
+
+    public String getImageType() {
+        return imageType;
+    }
+
+    public void setImageType(String imageType) {
+        this.imageType = imageType;
     }
 
     @Override

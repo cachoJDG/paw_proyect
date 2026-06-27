@@ -1,24 +1,22 @@
 package ar.edu.itba.paw.webapp.controller.resources;
 
+import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
-import ar.edu.itba.paw.models.session.JoinSessionResult;
 import ar.edu.itba.paw.models.session.Participation;
 import ar.edu.itba.paw.models.session.ParticipationStatus;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.auth.AccessHelper;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.dto.sessions.ParticipantDto;
-import ar.edu.itba.paw.webapp.dto.sessions.ParticipantWithStatusDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionSummaryDto;
-import ar.edu.itba.paw.webapp.form.rest.CreateSessionForm;
-import ar.edu.itba.paw.webapp.form.rest.EditGroupForm;
-import ar.edu.itba.paw.webapp.form.rest.SessionFilterForm;
-import ar.edu.itba.paw.webapp.form.rest.SessionPatchRequestForm;
+import ar.edu.itba.paw.webapp.form.rest.*;
 import ar.edu.itba.paw.webapp.utils.*;
+import ar.edu.itba.paw.webapp.utils.UriUtils.ImageUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -41,12 +39,14 @@ public class SessionResource {
     private final SessionService sessionService;
     private final AccessHelper accessHelper;
     private final RequestsService requestsService;
+    private final ImageService imageService;
 
     @Autowired
-    public SessionResource(SessionService sessionService, AccessHelper accessHelper, RequestsService requestsService) {
+    public SessionResource(SessionService sessionService, AccessHelper accessHelper, RequestsService requestsService, ImageService imageService) {
         this.sessionService = sessionService;
         this.accessHelper = accessHelper;
         this.requestsService = requestsService;
+        this.imageService = imageService;
     }
 
     @Context
@@ -74,6 +74,8 @@ public class SessionResource {
                 loggedUserId,
                 sessionFilterForm.getJoinedBy(),
                 sessionFilterForm.getOwnedBy(),
+                sessionFilterForm.getWithRequestsFrom(),
+                sessionFilterForm.getWithInvitationsTo(),
                 sessionFilterForm.getIsPrivate(),
                 sessionFilterForm.getFriendsOf(),
                 sport,
@@ -157,7 +159,8 @@ public class SessionResource {
                 form.getDescription(),
                 form.getLocation(),
                 form.getMaxPlayers(),
-                form.getGroupName()
+                form.getGroupName(),
+                form.getImageId()
         );
 
         final SessionDto dto = SessionDto.fromSession(updatedSession, uriInfo);
@@ -175,6 +178,7 @@ public class SessionResource {
     @POST
     @Path("{id:\\d+}/participants")
     @Produces(MIMETypes.SESSION_PARTICIPANT_TYPE)
+    @Consumes(MIMETypes.SESSION_JOIN_TYPE)
     public Response joinSession(@PathParam("id") long id) {
         final PawAuthUser loggedUser = Utils.getLoggedUser();
         final Participation participation = requestsService.joinSession(id, loggedUser.getU_id());
@@ -185,12 +189,26 @@ public class SessionResource {
                 .build();
     }
 
+    @POST
+    @Path("{id:\\d+}/participants")
+    @Consumes(MIMETypes.SESSION_INVITE_TYPE)
+    @Produces(MIMETypes.SESSION_PARTICIPANT_TYPE)
+    public Response inviteToSession(@PathParam("id") long id,
+                                    @Valid InviteToSessionForm form) {
+        final PawAuthUser loggedUser = Utils.getLoggedUser();
+        final Participation participation = requestsService.inviteToSession(id, form.getEmail());
+        final ParticipantDto dto = ParticipantDto.fromParticipation(participation, uriInfo);
+        //Esto es invitar a alguien a unirse a la sesión
+        return Response.created(SessionUriUtils.getParticipantUri(uriInfo, id, participation.getUser().getuId()))
+                .entity(dto)
+                .build();
+    }
+
     //TODO: habría que paginar si son muchos participantes o asi?
     @GET
     @Path("{id:\\d+}/participants")
     @Produces(MIMETypes.SESSION_PARTICIPANT_STATUS_TYPE)
-    @PreAuthorize( "!#status.equalsIgnoreCase('pending') or @accessHelper.isSessionCreator(#id)")
-    //Todo por ahi usar el enum en vez de string para el status
+    @PreAuthorize("(#status != null and #status.equalsIgnoreCase('accepted')) or @accessHelper.isSessionCreator(#id)")    //Todo por ahi usar el enum en vez de string para el status
     public Response getParticipants(@PathParam("id") long id, @QueryParam("status")String status) {
         List<Participation> participations = sessionService.getSessionParticipations(id, status);
         if (participations.isEmpty()) {
@@ -209,18 +227,34 @@ public class SessionResource {
                 .build();
     }
 
+    @GET
+    @Path("{id:\\d+}/participants/{userId}")
+    @Produces(MIMETypes.SESSION_SINGLE_PARTICIPANT_STATUS_TYPE)
+    @PreAuthorize("@accessHelper.isSessionCreator(#id) or @accessHelper.isYourId(#userId)")
+    public Response getParticipantStatus(@PathParam("id") long id, @PathParam("userId") UUID userId) {
+        Participation participation = sessionService.getSessionParticipation(id, userId);
+
+        final ParticipantDto dto = ParticipantDto.fromParticipation(participation, uriInfo);
+        //Esto es obtener la participación de un usuario específico, para ver si está unido, pendiente.
+        return Response
+                .ok(dto)
+                .build();
+    }
+
     @PATCH
     @Path("{id:\\d+}/participants/{userId}")
-    @PreAuthorize("@accessHelper.isSessionCreator(#sessionId)")
-    @Consumes(MIMETypes.SESSION_PATCH_REQUEST_TYPE)
+    @PreAuthorize("@accessHelper.isSessionCreator(#sessionId) or @accessHelper.isYourId(#userId)")
+    @Consumes(MIMETypes.SESSION_HANDLE_PARTICIPATION)
     @Produces (MIMETypes.SESSION_PARTICIPANT_TYPE)
     public Response handleParticipation(
             @PathParam("id") long sessionId,
             @PathParam("userId") UUID userId,
             @Valid @NotNull(message = "{null.body}") SessionPatchRequestForm form) {
 
+        final PawAuthUser loggedUser = Utils.getLoggedUser();
+
         //Todo: Al usar el enum como type, el mensaje de error de la validación no es claro si pasa algo que no sea del enum pero de todas formas lo bloquea
-        Participation participation = requestsService.handleParticipation(sessionId, userId, form.getStatus());
+        Participation participation = requestsService.handleParticipation(sessionId, userId, ParticipationStatus.valueOf(form.getStatus().toUpperCase()), loggedUser.getU_id());
         final ParticipantDto dto = ParticipantDto.fromParticipation(participation, uriInfo);
         //Esto es que te acepten o rechacen la invitación
         return Response
