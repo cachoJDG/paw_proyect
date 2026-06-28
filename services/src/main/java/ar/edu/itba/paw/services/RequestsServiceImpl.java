@@ -21,6 +21,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -105,15 +106,24 @@ public class RequestsServiceImpl implements RequestsService {
             throw new UserAlreadyInSessionException();
         }
 
+        //Todo: maybe a better way than bringing the whole participation to check existence
         Optional<Participation> maybeParticipation = findParticipation(sessionId, user.getuId());
 
         if (maybeParticipation.isPresent() && !maybeParticipation.get().getStatus().equals(ParticipationStatus.REJECTED)) {
             throw new InvitationAlreadyExists();
         }
+        Optional<Participation> invitation = requestsDao.sendInvitationToSession(sessionId, user.getuId());
 
-        //Todo: No puede llegar null acá con las validaciones previas.
-        //TODO: SEND MAIL (ACTUALMENTE PRIVADO EN INVITATION SERVICE)
-        return requestsDao.sendInvitationToSession(sessionId, user.getuId()).get();
+        if(invitation.isPresent()) {
+            Locale locale = Locale.forLanguageTag(invitation.get().getUser().getuLanguage());
+            mailService.sendExistingUserInvitationEmail
+                    (invitation.get().getUser().getMail(), invitation.get().getSession().getCreator().getMail(), invitation.get().getSession().getGroupName(),
+                            invitation.get().getSession().getSport(), invitation.get().getSession().getLocation(),
+                            invitation.get().getSession().getMaxPlayers(), invitation.get().getSession().getsId(),
+                            invitation.get().getUser().getuId(), locale);
+        }
+
+        return invitation.get();
     }
 
     private void sendSessionRequestEmail(long sessionId, UUID userId) {
@@ -239,7 +249,7 @@ public class RequestsServiceImpl implements RequestsService {
 
         if(!loggedUser.equals(owner.getuId()) && !loggedUser.equals(userId)) {
             //TODO hacer custom Forbidden / BAD REQUEST?
-            throw new IllegalArgumentException("User is not authorized to handle this request");
+            throw new AccessDeniedException("Only the owner of the session or the user can handle this request");
         }
 
         if(existing.getStatus() == ParticipationStatus.INVITED && loggedUser.equals(owner.getuId())){
@@ -250,15 +260,6 @@ public class RequestsServiceImpl implements RequestsService {
             Participation invitationAnswer = requestsDao.handleParticipation(sessionId, userId, status)
                     .orElseThrow(() -> new SessionRequestNotExistsException("Session request does not exist"));
 
-            Locale locale = Locale.forLanguageTag(existing.getUser().getuLanguage());
-
-            //Todo check mailing error?
-
-            mailService.sendExistingUserInvitationEmail
-                    (existing.getUser().getMail(), owner.getMail(), existing.getSession().getGroupName(),
-                            existing.getSession().getSport(), existing.getSession().getLocation(),
-                            existing.getSession().getMaxPlayers(), existing.getSession().getsId(),
-                            existing.getUser().getuId(), locale);
             return invitationAnswer;
         }
 

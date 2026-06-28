@@ -131,6 +131,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.PATCH, "/api/sessions/{id}").authenticated()
                 .antMatchers(HttpMethod.DELETE, "/api/sessions/{id}").authenticated()
                 .antMatchers(HttpMethod.POST, "/api/sessions/{id}/participants").authenticated()
+                .antMatchers(HttpMethod.POST, "/api/sessions/participants").authenticated()
                 .antMatchers(HttpMethod.POST, "/api/users").permitAll()
                 .antMatchers(HttpMethod.PATCH, "/api/users/{id}").permitAll() //forgot password
                 .antMatchers(HttpMethod.DELETE, "/api/sessions/{id}/participants/{userId}").authenticated()
@@ -141,7 +142,7 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.POST, "/api/users/friend-requests").authenticated()
                 .antMatchers(HttpMethod.PATCH, "/api/users/friend-requests/{requestId}").authenticated()
                 .antMatchers(HttpMethod.DELETE, "/api/users/friend-requests/{requestId}").authenticated()
-                .antMatchers(HttpMethod.PUT, "/api/images/{imageId}").authenticated()
+                .antMatchers(HttpMethod.POST, "/api/images/{imageId}").authenticated()
                 .antMatchers(HttpMethod.GET, "/api/images/{imageId}").permitAll()
                 .antMatchers("/api/ping").authenticated() //TODO quitar esto despues de probar
                 .antMatchers("/api/**").authenticated()
