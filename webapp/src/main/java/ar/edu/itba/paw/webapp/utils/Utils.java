@@ -21,6 +21,8 @@ import java.util.*;
 
 public final class Utils {
     public static final int IMAGE_MAX_SIZE = 1024 * 1024 * 5;
+    public static final int IMAGE_MAX_AGE = 2592000; // 30 days
+    public static final String IMAGE_FILENAME_PREFIX = "SportTrack_";
 
     public static PawAuthUser getLoggedUser() {
 

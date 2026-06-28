@@ -4,7 +4,9 @@ import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.webapp.dto.ImageDto;
 import ar.edu.itba.paw.webapp.form.rest.UploadImageForm;
+import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.ImageUriUtils;
+import ar.edu.itba.paw.webapp.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
@@ -35,12 +37,13 @@ public class ImageResource {
         Image image = imageService.getImageById(imageId);
 
         String extension = "image/png".equals(image.getImageType()) ? ".png" : ".jpg";
-        String filename = "sessionpicture" + extension;
+        String filename = Utils.IMAGE_FILENAME_PREFIX + imageId + extension;
 
-        return Response.ok(image.getContent())
+        Response.ResponseBuilder responseBuilder = Response.ok(image.getContent())
                 .type(image.getImageType())
-                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"")
-                .build();
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"");
+
+        return CacheUtils.setMaxAge(responseBuilder, Utils.IMAGE_MAX_AGE).build();
     }
 
     @POST
