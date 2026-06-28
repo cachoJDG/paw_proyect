@@ -23,7 +23,7 @@ public class EditGroupForm {
     @Max(value = 50, message = "{Max.CreateSessionForm.maxPlayers}")
     private Integer maxPlayers;
 
-    private long imageId;
+    private Long imageId;
 
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
@@ -37,10 +37,10 @@ public class EditGroupForm {
     public Integer getMaxPlayers() { return maxPlayers; }
     public void setMaxPlayers(Integer maxPlayers) { this.maxPlayers = maxPlayers; }
 
-    public long getImageId(){
+    public Long getImageId(){
         return imageId;
     }
-    public void setImageId(long imageId){
+    public void setImageId(Long imageId){
         this.imageId = imageId;
     }
 }

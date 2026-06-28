@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.session.Session;
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.time.LocalDate;
+import java.util.Objects;
 import java.util.function.Function;
 
 import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
@@ -71,6 +72,20 @@ public class SessionDto extends SessionSummaryDto {
 
     public void setCreator(URI creator) {
         this.creator = creator;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof SessionDto that)) return false;
+        if (!super.equals(o)) return false;
+
+        return Objects.equals(dateCreated, that.dateCreated) && Objects.equals(creator, that.creator);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(super.hashCode(), dateCreated, creator);
     }
 
 

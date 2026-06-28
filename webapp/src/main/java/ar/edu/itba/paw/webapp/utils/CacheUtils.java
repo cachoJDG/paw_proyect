@@ -14,7 +14,7 @@ public final class CacheUtils {
         CacheControl cc = new CacheControl();
         cc.setMaxAge(0);
         cc.setMustRevalidate(true);
-        // cc.setPrivate(true); // Descomentar si la info es privada por usuario
+        cc.setPrivate(true); // Descomentar si la info es privada por usuario
 
         Response.ResponseBuilder builder = request.evaluatePreconditions(eTag);
 

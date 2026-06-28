@@ -129,8 +129,17 @@ public class SessionSummaryDto {
 
     @Override
     public boolean equals(Object o) {
+        if (this == o) return true;
         if (!(o instanceof SessionSummaryDto that)) return false;
-        return Objects.equals(id, that.id);
+
+        return maxPlayers == that.maxPlayers &&
+                currentPlayers == that.currentPlayers &&
+                isPrivate == that.isPrivate &&
+                Objects.equals(id, that.id) &&
+                Objects.equals(groupName, that.groupName) &&
+                Objects.equals(description, that.description) &&
+                Objects.equals(location, that.location) &&
+                Objects.equals(sport, that.sport);
     }
 
     @Override

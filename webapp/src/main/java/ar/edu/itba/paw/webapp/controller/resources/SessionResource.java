@@ -140,9 +140,6 @@ public class SessionResource {
     }
 
     //TODO: Arreglar acces helper que si paso de id letras tira 500
-
-    //TODO: Ver de optimizar si no se modifica nada, por ahí usar el mismo eTag que el GET para evitar recalcularlo,
-    // o directamente devolver vacío si no se modificó nada, o algo así. No es tan grave pero capaz suma un poco de performance.
     @PATCH
     @Path("/{id:\\d+}")
     @PreAuthorize("@accessHelper.isSessionCreator(#id)")
