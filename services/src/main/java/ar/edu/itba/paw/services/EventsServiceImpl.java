@@ -4,6 +4,8 @@ import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.EventAlreadyFinished;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.NotSessionCreatorException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.EventNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.SessionNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.UserNotFoundException;
@@ -163,7 +165,12 @@ public class EventsServiceImpl implements EventsService {
                 sessionId, eventLocation, eventDate, creator);
 
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
-        String groupName = sessionService.findSessionById(sessionId).getGroupName();
+        Session s = sessionService.findSessionById(sessionId);
+        if(s.getCreator().getuId() != creator){
+            throw new NotSessionCreatorException("User is not session creator");
+        }
+
+        String groupName = s.getGroupName();
         for (User competitor : competitors) {
             String userLanguage = userService.getLanguage(competitor.getuId());
             if (userLanguage == null || userLanguage.isBlank()) {
@@ -556,10 +563,16 @@ public class EventsServiceImpl implements EventsService {
 
     }
 
+
+
     @Override
     @Transactional
-    public void editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, int maxParticipants) {
+    public Events editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, int maxParticipants, boolean hasFinished) {
 
+        Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("Event not found"));
+        if(e.isFinished()){
+            throw new EventAlreadyFinished("Cannot edit finished event");
+        }
         Session session = sessionService.findSessionById(sessionId);
         String groupName = session.getGroupName();
         String creator = sessionDao.getSessionCreator(sessionId).orElseThrow(() -> new UserNotFoundException("Creator Not Found")).getMail();
@@ -580,7 +593,7 @@ public class EventsServiceImpl implements EventsService {
         }
 
         LOGGER.info("EDITING EVENT WITH ID {}", eventId);
-        eventsDao.editEvent(eventId, scheduledAtAsTimestamp, location, maxParticipants);
+        return eventsDao.editEvent(eventId, scheduledAtAsTimestamp, location, maxParticipants, hasFinished);
     }
 
     @Override

@@ -16,6 +16,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 
+import static ar.edu.itba.paw.webapp.utils.Utils.NO_TEAM_WINNER;
+
 public class EventDto {
 
     private String dateString;
@@ -27,6 +29,8 @@ public class EventDto {
     private EventScore eventScore;
     private int winTeam;
     private boolean hasStatistics;
+    private boolean hasFinished;
+
 
 
 
@@ -40,29 +44,37 @@ public class EventDto {
         return event -> fromEventWithScore(event, uriInfo);
     }
 
-
-
-    public static EventDto fromEventWithScore(final EventsWithScore event, final UriInfo uriInfo) {
+    public static EventDto fromEvent(final Events event, final UriInfo uriInfo) {
         final EventDto eventDto = new EventDto();
 
         if (event == null) return eventDto;
-        eventDto.dateString = event.getEvents().getScheduledDateFormatted();
-        eventDto.time = event.getEvents().getScheduledTimeFormatted();
-        eventDto.location = event.getEvents().getLocation();
-        eventDto.participantsJoined = event.getEvents().getParticipantsCount();
-        eventDto.participantsLimit = event.getEvents().getMaxParticipants();
-        eventDto.eventScore = event.getEventScore();
-        eventDto.sport = event.getSport();
+        eventDto.dateString = event.getScheduledDateFormatted();
+        eventDto.time = event.getScheduledTimeFormatted();
+        eventDto.location = event.getLocation();
+        eventDto.participantsJoined = event.getParticipantsCount();
+        eventDto.participantsLimit = event.getMaxParticipants();
+
+        eventDto.sport = event.getSession().getSport();
+        eventDto.hasFinished = event.isFinished();
+        eventDto.hasStatistics = false;
+        eventDto.winTeam = NO_TEAM_WINNER;
 
 
 
         // Primary self link
-        if(event.getEvents().getEvId() != 0){
-            eventDto.links.put("self", EventsUriUtils.getEventUri(uriInfo, event.getEvents().getEvId()));
-            eventDto.links.put("participants", UserUriUtils.getEventParticipants(uriInfo, event.getEvents().getEvId()));
+        if(event.getEvId() != 0){
+            eventDto.links.put("self", EventsUriUtils.getEventUri(uriInfo, event.getEvId()));
+            eventDto.links.put("participants", UserUriUtils.getEventParticipants(uriInfo, event.getEvId()));
         }
+        return eventDto;
+    }
 
 
+    public static EventDto fromEventWithScore(final EventsWithScore event, final UriInfo uriInfo) {
+        final EventDto eventDto = fromEvent(event.getEvents(), uriInfo);
+        eventDto.eventScore = event.getEventScore();
+        eventDto.hasStatistics = event.getEventScore() != null;
+        eventDto.winTeam = event.getEvents().getWinTeam();
         return eventDto;
     }
 

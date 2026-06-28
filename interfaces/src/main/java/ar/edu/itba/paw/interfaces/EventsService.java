@@ -109,7 +109,7 @@ public interface EventsService {
 
     void duplicateEvent(long eventId, LocalDateTime scheduledAtAsTimestamp, Long sessionId, UUID userId);
 
-    void editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, int maxParticipants);
+    Events editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, int maxParticipants, boolean hasFinished);
 
     void cancelEvent(long sessionId,long eventId);
 

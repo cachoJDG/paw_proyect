@@ -14,6 +14,8 @@ public class EventsCreateForm {
 
     private int max_participants;
 
+    private long sessionId;
+
     public LocalDateTime getScheduledAt() {
         return scheduledAt;
     }
@@ -49,5 +51,13 @@ public class EventsCreateForm {
 
     public void setMax_participants(int max_participants) {
         this.max_participants = max_participants;
+    }
+
+    public long getSessionId() {
+        return sessionId;
+    }
+
+    public void setSessionId(long sessionId) {
+        this.sessionId = sessionId;
     }
 }

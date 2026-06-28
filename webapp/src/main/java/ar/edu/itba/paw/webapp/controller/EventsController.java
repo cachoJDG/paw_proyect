@@ -125,17 +125,17 @@ public class EventsController {
         return mav;
     }
 
-    @RequestMapping(value = "/{eventId}/edit", method = RequestMethod.POST)
-    public ModelAndView editEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
-            @Valid @ModelAttribute("eventCreateForm") EventsCreateForm form,
-            BindingResult bindingResult) {
-        if (bindingResult.hasErrors()) {
-            return editEvent(sessionId, eventId, form);
-        }
-
-        eventsService.editEvent(eventId, sessionId, form.getScheduledAtAsTimestamp().toLocalDateTime(), form.getLocation(), form.getMax_participants());
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-    }
+//    @RequestMapping(value = "/{eventId}/edit", method = RequestMethod.POST)
+//    public ModelAndView editEvent(@PathVariable("sessionId") long sessionId, @PathVariable("eventId") long eventId,
+//            @Valid @ModelAttribute("eventCreateForm") EventsCreateForm form,
+//            BindingResult bindingResult) {
+//        if (bindingResult.hasErrors()) {
+//            return editEvent(sessionId, eventId, form);
+//        }
+//
+//        eventsService.editEvent(eventId, sessionId, form.getScheduledAtAsTimestamp().toLocalDateTime(), form.getLocation(), form.getMax_participants());
+//        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+//    }
 
     @RequestMapping(value = "/{eventId}/cancel", method = RequestMethod.DELETE)
     public ModelAndView cancelEvent(@PathVariable("sessionId") long sessionId, @PathVariable long eventId) {

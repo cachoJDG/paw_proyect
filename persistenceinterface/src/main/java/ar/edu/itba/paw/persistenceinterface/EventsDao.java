@@ -65,7 +65,7 @@ public interface EventsDao {
 
 
 
-    void editEvent(long eventId, LocalDateTime scheduledAt, String location, int maxParticipants);
+    Events editEvent(long eventId, LocalDateTime scheduledAt, String location, int maxParticipants, boolean hasFinished);
 
     void cancelEvent(long sessionId, long eventId);
 
