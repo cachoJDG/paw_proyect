@@ -85,6 +85,7 @@ export async function joinSession({ sessionId }) {
     url: API_ROUTES.sessionParticipants(sessionId),
     data: "",
     headers: {
+      [API_HEADERS.contentType]: API_ACCEPT.sessionJoin,
       [API_HEADERS.accept]: API_ACCEPT.sessionParticipant,
     },
     validateStatus: () => true,

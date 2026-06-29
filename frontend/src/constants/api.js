@@ -33,6 +33,7 @@ export const API_ROUTES = {
 
 export const API_ACCEPT = {
   sessionCreate: "application/vnd.sportrack.sessioncreate.v1+json",
+  sessionJoin: "application/vnd.sportrack.sessionjoin.v1+json",
   sessionList: "application/vnd.sportrack.session.v1+json",
   sessionDetail: "application/vnd.sportrack.sessiondetails.v1+json",
   sessionParticipant: "application/vnd.sportrack.sessionparticipant.v1+json",
