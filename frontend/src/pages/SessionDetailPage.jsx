@@ -1,5 +1,5 @@
 // Session detail page with summary and participants.
-import { useCallback, useEffect } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { PARTICIPATION_STATUS } from "../constants/domain";
@@ -8,10 +8,13 @@ import { extractUserIdFromLink } from "../data/helpers/users";
 import { clearJoinState, getStoredJoinState, saveJoinState } from "../data/sessionJoinState";
 import PendingParticipantsList from "../components/PendingParticipantsList";
 import ParticipantsList from "../components/ParticipantsList";
+import InviteParticipantForm from "../components/InviteParticipantForm";
+import PrivateSessionAccessModal from "../components/PrivateSessionAccessModal";
 import UpdateSessionPanel from "../components/UpdateSessionPanel";
 import { APP_ROUTES } from "../constants/routes";
 import { getSportTheme } from "../constants/sportTheme";
 import { useHandleSessionParticipationMutation } from "../hooks/useHandleSessionParticipationMutation";
+import { useInviteToSessionMutation } from "../hooks/useInviteToSessionMutation";
 import { useJoinSessionMutation } from "../hooks/useJoinSessionMutation";
 import { useDeleteSessionMutation } from "../hooks/useDeleteSessionMutation";
 import { useRemoveSessionParticipantMutation } from "../hooks/useRemoveSessionParticipantMutation";
@@ -72,6 +75,7 @@ function SessionDetailPage() {
   const location = useLocation();
   const { logout, currentUserEmail, currentUserId } = useAuth();
   const handleParticipationMutation = useHandleSessionParticipationMutation();
+  const inviteToSessionMutation = useInviteToSessionMutation();
   const joinSessionMutation = useJoinSessionMutation();
   const deleteSessionMutation = useDeleteSessionMutation();
   const removeParticipantMutation = useRemoveSessionParticipantMutation();
@@ -109,14 +113,41 @@ function SessionDetailPage() {
     ? resolveJoinState({ sessionId, item, participantsState, currentUserEmail })
     : null;
 
-  useEffect(() => {
-    if (status === "forbidden") {
-      navigate(APP_ROUTES.sessions, {
-        replace: true,
-        state: { accessDenied: true },
+  const [accessRequestFeedback, setAccessRequestFeedback] = useState(null);
+
+  function closeAccessRequestModal() {
+    setAccessRequestFeedback(null);
+    navigate(APP_ROUTES.sessions, { replace: true });
+  }
+
+  async function handleRequestAccess() {
+    setAccessRequestFeedback(null);
+
+    try {
+      const participation = await joinSessionMutation.mutateAsync(sessionId);
+      if (participation?.joinType) {
+        saveJoinState(sessionId, participation.joinType);
+      }
+      setAccessRequestFeedback({ kind: "success" });
+    } catch (joinError) {
+      if (joinError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+
+      if (joinError?.key === "errors.sessionJoin.conflict") {
+        saveJoinState(sessionId, PARTICIPATION_STATUS.pending);
+        setAccessRequestFeedback({ kind: "success" });
+        return;
+      }
+
+      setAccessRequestFeedback({
+        kind: "error",
+        key: joinError?.key ?? "errors.sessionJoin.network",
+        values: joinError?.values,
       });
     }
-  }, [navigate, status]);
+  }
 
   async function handleUpdateSession(payload) {
     try {
@@ -189,6 +220,19 @@ function SessionDetailPage() {
     }
   }
 
+  async function handleInviteParticipant(email) {
+    try {
+      await inviteToSessionMutation.mutateAsync({ sessionId, email });
+    } catch (inviteError) {
+      if (inviteError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+
+      throw inviteError;
+    }
+  }
+
   async function handleRemoveParticipation(userId) {
     try {
       await removeParticipantMutation.mutateAsync({ sessionId, userId });
@@ -226,7 +270,14 @@ function SessionDetailPage() {
 
       {status === "not_found" ? <div className="status-panel">{t(error.key, error.values)}</div> : null}
 
-      {status === "forbidden" ? <div className="status-panel">{t(error.key, error.values)}</div> : null}
+      {status === "forbidden" ? (
+        <PrivateSessionAccessModal
+          isPending={joinSessionMutation.isPending}
+          feedback={accessRequestFeedback}
+          onConfirm={handleRequestAccess}
+          onCancel={closeAccessRequestModal}
+        />
+      ) : null}
 
       {status === "success" && item ? (
         <>
@@ -361,6 +412,21 @@ function SessionDetailPage() {
                   isSubmitting={handleParticipationMutation.isPending}
                 />
               ) : null}
+            </section>
+          ) : null}
+
+          {isSessionOwner ? (
+            <section className="panel panel--padded detail-section-card">
+              <div className="toolbar toolbar--start">
+                <div>
+                  <h3 className="section-title">{t("sessionInvite.title")}</h3>
+                  <p className="helper-text">{t("sessionInvite.description")}</p>
+                </div>
+              </div>
+              <InviteParticipantForm
+                onSubmit={handleInviteParticipant}
+                isSubmitting={inviteToSessionMutation.isPending}
+              />
             </section>
           ) : null}
 

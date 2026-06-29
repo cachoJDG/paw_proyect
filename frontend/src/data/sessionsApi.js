@@ -97,13 +97,31 @@ export async function joinSession({ sessionId }) {
   };
 }
 
+export async function inviteToSession({ sessionId, email }) {
+  const response = await sendAuthenticatedRequest({
+    method: "post",
+    url: API_ROUTES.sessionParticipants(sessionId),
+    data: { email },
+    headers: {
+      [API_HEADERS.contentType]: API_ACCEPT.sessionInvite,
+      [API_HEADERS.accept]: API_ACCEPT.sessionParticipant,
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    item: response.data && typeof response.data === "object" ? response.data : null,
+  };
+}
+
 export async function handleSessionParticipation({ sessionId, userId, status }) {
   const response = await sendAuthenticatedRequest({
     method: "patch",
     url: `${API_ROUTES.sessionParticipants(sessionId)}/${userId}`,
     data: { status },
     headers: {
-      [API_HEADERS.contentType]: API_ACCEPT.sessionPatchRequest,
+      [API_HEADERS.contentType]: API_ACCEPT.sessionHandleParticipation,
       [API_HEADERS.accept]: API_ACCEPT.sessionParticipant,
     },
     validateStatus: () => true,
