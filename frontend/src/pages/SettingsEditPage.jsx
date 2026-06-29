@@ -2,6 +2,7 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import ProfileSessionsTabs from "../components/ProfileSessionsTabs";
 import UpdateUserForm from "../components/UpdateUserForm";
 import { APP_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
@@ -95,6 +96,8 @@ function SettingsEditPage() {
           />
         ) : null}
       </div>
+
+      <ProfileSessionsTabs currentUserId={userId} onUnauthorized={handleUnauthorized} />
     </section>
   );
 }
