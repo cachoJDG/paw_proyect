@@ -134,6 +134,10 @@
   box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.92), 0 12px 26px rgba(27, 38, 79, 0.24);
 }
 
+img.user-profile-avatar {
+  object-fit: cover;
+}
+
 .user-profile-avatar__status {
   position: absolute;
   right: 1px;
