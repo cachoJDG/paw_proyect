@@ -2,12 +2,16 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SUPPORTED_LANGUAGES } from "../constants/i18n";
+import RawImage from "./RawImage";
+import { useUploadImageMutation } from "../hooks/useUploadImageMutation";
+import { extractPositiveIntegerFromLink } from "../data/helpers/links";
 
 function buildPayload(values) {
   return {
     firstName: values.firstName.trim(),
     lastName: values.lastName.trim(),
     language: values.language,
+    imageId: values.imageId ? Number(values.imageId) : null,
   };
 }
 
@@ -27,8 +31,12 @@ function UpdateUserForm({ initialValues, onSubmit, onCancel, isSubmitting, submi
     firstName: initialValues.firstName ?? "",
     lastName: initialValues.lastName ?? "",
     language: initialValues.language ?? "",
+    imageId: extractPositiveIntegerFromLink(initialValues.links?.Image) ?? "",
   });
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [uploadError, setUploadError] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
+  const uploadImageMutation = useUploadImageMutation();
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -43,6 +51,32 @@ function UpdateUserForm({ initialValues, onSubmit, onCancel, isSubmitting, submi
     }
 
     onChangeWhileError?.();
+  }
+
+  function handleFileChange(event) {
+    const file = event.target.files[0];
+    if (file) {
+      setSelectedFile(file);
+      setUploadError(null);
+      onChangeWhileError?.();
+    }
+  }
+
+  async function handleUploadImage() {
+    if (!selectedFile) return;
+    setUploadError(null);
+
+    try {
+      const response = await uploadImageMutation.mutateAsync({ file: selectedFile });
+      if (response && response.imageId) {
+        setValues((current) => ({ ...current, imageId: String(response.imageId) }));
+        setSelectedFile(null);
+      } else {
+        setUploadError("errors.imageUpload.requestFailed");
+      }
+    } catch (err) {
+      setUploadError(err?.key ?? "errors.imageUpload.network");
+    }
   }
 
   async function handleSubmit(event) {
@@ -95,6 +129,45 @@ function UpdateUserForm({ initialValues, onSubmit, onCancel, isSubmitting, submi
           </select>
           {fieldErrors.language ? <span className="form-error-text">{t(fieldErrors.language)}</span> : null}
         </label>
+
+        <div className="field create-session-form__field--wide">
+          <span className="field__label">{t("userUpdate.avatar.label", { defaultValue: "Foto de perfil" })}</span>
+          <div style={{ display: "flex", gap: "1.5rem", alignItems: "center", flexWrap: "wrap", marginTop: "0.5rem" }}>
+            {values.imageId ? (
+              <div style={{ position: "relative", width: "96px", height: "96px", borderRadius: "50%", overflow: "hidden", border: "2px solid var(--color-border)" }}>
+                <RawImage
+                  imageId={Number(values.imageId)}
+                  alt="Profile preview"
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                />
+              </div>
+            ) : (
+              <div style={{ width: "96px", height: "96px", borderRadius: "50%", background: "var(--color-surface-accent)", display: "grid", placeItems: "center", border: "2px dashed var(--color-border)", color: "var(--color-text-muted)", fontSize: "0.8rem" }}>
+                {t("userUpdate.avatar.noImage", { defaultValue: "Sin foto" })}
+              </div>
+            )}
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+              <input
+                type="file"
+                accept="image/png, image/jpeg, image/jpg"
+                onChange={handleFileChange}
+                disabled={uploadImageMutation.isPending}
+              />
+              {selectedFile && (
+                <button
+                  type="button"
+                  className="button-secondary"
+                  style={{ minHeight: "36px", padding: "0.4rem 0.8rem", fontSize: "0.85rem", width: "fit-content" }}
+                  onClick={handleUploadImage}
+                  disabled={uploadImageMutation.isPending}
+                >
+                  {uploadImageMutation.isPending ? t("userUpdate.avatar.uploading", { defaultValue: "Subiendo..." }) : t("userUpdate.avatar.uploadAction", { defaultValue: "Subir imagen" })}
+                </button>
+              )}
+            </div>
+          </div>
+          {uploadError ? <span className="form-error-text">{t(uploadError)}</span> : null}
+        </div>
       </div>
 
       {submitError ? <div className="status-panel status-panel--error">{t(submitError.key, submitError.values)}</div> : null}
