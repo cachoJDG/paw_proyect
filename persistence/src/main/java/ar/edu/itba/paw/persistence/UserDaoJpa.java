@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
@@ -187,7 +188,7 @@ public class UserDaoJpa implements UserDao {
     }
 
     @Override
-    public boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language) {
+    public boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language, Long imageId) {
         User user = em.find(User.class, id);
         if (user == null) {
             return false;
@@ -195,6 +196,10 @@ public class UserDaoJpa implements UserDao {
         user.setFirstName(firstName);
         user.setLastName(lastName);
         user.setuLanguage(language);
+        if (imageId != null) {
+            Image image = em.find(Image.class, imageId);
+            user.setProfileImg(image);
+        }
         return true;
     }
 

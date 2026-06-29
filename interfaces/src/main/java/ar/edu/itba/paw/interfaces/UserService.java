@@ -53,7 +53,7 @@ public interface UserService {
     /**
      * Actualiza sólo los datos personales (sin contraseña).
      */
-    void updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language);
+    void updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language, Long imageId);
 
 
 

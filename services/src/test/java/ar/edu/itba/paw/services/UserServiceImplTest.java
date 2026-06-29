@@ -312,10 +312,10 @@ public class UserServiceImplTest {
         User user = new User(EMAIL,ENCODED_PASSWORD,FIRSTNAME,LASTNAME, LANGUAGE, false, true);
         user.setuId(USER_ID);
         when(mockDao.findById(USER_ID)).thenReturn(Optional.of(user));
-        when(mockDao.updateUserDetailsWithoutPassword(USER_ID, FIRSTNAME, LASTNAME, LANGUAGE)).thenReturn(true);
+        when(mockDao.updateUserDetailsWithoutPassword(USER_ID, FIRSTNAME, LASTNAME, LANGUAGE, null)).thenReturn(true);
 
         // Act
-        userService.updateUserDetailsWithoutPassword(USER_ID, FIRSTNAME, LASTNAME, LANGUAGE);
+        userService.updateUserDetailsWithoutPassword(USER_ID, FIRSTNAME, LASTNAME, LANGUAGE, null);
 
         // Assert: No exception means success (since method is void)
     }
@@ -326,7 +326,7 @@ public class UserServiceImplTest {
         when(mockDao.findById(USER_ID)).thenReturn(Optional.empty());
 
         // Act
-        userService.updateUserDetailsWithoutPassword(USER_ID, FIRSTNAME, LASTNAME, LANGUAGE);
+        userService.updateUserDetailsWithoutPassword(USER_ID, FIRSTNAME, LASTNAME, LANGUAGE, null);
     }
 
     @Test
