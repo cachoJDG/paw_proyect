@@ -25,7 +25,7 @@ public class UserQueryParts implements QueryParts {
         //build joins based on which fields are set
         if(joinedInSessionId != null) {
             joins.append(" join users_per_session on user_accounts.u_id = users_per_session.u_id ");
-            where.append(" and users_per_session.s_id = ? ");
+            where.append(" and users_per_session.s_id = ? and users_per_session.status = 'ACCEPTED' ");
             params.add(joinedInSessionId);
         }
         // if any friends field is set make the join

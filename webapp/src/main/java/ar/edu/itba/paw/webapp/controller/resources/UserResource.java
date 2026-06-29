@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.controller.resources;
 
 
+import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.PaginatedResult;
@@ -37,14 +38,14 @@ public class UserResource {
     private static final Logger log = LoggerFactory.getLogger(UserResource.class);
     private final UserService userService;
     private final RequestsService requestsService;
+    private final ImageService imageService;
 
     @Autowired
-    public UserResource(UserService userService, RequestsService requestsService) {
+    public UserResource(UserService userService, RequestsService requestsService, ImageService imageService) {
         this.userService = userService;
         this.requestsService = requestsService;
+        this.imageService = imageService;
     }
-
-
 
     @Context
     private UriInfo uriInfo;
@@ -251,10 +252,6 @@ public class UserResource {
         return builder.build();
     }
 
-
-
-
-
 //    @PUT
 //    @Path("/{id:\\d+}/password")
 //    @Consumes(MediaType.APPLICATION_JSON)
@@ -269,9 +266,5 @@ public class UserResource {
 //        );
 //        return Response.noContent().build();
 //    }
-
-
-
-
 
 }

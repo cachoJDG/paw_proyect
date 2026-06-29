@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
+import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
@@ -52,7 +53,6 @@ public class SessionDaoJpa implements SessionDao {
         em.persist(session);
         return Optional.of(session);
     }
-
 
     @Override
     public int countParticipants(long sessionId) {
@@ -115,6 +115,17 @@ public class SessionDaoJpa implements SessionDao {
         return session.getParticipations().stream()
                 .filter(p -> p.getStatus().name().equalsIgnoreCase(status))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Optional<Participation> getSessionParticipation(long sessionId, UUID userId){
+        Session session = em.find(Session.class, sessionId);
+        if (session == null){
+            return Optional.empty();
+        }
+        return session.getParticipations().stream()
+                .filter(p -> p.getUser().getuId().equals(userId))
+                .findFirst();
     }
 
     @Override
@@ -191,14 +202,14 @@ public class SessionDaoJpa implements SessionDao {
     @Override
     public PaginatedResult<Session> getFilteredSessionsWithPage(
             String location, String groupName, String startDate, String endDate,
-            UUID loggedUserId, UUID joinedBy, UUID ownedBy,
+            UUID loggedUserId, UUID joinedBy, UUID ownedBy,UUID withRequestsFrom,UUID withInvitationsTo,
             boolean isPrivate, UUID friendsOf, Sports sport,
             int page, int pageSize) {
 
         int currentPage = Math.max(page, 1);
         String sportName = sport != null ? sport.name() : null;
 
-        QueryParts queryParts = new SessionQueryParts(location, groupName, startDate, endDate, loggedUserId, joinedBy, ownedBy, isPrivate, friendsOf, sportName);
+        QueryParts queryParts = new SessionQueryParts(location, groupName, startDate, endDate, loggedUserId, joinedBy, ownedBy, withRequestsFrom,withInvitationsTo,isPrivate, friendsOf, sportName);
 
         // ---------------------------------------------------------
         // Contar el total de resultados filtrados (sin paginar)
@@ -280,7 +291,8 @@ public class SessionDaoJpa implements SessionDao {
                                  String description,
                                  String location,
                                  Integer maxPlayers,
-                                 String groupName) {
+                                 String groupName,
+                                 Long imageId) {
 
         Session session = em.find(Session.class, sessionId);
 
@@ -303,6 +315,12 @@ public class SessionDaoJpa implements SessionDao {
         if (groupName != null) {
             session.setGroupName(groupName);
         }
+
+        if(imageId != null){
+            Image image = em.find(Image.class, imageId);
+            session.setImage(image);
+        }
+
         return session;
     }
 
@@ -324,9 +342,6 @@ public class SessionDaoJpa implements SessionDao {
         @SuppressWarnings("unchecked")
         List<User> users = query.getResultList();
         return users;
-
-
-
     }
 
     // Todo preguntar como hago para sacar la cuenta de las filtradas, mirar la

@@ -14,7 +14,7 @@ public final class CacheUtils {
         CacheControl cc = new CacheControl();
         cc.setMaxAge(0);
         cc.setMustRevalidate(true);
-        // cc.setPrivate(true); // Descomentar si la info es privada por usuario
+       // cc.setPrivate(true); // Descomentar si la info es privada por usuario
 
         Response.ResponseBuilder builder = request.evaluatePreconditions(eTag);
 
@@ -25,6 +25,12 @@ public final class CacheUtils {
         }
 
         return builder.cacheControl(cc).build();
+    }
+
+    public static Response.ResponseBuilder setMaxAge(Response.ResponseBuilder responseBuilder, int maxAge) {
+        final CacheControl cacheControl = new CacheControl();
+        cacheControl.setMaxAge(maxAge);
+        return responseBuilder.cacheControl(cacheControl);
     }
 
     //Todo: Parece que es útil si en la BD guardamos un "last modified" timestamp. Sino, no sé si tiene mucho sentido usarlo.

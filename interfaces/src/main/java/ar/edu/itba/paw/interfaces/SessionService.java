@@ -58,6 +58,8 @@ public interface SessionService {
 
     List<Participation> getSessionParticipations(long sessionId, String status);
 
+    Participation getSessionParticipation(long sessionId, UUID userId);
+
     User getSessionCreator(long sessionId);
 
     List<SessionStats> getSessionStats(long sessionId);
@@ -88,6 +90,8 @@ public interface SessionService {
             UUID loggedUserId,
             UUID joinedBy,
             UUID ownedBy,
+            UUID withRequestsFrom,
+            UUID withInvitationsTo,
             boolean isPrivate,
             UUID friendsOf,
             Sports sport,
@@ -129,7 +133,7 @@ public interface SessionService {
 
     void removeParticipant(UUID actorId, UUID targetUserId, long sessionId);
 
-    Session updateSession(long sessionId, String description, String location, Integer max_players, String groupName);
+    Session updateSession(long sessionId, String description, String location, Integer max_players, String groupName, Long imageId);
 
     List<User> getFriendsInSession(UUID userId, long sessionId);
 

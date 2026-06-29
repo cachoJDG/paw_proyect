@@ -1,9 +1,12 @@
 package ar.edu.itba.paw.services;
 
+import ar.edu.itba.paw.interfaces.InvitationService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.interfaces.exceptions.*;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidStatusException;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.*;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.*;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.friends.Friendship;
@@ -18,6 +21,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -73,7 +77,8 @@ public class RequestsServiceImpl implements RequestsService {
     @Override
     @Transactional
     public Participation joinSession(long sessionId, UUID userID){
-        Session session = sessionService.findSessionById(sessionId);
+        Session session = sessionService.findByIdOptional(sessionId)
+                .orElseThrow(() -> new SessionNotFoundException("Session not found"));
 
         int currentCount = sessionService.countParticipants(sessionId);
         if (currentCount >= session.getMaxPlayers()) {
@@ -87,6 +92,38 @@ public class RequestsServiceImpl implements RequestsService {
             return requestJoin(session, newMember);
         }
         return sessionService.joinSession(userID, sessionId);
+    }
+
+    //Todo: está bien llamar al userDAO o sería mejor llamar al servicio?
+    @Override
+    @Transactional
+    public Participation inviteToSession(long sessionId, String email) {
+        Session session = sessionService.findSessionById(sessionId);
+        User user = userDao.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        if(sessionService.isUserJoinedInSession(user.getuId(), sessionId)) {
+            throw new UserAlreadyInSessionException();
+        }
+
+        //Todo: maybe a better way than bringing the whole participation to check existence
+        Optional<Participation> maybeParticipation = findParticipation(sessionId, user.getuId());
+
+        if (maybeParticipation.isPresent() && !maybeParticipation.get().getStatus().equals(ParticipationStatus.REJECTED)) {
+            throw new InvitationAlreadyExists();
+        }
+        Optional<Participation> invitation = requestsDao.sendInvitationToSession(sessionId, user.getuId());
+
+        if(invitation.isPresent()) {
+            Locale locale = Locale.forLanguageTag(invitation.get().getUser().getuLanguage());
+            mailService.sendExistingUserInvitationEmail
+                    (invitation.get().getUser().getMail(), invitation.get().getSession().getCreator().getMail(), invitation.get().getSession().getGroupName(),
+                            invitation.get().getSession().getSport(), invitation.get().getSession().getLocation(),
+                            invitation.get().getSession().getMaxPlayers(), invitation.get().getSession().getsId(),
+                            invitation.get().getUser().getuId(), locale);
+        }
+
+        return invitation.get();
     }
 
     private void sendSessionRequestEmail(long sessionId, UUID userId) {
@@ -200,9 +237,31 @@ public class RequestsServiceImpl implements RequestsService {
     }
 
     @Transactional
-    public Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status) {
+    public Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status, UUID loggedUser) {
         Participation existing = findParticipation(sessionId, userId)
                 .orElseThrow(() -> new SessionRequestNotExistsException("Session request does not exist"));
+
+        User owner = sessionService.getSessionCreator(sessionId);
+
+        if(status.equals(ParticipationStatus.PENDING)){
+            throw new InvalidStatusException("Cannot change status to PENDING");
+        }
+
+        if(!loggedUser.equals(owner.getuId()) && !loggedUser.equals(userId)) {
+            //TODO hacer custom Forbidden / BAD REQUEST?
+            throw new AccessDeniedException("Only the owner of the session or the user can handle this request");
+        }
+
+        if(existing.getStatus() == ParticipationStatus.INVITED && loggedUser.equals(owner.getuId())){
+            throw new IllegalArgumentException("Please wait until user accepts or rejects the invitation");
+        }
+
+        if (existing.getStatus() == ParticipationStatus.INVITED && existing.getUser().getuId().equals(loggedUser)) {
+            Participation invitationAnswer = requestsDao.handleParticipation(sessionId, userId, status)
+                    .orElseThrow(() -> new SessionRequestNotExistsException("Session request does not exist"));
+
+            return invitationAnswer;
+        }
 
         if (existing.getStatus() != ParticipationStatus.PENDING) {
             throw new RequestAlreadyHandledException("Session request has already been handled");
@@ -398,7 +457,6 @@ public class RequestsServiceImpl implements RequestsService {
             LOGGER.error("Error sending friend request accepted email", e);
         }
     }
-
 
     @Override
     @Transactional

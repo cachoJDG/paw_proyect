@@ -4,5 +4,6 @@ public enum ParticipationStatus {
     ACCEPTED,
     PENDING,
     KICKED,
-    REJECTED
+    REJECTED,
+    INVITED
 }

@@ -162,26 +162,26 @@ public class SessionController {
         return new ModelAndView("redirect:/session/");
     }
 
-    @RequestMapping(value = "/{sessionId}/edit", method = RequestMethod.POST)
-    public ModelAndView editGroup(
-            @PathVariable("sessionId") long sessionId,
-            @Valid @ModelAttribute("editGroupForm") EditSessionForm form,
-            BindingResult errors) {
-
-        if (errors.hasErrors()) {
-            ModelAndView mav = editGroup(form, sessionId);
-            mav.addObject("sessionId", sessionId);
-            return mav;
-        }
-
-        sessionService.updateSession(
-                sessionId,
-                form.getDescription(),
-                form.getLocation(),
-                form.getMaxPlayers(),
-                form.getGroupName());
-
-        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
-    }
+//    @RequestMapping(value = "/{sessionId}/edit", method = RequestMethod.POST)
+//    public ModelAndView editGroup(
+//            @PathVariable("sessionId") long sessionId,
+//            @Valid @ModelAttribute("editGroupForm") EditSessionForm form,
+//            BindingResult errors) {
+//
+//        if (errors.hasErrors()) {
+//            ModelAndView mav = editGroup(form, sessionId);
+//            mav.addObject("sessionId", sessionId);
+//            return mav;
+//        }
+//
+//        sessionService.updateSession(
+//                sessionId,
+//                form.getDescription(),
+//                form.getLocation(),
+//                form.getMaxPlayers(),
+//                form.getGroupName());
+//
+//        return new ModelAndView("redirect:/session/" + sessionId + "/events/");
+//    }
 
 }

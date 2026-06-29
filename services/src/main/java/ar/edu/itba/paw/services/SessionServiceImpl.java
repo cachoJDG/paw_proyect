@@ -2,19 +2,20 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.*;
 
-import ar.edu.itba.paw.interfaces.exceptions.SessionNotFoundException;
-import ar.edu.itba.paw.interfaces.exceptions.UserAlreadyInSessionException;
-import ar.edu.itba.paw.interfaces.exceptions.UserNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidStatusException;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.UserAlreadyInSessionException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.ImageNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.SessionNotFoundException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.UserNotFoundException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.session.*;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
-import ar.edu.itba.paw.interfaces.exceptions.SessionFullException;
-import org.hibernate.mapping.Join;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,19 +29,18 @@ public class SessionServiceImpl implements SessionService {
     private final UserDao userDao;
     private final UserService userService;
     private final MailService mailService;
-    private final RequestsService requestsService;
+    private final ImageService imageService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SessionServiceImpl.class);
 
     @Autowired
     public SessionServiceImpl(final SessionDao sessionDao, @Lazy final UserService userService, final UserDao userDao,
-                              final MailService mailService, @Lazy final RequestsService requestsService) {
+                              final MailService mailService, ImageService imageService) {
         this.sessionDao = sessionDao;
         this.userDao = userDao;
         this.userService = userService;
         this.mailService = mailService;
-        this.requestsService = requestsService;
-
+        this.imageService = imageService;
     }
 
     @Override
@@ -152,7 +152,28 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional
     public List<Participation> getSessionParticipations(long sessionId, String status) {
+        //Todo: Any better way to say session does not exist without looking for it?
+        Session session = findSessionById(sessionId);
+        List<String> possibleStatuses = Arrays.stream(ParticipationStatus.values()).map(Enum::name).toList();
+        if(status == null){
+            return sessionDao.getSessionParticipations(sessionId, ParticipationStatus.ACCEPTED.toString());
+        }
+        if (!possibleStatuses.contains(status)) {
+            throw new InvalidStatusException("Invalid status");
+        }
         return sessionDao.getSessionParticipations(sessionId, status);
+    }
+
+    @Override
+    @Transactional
+    public Participation getSessionParticipation(long sessionId, UUID userId){
+        //Todo: Any better way to say session does not exist without looking for it?
+        Session session = findSessionById(sessionId);
+        Optional<Participation> participation = sessionDao.getSessionParticipation(sessionId, userId);
+        if (participation.isEmpty()) {
+            throw new UserNotFoundException("User is not a participant of the session or does not have pending invites");
+        }
+        return participation.get();
     }
 
     @Override
@@ -222,15 +243,27 @@ public class SessionServiceImpl implements SessionService {
     }
 
     public PaginatedResult<Session> getFilteredSessionsWithPage(String location, String groupName, String startDate, String endDate,
-                                                                UUID loggedUserId, UUID joinedBy, UUID ownedBy, boolean isPrivate, UUID friendsOf, Sports sport, int page,
+                                                                UUID loggedUserId, UUID joinedBy, UUID ownedBy, UUID withRequestsFrom,UUID withInvitationsTo ,boolean isPrivate, UUID friendsOf, Sports sport, int page,
                                                                 int pageSize) {
+
+        //TODO: esto estaba pensado antes para que un usuario no logueado no pueda ver a las que está unido justamente
+        //porque no existían pero ahora medio que podría preguntar por las de cualquiera... ¿Cambiamos?¿Tiramos forbidden? ¿Es un atractivo para que creen cuenta?
+
         if (loggedUserId == null) {
             joinedBy = null;
             ownedBy = null;
             friendsOf = null;
         }
+        if(!(loggedUserId == null)) {
+            if (withRequestsFrom != null && !loggedUserId.equals(withRequestsFrom)) {
+                throw new AccessDeniedException("Cannot filter by requests from another user");
+            }
+            if (withInvitationsTo != null && !loggedUserId.equals(withInvitationsTo)) {
+                throw new AccessDeniedException("Cannot filter by invitations for other users");
+            }
+        }
         return sessionDao.getFilteredSessionsWithPage(location, groupName, startDate, endDate, loggedUserId, joinedBy,
-                ownedBy, isPrivate, friendsOf, sport, page, pageSize);
+                ownedBy, withRequestsFrom, withInvitationsTo ,isPrivate, friendsOf, sport, page, pageSize);
     }
 
     @Override
@@ -342,15 +375,22 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional
-    public Session updateSession(long sessionId, String description, String location, Integer maxPlayers, String groupName) {
+    public Session updateSession(long sessionId, String description, String location, Integer maxPlayers, String groupName, Long imageId) {
         Session sessionOptional = findSessionById(sessionId);
+
+        if(imageId != null){
+            if(!imageService.exists(imageId)){
+                throw new ImageNotFoundException("Image with id " + imageId + " does not exist");
+            }
+        }
+
         if (maxPlayers != null) {
             if (maxPlayers < sessionOptional.getCurrentPlayers()) {
                 //TODO: Hacer custom exception
                 throw new IllegalArgumentException("Max players cannot be less than current players");
             }
         }
-        return sessionDao.updateSession(sessionId, description, location, maxPlayers, groupName);
+        return sessionDao.updateSession(sessionId, description, location, maxPlayers, groupName, imageId);
     }
 
     @Override

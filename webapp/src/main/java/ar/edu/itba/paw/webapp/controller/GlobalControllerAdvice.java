@@ -1,7 +1,10 @@
 package ar.edu.itba.paw.webapp.controller;
 
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.interfaces.exceptions.*;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidEmailException;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidRequestId;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.*;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.*;
 import ar.edu.itba.paw.webapp.exception.InvalidPageException;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;

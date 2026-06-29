@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 
+import ar.edu.itba.paw.webapp.utils.UriUtils.ImageUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
 
 public class SessionSummaryDto {
@@ -41,6 +42,9 @@ public class SessionSummaryDto {
         dto.setGroupName(session.getGroupName());
         dto.setCurrentPlayers(session.getCurrentPlayers());
         dto.getLinks().put("self", SessionUriUtils.getSessionUri(uriInfo, session.getsId()));
+        if(session.getImage() != null) {
+            dto.getLinks().put("image", ImageUriUtils.getImageUri(uriInfo, session.getImage().getImageId()));
+        }
     }
 
     public static SessionSummaryDto fromSession(Session session, UriInfo uriInfo) {
@@ -125,8 +129,17 @@ public class SessionSummaryDto {
 
     @Override
     public boolean equals(Object o) {
+        if (this == o) return true;
         if (!(o instanceof SessionSummaryDto that)) return false;
-        return Objects.equals(id, that.id);
+
+        return maxPlayers == that.maxPlayers &&
+                currentPlayers == that.currentPlayers &&
+                isPrivate == that.isPrivate &&
+                Objects.equals(id, that.id) &&
+                Objects.equals(groupName, that.groupName) &&
+                Objects.equals(description, that.description) &&
+                Objects.equals(location, that.location) &&
+                Objects.equals(sport, that.sport);
     }
 
     @Override

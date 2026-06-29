@@ -6,15 +6,15 @@ import ar.edu.itba.paw.webapp.form.annotations.ParticipationStatusConstraint;
 public class SessionPatchRequestForm {
 
     @ParticipationStatusConstraint
-    private ParticipationStatus status;
+    private String status;
 
     public SessionPatchRequestForm () {
     }
 
-    public ParticipationStatus getStatus() {
+    public String getStatus() {
         return status;
     }
-    public void setStatus(ParticipationStatus status) {
+    public void setStatus(String status) {
         this.status = status;
     }
 

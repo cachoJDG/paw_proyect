@@ -11,7 +11,7 @@ public class AccessDeniedExceptionMapper implements ExceptionMapper<AccessDenied
 
     @Override
     public Response toResponse(AccessDeniedException exception) {
-        ErrorDto errorDto = new ErrorDto("Access Denied");
+        ErrorDto errorDto = new ErrorDto(exception.getMessage() != null ? exception.getMessage() : "Access Denied");
         return Response
                 .status(Response.Status.FORBIDDEN).
                 entity(errorDto).
