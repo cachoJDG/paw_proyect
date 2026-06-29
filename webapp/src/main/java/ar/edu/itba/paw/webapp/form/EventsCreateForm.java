@@ -2,18 +2,26 @@ package ar.edu.itba.paw.webapp.form;
 
 import org.springframework.format.annotation.DateTimeFormat;
 
+import javax.validation.constraints.Min;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 import java.sql.Timestamp;
 
 public class EventsCreateForm {
 
+    @NotEmpty
     private String location;
 
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
+    @NotNull
     private LocalDateTime scheduledAt;
 
-    private int max_participants;
 
+    @Min(2)
+    private int maxParticipants;
+
+    @Min(1)
     private long sessionId;
 
     public LocalDateTime getScheduledAt() {
@@ -45,12 +53,12 @@ public class EventsCreateForm {
         this.location = location;
     }
 
-    public int getMax_participants() {
-        return max_participants;
+    public int getMaxParticipants() {
+        return maxParticipants;
     }
 
-    public void setMax_participants(int max_participants) {
-        this.max_participants = max_participants;
+    public void setMaxParticipants(int maxParticipants) {
+        this.maxParticipants = maxParticipants;
     }
 
     public long getSessionId() {

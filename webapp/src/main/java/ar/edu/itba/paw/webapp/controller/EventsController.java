@@ -117,7 +117,7 @@ public class EventsController {
 
             Events event = eventsService.getEventDetails(eventId);
             form.setScheduledAt(event.getScheduledAt());
-            form.setMax_participants(event.getMaxParticipants());
+            form.setMaxParticipants(event.getMaxParticipants());
 
         mav.addObject("sessionId", sessionId);
         mav.addObject("eventId", eventId);
@@ -280,7 +280,7 @@ public class EventsController {
         if (errors.hasErrors()) {
             return createEventForm(form, sessionId);
         }
-        Events e = eventsService.createEvents(sessionId, Utils.getLoggedUser().getU_id(), form.getScheduledAtAsTimestamp().toLocalDateTime(), form.getLocation(), form.getMax_participants(),
+        Events e = eventsService.createEvents(sessionId, Utils.getLoggedUser().getU_id(), form.getScheduledAtAsTimestamp().toLocalDateTime(), form.getLocation(), form.getMaxParticipants(),
                 NO_WINNERS);
 
         return new ModelAndView("redirect:/session/" + sessionId + "/events/");

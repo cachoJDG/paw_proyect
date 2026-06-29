@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.event.EventScore;
 import ar.edu.itba.paw.models.event.Events;
 import ar.edu.itba.paw.models.event.EventsWithScore;
+import ar.edu.itba.paw.models.event.FootballScore;
 import ar.edu.itba.paw.webapp.utils.UriUtils.EventsUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 
@@ -53,10 +54,11 @@ public class EventDto {
         eventDto.location = event.getLocation();
         eventDto.participantsJoined = event.getParticipantsCount();
         eventDto.participantsLimit = event.getMaxParticipants();
+        eventDto.winTeam = NO_TEAM_WINNER;
+        eventDto.hasStatistics = false;
 
         eventDto.sport = event.getSession().getSport();
         eventDto.hasFinished = event.isFinished();
-        eventDto.hasStatistics = false;
         eventDto.winTeam = NO_TEAM_WINNER;
 
 
@@ -142,8 +144,16 @@ public class EventDto {
         this.winTeam = winTeam;
     }
 
-    public boolean isHasStatistics() {
+    public boolean getHasStatistics() {
         return hasStatistics;
+    }
+
+    public boolean getHasFinished() {
+        return hasFinished;
+    }
+
+    public void setHasFinished(boolean hasFinished) {
+        this.hasFinished = hasFinished;
     }
 
     public void setHasStatistics(boolean hasStatistics) {

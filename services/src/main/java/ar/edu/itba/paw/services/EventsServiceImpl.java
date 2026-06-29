@@ -6,7 +6,7 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.EventAlreadyFinished;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.IncorrectSportType;
-import ar.edu.itba.paw.interfaces.exceptions.badrequest.NotSessionCreatorException;
+import ar.edu.itba.paw.interfaces.exceptions.forbidden.NotSessionCreatorException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.EventNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.SessionNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.UserNotFoundException;
@@ -167,7 +167,7 @@ public class EventsServiceImpl implements EventsService {
 
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
         Session s = sessionService.findSessionById(sessionId);
-        if(s.getCreator().getuId() != creator){
+        if(!s.getCreator().getuId().equals(creator)){
             throw new NotSessionCreatorException("User is not session creator");
         }
 

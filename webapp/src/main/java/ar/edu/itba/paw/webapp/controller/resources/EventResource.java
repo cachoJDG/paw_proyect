@@ -22,12 +22,10 @@ import ar.edu.itba.paw.webapp.utils.MIMETypes;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.EventStatsUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.EventsUriUtils;
-import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 import ar.edu.itba.paw.webapp.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.parameters.P;
 import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
@@ -247,7 +245,7 @@ public class EventResource {
                 sessionId,
                 form.getScheduledAtAsTimestamp().toLocalDateTime(),
                 form.getLocation(),
-                form.getMax_participants(),
+                form.getMaxParticipants(),
                 form.isHasFinished());
 
         final EventDto dto = EventDto.fromEvent(e, uriInfo);
@@ -256,11 +254,12 @@ public class EventResource {
 
     @POST
     @Consumes(MIMETypes.EVENT_CREATE_TYPE)
+    @Produces(MIMETypes.EVENT_TYPE)
     public Response createEvent(
                                 @Valid EventsCreateForm form) {
         final PawAuthUser loggedUser = Utils.getLoggedUser();
 
-        Events e = eventsService.createEvents(form.getSessionId(), loggedUser.getU_id(), form.getScheduledAtAsTimestamp().toLocalDateTime(), form.getLocation(), form.getMax_participants(),
+        Events e = eventsService.createEvents(form.getSessionId(), loggedUser.getU_id(), form.getScheduledAtAsTimestamp().toLocalDateTime(), form.getLocation(), form.getMaxParticipants(),
                 NO_WINNERS);
 
         final EventDto eventDto = EventDto.fromEvent(e, uriInfo);
