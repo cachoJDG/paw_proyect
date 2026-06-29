@@ -90,7 +90,6 @@ function SessionsPage() {
     || filters.startDate
     || filters.endDate
     || filters.sport
-    || filters.friendsOf
     || filters.isPrivate,
   );
 
