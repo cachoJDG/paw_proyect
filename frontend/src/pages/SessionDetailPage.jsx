@@ -2,8 +2,9 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import RawImage from "../components/RawImage";
 import { PARTICIPATION_STATUS } from "../constants/domain";
-import { extractLastPathSegment } from "../data/helpers/links";
+import { extractLastPathSegment, extractPositiveIntegerFromLink } from "../data/helpers/links";
 import { extractUserIdFromLink } from "../data/helpers/users";
 import { clearJoinState, getStoredJoinState, saveJoinState } from "../data/sessionJoinState";
 import PendingParticipantsList from "../components/PendingParticipantsList";
@@ -282,7 +283,12 @@ function SessionDetailPage() {
       {status === "success" && item ? (
         <>
           <div className={`panel panel--padded detail-hero detail-hero--feature detail-hero--sport ${sportTheme.modifier}`}>
-            <span className="detail-hero__glyph" aria-hidden="true">{sportTheme.glyph}</span>
+            <RawImage
+              imageId={extractPositiveIntegerFromLink(item.links?.image)}
+              alt={item.groupName}
+              className="market-card__cover-image"
+              fallback={<span className="detail-hero__glyph" aria-hidden="true">{sportTheme.glyph}</span>}
+            />
             <div className="detail-hero__main">
               <div className="inline-meta">
                 <span className="tag">#{item.id}</span>
