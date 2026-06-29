@@ -7,7 +7,7 @@ import java.util.UUID;
 public class EventsUriUtils extends UriUtils{
 
     public static final String EVENTS = API_PATH + "/events";
-    private EventsUriUtils() {
+    protected EventsUriUtils() {
         super();
     }
 

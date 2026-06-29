@@ -5,6 +5,7 @@ import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.EventAlreadyFinished;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.IncorrectSportType;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.NotSessionCreatorException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.EventNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.SessionNotFoundException;
@@ -524,6 +525,10 @@ public class EventsServiceImpl implements EventsService {
     @Transactional
     public void saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam) {
         LOGGER.info("Saving footbal stats for event {}, winning team: {}", eventId, winTeam);
+        Events e = getEventDetails(eventId);
+        if(e.getSession().getSport() != Sports.FOOTBALL) {
+            throw new IncorrectSportType("Event " + eventId + " is not a football event");
+        }
         for (FootballEventStat stat : stats) {
             saveFootballPlayerStats(stat.getEvent().getEvId(), sessionId, stat.getUser().getuId(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed());
         }

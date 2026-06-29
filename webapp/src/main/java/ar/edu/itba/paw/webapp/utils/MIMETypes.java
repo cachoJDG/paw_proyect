@@ -29,6 +29,9 @@ public class MIMETypes {
     public static final String EVENT_STATS_TYPE = "application/vnd.sportrack.eventstats.v1+json";
     public static final String EVENT_UPDATE_TYPE = "application/vnd.sportrack.eventupdate.v1+json";
 
+    public static final String UPLOAD_FOOTBALL_STATS_TYPE = "application/vnd.sportrack.uploadfootballstats.v1+json";
+    public static final String UPLOAD_TENNIS_STATS_TYPE = "application/vnd.sportrack.uploadtennisstats.v1+json";
+
     public static final String EVENT_SET_TEAMS_TYPE = "application/vnd.sportrack.eventsetteams.v1+json";
     public static final String EVENT_TEAMS_TYPE = "application/vnd.sportrack.eventteams.v1+json";
 
