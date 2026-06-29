@@ -1,7 +1,9 @@
 // Shows a compact session summary card.
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import RawImage from "./RawImage";
 import { APP_ROUTES } from "../constants/routes";
+import { extractPositiveIntegerFromLink } from "../data/helpers/links";
 import { getSportTheme } from "../constants/sportTheme";
 
 function SessionCard({ session }) {
@@ -19,7 +21,12 @@ function SessionCard({ session }) {
       state={{ from: `${location.pathname}${location.search}` }}
     >
       <div className="market-card__cover">
-        <span className="market-card__cover-glyph" aria-hidden="true">{theme.glyph}</span>
+        <RawImage
+          imageId={extractPositiveIntegerFromLink(session.links?.image)}
+          alt={session.groupName}
+          className="market-card__cover-image"
+          fallback={<span className="market-card__cover-glyph" aria-hidden="true">{theme.glyph}</span>}
+        />
         <span className="market-card__badge">{sportLabel}</span>
         <span className="market-card__pill">
           {session.private ? t("session.visibility.private") : t("session.visibility.public")}
