@@ -243,7 +243,7 @@ public class EventResource {
         e = eventsService.editEvent(
                 eventId,
                 sessionId,
-                form.getScheduledAtAsTimestamp().toLocalDateTime(),
+                form.getScheduledAt(),
                 form.getLocation(),
                 form.getMaxParticipants(),
                 form.isHasFinished());

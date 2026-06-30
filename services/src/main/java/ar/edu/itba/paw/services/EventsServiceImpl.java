@@ -572,7 +572,7 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public Events editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, int maxParticipants, boolean hasFinished) {
+    public Events editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, Integer maxParticipants, Boolean hasFinished) {
 
         Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("Event not found"));
         if(e.isFinished()){
@@ -596,6 +596,23 @@ public class EventsServiceImpl implements EventsService {
                 LOGGER.error("Failed to send edited event email to user: {}.", competitorEmail);
             }
         }
+        if(scheduledAtAsTimestamp == null)
+        {
+            scheduledAtAsTimestamp = e.getScheduledAt();
+        }
+        if(location == null)
+        {
+            location = e.getLocation();
+        }
+        if(maxParticipants == null)
+        {
+            maxParticipants = e.getMaxParticipants();
+        }
+        if(hasFinished == null)
+        {
+            hasFinished = e.isFinished();
+        }
+
 
         LOGGER.info("EDITING EVENT WITH ID {}", eventId);
         return eventsDao.editEvent(eventId, scheduledAtAsTimestamp, location, maxParticipants, hasFinished);
