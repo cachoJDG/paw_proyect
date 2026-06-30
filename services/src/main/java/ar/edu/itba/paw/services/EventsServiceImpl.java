@@ -6,6 +6,8 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.EventAlreadyFinished;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.IncorrectSportType;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.EventNotFinishedException;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.EventStatsAlreadyUploadedException;
 import ar.edu.itba.paw.interfaces.exceptions.forbidden.NotSessionCreatorException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.EventNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.SessionNotFoundException;
@@ -334,6 +336,20 @@ public class EventsServiceImpl implements EventsService {
     public void saveTennisPlayerStats(long eventId, long sessionId, List<TennisEventStat> stats, int winTeam) {
 
         LOGGER.info("SAVING TENNIS STATS {}",stats);
+        Events e = getEventDetails(eventId);
+        if(e.getSession().getSport() != Sports.TENNIS) {
+            throw new IncorrectSportType("Event " + eventId + " is not a tennis event");
+        }
+        if (!e.isFinished())
+        {
+            throw new EventNotFinishedException("Event " + eventId + " is not finished yet");
+        }
+        if(e.isAlreadyUploaded())
+        {
+            throw new EventStatsAlreadyUploadedException("Stats for event " + eventId + " have already been uploaded");
+        }
+
+
         for (TennisEventStat s : stats){
             saveTennisPlayerStats(
                     s.getEvent().getEvId(), sessionId, s.getUser().getuId(),s.getAces(),s.getSet1GamesWon(),s.getSet2GamesWon(),
@@ -418,6 +434,7 @@ public class EventsServiceImpl implements EventsService {
 
         Map<Integer, List<UUID>> teamsMap = new HashMap<>();
         for (TeamAssignmentNew team : teams) {
+            teamsMap.computeIfAbsent(team.getTeamNumber(), k -> new ArrayList<>());
             teamsMap.get(team.getTeamNumber()).add(team.getUserId());
         }
         saveTeams(eventId, sessionId, teamsMap);
@@ -528,6 +545,14 @@ public class EventsServiceImpl implements EventsService {
         Events e = getEventDetails(eventId);
         if(e.getSession().getSport() != Sports.FOOTBALL) {
             throw new IncorrectSportType("Event " + eventId + " is not a football event");
+        }
+        if (!e.isFinished())
+        {
+            throw new EventNotFinishedException("Event " + eventId + " is not finished yet");
+        }
+        if(e.isAlreadyUploaded())
+        {
+            throw new EventStatsAlreadyUploadedException("Stats for event " + eventId + " have already been uploaded");
         }
         for (FootballEventStat stat : stats) {
             saveFootballPlayerStats(stat.getEvent().getEvId(), sessionId, stat.getUser().getuId(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed());

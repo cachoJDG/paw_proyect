@@ -103,7 +103,7 @@ public class EventResource {
     ){
         final PawAuthUser loggedUser = Utils.getLoggedUser();
         //TODO check error message
-        if(!eventsService.addUserListToEvent(eventId,form.getUIdList(),loggedUser.getU_id()))
+        if(!eventsService.addUserListToEvent(eventId,form.getUserId(),loggedUser.getU_id()))
         {
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
@@ -181,11 +181,11 @@ public class EventResource {
 
     @POST
     @Consumes(MIMETypes.UPLOAD_FOOTBALL_STATS_TYPE)
+    @Produces(MIMETypes.EVENT_STATS_TYPE)
     @Path("{id:\\d+}/stats")
+    @PreAuthorize("@accessHelper.isEventCreator(#eventId)")
     public Response uploadFootballStats(@PathParam("id") long eventId,
                                       @Valid FStatsFormList stats) {
-
-        final PawAuthUser loggedUser = Utils.getLoggedUser();
         Events e = eventsService.getEventDetails(eventId);
         final long sessionId = e.getSession().getsId();
 
@@ -205,10 +205,11 @@ public class EventResource {
 
     @POST
     @Consumes(MIMETypes.UPLOAD_TENNIS_STATS_TYPE)
+    @Produces(MIMETypes.EVENT_STATS_TYPE)
     @Path("{id:\\d+}/stats")
+    @PreAuthorize("@accessHelper.isEventCreator(#eventId)")
     public Response uploadTennisStats(@PathParam("id") long eventId,
                                       @Valid TStatsFormList stats) {
-        final PawAuthUser loggedUser = Utils.getLoggedUser();
         Events e = eventsService.getEventDetails(eventId);
         final long sessionId = e.getSession().getsId();
 

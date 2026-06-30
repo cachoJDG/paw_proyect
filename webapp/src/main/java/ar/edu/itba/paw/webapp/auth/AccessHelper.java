@@ -95,8 +95,12 @@ public class AccessHelper {
         if(user.isEmpty()){
             return false;
         }
-        Optional<Session> s = sessionService.findByIdOptional(eventId);
-        return s.filter(session -> user.filter(pawAuthUser -> sessionService.isUserJoinedInSession(pawAuthUser.getU_id(), session.getsId())).isPresent()).isPresent();
+        Session s = eventsService.getEventDetails(eventId).getSession();
+        if(s == null){
+            return false;
+        }
+        return sessionService.isUserJoinedInSession(user.get().getU_id(), s.getsId());
+       // return s.filter(session -> user.filter(pawAuthUser -> sessionService.isUserJoinedInSession(pawAuthUser.getU_id(), session.getsId())).isPresent()).isPresent();
     }
 
     public boolean canAccessEvent(long eventId) {

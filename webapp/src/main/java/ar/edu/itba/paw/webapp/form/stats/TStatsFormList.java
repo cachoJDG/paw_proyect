@@ -23,7 +23,4 @@ public final class TStatsFormList extends StatFormList{
         super();
     }
 
-
-
-
 }
