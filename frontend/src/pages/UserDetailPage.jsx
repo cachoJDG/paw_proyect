@@ -2,7 +2,9 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import RawImage from "../components/RawImage";
 import { APP_ROUTES } from "../constants/routes";
+import { extractPositiveIntegerFromLink } from "../data/helpers/links";
 import { buildUserDisplayName } from "../data/helpers/users";
 import { useAuth } from "../hooks/useAuth";
 import { useCreateFriendRequestMutation } from "../hooks/useCreateFriendRequestMutation";
@@ -128,9 +130,16 @@ function UserDetailPage() {
             <span className="detail-hero__glyph" aria-hidden="true">👤</span>
             <div className="user-profile-hero__identity">
               <div className="user-profile-avatar__wrap">
-                <div className="user-profile-avatar" aria-hidden="true">
-                  {buildUserInitials(item, "?")}
-                </div>
+                <RawImage
+                  imageId={extractPositiveIntegerFromLink(item.links?.Image)}
+                  alt={buildUserDisplayName(item, "")}
+                  className="user-profile-avatar"
+                  fallback={
+                    <div className="user-profile-avatar" aria-hidden="true">
+                      {buildUserInitials(item, "?")}
+                    </div>
+                  }
+                />
                 {item.verified ? (
                   <span className="user-profile-avatar__status" title={t("settings.verified")} aria-hidden="true">✓</span>
                 ) : null}

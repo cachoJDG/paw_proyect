@@ -274,7 +274,8 @@ public class UserServiceImpl implements UserService {
     public void updateUserDetailsWithoutPassword(UUID id,
             String firstName,
             String lastName,
-            String language) {
+            String language,
+            Long imageId) {
         if (userDao.findById(id).isEmpty()) {
             throw new UserNotFoundException(id.toString());
         }
@@ -282,7 +283,8 @@ public class UserServiceImpl implements UserService {
                 id,
                 firstName,
                 lastName,
-                language)) {
+                language,
+                imageId)) {
             throw new RuntimeException("Error updating user");
         }
     }

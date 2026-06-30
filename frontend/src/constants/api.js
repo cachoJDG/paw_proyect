@@ -29,6 +29,8 @@ export const API_ROUTES = {
   userDetail: (userId) => `/api/users/${userId}`,
   friendRequests: "/api/users/friend-requests",
   friendRequestDetail: (requestId) => `/api/users/friend-requests/${requestId}`,
+  images: "/api/images",
+  imageDetail: (imageId) => `/api/images/${imageId}`,
 };
 
 export const API_ACCEPT = {

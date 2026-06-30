@@ -1,0 +1,57 @@
+// REST endpoints for the images module.
+import { API_HEADERS, API_ROUTES } from "../constants/api";
+import apiClient from "./apiClient";
+import { sendAuthenticatedRequest } from "./authHttp";
+
+/**
+ * Fetches the raw bytes of an image as a Blob.
+ * This is public and does not require authentication.
+ *
+ * @param {Object} params
+ * @param {number|string} params.imageId - Unique image identifier.
+ * @param {AbortSignal} [params.signal] - Abort signal.
+ * @returns {Promise<{ status: number, data: Blob|null }>}
+ */
+export async function fetchImageBlob({ imageId, signal }) {
+  const response = await apiClient.request({
+    method: "get",
+    url: API_ROUTES.imageDetail(imageId),
+    responseType: "blob",
+    signal,
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    data: response.status === 200 ? response.data : null,
+  };
+}
+
+/**
+ * Uploads a binary image file to the server.
+ * Requires the user to be authenticated.
+ *
+ * @param {Object} params
+ * @param {File|Blob} params.file - Binary file of the photo.
+ * @returns {Promise<{ status: number, item: Object|null, location: string|null }>}
+ */
+export async function uploadImage({ file }) {
+  const formData = new FormData();
+  formData.append("image", file);
+
+  const response = await sendAuthenticatedRequest({
+    method: "post",
+    url: API_ROUTES.images,
+    data: formData,
+    headers: {
+      [API_HEADERS.contentType]: "multipart/form-data",
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    item: response.status === 201 && response.data ? response.data : null,
+    location: response.headers.location ?? null,
+  };
+}
