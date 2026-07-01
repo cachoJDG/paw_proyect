@@ -2,6 +2,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { APP_ROUTES } from "../constants/routes";
+import { getSportTheme } from "../constants/sportTheme";
 
 function formatScore(score, t) {
   if (!score?.summary) {
@@ -15,53 +16,57 @@ function EventCard({ event, activeSessionId }) {
   const { t } = useTranslation();
   const location = useLocation();
   const from = `${location.pathname}${location.search}`;
+  const theme = getSportTheme(event.sport);
+  const sportLabel = event.sport
+    ? t(`sports.${event.sport}`, { defaultValue: event.sport })
+    : t("sports.unknown");
+  const schedule = `${event.date || t("event.card.notAvailable")}${event.time ? `, ${event.time}` : ""}`;
 
   return (
     <Link
-      className="session-card session-card--link"
+      className={`market-card market-card--link ${theme.modifier}`}
       to={APP_ROUTES.eventDetail(event.id)}
       state={{ from, eventSummary: event }}
     >
-      <div className="session-card__header">
-        <div>
-          <h2 className="session-card__title">{t("event.card.title", { id: event.id ?? "-" })}</h2>
-          <p className="session-card__description">
-            {event.date || t("event.card.notAvailable")}
-            {event.time ? `, ${event.time}` : ""}
-          </p>
-        </div>
-        <span className="tag">
-          {event.sport ? t(`sports.${event.sport}`, { defaultValue: event.sport }) : t("sports.unknown")}
+      <div className="market-card__cover">
+        <span className="market-card__cover-glyph" aria-hidden="true">{theme.glyph}</span>
+        <span className="market-card__badge">{sportLabel}</span>
+        <span className="market-card__pill">
+          {event.hasStatistics ? t("event.card.statsReady") : t("event.card.statsPending")}
         </span>
       </div>
 
-      <div className="session-card__meta">
-        {activeSessionId ? (
-          <div className="stat">
-            <span className="stat__label">{t("event.card.session")}</span>
-            <span className="stat__value">#{activeSessionId}</span>
-          </div>
-        ) : null}
-        <div className="stat">
-          <span className="stat__label">{t("event.card.location")}</span>
-          <span className="stat__value">{event.location || t("event.card.notAvailable")}</span>
-        </div>
-        <div className="stat">
-          <span className="stat__label">{t("event.card.participants")}</span>
-          <span className="stat__value">
-            {event.participantsJoined ?? 0} / {event.participantsLimit ?? "-"}
-          </span>
-        </div>
-        <div className="stat">
-          <span className="stat__label">{t("event.card.score")}</span>
-          <span className="stat__value">{formatScore(event.score, t)}</span>
-        </div>
-        <div className="stat">
-          <span className="stat__label">{t("event.card.stats")}</span>
-          <span className="stat__value">
-            {event.hasStatistics ? t("event.card.statsReady") : t("event.card.statsPending")}
-          </span>
-        </div>
+      <div className="market-card__body">
+        <h2 className="market-card__title">{t("event.card.title", { id: event.id ?? "-" })}</h2>
+        <p className="market-card__description">{schedule}</p>
+
+        <ul className="market-card__meta">
+          <li className="market-card__meta-item">
+            <span className="market-card__meta-icon" aria-hidden="true">📍</span>
+            <span className="market-card__meta-text">{event.location || t("event.card.notAvailable")}</span>
+          </li>
+          <li className="market-card__meta-item">
+            <span className="market-card__meta-icon" aria-hidden="true">👥</span>
+            <span className="market-card__meta-text">
+              {event.participantsJoined ?? 0} / {event.participantsLimit ?? "-"}
+            </span>
+          </li>
+          <li className="market-card__meta-item">
+            <span className="market-card__meta-icon" aria-hidden="true">🏆</span>
+            <span className="market-card__meta-text">{formatScore(event.score, t)}</span>
+          </li>
+          {activeSessionId ? (
+            <li className="market-card__meta-item">
+              <span className="market-card__meta-icon" aria-hidden="true">🔗</span>
+              <span className="market-card__meta-text">#{activeSessionId}</span>
+            </li>
+          ) : null}
+        </ul>
+      </div>
+
+      <div className="market-card__footer">
+        <span className="market-card__cta">{t("event.card.detail")}</span>
+        <span className="market-card__cta-arrow" aria-hidden="true">→</span>
       </div>
     </Link>
   );

@@ -110,11 +110,15 @@ public class UserResource {
                 id,
                 form.getFirstName(),
                 form.getLastName(),
-                form.getLanguage()
+                form.getLanguage(),
+                form.getImageId()
         );
         u.setFirstName(form.getFirstName());
         u.setLastName(form.getLastName());
         u.setuLanguage(form.getLanguage());
+        if (form.getImageId() != null) {
+            u.setProfileImg(imageService.getImageById(form.getImageId()));
+        }
 
         final UserDetailsDto dto = UserDetailsDto.fromUser(u,uriInfo);
         return Response.ok(dto).build();

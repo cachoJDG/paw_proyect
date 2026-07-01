@@ -1,7 +1,10 @@
-// Minimal form for editing an existing session.
+// Page for editing an existing session.
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LOCATIONS } from "../constants/domain";
+import { useUploadImageMutation } from "../hooks/useUploadImageMutation";
+import { extractPositiveIntegerFromLink } from "../data/helpers/links";
+import RawImage from "./RawImage";
 
 function buildPayload(values) {
   return {
@@ -9,6 +12,7 @@ function buildPayload(values) {
     description: values.description.trim(),
     location: values.location,
     maxPlayers: Number(values.maxPlayers),
+    imageId: values.imageId ? Number(values.imageId) : null,
   };
 }
 
@@ -41,8 +45,33 @@ function UpdateSessionForm({ initialValues, onSubmit, onCancel, isSubmitting, su
     description: initialValues.description ?? "",
     location: initialValues.location ?? "",
     maxPlayers: String(initialValues.maxPlayers ?? ""),
+    imageId: extractPositiveIntegerFromLink(initialValues.links?.image) ?? "",
   });
   const [fieldErrors, setFieldErrors] = useState({});
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [uploadError, setUploadError] = useState(null);
+  const uploadImageMutation = useUploadImageMutation();
+
+  function handleFileChange(event) {
+    const file = event.target.files?.[0] ?? null;
+    setSelectedFile(file);
+    setUploadError(null);
+  }
+
+  async function handleUploadImage() {
+    if (!selectedFile) return;
+
+    setUploadError(null);
+    try {
+      const response = await uploadImageMutation.mutateAsync({ file: selectedFile });
+      if (response && response.imageId) {
+        setValues((current) => ({ ...current, imageId: String(response.imageId) }));
+        setSelectedFile(null);
+      }
+    } catch (err) {
+      setUploadError(err?.key ?? "errors.imageUpload.network");
+    }
+  }
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -124,6 +153,45 @@ function UpdateSessionForm({ initialValues, onSubmit, onCancel, isSubmitting, su
           />
           {fieldErrors.maxPlayers ? <span className="form-error-text">{t(fieldErrors.maxPlayers)}</span> : null}
         </label>
+
+        <div className="field create-session-form__field--wide">
+          <span className="field__label">{t("sessionUpdate.coverImage.label", { defaultValue: "Imagen de portada" })}</span>
+          <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap", marginTop: "0.5rem" }}>
+            {values.imageId ? (
+              <div style={{ position: "relative", width: "120px", height: "68px", borderRadius: "12px", overflow: "hidden", border: "2px solid var(--color-border)" }}>
+                <RawImage
+                  imageId={Number(values.imageId)}
+                  alt="Session cover preview"
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                />
+              </div>
+            ) : (
+              <div style={{ width: "120px", height: "68px", borderRadius: "12px", background: "var(--color-surface-accent)", display: "grid", placeItems: "center", border: "2px dashed var(--color-border)", color: "var(--color-text-muted)", fontSize: "0.8rem" }}>
+                {t("sessionUpdate.coverImage.noImage", { defaultValue: "Sin imagen" })}
+              </div>
+            )}
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+              <input
+                type="file"
+                accept="image/png, image/jpeg, image/jpg"
+                onChange={handleFileChange}
+                disabled={uploadImageMutation.isPending}
+              />
+              {selectedFile && (
+                <button
+                  type="button"
+                  className="button-secondary"
+                  style={{ minHeight: "36px", padding: "0.4rem 0.8rem", fontSize: "0.85rem", width: "fit-content" }}
+                  onClick={handleUploadImage}
+                  disabled={uploadImageMutation.isPending}
+                >
+                  {uploadImageMutation.isPending ? t("sessionUpdate.coverImage.uploading", { defaultValue: "Subiendo..." }) : t("sessionUpdate.coverImage.uploadAction", { defaultValue: "Subir imagen" })}
+                </button>
+              )}
+            </div>
+          </div>
+          {uploadError ? <span className="form-error-text">{t(uploadError)}</span> : null}
+        </div>
       </div>
 
       {submitError ? <div className="status-panel status-panel--error">{t(submitError.key, submitError.values)}</div> : null}

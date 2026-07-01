@@ -2,9 +2,9 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import ProfileSessionsTabs from "../components/ProfileSessionsTabs";
 import UpdateUserForm from "../components/UpdateUserForm";
 import { APP_ROUTES } from "../constants/routes";
-import { getStoredUserId } from "../data/authStorage";
 import { useAuth } from "../hooks/useAuth";
 import { useUpdateUserDetailMutation } from "../hooks/useUpdateUserDetailMutation";
 import { useUserDetailQuery } from "../hooks/useUserDetailQuery";
@@ -13,10 +13,9 @@ function SettingsEditPage() {
   const { t, i18n } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, currentUserId: userId } = useAuth();
   const updateUserDetailMutation = useUpdateUserDetailMutation();
   const [submitError, setSubmitError] = useState(null);
-  const userId = getStoredUserId();
   const backTo = location.state?.from ?? APP_ROUTES.sessions;
 
   const handleUnauthorized = useCallback(() => {
@@ -52,7 +51,7 @@ function SettingsEditPage() {
   }
 
   return (
-    <section className="page">
+    <section className="page social-scope">
       <div className="list-page-hero settings-page-hero">
         <div className="list-page-hero__content">
           <div className="page__eyebrow">
@@ -97,6 +96,8 @@ function SettingsEditPage() {
           />
         ) : null}
       </div>
+
+      <ProfileSessionsTabs currentUserId={userId} onUnauthorized={handleUnauthorized} />
     </section>
   );
 }

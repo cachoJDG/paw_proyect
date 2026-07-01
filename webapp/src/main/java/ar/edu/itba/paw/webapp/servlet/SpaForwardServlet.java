@@ -18,9 +18,7 @@ public class SpaForwardServlet extends HttpServlet {
                 || path.startsWith("/css/")
                 || path.startsWith("/js/")
                 || path.startsWith("/images/")
-                || path.equals("/index.html")
-                || path.equals("/vite.svg")
-                || path.equals("/favicon.ico")) {
+                || path.equals("/index.html")) {
             final RequestDispatcher defaultDispatcher = req.getServletContext().getNamedDispatcher("default");
             if (defaultDispatcher != null) {
                 defaultDispatcher.forward(req, resp);
@@ -28,6 +26,9 @@ public class SpaForwardServlet extends HttpServlet {
             }
         }
 
+        resp.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+        resp.setHeader("Pragma", "no-cache");
+        resp.setDateHeader("Expires", 0);
         req.getRequestDispatcher("/index.html").forward(req, resp);
     }
 }

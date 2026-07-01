@@ -24,6 +24,35 @@
     linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(240, 244, 252, 0.96) 100%);
 }
 
+.detail-hero--sport.panel::before {
+  background: linear-gradient(90deg, var(--sport-accent, var(--color-primary)), var(--sport-accent-soft, var(--color-secondary)));
+}
+
+.detail-hero__glyph {
+  position: absolute;
+  right: 1.4rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 6.5rem;
+  line-height: 1;
+  opacity: 0.16;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.detail-hero__main,
+.detail-hero .detail-actions,
+.user-profile-hero__identity {
+  position: relative;
+  z-index: 1;
+}
+
+.tag--accent {
+  border-color: color-mix(in srgb, var(--sport-accent, var(--color-primary)) 34%, transparent);
+  background: color-mix(in srgb, var(--sport-accent, var(--color-primary)) 12%, #ffffff);
+  color: var(--sport-accent, var(--color-primary));
+}
+
 .detail-hero__main {
   display: grid;
   gap: 0.85rem;
@@ -73,22 +102,56 @@
 .user-profile-hero__identity {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 1.25rem;
   flex-wrap: wrap;
 }
 
+.detail-hero__eyebrow {
+  margin: 0;
+  color: var(--sport-accent, var(--color-secondary));
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.user-profile-avatar__wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
 .user-profile-avatar {
-  width: 88px;
-  height: 88px;
+  width: 96px;
+  height: 96px;
   border-radius: 999px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+  background: linear-gradient(135deg, var(--sport-accent, var(--color-primary)), var(--sport-accent-soft, var(--color-secondary)));
   color: var(--color-on-primary);
-  font-size: 1.6rem;
+  font-size: 1.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  flex-shrink: 0;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.92), 0 12px 26px rgba(27, 38, 79, 0.24);
+}
+
+img.user-profile-avatar {
+  object-fit: cover;
+}
+
+.user-profile-avatar__status {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  box-shadow: 0 0 0 3px #ffffff, 0 4px 10px rgba(22, 163, 74, 0.4);
 }
 
 .user-detail-tabs {
@@ -133,12 +196,6 @@
 
 .pending-actions {
   align-items: center;
-}
-
-.session-card__meta {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 0.75rem;
 }
 
 .list-page-hero {
@@ -318,4 +375,45 @@
 .list-page-panel {
   display: grid;
   gap: 1rem;
+}
+
+/* Social section theming — a violet accent that signals the "network" area
+   (profile, friends) as a place distinct from the marketplace, while staying
+   in the blue family. It overrides the shared sport-accent tokens so avatars,
+   accent bars, chips and stat icons recolor automatically. */
+.social-scope {
+  --sport-accent: #7c3aed;
+  --sport-accent-soft: #a855f7;
+  --sport-cover-from: #6d28d9;
+  --sport-cover-to: #a855f7;
+  --social-tint-strong: rgba(124, 58, 237, 0.2);
+}
+
+.social-scope .panel::before {
+  background: linear-gradient(90deg, var(--sport-accent), var(--sport-accent-soft));
+}
+
+.social-scope .list-page-hero,
+.social-scope .detail-hero--feature {
+  background:
+    radial-gradient(circle at top right, var(--social-tint-strong), transparent 30%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 244, 255, 0.96) 100%);
+}
+
+.social-scope .list-page-hero {
+  border-color: rgba(124, 58, 237, 0.2);
+}
+
+.social-scope .list-page-hero::after {
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.18) 0%, transparent 70%);
+}
+
+.social-scope .list-page-hero__eyebrow {
+  color: var(--sport-accent);
+}
+
+.social-scope .tag {
+  border-color: rgba(124, 58, 237, 0.26);
+  background: linear-gradient(180deg, #faf8ff 0%, #f1ebfe 100%);
+  color: #6d28d9;
 }

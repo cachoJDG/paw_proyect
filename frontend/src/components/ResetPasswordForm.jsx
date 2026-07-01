@@ -80,7 +80,7 @@ function ResetPasswordForm({ initialUserId = "", initialToken = "", onSubmit, is
           />
         </label>
 
-        <div className="actions">
+        <div className="actions auth-form__actions--end">
           <button className="button-primary" type="submit" disabled={isSubmitting}>
             {isSubmitting ? t("passwordReset.submit.loading") : t("passwordReset.submit.default")}
           </button>

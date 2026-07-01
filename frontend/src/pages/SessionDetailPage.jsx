@@ -1,15 +1,21 @@
 // Session detail page with summary and participants.
-import { useCallback, useEffect } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import RawImage from "../components/RawImage";
 import { PARTICIPATION_STATUS } from "../constants/domain";
-import { getStoredUserEmail, getStoredUserId } from "../data/authStorage";
+import { extractLastPathSegment, extractPositiveIntegerFromLink } from "../data/helpers/links";
+import { extractUserIdFromLink } from "../data/helpers/users";
 import { clearJoinState, getStoredJoinState, saveJoinState } from "../data/sessionJoinState";
 import PendingParticipantsList from "../components/PendingParticipantsList";
 import ParticipantsList from "../components/ParticipantsList";
+import InviteParticipantForm from "../components/InviteParticipantForm";
+import PrivateSessionAccessModal from "../components/PrivateSessionAccessModal";
 import UpdateSessionPanel from "../components/UpdateSessionPanel";
 import { APP_ROUTES } from "../constants/routes";
+import { getSportTheme } from "../constants/sportTheme";
 import { useHandleSessionParticipationMutation } from "../hooks/useHandleSessionParticipationMutation";
+import { useInviteToSessionMutation } from "../hooks/useInviteToSessionMutation";
 import { useJoinSessionMutation } from "../hooks/useJoinSessionMutation";
 import { useDeleteSessionMutation } from "../hooks/useDeleteSessionMutation";
 import { useRemoveSessionParticipantMutation } from "../hooks/useRemoveSessionParticipantMutation";
@@ -23,35 +29,18 @@ function formatPrivacy(isPrivate, t) {
 }
 
 function buildCreatorLabel(creator) {
-  if (!creator) return null;
-
-  try {
-    const pathname = new URL(creator).pathname;
-    const parts = pathname.split("/").filter(Boolean);
-    return parts.at(-1) ?? creator;
-  } catch {
-    return creator;
-  }
+  return extractLastPathSegment(creator) ?? creator ?? null;
 }
 
 function extractCreatorId(creator) {
-  if (!creator) return null;
-
-  try {
-    const pathname = new URL(creator).pathname;
-    const parts = pathname.split("/").filter(Boolean);
-    return parts.at(-1) ?? null;
-  } catch {
-    return null;
-  }
+  return extractUserIdFromLink(creator);
 }
 
 function getJoinButtonLabel(isPrivate, t) {
   return isPrivate ? t("sessionJoin.requestAction") : t("sessionJoin.joinAction");
 }
 
-function resolveJoinState({ sessionId, item, participantsState }) {
-  const currentUserEmail = getStoredUserEmail();
+function resolveJoinState({ sessionId, item, participantsState, currentUserEmail }) {
   const storedJoinState = getStoredJoinState(sessionId);
 
   if (currentUserEmail && ["success", "empty"].includes(participantsState.status)) {
@@ -85,13 +74,13 @@ function SessionDetailPage() {
   const { sessionId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { logout } = useAuth();
+  const { logout, currentUserEmail, currentUserId } = useAuth();
   const handleParticipationMutation = useHandleSessionParticipationMutation();
+  const inviteToSessionMutation = useInviteToSessionMutation();
   const joinSessionMutation = useJoinSessionMutation();
   const deleteSessionMutation = useDeleteSessionMutation();
   const removeParticipantMutation = useRemoveSessionParticipantMutation();
   const updateSessionMutation = useUpdateSessionMutation();
-  const currentUserId = getStoredUserId();
 
   const backTo = location.state?.from ?? APP_ROUTES.sessions;
   const currentPath = location.pathname + location.search;
@@ -105,6 +94,7 @@ function SessionDetailPage() {
     sessionId,
     onUnauthorized: handleUnauthorized,
   });
+  const sportTheme = getSportTheme(item?.sport);
   const isSessionOwner = status === "success" && item
     ? extractCreatorId(item.creator) === currentUserId
     : false;
@@ -121,17 +111,44 @@ function SessionDetailPage() {
     networkErrorKey: "errors.sessionRequests.network",
   });
   const joinFeedback = status === "success" && item
-    ? resolveJoinState({ sessionId, item, participantsState })
+    ? resolveJoinState({ sessionId, item, participantsState, currentUserEmail })
     : null;
 
-  useEffect(() => {
-    if (status === "forbidden") {
-      navigate(APP_ROUTES.sessions, {
-        replace: true,
-        state: { accessDenied: true },
+  const [accessRequestFeedback, setAccessRequestFeedback] = useState(null);
+
+  function closeAccessRequestModal() {
+    setAccessRequestFeedback(null);
+    navigate(APP_ROUTES.sessions, { replace: true });
+  }
+
+  async function handleRequestAccess() {
+    setAccessRequestFeedback(null);
+
+    try {
+      const participation = await joinSessionMutation.mutateAsync(sessionId);
+      if (participation?.joinType) {
+        saveJoinState(sessionId, participation.joinType);
+      }
+      setAccessRequestFeedback({ kind: "success" });
+    } catch (joinError) {
+      if (joinError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+
+      if (joinError?.key === "errors.sessionJoin.conflict") {
+        saveJoinState(sessionId, PARTICIPATION_STATUS.pending);
+        setAccessRequestFeedback({ kind: "success" });
+        return;
+      }
+
+      setAccessRequestFeedback({
+        kind: "error",
+        key: joinError?.key ?? "errors.sessionJoin.network",
+        values: joinError?.values,
       });
     }
-  }, [navigate, status]);
+  }
 
   async function handleUpdateSession(payload) {
     try {
@@ -204,6 +221,19 @@ function SessionDetailPage() {
     }
   }
 
+  async function handleInviteParticipant(email) {
+    try {
+      await inviteToSessionMutation.mutateAsync({ sessionId, email });
+    } catch (inviteError) {
+      if (inviteError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+
+      throw inviteError;
+    }
+  }
+
   async function handleRemoveParticipation(userId) {
     try {
       await removeParticipantMutation.mutateAsync({ sessionId, userId });
@@ -241,15 +271,28 @@ function SessionDetailPage() {
 
       {status === "not_found" ? <div className="status-panel">{t(error.key, error.values)}</div> : null}
 
-      {status === "forbidden" ? <div className="status-panel">{t(error.key, error.values)}</div> : null}
+      {status === "forbidden" ? (
+        <PrivateSessionAccessModal
+          isPending={joinSessionMutation.isPending}
+          feedback={accessRequestFeedback}
+          onConfirm={handleRequestAccess}
+          onCancel={closeAccessRequestModal}
+        />
+      ) : null}
 
       {status === "success" && item ? (
         <>
-          <div className="panel panel--padded detail-hero detail-hero--feature">
+          <div className={`panel panel--padded detail-hero detail-hero--feature detail-hero--sport ${sportTheme.modifier}`}>
+            <RawImage
+              imageId={extractPositiveIntegerFromLink(item.links?.image)}
+              alt={item.groupName}
+              className="market-card__cover-image"
+              fallback={<span className="detail-hero__glyph" aria-hidden="true">{sportTheme.glyph}</span>}
+            />
             <div className="detail-hero__main">
               <div className="inline-meta">
                 <span className="tag">#{item.id}</span>
-                <span className="tag">{item.sport ? t(`sports.${item.sport}`, { defaultValue: item.sport }) : t("session.card.noSport")}</span>
+                <span className="tag tag--accent">{item.sport ? t(`sports.${item.sport}`, { defaultValue: item.sport }) : t("session.card.noSport")}</span>
                 <span className="tag">{formatPrivacy(item.private, t)}</span>
               </div>
               <h2 className="detail-title">{item.groupName || t("session.card.unnamed")}</h2>
@@ -375,6 +418,21 @@ function SessionDetailPage() {
                   isSubmitting={handleParticipationMutation.isPending}
                 />
               ) : null}
+            </section>
+          ) : null}
+
+          {isSessionOwner ? (
+            <section className="panel panel--padded detail-section-card">
+              <div className="toolbar toolbar--start">
+                <div>
+                  <h3 className="section-title">{t("sessionInvite.title")}</h3>
+                  <p className="helper-text">{t("sessionInvite.description")}</p>
+                </div>
+              </div>
+              <InviteParticipantForm
+                onSubmit={handleInviteParticipant}
+                isSubmitting={inviteToSessionMutation.isPending}
+              />
             </section>
           ) : null}
 

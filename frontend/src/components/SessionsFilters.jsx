@@ -20,6 +20,7 @@ function SessionsFilters({ initialValues, onApply, onReset, isLoading }) {
 
   function handleChange(event) {
     const { name, value, type, checked } = event.target;
+
     setFormValues((current) => ({
       ...current,
       [name]: type === "checkbox" ? checked : name === "pageSize" ? Number(value) : value,
@@ -94,17 +95,6 @@ function SessionsFilters({ initialValues, onApply, onReset, isLoading }) {
           onChange={handleChange}
         />
         <span>{t("sessions.filters.privateOnly")}</span>
-      </label>
-
-      <label className="field">
-        <span className="field__label">{t("sessions.filters.friendsOf.label")}</span>
-        <input
-          type="text"
-          name="friendsOf"
-          value={formValues.friendsOf}
-          onChange={handleChange}
-          placeholder={t("sessions.filters.userId.placeholder")}
-        />
       </label>
 
       <label className="field">
