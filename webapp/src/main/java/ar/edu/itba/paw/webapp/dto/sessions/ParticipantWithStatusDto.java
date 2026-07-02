@@ -8,6 +8,7 @@ import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class ParticipantWithStatusDto {
@@ -45,4 +46,15 @@ public class ParticipantWithStatusDto {
         this.links = links;
     }
 
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof ParticipantWithStatusDto that)) return false;
+        return getStatus() == that.getStatus() && Objects.equals(getLinks(), that.getLinks());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getStatus(), getLinks());
+    }
 }

@@ -10,6 +10,7 @@ import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 
@@ -163,4 +164,16 @@ public class UserDetailsDto {
 //        }
 //        return dto;
 //    }
+
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof UserDetailsDto that)) return false;
+        return isGuest() == that.isGuest() && isVerified() == that.isVerified() && Objects.equals(id, that.id) && Objects.equals(getMail(), that.getMail()) && Objects.equals(getFirstName(), that.getFirstName()) && Objects.equals(getLastName(), that.getLastName()) && Objects.equals(getLanguage(), that.getLanguage()) && Objects.equals(password, that.password) && Objects.equals(getLinks(), that.getLinks());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, getMail(), getFirstName(), getLastName(), getLanguage(), isGuest(), isVerified(), password, getLinks());
+    }
 }

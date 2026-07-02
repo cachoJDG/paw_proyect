@@ -6,6 +6,7 @@ import ar.edu.itba.paw.models.event.UserWithEventStats;
 
 import javax.ws.rs.core.UriInfo;
 import java.util.List;
+import java.util.Objects;
 
 public class EventStatsListDto {
 
@@ -67,5 +68,16 @@ public class EventStatsListDto {
 
     public List<EventStatBaseDto> getUnassigned() {
         return unassigned;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof EventStatsListDto that)) return false;
+        return getSports() == that.getSports() && Objects.equals(getTeam1(), that.getTeam1()) && Objects.equals(getTeam2(), that.getTeam2()) && Objects.equals(getUnassigned(), that.getUnassigned());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getSports(), getTeam1(), getTeam2(), getUnassigned());
     }
 }

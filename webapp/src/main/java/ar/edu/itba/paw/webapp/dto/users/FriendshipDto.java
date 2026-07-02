@@ -10,6 +10,7 @@ import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 
@@ -80,5 +81,16 @@ public class FriendshipDto {
 
     public void setLinks(Map<String, URI> links) {
         this.links = links;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof FriendshipDto that)) return false;
+        return getId() == that.getId() && Objects.equals(getSenderId(), that.getSenderId()) && Objects.equals(getReceiverId(), that.getReceiverId()) && getStatus() == that.getStatus() && Objects.equals(getLinks(), that.getLinks());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getSenderId(), getReceiverId(), getId(), getStatus(), getLinks());
     }
 }

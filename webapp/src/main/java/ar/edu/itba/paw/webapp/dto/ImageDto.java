@@ -7,6 +7,7 @@ import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public class ImageDto {
 
@@ -39,4 +40,14 @@ public class ImageDto {
         this.links = links;
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof ImageDto imageDto)) return false;
+        return getImageId() == imageDto.getImageId() && Objects.equals(getLinks(), imageDto.getLinks());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getImageId(), getLinks());
+    }
 }
