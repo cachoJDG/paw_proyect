@@ -15,8 +15,7 @@ public class EditUserForm {
     @LanguageConstraint
     private String language;
 
-    @Size(min=6, max=20, message = "password must be between 6 and 20 characters long")
-    private String password;
+
 
     private Long imageId;
 
@@ -48,13 +47,7 @@ public class EditUserForm {
         this.language = language;
     }
 
-    public String getPassword() {
-        return password;
-    }
 
-    public void setPassword(String password) {
-        this.password = password;
-    }
 
     public Long getImageId() {
         return imageId;
