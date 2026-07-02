@@ -645,6 +645,13 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
+    public void cancelEvent(long eventId){
+        Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("Event not found"));
+        cancelEvent(e.getSession().getsId(), eventId);
+    }
+
+    @Override
+    @Transactional
     public void cancelEvent(long sessionId, long eventId) {
 
         Session session = sessionService.findSessionById(sessionId);

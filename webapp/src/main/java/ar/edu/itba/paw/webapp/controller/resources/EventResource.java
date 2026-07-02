@@ -269,6 +269,14 @@ public class EventResource {
                 .build();
     }
 
+    @DELETE
+    @Path("{id:\\d+}")
+    @PreAuthorize("@accessHelper.isEventCreator(#eventId)")
+    public Response deleteEvent(@PathParam("id") long eventId) {
+        eventsService.cancelEvent(eventId);
+        return Response.noContent().build();
+    }
+
 
 
 }
