@@ -225,6 +225,8 @@ public class UserResource {
         return Response.noContent().build();
     }
 
+
+    //TODO how do we handle delete an exising friendship???
     @DELETE
     @Path("/friend-requests/{friendRequestId:\\d+}")
     public Response rejectFriendRequest(@PathParam("friendRequestId") long friendRequestId){
