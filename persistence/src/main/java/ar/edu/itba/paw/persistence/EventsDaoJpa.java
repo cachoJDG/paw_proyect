@@ -209,11 +209,11 @@ public class EventsDaoJpa implements EventsDao {
 
         Events e = em.find(Events.class, eventId);
         if (e == null) {
-            throw new SessionNotFoundException("" + eventId);
+            throw new SessionNotFoundException("exception.event.NotFound");
         }
         User user = em.find(User.class, userId);
         if (user == null) {
-            throw new UserNotFoundException("" + userId);
+            throw new UserNotFoundException("exception.user.NotFound");
         }
        return e.getParticipants().contains(em.find(User.class, userId));
     }
@@ -222,7 +222,7 @@ public class EventsDaoJpa implements EventsDao {
     public int countParticipants(long eventId) {
         Events e = em.find(Events.class, eventId);
         if (e == null) {
-            throw new EventNotFoundException("" + eventId);
+            throw new EventNotFoundException("exception.event.NotFound");
         }
         return e.getParticipantsCount();
     }
@@ -231,7 +231,7 @@ public class EventsDaoJpa implements EventsDao {
     public String getEventLocation(long eventId) {
         Events e = em.find(Events.class, eventId);
         if (e == null) {
-            throw new EventNotFoundException("" + eventId);
+            throw new EventNotFoundException("exception.event.NotFound");
         }
         return e.getLocation();
     }
@@ -276,7 +276,7 @@ public class EventsDaoJpa implements EventsDao {
     ) {
         Events e = em.find(Events.class, eventId);
         if (e == null) {
-            throw new EventNotFoundException("" + eventId);
+            throw new EventNotFoundException("exception.event.NotFound");
         }
         for (Map.Entry<Integer, List<UUID>> entry : teams.entrySet()) {
             int team = entry.getKey();
@@ -318,7 +318,7 @@ public class EventsDaoJpa implements EventsDao {
     public Map<Integer, List<User>> getTeams(long eventId, Sports sports) {
         Events e = em.find(Events.class, eventId);
         if (e == null) {
-            throw new EventNotFoundException("" + eventId);
+            throw new EventNotFoundException("exception.event.NotFound");
         }
         Map<Integer, List<User>> teams = new HashMap<>();
         for (User u : e.getParticipants()) {
@@ -337,7 +337,7 @@ public class EventsDaoJpa implements EventsDao {
         List<UserWithEventStats<? extends EventStat>> users = new ArrayList<>();
         Events e = em.find(Events.class, eventId);
         if (e == null) {
-            throw new EventNotFoundException("" + eventId);
+            throw new EventNotFoundException("exception.event.NotFound");
         }
         for (User u : e.getParticipants()) {
             EventStat stat = em.find(EventStat.class, new EventStatId(e, u));
@@ -352,7 +352,7 @@ public class EventsDaoJpa implements EventsDao {
     public List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId,long sessionId) {
         Session s = em.find(Session.class, sessionId);
         if (s == null) {
-            throw new SessionNotFoundException("" + eventId);
+            throw new SessionNotFoundException("exception.session.NotFound");
         }
         return s.getSessionFootballStats().stream().toList();
     }

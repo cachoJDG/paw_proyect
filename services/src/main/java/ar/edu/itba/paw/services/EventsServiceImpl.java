@@ -88,7 +88,7 @@ public class EventsServiceImpl implements EventsService {
     public Session findSessionByEventId(long eventId) {
         Events e = getEventDetails(eventId);
         if(e == null) {
-            throw new EventNotFoundException("Event not found for id: " + eventId);
+            throw new EventNotFoundException("exception.event.NotFound");
         }
         return e.getSession();
     }
@@ -118,7 +118,7 @@ public class EventsServiceImpl implements EventsService {
     public List<EventsWithScore> findFinishedEventsWithScoreBySessionId(long sessionId, int page, int pageSize) {
         Session s = sessionService.findSessionById(sessionId);
         if(s == null){
-            throw new SessionNotFoundException("Session not found for id: " + sessionId);
+            throw new SessionNotFoundException();
         }
         List<Events> events = findEventsBySessionIdAndFinished(sessionId, page, pageSize,true);
         List<EventsWithScore> eventsWithScores = new ArrayList<>();
@@ -134,7 +134,7 @@ public class EventsServiceImpl implements EventsService {
     public EventScore getEventScore(long eventId, long sessionId) {
         Session s = sessionService.findSessionById(sessionId);
         if(s == null){
-            throw new SessionNotFoundException("Session not found for id: " + sessionId);
+            throw new SessionNotFoundException();
         }
         Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("Event not found for id: " + eventId));
         Sports sport = s.getSport();
@@ -196,7 +196,7 @@ public class EventsServiceImpl implements EventsService {
     public String getEventLocation(long eventId) {
         String location = eventsDao.getEventLocation(eventId);
         if(location == null){
-            throw new EventNotFoundException("Event not found");
+            throw new EventNotFoundException("exception.event.NotFound");
         }
         return location;
     }
@@ -264,7 +264,7 @@ public class EventsServiceImpl implements EventsService {
     public void addParticipantsToEvent(long eventId, List<UUID> uIds, Sports sport) {
         // 1) Recupero el evento por su ID
         Events ev = eventsDao.getEvent(eventId)
-                .orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
+                .orElseThrow(() -> new EventNotFoundException("exception.event.NotFound"));
 
         int max       = ev.getMaxParticipants();
         int current   = ev.getParticipantsCount();

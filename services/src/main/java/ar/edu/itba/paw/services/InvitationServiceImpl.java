@@ -50,15 +50,15 @@ public class InvitationServiceImpl implements InvitationService {
     public boolean inviteFriendsToSession(long sessionId, List<UUID> userIds) {
         Session session = sessionService.findSessionById(sessionId);
         if (session == null) {
-            throw new SessionNotFoundException("Session not found with id: " + sessionId);
+            throw new SessionNotFoundException();
         }
         if (isSessionFull(session)) {
-            throw new SessionFullException("The session is already full");
+            throw new SessionFullException();
         }
         for (UUID userId : userIds) {
             User user = userService.findUserById(userId);
             if (user == null || user.isGuest()) {
-                throw new UserNotFoundException("User not found with id: " + userId);
+                throw new UserNotFoundException();
             }
             if (!sessionService.isUserJoinedInSession(user.getuId(), sessionId)) {
                 createInvitationAndSendMail(sessionId,user,session.getGroupName(),session.getCreator().getMail(),session.getSport(),
@@ -106,7 +106,7 @@ public class InvitationServiceImpl implements InvitationService {
 
         int maxPlayers = s.getMaxPlayers();
         if(isSessionFull(s)) {
-            throw new SessionFullException("The Session is already full");
+            throw new SessionFullException();
         }
 
         // Datos comunes
@@ -123,10 +123,10 @@ public class InvitationServiceImpl implements InvitationService {
             return;
         }
 
-        User user = maybeUser.orElseThrow(() -> new UserNotFoundException("USER NOT FOUND" + email));
+        User user = maybeUser.orElseThrow(UserNotFoundException::new);
 
         if (sessionService.isUserJoinedInSession(user.getuId(), sessionId)) {
-            throw new UserAlreadyInSessionException("This user is already in your group");
+            throw new UserAlreadyInSessionException();
         }
         // 3) Usuario existe y es guest → lo unimos, enviamos mismo mail de "nuevo"
         if (user.isGuest()) {
@@ -135,7 +135,7 @@ public class InvitationServiceImpl implements InvitationService {
         }
 
         if(getInvitationBySessionIdAndUserId(sessionId, user.getuId()).isPresent()) {
-            throw new AlreadySentSessionInvitationException("Already sent an invitation to this user");
+            throw new AlreadySentSessionInvitationException("exception.invitation.AlreadyExists");
         }
 
         // 4) Usuario existe y es esta registrado → lo unimos, enviamos mail de
@@ -178,7 +178,7 @@ public class InvitationServiceImpl implements InvitationService {
             LOGGER.info("Invitation created for user {} in session {}", uuid, sessionId);
         } else {
             LOGGER.warn("Failed to create invitation for user {} in session {}", uuid, sessionId);
-            throw new SessionNotFoundException("SESSION NOT FOUND");
+            throw new SessionNotFoundException();
         }
     }
 
@@ -203,7 +203,7 @@ public class InvitationServiceImpl implements InvitationService {
     @Transactional(readOnly = true)
     public List<User> getInvitataionsBySessionId(long sessionId, int page, int pageSize) {
         if(sessionService.findSessionById(sessionId) == null) {
-            throw new SessionNotFoundException("Session not found with id: " + sessionId);
+            throw new SessionNotFoundException();
         }
         return requestsDao.getSessionInvitations(sessionId, page, pageSize);
     }

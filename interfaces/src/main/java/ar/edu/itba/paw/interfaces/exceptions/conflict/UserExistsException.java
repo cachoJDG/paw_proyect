@@ -5,7 +5,7 @@ public class UserExistsException extends ConflictException {
     private final String email;
 
     public UserExistsException(String email) {
-        super("User with email " + email + " already exists");
+        super("exception.user.Exists");
         this.email = email;
     }
 
