@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.InvitationService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidFriendFilters;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidStatusException;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.*;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.*;
@@ -326,6 +327,12 @@ public class RequestsServiceImpl implements RequestsService {
     @Transactional(readOnly = true)
     @Override
     public PaginatedResult<Friendship> getFriendships(FriendshipStatus status,Long id, UUID sentBy, UUID sentTo, String sentByMail, String sentToMail, int page, int pageSize) {
+        if(sentBy == null && sentByMail == null &&
+                sentTo == null && sentToMail == null){
+            throw new InvalidFriendFilters("At least one filter is required");
+        }
+
+
         return requestsDao.getFriendships(status,id,sentBy,sentTo,sentByMail,sentToMail,page,pageSize);
     }
 
