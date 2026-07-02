@@ -10,7 +10,10 @@ public class TeamAssignmentNew {
     private int teamNumber;
 
     public TeamAssignmentNew() {}
-    public TeamAssignmentNew(final UUID userId, final int teamNumber) {}
+    public TeamAssignmentNew(final UUID userId, final int teamNumber) {
+        this.userId = userId;
+        this.teamNumber = teamNumber;
+    }
 
     public UUID getUserId() {
         return userId;

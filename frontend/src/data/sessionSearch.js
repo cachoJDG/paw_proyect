@@ -1,5 +1,7 @@
 // Centralizes sessions URL state, query keys and request params.
 
+import { getPositiveIntegerQueryParamFromUrl } from "./helpers/links";
+
 export const DEFAULT_SESSIONS_PAGE = 1;
 export const DEFAULT_SESSIONS_PAGE_SIZE = 18;
 export const SESSION_PAGE_SIZE_OPTIONS = [6, 12, 18, 24, 30];
@@ -17,6 +19,8 @@ export const DEFAULT_SESSION_FILTERS = {
   sport: "",
   ownedBy: "",
   joinedBy: "",
+  withRequestsFrom: "",
+  withInvitationsTo: "",
   friendsOf: "",
   isPrivate: false,
   pageSize: DEFAULT_SESSIONS_PAGE_SIZE,
@@ -56,6 +60,8 @@ export function buildSessionFiltersFromSearchParams(searchParams) {
     sport: searchParams.get("sport") ?? DEFAULT_SESSION_FILTERS.sport,
     ownedBy: searchParams.get("ownedBy") ?? DEFAULT_SESSION_FILTERS.ownedBy,
     joinedBy: searchParams.get("joinedBy") ?? DEFAULT_SESSION_FILTERS.joinedBy,
+    withRequestsFrom: searchParams.get("withRequestsFrom") ?? DEFAULT_SESSION_FILTERS.withRequestsFrom,
+    withInvitationsTo: searchParams.get("withInvitationsTo") ?? DEFAULT_SESSION_FILTERS.withInvitationsTo,
     friendsOf: searchParams.get("friendsOf") ?? DEFAULT_SESSION_FILTERS.friendsOf,
     isPrivate: searchParams.get("isPrivate") === "true",
     pageSize: normalizePositiveInteger(
@@ -85,7 +91,7 @@ export function buildSessionsSearchParams({ page, filters, scope = SESSION_SCOPE
     nextSearchParams.set("scope", scope);
   }
 
-  for (const key of ["groupName", "location", "startDate", "endDate", "sport", "friendsOf"]) {
+  for (const key of ["groupName", "location", "startDate", "endDate", "sport", "withRequestsFrom", "withInvitationsTo", "friendsOf"]) {
     const value = normalizeString(filters[key]);
     if (value) {
       nextSearchParams.set(key, value);
@@ -110,6 +116,8 @@ export function buildSessionsRequestParams({ page, filters }) {
     sport: normalizeString(filters.sport) || undefined,
     ownedBy: normalizeString(filters.ownedBy) || undefined,
     joinedBy: normalizeString(filters.joinedBy) || undefined,
+    withRequestsFrom: normalizeString(filters.withRequestsFrom) || undefined,
+    withInvitationsTo: normalizeString(filters.withInvitationsTo) || undefined,
     friendsOf: normalizeString(filters.friendsOf) || undefined,
     isPrivate: filters.isPrivate ? true : undefined,
   };
@@ -129,18 +137,13 @@ export function buildSessionsQueryKey({ page, filters }) {
     requestParams.sport ?? "",
     requestParams.ownedBy ?? "",
     requestParams.joinedBy ?? "",
+    requestParams.withRequestsFrom ?? "",
+    requestParams.withInvitationsTo ?? "",
     requestParams.friendsOf ?? "",
     requestParams.isPrivate ?? false,
   ];
 }
 
 export function getSessionsPageFromLink(url) {
-  if (!url) return null;
-
-  try {
-    const page = Number(new URL(url).searchParams.get("page"));
-    return Number.isInteger(page) && page > 0 ? page : null;
-  } catch {
-    return null;
-  }
+  return getPositiveIntegerQueryParamFromUrl(url, "page");
 }

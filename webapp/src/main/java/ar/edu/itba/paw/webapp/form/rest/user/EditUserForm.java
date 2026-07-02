@@ -18,6 +18,7 @@ public class EditUserForm {
     @Size(min=6, max=20, message = "password must be between 6 and 20 characters long")
     private String password;
 
+    private Long imageId;
 
     public EditUserForm() {
 
@@ -53,5 +54,13 @@ public class EditUserForm {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public Long getImageId() {
+        return imageId;
+    }
+
+    public void setImageId(Long imageId) {
+        this.imageId = imageId;
     }
 }

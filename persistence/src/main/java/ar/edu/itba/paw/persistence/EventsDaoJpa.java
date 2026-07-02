@@ -388,12 +388,14 @@ public class EventsDaoJpa implements EventsDao {
     }
 
     @Override
-    public void editEvent(long eventId, LocalDateTime scheduledAt, String location, int maxParticipants) {
+    public Events editEvent(long eventId, LocalDateTime scheduledAt, String location, int maxParticipants, boolean hasFinished) {
         Events e = em.find(Events.class, eventId);
         e.setScheduledAt(scheduledAt);
         e.setLocation(location);
         e.setMaxParticipants(maxParticipants);
+        e.setFinished(hasFinished);
         em.persist(e);
+        return e;
     }
 
 

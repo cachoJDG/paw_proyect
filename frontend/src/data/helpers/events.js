@@ -1,3 +1,5 @@
+import { extractPositiveIntegerFromLink } from "./links";
+
 function asObject(value) {
   return value && typeof value === "object" ? value : null;
 }
@@ -17,17 +19,7 @@ function asLinkMap(value) {
 }
 
 export function parseEventIdFromSelfLink(selfLink) {
-  const href = asString(selfLink);
-  if (!href) return null;
-
-  try {
-    const url = new URL(href);
-    const lastSegment = url.pathname.split("/").filter(Boolean).at(-1);
-    const parsedId = Number(lastSegment);
-    return Number.isInteger(parsedId) && parsedId > 0 ? parsedId : null;
-  } catch {
-    return null;
-  }
+  return extractPositiveIntegerFromLink(selfLink);
 }
 
 function normalizeEventScore(rawScore) {

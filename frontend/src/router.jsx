@@ -8,6 +8,7 @@ import FriendRequestsPage from "./pages/FriendRequestsPage";
 import EventDetailPage from "./pages/EventDetailPage";
 import EventsPage from "./pages/EventsPage";
 import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import SettingsEditPage from "./pages/SettingsEditPage";
 import SessionDetailPage from "./pages/SessionDetailPage";
@@ -28,6 +29,10 @@ export const router = createBrowserRouter(
           element: <LoginPage />,
         },
         {
+          path: APP_ROUTES.register,
+          element: <RegisterPage />,
+        },
+        {
           path: APP_ROUTES.forgotPassword,
           element: <ForgotPasswordPage />,
         },
@@ -41,11 +46,7 @@ export const router = createBrowserRouter(
         },
         {
           path: APP_ROUTES.sessions,
-          element: (
-            <ProtectedRoute>
-              <SessionsPage />
-            </ProtectedRoute>
-          ),
+          element: <SessionsPage />,
         },
         {
           path: `${APP_ROUTES.sessions}/:sessionId`,

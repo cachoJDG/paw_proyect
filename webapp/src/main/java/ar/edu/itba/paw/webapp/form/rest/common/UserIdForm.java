@@ -15,7 +15,7 @@ public class UserIdForm {
 
     }
 
-    public List<UUID> getUIdList() {
+    public List<UUID> getUserId() {
         return userId;
     }
 

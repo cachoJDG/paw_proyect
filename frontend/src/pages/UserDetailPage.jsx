@@ -2,8 +2,9 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import RawImage from "../components/RawImage";
 import { APP_ROUTES } from "../constants/routes";
-import { getStoredUserId } from "../data/authStorage";
+import { extractPositiveIntegerFromLink } from "../data/helpers/links";
 import { buildUserDisplayName } from "../data/helpers/users";
 import { useAuth } from "../hooks/useAuth";
 import { useCreateFriendRequestMutation } from "../hooks/useCreateFriendRequestMutation";
@@ -36,13 +37,16 @@ function resolveActiveTab(searchParams) {
   return USER_DETAIL_TABS.has(requestedTab) ? requestedTab : "overview";
 }
 
-function UserActivityCard({ title, description, to, cta }) {
+function UserActivityCard({ title, description, to, cta, icon = "📂" }) {
   return (
     <article className="entity-card user-activity-card">
       <div className="entity-card__main">
-        <div>
-          <h3 className="entity-card__title">{title}</h3>
-          <p className="entity-card__subtitle">{description}</p>
+        <div className="entity-card__lead">
+          <span className="identity-avatar entity-card__icon" aria-hidden="true">{icon}</span>
+          <div>
+            <h3 className="entity-card__title">{title}</h3>
+            <p className="entity-card__subtitle">{description}</p>
+          </div>
         </div>
       </div>
 
@@ -61,10 +65,9 @@ function UserDetailPage() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { userId } = useParams();
-  const { logout } = useAuth();
+  const { logout, currentUserId } = useAuth();
   const createFriendRequestMutation = useCreateFriendRequestMutation();
   const [actionError, setActionError] = useState(null);
-  const currentUserId = getStoredUserId();
   const isCurrentUser = Boolean(currentUserId) && currentUserId === userId;
   const currentPath = `${location.pathname}${location.search}`;
   const activeTab = resolveActiveTab(searchParams);
@@ -111,7 +114,7 @@ function UserDetailPage() {
   }
 
   return (
-    <section className="page">
+    <section className="page social-scope">
       <div>
         <Link className="back-link" to={backTo}>{t("users.detail.back")}</Link>
       </div>
@@ -123,19 +126,35 @@ function UserDetailPage() {
 
       {status === "success" && item ? (
         <>
-          <div className="panel panel--padded detail-hero detail-hero--feature user-profile-hero">
+          <div className="panel panel--padded detail-hero detail-hero--feature detail-hero--sport user-profile-hero">
+            <span className="detail-hero__glyph" aria-hidden="true">👤</span>
             <div className="user-profile-hero__identity">
-              <div className="user-profile-avatar" aria-hidden="true">
-                {buildUserInitials(item, "?")}
+              <div className="user-profile-avatar__wrap">
+                <RawImage
+                  imageId={extractPositiveIntegerFromLink(item.links?.Image)}
+                  alt={buildUserDisplayName(item, "")}
+                  className="user-profile-avatar"
+                  fallback={
+                    <div className="user-profile-avatar" aria-hidden="true">
+                      {buildUserInitials(item, "?")}
+                    </div>
+                  }
+                />
+                {item.verified ? (
+                  <span className="user-profile-avatar__status" title={t("settings.verified")} aria-hidden="true">✓</span>
+                ) : null}
               </div>
 
               <div className="detail-hero__main">
-                <div className="inline-meta">
-                  {isCurrentUser ? <span className="tag">{t("users.card.currentUser")}</span> : null}
-                  <span className="tag">{item.guest ? t("settings.guestUser") : t("settings.registeredUser")}</span>
-                </div>
+                <p className="detail-hero__eyebrow">{t("users.detail.sections.profile")}</p>
                 <h1 className="detail-title">{buildUserDisplayName(item, t("users.card.unknown"))}</h1>
                 <p className="detail-description">{item.mail ?? t("settings.notAvailable")}</p>
+                <div className="inline-meta">
+                  {isCurrentUser ? <span className="tag tag--accent">★ {t("users.card.currentUser")}</span> : null}
+                  <span className="tag">{item.guest ? `👤 ${t("settings.guestUser")}` : `✅ ${t("settings.registeredUser")}`}</span>
+                  {item.verified ? <span className="tag">🛡️ {t("settings.verified")}</span> : null}
+                  {item.language ? <span className="tag">🌐 {item.language}</span> : null}
+                </div>
               </div>
             </div>
 
@@ -197,21 +216,33 @@ function UserDetailPage() {
                 <p className="helper-text">{t("users.detail.sections.profileDescription")}</p>
 
                 <div className="detail-stats-grid">
-                  <div className="stat">
-                    <p className="stat__label">{t("settings.firstName")}</p>
-                    <p className="stat__value">{item.firstName ?? t("settings.notAvailable")}</p>
+                  <div className="stat stat--lead">
+                    <span className="stat__icon" aria-hidden="true">🧑</span>
+                    <div className="stat__body">
+                      <p className="stat__label">{t("settings.firstName")}</p>
+                      <p className="stat__value">{item.firstName ?? t("settings.notAvailable")}</p>
+                    </div>
                   </div>
-                  <div className="stat">
-                    <p className="stat__label">{t("settings.lastName")}</p>
-                    <p className="stat__value">{item.lastName ?? t("settings.notAvailable")}</p>
+                  <div className="stat stat--lead">
+                    <span className="stat__icon" aria-hidden="true">🪪</span>
+                    <div className="stat__body">
+                      <p className="stat__label">{t("settings.lastName")}</p>
+                      <p className="stat__value">{item.lastName ?? t("settings.notAvailable")}</p>
+                    </div>
                   </div>
-                  <div className="stat">
-                    <p className="stat__label">{t("settings.email")}</p>
-                    <p className="stat__value">{item.mail ?? t("settings.notAvailable")}</p>
+                  <div className="stat stat--lead">
+                    <span className="stat__icon" aria-hidden="true">✉️</span>
+                    <div className="stat__body">
+                      <p className="stat__label">{t("settings.email")}</p>
+                      <p className="stat__value">{item.mail ?? t("settings.notAvailable")}</p>
+                    </div>
                   </div>
-                  <div className="stat">
-                    <p className="stat__label">{t("settings.language")}</p>
-                    <p className="stat__value">{item.language ?? t("settings.notAvailable")}</p>
+                  <div className="stat stat--lead">
+                    <span className="stat__icon" aria-hidden="true">🌐</span>
+                    <div className="stat__body">
+                      <p className="stat__label">{t("settings.language")}</p>
+                      <p className="stat__value">{item.language ?? t("settings.notAvailable")}</p>
+                    </div>
                   </div>
                 </div>
               </section>
@@ -221,21 +252,33 @@ function UserDetailPage() {
                 <p className="helper-text">{t("users.detail.sections.accountDescription")}</p>
 
                 <div className="detail-stats-grid">
-                  <div className="stat">
-                    <p className="stat__label">{t("settings.verified")}</p>
-                    <p className="stat__value">{item.verified ? t("settings.yes") : t("settings.no")}</p>
+                  <div className="stat stat--lead">
+                    <span className="stat__icon" aria-hidden="true">🛡️</span>
+                    <div className="stat__body">
+                      <p className="stat__label">{t("settings.verified")}</p>
+                      <p className="stat__value">{item.verified ? t("settings.yes") : t("settings.no")}</p>
+                    </div>
                   </div>
-                  <div className="stat">
-                    <p className="stat__label">{t("settings.guest")}</p>
-                    <p className="stat__value">{item.guest ? t("settings.yes") : t("settings.no")}</p>
+                  <div className="stat stat--lead">
+                    <span className="stat__icon" aria-hidden="true">👤</span>
+                    <div className="stat__body">
+                      <p className="stat__label">{t("settings.guest")}</p>
+                      <p className="stat__value">{item.guest ? t("settings.yes") : t("settings.no")}</p>
+                    </div>
                   </div>
-                  <div className="stat">
-                    <p className="stat__label">{t("settings.accountType")}</p>
-                    <p className="stat__value">{item.guest ? t("settings.guestUser") : t("settings.registeredUser")}</p>
+                  <div className="stat stat--lead">
+                    <span className="stat__icon" aria-hidden="true">🏷️</span>
+                    <div className="stat__body">
+                      <p className="stat__label">{t("settings.accountType")}</p>
+                      <p className="stat__value">{item.guest ? t("settings.guestUser") : t("settings.registeredUser")}</p>
+                    </div>
                   </div>
-                  <div className="stat">
-                    <p className="stat__label">{t("users.detail.userId")}</p>
-                    <p className="stat__value">{userId ?? t("settings.notAvailable")}</p>
+                  <div className="stat stat--lead">
+                    <span className="stat__icon" aria-hidden="true">🆔</span>
+                    <div className="stat__body">
+                      <p className="stat__label">{t("users.detail.userId")}</p>
+                      <p className="stat__value">{userId ?? t("settings.notAvailable")}</p>
+                    </div>
                   </div>
                 </div>
               </section>
@@ -253,18 +296,21 @@ function UserDetailPage() {
 
               <div className="entity-grid">
                 <UserActivityCard
+                  icon="📋"
                   title={t("users.detail.activity.ownedSessions.title")}
                   description={t("users.detail.activity.ownedSessions.description")}
                   to={buildFilteredRoute(APP_ROUTES.sessions, { ownedBy: userId })}
                   cta={t("users.detail.actions.viewSessions")}
                 />
                 <UserActivityCard
+                  icon="✅"
                   title={t("users.detail.activity.joinedSessions.title")}
                   description={t("users.detail.activity.joinedSessions.description")}
                   to={buildFilteredRoute(APP_ROUTES.sessions, { joinedBy: userId })}
                   cta={t("users.detail.actions.viewSessions")}
                 />
                 <UserActivityCard
+                  icon="🏟️"
                   title={t("users.detail.activity.events.title")}
                   description={t("users.detail.activity.events.description")}
                   to={buildFilteredRoute(APP_ROUTES.events, { joinedBy: userId })}
@@ -285,6 +331,7 @@ function UserDetailPage() {
 
               <div className="entity-grid">
                 <UserActivityCard
+                  icon="🤝"
                   title={t("users.detail.network.friendsSessions.title")}
                   description={t("users.detail.network.friendsSessions.description")}
                   to={buildFilteredRoute(APP_ROUTES.sessions, { friendsOf: userId })}
@@ -292,6 +339,7 @@ function UserDetailPage() {
                 />
                 {isCurrentUser ? (
                   <UserActivityCard
+                    icon="📨"
                     title={t("users.detail.network.requests.title")}
                     description={t("users.detail.network.requests.description")}
                     to={APP_ROUTES.friendRequests}

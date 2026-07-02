@@ -23,12 +23,4 @@ public final class FStatsFormList extends StatFormList {
         super();
     }
 
-
-
-
-
-
-
-
-
 }

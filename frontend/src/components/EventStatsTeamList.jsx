@@ -2,6 +2,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { APP_ROUTES } from "../constants/routes";
+import { buildInitials, extractUserIdFromLink } from "../data/helpers/users";
 
 function buildStatRows(stats, t) {
   if (!stats) {
@@ -28,18 +29,6 @@ function buildStatRows(stats, t) {
   ];
 }
 
-function extractUserId(userLink) {
-  if (!userLink) return null;
-
-  try {
-    const pathname = new URL(userLink).pathname;
-    const parts = pathname.split("/").filter(Boolean);
-    return parts.at(-1) ?? null;
-  } catch {
-    return null;
-  }
-}
-
 function EventStatsTeamList({ title, items, className = "" }) {
   const { t } = useTranslation();
   const location = useLocation();
@@ -54,21 +43,26 @@ function EventStatsTeamList({ title, items, className = "" }) {
       ) : (
         <div className="participants-list">
           {items.map((participant, index) => {
-            const userId = extractUserId(participant.userLink);
+            const userId = extractUserIdFromLink(participant.userLink);
 
             return (
             <article className="participant-card" key={`${participant.email ?? "participant"}-${index}`}>
-              <div className="participant-card__main">
-                <h4 className="participant-card__title">{participant.email || t("participants.noEmail")}</h4>
-                <p className="participant-card__subtitle">
-                  {userId ? (
-                    <Link className="back-link" to={APP_ROUTES.userDetail(userId)} state={{ from }}>
-                      {t("users.card.viewDetail")}
-                    </Link>
-                  ) : (
-                    participant.userLink || t("event.detail.userLinkUnavailable")
-                  )}
-                </p>
+              <div className="participant-card__identity">
+                <span className="identity-avatar participant-card__avatar" aria-hidden="true">
+                  {buildInitials(participant.email)}
+                </span>
+                <div className="participant-card__main">
+                  <h4 className="participant-card__title">{participant.email || t("participants.noEmail")}</h4>
+                  <p className="participant-card__subtitle">
+                    {userId ? (
+                      <Link className="back-link" to={APP_ROUTES.userDetail(userId)} state={{ from }}>
+                        {t("users.card.viewDetail")}
+                      </Link>
+                    ) : (
+                      participant.userLink || t("event.detail.userLinkUnavailable")
+                    )}
+                  </p>
+                </div>
               </div>
 
               <div className="event-stats-inline">

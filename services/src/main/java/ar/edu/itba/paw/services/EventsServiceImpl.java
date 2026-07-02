@@ -4,6 +4,11 @@ import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.EventAlreadyFinished;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.IncorrectSportType;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.EventNotFinishedException;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.EventStatsAlreadyUploadedException;
+import ar.edu.itba.paw.interfaces.exceptions.forbidden.NotSessionCreatorException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.EventNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.SessionNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.UserNotFoundException;
@@ -163,7 +168,12 @@ public class EventsServiceImpl implements EventsService {
                 sessionId, eventLocation, eventDate, creator);
 
         List<User> competitors = sessionService.getSesionParticipants(sessionId);
-        String groupName = sessionService.findSessionById(sessionId).getGroupName();
+        Session s = sessionService.findSessionById(sessionId);
+        if(!s.getCreator().getuId().equals(creator)){
+            throw new NotSessionCreatorException("User is not session creator");
+        }
+
+        String groupName = s.getGroupName();
         for (User competitor : competitors) {
             String userLanguage = userService.getLanguage(competitor.getuId());
             if (userLanguage == null || userLanguage.isBlank()) {
@@ -326,6 +336,20 @@ public class EventsServiceImpl implements EventsService {
     public void saveTennisPlayerStats(long eventId, long sessionId, List<TennisEventStat> stats, int winTeam) {
 
         LOGGER.info("SAVING TENNIS STATS {}",stats);
+        Events e = getEventDetails(eventId);
+        if(e.getSession().getSport() != Sports.TENNIS) {
+            throw new IncorrectSportType("Event " + eventId + " is not a tennis event");
+        }
+        if (!e.isFinished())
+        {
+            throw new EventNotFinishedException("Event " + eventId + " is not finished yet");
+        }
+        if(e.isAlreadyUploaded())
+        {
+            throw new EventStatsAlreadyUploadedException("Stats for event " + eventId + " have already been uploaded");
+        }
+
+
         for (TennisEventStat s : stats){
             saveTennisPlayerStats(
                     s.getEvent().getEvId(), sessionId, s.getUser().getuId(),s.getAces(),s.getSet1GamesWon(),s.getSet2GamesWon(),
@@ -410,6 +434,7 @@ public class EventsServiceImpl implements EventsService {
 
         Map<Integer, List<UUID>> teamsMap = new HashMap<>();
         for (TeamAssignmentNew team : teams) {
+            teamsMap.computeIfAbsent(team.getTeamNumber(), k -> new ArrayList<>());
             teamsMap.get(team.getTeamNumber()).add(team.getUserId());
         }
         saveTeams(eventId, sessionId, teamsMap);
@@ -517,6 +542,18 @@ public class EventsServiceImpl implements EventsService {
     @Transactional
     public void saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam) {
         LOGGER.info("Saving footbal stats for event {}, winning team: {}", eventId, winTeam);
+        Events e = getEventDetails(eventId);
+        if(e.getSession().getSport() != Sports.FOOTBALL) {
+            throw new IncorrectSportType("Event " + eventId + " is not a football event");
+        }
+        if (!e.isFinished())
+        {
+            throw new EventNotFinishedException("Event " + eventId + " is not finished yet");
+        }
+        if(e.isAlreadyUploaded())
+        {
+            throw new EventStatsAlreadyUploadedException("Stats for event " + eventId + " have already been uploaded");
+        }
         for (FootballEventStat stat : stats) {
             saveFootballPlayerStats(stat.getEvent().getEvId(), sessionId, stat.getUser().getuId(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed());
         }
@@ -556,10 +593,16 @@ public class EventsServiceImpl implements EventsService {
 
     }
 
+
+
     @Override
     @Transactional
-    public void editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, int maxParticipants) {
+    public Events editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, Integer maxParticipants, Boolean hasFinished) {
 
+        Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("Event not found"));
+        if(e.isFinished()){
+            throw new EventAlreadyFinished("Cannot edit finished event");
+        }
         Session session = sessionService.findSessionById(sessionId);
         String groupName = session.getGroupName();
         String creator = sessionDao.getSessionCreator(sessionId).orElseThrow(() -> new UserNotFoundException("Creator Not Found")).getMail();
@@ -578,9 +621,26 @@ public class EventsServiceImpl implements EventsService {
                 LOGGER.error("Failed to send edited event email to user: {}.", competitorEmail);
             }
         }
+        if(scheduledAtAsTimestamp == null)
+        {
+            scheduledAtAsTimestamp = e.getScheduledAt();
+        }
+        if(location == null)
+        {
+            location = e.getLocation();
+        }
+        if(maxParticipants == null)
+        {
+            maxParticipants = e.getMaxParticipants();
+        }
+        if(hasFinished == null)
+        {
+            hasFinished = e.isFinished();
+        }
+
 
         LOGGER.info("EDITING EVENT WITH ID {}", eventId);
-        eventsDao.editEvent(eventId, scheduledAtAsTimestamp, location, maxParticipants);
+        return eventsDao.editEvent(eventId, scheduledAtAsTimestamp, location, maxParticipants, hasFinished);
     }
 
     @Override

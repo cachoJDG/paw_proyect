@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.event.EventScore;
 import ar.edu.itba.paw.models.event.Events;
 import ar.edu.itba.paw.models.event.EventsWithScore;
+import ar.edu.itba.paw.models.event.FootballScore;
 import ar.edu.itba.paw.webapp.utils.UriUtils.EventsUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 
@@ -15,6 +16,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+
+import static ar.edu.itba.paw.webapp.utils.Utils.NO_TEAM_WINNER;
 
 public class EventDto {
 
@@ -27,6 +30,8 @@ public class EventDto {
     private EventScore eventScore;
     private int winTeam;
     private boolean hasStatistics;
+    private boolean hasFinished;
+
 
 
 
@@ -40,29 +45,38 @@ public class EventDto {
         return event -> fromEventWithScore(event, uriInfo);
     }
 
-
-
-    public static EventDto fromEventWithScore(final EventsWithScore event, final UriInfo uriInfo) {
+    public static EventDto fromEvent(final Events event, final UriInfo uriInfo) {
         final EventDto eventDto = new EventDto();
 
         if (event == null) return eventDto;
-        eventDto.dateString = event.getEvents().getScheduledDateFormatted();
-        eventDto.time = event.getEvents().getScheduledTimeFormatted();
-        eventDto.location = event.getEvents().getLocation();
-        eventDto.participantsJoined = event.getEvents().getParticipantsCount();
-        eventDto.participantsLimit = event.getEvents().getMaxParticipants();
-        eventDto.eventScore = event.getEventScore();
-        eventDto.sport = event.getSport();
+        eventDto.dateString = event.getScheduledDateFormatted();
+        eventDto.time = event.getScheduledTimeFormatted();
+        eventDto.location = event.getLocation();
+        eventDto.participantsJoined = event.getParticipantsCount();
+        eventDto.participantsLimit = event.getMaxParticipants();
+        eventDto.winTeam = NO_TEAM_WINNER;
+        eventDto.hasStatistics = false;
+
+        eventDto.sport = event.getSession().getSport();
+        eventDto.hasFinished = event.isFinished();
+        eventDto.winTeam = NO_TEAM_WINNER;
 
 
 
         // Primary self link
-        if(event.getEvents().getEvId() != 0){
-            eventDto.links.put("self", EventsUriUtils.getEventUri(uriInfo, event.getEvents().getEvId()));
-            eventDto.links.put("participants", UserUriUtils.getEventParticipants(uriInfo, event.getEvents().getEvId()));
+        if(event.getEvId() != 0){
+            eventDto.links.put("self", EventsUriUtils.getEventUri(uriInfo, event.getEvId()));
+            eventDto.links.put("participants", UserUriUtils.getEventParticipants(uriInfo, event.getEvId()));
         }
+        return eventDto;
+    }
 
 
+    public static EventDto fromEventWithScore(final EventsWithScore event, final UriInfo uriInfo) {
+        final EventDto eventDto = fromEvent(event.getEvents(), uriInfo);
+        eventDto.eventScore = event.getEventScore();
+        eventDto.hasStatistics = event.getEventScore() != null;
+        eventDto.winTeam = event.getEvents().getWinTeam();
         return eventDto;
     }
 
@@ -130,8 +144,16 @@ public class EventDto {
         this.winTeam = winTeam;
     }
 
-    public boolean isHasStatistics() {
+    public boolean getHasStatistics() {
         return hasStatistics;
+    }
+
+    public boolean getHasFinished() {
+        return hasFinished;
+    }
+
+    public void setHasFinished(boolean hasFinished) {
+        this.hasFinished = hasFinished;
     }
 
     public void setHasStatistics(boolean hasStatistics) {

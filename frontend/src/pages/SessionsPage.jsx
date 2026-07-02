@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import SessionsFilters from "../components/SessionsFilters";
 import { APP_ROUTES } from "../constants/routes";
-import { getStoredUserId } from "../data/authStorage";
 import {
   buildSessionFiltersFromSearchParams,
   buildSessionsSearchParams,
@@ -29,10 +28,9 @@ function SessionsPage() {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, currentUserId } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [filtersOpen, setFiltersOpen] = useState(true);
-  const currentUserId = getStoredUserId();
   const page = getSessionsPageFromSearchParams(searchParams);
   const filters = buildSessionFiltersFromSearchParams(searchParams);
   const scope = getSessionScopeFromSearchParams(searchParams);
@@ -92,7 +90,6 @@ function SessionsPage() {
     || filters.startDate
     || filters.endDate
     || filters.sport
-    || filters.friendsOf
     || filters.isPrivate,
   );
 

@@ -3,22 +3,24 @@ package ar.edu.itba.paw.webapp.controller.resources;
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.PaginatedResult;
-import ar.edu.itba.paw.models.event.EventStat;
-import ar.edu.itba.paw.models.event.EventsWithScore;
-import ar.edu.itba.paw.models.event.TeamAssignmentNew;
-import ar.edu.itba.paw.models.event.UserWithEventStats;
+import ar.edu.itba.paw.models.event.*;
 import ar.edu.itba.paw.webapp.auth.AccessHelper;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.dto.events.EventDto;
 import ar.edu.itba.paw.webapp.dto.events.EventStatsListDto;
 import ar.edu.itba.paw.webapp.dto.events.TeamAssignmentDto;
+import ar.edu.itba.paw.webapp.form.EventUpdateForm;
+import ar.edu.itba.paw.webapp.form.EventsCreateForm;
 import ar.edu.itba.paw.webapp.form.rest.common.UserIdForm;
 import ar.edu.itba.paw.webapp.form.rest.events.EventFilterForm;
 import ar.edu.itba.paw.webapp.form.rest.events.TeamAssignmentForm;
 import ar.edu.itba.paw.webapp.form.rest.events.TeamAssignmentListForm;
+import ar.edu.itba.paw.webapp.form.stats.FStatsFormList;
+import ar.edu.itba.paw.webapp.form.stats.TStatsFormList;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import ar.edu.itba.paw.webapp.utils.MIMETypes;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
+import ar.edu.itba.paw.webapp.utils.UriUtils.EventStatsUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.EventsUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 import ar.edu.itba.paw.webapp.utils.Utils;
@@ -32,6 +34,8 @@ import javax.ws.rs.core.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
+
 
 @Path(EventsUriUtils.EVENTS)
 @Component
@@ -40,6 +44,8 @@ public class EventResource {
     private final EventsService eventsService;
     private final SessionService sessionService;
     private final AccessHelper accessHelper;
+
+    private static final Integer NO_WINNERS = 0;
 
     @Autowired
     public EventResource(final EventsService eventsService,final SessionService sessionService, final AccessHelper accessHelper) {
@@ -97,7 +103,7 @@ public class EventResource {
     ){
         final PawAuthUser loggedUser = Utils.getLoggedUser();
         //TODO check error message
-        if(!eventsService.addUserListToEvent(eventId,form.getUIdList(),loggedUser.getU_id()))
+        if(!eventsService.addUserListToEvent(eventId,form.getUserId(),loggedUser.getU_id()))
         {
             return Response.status(Response.Status.BAD_REQUEST).build();
         }
@@ -149,9 +155,11 @@ public class EventResource {
 
 
 
+    //TODO check if we should let frontend know which type of stat (football or tennis)
+    //Are we returning
     @GET
     @Produces(MIMETypes.EVENT_STATS_TYPE)
-    @Path("{id:\\d+}")
+    @Path("{id:\\d+}/stats")
     @PreAuthorize("@accessHelper.canAccessEvent(#eventId)")
     //TODO: use pre authorize for this and the previous endpoint if possible
     public Response getEventStats(@PathParam("id") long eventId,
@@ -169,6 +177,96 @@ public class EventResource {
         EntityTag eTag = new EntityTag(Integer.toHexString(Objects.hash(dto)));
 
         return CacheUtils.buildResponseWithEtag(request, eTag, () -> Response.ok(dto));
+    }
+
+    @POST
+    @Consumes(MIMETypes.UPLOAD_FOOTBALL_STATS_TYPE)
+    @Produces(MIMETypes.EVENT_STATS_TYPE)
+    @Path("{id:\\d+}/stats")
+    @PreAuthorize("@accessHelper.isEventCreator(#eventId)")
+    public Response uploadFootballStats(@PathParam("id") long eventId,
+                                      @Valid FStatsFormList stats) {
+        Events e = eventsService.getEventDetails(eventId);
+        final long sessionId = e.getSession().getsId();
+
+        //TODO check if saveFootballPlayerStats can directly return userWithStats
+        eventsService.saveFootballPlayerStats(eventId, sessionId,
+                stats.getStats().stream().map(fsf -> fsf.asFootballEventStat(eventId)).collect(Collectors.toList()),
+                stats.getWinTeam());
+
+        List<UserWithEventStats<? extends EventStat>> userWithStats = eventsService.getEventStatsWithUser(eventId);
+        EventStatsListDto dto = EventStatsListDto.fromUserWithEventStat(userWithStats, uriInfo);
+
+        return Response.created(EventStatsUriUtils.getStatsUri(uriInfo,eventId))
+                .entity(dto)
+                .build();
+
+    }
+
+    @POST
+    @Consumes(MIMETypes.UPLOAD_TENNIS_STATS_TYPE)
+    @Produces(MIMETypes.EVENT_STATS_TYPE)
+    @Path("{id:\\d+}/stats")
+    @PreAuthorize("@accessHelper.isEventCreator(#eventId)")
+    public Response uploadTennisStats(@PathParam("id") long eventId,
+                                      @Valid TStatsFormList stats) {
+        Events e = eventsService.getEventDetails(eventId);
+        final long sessionId = e.getSession().getsId();
+
+
+        //TODO check if saveTennisPlayerStats can directly return userWithStats
+        eventsService.saveTennisPlayerStats(eventId, sessionId,
+                stats.getStats().stream().map(tsf -> tsf.asTennisEventStat(eventId)).collect(Collectors.toList()),
+                stats.getWinTeam());
+
+        List<UserWithEventStats<? extends EventStat>> userWithStats = eventsService.getEventStatsWithUser(eventId);
+        EventStatsListDto dto = EventStatsListDto.fromUserWithEventStat(userWithStats, uriInfo);
+
+        return Response.created(EventStatsUriUtils.getStatsUri(uriInfo,eventId))
+                .entity(dto)
+                .build();
+
+    }
+
+
+    @PATCH
+    @Consumes(MIMETypes.EVENT_UPDATE_TYPE)
+    @Produces(MIMETypes.EVENT_DETAILS_TYPE)
+    @Path("{id:\\d+}")
+    @PreAuthorize("@accessHelper.isEventCreator(#eventId)")
+    public Response updateEvent(@PathParam("id") long eventId,
+                                @Valid EventUpdateForm form) {
+
+
+        Events e = eventsService.getEventDetails(eventId);
+        final long sessionId = e.getSession().getsId();
+
+        e = eventsService.editEvent(
+                eventId,
+                sessionId,
+                form.getScheduledAt(),
+                form.getLocation(),
+                form.getMaxParticipants(),
+                form.isHasFinished());
+
+        final EventDto dto = EventDto.fromEvent(e, uriInfo);
+        return Response.ok(dto).build();
+    }
+
+    @POST
+    @Consumes(MIMETypes.EVENT_CREATE_TYPE)
+    @Produces(MIMETypes.EVENT_TYPE)
+    public Response createEvent(
+                                @Valid EventsCreateForm form) {
+        final PawAuthUser loggedUser = Utils.getLoggedUser();
+
+        Events e = eventsService.createEvents(form.getSessionId(), loggedUser.getU_id(), form.getScheduledAtAsTimestamp().toLocalDateTime(), form.getLocation(), form.getMaxParticipants(),
+                NO_WINNERS);
+
+        final EventDto eventDto = EventDto.fromEvent(e, uriInfo);
+        return Response.created(EventsUriUtils.getEventUri(uriInfo,e.getEvId()))
+                .entity(eventDto)
+                .build();
     }
 
 

@@ -23,6 +23,7 @@ public final class Utils {
     public static final int IMAGE_MAX_SIZE = 1024 * 1024 * 5;
     public static final int IMAGE_MAX_AGE = 2592000; // 30 days
     public static final String IMAGE_FILENAME_PREFIX = "SportTrack_";
+    public final static int NO_TEAM_WINNER = 0;
 
     public static PawAuthUser getLoggedUser() {
 

@@ -264,7 +264,7 @@ public class UserDaoJpaTest {
 
     @Test
     public void testUpdateUserDetailsWithoutPassword() {
-        boolean ok = userDao.updateUserDetailsWithoutPassword(SEEDED_USER_ID, FIRST, LAST, LANGUAGE);
+        boolean ok = userDao.updateUserDetailsWithoutPassword(SEEDED_USER_ID, FIRST, LAST, LANGUAGE, null);
         assertTrue(ok);
         String fname = jdbc.queryForObject(
                 "SELECT firstname FROM user_accounts WHERE u_id = ?", String.class, SEEDED_USER_ID
@@ -274,7 +274,7 @@ public class UserDaoJpaTest {
 
     @Test
     public void testUpdateUserDetailsWithoutPasswordNonExisting() {
-        boolean ok = userDao.updateUserDetailsWithoutPassword(UUID.randomUUID(), "X", "Y", "pt");
+        boolean ok = userDao.updateUserDetailsWithoutPassword(UUID.randomUUID(), "X", "Y", "pt", null);
         assertFalse(ok);
     }
 
