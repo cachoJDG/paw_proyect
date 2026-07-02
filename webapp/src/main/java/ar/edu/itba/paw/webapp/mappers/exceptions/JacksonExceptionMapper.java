@@ -11,30 +11,28 @@ import javax.ws.rs.core.Response;
 import javax.ws.rs.ext.ExceptionMapper;
 import javax.ws.rs.ext.Provider;
 
-// Mapeador de excepciones de Jackson para manejar errores de deserialización JSON
-// Acá no traduzco porque son errores para gente malintencionada, no para el usuario final. El mensaje se traduce en el front,
-// y es un mensaje genérico que no da detalles específicos de la excepción.
 @Provider
 public class JacksonExceptionMapper implements ExceptionMapper<JsonProcessingException> {
 
     @Override
     public Response toResponse(JsonProcessingException exception) {
-        Response.Status status = Response.Status.BAD_REQUEST;
-        String message = "El JSON enviado es inválido o tiene errores de formato.";
+        String message = "The request body contains invalid JSON.";
 
         switch (exception) {
-            case InvalidFormatException formatException -> message = "Invalid JSON data.";
-            case UnrecognizedPropertyException unrecognizedPropertyException -> message = "Unknown property in JSON data.";
-            case JsonParseException jsonParseException -> message = "Invalid value in JSON data.";
+            case InvalidFormatException formatException ->
+                    message = "Data type mismatch. Check the types of your JSON values.";
+            case UnrecognizedPropertyException unrecognizedPropertyException ->
+                    message = "Unknown property in JSON data. Check the payload structure.";
+            case JsonParseException jsonParseException ->
+                    message = "Malformed JSON syntax. Check for missing quotes or brackets.";
             default -> {
-                //
             }
         }
 
         ValidationErrorDto errorDto = new ValidationErrorDto();
-        errorDto.addError("json", message);
+        errorDto.addError("requestBody", message);
 
-        return Response.status(status)
+        return Response.status(Response.Status.BAD_REQUEST)
                 .entity(errorDto)
                 .type(MediaType.APPLICATION_JSON)
                 .build();

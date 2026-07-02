@@ -20,7 +20,7 @@ import org.slf4j.LoggerFactory;
             LOGGER.error("Excepción no controlada atrapada: ", exception);
 
             ErrorDto errorResponse = new ErrorDto(
-              "Ocurrió un error inesperado en el servidor:" + exception.getMessage()
+              "Ocurrió un error inesperado en el servidor: " + exception.getMessage()
             );
 
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR)

@@ -4,7 +4,7 @@ import java.util.UUID;
 
 public class FriendshipNotFoundException extends NotFoundException {
 
-    private static final String DEFAULT_MESSAGE = "No friendships found between these users";
+    private static final String DEFAULT_MESSAGE = "exception.friendship.NotFound";
 
     private final UUID sender;
     private final UUID receiver;

@@ -21,12 +21,12 @@ public class CustomLoginSuccessHandler extends SavedRequestAwareAuthenticationSu
     private final UserService userService;
 
 
-    private final SessionLocaleResolver localeResolver;
+   // private final SessionLocaleResolver localeResolver;
 
     @Autowired
-    public CustomLoginSuccessHandler(final UserService userService, final SessionLocaleResolver localeResolver) {
+    public CustomLoginSuccessHandler(final UserService userService /*final SessionLocaleResolver localeResolver*/) {
         this.userService = userService;
-        this.localeResolver = localeResolver;
+      //  this.localeResolver = localeResolver;
     }
 
     @Override
@@ -41,7 +41,7 @@ public class CustomLoginSuccessHandler extends SavedRequestAwareAuthenticationSu
         if (user.getuLanguage() != null) {
             Locale userLocale = Locale.forLanguageTag(user.getuLanguage());
             // Set in session
-            localeResolver.setLocale(request, response, userLocale);
+          //  localeResolver.setLocale(request, response, userLocale);
         }
 
         super.onAuthenticationSuccess(request, response, authentication);

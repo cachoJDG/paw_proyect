@@ -105,16 +105,16 @@ public class SessionServiceImpl implements SessionService {
 
         LOGGER.info("Joining session {} with user {}", sessionId, userId);
         if (isUserJoinedInSession(userId, sessionId)) {
-            throw new UserAlreadyInSessionException("User is already in the session");
+            throw new UserAlreadyInSessionException();
         }
 
         Session session = sessionDao.findSessionById(sessionId)
                 .orElseThrow(SessionNotFoundException::new);
 
         User sessionCreator = sessionDao.getSessionCreator(sessionId)
-                .orElseThrow(() -> new UserNotFoundException("Creator not found"));
+                .orElseThrow(UserNotFoundException::new);
 
-        User newMember = userDao.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found"));
+        User newMember = userDao.findById(userId).orElseThrow(UserNotFoundException::new);
 
         Participation participation = sessionDao.joinSession(userId, sessionId);
 
@@ -171,7 +171,7 @@ public class SessionServiceImpl implements SessionService {
         Session session = findSessionById(sessionId);
         Optional<Participation> participation = sessionDao.getSessionParticipation(sessionId, userId);
         if (participation.isEmpty()) {
-            throw new UserNotFoundException("User is not a participant of the session or does not have pending invites");
+            throw new UserNotFoundException();
         }
         return participation.get();
     }
@@ -214,7 +214,7 @@ public class SessionServiceImpl implements SessionService {
     @Transactional(readOnly = true)
     public List<SessionStats> getSessionStats(long sessionId) {
         Sports s = sessionDao.findSessionById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND" + sessionId))
+                .orElseThrow(SessionNotFoundException::new)
                 .getSport();
         return sessionDao.getSessionStats(sessionId, s);
     }
@@ -223,7 +223,7 @@ public class SessionServiceImpl implements SessionService {
     @Transactional(readOnly = true)
     public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId) {
         Sports sport = sessionDao.findSessionById(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException("SESSION NOT FOUND" + sessionId))
+                .orElseThrow(SessionNotFoundException::new)
                 .getSport();
         return sessionDao.getSessionStatsWithUser(sessionId, sport);
     }
@@ -319,12 +319,12 @@ public class SessionServiceImpl implements SessionService {
 
     private void sendMailToKickedMember(UUID userId, long sessionId) {
         String kickedMember = userDao.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("USER NOT FOUND")).getMail();
+                .orElseThrow(UserNotFoundException::new).getMail();
         Session session = sessionDao.findSessionById(sessionId)
                 .orElseThrow(SessionNotFoundException::new);
         String groupName = session.getGroupName();
         String groupCreator = sessionDao.getSessionCreator(sessionId)
-                .orElseThrow(() -> new UserNotFoundException("CREATOR NOT FOUND")).getMail();
+                .orElseThrow(UserNotFoundException::new).getMail();
         String location = session.getLocation();
 
         String userLanguage = userDao.getLanguage(userId);
@@ -380,7 +380,7 @@ public class SessionServiceImpl implements SessionService {
 
         if(imageId != null){
             if(!imageService.exists(imageId)){
-                throw new ImageNotFoundException("Image with id " + imageId + " does not exist");
+                throw new ImageNotFoundException();
             }
         }
 

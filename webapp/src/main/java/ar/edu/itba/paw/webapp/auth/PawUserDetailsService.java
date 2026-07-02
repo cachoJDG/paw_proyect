@@ -34,7 +34,7 @@ public class PawUserDetailsService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with mail: " + s));
 
         if(user.isGuest()){
-            throw new UserIsGuestException("User is guest");
+            throw new UserIsGuestException("exception.user.is.guest");
         }
         if(!user.isVerified()){
             throw new UserIsNotVerifiedException("User is not verified");
