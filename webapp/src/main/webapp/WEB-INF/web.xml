@@ -99,6 +99,7 @@ http://java.sun.com/xml/ns/j2ee/web-app_2_4.xsd">
         ar.edu.itba.paw.webapp.controller,
         ar.edu.itba.paw.webapp.config,
         ar.edu.itba.paw.webapp.mappers,
+        ar.edu.itba.paw.webapp.filters,
         org.glassfish.jersey.jackson
       </param-value>
     </init-param>
