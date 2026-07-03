@@ -40,7 +40,7 @@ import org.springframework.web.servlet.handler.SimpleMappingExceptionResolver;
 import java.util.Properties;
 
 import java.nio.charset.StandardCharsets;
-import org.springframework.web.servlet.i18n.SessionLocaleResolver;
+//import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
 //@EnableWebMvc
 @ComponentScan({ "ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.webapp.mappers", "ar.edu.itba.paw.services", "ar.edu.itba.paw.persistence",
@@ -113,10 +113,10 @@ public class WebConfig /*implements WebMvcConfigurer*/ {
         return messageSource;
     }
 
-    @Bean
-    public SessionLocaleResolver localeResolver() {
-        return new SessionLocaleResolver();
-    }
+//    @Bean
+//    public SessionLocaleResolver localeResolver() {
+//        return new SessionLocaleResolver();
+//    }
 
     @Value("classpath:schema.sql")
     private Resource schemaSql;

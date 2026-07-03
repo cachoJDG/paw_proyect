@@ -79,17 +79,17 @@ public class RequestsServiceImpl implements RequestsService {
     @Transactional
     public Participation joinSession(long sessionId, UUID userID){
         Session session = sessionService.findByIdOptional(sessionId)
-                .orElseThrow(() -> new SessionNotFoundException("Session not found"));
+                .orElseThrow(SessionNotFoundException::new);
 
         int currentCount = sessionService.countParticipants(sessionId);
         if (currentCount >= session.getMaxPlayers()) {
             LOGGER.warn("Session {} is full", sessionId);
-            throw new SessionFullException("The Session Is Full");
+            throw new SessionFullException();
         }
 
         if(session.isPrivate()){
             User newMember = userDao.findById(userID)
-                    .orElseThrow(() -> new UserNotFoundException("User not found"));
+                    .orElseThrow(UserNotFoundException::new);
             return requestJoin(session, newMember);
         }
         return sessionService.joinSession(userID, sessionId);
@@ -101,7 +101,7 @@ public class RequestsServiceImpl implements RequestsService {
     public Participation inviteToSession(long sessionId, String email) {
         Session session = sessionService.findSessionById(sessionId);
         User user = userDao.findByEmail(email)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(UserNotFoundException::new);
 
         if(sessionService.isUserJoinedInSession(user.getuId(), sessionId)) {
             throw new UserAlreadyInSessionException();
@@ -134,7 +134,7 @@ public class RequestsServiceImpl implements RequestsService {
         String groupName = session.getGroupName();
 
         User user = userDao.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(UserNotFoundException::new);
         String userMail = user.getMail();
         Locale locale = Locale.forLanguageTag(creator.getuLanguage());
         try {
@@ -173,7 +173,7 @@ public class RequestsServiceImpl implements RequestsService {
         String groupName = session.getGroupName();
 
         User user = userDao.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(UserNotFoundException::new);
         String userMail = user.getMail();
 
         Sports sport = sessionService.getSessionSport(sessionId);
@@ -194,7 +194,7 @@ public class RequestsServiceImpl implements RequestsService {
         String groupName = session.getGroupName();
 
         User user = userDao.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(UserNotFoundException::new);
         String userMail = user.getMail();
         Locale locale = Locale.forLanguageTag(user.getuLanguage());
         try {

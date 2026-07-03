@@ -3,7 +3,7 @@ package ar.edu.itba.paw.interfaces.exceptions.conflict;
 import java.util.UUID;
 
 public class AlreadySentFriendRequestException extends ConflictException {
-  private static final String DEFAULT_MESSAGE = "A friend request has already been sent to this user";
+  private static final String DEFAULT_MESSAGE = "exception.friend.AlreadyExists";
 
   private final UUID senderId;
   private final UUID receiverId;

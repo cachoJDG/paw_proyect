@@ -8,7 +8,7 @@ public class ReceiverIsGuestException extends ConflictException {
 
 
   public ReceiverIsGuestException(String email, UUID sender) {
-    super("Reciever with email " + email + " is a guest and cannot receive friend requests");
+    super("exception.receiver.is.guest");
     this.email = email;
     this.sender = sender;
   }

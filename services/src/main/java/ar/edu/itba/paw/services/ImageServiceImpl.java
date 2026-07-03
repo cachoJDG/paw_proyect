@@ -91,7 +91,7 @@ public class ImageServiceImpl implements ImageService {
         Optional<Image> img = imageDao.getImageById(imageId);
         if(img.isEmpty()) {
             LOGGER.error("Image not found for ID {}", imageId);
-            throw new ImageNotFoundException("Image not found for ID " + imageId);
+            throw new ImageNotFoundException();
         }
         return img.get();
     }

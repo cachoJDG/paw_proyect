@@ -7,7 +7,7 @@ public class UserIsNotGuestException extends ConflictException {
     private final UUID userId;
 
     public UserIsNotGuestException(UUID userId) {
-        super("User with id " + userId + " is not a guest");
+        super("exception.user.IsGuest");
         this.userId = userId;
     }
 
