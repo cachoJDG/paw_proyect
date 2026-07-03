@@ -7,6 +7,7 @@ import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidFriendFilters;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidStatusException;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.*;
+import ar.edu.itba.paw.interfaces.exceptions.forbidden.FriendShipNotFromUser;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.*;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
@@ -363,16 +364,36 @@ public class RequestsServiceImpl implements RequestsService {
     @Transactional
     @Override
     public boolean cancelFriendship(UUID userOrFriendId, long friendshipId) {
-            Friendship f = requestsDao.getFriendship(friendshipId);
-            if (f==null) {
+            Optional<Friendship> f1Opt = requestsDao.getFriendship(friendshipId);
+            if (f1Opt.isEmpty()) {
                 throw new FriendshipNotFoundException(friendshipId);
             }
-            if(!f.getUser().getuId().equals(userOrFriendId) && !f.getFriend().getuId().equals(userOrFriendId))
+            Friendship f1 = f1Opt.get();
+
+            if(!f1.getUser().getuId().equals(userOrFriendId) && !f1.getFriend().getuId().equals(userOrFriendId))
             {
-                //todo check if exception
-                return false;
+                throw new FriendShipNotFromUser("Friendsip is not from user");
             }
-            requestsDao.removeFriend(f.getUser().getuId(), f.getFriend().getuId());
+
+            //Check if friendship is accepted, find second friendship
+            if(f1.getStatus() == FriendshipStatus.ACCEPTED) {
+                requestsDao.removeFriend(f1.getUser().getuId(), f1.getFriend().getuId());
+            }
+            //else, this is a pending request that should get deleted
+            else
+            {
+                //if endpoint is hit by FRIENDID, send rejected friend request email to userId
+                if(f1.getFriend().getuId().equals(userOrFriendId))
+                {
+                    sendFriendRequestRejectedEmail(f1.getUser().getuId(), f1.getFriend().getuId());
+                }
+                requestsDao.rejectFriendRequest(f1.getUser().getuId(), f1.getFriend().getuId());
+
+            }
+
+
+
+
         return false;
     }
 
@@ -434,10 +455,11 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Override
     public boolean acceptFriendRequest(UUID friendId, long requestId) {
-        Friendship f = requestsDao.getFriendship(requestId);
-        if (f==null) {
+        Optional<Friendship> friendOpt = requestsDao.getFriendship(requestId);
+        if (friendOpt.isEmpty()) {
             throw new FriendshipNotFoundException(requestId);
         }
+        Friendship f = friendOpt.get();
         if(!f.getFriend().getuId().equals(friendId))
         {
             //todo check if exception

@@ -111,7 +111,7 @@ public interface EventsService {
 
     Events editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, Integer maxParticipants, Boolean hasFinished);
 
-    @Transactional
+
     void cancelEvent(long eventId);
 
     void cancelEvent(long sessionId, long eventId);
