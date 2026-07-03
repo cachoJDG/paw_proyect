@@ -331,6 +331,11 @@ public class User implements Serializable {
         return Objects.hash(uId);
     }
 
+    //TODO: check fields OLIVE
+    public int eTagHasCode(){
+        return Objects.hash(uId, mail, firstName, lastName, uLanguage, isGuest, isVerified,profileImg);
+    }
+
     @Override
     public String toString() {
         return "User{" +

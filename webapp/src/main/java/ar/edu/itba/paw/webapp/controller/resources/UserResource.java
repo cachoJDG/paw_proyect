@@ -88,10 +88,7 @@ public class UserResource {
     @Produces(value = {MIMETypes.USER_DETAILS_TYPE})
     public Response getUserById(@PathParam("id")UUID id, @Context Request request){
         User u = userService.findUserById(id);
-        UserDetailsDto dto = UserDetailsDto.fromUser(u,uriInfo);
-        EntityTag eTag = new EntityTag(Integer.toHexString(Objects.hash(dto)));
-
-        return CacheUtils.buildResponseWithEtag(request, eTag, () -> Response.ok(dto));
+        return CacheUtils.buildResponseUsingEtag(request, u.eTagHasCode(), () -> UserDetailsDto.fromUser(u, uriInfo));
     }
 
 

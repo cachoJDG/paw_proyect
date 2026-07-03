@@ -239,4 +239,8 @@ public class Session implements Serializable {
     public int hashCode() {
         return Objects.hashCode(getsId());
     }
+
+    public int eTagHashCode(){
+        return Objects.hash(sId, sport, creator.getuId(), description, maxPlayers, dateCreated, location, groupName, isPrivate, currentsParticipants, image);
+    }
 }
