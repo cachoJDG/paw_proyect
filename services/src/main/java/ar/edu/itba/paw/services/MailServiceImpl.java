@@ -245,6 +245,8 @@ public class MailServiceImpl implements MailService {
                 }
         }
 
+
+        //TODO creo q no se usa
         @Override
         @Async
         public void sendExistingUserInvitationEmail(String to, String creatorName, String groupName, Sports sport,
