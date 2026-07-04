@@ -189,6 +189,7 @@
   "sessions.pagination.next": "Siguiente",
   "sessions.pagination.first": "Primera",
   "sessions.pagination.last": "Ultima",
+  "sessions.pagination.pages": "Paginacion",
   "sessions.filters.groupName.label": "Nombre del grupo",
   "sessions.filters.groupName.placeholder": "Ej. Los pibes del martes",
   "sessions.filters.location.label": "Ubicacion",

@@ -189,6 +189,7 @@
   "sessions.pagination.next": "Next",
   "sessions.pagination.first": "First",
   "sessions.pagination.last": "Last",
+  "sessions.pagination.pages": "Pagination",
   "sessions.filters.groupName.label": "Group name",
   "sessions.filters.groupName.placeholder": "e.g. Tuesday crew",
   "sessions.filters.location.label": "Location",
