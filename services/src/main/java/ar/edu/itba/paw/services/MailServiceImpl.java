@@ -283,6 +283,7 @@ public class MailServiceImpl implements MailService {
                 }
         }
 
+        //TODO falta implementar en REST
         @Override
         @Async
         public void sendNewUserInvitationEmail(String to, String creatorName, String groupName, UUID userId, Long sessionId,
@@ -381,6 +382,7 @@ public class MailServiceImpl implements MailService {
                 }
         }
 
+        //TODO falta implementar en rest
         @Override
         @Async
         public void sendKickedOutEmail(String to, String creatorMail, String groupName, String location, Locale locale) {
