@@ -331,16 +331,18 @@ public class User implements Serializable {
         return Objects.hash(uId);
     }
 
+    //TODO: check fields OLIVE
+    public String eTagHasCode(){
+        int hash = Objects.hash(uId, mail, firstName, lastName, uLanguage, isGuest, isVerified, profileImg);
+        return Integer.toHexString(hash);
+    }
+
     @Override
     public String toString() {
         return "User{" +
                 "mail='" + mail + '\'' +
                 '}';
     }
-
-
-
-
 
     public Set<Friendship> getSentFriendships() {
         return sentFriendships;
