@@ -16,12 +16,28 @@ import SessionCard from "../components/SessionCard";
 import { useAuth } from "../hooks/useAuth";
 import { useSessionsQuery } from "../hooks/useSessionsQuery";
 
+const MAX_VISIBLE_PAGES = 5;
+
 function buildScopedFilters(filters, scope, currentUserId) {
   return {
     ...filters,
     ownedBy: scope === SESSION_SCOPE.mine ? (currentUserId ?? "") : "",
     joinedBy: scope === SESSION_SCOPE.joined ? (currentUserId ?? "") : "",
   };
+}
+
+function buildVisiblePages(page, totalPages) {
+  if (!totalPages || totalPages < 1) {
+    return [];
+  }
+
+  const visiblePageCount = Math.min(totalPages, MAX_VISIBLE_PAGES);
+  const startPage = Math.min(
+    Math.max(page - Math.floor(visiblePageCount / 2), 1),
+    totalPages - visiblePageCount + 1,
+  );
+
+  return Array.from({ length: visiblePageCount }, (_, index) => startPage + index);
 }
 
 function SessionsPage() {
@@ -41,11 +57,16 @@ function SessionsPage() {
     navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.sessions } });
   }, [logout, navigate]);
 
-  const { status, items, links, error } = useSessionsQuery({
+  const { status, items, links, totalCount, error } = useSessionsQuery({
     page,
     filters: scopedFilters,
     onUnauthorized: handleUnauthorized,
   });
+
+  const totalPages = totalCount && filters.pageSize
+    ? Math.max(1, Math.ceil(totalCount / filters.pageSize))
+    : getSessionsPageFromLink(links.last) ?? (status === "success" ? page : null);
+  const visiblePages = buildVisiblePages(page, totalPages);
 
   function updateSearchParams(nextValues) {
     setSearchParams(buildSessionsSearchParams(nextValues));
@@ -187,7 +208,7 @@ function SessionsPage() {
         ) : null}
 
         {status === "error" ? (
-          <div className="status-panel status-panel--error">{t(error.key, error.values)}</div>
+          <div className="status-panel status-panel--error">{error.message ?? t(error.key, error.values)}</div>
         ) : null}
 
         {status === "empty" ? (
@@ -221,6 +242,27 @@ function SessionsPage() {
               {t("sessions.pagination.next")}
             </button>
           </div>
+
+          {visiblePages.length > 0 ? (
+            <div className="pager__pages" aria-label={t("sessions.pagination.pages")}>
+              {visiblePages.map((visiblePage) => {
+                const isCurrentPage = visiblePage === page;
+
+                return (
+                  <button
+                    key={visiblePage}
+                    className={`button-secondary pager__page ${isCurrentPage ? "pager__page--active" : ""}`.trim()}
+                    type="button"
+                    onClick={() => goToPage(visiblePage)}
+                    disabled={isCurrentPage}
+                    aria-current={isCurrentPage ? "page" : undefined}
+                  >
+                    {visiblePage}
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
 
           <div className="inline-meta">
             <button

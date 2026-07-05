@@ -363,6 +363,27 @@
   margin-top: 1.5rem;
 }
 
+.pager__pages {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.pager__page {
+  min-width: 46px;
+  padding-inline: 0.9rem;
+}
+
+.pager__page--active,
+.pager__page--active:disabled {
+  border-color: var(--color-primary);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  color: var(--color-on-primary);
+  box-shadow: 0 8px 18px rgba(27, 38, 79, 0.22);
+  opacity: 1;
+}
+
 .event-teams-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
