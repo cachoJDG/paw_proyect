@@ -1,6 +1,7 @@
 // Handles the initial login handshake with the API.
 import { API_ACCEPT, API_HEADERS, API_ROUTES } from "../constants/api";
 import { sendAuthorizedRequest } from "./authHttp";
+import { extractApiErrorMessage } from "./apiErrors";
 import {
   buildBasicAuthorization,
   getStoredAccessToken,
@@ -23,6 +24,7 @@ export async function authenticateWithBasicCredentials({ email, password }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     accessToken,
   };
 }

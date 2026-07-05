@@ -49,7 +49,7 @@ export function AuthProvider({ children }) {
 
       return {
         ok: false,
-        error: buildAppError("errors.auth.loginHttp", { status: response.status }),
+        error: buildAppError("errors.auth.loginHttp", { status: response.status }, response.message),
       };
     },
     logout() {
