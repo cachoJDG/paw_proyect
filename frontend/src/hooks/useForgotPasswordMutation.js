@@ -19,10 +19,10 @@ export function useForgotPasswordMutation() {
       }
 
       if (response.status === 404) {
-        throw buildAppError("errors.passwordForgot.notFound");
+        throw buildAppError("errors.passwordForgot.notFound", null, response.message);
       }
 
-      throw buildRequestError("errors.passwordForgot.requestFailed", response.status);
+      throw buildRequestError("errors.passwordForgot.requestFailed", response.status, response.message);
     },
   });
 }
