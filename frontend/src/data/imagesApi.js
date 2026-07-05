@@ -1,6 +1,7 @@
 // REST endpoints for the images module.
 import { API_HEADERS, API_ROUTES } from "../constants/api";
 import apiClient from "./apiClient";
+import { extractApiErrorMessage } from "./apiErrors";
 import { sendAuthenticatedRequest } from "./authHttp";
 
 /**
@@ -51,6 +52,7 @@ export async function uploadImage({ file }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     item: response.status === 201 && response.data ? response.data : null,
     location: response.headers.location ?? null,
   };
