@@ -58,6 +58,7 @@ export const API_ACCEPT = {
 export const API_HEADERS = {
   authorization: "Authorization",
   accept: "Accept",
+  acceptLanguage: "Accept-Language",
   contentType: "Content-Type",
   accessToken: "x-sporttrack-access-token",
   refreshToken: "x-sporttrack-refresh-token",
