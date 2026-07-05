@@ -7,8 +7,8 @@ import javax.validation.constraints.Size;
 public class CreateGuestForm {
 
     @NotBlank
-    @Email
-    @Size(max = 50)
+    @Email(message = "{createGuestForm.email.invalid}")
+    @Size(max = 50, message = "{createGuestForm.email.size}")
     private String email;
 
     public CreateGuestForm() {

@@ -9,30 +9,30 @@ public class TStatsForm extends SportStatForm{
 
 
 
-    @Min(0)
-    @Max(7)
+    @Min(value = 0,message = "{tStatForm.setGamesWon.min}")
+    @Max(value = 7, message = "{tStatForm.setGamesWon.max}")
     private  Integer set1GamesWon;
 
-    @Min(0)
-    @Max(7)
+    @Min(value = 0,message = "{tStatForm.setGamesWon.min}")
+    @Max(value = 7, message = "{tStatForm.setGamesWon.max}")
     private  Integer set2GamesWon;
 
-    @Min(0)
-    @Max(7)
+    @Min(value = 0,message = "{tStatForm.setGamesWon.min}")
+    @Max(value = 7, message = "{tStatForm.setGamesWon.max}")
     private  Integer set3GamesWon;
 
-    @Min(0)
-    @Max(7)
+    @Min(value = 0,message = "{tStatForm.setGamesWon.min}")
+    @Max(value = 7, message = "{tStatForm.setGamesWon.max}")
     private  Integer set4GamesWon;
 
-    @Min(0)
-    @Max(7)
+    @Min(value = 0,message = "{tStatForm.setGamesWon.min}")
+    @Max(value = 7, message = "{tStatForm.setGamesWon.max}")
     private Integer set5GamesWon;
 
-    @Min(0)
+    @Min(value = 0, message = "{tStatForm.aces.min}")
     private Integer aces;
 
-    @Min(0)
+    @Min(value = 0, message = "{tStatForm.doubleFaults.min}")
     private  Integer doubleFaults;
 
     public Integer getSet1GamesWon() {

@@ -7,6 +7,7 @@ import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 
@@ -49,4 +50,14 @@ public class TeamAssignmentDto {
     }
 
 
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof TeamAssignmentDto that)) return false;
+        return getTeam() == that.getTeam() && Objects.equals(getUserId(), that.getUserId()) && Objects.equals(getLinks(), that.getLinks());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getUserId(), getTeam(), getLinks());
+    }
 }

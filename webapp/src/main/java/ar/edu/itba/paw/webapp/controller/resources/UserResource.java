@@ -95,7 +95,7 @@ public class UserResource {
     @PATCH
     @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}")
     @PreAuthorize("@accessHelper.isProfileOwner(#id)")
-    @Consumes(MIMETypes.USER_DETAILS_TYPE) //TODO: Ver si le ponemos un MIMETYPE custom
+    @Consumes(MIMETypes.USER_PATCH_TYPE)
     @Produces(MIMETypes.USER_DETAILS_TYPE)
     public Response patchUser(@PathParam("id") UUID id,
                                   @Valid EditUserForm form) {
@@ -161,14 +161,28 @@ public class UserResource {
 
     @PATCH
     @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}")
-    @Consumes(MIMETypes.USER_PASSWORD_CHANGE_TYPE)
-    public Response changePassword(@PathParam("id") UUID id, @Valid PasswordForm form){
+    @Consumes(MIMETypes.USER_PASSWORD_CHANGE_TOKEN_TYPE)
+    public Response changePasswordWithToken(@PathParam("id") UUID id, @Valid PasswordChangeWithTokenForm form){
         userService.changePasswordWithRequestToken(form.getPassword(),form.getRequestToken());
         return Response.noContent().build();
     }
 
+    @PUT
+    @Consumes(MIMETypes.USER_PASSWORD_CHANGE_TYPE)
+    @PreAuthorize("@accessHelper.isProfileOwner(#id)")
+    @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}/password")
+    public Response changePassword(@PathParam("id") UUID id, @Valid PasswordChangeForm form)
+    {
+        userService.updatePasswordWithCheck(
+                id,
+                form.getOldPassword(),
+                form.getNewPassword()
+        );
+        return Response.noContent().build();
+    }
 
-    //TODO che juamba aca por default tenias q estar autenticado, no?
+
+                                            //TODO che juamba aca por default tenias q estar autenticado, no?
     @POST
     @Path("/friend-requests")
     @Consumes(MIMETypes.FRIENDS_SEND_REQUEST_TYPE)
@@ -208,6 +222,8 @@ public class UserResource {
         return Response.noContent().build();
     }
 
+
+    //TODO how do we handle delete an exising friendship???
     @DELETE
     @Path("/friend-requests/{friendRequestId:\\d+}")
     public Response rejectFriendRequest(@PathParam("friendRequestId") long friendRequestId){
@@ -256,7 +272,7 @@ public class UserResource {
 //    @PUT
 //    @Path("/{id:\\d+}/password")
 //    @Consumes(MediaType.APPLICATION_JSON)
-//    public Response changePassword(@PathParam("id") UUID id, @Valid EditPasswordForm form) {
+//    public Response changePasswordWithToken(@PathParam("id") UUID id, @Valid EditPasswordForm form) {
 //        Optional<UUID> optLoggedId = Utils.getOptionalLoggedUser().map(PawAuthUser::getU_id);
 //
 //        userService.updatePassword(

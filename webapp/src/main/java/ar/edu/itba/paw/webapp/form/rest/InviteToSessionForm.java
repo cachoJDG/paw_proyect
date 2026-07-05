@@ -6,7 +6,7 @@ import javax.validation.constraints.NotNull;
 public class InviteToSessionForm {
 
     @NotNull()
-    @Email
+    @Email(message = "{Email.InviteToSessionForm.email}")
     private String email;
 
     public InviteToSessionForm() {

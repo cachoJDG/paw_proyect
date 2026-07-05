@@ -8,6 +8,7 @@ import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class EventStatBaseDto {
@@ -59,4 +60,14 @@ public class EventStatBaseDto {
         this.links.putAll(links);
     }
 
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof EventStatBaseDto that)) return false;
+        return Objects.equals(getLinks(), that.getLinks()) && Objects.equals(getUserMail(), that.getUserMail()) && Objects.equals(getStats(), that.getStats());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getLinks(), getUserMail(), getStats());
+    }
 }

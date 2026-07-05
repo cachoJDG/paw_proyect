@@ -7,20 +7,20 @@ import javax.validation.constraints.Size;
 public class RegisterUserForm {
 
     @NotBlank
-    @Email
-    @Size(max = 50)
+    @Email(message = "{registerUserForm.email.invalid}")
+    @Size(max = 50, message = "{registerUserForm.email.size}")
     private String email;
 
     @NotBlank
-    @Size(min = 6, max = 25)
+    @Size(min = 6, max = 20, message = "{registerUserForm.password.size}")
     private String password;
 
     @NotBlank
-    @Size(max = 25)
+    @Size(max = 20, message = "{registerUserForm.firstName.size}")
     private String firstName;
 
     @NotBlank
-    @Size(max = 25)
+    @Size(max = 20, message = "{registerUserForm.lastName.size}")
     private String lastName;
 
     public RegisterUserForm() {

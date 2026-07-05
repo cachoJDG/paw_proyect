@@ -7,10 +7,10 @@ import java.util.UUID;
 
 public class TeamAssignmentForm {
 
-    @NotNull
+    @NotNull(message = "{teamAssignmentForm.userId.notNull}")
     private UUID userId;
 
-    @NotNull
+    @NotNull(message = "{teamAssignmentForm.team.notNull}")
     private Integer team;
 
 

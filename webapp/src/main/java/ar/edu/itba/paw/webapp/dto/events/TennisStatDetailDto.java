@@ -3,6 +3,8 @@ package ar.edu.itba.paw.webapp.dto.events;
 import ar.edu.itba.paw.models.event.EventStat;
 import ar.edu.itba.paw.models.event.TennisEventStat;
 
+import java.util.Objects;
+
 public class TennisStatDetailDto extends EventStatDetailDto{
     private int set1GamesWon;
     private int set2GamesWon;
@@ -83,5 +85,17 @@ public class TennisStatDetailDto extends EventStatDetailDto{
 
     public void setDoubleFaults(int doubleFaults) {
         this.doubleFaults = doubleFaults;
+    }
+
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof TennisStatDetailDto that)) return false;
+        return getSet1GamesWon() == that.getSet1GamesWon() && getSet2GamesWon() == that.getSet2GamesWon() && getSet3GamesWon() == that.getSet3GamesWon() && getSet4GamesWon() == that.getSet4GamesWon() && getSet5GamesWon() == that.getSet5GamesWon() && getAces() == that.getAces() && getDoubleFaults() == that.getDoubleFaults();
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getSet1GamesWon(), getSet2GamesWon(), getSet3GamesWon(), getSet4GamesWon(), getSet5GamesWon(), getAces(), getDoubleFaults());
     }
 }

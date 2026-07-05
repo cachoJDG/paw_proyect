@@ -111,7 +111,10 @@ public interface EventsService {
 
     Events editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, Integer maxParticipants, Boolean hasFinished);
 
-    void cancelEvent(long sessionId,long eventId);
+
+    void cancelEvent(long eventId);
+
+    void cancelEvent(long sessionId, long eventId);
 
     void finishScheduledEvents();
 

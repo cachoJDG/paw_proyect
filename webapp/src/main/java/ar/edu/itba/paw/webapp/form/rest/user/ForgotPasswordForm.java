@@ -3,7 +3,7 @@ package ar.edu.itba.paw.webapp.form.rest.user;
 import javax.validation.constraints.Email;
 
 public class ForgotPasswordForm {
-    @Email
+    @Email(message = "{forgotPasswordForm.email.invalid}")
     private String email;
 
     public ForgotPasswordForm() {

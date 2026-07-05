@@ -15,7 +15,7 @@ public final class TStatsFormList extends StatFormList{
         this.stats = stats;
     }
 
-    @NotEmpty(message = "Debe haber al menos una estadística")
+    @NotEmpty(message = "{statFormList.stats.notEmpty}")
     @Valid
     private List<TStatsForm> stats = new ArrayList<>();
 

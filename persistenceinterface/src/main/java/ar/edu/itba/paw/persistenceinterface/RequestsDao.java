@@ -42,11 +42,13 @@ public interface RequestsDao {
 
     Friendship sendFriendRequest(UUID sender, UUID receiver);
 
-    Friendship getFriendship(long friendshipId);
+    Optional<Friendship> getFriendship(long friendshipId);
 
     List<Friendship> getFriendRequests(UUID uId, int page, int pageSize);
 
     List<Friendship> getSentFriendRequests(UUID uId, int page, int pageSize);
+
+    Optional<Friendship> getFriendship(UUID userId, UUID friendId);
 
     void cancelFriendRequest(UUID userId, UUID friendId);
 

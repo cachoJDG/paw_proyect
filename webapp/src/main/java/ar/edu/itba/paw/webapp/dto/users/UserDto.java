@@ -11,6 +11,7 @@ import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 
 public class UserDto {
@@ -76,6 +77,14 @@ public class UserDto {
     }
 
 
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof UserDto userDto)) return false;
+        return Objects.equals(getMail(), userDto.getMail()) && Objects.equals(getFirstName(), userDto.getFirstName()) && Objects.equals(getLastName(), userDto.getLastName()) && Objects.equals(getLinks(), userDto.getLinks());
+    }
 
-
+    @Override
+    public int hashCode() {
+        return Objects.hash(getMail(), getFirstName(), getLastName(), getLinks());
+    }
 }

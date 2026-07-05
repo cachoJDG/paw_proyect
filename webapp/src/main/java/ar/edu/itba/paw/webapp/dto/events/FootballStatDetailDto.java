@@ -2,6 +2,8 @@ package ar.edu.itba.paw.webapp.dto.events;
 
 import ar.edu.itba.paw.models.event.FootballEventStat;
 
+import java.util.Objects;
+
 public class FootballStatDetailDto extends EventStatDetailDto{
 
     private int goals;
@@ -55,5 +57,17 @@ public class FootballStatDetailDto extends EventStatDetailDto{
 
     public void setMinutesPlayed(int minutesPlayed) {
         this.minutesPlayed = minutesPlayed;
+    }
+
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof FootballStatDetailDto that)) return false;
+        return getGoals() == that.getGoals() && getAssists() == that.getAssists() && getMinutesPlayed() == that.getMinutesPlayed() && Objects.equals(getCardStatus(), that.getCardStatus());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getGoals(), getAssists(), getCardStatus(), getMinutesPlayed());
     }
 }

@@ -5,11 +5,11 @@ import javax.validation.constraints.NotNull;
 import java.util.UUID;
 
 public class FriendRequestForm {
-    @NotNull
+    @NotNull(message = "{friendRequestForm.senderId.null}")
     UUID senderId;
 
     @NotNull
-    @Email
+    @Email(message = "{friendRequestForm.email.invalid}")
     String recipientEmail;
 
     public UUID getSenderId() {

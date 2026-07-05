@@ -14,6 +14,7 @@ import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -162,5 +163,17 @@ public class EventDto {
 
     public Map<String, URI> getLinks() {
         return links;
+    }
+
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof EventDto eventDto)) return false;
+        return getParticipantsJoined() == eventDto.getParticipantsJoined() && getParticipantsLimit() == eventDto.getParticipantsLimit() && getWinTeam() == eventDto.getWinTeam() && getHasStatistics() == eventDto.getHasStatistics() && getHasFinished() == eventDto.getHasFinished() && Objects.equals(getDateString(), eventDto.getDateString()) && Objects.equals(getTime(), eventDto.getTime()) && Objects.equals(getLocation(), eventDto.getLocation()) && getSport() == eventDto.getSport() && Objects.equals(getEventScore(), eventDto.getEventScore()) && Objects.equals(getLinks(), eventDto.getLinks());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getDateString(), getTime(), getLocation(), getParticipantsJoined(), getParticipantsLimit(), getSport(), getEventScore(), getWinTeam(), getHasStatistics(), getHasFinished(), getLinks());
     }
 }

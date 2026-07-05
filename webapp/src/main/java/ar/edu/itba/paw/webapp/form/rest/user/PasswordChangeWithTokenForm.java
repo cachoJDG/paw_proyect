@@ -3,13 +3,13 @@ package ar.edu.itba.paw.webapp.form.rest.user;
 import javax.validation.constraints.Size;
 import java.util.UUID;
 
-public class PasswordForm {
-    @Size(min = 6, max = 20, message = "password must be between 6 and 20 characters long")
+public class PasswordChangeWithTokenForm {
+    @Size(min = 6, max = 20, message = "{passwordChangeWithTokenForm.password.size}")
     private String password;
 
     private UUID requestToken;
 
-    public PasswordForm() {
+    public PasswordChangeWithTokenForm() {
     }
 
     public String getPassword() {

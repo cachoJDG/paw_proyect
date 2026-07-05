@@ -13,7 +13,7 @@ import java.util.UUID;
 public class SessionFilterForm {
 
     @QueryParam("location")
-    @LocationConstraintForFilterForm
+    @LocationConstraintForFilterForm()
     private String location;
 
     @QueryParam("groupName")
@@ -58,7 +58,7 @@ public class SessionFilterForm {
 
     @QueryParam("pageSize")
     @DefaultValue("18")
-    @Min(1) @Max(30)
+    @Min(value = 1, message = "{filterForm.pageSize.invalid.min}") @Max(value = 30, message = "{filterForm.pageSize.invalid.max}")
     private Integer pageSize;
 
     public SessionFilterForm() {

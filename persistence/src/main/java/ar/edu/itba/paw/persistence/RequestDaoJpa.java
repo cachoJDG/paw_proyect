@@ -11,8 +11,6 @@ import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.persistence.query.FriendshipQueryParts;
 import ar.edu.itba.paw.persistence.query.QueryParts;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.EntityManager;
@@ -238,8 +236,20 @@ public class RequestDaoJpa implements RequestsDao {
     }
 
     @Override
-    public Friendship getFriendship(long friendshipId) {
-        return em.find(Friendship.class, friendshipId);
+    public Optional<Friendship> getFriendship(long friendshipId) {
+        return Optional.ofNullable(em.find(Friendship.class, friendshipId));
+    }
+
+    @Override
+    public Optional<Friendship> getFriendship(UUID userId, UUID friendId) {
+        return em.createQuery(
+                "SELECT fr FROM Friendship fr WHERE fr.user.id = :userId AND fr.friend.id = :friendId",
+                Friendship.class)
+                .setParameter("userId", userId)
+                .setParameter("friendId", friendId)
+                .getResultList()
+                .stream()
+                .findFirst();
     }
 
     @Override
