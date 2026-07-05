@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { buildAppError, isUnauthorizedStatus, isNoContentStatus } from "../data/apiErrors";
 import { authenticateWithBasicCredentials } from "../data/authApi";
+import { clearConditionalCache } from "../data/conditionalCache";
 import {
   clearStoredSession,
   getStoredUserEmail,
@@ -54,6 +55,7 @@ export function AuthProvider({ children }) {
     },
     logout() {
       clearStoredSession();
+      clearConditionalCache();
       setAuthState(buildStoredAuthState());
     },
   }), [authState.currentUserEmail, authState.currentUserId, authState.isAuthenticated]);

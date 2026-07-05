@@ -4,6 +4,7 @@ import { PARTICIPATION_STATUS } from "../constants/domain";
 import { buildSessionsRequestParams } from "./sessionSearch";
 import { sendAuthenticatedRequest } from "./authHttp";
 import { extractApiErrorMessage } from "./apiErrors";
+import { getConditionalEntry, rememberConditionalEntry } from "./conditionalCache";
 import { parseLinkHeader } from "./http";
 
 export async function fetchSessionsPage({ page = 1, filters = {}, signal }) {
@@ -142,20 +143,34 @@ export async function handleSessionParticipation({ sessionId, userId, status }) 
 }
 
 export async function fetchSessionDetail({ sessionId, signal }) {
+  const cacheKey = `session-detail:${sessionId}`;
+  const cached = getConditionalEntry(cacheKey);
+
   const response = await sendAuthenticatedRequest({
     method: "get",
     url: API_ROUTES.sessionDetail(sessionId),
     signal,
     headers: {
       [API_HEADERS.accept]: API_ACCEPT.sessionDetail,
+      ...(cached ? { [API_HEADERS.ifNoneMatch]: cached.etag } : {}),
     },
     validateStatus: () => true,
   });
 
+  if (response.status === 304 && cached) {
+    return { status: 200, message: null, item: cached.data };
+  }
+
+  const item = response.data && typeof response.data === "object" ? response.data : null;
+
+  if (response.status === 200 && item) {
+    rememberConditionalEntry(cacheKey, response.headers[API_HEADERS.etag], item);
+  }
+
   return {
     status: response.status,
     message: extractApiErrorMessage(response.data),
-    item: response.data && typeof response.data === "object" ? response.data : null,
+    item,
   };
 }
 

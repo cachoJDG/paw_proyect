@@ -64,4 +64,6 @@ export const API_HEADERS = {
   refreshToken: "x-sporttrack-refresh-token",
   totalCount: "x-total-count",
   link: "link",
+  ifNoneMatch: "If-None-Match",
+  etag: "etag",
 };
