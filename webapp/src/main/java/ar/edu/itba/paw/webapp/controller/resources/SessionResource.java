@@ -107,14 +107,8 @@ public class SessionResource {
     @Produces(MIMETypes.SESSION_DETAILS_TYPE)
     public Response getSessionById(@PathParam("id") long id,
                                    @Context Request request) {
-
         Session session = sessionService.findSessionById(id);
-
-        SessionDto dto = SessionDto.fromSession(session, uriInfo);
-
-        EntityTag eTag = new EntityTag(Integer.toHexString(Objects.hash(dto)));
-
-        return CacheUtils.buildResponseWithEtag(request, eTag, () -> Response.ok(dto));
+        return CacheUtils.buildResponseUsingEtag(request, session.eTagHashCode(), () -> SessionDto.fromSession(session, uriInfo));
     }
 
     @POST

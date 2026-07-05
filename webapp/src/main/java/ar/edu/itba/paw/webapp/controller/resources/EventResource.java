@@ -156,6 +156,7 @@ public class EventResource {
 
 
     //TODO check if we should let frontend know which type of stat (football or tennis)
+    //TODO: CACHE!!!! LIST? OLIVE GIGANTE
     //Are we returning
     @GET
     @Produces(MIMETypes.EVENT_STATS_TYPE)
@@ -174,9 +175,7 @@ public class EventResource {
         }
 
         EventStatsListDto dto = EventStatsListDto.fromUserWithEventStat(stats, uriInfo);
-        EntityTag eTag = new EntityTag(Integer.toHexString(Objects.hash(dto)));
-
-        return CacheUtils.buildResponseWithEtag(request, eTag, () -> Response.ok(dto));
+        return CacheUtils.buildResponseUsingEtag(request, Integer.toHexString(stats.hashCode()), () -> Response.ok(dto));
     }
 
     @POST
