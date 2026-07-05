@@ -6,15 +6,18 @@ import javax.validation.constraints.Min;
 
 public class FStatsForm extends SportStatForm{
 
-    @Min(value=0, message = "Los goles no pueden ser negativos")
+    @Min(value=0, message = "{fStatForm.goals.min}")
     private Integer goals;
-    @Min(value=0, message = "Las asistencias no pueden ser negativas")
+    @Min(value=0, message = "{fStatForm.assists.min}")
     private Integer assists;
 
 
 
+
+
     private String cardStatus; // 'none', 'yellow', 'red'
-    @Min(value = 0, message = "Los minutos jugados no pueden ser negativos")
+
+    @Min(value = 0, message = "{fStatForm.minutesPlayed.min}")
     private Integer minutesPlayed; // minutos en cancha
 
 

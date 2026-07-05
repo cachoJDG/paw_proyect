@@ -9,8 +9,8 @@ import javax.validation.constraints.Min;
 public sealed abstract class StatFormList permits FStatsFormList, TStatsFormList {
 
 
-    @Min(0)
-    @Max(2)
+    @Min(value = 0, message = "{statFormList.winTeam.min}")
+    @Max(value = 2, message = "{statFormList.winTeam.max}")
     private Integer winTeam;
 
     public Integer getWinTeam() {
