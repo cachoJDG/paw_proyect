@@ -332,8 +332,9 @@ public class User implements Serializable {
     }
 
     //TODO: check fields OLIVE
-    public int eTagHasCode(){
-        return Objects.hash(uId, mail, firstName, lastName, uLanguage, isGuest, isVerified,profileImg);
+    public String eTagHasCode(){
+        int hash = Objects.hash(uId, mail, firstName, lastName, uLanguage, isGuest, isVerified, profileImg);
+        return Integer.toHexString(hash);
     }
 
     @Override
@@ -342,10 +343,6 @@ public class User implements Serializable {
                 "mail='" + mail + '\'' +
                 '}';
     }
-
-
-
-
 
     public Set<Friendship> getSentFriendships() {
         return sentFriendships;
