@@ -79,7 +79,7 @@ export function useEventsQuery({ page, filters, onUnauthorized }) {
     return {
       ...initialState,
       status: "error",
-      error: buildRequestError("errors.events.requestFailed", responseStatus),
+      error: buildRequestError("errors.events.requestFailed", responseStatus, query.data.message),
     };
   }
 

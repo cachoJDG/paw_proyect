@@ -80,7 +80,7 @@ export function useSessionParticipantsQuery({
     return {
       ...initialState,
       status: "forbidden",
-      error: buildAppError(requestErrorKey),
+      error: buildAppError(requestErrorKey, null, query.data.message),
     };
   }
 
@@ -96,7 +96,7 @@ export function useSessionParticipantsQuery({
     return {
       status: "error",
       items: [],
-      error: buildRequestError(requestErrorKey, responseStatus),
+      error: buildRequestError(requestErrorKey, responseStatus, query.data.message),
     };
   }
 

@@ -31,14 +31,14 @@ export function useJoinSessionMutation() {
       }
 
       if (response.status === 409) {
-        throw buildAppError("errors.sessionJoin.conflict");
+        throw buildAppError("errors.sessionJoin.conflict", null, response.message);
       }
 
       if (isNotFoundStatus(response.status)) {
-        throw buildAppError("errors.sessionDetail.notFound");
+        throw buildAppError("errors.sessionDetail.notFound", null, response.message);
       }
 
-      throw buildRequestError("errors.sessionJoin.requestFailed", response.status);
+      throw buildRequestError("errors.sessionJoin.requestFailed", response.status, response.message);
     },
     onSuccess: async (_result, sessionId) => {
       await Promise.all([

@@ -30,14 +30,14 @@ export function useUpdateSessionMutation() {
       }
 
       if (response.status === 403) {
-        throw buildAppError("errors.sessionUpdate.forbidden");
+        throw buildAppError("errors.sessionUpdate.forbidden", null, response.message);
       }
 
       if (isNotFoundStatus(response.status)) {
-        throw buildAppError("errors.sessionDetail.notFound");
+        throw buildAppError("errors.sessionDetail.notFound", null, response.message);
       }
 
-      throw buildRequestError("errors.sessionUpdate.requestFailed", response.status);
+      throw buildRequestError("errors.sessionUpdate.requestFailed", response.status, response.message);
     },
     onSuccess: async (updatedSession) => {
       queryClient.setQueryData(["session-detail", String(updatedSession.id)], {
