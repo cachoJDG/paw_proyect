@@ -27,7 +27,7 @@ function PrivateSessionAccessModal({ isPending, feedback, onConfirm, onCancel })
 
         {isError ? (
           <div className="status-panel status-panel--error">
-            {t(feedback.key, feedback.values)}
+            {feedback.message ?? t(feedback.key, feedback.values)}
           </div>
         ) : null}
 

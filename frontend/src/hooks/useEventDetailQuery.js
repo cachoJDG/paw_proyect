@@ -64,7 +64,7 @@ export function useEventDetailQuery({ eventId, onUnauthorized }) {
     return {
       ...initialState,
       status: "forbidden",
-      error: buildAppError("errors.eventDetail.forbidden"),
+      error: buildAppError("errors.eventDetail.forbidden", null, query.data.message),
     };
   }
 
@@ -72,7 +72,7 @@ export function useEventDetailQuery({ eventId, onUnauthorized }) {
     return {
       ...initialState,
       status: "not_found",
-      error: buildRequestError("errors.eventDetail.notFound"),
+      error: buildRequestError("errors.eventDetail.notFound", responseStatus, query.data.message),
     };
   }
 
@@ -93,7 +93,7 @@ export function useEventDetailQuery({ eventId, onUnauthorized }) {
     return {
       ...initialState,
       status: "error",
-      error: buildRequestError("errors.eventDetail.requestFailed", responseStatus),
+      error: buildRequestError("errors.eventDetail.requestFailed", responseStatus, query.data.message),
     };
   }
 

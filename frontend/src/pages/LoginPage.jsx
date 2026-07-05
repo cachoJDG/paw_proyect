@@ -88,7 +88,7 @@ function LoginPage() {
           </div>
         </form>
 
-        {error ? <div className="status-panel status-panel--error">{t(error.key, error.values)}</div> : null}
+        {error ? <div className="status-panel status-panel--error">{error.message ?? t(error.key, error.values)}</div> : null}
 
         <div className="auth-card__footer-links">
           <Link className="auth-inline-link" to={APP_ROUTES.forgotPassword}>

@@ -33,7 +33,7 @@ function ForgotPasswordForm({ onSubmit, isSubmitting, submitError, successMessag
       </form>
 
       {successMessage ? <div className="status-panel">{successMessage}</div> : null}
-      {submitError ? <div className="status-panel status-panel--error">{t(submitError.key, submitError.values)}</div> : null}
+      {submitError ? <div className="status-panel status-panel--error">{submitError.message ?? t(submitError.key, submitError.values)}</div> : null}
     </>
   );
 }

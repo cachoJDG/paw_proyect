@@ -2,6 +2,7 @@
 import { API_ACCEPT, API_HEADERS, API_ROUTES } from "../constants/api";
 import apiClient from "./apiClient";
 import { sendAuthenticatedRequest } from "./authHttp";
+import { extractApiErrorMessage } from "./apiErrors";
 import { parseLinkHeader } from "./http";
 import {
   extractUserIdFromLink,
@@ -72,6 +73,7 @@ export async function fetchUserDetail({ userId, signal }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     item: response.data && typeof response.data === "object" ? normalizeUserDetail(response.data) : null,
   };
 }
@@ -90,6 +92,7 @@ export async function updateUserDetail({ userId, payload }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     item: response.data && typeof response.data === "object" ? normalizeUserDetail(response.data) : null,
   };
 }
@@ -107,6 +110,7 @@ export async function registerUser({ email, password, firstName, lastName }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     location: response.headers.location ?? null,
   };
 }
@@ -124,6 +128,7 @@ export async function requestPasswordReset({ email }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
   };
 }
 
@@ -140,6 +145,7 @@ export async function resetPasswordWithToken({ userId, password, requestToken })
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
   };
 }
 
@@ -174,6 +180,7 @@ export async function fetchFriendRequests({ page = 1, filters = {}, currentUserI
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     items: enrichedItems,
     links: parseLinkHeader(response.headers[API_HEADERS.link]),
     totalCount: Number.isNaN(Number(response.headers[API_HEADERS.totalCount]))
@@ -196,6 +203,7 @@ export async function createFriendRequest({ payload }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     location: response.headers.location ?? null,
   };
 }
@@ -213,6 +221,7 @@ export async function acceptFriendRequest({ requestId }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
   };
 }
 
@@ -225,5 +234,6 @@ export async function rejectFriendRequest({ requestId }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
   };
 }

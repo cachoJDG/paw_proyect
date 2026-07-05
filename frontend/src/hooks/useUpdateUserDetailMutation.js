@@ -30,14 +30,14 @@ export function useUpdateUserDetailMutation() {
       }
 
       if (response.status === 403) {
-        throw buildAppError("errors.userUpdate.forbidden");
+        throw buildAppError("errors.userUpdate.forbidden", null, response.message);
       }
 
       if (isNotFoundStatus(response.status)) {
-        throw buildAppError("errors.userDetail.notFound");
+        throw buildAppError("errors.userDetail.notFound", null, response.message);
       }
 
-      throw buildRequestError("errors.userUpdate.requestFailed", response.status);
+      throw buildRequestError("errors.userUpdate.requestFailed", response.status, response.message);
     },
     onSuccess: async (updatedUser, variables) => {
       queryClient.setQueryData(["user-detail", String(variables.userId)], {

@@ -72,10 +72,10 @@ function UpdateUserForm({ initialValues, onSubmit, onCancel, isSubmitting, submi
         setValues((current) => ({ ...current, imageId: String(response.imageId) }));
         setSelectedFile(null);
       } else {
-        setUploadError("errors.imageUpload.requestFailed");
+        setUploadError({ key: "errors.imageUpload.requestFailed" });
       }
     } catch (err) {
-      setUploadError(err?.key ?? "errors.imageUpload.network");
+      setUploadError(err?.key ? err : { key: "errors.imageUpload.network" });
     }
   }
 
@@ -166,11 +166,11 @@ function UpdateUserForm({ initialValues, onSubmit, onCancel, isSubmitting, submi
               )}
             </div>
           </div>
-          {uploadError ? <span className="form-error-text">{t(uploadError)}</span> : null}
+          {uploadError ? <span className="form-error-text">{uploadError.message ?? t(uploadError.key, uploadError.values)}</span> : null}
         </div>
       </div>
 
-      {submitError ? <div className="status-panel status-panel--error">{t(submitError.key, submitError.values)}</div> : null}
+      {submitError ? <div className="status-panel status-panel--error">{submitError.message ?? t(submitError.key, submitError.values)}</div> : null}
 
       <div className="actions create-session-form__actions">
         <button className="button-primary" type="submit" disabled={isSubmitting}>

@@ -28,21 +28,21 @@ export function useHandleSessionParticipationMutation() {
 
       if (isUnauthorizedStatus(response.status)) {
         if (response.status === 403) {
-          throw buildAppError("errors.sessionRequests.forbidden");
+          throw buildAppError("errors.sessionRequests.forbidden", null, response.message);
         }
 
         throw buildAppError("errors.auth.sessionExpired");
       }
 
       if (isNotFoundStatus(response.status)) {
-        throw buildAppError("errors.sessionRequests.notFound");
+        throw buildAppError("errors.sessionRequests.notFound", null, response.message);
       }
 
       if (response.status === 409) {
-        throw buildAppError("errors.sessionRequests.conflict");
+        throw buildAppError("errors.sessionRequests.conflict", null, response.message);
       }
 
-      throw buildRequestError("errors.sessionRequests.requestFailed", response.status);
+      throw buildRequestError("errors.sessionRequests.requestFailed", response.status, response.message);
     },
     onSuccess: async (_result, variables) => {
       await Promise.all([

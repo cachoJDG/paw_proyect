@@ -116,7 +116,7 @@ export function useFriendRequestsQuery({ page = 1, filters, currentUserId, enabl
     return {
       ...initialState,
       status: "error",
-      error: buildRequestError("errors.friendRequests.requestFailed", responseStatus),
+      error: buildRequestError("errors.friendRequests.requestFailed", responseStatus, query.data.message),
     };
   }
 

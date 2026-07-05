@@ -32,18 +32,18 @@ export function useRemoveSessionParticipantMutation() {
       }
 
       if (response.status === 403) {
-        throw buildAppError("errors.sessionParticipantRemove.forbidden");
+        throw buildAppError("errors.sessionParticipantRemove.forbidden", null, response.message);
       }
 
       if (isNotFoundStatus(response.status)) {
-        throw buildAppError("errors.sessionParticipantRemove.notFound");
+        throw buildAppError("errors.sessionParticipantRemove.notFound", null, response.message);
       }
 
       if (response.status === 409) {
-        throw buildAppError("errors.sessionParticipantRemove.conflict");
+        throw buildAppError("errors.sessionParticipantRemove.conflict", null, response.message);
       }
 
-      throw buildRequestError("errors.sessionParticipantRemove.requestFailed", response.status);
+      throw buildRequestError("errors.sessionParticipantRemove.requestFailed", response.status, response.message);
     },
     onSuccess: async (_result, variables) => {
       await Promise.all([

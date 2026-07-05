@@ -24,7 +24,7 @@ export function useCreateSessionMutation() {
         throw buildUnauthorizedError();
       }
 
-      throw buildRequestError("errors.sessionCreate.requestFailed", response.status);
+      throw buildRequestError("errors.sessionCreate.requestFailed", response.status, response.message);
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["sessions"] });

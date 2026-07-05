@@ -3,6 +3,7 @@ import { API_ACCEPT, API_HEADERS, API_ROUTES } from "../constants/api";
 import { PARTICIPATION_STATUS } from "../constants/domain";
 import { buildSessionsRequestParams } from "./sessionSearch";
 import { sendAuthenticatedRequest } from "./authHttp";
+import { extractApiErrorMessage } from "./apiErrors";
 import { parseLinkHeader } from "./http";
 
 export async function fetchSessionsPage({ page = 1, filters = {}, signal }) {
@@ -19,6 +20,7 @@ export async function fetchSessionsPage({ page = 1, filters = {}, signal }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     items: Array.isArray(response.data) ? response.data : [],
     links: parseLinkHeader(response.headers[API_HEADERS.link]),
     totalCount: Number.isNaN(Number(response.headers[API_HEADERS.totalCount]))
@@ -41,6 +43,7 @@ export async function createSession({ payload }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     item: response.data && typeof response.data === "object" ? response.data : null,
     location: response.headers.location ?? null,
   };
@@ -60,6 +63,7 @@ export async function updateSession({ sessionId, payload }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     item: response.data && typeof response.data === "object" ? response.data : null,
   };
 }
@@ -76,6 +80,7 @@ export async function deleteSession({ sessionId }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
   };
 }
 
@@ -93,6 +98,7 @@ export async function joinSession({ sessionId }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     item: response.data && typeof response.data === "object" ? response.data : null,
   };
 }
@@ -111,6 +117,7 @@ export async function inviteToSession({ sessionId, email }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     item: response.data && typeof response.data === "object" ? response.data : null,
   };
 }
@@ -129,6 +136,7 @@ export async function handleSessionParticipation({ sessionId, userId, status }) 
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     item: response.data && typeof response.data === "object" ? response.data : null,
   };
 }
@@ -146,6 +154,7 @@ export async function fetchSessionDetail({ sessionId, signal }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     item: response.data && typeof response.data === "object" ? response.data : null,
   };
 }
@@ -164,6 +173,7 @@ export async function fetchSessionParticipants({ sessionId, status = PARTICIPATI
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     items: Array.isArray(response.data) ? response.data : [],
   };
 }
@@ -177,5 +187,6 @@ export async function removeSessionParticipant({ sessionId, userId }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
   };
 }

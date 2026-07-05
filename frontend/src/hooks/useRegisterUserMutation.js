@@ -18,7 +18,7 @@ export function useRegisterUserMutation() {
         return response;
       }
 
-      throw buildRequestError("errors.register.requestFailed", response.status);
+      throw buildRequestError("errors.register.requestFailed", response.status, response.message);
     },
   });
 }

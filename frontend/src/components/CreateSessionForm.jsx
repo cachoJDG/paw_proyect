@@ -153,7 +153,7 @@ function CreateSessionForm({ onSubmit, onCancel, isSubmitting, submitError, onCh
         </label>
       </div>
 
-      {submitError ? <div className="status-panel status-panel--error">{t(submitError.key, submitError.values)}</div> : null}
+      {submitError ? <div className="status-panel status-panel--error">{submitError.message ?? t(submitError.key, submitError.values)}</div> : null}
 
       <div className="actions create-session-form__actions">
         <button className="button-primary" type="submit" disabled={isSubmitting}>

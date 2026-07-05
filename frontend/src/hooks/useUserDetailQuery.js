@@ -52,11 +52,11 @@ export function useUserDetailQuery({ userId, enabled = true, onUnauthorized }) {
   }
 
   if (isNotFoundStatus(responseStatus)) {
-    return { ...initialState, status: "not_found", error: buildRequestError("errors.userDetail.notFound") };
+    return { ...initialState, status: "not_found", error: buildRequestError("errors.userDetail.notFound", responseStatus, query.data.message) };
   }
 
   if (responseStatus !== 200 || !query.data.item) {
-    return { ...initialState, status: "error", error: buildRequestError("errors.userDetail.requestFailed", responseStatus) };
+    return { ...initialState, status: "error", error: buildRequestError("errors.userDetail.requestFailed", responseStatus, query.data.message) };
   }
 
   return { status: "success", item: query.data.item, error: null };

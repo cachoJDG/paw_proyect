@@ -27,10 +27,10 @@ export function useUploadImageMutation() {
       }
 
       if (response.status === 403) {
-        throw buildAppError("errors.imageUpload.forbidden");
+        throw buildAppError("errors.imageUpload.forbidden", null, response.message);
       }
 
-      throw buildRequestError("errors.imageUpload.requestFailed", response.status);
+      throw buildRequestError("errors.imageUpload.requestFailed", response.status, response.message);
     },
   });
 }

@@ -1,12 +1,10 @@
 package ar.edu.itba.paw.webapp.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.CacheManager;
-import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.*;
@@ -25,22 +23,13 @@ import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
-
-import org.springframework.web.multipart.support.StandardServletMultipartResolver;
-import org.springframework.web.servlet.ViewResolver;
 import org.springframework.web.servlet.config.annotation.*;
-import org.springframework.web.servlet.view.InternalResourceViewResolver;
-import org.springframework.web.servlet.view.JstlView;
-
-
 import javax.persistence.EntityManagerFactory;
 import javax.sql.DataSource;
 import org.springframework.context.annotation.PropertySource;
-import org.springframework.web.servlet.handler.SimpleMappingExceptionResolver;
 import java.util.Properties;
 
 import java.nio.charset.StandardCharsets;
-//import org.springframework.web.servlet.i18n.SessionLocaleResolver;
 
 //@EnableWebMvc
 @ComponentScan({ "ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.webapp.mappers", "ar.edu.itba.paw.services", "ar.edu.itba.paw.persistence",
@@ -48,19 +37,10 @@ import java.nio.charset.StandardCharsets;
 @PropertySource("classpath:application.properties")
 
 @EnableScheduling
-@EnableCaching
 @EnableTransactionManagement
 @Configuration
 @EnableAsync
 public class WebConfig /*implements WebMvcConfigurer*/ {
-//    @Bean
-//    public ViewResolver viewResolver() {
-//        final InternalResourceViewResolver viewResolver = new InternalResourceViewResolver();
-//        viewResolver.setViewClass(JstlView.class);
-//        viewResolver.setPrefix("/WEB-INF/jsp/");
-//        viewResolver.setSuffix(".jsp");
-//        return viewResolver;
-//    }
 
     @Bean
     public static PropertySourcesPlaceholderConfigurer propertySourcesPlaceholderConfigurer() {
@@ -113,11 +93,6 @@ public class WebConfig /*implements WebMvcConfigurer*/ {
         return messageSource;
     }
 
-//    @Bean
-//    public SessionLocaleResolver localeResolver() {
-//        return new SessionLocaleResolver();
-//    }
-
     @Value("classpath:schema.sql")
     private Resource schemaSql;
 
@@ -128,46 +103,10 @@ public class WebConfig /*implements WebMvcConfigurer*/ {
         dsi.setDatabasePopulator(databasePopulator());
         return dsi;
     }
-
-//    @Bean
-//    public StandardServletMultipartResolver multipartResolver() {
-//        return new StandardServletMultipartResolver();
-//    }
-
     private DatabasePopulator databasePopulator() {
         final ResourceDatabasePopulator dbp = new ResourceDatabasePopulator();
         dbp.addScript(schemaSql);
         return dbp;
-    }
-
-//    @Override
-//    public void addResourceHandlers(ResourceHandlerRegistry registry) {
-//        registry.addResourceHandler("/css/**").addResourceLocations("/css/");
-//        registry.addResourceHandler("/js/**").addResourceLocations("/js/");
-//        registry.addResourceHandler("/images/**").addResourceLocations("/images/");
-//    }
-
-//    @Override
-//    public void configurePathMatch(PathMatchConfigurer configurer) {
-//        configurer.setUseSuffixPatternMatch(false);
-//    }
-
-//    @Bean
-//    public SimpleMappingExceptionResolver exceptionResolver() {
-//        SimpleMappingExceptionResolver exceptionResolver = new SimpleMappingExceptionResolver();
-//        Properties exceptionMappings = new Properties();
-//        exceptionMappings.setProperty("org.springframework.web.servlet.NoHandlerFoundException", "404");
-//        exceptionMappings.setProperty("org.springframework.web.HttpRequestMethodNotSupportedException", "400");
-//        exceptionResolver.setExceptionMappings(exceptionMappings);
-//        return exceptionResolver;
-//    }
-
-    @Configuration
-    public class CacheConfig {
-        @Bean
-        public CacheManager cacheManager() {
-            return new ConcurrentMapCacheManager("default");
-        }
     }
 
     @Bean

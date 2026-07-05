@@ -82,8 +82,8 @@ function SettingsEditPage() {
         </div>
 
         {status === "loading" ? <div className="status-panel">{t("settings.loading")}</div> : null}
-        {status === "error" ? <div className="status-panel status-panel--error">{t(error.key, error.values)}</div> : null}
-        {status === "not_found" ? <div className="status-panel status-panel--error">{t(error.key, error.values)}</div> : null}
+        {status === "error" ? <div className="status-panel status-panel--error">{error.message ?? t(error.key, error.values)}</div> : null}
+        {status === "not_found" ? <div className="status-panel status-panel--error">{error.message ?? t(error.key, error.values)}</div> : null}
 
         {status === "success" && item ? (
           <UpdateUserForm

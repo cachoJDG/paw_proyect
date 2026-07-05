@@ -30,14 +30,14 @@ export function useCreateFriendRequestMutation() {
       }
 
       if (isNotFoundStatus(response.status)) {
-        throw buildAppError("errors.friendRequests.notFound");
+        throw buildAppError("errors.friendRequests.notFound", null, response.message);
       }
 
       if (response.status === 409) {
-        throw buildAppError("errors.friendRequests.conflict");
+        throw buildAppError("errors.friendRequests.conflict", null, response.message);
       }
 
-      throw buildRequestError("errors.friendRequests.requestFailed", response.status);
+      throw buildRequestError("errors.friendRequests.requestFailed", response.status, response.message);
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["friend-requests"] });

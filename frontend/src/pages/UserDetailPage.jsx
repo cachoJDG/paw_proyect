@@ -121,7 +121,7 @@ function UserDetailPage() {
 
       {status === "loading" ? <div className="panel panel--padded status-panel">{t("users.detail.loading")}</div> : null}
       {status === "error" || status === "not_found" ? (
-        <div className="panel panel--padded status-panel status-panel--error">{t(error.key, error.values)}</div>
+        <div className="panel panel--padded status-panel status-panel--error">{error.message ?? t(error.key, error.values)}</div>
       ) : null}
 
       {status === "success" && item ? (
@@ -188,7 +188,7 @@ function UserDetailPage() {
             </div>
           </div>
 
-          {actionError ? <div className="status-panel status-panel--error">{t(actionError.key, actionError.values)}</div> : null}
+          {actionError ? <div className="status-panel status-panel--error">{actionError.message ?? t(actionError.key, actionError.values)}</div> : null}
 
           <div className="panel panel--padded detail-section-card">
             <div className="user-detail-tabs" role="tablist" aria-label={t("users.detail.tabs.ariaLabel")}>

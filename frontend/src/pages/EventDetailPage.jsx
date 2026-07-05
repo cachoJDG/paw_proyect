@@ -74,8 +74,8 @@ function EventDetailPage() {
       </div>
 
       {status === "loading" ? <div className="status-panel">{t("event.detail.loading")}</div> : null}
-      {status === "error" ? <div className="status-panel status-panel--error">{t(error.key, error.values)}</div> : null}
-      {status === "not_found" ? <div className="status-panel">{t(error.key, error.values)}</div> : null}
+      {status === "error" ? <div className="status-panel status-panel--error">{error.message ?? t(error.key, error.values)}</div> : null}
+      {status === "not_found" ? <div className="status-panel">{error.message ?? t(error.key, error.values)}</div> : null}
 
       {(status === "success" || status === "empty") ? (
         <>
