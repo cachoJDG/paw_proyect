@@ -63,7 +63,7 @@ export function useSessionDetailQuery({ sessionId, onUnauthorized }) {
     return {
       ...initialState,
       status: "forbidden",
-      error: buildAppError("errors.sessionDetail.forbidden"),
+      error: buildAppError("errors.sessionDetail.forbidden", null, query.data.message),
     };
   }
 
@@ -71,7 +71,7 @@ export function useSessionDetailQuery({ sessionId, onUnauthorized }) {
     return {
       ...initialState,
       status: "not_found",
-      error: buildRequestError("errors.sessionDetail.notFound"),
+      error: buildRequestError("errors.sessionDetail.notFound", responseStatus, query.data.message),
     };
   }
 
@@ -79,7 +79,7 @@ export function useSessionDetailQuery({ sessionId, onUnauthorized }) {
     return {
       ...initialState,
       status: "error",
-      error: buildRequestError("errors.sessionDetail.requestFailed", responseStatus),
+      error: buildRequestError("errors.sessionDetail.requestFailed", responseStatus, query.data.message),
     };
   }
 

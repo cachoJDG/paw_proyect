@@ -37,18 +37,18 @@ export function useJoinEventMutation() {
       }
 
       if (isForbiddenStatus(response.status)) {
-        throw buildAppError("errors.eventJoin.forbidden");
+        throw buildAppError("errors.eventJoin.forbidden", null, response.message);
       }
 
       if (response.status === 409) {
-        throw buildAppError("errors.eventJoin.conflict");
+        throw buildAppError("errors.eventJoin.conflict", null, response.message);
       }
 
       if (isNotFoundStatus(response.status)) {
-        throw buildAppError("errors.eventDetail.notFound");
+        throw buildAppError("errors.eventDetail.notFound", null, response.message);
       }
 
-      throw buildRequestError("errors.eventJoin.requestFailed", response.status);
+      throw buildRequestError("errors.eventJoin.requestFailed", response.status, response.message);
     },
     onSuccess: async (_result, { eventId }) => {
       await Promise.all([

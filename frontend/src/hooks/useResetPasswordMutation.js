@@ -19,14 +19,14 @@ export function useResetPasswordMutation() {
       }
 
       if (response.status === 404) {
-        throw buildAppError("errors.passwordReset.notFound");
+        throw buildAppError("errors.passwordReset.notFound", null, response.message);
       }
 
       if (response.status === 409) {
-        throw buildAppError("errors.passwordReset.invalidToken");
+        throw buildAppError("errors.passwordReset.invalidToken", null, response.message);
       }
 
-      throw buildRequestError("errors.passwordReset.requestFailed", response.status);
+      throw buildRequestError("errors.passwordReset.requestFailed", response.status, response.message);
     },
   });
 }

@@ -63,7 +63,7 @@ function ProfileSessionsTabs({ currentUserId, onUnauthorized }) {
       ) : null}
 
       {status === "error" ? (
-        <div className="status-panel status-panel--error">{t(error.key, error.values)}</div>
+        <div className="status-panel status-panel--error">{error.message ?? t(error.key, error.values)}</div>
       ) : null}
 
       {status === "empty" ? (

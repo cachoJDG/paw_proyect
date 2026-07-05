@@ -78,7 +78,7 @@ export function useSessionsQuery({ page, filters, onUnauthorized }) {
     return {
       ...initialState,
       status: "error",
-      error: buildRequestError("errors.sessions.requestFailed", responseStatus),
+      error: buildRequestError("errors.sessions.requestFailed", responseStatus, query.data.message),
     };
   }
 

@@ -1,6 +1,7 @@
 // REST endpoints for the events module.
 import { API_ACCEPT, API_HEADERS, API_ROUTES } from "../constants/api";
 import { sendAuthenticatedRequest } from "./authHttp";
+import { extractApiErrorMessage } from "./apiErrors";
 import { DEFAULT_EVENT_PAGE_SIZE } from "./eventSearch";
 import { normalizeEventListItem, normalizeEventStatsResponse } from "./helpers/events";
 import { parseLinkHeader } from "./http";
@@ -26,6 +27,7 @@ export async function fetchEventsPage({ page = 1, filters = {}, signal }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     items: Array.isArray(response.data) ? response.data.map(normalizeEventListItem) : [],
     links: parseLinkHeader(response.headers[API_HEADERS.link]),
     totalCount: Number.isNaN(Number(response.headers[API_HEADERS.totalCount]))
@@ -47,6 +49,7 @@ export async function fetchEventDetail({ eventId, signal }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     item: response.status === 200 ? normalizeEventStatsResponse(response.data) : null,
   };
 }
@@ -64,6 +67,7 @@ export async function joinEvent({ eventId, payload }) {
 
   return {
     status: response.status,
+    message: extractApiErrorMessage(response.data),
     location: response.headers.location ?? null,
   };
 }

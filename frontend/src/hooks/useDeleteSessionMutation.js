@@ -31,14 +31,14 @@ export function useDeleteSessionMutation() {
       }
 
       if (response.status === 403) {
-        throw buildAppError("errors.sessionDelete.forbidden");
+        throw buildAppError("errors.sessionDelete.forbidden", null, response.message);
       }
 
       if (isNotFoundStatus(response.status)) {
-        throw buildAppError("errors.sessionDetail.notFound");
+        throw buildAppError("errors.sessionDetail.notFound", null, response.message);
       }
 
-      throw buildRequestError("errors.sessionDelete.requestFailed", response.status);
+      throw buildRequestError("errors.sessionDelete.requestFailed", response.status, response.message);
     },
     onSuccess: async (_result, sessionId) => {
       await Promise.all([

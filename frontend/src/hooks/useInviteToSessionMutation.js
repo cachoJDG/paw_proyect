@@ -28,25 +28,25 @@ export function useInviteToSessionMutation() {
 
       if (isUnauthorizedStatus(response.status)) {
         if (response.status === 403) {
-          throw buildAppError("errors.sessionInvite.forbidden");
+          throw buildAppError("errors.sessionInvite.forbidden", null, response.message);
         }
 
         throw buildAppError("errors.auth.sessionExpired");
       }
 
       if (isNotFoundStatus(response.status)) {
-        throw buildAppError("errors.sessionInvite.notFound");
+        throw buildAppError("errors.sessionInvite.notFound", null, response.message);
       }
 
       if (response.status === 409) {
-        throw buildAppError("errors.sessionInvite.conflict");
+        throw buildAppError("errors.sessionInvite.conflict", null, response.message);
       }
 
       if (response.status === 400) {
-        throw buildAppError("errors.sessionInvite.invalid");
+        throw buildAppError("errors.sessionInvite.invalid", null, response.message);
       }
 
-      throw buildRequestError("errors.sessionInvite.requestFailed", response.status);
+      throw buildRequestError("errors.sessionInvite.requestFailed", response.status, response.message);
     },
     onSuccess: async (_result, variables) => {
       await Promise.all([

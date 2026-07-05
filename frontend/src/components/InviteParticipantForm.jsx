@@ -23,6 +23,7 @@ function InviteParticipantForm({ onSubmit, isSubmitting }) {
         kind: "error",
         key: submitError?.key ?? "errors.sessionInvite.network",
         values: submitError?.values,
+        message: submitError?.message,
       });
     }
   }
@@ -49,7 +50,7 @@ function InviteParticipantForm({ onSubmit, isSubmitting }) {
 
       {feedback ? (
         <div className={`status-panel ${feedback.kind === "error" ? "status-panel--error" : ""}`.trim()}>
-          {t(feedback.key, feedback.values)}
+          {feedback.message ?? t(feedback.key, feedback.values)}
         </div>
       ) : null}
     </form>
