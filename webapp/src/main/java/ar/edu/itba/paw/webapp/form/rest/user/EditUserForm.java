@@ -6,13 +6,13 @@ import javax.validation.constraints.Size;
 
 public class EditUserForm {
 
-    @Size(max = 20, message = "first name must be at most 20 characters long")
+    @Size(max = 20, message = "{editUserForm.firstName.size}")
     private String firstName;
 
-    @Size(max = 20, message = "last name must be at most 20 characters long")
+    @Size(max = 20, message = "{editUserForm.lastName.size}")
     private String lastName;
 
-    @LanguageConstraint
+    @LanguageConstraint(message = "{editUserForm.language.invalid}")
     private String language;
 
 

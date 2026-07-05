@@ -8,8 +8,8 @@ import java.util.UUID;
 public class UserIdForm {
 
 
-    @NotEmpty
-    private List<@NotNull UUID> userId;
+    @NotEmpty(message = "{userId.form.empty}")
+    private List<@NotNull(message = "{userId.form.null.field}") UUID> userId;
 
     public UserIdForm() {
 

@@ -7,10 +7,10 @@ import javax.validation.constraints.Size;
 public class RegisterGuestForm {
 
     @NotBlank
-    @Size(min = 6, max = 25)
+    @Size(min = 6, max = 25, message = "{registerGuestForm.password.size}")
     private String password;
 
-    @NotNull
+    @NotNull(message = "{registerGuestForm.sessionId.notNull}")
     private Long sessionId;
 
     public RegisterGuestForm() {

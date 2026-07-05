@@ -9,8 +9,8 @@ import java.util.List;
 
 public class TeamAssignmentListForm {
 
-    @NotEmpty
-    private List<@NotNull @Valid TeamAssignmentForm> teamAssignments;
+    @NotEmpty(message = "{teamAssignmentListForm.teamAssignments.notEmpty}")
+    private List<@NotNull(message = "{teamAssignmentListForm.teamAssignments.notNull}") @Valid TeamAssignmentForm> teamAssignments;
 
     public TeamAssignmentListForm() {
     }

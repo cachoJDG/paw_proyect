@@ -4,10 +4,10 @@ import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.Size;
 
 public class PasswordChangeForm {
-    @NotEmpty
+    @NotEmpty(message = "{passwordChangeForm.oldPassword.empty}")
     private String oldPassword;
 
-    @Size(min = 6, max = 20, message = "password must be between 6 and 20 characters long")
+    @Size(min = 6, max = 20, message = "{passwordChangeForm.newPassword.size}")
     private String newPassword;
 
     public PasswordChangeForm() {

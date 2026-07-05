@@ -4,7 +4,7 @@ import javax.validation.constraints.Size;
 import java.util.UUID;
 
 public class PasswordChangeWithTokenForm {
-    @Size(min = 6, max = 20, message = "password must be between 6 and 20 characters long")
+    @Size(min = 6, max = 20, message = "{passwordChangeWithTokenForm.password.size}")
     private String password;
 
     private UUID requestToken;

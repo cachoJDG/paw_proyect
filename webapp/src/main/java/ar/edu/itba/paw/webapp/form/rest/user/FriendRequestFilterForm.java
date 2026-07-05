@@ -23,12 +23,12 @@ public class FriendRequestFilterForm {
 
     @QueryParam("page")
     @DefaultValue("1")
-    @Min(1)
+    @Min(value = 1, message = "{filterForm.page.invalid}")
     private Integer page;
 
     @QueryParam("pageSize")
     @DefaultValue("18")
-    @Min(1) @Max(30)
+    @Min(value = 1, message = "{filterForm.pageSize.invalid.min}") @Max(value = 30, message = "{filterForm.pageSize.invalid.max}")
     private Integer pageSize;
 
     @QueryParam("status")

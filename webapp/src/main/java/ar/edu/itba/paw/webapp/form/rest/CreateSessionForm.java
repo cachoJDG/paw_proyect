@@ -7,7 +7,7 @@ import javax.validation.constraints.*;
 
 public class CreateSessionForm {
 
-    @SportCheck
+    @SportCheck(message = "{SportCheck.CreateSessionForm.sport}")
     private String sport;
 
     @Size(min = 4, max = 100, message = "{Size.CreateSessionForm.description}")
