@@ -146,6 +146,7 @@ function SessionDetailPage() {
         kind: "error",
         key: joinError?.key ?? "errors.sessionJoin.network",
         values: joinError?.values,
+        message: joinError?.message,
       });
     }
   }
@@ -176,7 +177,7 @@ function SessionDetailPage() {
         return;
       }
 
-      alert(t(deleteError?.key ?? "errors.sessionDelete.network", deleteError?.values));
+      alert(deleteError?.message ?? t(deleteError?.key ?? "errors.sessionDelete.network", deleteError?.values));
     }
   }
 
@@ -200,7 +201,7 @@ function SessionDetailPage() {
         return;
       }
 
-      alert(t(joinError?.key ?? "errors.sessionJoin.network", joinError?.values));
+      alert(joinError?.message ?? t(joinError?.key ?? "errors.sessionJoin.network", joinError?.values));
     }
   }
 
@@ -217,7 +218,7 @@ function SessionDetailPage() {
         return;
       }
 
-      alert(t(requestError?.key ?? "errors.sessionRequests.network", requestError?.values));
+      alert(requestError?.message ?? t(requestError?.key ?? "errors.sessionRequests.network", requestError?.values));
     }
   }
 
@@ -247,7 +248,7 @@ function SessionDetailPage() {
         return;
       }
 
-      alert(t(removeError?.key ?? "errors.sessionParticipantRemove.network", removeError?.values));
+      alert(removeError?.message ?? t(removeError?.key ?? "errors.sessionParticipantRemove.network", removeError?.values));
     }
   }
 
@@ -267,9 +268,9 @@ function SessionDetailPage() {
 
       {status === "loading" ? <div className="status-panel">{t("session.detail.loading")}</div> : null}
 
-      {status === "error" ? <div className="status-panel status-panel--error">{t(error.key, error.values)}</div> : null}
+      {status === "error" ? <div className="status-panel status-panel--error">{error.message ?? t(error.key, error.values)}</div> : null}
 
-      {status === "not_found" ? <div className="status-panel">{t(error.key, error.values)}</div> : null}
+      {status === "not_found" ? <div className="status-panel">{error.message ?? t(error.key, error.values)}</div> : null}
 
       {status === "forbidden" ? (
         <PrivateSessionAccessModal
@@ -404,7 +405,7 @@ function SessionDetailPage() {
               ) : null}
 
               {pendingParticipantsState.status === "error" ? (
-                <div className="status-panel status-panel--error">{t(pendingParticipantsState.error.key, pendingParticipantsState.error.values)}</div>
+                <div className="status-panel status-panel--error">{pendingParticipantsState.error.message ?? t(pendingParticipantsState.error.key, pendingParticipantsState.error.values)}</div>
               ) : null}
 
               {pendingParticipantsState.status === "empty" ? (
@@ -451,7 +452,7 @@ function SessionDetailPage() {
             ) : null}
 
             {participantsState.status === "error" ? (
-              <div className="status-panel status-panel--error">{t(participantsState.error.key, participantsState.error.values)}</div>
+              <div className="status-panel status-panel--error">{participantsState.error.message ?? t(participantsState.error.key, participantsState.error.values)}</div>
             ) : null}
 
             {participantsState.status === "empty" ? (

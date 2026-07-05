@@ -189,12 +189,12 @@ function FriendRequestsPage() {
           </div>
         </form>
 
-        {createForm.error ? <div className="status-panel status-panel--error">{t(createForm.error.key, createForm.error.values)}</div> : null}
+        {createForm.error ? <div className="status-panel status-panel--error">{createForm.error.message ?? t(createForm.error.key, createForm.error.values)}</div> : null}
         {createForm.success ? <div className="status-panel">{t("friendRequests.create.success")}</div> : null}
       </section>
 
       {isLoading ? <div className="panel panel--padded list-page-panel"><div className="status-panel">{t("friendRequests.loading")}</div></div> : null}
-      {pageError ? <div className="panel panel--padded list-page-panel"><div className="status-panel status-panel--error">{t(pageError.key, pageError.values)}</div></div> : null}
+      {pageError ? <div className="panel panel--padded list-page-panel"><div className="status-panel status-panel--error">{pageError.message ?? t(pageError.key, pageError.values)}</div></div> : null}
 
       <section className="panel panel--padded list-page-panel">
         <div className="user-detail-tabs" role="tablist" aria-label={t("friendRequests.tabs.ariaLabel")}>
@@ -240,7 +240,7 @@ function FriendRequestsPage() {
       {activeTab === "sent" && sentStatus !== "loading" ? (
         sentError ? (
           <div className="panel panel--padded list-page-panel">
-            <div className="status-panel status-panel--error">{t(sentError.key, sentError.values)}</div>
+            <div className="status-panel status-panel--error">{sentError.message ?? t(sentError.key, sentError.values)}</div>
           </div>
         ) : (
           <section className="panel panel--padded list-page-panel">
