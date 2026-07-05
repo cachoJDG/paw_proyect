@@ -66,4 +66,5 @@ export const API_HEADERS = {
   link: "link",
   ifNoneMatch: "If-None-Match",
   etag: "etag",
+  cacheControl: "cache-control",
 };

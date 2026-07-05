@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { buildAppError, isUnauthorizedStatus, isNoContentStatus } from "../data/apiErrors";
 import { authenticateWithBasicCredentials } from "../data/authApi";
 import { clearConditionalCache } from "../data/conditionalCache";
+import { clearImageCache } from "../data/imageCache";
 import {
   clearStoredSession,
   getStoredUserEmail,
@@ -56,6 +57,7 @@ export function AuthProvider({ children }) {
     logout() {
       clearStoredSession();
       clearConditionalCache();
+      clearImageCache();
       setAuthState(buildStoredAuthState());
     },
   }), [authState.currentUserEmail, authState.currentUserId, authState.isAuthenticated]);

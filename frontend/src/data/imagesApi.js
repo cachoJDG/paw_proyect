@@ -3,6 +3,8 @@ import { API_HEADERS, API_ROUTES } from "../constants/api";
 import apiClient from "./apiClient";
 import { extractApiErrorMessage } from "./apiErrors";
 import { sendAuthenticatedRequest } from "./authHttp";
+import { parseMaxAgeSeconds } from "./http";
+import { getCachedImageBlob, rememberImageBlob } from "./imageCache";
 
 /**
  * Fetches the raw bytes of an image as a Blob.
@@ -14,6 +16,13 @@ import { sendAuthenticatedRequest } from "./authHttp";
  * @returns {Promise<{ status: number, data: Blob|null }>}
  */
 export async function fetchImageBlob({ imageId, signal }) {
+  // Serve from the app-level cache while the server-advertised max-age is
+  // still fresh, without hitting the network at all.
+  const cachedBlob = getCachedImageBlob(imageId);
+  if (cachedBlob) {
+    return { status: 200, data: cachedBlob };
+  }
+
   const response = await apiClient.request({
     method: "get",
     url: API_ROUTES.imageDetail(imageId),
@@ -22,10 +31,12 @@ export async function fetchImageBlob({ imageId, signal }) {
     validateStatus: () => true,
   });
 
-  return {
-    status: response.status,
-    data: response.status === 200 ? response.data : null,
-  };
+  if (response.status === 200 && response.data) {
+    rememberImageBlob(imageId, response.data, parseMaxAgeSeconds(response.headers[API_HEADERS.cacheControl]));
+    return { status: 200, data: response.data };
+  }
+
+  return { status: response.status, data: null };
 }
 
 /**
