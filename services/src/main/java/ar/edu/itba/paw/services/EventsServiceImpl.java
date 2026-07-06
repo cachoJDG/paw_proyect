@@ -142,6 +142,9 @@ public class EventsServiceImpl implements EventsService {
             throw new SessionNotFoundException();
         }
         Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("Event not found for id: " + eventId));
+        if (!e.isAlreadyUploaded() && !e.isFinished()) {
+            return null;
+        }
         Sports sport = s.getSport();
         switch (sport) {
             case TENNIS -> {

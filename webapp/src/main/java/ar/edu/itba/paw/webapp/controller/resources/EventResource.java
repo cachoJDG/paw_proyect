@@ -175,7 +175,7 @@ public class EventResource {
         }
 
         EventStatsListDto dto = EventStatsListDto.fromUserWithEventStat(stats, uriInfo);
-        return CacheUtils.buildResponseUsingEtag(request, Integer.toHexString(stats.hashCode()), () -> Response.ok(dto));
+        return CacheUtils.buildResponseUsingEtag(request, Integer.toHexString(stats.hashCode()), () -> dto);
     }
 
     @POST

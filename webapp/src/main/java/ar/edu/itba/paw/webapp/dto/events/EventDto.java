@@ -76,7 +76,7 @@ public class EventDto {
     public static EventDto fromEventWithScore(final EventsWithScore event, final UriInfo uriInfo) {
         final EventDto eventDto = fromEvent(event.getEvents(), uriInfo);
         eventDto.eventScore = event.getEventScore();
-        eventDto.hasStatistics = event.getEventScore() != null;
+        eventDto.hasStatistics = event.getEvents().isAlreadyUploaded() || (event.getEvents().isFinished() && event.getEventScore() != null);
         eventDto.winTeam = event.getEvents().getWinTeam();
         return eventDto;
     }
