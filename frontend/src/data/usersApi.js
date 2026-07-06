@@ -99,7 +99,7 @@ export async function updateUserDetail({ userId, payload }) {
     url: API_ROUTES.userDetail(userId),
     data: payload,
     headers: {
-      [API_HEADERS.contentType]: API_ACCEPT.userDetail,
+      [API_HEADERS.contentType]: API_ACCEPT.userPatch,
       [API_HEADERS.accept]: API_ACCEPT.userDetail,
     },
     validateStatus: () => true,
