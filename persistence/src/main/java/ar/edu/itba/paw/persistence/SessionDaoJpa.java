@@ -67,6 +67,16 @@ public class SessionDaoJpa implements SessionDao {
             return null;
         User user = em.getReference(User.class, userId);
 
+        Optional<Participation> existing = session.getParticipations().stream()
+                .filter(p -> p.getUser().getuId().equals(userId))
+                .findFirst();
+
+        if (existing.isPresent()) {
+            Participation participation = existing.get();
+            participation.setStatus(ParticipationStatus.ACCEPTED);
+            return participation;
+        }
+
         Participation participation = new Participation(session, user, ParticipationStatus.ACCEPTED);
 
         boolean added = session.getParticipations().add(participation);

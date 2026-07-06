@@ -30,10 +30,9 @@ public class RequestDaoJpa implements RequestsDao {
     @Override
     public Participation requestJoin(Session session, User user) {
         Optional<Participation> maybeParticipation = findParticipation(session.getsId(), user.getuId());
-        if(maybeParticipation.isPresent() && maybeParticipation.get().getStatus() == ParticipationStatus.REJECTED){
+        if(maybeParticipation.isPresent()){
             Participation p = maybeParticipation.get();
             p.setStatus(ParticipationStatus.PENDING);
-            em.persist(p);
             return p;
         }
         Participation request_participation = new Participation(session, user, ParticipationStatus.PENDING);
