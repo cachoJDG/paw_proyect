@@ -3,12 +3,10 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   buildNetworkError,
-  buildRequestError,
-  buildUnauthorizedError,
-  isNoContentStatus,
   isUnauthorizedStatus,
 } from "../data/apiErrors";
 import { fetchFriendRequests } from "../data/usersApi";
+import { buildPaginatedQueryState } from "./queryState";
 
 const initialState = {
   status: "idle",
@@ -94,37 +92,10 @@ export function useFriendRequestsQuery({ page = 1, filters, currentUserId, enabl
     };
   }
 
-  if (isUnauthorizedStatus(responseStatus)) {
-    return {
-      ...initialState,
-      status: "unauthorized",
-      error: buildUnauthorizedError(),
-    };
-  }
-
-  if (isNoContentStatus(responseStatus)) {
-    return {
-      status: "empty",
-      items: [],
-      links: query.data.links,
-      totalCount: 0,
-      error: null,
-    };
-  }
-
-  if (responseStatus !== 200) {
-    return {
-      ...initialState,
-      status: "error",
-      error: buildRequestError("errors.friendRequests.requestFailed", responseStatus, query.data.message),
-    };
-  }
-
-  return {
-    status: query.data.items.length > 0 ? "success" : "empty",
-    items: query.data.items,
-    links: query.data.links,
-    totalCount: query.data.totalCount,
-    error: null,
-  };
+  return buildPaginatedQueryState({
+    query,
+    initialState,
+    networkErrorKey: "errors.friendRequests.network",
+    requestErrorKey: "errors.friendRequests.requestFailed",
+  });
 }

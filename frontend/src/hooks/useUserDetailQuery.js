@@ -1,14 +1,9 @@
 // Loads the current user detail state with React Query.
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  buildNetworkError,
-  buildRequestError,
-  buildUnauthorizedError,
-  isNotFoundStatus,
-  isUnauthorizedStatus,
-} from "../data/apiErrors";
+import { isUnauthorizedStatus } from "../data/apiErrors";
 import { fetchUserDetail } from "../data/usersApi";
+import { buildEntityQueryState } from "./queryState";
 
 const initialState = {
   status: "idle",
@@ -31,33 +26,12 @@ export function useUserDetailQuery({ userId, enabled = true, onUnauthorized }) {
     }
   }, [onUnauthorized, responseStatus]);
 
-  if (!enabled) {
-    return initialState;
-  }
-
-  if (query.isPending) {
-    return { ...initialState, status: "loading" };
-  }
-
-  if (query.isError) {
-    return { ...initialState, status: "error", error: buildNetworkError("errors.userDetail.network") };
-  }
-
-  if (!query.data) {
-    return initialState;
-  }
-
-  if (isUnauthorizedStatus(responseStatus)) {
-    return { ...initialState, status: "unauthorized", error: buildUnauthorizedError() };
-  }
-
-  if (isNotFoundStatus(responseStatus)) {
-    return { ...initialState, status: "not_found", error: buildRequestError("errors.userDetail.notFound", responseStatus, query.data.message) };
-  }
-
-  if (responseStatus !== 200 || !query.data.item) {
-    return { ...initialState, status: "error", error: buildRequestError("errors.userDetail.requestFailed", responseStatus, query.data.message) };
-  }
-
-  return { status: "success", item: query.data.item, error: null };
+  return buildEntityQueryState({
+    query,
+    initialState,
+    enabled,
+    networkErrorKey: "errors.userDetail.network",
+    requestErrorKey: "errors.userDetail.requestFailed",
+    notFoundErrorKey: "errors.userDetail.notFound",
+  });
 }

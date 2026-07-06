@@ -3,14 +3,10 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   buildAppError,
-  buildNetworkError,
-  buildRequestError,
-  buildUnauthorizedError,
-  isForbiddenStatus,
-  isNotFoundStatus,
   isUnauthorizedStatus,
 } from "../data/apiErrors";
 import { fetchSessionDetail } from "../data/sessionsApi";
+import { buildEntityQueryState } from "./queryState";
 
 const initialState = {
   status: "idle",
@@ -35,64 +31,17 @@ export function useSessionDetailQuery({ sessionId, onUnauthorized, enabled = tru
     }
   }, [onUnauthorized, responseStatus]);
 
-  if (!isQueryEnabled) {
-    return initialState;
-  }
-
-  if (query.isPending) {
-    return {
-      ...initialState,
-      status: "loading",
-    };
-  }
-
-  if (query.isError) {
-    return {
-      ...initialState,
-      status: "error",
-      error: buildNetworkError("errors.sessionDetail.network"),
-    };
-  }
-
-  if (!query.data) {
-    return initialState;
-  }
-
-  if (isUnauthorizedStatus(responseStatus)) {
-    return {
-      ...initialState,
-      status: "unauthorized",
-      error: buildUnauthorizedError(),
-    };
-  }
-
-  if (isForbiddenStatus(responseStatus)) {
-    return {
+  return buildEntityQueryState({
+    query,
+    initialState,
+    enabled: isQueryEnabled,
+    networkErrorKey: "errors.sessionDetail.network",
+    requestErrorKey: "errors.sessionDetail.requestFailed",
+    notFoundErrorKey: "errors.sessionDetail.notFound",
+    getForbiddenState: (data) => ({
       ...initialState,
       status: "forbidden",
-      error: buildAppError("errors.sessionDetail.forbidden", null, query.data.message),
-    };
-  }
-
-  if (isNotFoundStatus(responseStatus)) {
-    return {
-      ...initialState,
-      status: "not_found",
-      error: buildRequestError("errors.sessionDetail.notFound", responseStatus, query.data.message),
-    };
-  }
-
-  if (responseStatus !== 200 || !query.data.item) {
-    return {
-      ...initialState,
-      status: "error",
-      error: buildRequestError("errors.sessionDetail.requestFailed", responseStatus, query.data.message),
-    };
-  }
-
-  return {
-    status: "success",
-    item: query.data.item,
-    error: null,
-  };
+      error: buildAppError("errors.sessionDetail.forbidden", null, data.message),
+    }),
+  });
 }

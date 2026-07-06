@@ -1,15 +1,10 @@
 // Loads the sessions list state with React Query.
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  buildNetworkError,
-  buildRequestError,
-  buildUnauthorizedError,
-  isNoContentStatus,
-  isUnauthorizedStatus,
-} from "../data/apiErrors";
+import { isUnauthorizedStatus } from "../data/apiErrors";
 import { buildSessionsQueryKey } from "../data/sessionSearch";
 import { fetchSessionsPage } from "../data/sessionsApi";
+import { buildPaginatedQueryState } from "./queryState";
 
 const initialState = {
   status: "idle",
@@ -37,56 +32,10 @@ export function useSessionsQuery({ page, filters, onUnauthorized }) {
     }
   }, [onUnauthorized, responseStatus]);
 
-  if (query.isPending) {
-    return {
-      ...initialState,
-      status: "loading",
-    };
-  }
-
-  if (query.isError) {
-    return {
-      ...initialState,
-      status: "error",
-      error: buildNetworkError("errors.sessions.network"),
-    };
-  }
-
-  if (!query.data) {
-    return initialState;
-  }
-
-  if (isUnauthorizedStatus(responseStatus)) {
-    return {
-      ...initialState,
-      status: "unauthorized",
-      error: buildUnauthorizedError(),
-    };
-  }
-
-  if (isNoContentStatus(responseStatus)) {
-    return {
-      status: "empty",
-      items: [],
-      links: query.data.links,
-      totalCount: 0,
-      error: null,
-    };
-  }
-
-  if (responseStatus !== 200) {
-    return {
-      ...initialState,
-      status: "error",
-      error: buildRequestError("errors.sessions.requestFailed", responseStatus, query.data.message),
-    };
-  }
-
-  return {
-    status: query.data.items.length > 0 ? "success" : "empty",
-    items: query.data.items,
-    links: query.data.links,
-    totalCount: query.data.totalCount,
-    error: null,
-  };
+  return buildPaginatedQueryState({
+    query,
+    initialState,
+    networkErrorKey: "errors.sessions.network",
+    requestErrorKey: "errors.sessions.requestFailed",
+  });
 }

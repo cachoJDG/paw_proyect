@@ -3,15 +3,10 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   buildAppError,
-  buildNetworkError,
-  buildRequestError,
-  buildUnauthorizedError,
-  isForbiddenStatus,
-  isNoContentStatus,
-  isNotFoundStatus,
   isUnauthorizedStatus,
 } from "../data/apiErrors";
 import { fetchEventDetail } from "../data/eventsApi";
+import { buildEntityQueryState } from "./queryState";
 
 const initialState = {
   status: "idle",
@@ -33,51 +28,18 @@ export function useEventDetailQuery({ eventId, onUnauthorized }) {
     }
   }, [onUnauthorized, responseStatus]);
 
-  if (query.isPending) {
-    return {
-      ...initialState,
-      status: "loading",
-    };
-  }
-
-  if (query.isError) {
-    return {
-      ...initialState,
-      status: "error",
-      error: buildNetworkError("errors.eventDetail.network"),
-    };
-  }
-
-  if (!query.data) {
-    return initialState;
-  }
-
-  if (isUnauthorizedStatus(responseStatus)) {
-    return {
-      ...initialState,
-      status: "unauthorized",
-      error: buildUnauthorizedError(),
-    };
-  }
-
-  if (isForbiddenStatus(responseStatus)) {
-    return {
+  return buildEntityQueryState({
+    query,
+    initialState,
+    networkErrorKey: "errors.eventDetail.network",
+    requestErrorKey: "errors.eventDetail.requestFailed",
+    notFoundErrorKey: "errors.eventDetail.notFound",
+    getForbiddenState: (data) => ({
       ...initialState,
       status: "forbidden",
-      error: buildAppError("errors.eventDetail.forbidden", null, query.data.message),
-    };
-  }
-
-  if (isNotFoundStatus(responseStatus)) {
-    return {
-      ...initialState,
-      status: "not_found",
-      error: buildRequestError("errors.eventDetail.notFound", responseStatus, query.data.message),
-    };
-  }
-
-  if (isNoContentStatus(responseStatus)) {
-    return {
+      error: buildAppError("errors.eventDetail.forbidden", null, data.message),
+    }),
+    getEmptyState: () => ({
       status: "empty",
       item: {
         sport: null,
@@ -86,20 +48,6 @@ export function useEventDetailQuery({ eventId, onUnauthorized }) {
         unassigned: [],
       },
       error: null,
-    };
-  }
-
-  if (responseStatus !== 200 || !query.data.item) {
-    return {
-      ...initialState,
-      status: "error",
-      error: buildRequestError("errors.eventDetail.requestFailed", responseStatus, query.data.message),
-    };
-  }
-
-  return {
-    status: "success",
-    item: query.data.item,
-    error: null,
-  };
+    }),
+  });
 }

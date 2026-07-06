@@ -1,14 +1,9 @@
 // Loads the events list state with React Query.
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  buildNetworkError,
-  buildRequestError,
-  buildUnauthorizedError,
-  isNoContentStatus,
-  isUnauthorizedStatus,
-} from "../data/apiErrors";
+import { isUnauthorizedStatus } from "../data/apiErrors";
 import { fetchEventsPage } from "../data/eventsApi";
+import { buildPaginatedQueryState } from "./queryState";
 
 const initialState = {
   status: "idle",
@@ -38,56 +33,10 @@ export function useEventsQuery({ page, filters, onUnauthorized }) {
     }
   }, [onUnauthorized, responseStatus]);
 
-  if (query.isPending) {
-    return {
-      ...initialState,
-      status: "loading",
-    };
-  }
-
-  if (query.isError) {
-    return {
-      ...initialState,
-      status: "error",
-      error: buildNetworkError("errors.events.network"),
-    };
-  }
-
-  if (!query.data) {
-    return initialState;
-  }
-
-  if (isUnauthorizedStatus(responseStatus)) {
-    return {
-      ...initialState,
-      status: "unauthorized",
-      error: buildUnauthorizedError(),
-    };
-  }
-
-  if (isNoContentStatus(responseStatus)) {
-    return {
-      status: "empty",
-      items: [],
-      links: query.data.links,
-      totalCount: 0,
-      error: null,
-    };
-  }
-
-  if (responseStatus !== 200) {
-    return {
-      ...initialState,
-      status: "error",
-      error: buildRequestError("errors.events.requestFailed", responseStatus, query.data.message),
-    };
-  }
-
-  return {
-    status: query.data.items.length > 0 ? "success" : "empty",
-    items: query.data.items,
-    links: query.data.links,
-    totalCount: query.data.totalCount,
-    error: null,
-  };
+  return buildPaginatedQueryState({
+    query,
+    initialState,
+    networkErrorKey: "errors.events.network",
+    requestErrorKey: "errors.events.requestFailed",
+  });
 }
