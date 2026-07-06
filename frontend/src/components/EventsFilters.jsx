@@ -79,7 +79,7 @@ function EventsFilters({ initialValues, currentUserId, onApply, onReset, isLoadi
           onClick={() => {
             const resetValues = {
               sessionId: "",
-              joinedBy: currentUserId ?? "",
+              joinedBy: "",
               pageSize: DEFAULT_EVENT_PAGE_SIZE,
               startDate: "",
               endDate: "",
