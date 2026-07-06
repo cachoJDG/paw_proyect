@@ -104,14 +104,12 @@
   border-radius: 18px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 244, 252, 0.82) 100%);
   box-shadow: 0 6px 14px rgba(27, 38, 79, 0.06);
+  min-width: 0;
 }
 
-.field__label {
-  font-size: 0.8rem;
-  color: var(--color-text-strong);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 700;
+input[type="datetime-local"] {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .filters-form {
@@ -127,7 +125,7 @@
 
 .create-session-form__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 1rem;
 }
 
