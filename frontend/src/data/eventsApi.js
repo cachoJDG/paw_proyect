@@ -39,7 +39,7 @@ export async function fetchEventsPage({ page = 1, filters = {}, signal }) {
 export async function fetchEventDetail({ eventId, signal }) {
   const response = await sendAuthenticatedRequest({
     method: "get",
-    url: API_ROUTES.eventDetail(eventId),
+    url: API_ROUTES.eventStats(eventId),
     signal,
     headers: {
       [API_HEADERS.accept]: API_ACCEPT.eventStats,
@@ -57,7 +57,7 @@ export async function fetchEventDetail({ eventId, signal }) {
 export async function joinEvent({ eventId, payload }) {
   const response = await sendAuthenticatedRequest({
     method: "post",
-    url: API_ROUTES.eventParticipants(eventId),
+    url: API_ROUTES.eventTeams(eventId),
     data: payload,
     headers: {
       [API_HEADERS.contentType]: API_ACCEPT.eventAddParticipant,
@@ -69,5 +69,60 @@ export async function joinEvent({ eventId, payload }) {
     status: response.status,
     message: extractApiErrorMessage(response.data),
     location: response.headers.location ?? null,
+  };
+}
+
+export async function createEvent({ payload }) {
+  const response = await sendAuthenticatedRequest({
+    method: "post",
+    url: API_ROUTES.events,
+    data: payload,
+    headers: {
+      [API_HEADERS.contentType]: API_ACCEPT.eventCreate,
+      [API_HEADERS.accept]: API_ACCEPT.eventList,
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    message: extractApiErrorMessage(response.data),
+    item: response.data && typeof response.data === "object" ? response.data : null,
+    location: response.headers.location ?? null,
+  };
+}
+
+export async function fetchEventTeams({ eventId, signal }) {
+  const response = await sendAuthenticatedRequest({
+    method: "get",
+    url: API_ROUTES.eventTeams(eventId),
+    signal,
+    headers: {
+      [API_HEADERS.accept]: API_ACCEPT.eventTeams,
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    message: extractApiErrorMessage(response.data),
+    items: Array.isArray(response.data) ? response.data : [],
+  };
+}
+
+export async function setEventTeams({ eventId, teamAssignments }) {
+  const response = await sendAuthenticatedRequest({
+    method: "put",
+    url: API_ROUTES.eventTeams(eventId),
+    data: { teamAssignments },
+    headers: {
+      [API_HEADERS.contentType]: API_ACCEPT.eventSetTeams,
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    message: extractApiErrorMessage(response.data),
   };
 }

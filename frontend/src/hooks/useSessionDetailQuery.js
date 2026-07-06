@@ -18,10 +18,13 @@ const initialState = {
   error: null,
 };
 
-export function useSessionDetailQuery({ sessionId, onUnauthorized }) {
+export function useSessionDetailQuery({ sessionId, onUnauthorized, enabled = true }) {
+  const isQueryEnabled = Boolean(sessionId) && enabled;
+
   const query = useQuery({
-    queryKey: ["session-detail", sessionId],
+    queryKey: ["session-detail", String(sessionId)],
     queryFn: ({ signal }) => fetchSessionDetail({ sessionId, signal }),
+    enabled: isQueryEnabled,
   });
 
   const responseStatus = query.data?.status;
@@ -31,6 +34,10 @@ export function useSessionDetailQuery({ sessionId, onUnauthorized }) {
       onUnauthorized?.();
     }
   }, [onUnauthorized, responseStatus]);
+
+  if (!isQueryEnabled) {
+    return initialState;
+  }
 
   if (query.isPending) {
     return {

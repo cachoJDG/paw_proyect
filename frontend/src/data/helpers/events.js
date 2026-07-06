@@ -112,6 +112,8 @@ export function normalizeEventListItem(rawItem) {
   const item = asObject(rawItem);
   const links = asLinkMap(item?.links);
   const selfLink = asString(links.self);
+  const hasFinished = Boolean(item?.hasFinished);
+  const hasStatistics = Boolean(item?.hasStatistics);
 
   return {
     id: parseEventIdFromSelfLink(selfLink),
@@ -121,9 +123,10 @@ export function normalizeEventListItem(rawItem) {
     participantsJoined: asNumber(item?.participantsJoined),
     participantsLimit: asNumber(item?.participantsLimit),
     sport: asString(item?.sport),
-    score: normalizeEventScore(item?.eventScore),
+    score: hasFinished || hasStatistics ? normalizeEventScore(item?.eventScore) : null,
     winTeam: asNumber(item?.winTeam),
-    hasStatistics: Boolean(item?.hasStatistics),
+    hasStatistics,
+    hasFinished,
     links: {
       self: selfLink,
       participants: asString(links.participants),
@@ -143,7 +146,13 @@ export function normalizeEventStatsResponse(rawResponse) {
 }
 
 export function buildJoinEventPayload(userId) {
+  const normalizedUserIds = Array.isArray(userId)
+    ? userId.filter(Boolean)
+    : typeof userId === "string" && userId.trim()
+    ? [userId.trim()]
+    : [];
+
   return {
-    userId,
+    userId: normalizedUserIds,
   };
 }
