@@ -4,10 +4,14 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import EventStatsTeamList from "../components/EventStatsTeamList";
+import TeamAssignmentPanel from "../components/TeamAssignmentPanel";
 import { APP_ROUTES } from "../constants/routes";
 import { getSportTheme } from "../constants/sportTheme";
 import { useAuth } from "../hooks/useAuth";
 import { useEventDetailQuery } from "../hooks/useEventDetailQuery";
+import { useSessionDetailQuery } from "../hooks/useSessionDetailQuery";
+import { useJoinEventMutation } from "../hooks/useJoinEventMutation";
+import { extractUserIdFromLink } from "../data/helpers/users";
 
 function findCachedEventSummary(queryClient, eventId) {
   const normalizedEventId = Number(eventId);
@@ -32,13 +36,25 @@ function EventDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const { logout } = useAuth();
+  const { currentUserId, currentUserEmail, logout } = useAuth();
 
   const backTo = location.state?.from ?? APP_ROUTES.events;
   const eventSummary = useMemo(
     () => location.state?.eventSummary ?? findCachedEventSummary(queryClient, eventId),
     [eventId, location.state, queryClient],
   );
+
+  const joinEventMutation = useJoinEventMutation();
+
+  const sessionQuery = useSessionDetailQuery({
+    sessionId: eventSummary?.sessionId,
+    enabled: Boolean(eventSummary?.sessionId),
+  });
+
+  const canManageTeams = sessionQuery?.item && currentUserId
+    ? extractUserIdFromLink(sessionQuery.item.creator) === currentUserId
+    : true;
+
   const handleUnauthorized = useCallback(() => {
     logout();
     navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.eventDetail(eventId) } });
@@ -49,6 +65,31 @@ function EventDetailPage() {
     onUnauthorized: handleUnauthorized,
   });
   const sportTheme = getSportTheme(item?.sport ?? eventSummary?.sport);
+
+  const isAlreadyJoined = useMemo(() => {
+    if (!item) return false;
+    const allPlayers = [...(item.team1 || []), ...(item.team2 || []), ...(item.unassigned || [])];
+    return allPlayers.some((p) => {
+      const pUid = extractUserIdFromLink(p.user);
+      return (pUid && pUid === currentUserId) || (p.email && currentUserEmail && p.email === currentUserEmail);
+    });
+  }, [item, currentUserId, currentUserEmail]);
+
+  const isFull = useMemo(() => {
+    if (!eventSummary) return false;
+    const joined = eventSummary.participantsJoined ?? 0;
+    const limit = eventSummary.participantsLimit;
+    return Boolean(limit && joined >= limit);
+  }, [eventSummary]);
+
+  async function handleJoinEvent() {
+    if (!currentUserId) return;
+    try {
+      await joinEventMutation.mutateAsync({ eventId: Number(eventId), userId: currentUserId });
+    } catch (err) {
+      alert(err?.message ?? t(err?.key ?? "errors.eventJoin.network", err?.values));
+    }
+  }
 
   useEffect(() => {
     if (status === "forbidden") {
@@ -136,7 +177,36 @@ function EventDetailPage() {
                 <div className="status-panel">{t("event.detail.empty")}</div>
               ) : null}
             </section>
+
+            <section className="panel panel--padded detail-section-card">
+              <h3 className="section-title">{t("event.detail.accessTitle")}</h3>
+              <p className="helper-text">{t("event.detail.accessDescription")}</p>
+
+              <div className="detail-access-panel" style={{ marginTop: "1rem" }}>
+                {isAlreadyJoined ? (
+                  <div className="status-panel">{t("eventJoin.joined")}</div>
+                ) : isFull ? (
+                  <div className="status-panel">{t("eventJoin.full")}</div>
+                ) : (
+                  <button
+                    className="button-primary"
+                    type="button"
+                    onClick={handleJoinEvent}
+                    disabled={joinEventMutation.isPending || !currentUserId}
+                  >
+                    {joinEventMutation.isPending ? t("eventJoin.loading") : t("eventJoin.action")}
+                  </button>
+                )}
+              </div>
+            </section>
           </div>
+
+          <TeamAssignmentPanel
+            eventId={eventId}
+            eventDetailItem={item}
+            canManageTeams={canManageTeams}
+            onUnauthorized={handleUnauthorized}
+          />
 
           {status === "success" && item ? (
             <div className="event-teams-grid detail-grid--teams">

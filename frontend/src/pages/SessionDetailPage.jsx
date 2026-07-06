@@ -12,6 +12,7 @@ import ParticipantsList from "../components/ParticipantsList";
 import InviteParticipantForm from "../components/InviteParticipantForm";
 import PrivateSessionAccessModal from "../components/PrivateSessionAccessModal";
 import UpdateSessionPanel from "../components/UpdateSessionPanel";
+import CreateEventModal from "../components/CreateEventModal";
 import { APP_ROUTES } from "../constants/routes";
 import { getSportTheme } from "../constants/sportTheme";
 import { useHandleSessionParticipationMutation } from "../hooks/useHandleSessionParticipationMutation";
@@ -115,6 +116,7 @@ function SessionDetailPage() {
     : null;
 
   const [accessRequestFeedback, setAccessRequestFeedback] = useState(null);
+  const [isCreateEventOpen, setIsCreateEventOpen] = useState(false);
 
   function closeAccessRequestModal() {
     setAccessRequestFeedback(null);
@@ -387,6 +389,25 @@ function SessionDetailPage() {
             </section>
           </div>
 
+          <section className="panel panel--padded detail-section-card">
+            <div className="toolbar toolbar--between">
+              <div>
+                <h3 className="section-title">{t("eventCreate.title")}</h3>
+                <p className="helper-text">{t("eventCreate.sectionDescription", { defaultValue: "Schedule new matches and review upcoming events for this group." })}</p>
+              </div>
+              <div className="actions" style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
+                <Link className="button-secondary button-link" to={`${APP_ROUTES.events}?sessionId=${item.id}`}>
+                  {t("session.detail.viewEvents")}
+                </Link>
+                {isSessionOwner ? (
+                  <button className="button-primary" type="button" onClick={() => setIsCreateEventOpen(true)}>
+                    + {t("eventCreate.open")}
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          </section>
+
           {isSessionOwner ? (
             <UpdateSessionPanel key={`${item.id}-${item.description}-${item.groupName}-${item.location}-${item.maxPlayers}`} session={item} onSubmit={handleUpdateSession} />
           ) : null}
@@ -469,6 +490,14 @@ function SessionDetailPage() {
               />
             ) : null}
           </section>
+
+          <CreateEventModal
+            sessionId={item.id}
+            sport={item.sport}
+            isOpen={isCreateEventOpen}
+            onClose={() => setIsCreateEventOpen(false)}
+            onCreated={() => navigate(`${APP_ROUTES.events}?sessionId=${item.id}`)}
+          />
         </>
       ) : null}
     </section>

@@ -1,19 +1,22 @@
 // Events list page with filters and pagination.
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import EventCard from "../components/EventCard";
 import EventsFilters from "../components/EventsFilters";
+import CreateEventModal from "../components/CreateEventModal";
 import { APP_ROUTES } from "../constants/routes";
 import { getPositiveIntegerQueryParamFromUrl } from "../data/helpers/links";
 import { useAuth } from "../hooks/useAuth";
 import { useEventsQuery } from "../hooks/useEventsQuery";
+import { useSessionDetailQuery } from "../hooks/useSessionDetailQuery";
+import { extractUserIdFromLink } from "../data/helpers/users";
 import { DEFAULT_EVENT_PAGE_SIZE, normalizeEventPageSize } from "../data/eventSearch";
 
-function buildFiltersFromSearchParams(searchParams, currentUserId) {
+function buildFiltersFromSearchParams(searchParams) {
   return {
     sessionId: searchParams.get("sessionId") ?? "",
-    joinedBy: currentUserId ?? "",
+    joinedBy: searchParams.get("joinedBy") ?? "",
     pageSize: normalizeEventPageSize(searchParams.get("pageSize")),
     startDate: searchParams.get("startDate") ?? "",
     endDate: searchParams.get("endDate") ?? "",
@@ -32,17 +35,18 @@ function getPageFromLink(url) {
 function EventsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { logout, currentUserId } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
+  const { currentUserId, logout } = useAuth();
+
   const page = getPageFromSearchParams(searchParams);
-  const filters = buildFiltersFromSearchParams(searchParams, currentUserId);
+  const filters = buildFiltersFromSearchParams(searchParams);
 
   const handleUnauthorized = useCallback(() => {
     logout();
-    navigate(APP_ROUTES.login, { replace: true, state: { from: `${APP_ROUTES.events}${window.location.search}` } });
+    navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.events } });
   }, [logout, navigate]);
 
-  const { status, items, links, totalCount, error } = useEventsQuery({
+  const { items, links, totalCount, status, error } = useEventsQuery({
     page,
     filters,
     onUnauthorized: handleUnauthorized,
@@ -57,6 +61,10 @@ function EventsPage() {
 
     if (nextValues.sessionId) {
       nextSearchParams.set("sessionId", nextValues.sessionId);
+    }
+
+    if (nextValues.joinedBy) {
+      nextSearchParams.set("joinedBy", nextValues.joinedBy);
     }
 
     if (nextValues.pageSize !== DEFAULT_EVENT_PAGE_SIZE) {
@@ -87,7 +95,7 @@ function EventsPage() {
     updateSearchParams({
       page: 1,
       sessionId: nextFilters.sessionId.trim(),
-      joinedBy: currentUserId ?? "",
+      joinedBy: nextFilters.joinedBy ? nextFilters.joinedBy.trim() : "",
       pageSize: Number(nextFilters.pageSize),
       startDate: nextFilters.startDate,
       endDate: nextFilters.endDate,
@@ -98,14 +106,23 @@ function EventsPage() {
     updateSearchParams({
       page: 1,
       sessionId: resetValues.sessionId,
-      joinedBy: currentUserId ?? "",
+      joinedBy: "",
       pageSize: resetValues.pageSize,
       startDate: resetValues.startDate,
       endDate: resetValues.endDate,
     });
   }
 
-  const hasActiveFilters = Boolean(filters.sessionId || filters.startDate || filters.endDate);
+  const hasActiveFilters = Boolean(filters.sessionId || filters.joinedBy || filters.startDate || filters.endDate);
+
+  const sessionQuery = useSessionDetailQuery({
+    sessionId: filters.sessionId,
+  });
+  const isSessionOwner = sessionQuery?.item && currentUserId
+    ? extractUserIdFromLink(sessionQuery.item.creator) === currentUserId
+    : false;
+
+  const [isCreateEventOpen, setIsCreateEventOpen] = useState(false);
 
   return (
     <section className="page">
@@ -130,7 +147,7 @@ function EventsPage() {
       </div>
 
       <div className="panel panel--padded list-page-panel">
-        <div className="toolbar">
+        <div className="toolbar toolbar--between">
           <div className="inline-meta">
             <span className="tag">{t("events.meta.page", { page })}</span>
             {totalCount !== null ? <span className="tag">{t("events.meta.total", { count: totalCount })}</span> : null}
@@ -138,6 +155,11 @@ function EventsPage() {
             {filters.sessionId ? <span className="tag">{t("events.meta.session", { sessionId: filters.sessionId })}</span> : null}
             {hasActiveFilters ? <span className="tag">{t("events.meta.filtersActive")}</span> : null}
           </div>
+          {filters.sessionId && isSessionOwner ? (
+            <button className="button-primary" type="button" onClick={() => setIsCreateEventOpen(true)}>
+              + {t("eventCreate.open")}
+            </button>
+          ) : null}
         </div>
       </div>
 
@@ -191,6 +213,16 @@ function EventsPage() {
           </div>
         </div>
       </div>
+
+      <CreateEventModal
+        sessionId={filters.sessionId}
+        isOpen={isCreateEventOpen}
+        onClose={() => setIsCreateEventOpen(false)}
+        onCreated={() => {
+          setIsCreateEventOpen(false);
+          goToPage(1);
+        }}
+      />
     </section>
   );
 }
