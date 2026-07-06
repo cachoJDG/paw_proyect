@@ -152,6 +152,7 @@ public class UserResource {
         return Response.noContent().build();
     }
 
+    //TODO JUAMBA chequear este flujo con los del front como lo quieren manejar
     @POST
     @Consumes(MIMETypes.USER_FORGOT_PASSWORD_TYPE)
     public Response forgotPassword(@Valid ForgotPasswordForm form) {
@@ -159,6 +160,7 @@ public class UserResource {
         return Response.noContent().build();
     }
 
+    //TODO JUAMBA esto capaz deberia ser un PUT a /id/password, como el de abajo
     @PATCH
     @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}")
     @Consumes(MIMETypes.USER_PASSWORD_CHANGE_TOKEN_TYPE)
@@ -223,7 +225,7 @@ public class UserResource {
     }
 
 
-    //TODO how do we handle delete an exising friendship???
+    //this deletes friend request or existing friendship
     @DELETE
     @Path("/friend-requests/{friendRequestId:\\d+}")
     public Response rejectFriendRequest(@PathParam("friendRequestId") long friendRequestId){

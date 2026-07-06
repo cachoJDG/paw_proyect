@@ -30,6 +30,8 @@ public class ImageResource {
     }
 
     //Todo: Check cache! (in users too)
+
+    //TODO JUAMBA esto es "getSessionImage" por alguna razon? o anda para usuarios tmb el get este
     @GET
     @Path("{id:\\d+}")
     public Response getSessionImage(@PathParam("id") long imageId) {

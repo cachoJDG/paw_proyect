@@ -27,6 +27,9 @@ public class RequestsController {
         this.requestsService = requestsService;
     }
 
+    //TODO JUAMBA este supongo que todo el flujo de invitaciones a sessions y si son privadas
+    //publicas como unirse etc ya lo hiciste todo en el sessio resource con el /participations
+
 //    @RequestMapping(value = "/join",method = RequestMethod.POST)
 //    public ModelAndView requestJoin(@PathVariable long sessionId) {
 //        requestsService.requestJoin(sessionId, Utils.getLoggedUser().getU_id());
