@@ -54,7 +54,7 @@ public interface EventsService {
 
     void addUserToEvent(long eventId, UUID uId, Sports sports);
 
-    boolean addUserListToEvent(long eventId, List<UUID> uIds, UUID currentUserId);
+    void addUserListToEvent(long eventId, List<UUID> uIds, UUID currentUserId);
 
 
 

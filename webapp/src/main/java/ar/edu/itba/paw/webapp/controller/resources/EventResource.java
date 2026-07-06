@@ -102,11 +102,9 @@ public class EventResource {
             @Valid UserIdForm form
     ){
         final PawAuthUser loggedUser = Utils.getLoggedUser();
-        //TODO check error message
-        if(!eventsService.addUserListToEvent(eventId,form.getUserId(),loggedUser.getU_id()))
-        {
-            return Response.status(Response.Status.BAD_REQUEST).build();
-        }
+
+        eventsService.addUserListToEvent(eventId,form.getUserId(),loggedUser.getU_id());
+
         //TODO check if uri is correct. maybe i need to return a BODY with the teams list
         return Response.created(UserUriUtils.getEventParticipants(uriInfo, eventId)).build();
     }
@@ -155,8 +153,7 @@ public class EventResource {
 
 
 
-    //TODO check if we should let frontend know which type of stat (football or tennis)
-    //TODO: CACHE!!!! LIST? OLIVE GIGANTE
+
     //Are we returning
     @GET
     @Produces(MIMETypes.EVENT_STATS_TYPE)
@@ -173,9 +170,18 @@ public class EventResource {
         if (stats.isEmpty()) {
             return Response.noContent().build();
         }
-
         EventStatsListDto dto = EventStatsListDto.fromUserWithEventStat(stats, uriInfo);
-        return CacheUtils.buildResponseUsingEtag(request, Integer.toHexString(stats.hashCode()), () -> dto);
+        GenericEntity<EventStatsListDto> entity = new GenericEntity<>(dto) {
+        };
+
+
+        Response.ResponseBuilder builder = Response.ok(entity);
+//        PaginationUtils.addPagingLinks(builder, 1, 1, uriInfo);
+//        builder.header("X-Total-Count", result.size());
+        return builder.build();
+
+
+       // return CacheUtils.buildResponseUsingEtag(request, Integer.toHexString(stats.hashCode()), () -> dto);
     }
 
     @POST

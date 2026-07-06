@@ -180,6 +180,10 @@ public class SessionResource {
                 .build();
     }
 
+
+    //TODO JUAMBA para invitar a un guest, lo estas mandando al front a que primero lo registre
+    // en el user resource y dsp lo invite aca? o lo haces de aca directo?
+
     @POST
     @Path("{id:\\d+}/participants")
     @Consumes(MIMETypes.SESSION_INVITE_TYPE)

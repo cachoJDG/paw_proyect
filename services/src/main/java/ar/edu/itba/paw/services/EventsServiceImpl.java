@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.exceptions.forbidden.AddOthersToEventException;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.EventAlreadyFinished;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.IncorrectSportType;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.EventNotFinishedException;
@@ -257,19 +258,17 @@ public class EventsServiceImpl implements EventsService {
     //should the resource use a try catch in that case?
     @Override
     @Transactional
-    public boolean addUserListToEvent(long eventId, List<UUID> uIds, UUID currentUserId) {
+    public void addUserListToEvent(long eventId, List<UUID> uIds, UUID currentUserId) {
         Session session = eventsDao.getEvent(eventId).get().getSession();
         Sports sport = session.getSport();
         User creator = session.getCreator();
         if(uIds.size() > 1 && !creator.getuId().equals(currentUserId))
         {
-            //user trying to add others to event
-            return false;
+            throw new AddOthersToEventException("Only the session creator can add multiple users to an event");
         }
         for (UUID u : uIds) {
             addUserToEvent(eventId, u, sport);
         }
-        return true;
     }
 
     @Override
