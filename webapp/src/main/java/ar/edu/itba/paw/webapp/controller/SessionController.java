@@ -87,8 +87,6 @@ public class SessionController {
     }
 
     // POST para invitar un nuevo usuario
-
-    //TODO JUAMBA esto aca esta agregando un guest, si es que ve que no existe el mail en los usuarios
     //vos lo estas chequeando en el resource?
     @RequestMapping(value = "/{sessionId}/invite/new/", method = RequestMethod.POST)
     public ModelAndView inviteNewUser(
@@ -129,7 +127,6 @@ public class SessionController {
         return mav;
     }
 
-    //TODO JUAMBA esto supongo que esta cubierto en el post a participants? va igual OJO PORQUE NO SE
     //COMO MANEJAS SI LA SESION ES PRIVADA
     @RequestMapping(value = "/{sessionId}/join-from-email/{userId}", method = RequestMethod.POST)
     public ModelAndView joinFromMailPost(@PathVariable long sessionId, @PathVariable("userId") final UUID userId) {

@@ -101,6 +101,8 @@ public class RequestsServiceImpl implements RequestsService {
     @Transactional
     public Participation inviteToSession(long sessionId, String email) {
         Session session = sessionService.findSessionById(sessionId);
+
+        //TODO: crear guest en caso de no existir usuario y agregarlo a la sesión (ver que el controller ya lo hace).
         User user = userDao.findByEmail(email)
                 .orElseThrow(UserNotFoundException::new);
 

@@ -29,12 +29,9 @@ public class ImageResource {
         this.imageService = imageService;
     }
 
-    //Todo: Check cache! (in users too)
-
-    //TODO JUAMBA esto es "getSessionImage" por alguna razon? o anda para usuarios tmb el get este
     @GET
     @Path("{id:\\d+}")
-    public Response getSessionImage(@PathParam("id") long imageId) {
+    public Response getImage(@PathParam("id") long imageId) {
 
         Image image = imageService.getImageById(imageId);
 
@@ -52,7 +49,7 @@ public class ImageResource {
     @Consumes(MediaType.MULTIPART_FORM_DATA)
     //Todo: solo para errores, ¿está bien?
     @Produces(MediaType.APPLICATION_JSON)
-    public Response uploadSessionImage(@Valid @BeanParam UploadImageForm uploadImageForm){
+    public Response uploadImage(@Valid @BeanParam UploadImageForm uploadImageForm){
         Image image = imageService.createImage(uploadImageForm.getBytes(),
                 uploadImageForm.getFormDataBodyPart().getMediaType().toString());
 

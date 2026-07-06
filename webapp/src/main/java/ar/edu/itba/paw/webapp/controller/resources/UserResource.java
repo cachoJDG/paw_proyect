@@ -160,9 +160,8 @@ public class UserResource {
         return Response.noContent().build();
     }
 
-    //TODO JUAMBA esto capaz deberia ser un PUT a /id/password, como el de abajo
-    @PATCH
-    @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}")
+    @PUT
+    @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}/password")
     @Consumes(MIMETypes.USER_PASSWORD_CHANGE_TOKEN_TYPE)
     public Response changePasswordWithToken(@PathParam("id") UUID id, @Valid PasswordChangeWithTokenForm form){
         userService.changePasswordWithRequestToken(form.getPassword(),form.getRequestToken());
@@ -183,8 +182,6 @@ public class UserResource {
         return Response.noContent().build();
     }
 
-
-                                            //TODO che juamba aca por default tenias q estar autenticado, no?
     @POST
     @Path("/friend-requests")
     @Consumes(MIMETypes.FRIENDS_SEND_REQUEST_TYPE)

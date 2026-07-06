@@ -55,8 +55,6 @@ public interface UserService {
      */
     void updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language, Long imageId);
 
-
-
     String getLanguage(UUID id);
 
     User createInvitedUser(String email);

@@ -12,10 +12,9 @@ public class EditUserForm {
     @Size(max = 20, message = "{editUserForm.lastName.size}")
     private String lastName;
 
+    //TODO: Oliva tiene que poder ser null.
     @LanguageConstraint(message = "{editUserForm.language.invalid}")
     private String language;
-
-
 
     private Long imageId;
 
