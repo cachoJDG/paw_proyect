@@ -114,17 +114,6 @@ http://java.sun.com/xml/ns/j2ee/web-app_2_4.xsd">
     <url-pattern>/api/*</url-pattern>
   </filter-mapping>
 
-  <!-- Unconditional Cache Filter -->
-  <filter>
-    <filter-name>UnconditionalCacheFilter</filter-name>
-    <filter-class>ar.edu.itba.paw.webapp.filters.UnconditionalCacheFilter</filter-class>
-  </filter>
-
-  <filter-mapping>
-    <filter-name>UnconditionalCacheFilter</filter-name>
-    <url-pattern>/public/*</url-pattern>
-  </filter-mapping>
-
   <filter>
     <filter-name>static-asset-cache</filter-name>
     <filter-class>ar.edu.itba.paw.webapp.filter.StaticAssetCacheFilter</filter-class>
@@ -158,11 +147,6 @@ http://java.sun.com/xml/ns/j2ee/web-app_2_4.xsd">
   <servlet-mapping>
     <servlet-name>default</servlet-name>
     <url-pattern>/assets/*</url-pattern>
-  </servlet-mapping>
-
-  <servlet-mapping>
-    <servlet-name>default</servlet-name>
-    <url-pattern>/vite.svg</url-pattern>
   </servlet-mapping>
 
   <servlet-mapping>
