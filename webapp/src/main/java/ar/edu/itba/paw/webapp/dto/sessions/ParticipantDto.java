@@ -23,6 +23,8 @@ public class ParticipantDto {
 
     private ParticipationStatus joinType;
 
+    private boolean isGuest;
+
     private Map<String, URI> links = new HashMap<>();
 
     // Constructor vacío necesario para la serialización JSON (Jackson/Jersey)
@@ -39,6 +41,7 @@ public class ParticipantDto {
         long sessionId = participant.getSession().getsId();
         dto.userId = participant.getUser().getuId();
         dto.email = participant.getUser().getMail();
+        dto.isGuest = participant.getUser().isGuest();
 
         //Todo: esto es para tener un /session/{sessionId}/participants/{userId} como para el DELETE, ¿Está bien?
         //Es como "esta participacion"
@@ -78,15 +81,22 @@ public class ParticipantDto {
         this.links = links;
     }
 
+    public boolean isGuest() {
+        return isGuest;
+    }
+
+    public void setGuest(boolean isGuest) {
+        this.isGuest = isGuest;
+    }
 
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof ParticipantDto that)) return false;
-        return Objects.equals(getUserId(), that.getUserId()) && Objects.equals(getEmail(), that.getEmail()) && getJoinType() == that.getJoinType() && Objects.equals(getLinks(), that.getLinks());
+        return Objects.equals(getUserId(), that.getUserId()) && Objects.equals(getEmail(), that.getEmail()) && getJoinType() == that.getJoinType() && Objects.equals(getLinks(), that.getLinks()) && isGuest() == that.isGuest();
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getUserId(), getEmail(), getJoinType(), getLinks());
+        return Objects.hash(getUserId(), getEmail(), getJoinType(), getLinks(), isGuest());
     }
 }
