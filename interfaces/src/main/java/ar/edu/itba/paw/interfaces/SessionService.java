@@ -28,7 +28,7 @@ public interface SessionService {
 
     Participation joinSession(UUID userId, long sessionIdm);
 
-    boolean joinSessionByEmail(String email, long sessionId);
+    Participation joinSessionByEmail(String email, long sessionId);
 
     boolean isUserJoinedInSession(UUID userId, long sessionId);
 

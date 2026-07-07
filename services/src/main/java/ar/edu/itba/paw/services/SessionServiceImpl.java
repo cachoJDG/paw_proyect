@@ -45,12 +45,9 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional
-    public boolean joinSessionByEmail(String email, long sessionId) {
-        // 1) Busco el usuario por email
+    public Participation joinSessionByEmail(String email, long sessionId) {
         User u = userService.findUserByUsername(email);
-
-        // 2) Delego al joinSession existente
-        return joinSession(u.getuId(), sessionId) != null;
+        return joinSession(u.getuId(), sessionId);
     }
 
     @Override

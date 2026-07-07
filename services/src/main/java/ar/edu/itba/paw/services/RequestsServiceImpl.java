@@ -103,8 +103,13 @@ public class RequestsServiceImpl implements RequestsService {
         Session session = sessionService.findSessionById(sessionId);
 
         //TODO: crear guest en caso de no existir usuario y agregarlo a la sesión (ver que el controller ya lo hace).
-        User user = userDao.findByEmail(email)
-                .orElseThrow(UserNotFoundException::new);
+        Optional<User> maybeUser = userDao.findByEmail(email);
+
+        if(maybeUser.isEmpty()) {
+            return inviteNewUser(session, email);
+        }
+
+        User user = maybeUser.get();
 
         if(sessionService.isUserJoinedInSession(user.getuId(), sessionId)) {
             throw new UserAlreadyInSessionException();
@@ -116,6 +121,11 @@ public class RequestsServiceImpl implements RequestsService {
         if (maybeParticipation.isPresent() && !maybeParticipation.get().getStatus().equals(ParticipationStatus.REJECTED)) {
             throw new InvitationAlreadyExists();
         }
+
+        if(user.isGuest()) {
+            return addGuestToSession(user, sessionId, session.getGroupName(), sessionService.getSessionCreator(sessionId).getMail());
+        }
+
         Optional<Participation> invitation = requestsDao.sendInvitationToSession(sessionId, user.getuId());
 
         if(invitation.isPresent()) {
@@ -128,6 +138,57 @@ public class RequestsServiceImpl implements RequestsService {
         }
 
         return invitation.get();
+    }
+
+    private Participation inviteNewUser(Session session, String email) {
+
+        int currentCount = sessionService.countParticipants(session.getsId());
+
+        if (currentCount >= session.getMaxPlayers()) {
+            LOGGER.warn("Session {} is full", session.getsId());
+            throw new SessionFullException();
+        }
+
+        // Datos comunes
+        User sessionCreator = sessionService.getSessionCreator(session.getsId());
+        String sessionCreatorEmail = sessionCreator.getMail();
+        String groupName = session.getGroupName();
+        Sports sport = session.getSport();
+        String location = session.getLocation();
+        long sessionId = session.getsId();
+
+        Optional<User> maybeUser = userDao.findByEmail(email);
+
+        return createGuestUserAndAddToSession(email, sessionId, groupName, sessionCreatorEmail);
+    }
+
+    private Participation createGuestUserAndAddToSession(String email, long sessionId, String groupName, String sessionCreatorEmail) {
+        Optional<User> maybeInvitedGuest = userDao.createInvitedUser(email);
+        User invitedGuest = maybeInvitedGuest.get();
+
+        Participation newGuestParticipation = sessionService.joinSessionByEmail(email, sessionId);
+
+        if (newGuestParticipation != null) {
+            LOGGER.info("User {} added to session: {}", invitedGuest.getuId(), sessionId);
+            Locale locale = Locale.forLanguageTag(invitedGuest.getuLanguage());
+            mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, invitedGuest.getuId(), sessionId, locale);
+
+        } else {
+            LOGGER.warn("Could not add user: {} to the session: {}", invitedGuest.getuId(), sessionId);
+        }
+        return newGuestParticipation;
+    }
+
+    private Participation addGuestToSession(User u, long sessionId, String groupName, String sessionCreatorEmail) {
+        Participation guestParticipation = sessionService.joinSessionByEmail(u.getMail(), sessionId);
+        if (guestParticipation != null) {
+            LOGGER.info("Guest {} added to session: {}", u.getuId(), sessionId);
+            Locale locale = Locale.forLanguageTag(u.getuLanguage());
+            mailService.sendNewUserInvitationEmail(u.getMail(), sessionCreatorEmail, groupName, u.getuId(), sessionId, locale);
+        } else {
+            LOGGER.warn("Couldn't add guest: {} to session: {}", u.getuId(), sessionId);
+        }
+        return guestParticipation;
     }
 
     private void sendSessionRequestEmail(long sessionId, UUID userId) {
