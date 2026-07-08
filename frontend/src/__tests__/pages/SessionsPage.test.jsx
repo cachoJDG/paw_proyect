@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { API_HEADERS, API_ROUTES } from "../../constants/api";
 import { STORAGE_KEYS } from "../../constants/auth";
 import { DEFAULT_SESSIONS_PAGE_SIZE } from "../../data/sessionSearch";
@@ -13,6 +14,12 @@ beforeEach(async () => {
   await i18n.changeLanguage("en");
   window.localStorage.setItem(STORAGE_KEYS.primaryAccessToken, TEST_ACCESS_TOKEN);
 });
+
+function LoginRedirectProbe() {
+  const location = useLocation();
+
+  return <div>{location.state?.from ?? "missing-from"}</div>;
+}
 
 describe("SessionsPage", () => {
   it("reads filters and page from the URL before fetching sessions", async () => {
@@ -61,5 +68,23 @@ describe("SessionsPage", () => {
       sport: "FOOTBALL",
       isPrivate: "true",
     });
+  });
+
+  it("logs out and redirects to login when the sessions query returns 401", async () => {
+    server.use(
+      http.get(sessionsUrl(API_ROUTES.sessions), () =>
+        HttpResponse.json({ message: "Unauthorized" }, { status: 401 })),
+    );
+
+    renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<LoginRedirectProbe />} />
+        <Route path="/sessions" element={<SessionsPage />} />
+      </Routes>,
+      { initialEntries: ["/sessions"] },
+    );
+
+    expect(await screen.findByText("/sessions")).toBeInTheDocument();
+    expect(window.localStorage.getItem(STORAGE_KEYS.primaryAccessToken)).toBeNull();
   });
 });
