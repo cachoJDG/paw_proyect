@@ -32,6 +32,25 @@ export function buildUserDetailPayload(overrides = {}) {
   };
 }
 
+export function buildFriendRequestPayload(overrides = {}) {
+  const id = overrides.id ?? 17;
+  const senderId = overrides.senderId ?? "11111111-1111-1111-1111-111111111111";
+  const receiverId = overrides.receiverId ?? "22222222-2222-2222-2222-222222222222";
+
+  return {
+    id,
+    senderId,
+    receiverId,
+    status: "PENDING",
+    links: {
+      self: usersUrl(API_ROUTES.friendRequestDetail(id)),
+      sender: usersUrl(API_ROUTES.userDetail(senderId)),
+      receiver: usersUrl(API_ROUTES.userDetail(receiverId)),
+    },
+    ...overrides,
+  };
+}
+
 function requestHasContentType(request, mediaType) {
   return (request.headers.get(API_HEADERS.contentType) ?? "").includes(mediaType);
 }
@@ -84,5 +103,32 @@ export const usersHandlers = [
     }
 
     return HttpResponse.json({ message: "Unsupported request" }, { status: 400 });
+  }),
+
+  http.get(usersUrl(API_ROUTES.friendRequests), () => {
+    return HttpResponse.json([buildFriendRequestPayload()], {
+      status: 200,
+      headers: {
+        [API_HEADERS.contentType]: API_ACCEPT.friendRequestList,
+        [API_HEADERS.totalCount]: "1",
+      },
+    });
+  }),
+
+  http.post(usersUrl(API_ROUTES.friendRequests), () => {
+    return new HttpResponse(null, {
+      status: 201,
+      headers: {
+        location: usersUrl(API_ROUTES.friendRequestDetail(99)),
+      },
+    });
+  }),
+
+  http.delete(usersUrl(API_ROUTES.friendRequestDetail(":requestId")), () => {
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  http.patch(usersUrl(API_ROUTES.friendRequestDetail(":requestId")), () => {
+    return new HttpResponse(null, { status: 204 });
   }),
 ];
