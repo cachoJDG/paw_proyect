@@ -373,3 +373,5 @@ UPDATE images
 SET mime_type = 'image/jpeg'
 WHERE mime_type IS NULL
   AND substring(content from 1 for 3) = '\xffd8ff'::bytea;
+
+-- HASTA ACA YA LO TENEMOS EN PROD
