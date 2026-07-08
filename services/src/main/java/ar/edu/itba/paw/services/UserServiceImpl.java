@@ -2,6 +2,7 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.BadRequestException;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidEmailException;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidRequestId;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.UserExistsException;
@@ -45,6 +46,7 @@ public class UserServiceImpl implements UserService {
         this.mailService = mailService;
     }
 
+    //TODO MAIL crea verification request
     @Override
     @Transactional
     public User createUser(String username, String password, String firstName, String lastName) {
@@ -104,13 +106,26 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    //TODO chequear excepcion en casos de error
     @Override
     @Transactional
-    public User verifyUser(final UUID requestId) {
+    public User verifyUser(final UUID requestId, UUID userId) {
         LOGGER.info("Verifying user with request: {}", requestId);
 
         VerifyRequestModel request = userDao.getVerificationRequest(requestId)
                 .orElseThrow(() -> new InvalidRequestId("Invalid Request Id"));
+
+        if(!request.getUser().getuId().equals(userId))
+        {
+            throw new BadRequestException("request user id does not match provided user id");
+        }
+        User u = userDao.findById(request.getUser().getuId())
+                .orElseThrow(() -> new UserNotFoundException(request.getUser().getuId().toString()));
+        if(u.isVerified())
+        {
+            //que excepcion usamos
+            throw new BadRequestException("User is already verified");
+        }
 
         if (request.isExpired()) {
             userDao.deleteVerificationRequest(requestId);
@@ -118,10 +133,16 @@ public class UserServiceImpl implements UserService {
         }
         userDao.verifyUser(requestId);
         userDao.deleteVerificationRequest(requestId);
-        return userDao.findById(request.getUser().getuId())
-                .orElseThrow(() -> new UserNotFoundException(request.getUser().getuId().toString()));
+        return u;
     }
 
+    @Override
+    @Transactional
+    public Optional<VerifyRequestModel> getVerificationRequest(final UUID requestId){
+        return userDao.getVerificationRequest(requestId);
+    }
+
+    //TODO MAIL sirve
     @Override
     @Transactional
     public void resendVerificationMail(String email) {
@@ -206,6 +227,7 @@ public class UserServiceImpl implements UserService {
         userDao.deleteVerificationRequest(requestId);
     }
 
+    //TODO MAIL sirve
     @Override
     @Transactional(readOnly = true)
     public boolean isTokenValid(UUID requestId) {

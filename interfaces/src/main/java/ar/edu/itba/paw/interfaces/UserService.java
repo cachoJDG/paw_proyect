@@ -2,6 +2,7 @@ package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.VerifyRequestModel;
 import ar.edu.itba.paw.models.profile.ProfileStats;
 
 import java.util.List;
@@ -22,11 +23,14 @@ public interface UserService {
                                     Long eventId,
                                     int page, int pageSize);
 
-    User verifyUser(UUID requestId);
+    User verifyUser(UUID requestId, UUID userId);
 
     User findUserById(UUID id);
 
     Optional<User> findByIdOptional(UUID id);
+
+
+    Optional<VerifyRequestModel> getVerificationRequest(UUID requestId);
 
     void resendVerificationMail(String email);
 
