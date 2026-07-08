@@ -19,14 +19,15 @@ export function createTestQueryClient() {
   });
 }
 
-function buildWrapper({ route = "/" } = {}) {
+function buildWrapper({ route = "/", initialEntries } = {}) {
   const queryClient = createTestQueryClient();
+  const entries = initialEntries ?? [route];
 
   return function Wrapper({ children }) {
     return (
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <MemoryRouter initialEntries={[route]}>{children}</MemoryRouter>
+          <MemoryRouter initialEntries={entries}>{children}</MemoryRouter>
         </AuthProvider>
       </QueryClientProvider>
     );
@@ -35,14 +36,14 @@ function buildWrapper({ route = "/" } = {}) {
 
 // Render a component with all app providers. Pass `route` to control the
 // initial router entry, e.g. renderWithProviders(<Page />, { route: "/sessions" }).
-export function renderWithProviders(ui, { route, ...options } = {}) {
-  return render(ui, { wrapper: buildWrapper({ route }), ...options });
+export function renderWithProviders(ui, { route, initialEntries, ...options } = {}) {
+  return render(ui, { wrapper: buildWrapper({ route, initialEntries }), ...options });
 }
 
 // Render a hook with all app providers, e.g.
 // renderHookWithProviders(() => useUserDetailQuery({ userId })).
-export function renderHookWithProviders(hook, { route, ...options } = {}) {
-  return renderHook(hook, { wrapper: buildWrapper({ route }), ...options });
+export function renderHookWithProviders(hook, { route, initialEntries, ...options } = {}) {
+  return renderHook(hook, { wrapper: buildWrapper({ route, initialEntries }), ...options });
 }
 
 // Re-export the Testing Library API so tests import screen/waitFor/etc. from

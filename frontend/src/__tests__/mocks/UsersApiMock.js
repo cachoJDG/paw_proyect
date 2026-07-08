@@ -32,6 +32,10 @@ export function buildUserDetailPayload(overrides = {}) {
   };
 }
 
+function requestHasContentType(request, mediaType) {
+  return (request.headers.get(API_HEADERS.contentType) ?? "").includes(mediaType);
+}
+
 export const usersHandlers = [
   http.get(usersUrl(API_ROUTES.userDetail(":userId")), ({ params }) => {
     return HttpResponse.json(buildUserDetailPayload({ id: params.userId }), {
@@ -40,5 +44,45 @@ export const usersHandlers = [
         [API_HEADERS.contentType]: API_ACCEPT.userDetail,
       },
     });
+  }),
+
+  // User registration: the backend answers 201 with a Location header pointing
+  // at the created resource and no body.
+  http.post(usersUrl(API_ROUTES.users), ({ request }) => {
+    if (requestHasContentType(request, API_ACCEPT.userForgotPassword)) {
+      return new HttpResponse(null, { status: 204 });
+    }
+
+    return new HttpResponse(null, {
+      status: 201,
+      headers: {
+        location: usersUrl(API_ROUTES.userDetail("00000000-0000-0000-0000-000000000abc")),
+      },
+    });
+  }),
+
+  http.patch(usersUrl(API_ROUTES.userDetail(":userId")), async ({ params, request }) => {
+    if (requestHasContentType(request, API_ACCEPT.userPasswordChange)) {
+      return new HttpResponse(null, { status: 204 });
+    }
+
+    if (requestHasContentType(request, API_ACCEPT.userPatch)) {
+      const body = await request.json().catch(() => ({}));
+
+      return HttpResponse.json(buildUserDetailPayload({
+        id: params.userId,
+        firstName: body.firstName ?? "Ada",
+        lastName: body.lastName ?? "Lovelace",
+        language: body.language ?? "en",
+        links: { self: usersUrl(API_ROUTES.userDetail(params.userId)) },
+      }), {
+        status: 200,
+        headers: {
+          [API_HEADERS.contentType]: API_ACCEPT.userDetail,
+        },
+      });
+    }
+
+    return HttpResponse.json({ message: "Unsupported request" }, { status: 400 });
   }),
 ];
