@@ -2,6 +2,7 @@
 import { http, HttpResponse } from "msw";
 import { API_ACCEPT, API_HEADERS, API_ROUTES, resolveApiBase } from "../../constants/api";
 import { AUTH_SCHEMES } from "../../constants/auth";
+import { PARTICIPATION_STATUS } from "../../constants/domain";
 
 const API_BASE = resolveApiBase();
 
@@ -50,6 +51,20 @@ export function buildSessionDetailPayload(overrides = {}) {
     dateCreated: "2026-07-08",
     links: {
       self: sessionsUrl(API_ROUTES.sessionDetail(id)),
+    },
+    ...overrides,
+  };
+}
+
+export function buildSessionParticipantPayload(overrides = {}) {
+  const userId = overrides.userId ?? TEST_USER_ID;
+
+  return {
+    userId,
+    email: TEST_USER_EMAIL,
+    joinType: PARTICIPATION_STATUS.accepted,
+    links: {
+      user: `${API_BASE}${API_ROUTES.userDetail(userId)}`,
     },
     ...overrides,
   };
@@ -119,6 +134,38 @@ export const sessionsHandlers = [
       headers: {
         [API_HEADERS.etag]: '"session-detail-v1"',
         [API_HEADERS.contentType]: API_ACCEPT.sessionDetail,
+      },
+    });
+  }),
+
+  http.get(sessionsUrl(API_ROUTES.sessionParticipants(":sessionId")), ({ request }) => {
+    if (!isAuthorized(request)) {
+      return HttpResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    const status = new URL(request.url).searchParams.get("status");
+
+    if (status === PARTICIPATION_STATUS.pending) {
+      return new HttpResponse(null, { status: 204 });
+    }
+
+    return HttpResponse.json([], {
+      status: 200,
+      headers: {
+        [API_HEADERS.contentType]: API_ACCEPT.sessionParticipants,
+      },
+    });
+  }),
+
+  http.post(sessionsUrl(API_ROUTES.sessionParticipants(":sessionId")), ({ request }) => {
+    if (!isAuthorized(request)) {
+      return HttpResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    return HttpResponse.json({ joinType: PARTICIPATION_STATUS.accepted }, {
+      status: 201,
+      headers: {
+        [API_HEADERS.contentType]: API_ACCEPT.sessionParticipant,
       },
     });
   }),
