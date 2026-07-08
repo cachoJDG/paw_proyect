@@ -1,6 +1,6 @@
 package ar.edu.itba.paw.webapp.form.rest.user;
 
-import ar.edu.itba.paw.webapp.form.annotations.LanguageConstraint;
+import ar.edu.itba.paw.webapp.form.annotations.LanguageConstraintForUpdateUser;
 
 import javax.validation.constraints.Size;
 
@@ -13,7 +13,7 @@ public class EditUserForm {
     private String lastName;
 
     //TODO: Oliva tiene que poder ser null.
-    @LanguageConstraint(message = "{editUserForm.language.invalid}")
+    @LanguageConstraintForUpdateUser()
     private String language;
 
     private Long imageId;
