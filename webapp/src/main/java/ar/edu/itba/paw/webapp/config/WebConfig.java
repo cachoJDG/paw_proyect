@@ -110,6 +110,7 @@ public class WebConfig /*implements WebMvcConfigurer*/ {
     }
 
     @Bean
+    @DependsOn("dataSourceInitializer")
     public LocalContainerEntityManagerFactoryBean entityManagerFactory() {
         final LocalContainerEntityManagerFactoryBean factoryBean = new LocalContainerEntityManagerFactoryBean();
         factoryBean.setPackagesToScan("ar.edu.itba.paw.models");
