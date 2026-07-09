@@ -95,7 +95,6 @@ public class BasicAuthFilter extends OncePerRequestFilter {
                         SecurityContextHolder.getContext().setAuthentication(authentication);
                     }
                     else {
-                        //TODO exception and translation
                         userService.resendVerificationMail(email);
                         throw new UserIsNotVerifiedException("User is not verified");
                     }
@@ -110,10 +109,23 @@ public class BasicAuthFilter extends OncePerRequestFilter {
                 response.setHeader("X-SportTrack-Refresh-Token", jwtTokenUtil.generateRefreshToken(user));
 
             }
+
+
+        } catch (UserIsNotVerifiedException e) {
+
+            SecurityContextHolder.clearContext();
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            response.setContentType("application/json");
+            response.setCharacterEncoding("UTF-8");
+            String jsonPayload = "{\"error\": \"USER_NOT_VERIFIED\", \"message\": \"User is not verified. A new verification email has been sent.\"}";
+            response.getWriter().write(jsonPayload);
+            return;
+
         } catch (AuthenticationException e) {
             SecurityContextHolder.clearContext();
             response.addHeader(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"PawApp\"");
         }
+
         chain.doFilter(request, response);
     }
 }
