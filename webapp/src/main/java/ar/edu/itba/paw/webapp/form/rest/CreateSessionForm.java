@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.form.rest;
 
+import ar.edu.itba.paw.models.Location;
 import ar.edu.itba.paw.webapp.form.annotations.LocationConstraint;
 import ar.edu.itba.paw.webapp.form.annotations.SportCheck;
 
@@ -13,6 +14,7 @@ public class CreateSessionForm {
     @Size(min = 4, max = 100, message = "{Size.CreateSessionForm.description}")
     private String description;
 
+    @NotEmpty(message = "{NotNull.CreateSessionForm.location}")
     @LocationConstraint
     private String location;
 
@@ -75,4 +77,10 @@ public class CreateSessionForm {
         this.groupName = groupName;
     }
 
+    public Location getLocationEnum() {
+        if (location == null || location.trim().isEmpty()) {
+            return null;
+        }
+        return Location.fromDisplayName(location);
+    }
 }

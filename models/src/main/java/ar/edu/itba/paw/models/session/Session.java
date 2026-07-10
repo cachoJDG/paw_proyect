@@ -44,9 +44,9 @@ public class Session implements Serializable {
     @Column(name = "date_created", nullable = false, updatable = false)
     private LocalDate dateCreated;
 
-//    @Enumerated(EnumType.STRING) TODO agregar esto
+   @Enumerated(EnumType.STRING)
     @Column(name="location", length=100)
-    private String location;
+    private Location location;
 
     @Column(name = "group_name", length = 50)
     private String groupName;
@@ -102,7 +102,7 @@ public class Session implements Serializable {
     public Session(Sports sport,
                    User creator,
                    String description,
-                   String location,
+                   Location location,
                    LocalDate dateCreated,
                    int maxPlayers,
                    String groupName,
@@ -123,11 +123,10 @@ public class Session implements Serializable {
     public Sports getSport()             { return sport; }
     public User getCreator()             { return creator; }
     public String getDescription()       { return description; }
-    public String getLocation()          { return location; }
+    public Location getLocation()          { return location; }
     public LocalDate getDateCreated(){ return dateCreated; }
     public int getMaxPlayers()           { return maxPlayers; }
     public int getCurrentPlayers()       { return currentsParticipants; }
-//    public Set<User> getParticipants()   { return participants; }
     public Set<Participation> getParticipations() { return participations; }
     public String getGroupName()         { return groupName; }
     public boolean getIsPrivate()           { return isPrivate; }
@@ -157,7 +156,7 @@ public class Session implements Serializable {
         this.dateCreated = dateCreated;
     }
 
-    public void setLocation(String location) {
+    public void setLocation(Location location) {
         this.location = location;
     }
 
@@ -168,10 +167,6 @@ public class Session implements Serializable {
     public void setPrivate(boolean aPrivate) {
         isPrivate = aPrivate;
     }
-
-//    public void setParticipants(Set<User> participants) {
-//        this.participants = participants;
-//    }
 
     public void setParticipations(Set<Participation> participations) {
         this.participations = participations;

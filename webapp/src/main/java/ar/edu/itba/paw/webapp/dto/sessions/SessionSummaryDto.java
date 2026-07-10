@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.webapp.dto.sessions;
 
+import ar.edu.itba.paw.models.Location;
 import ar.edu.itba.paw.models.session.Session;
 
 import javax.ws.rs.core.UriInfo;
@@ -35,7 +36,7 @@ public class SessionSummaryDto {
     protected static void populate(SessionSummaryDto dto, Session session, UriInfo uriInfo) {
         dto.setId(session.getsId());
         dto.setDescription(session.getDescription());
-        dto.setLocation(session.getLocation());
+        dto.setLocation(session.getLocation().getDisplayName());
         dto.setSport((session.getSport() != null) ? session.getSport().name() : null);
         dto.setMaxPlayers(session.getMaxPlayers());
         dto.setPrivate(session.getIsPrivate());

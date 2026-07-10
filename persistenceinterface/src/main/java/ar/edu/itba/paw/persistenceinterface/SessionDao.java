@@ -13,7 +13,7 @@ public interface SessionDao {
 
         Optional<Session> findSessionById(long id);
 
-        Optional<Session> create(UUID creatorId, String description, String location, Sports sport, int maxPlayers,
+        Optional<Session> create(UUID creatorId, String description, Location location, Sports sport, int maxPlayers,
                         String groupName, boolean isPrivate);
 
 
@@ -52,7 +52,7 @@ public interface SessionDao {
                         int page,
                         int pagesize);
 
-        PaginatedResult<Session> getFilteredSessionsWithPage(String location, String groupName, String startDate, String endDate,
+        PaginatedResult<Session> getFilteredSessionsWithPage(Location location, String groupName, String startDate, String endDate,
                         UUID loggedUserId, UUID joinedBy, UUID ownedBy,UUID withRequestsFrom,UUID withInvitationsTo, boolean isPrivate, UUID friendsOf, Sports sport,
                         int page,
                         int pagesize);
@@ -61,7 +61,7 @@ public interface SessionDao {
 
         boolean deleteUserFromSession(UUID userId, long sessionId);
 
-        Session updateSession(long sessionId, String description, String location, Integer max_players, String groupName, Long imageId);
+        Session updateSession(long sessionId, String description, Location location, Integer max_players, String groupName, Long imageId);
 
         List<User> getUserFriendsNotInSessionNorInvited(UUID userId, long sessionId, int page, int pageSize);
 }

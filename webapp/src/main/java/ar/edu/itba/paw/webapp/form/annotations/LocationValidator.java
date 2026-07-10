@@ -15,16 +15,17 @@ public class LocationValidator implements ConstraintValidator<LocationConstraint
     @Override
     public void initialize(LocationConstraint constraintAnnotation) {
         validLocations = Arrays.stream(Location.values())
-                .map(Location::getDisplayName)
+                .map(location -> location.getDisplayName().trim().toLowerCase())
                 .collect(Collectors.toSet());
     }
 
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
         if (value == null || value.trim().isEmpty()) {
-            return false;
+            return true;
         }
 
-        return validLocations.contains(value);
+        String normalizedValue = value.trim().toLowerCase();
+        return validLocations.contains(normalizedValue);
     }
 }

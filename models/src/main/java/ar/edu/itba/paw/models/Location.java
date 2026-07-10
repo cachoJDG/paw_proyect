@@ -61,11 +61,18 @@ public enum Location {
     }
 
     public static Location fromDisplayName(String displayName) {
+        if (displayName == null || displayName.trim().isEmpty()) {
+            throw new IllegalArgumentException("Location display name cannot be null or empty");
+        }
+
+        String normalizedInput = displayName.trim();
+
         for (Location location : Location.values()) {
-            if (location.getDisplayName().equalsIgnoreCase(displayName)) {
+            if (location.getDisplayName().equalsIgnoreCase(normalizedInput)) {
                 return location;
             }
         }
+
         throw new IllegalArgumentException("No location found with display name: " + displayName);
     }
 }

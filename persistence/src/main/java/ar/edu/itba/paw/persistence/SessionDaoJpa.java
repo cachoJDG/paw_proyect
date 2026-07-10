@@ -1,9 +1,6 @@
 package ar.edu.itba.paw.persistence;
 
-import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.PaginatedResult;
-import ar.edu.itba.paw.models.Sports;
-import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.session.*;
 import ar.edu.itba.paw.persistence.query.QueryParts;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
@@ -40,7 +37,7 @@ public class SessionDaoJpa implements SessionDao {
     @Override
     public Optional<Session> create(UUID creatorId,
             String description,
-            String location,
+            Location location,
             Sports sport,
             int maxPlayers,
             String groupName,
@@ -211,15 +208,16 @@ public class SessionDaoJpa implements SessionDao {
 
     @Override
     public PaginatedResult<Session> getFilteredSessionsWithPage(
-            String location, String groupName, String startDate, String endDate,
-            UUID loggedUserId, UUID joinedBy, UUID ownedBy,UUID withRequestsFrom,UUID withInvitationsTo,
+            Location location, String groupName, String startDate, String endDate,
+            UUID loggedUserId, UUID joinedBy, UUID ownedBy, UUID withRequestsFrom, UUID withInvitationsTo,
             boolean isPrivate, UUID friendsOf, Sports sport,
             int page, int pageSize) {
 
         int currentPage = Math.max(page, 1);
         String sportName = sport != null ? sport.name() : null;
+        String locationName = location != null ? location.name() : null;
 
-        QueryParts queryParts = new SessionQueryParts(location, groupName, startDate, endDate, loggedUserId, joinedBy, ownedBy, withRequestsFrom,withInvitationsTo,isPrivate, friendsOf, sportName);
+        QueryParts queryParts = new SessionQueryParts(locationName, groupName, startDate, endDate, loggedUserId, joinedBy, ownedBy, withRequestsFrom,withInvitationsTo,isPrivate, friendsOf, sportName);
 
         // ---------------------------------------------------------
         // Contar el total de resultados filtrados (sin paginar)
@@ -299,7 +297,7 @@ public class SessionDaoJpa implements SessionDao {
     @Override
     public Session updateSession(long sessionId,
                                  String description,
-                                 String location,
+                                 Location location,
                                  Integer maxPlayers,
                                  String groupName,
                                  Long imageId) {

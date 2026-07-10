@@ -1,6 +1,8 @@
 package ar.edu.itba.paw.webapp.form.rest;
 
-import ar.edu.itba.paw.webapp.form.annotations.LocationConstraintForFilterForm;
+import ar.edu.itba.paw.models.Location;
+import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.webapp.form.annotations.LocationConstraint;
 import ar.edu.itba.paw.webapp.form.annotations.SportCheckForFilterForm;
 import ar.edu.itba.paw.webapp.form.annotations.ValidDate;
 
@@ -13,7 +15,7 @@ import java.util.UUID;
 public class SessionFilterForm {
 
     @QueryParam("location")
-    @LocationConstraintForFilterForm()
+    @LocationConstraint()
     private String location;
 
     @QueryParam("groupName")
@@ -110,5 +112,19 @@ public class SessionFilterForm {
     }
     public void setWithInvitationsTo(UUID withInvitationsTo){
         this.withInvitationsTo = withInvitationsTo;
+    }
+
+    public Location getLocationEnum() {
+        if (location == null || location.trim().isEmpty()) {
+            return null;
+        }
+        return Location.fromDisplayName(location);
+    }
+
+    public Sports getSportsEnum(){
+        if (sport == null || sport.trim().isEmpty()) {
+            return null;
+        }
+        return Sports.valueOf(sport.toUpperCase());
     }
 }

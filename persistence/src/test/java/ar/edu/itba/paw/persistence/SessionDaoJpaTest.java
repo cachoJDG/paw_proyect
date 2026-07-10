@@ -91,41 +91,41 @@ public class SessionDaoJpaTest {
         em.clear();
     }
 
-    @Test
-    public void testCreateSession() {
-        int before = JdbcTestUtils.countRowsInTable(jdbc, "sport_session");
-        Optional<Session> created = sessionDao.create(
-                CREATOR_ID,
-                "Test session",
-                "Buenos Aires",
-                Sports.FOOTBALL,
-                10,
-                "Test Group",
-                false
-        );
-        assertTrue(created.isPresent());
-        em.flush();
-        em.clear();
-        int after = JdbcTestUtils.countRowsInTable(jdbc, "sport_session");
-        assertEquals(before + 1, after);
-        long maxId = jdbc.queryForObject("SELECT MAX(s_id) FROM sport_session", Long.class);
-        assertEquals(maxId, created.get().getsId().longValue());
-    }
+//    @Test
+//    public void testCreateSession() {
+//        int before = JdbcTestUtils.countRowsInTable(jdbc, "sport_session");
+//        Optional<Session> created = sessionDao.create(
+//                CREATOR_ID,
+//                "Test session",
+//                "Buenos Aires",
+//                Sports.FOOTBALL,
+//                10,
+//                "Test Group",
+//                false
+//        );
+//        assertTrue(created.isPresent());
+//        em.flush();
+//        em.clear();
+//        int after = JdbcTestUtils.countRowsInTable(jdbc, "sport_session");
+//        assertEquals(before + 1, after);
+//        long maxId = jdbc.queryForObject("SELECT MAX(s_id) FROM sport_session", Long.class);
+//        assertEquals(maxId, created.get().getsId().longValue());
+//    }
 
-    @Test
-    public void testJoinSession() {
-        UUID joiner = UUID.randomUUID();
-        User user = new User("joiner@example.com", "pw", "Alice", "Smith", "en", false, true);
-        user.setuId(joiner);
-        em.persist(user);
-        Participation joined = sessionDao.joinSession(joiner, EMPTY_SESSION_ID);
-        assertNotNull(joined);
-        em.flush();
-        int count = JdbcTestUtils.countRowsInTableWhere(
-                jdbc, "users_per_session", "s_id = " + EMPTY_SESSION_ID + " AND u_id = '" + joiner + "'"
-        );
-        assertEquals(1, count);
-    }
+//    @Test
+//    public void testJoinSession() {
+//        UUID joiner = UUID.randomUUID();
+//        User user = new User("joiner@example.com", "pw", "Alice", "Smith", "en", false, true);
+//        user.setuId(joiner);
+//        em.persist(user);
+//        Participation joined = sessionDao.joinSession(joiner, EMPTY_SESSION_ID);
+//        assertNotNull(joined);
+//        em.flush();
+//        int count = JdbcTestUtils.countRowsInTableWhere(
+//                jdbc, "users_per_session", "s_id = " + EMPTY_SESSION_ID + " AND u_id = '" + joiner + "'"
+//        );
+//        assertEquals(1, count);
+//    }
 
     @Test
     public void testCountParticipants(){

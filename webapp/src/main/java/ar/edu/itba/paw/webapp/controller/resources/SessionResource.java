@@ -3,7 +3,7 @@ package ar.edu.itba.paw.webapp.controller.resources;
 import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.models.Image;
+import ar.edu.itba.paw.models.Location;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.session.Participation;
@@ -16,7 +16,6 @@ import ar.edu.itba.paw.webapp.dto.sessions.SessionDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionSummaryDto;
 import ar.edu.itba.paw.webapp.form.rest.*;
 import ar.edu.itba.paw.webapp.utils.*;
-import ar.edu.itba.paw.webapp.utils.UriUtils.ImageUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,7 +26,6 @@ import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -63,11 +61,8 @@ public class SessionResource {
         Optional<PawAuthUser> maybeUser = Utils.getOptionalLoggedUser();
         UUID loggedUserId = maybeUser.map(PawAuthUser::getU_id).orElse(null);
 
-        Sports sport = sessionFilterForm.getSport() != null && !sessionFilterForm.getSport().isEmpty()
-                ? Sports.valueOf(sessionFilterForm.getSport()) : null;
-
         final PaginatedResult<Session> result = sessionService.getFilteredSessionsWithPage(
-                sessionFilterForm.getLocation(),
+                sessionFilterForm.getLocationEnum(),
                 sessionFilterForm.getGroupName(),
                 sessionFilterForm.getStartDate(),
                 sessionFilterForm.getEndDate(),
@@ -78,7 +73,7 @@ public class SessionResource {
                 sessionFilterForm.getWithInvitationsTo(),
                 sessionFilterForm.getIsPrivate(),
                 sessionFilterForm.getFriendsOf(),
-                sport,
+                sessionFilterForm.getSportsEnum(),
                 sessionFilterForm.getPage(),
                 sessionFilterForm.getPageSize()
         );
@@ -120,7 +115,7 @@ public class SessionResource {
         final Session session = sessionService.createSession(
                 loggedUser.getU_id(),
                 form.getDescription(),
-                form.getLocation(),
+                form.getLocationEnum(),
                 Sports.valueOf(form.getSport()),
                 form.getMaxPlayers(),
                 form.getGroupName(),
@@ -142,13 +137,10 @@ public class SessionResource {
     public Response updateSession(@PathParam("id") long id,
                                   @Valid EditGroupForm form) {
 
-        //Todo: Ver como handlear cuando tira la excepción
-        final Session session = sessionService.findSessionById(id);
-
         final Session updatedSession = sessionService.updateSession(
                 id,
                 form.getDescription(),
-                form.getLocation(),
+                form.getLocationEnum(),
                 form.getMaxPlayers(),
                 form.getGroupName(),
                 form.getImageId()
