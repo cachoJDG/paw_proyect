@@ -1,7 +1,7 @@
 // Events list page with filters and pagination.
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import EventCard from "../components/EventCard";
 import EventsFilters from "../components/EventsFilters";
 import CreateEventModal from "../components/CreateEventModal";
@@ -123,11 +123,16 @@ function EventsPage() {
     : false;
 
   const [isCreateEventOpen, setIsCreateEventOpen] = useState(false);
+  const backTo = filters.sessionId ? APP_ROUTES.sessionDetail(filters.sessionId) : APP_ROUTES.sessions;
 
   return (
     <section className="page">
       <div className="list-page-hero">
         <div className="list-page-hero__content">
+          <div className="page__eyebrow">
+            <Link className="back-link" to={backTo}>{t("events.back")}</Link>
+          </div>
+
           <p className="list-page-hero__eyebrow">{t("events.filters.title")}</p>
 
           <div className="list-page-hero__summary">

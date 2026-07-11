@@ -217,6 +217,7 @@
   "sessions.filters.applying": "Aplicando...",
   "sessions.filters.reset": "Limpiar",
   "events.title": "Eventos",
+  "events.back": "Volver",
   "events.description": "Revisa partidos programados, resultados cargados y detalles de participacion.",
   "events.meta.page": "Pagina {{page}}",
   "events.meta.total": "Total {{count}}",

@@ -217,6 +217,7 @@
   "sessions.filters.applying": "Applying...",
   "sessions.filters.reset": "Reset",
   "events.title": "Events",
+  "events.back": "Back",
   "events.description": "Review scheduled matches, uploaded results, and participation details.",
   "events.meta.page": "Page {{page}}",
   "events.meta.total": "Total {{count}}",
