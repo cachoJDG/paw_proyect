@@ -393,7 +393,7 @@ function SessionDetailPage() {
             <div className="toolbar toolbar--between">
               <div>
                 <h3 className="section-title">{t("eventCreate.title")}</h3>
-                <p className="helper-text">{t("eventCreate.sectionDescription", { defaultValue: "Schedule new matches and review upcoming events for this group." })}</p>
+                <p className="helper-text">{t("eventCreate.sectionDescription")}</p>
               </div>
               <div className="actions" style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
                 <Link className="button-secondary button-link" to={`${APP_ROUTES.events}?sessionId=${item.id}`}>

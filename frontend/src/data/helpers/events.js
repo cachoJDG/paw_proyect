@@ -80,7 +80,7 @@ function normalizeEventStatDetails(rawStats) {
       type: "football",
       goals: asNumber(stats.goals) ?? 0,
       assists: asNumber(stats.assists) ?? 0,
-      cardStatus: asString(stats.cardStatus) ?? "none",
+      cardStatus: asString(stats.cardStatus) ?? "-",
       minutesPlayed: asNumber(stats.minutesPlayed) ?? 0,
     };
   }

@@ -4,6 +4,15 @@ import { useTranslation } from "react-i18next";
 import { APP_ROUTES } from "../constants/routes";
 import { buildInitials, extractUserIdFromLink } from "../data/helpers/users";
 
+function formatCardStatus(cardStatus, t) {
+  if (!cardStatus) {
+    return "-";
+  }
+
+  const normalizedStatus = String(cardStatus).trim().toLowerCase();
+  return t(`event.stats.cardStatus.${normalizedStatus}`, { defaultValue: cardStatus });
+}
+
 function buildStatRows(stats, t) {
   if (!stats) {
     return [];
@@ -13,7 +22,7 @@ function buildStatRows(stats, t) {
     return [
       { label: t("event.stats.goals"), value: stats.goals },
       { label: t("event.stats.assists"), value: stats.assists },
-      { label: t("event.stats.cards"), value: stats.cardStatus },
+      { label: t("event.stats.cards"), value: formatCardStatus(stats.cardStatus, t) },
       { label: t("event.stats.minutes"), value: stats.minutesPlayed },
     ];
   }
