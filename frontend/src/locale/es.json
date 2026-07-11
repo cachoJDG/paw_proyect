@@ -361,6 +361,8 @@
   "sessionDelete.action": "Eliminar grupo",
   "sessionDelete.loading": "Eliminando...",
   "sessionDelete.confirm": "Esta accion eliminara el grupo. Queres continuar?",
+  "sessionDelete.accept": "Aceptar",
+  "sessionDelete.cancel": "Cancelar",
   "sessionParticipantRemove.leave": "Salir del grupo",
   "sessionParticipantRemove.cancel": "Cancelar solicitud",
   "sessionParticipantRemove.loading": "Actualizando...",

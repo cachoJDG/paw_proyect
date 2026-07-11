@@ -118,6 +118,7 @@ function SessionDetailPage() {
   const [accessRequestFeedback, setAccessRequestFeedback] = useState(null);
   const [isCreateEventOpen, setIsCreateEventOpen] = useState(false);
   const [joinSuccessFeedback, setJoinSuccessFeedback] = useState(null);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
 
   function closeAccessRequestModal() {
     setAccessRequestFeedback(null);
@@ -166,10 +167,16 @@ function SessionDetailPage() {
     }
   }
 
-  async function handleDeleteSession() {
-    if (!window.confirm(t("sessionDelete.confirm"))) {
-      return;
-    }
+  function handleOpenDeleteConfirm() {
+    setIsDeleteConfirmOpen(true);
+  }
+
+  function handleCancelDelete() {
+    setIsDeleteConfirmOpen(false);
+  }
+
+  async function handleConfirmDeleteSession() {
+    setIsDeleteConfirmOpen(false);
 
     try {
       await deleteSessionMutation.mutateAsync(sessionId);
@@ -388,7 +395,7 @@ function SessionDetailPage() {
                     ) : null}
                   </>
                 ) : (
-                  <button className="button-secondary" type="button" onClick={handleDeleteSession} disabled={deleteSessionMutation.isPending}>
+                  <button className="button-secondary" type="button" onClick={handleOpenDeleteConfirm} disabled={deleteSessionMutation.isPending}>
                     {deleteSessionMutation.isPending ? t("sessionDelete.loading") : t("sessionDelete.action")}
                   </button>
                 )}
@@ -505,6 +512,31 @@ function SessionDetailPage() {
             onClose={() => setIsCreateEventOpen(false)}
             onCreated={() => navigate(`${APP_ROUTES.events}?sessionId=${item.id}`)}
           />
+
+          {isDeleteConfirmOpen ? (
+            <div
+              className="app-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("sessionDelete.action")}
+            >
+              <div className="app-modal__backdrop" onClick={handleCancelDelete} aria-hidden="true"></div>
+
+              <div className="app-modal__card app-modal__card--logout-confirm panel panel--padded">
+                <h2 className="section-title">{t("sessionDelete.action")}</h2>
+                <p className="helper-text">{t("sessionDelete.confirm")}</p>
+
+                <div className="actions filters-form__actions settings-menu__logout-confirm-actions">
+                  <button className="button-primary" type="button" onClick={handleConfirmDeleteSession}>
+                    {t("sessionDelete.accept")}
+                  </button>
+                  <button className="button-secondary" type="button" onClick={handleCancelDelete}>
+                    {t("sessionDelete.cancel")}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : null}
         </>
       ) : null}
     </section>

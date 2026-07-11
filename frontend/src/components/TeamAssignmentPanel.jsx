@@ -134,7 +134,7 @@ function TeamAssignmentPanel({ eventId, eventDetailItem, canManageTeams = true, 
         </div>
       ) : null}
 
-      <div className="detail-grid detail-grid--teams">
+      <div className="event-teams-grid detail-grid--teams">
         {/* Team 1 Column */}
         <div className="panel panel--padded team-assignment-card team-assignment-card--team1">
           <h4 className="section-title" style={{ color: "#2563eb", marginBottom: "0.8rem" }}>
