@@ -241,3 +241,12 @@
   max-height: min(88vh, 920px);
   overflow: auto;
 }
+
+.app-modal__card--logout-confirm {
+  width: min(420px, 100%);
+  text-align: center;
+}
+
+.settings-menu__logout-confirm-actions {
+  justify-content: center;
+}
