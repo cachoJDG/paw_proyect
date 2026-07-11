@@ -65,10 +65,6 @@ function SettingsEditPage() {
               <p className="page__description">{t("settingsEdit.description")}</p>
             </div>
 
-            <div className="list-page-hero__actions inline-meta">
-              <span className="tag">{t("settingsEdit.title")}</span>
-              <span className="tag">{t("settings.language")}</span>
-            </div>
           </div>
         </div>
       </div>

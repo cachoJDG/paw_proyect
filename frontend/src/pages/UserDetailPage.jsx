@@ -153,7 +153,7 @@ function UserDetailPage() {
                   {isCurrentUser ? <span className="tag tag--accent">★ {t("users.card.currentUser")}</span> : null}
                   <span className="tag">{item.guest ? `👤 ${t("settings.guestUser")}` : `✅ ${t("settings.registeredUser")}`}</span>
                   {item.verified ? <span className="tag">🛡️ {t("settings.verified")}</span> : null}
-                  {item.language ? <span className="tag">🌐 {item.language}</span> : null}
+                  {isCurrentUser && item.language ? <span className="tag">🌐 {item.language}</span> : null}
                 </div>
               </div>
             </div>
@@ -215,7 +215,7 @@ function UserDetailPage() {
                 <h2 className="section-title">{t("users.detail.sections.profile")}</h2>
                 <p className="helper-text">{t("users.detail.sections.profileDescription")}</p>
 
-                <div className="detail-stats-grid">
+                <div className="detail-stats-grid user-detail-stats-grid">
                   <div className="stat stat--lead">
                     <span className="stat__icon" aria-hidden="true">🧑</span>
                     <div className="stat__body">
@@ -237,13 +237,15 @@ function UserDetailPage() {
                       <p className="stat__value">{item.mail ?? t("settings.notAvailable")}</p>
                     </div>
                   </div>
-                  <div className="stat stat--lead">
-                    <span className="stat__icon" aria-hidden="true">🌐</span>
-                    <div className="stat__body">
-                      <p className="stat__label">{t("settings.language")}</p>
-                      <p className="stat__value">{item.language ?? t("settings.notAvailable")}</p>
+                  {isCurrentUser ? (
+                    <div className="stat stat--lead">
+                      <span className="stat__icon" aria-hidden="true">🌐</span>
+                      <div className="stat__body">
+                        <p className="stat__label">{t("settings.language")}</p>
+                        <p className="stat__value">{item.language ?? t("settings.notAvailable")}</p>
+                      </div>
                     </div>
-                  </div>
+                  ) : null}
                 </div>
               </section>
 
@@ -251,7 +253,7 @@ function UserDetailPage() {
                 <h2 className="section-title">{t("users.detail.sections.account")}</h2>
                 <p className="helper-text">{t("users.detail.sections.accountDescription")}</p>
 
-                <div className="detail-stats-grid">
+                <div className="detail-stats-grid user-detail-stats-grid">
                   <div className="stat stat--lead">
                     <span className="stat__icon" aria-hidden="true">🛡️</span>
                     <div className="stat__body">

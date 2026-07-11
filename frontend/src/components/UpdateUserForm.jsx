@@ -122,7 +122,6 @@ function UpdateUserForm({ initialValues, onSubmit, onCancel, isSubmitting, submi
         <label className="field create-session-form__field--wide">
           <span className="field__label">{t("userUpdate.language.label")}</span>
           <select className="select-input" name="language" value={values.language} onChange={handleChange}>
-            <option value="">{t("userUpdate.language.placeholder")}</option>
             {SUPPORTED_LANGUAGES.map((language) => (
               <option key={language} value={language}>{t(`language.${language}`)}</option>
             ))}

@@ -288,6 +288,7 @@
 .stat__body {
   display: grid;
   gap: 0.28rem;
+  min-width: 0;
 }
 
 .stat__label {
@@ -302,6 +303,7 @@
   color: var(--color-text-strong);
   font-size: 1.02rem;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .status-panel {
@@ -396,9 +398,9 @@
 
 .event-stats-inline {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
   gap: 0.85rem;
-  width: min(100%, 540px);
+  width: min(100%, 620px);
 }
 
 /* Shared sport theming tokens (used by cards and detail heroes). */

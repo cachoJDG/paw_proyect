@@ -90,6 +90,10 @@
   gap: 1rem;
 }
 
+.user-detail-stats-grid {
+  grid-template-columns: 1fr;
+}
+
 .detail-section-card {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 248, 253, 0.98) 100%);
