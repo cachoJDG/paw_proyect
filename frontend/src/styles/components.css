@@ -390,6 +390,40 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
+  align-items: stretch;
+}
+
+.team-assignment-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.team-assignment-card--team1 {
+  background: rgba(37, 99, 235, 0.04);
+  border-color: rgba(37, 99, 235, 0.2);
+}
+
+.team-assignment-card--team2 {
+  background: rgba(220, 38, 38, 0.04);
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+.team-assignment-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.team-assignment-player {
+  min-height: 64px;
+  padding: 0.5rem 0.75rem;
+  background: #ffffff;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
 }
 
 .event-teams-grid__full-width {

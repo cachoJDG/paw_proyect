@@ -117,6 +117,7 @@ function SessionDetailPage() {
 
   const [accessRequestFeedback, setAccessRequestFeedback] = useState(null);
   const [isCreateEventOpen, setIsCreateEventOpen] = useState(false);
+  const [joinSuccessFeedback, setJoinSuccessFeedback] = useState(null);
 
   function closeAccessRequestModal() {
     setAccessRequestFeedback(null);
@@ -184,10 +185,13 @@ function SessionDetailPage() {
   }
 
   async function handleJoinSession() {
+    setJoinSuccessFeedback(null);
+
     try {
       const participation = await joinSessionMutation.mutateAsync(sessionId);
       if (participation?.joinType) {
         saveJoinState(sessionId, participation.joinType);
+        setJoinSuccessFeedback(participation.joinType);
       }
     } catch (joinError) {
       if (joinError?.key === "errors.auth.sessionExpired") {
@@ -196,10 +200,12 @@ function SessionDetailPage() {
       }
 
       if (joinError?.key === "errors.sessionJoin.conflict") {
+        const nextJoinState = item?.private ? PARTICIPATION_STATUS.pending : PARTICIPATION_STATUS.accepted;
         saveJoinState(
           sessionId,
-          item?.private ? PARTICIPATION_STATUS.pending : PARTICIPATION_STATUS.accepted,
+          nextJoinState,
         );
+        setJoinSuccessFeedback(nextJoinState);
         return;
       }
 
@@ -243,6 +249,7 @@ function SessionDetailPage() {
 
       if (userId === currentUserId) {
         clearJoinState(sessionId);
+        setJoinSuccessFeedback(null);
       }
     } catch (removeError) {
       if (removeError?.key === "errors.auth.sessionExpired") {
@@ -372,11 +379,11 @@ function SessionDetailPage() {
                       </button>
                     ) : null}
 
-                    {joinFeedback === PARTICIPATION_STATUS.accepted ? (
+                    {joinSuccessFeedback === PARTICIPATION_STATUS.accepted ? (
                       <div className="status-panel">{t("sessionJoin.successAccepted")}</div>
                     ) : null}
 
-                    {joinFeedback === PARTICIPATION_STATUS.pending ? (
+                    {joinSuccessFeedback === PARTICIPATION_STATUS.pending ? (
                       <div className="status-panel">{t("sessionJoin.successPending")}</div>
                     ) : null}
                   </>
