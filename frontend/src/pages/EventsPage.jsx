@@ -1,7 +1,7 @@
 // Events list page with filters and pagination.
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import EventCard from "../components/EventCard";
 import EventsFilters from "../components/EventsFilters";
 import CreateEventModal from "../components/CreateEventModal";
@@ -34,6 +34,7 @@ function getPageFromLink(url) {
 
 function EventsPage() {
   const { t } = useTranslation();
+  const location = useLocation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { currentUserId, logout } = useAuth();
@@ -124,13 +125,14 @@ function EventsPage() {
 
   const [isCreateEventOpen, setIsCreateEventOpen] = useState(false);
   const backTo = filters.sessionId ? APP_ROUTES.sessionDetail(filters.sessionId) : APP_ROUTES.sessions;
+  const backState = filters.sessionId && location.state?.from ? { from: location.state.from } : undefined;
 
   return (
     <section className="page">
       <div className="list-page-hero">
         <div className="list-page-hero__content">
           <div className="page__eyebrow">
-            <Link className="back-link" to={backTo}>{t("events.back")}</Link>
+            <Link className="back-link" to={backTo} state={backState}>{t("events.back")}</Link>
           </div>
 
           <p className="list-page-hero__eyebrow">{t("events.filters.title")}</p>

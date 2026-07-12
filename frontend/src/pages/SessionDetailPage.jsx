@@ -384,7 +384,7 @@ function SessionDetailPage() {
                 <div className="stat">
                   <span className="stat__label">{t("session.detail.events")}</span>
                   <span className="stat__value">
-                    <Link className="back-link" to={`${APP_ROUTES.events}?sessionId=${item.id}`}>
+                    <Link className="back-link" to={`${APP_ROUTES.events}?sessionId=${item.id}`} state={{ from: backTo }}>
                       {t("session.detail.viewEvents")}
                     </Link>
                   </span>
@@ -448,7 +448,7 @@ function SessionDetailPage() {
                 <p className="helper-text">{t("eventCreate.sectionDescription")}</p>
               </div>
               <div className="actions" style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
-                <Link className="button-secondary button-link" to={`${APP_ROUTES.events}?sessionId=${item.id}`}>
+                <Link className="button-secondary button-link" to={`${APP_ROUTES.events}?sessionId=${item.id}`} state={{ from: backTo }}>
                   {t("session.detail.viewEvents")}
                 </Link>
                 {isSessionOwner ? (

@@ -6,8 +6,13 @@ import { STORAGE_KEYS } from "../../constants/auth";
 import { DEFAULT_SESSIONS_PAGE_SIZE } from "../../data/sessionSearch";
 import i18n from "../../i18n";
 import SessionsPage from "../../pages/SessionsPage";
-import { TEST_ACCESS_TOKEN, sessionsUrl } from "../mocks/SessionsApiMock";
-import { renderWithProviders, screen } from "../setup/react";
+import {
+  TEST_ACCESS_TOKEN,
+  TEST_REFRESH_TOKEN,
+  TEST_USER_ID,
+  sessionsUrl,
+} from "../mocks/SessionsApiMock";
+import { renderWithProviders, screen, waitFor } from "../setup/react";
 import { server } from "../setup/server";
 
 beforeEach(async () => {
@@ -19,6 +24,17 @@ function LoginRedirectProbe() {
   const location = useLocation();
 
   return <div>{location.state?.from ?? "missing-from"}</div>;
+}
+
+function encodeBase64Url(value) {
+  return btoa(JSON.stringify(value))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/g, "");
+}
+
+function buildJwt(payload) {
+  return `${encodeBase64Url({ alg: "HS256", typ: "JWT" })}.${encodeBase64Url(payload)}.signature`;
 }
 
 describe("SessionsPage", () => {
@@ -67,6 +83,61 @@ describe("SessionsPage", () => {
       groupName: "Thursday",
       sport: "FOOTBALL",
       isPrivate: "true",
+    });
+  });
+
+  it("uses the refresh token for scoped session filters when the access token expired", async () => {
+    let capturedAuthorization = null;
+    let capturedParams = null;
+    const expiredAccessToken = buildJwt({
+      id: TEST_USER_ID,
+      sub: "ada@example.com",
+      tokenType: "ACCESS",
+      exp: Math.floor(Date.now() / 1000) - 60,
+    });
+
+    window.localStorage.setItem(STORAGE_KEYS.primaryAccessToken, expiredAccessToken);
+    window.localStorage.setItem(STORAGE_KEYS.refreshToken, TEST_REFRESH_TOKEN);
+
+    server.use(
+      http.get(sessionsUrl(API_ROUTES.sessions), ({ request }) => {
+        capturedAuthorization = request.headers.get(API_HEADERS.authorization);
+        capturedParams = Object.fromEntries(new URL(request.url).searchParams.entries());
+
+        return HttpResponse.json([
+          {
+            id: 42,
+            sport: "FOOTBALL",
+            groupName: "My Thursday Crew",
+            description: "Owned result",
+            location: "Palermo",
+            maxPlayers: 10,
+            currentPlayers: 4,
+            private: false,
+            creator: sessionsUrl(`/api/users/${TEST_USER_ID}`),
+            links: {
+              self: sessionsUrl(API_ROUTES.sessionDetail(42)),
+            },
+          },
+        ], {
+          status: 200,
+          headers: {
+            [API_HEADERS.totalCount]: "1",
+          },
+        });
+      }),
+    );
+
+    renderWithProviders(<SessionsPage />, {
+      initialEntries: ["/sessions?scope=mine"],
+    });
+
+    expect(await screen.findByText("My Thursday Crew")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(capturedAuthorization).toBe(`Bearer ${TEST_REFRESH_TOKEN}`);
+      expect(capturedParams).toMatchObject({
+        ownedBy: TEST_USER_ID,
+      });
     });
   });
 

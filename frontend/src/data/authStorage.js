@@ -105,6 +105,13 @@ function decodeJwtPayload(token) {
   }
 }
 
+export function isJwtExpired(token, now = Date.now()) {
+  const payload = decodeJwtPayload(token);
+  const expiration = Number(payload?.exp);
+
+  return Number.isFinite(expiration) && expiration * 1000 <= now;
+}
+
 export function getStoredUserEmail() {
   const token = getStoredAccessToken();
   const payload = decodeJwtPayload(token);
