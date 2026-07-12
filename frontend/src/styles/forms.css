@@ -141,6 +141,60 @@ input[type="datetime-local"] {
   justify-content: flex-start;
 }
 
+.user-update-avatar-row {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.user-update-avatar-field,
+.user-update-identity-field,
+.user-update-language-field {
+  width: min(100%, 720px);
+  justify-self: center;
+}
+
+.user-update-identity-field {
+  grid-column: 1 / -1;
+}
+
+.user-update-avatar-field {
+  text-align: center;
+}
+
+.user-update-avatar-preview,
+.user-update-avatar-empty {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.user-update-avatar-preview {
+  position: relative;
+  border: 2px solid var(--color-border);
+}
+
+.user-update-avatar-empty {
+  display: grid;
+  place-items: center;
+  background: var(--color-surface-accent);
+  border: 2px dashed var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.user-update-avatar-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
 .form-error-text {
   color: var(--color-danger);
   font-size: 0.88rem;
