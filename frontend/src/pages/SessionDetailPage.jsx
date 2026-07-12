@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import RawImage from "../components/RawImage";
 import { PARTICIPATION_STATUS } from "../constants/domain";
-import { extractLastPathSegment, extractPositiveIntegerFromLink } from "../data/helpers/links";
+import { extractPositiveIntegerFromLink } from "../data/helpers/links";
 import { extractUserIdFromLink } from "../data/helpers/users";
 import { clearJoinState, getStoredJoinState, saveJoinState } from "../data/sessionJoinState";
 import PendingParticipantsList from "../components/PendingParticipantsList";
@@ -24,13 +24,10 @@ import { useAuth } from "../hooks/useAuth";
 import { useSessionDetailQuery } from "../hooks/useSessionDetailQuery";
 import { useSessionParticipantsQuery } from "../hooks/useSessionParticipantsQuery";
 import { useUpdateSessionMutation } from "../hooks/useUpdateSessionMutation";
+import { useUserDetailQuery } from "../hooks/useUserDetailQuery";
 
 function formatPrivacy(isPrivate, t) {
   return isPrivate ? t("session.visibility.private") : t("session.visibility.public");
-}
-
-function buildCreatorLabel(creator) {
-  return extractLastPathSegment(creator) ?? creator ?? null;
 }
 
 function extractCreatorId(creator) {
@@ -95,9 +92,16 @@ function SessionDetailPage() {
     sessionId,
     onUnauthorized: handleUnauthorized,
   });
+  const creatorId = status === "success" && item ? extractCreatorId(item.creator) : null;
+  const creatorState = useUserDetailQuery({
+    userId: creatorId,
+    enabled: Boolean(creatorId),
+    onUnauthorized: handleUnauthorized,
+  });
+  const creatorMail = creatorState.status === "success" ? creatorState.item?.mail : null;
   const sportTheme = getSportTheme(item?.sport);
   const isSessionOwner = status === "success" && item
-    ? extractCreatorId(item.creator) === currentUserId
+    ? creatorId === currentUserId
     : false;
   const participantsState = useSessionParticipantsQuery({
     sessionId,
@@ -379,14 +383,12 @@ function SessionDetailPage() {
                 </div>
                 <div className="stat">
                   <span className="stat__label">{t("session.detail.creator")}</span>
-                  <span className="stat__value">{extractCreatorId(item.creator) ? (<Link className="back-link" to={APP_ROUTES.userDetail(extractCreatorId(item.creator))} state={{ from: currentPath }}>{buildCreatorLabel(item.creator)}</Link>) : (buildCreatorLabel(item.creator) || t("session.detail.notAvailable"))}</span>
-                </div>
-                <div className="stat">
-                  <span className="stat__label">{t("session.detail.events")}</span>
                   <span className="stat__value">
-                    <Link className="back-link" to={`${APP_ROUTES.events}?sessionId=${item.id}`} state={{ from: backTo }}>
-                      {t("session.detail.viewEvents")}
-                    </Link>
+                    {creatorId && creatorMail ? (
+                      <Link className="back-link" to={APP_ROUTES.userDetail(creatorId)} state={{ from: currentPath }}>{creatorMail}</Link>
+                    ) : (
+                      creatorMail || t("session.detail.notAvailable")
+                    )}
                   </span>
                 </div>
               </div>
