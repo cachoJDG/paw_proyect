@@ -119,6 +119,8 @@ function SessionDetailPage() {
   const [isCreateEventOpen, setIsCreateEventOpen] = useState(false);
   const [joinSuccessFeedback, setJoinSuccessFeedback] = useState(null);
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
+  const [participantToRemove, setParticipantToRemove] = useState(null);
+  const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false);
 
   function closeAccessRequestModal() {
     setAccessRequestFeedback(null);
@@ -173,6 +175,26 @@ function SessionDetailPage() {
 
   function handleCancelDelete() {
     setIsDeleteConfirmOpen(false);
+  }
+
+  function handleOpenRemoveParticipantConfirm(userId) {
+    setParticipantToRemove(userId);
+  }
+
+  function handleCancelRemoveParticipant() {
+    setParticipantToRemove(null);
+  }
+
+  function handleOpenLeaveConfirm() {
+    if (!currentUserId) {
+      return;
+    }
+
+    setIsLeaveConfirmOpen(true);
+  }
+
+  function handleCancelLeave() {
+    setIsLeaveConfirmOpen(false);
   }
 
   async function handleConfirmDeleteSession() {
@@ -266,6 +288,22 @@ function SessionDetailPage() {
 
       alert(removeError?.message ?? t(removeError?.key ?? "errors.sessionParticipantRemove.network", removeError?.values));
     }
+  }
+
+  async function handleConfirmRemoveParticipant() {
+    const userId = participantToRemove;
+    setParticipantToRemove(null);
+
+    if (!userId) {
+      return;
+    }
+
+    await handleRemoveParticipation(userId);
+  }
+
+  async function handleConfirmLeave() {
+    setIsLeaveConfirmOpen(false);
+    await handleRemoveParticipation(currentUserId);
   }
 
   return (
@@ -375,7 +413,7 @@ function SessionDetailPage() {
                       <button
                         className="button-secondary"
                         type="button"
-                        onClick={() => handleRemoveParticipation(currentUserId)}
+                        onClick={handleOpenLeaveConfirm}
                         disabled={removeParticipantMutation.isPending || !currentUserId}
                       >
                         {removeParticipantMutation.isPending
@@ -500,7 +538,7 @@ function SessionDetailPage() {
                 currentUserId={currentUserId}
                 canManageParticipants={isSessionOwner}
                 isSubmitting={removeParticipantMutation.isPending}
-                onRemove={handleRemoveParticipation}
+                onRemove={handleOpenRemoveParticipantConfirm}
               />
             ) : null}
           </section>
@@ -532,6 +570,90 @@ function SessionDetailPage() {
                   </button>
                   <button className="button-secondary" type="button" onClick={handleCancelDelete}>
                     {t("sessionDelete.cancel")}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          {participantToRemove ? (
+            <div
+              className="app-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("sessionParticipantRemove.confirmTitle")}
+            >
+              <div className="app-modal__backdrop" onClick={handleCancelRemoveParticipant} aria-hidden="true"></div>
+
+              <div className="app-modal__card app-modal__card--logout-confirm panel panel--padded">
+                <h2 className="section-title">{t("sessionParticipantRemove.confirmTitle")}</h2>
+                <p className="helper-text">{t("sessionParticipantRemove.confirm")}</p>
+
+                <div className="actions filters-form__actions settings-menu__logout-confirm-actions">
+                  <button
+                    className="button-primary"
+                    type="button"
+                    onClick={handleConfirmRemoveParticipant}
+                    disabled={removeParticipantMutation.isPending}
+                  >
+                    {removeParticipantMutation.isPending
+                      ? t("sessionParticipantRemove.loading")
+                      : t("sessionParticipantRemove.accept")}
+                  </button>
+                  <button
+                    className="button-secondary"
+                    type="button"
+                    onClick={handleCancelRemoveParticipant}
+                    disabled={removeParticipantMutation.isPending}
+                  >
+                    {t("sessionParticipantRemove.cancelConfirm")}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          {isLeaveConfirmOpen ? (
+            <div
+              className="app-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label={joinFeedback === PARTICIPATION_STATUS.pending
+                ? t("sessionParticipantRemove.cancelConfirmTitle")
+                : t("sessionParticipantRemove.leaveConfirmTitle")}
+            >
+              <div className="app-modal__backdrop" onClick={handleCancelLeave} aria-hidden="true"></div>
+
+              <div className="app-modal__card app-modal__card--logout-confirm panel panel--padded">
+                <h2 className="section-title">
+                  {joinFeedback === PARTICIPATION_STATUS.pending
+                    ? t("sessionParticipantRemove.cancelConfirmTitle")
+                    : t("sessionParticipantRemove.leaveConfirmTitle")}
+                </h2>
+                <p className="helper-text">
+                  {joinFeedback === PARTICIPATION_STATUS.pending
+                    ? t("sessionParticipantRemove.cancelConfirmDescription")
+                    : t("sessionParticipantRemove.leaveConfirmDescription")}
+                </p>
+
+                <div className="actions filters-form__actions settings-menu__logout-confirm-actions">
+                  <button
+                    className="button-primary"
+                    type="button"
+                    onClick={handleConfirmLeave}
+                    disabled={removeParticipantMutation.isPending}
+                  >
+                    {removeParticipantMutation.isPending
+                      ? t("sessionParticipantRemove.loading")
+                      : t("sessionParticipantRemove.accept")}
+                  </button>
+                  <button
+                    className="button-secondary"
+                    type="button"
+                    onClick={handleCancelLeave}
+                    disabled={removeParticipantMutation.isPending}
+                  >
+                    {t("sessionParticipantRemove.cancelConfirm")}
                   </button>
                 </div>
               </div>
