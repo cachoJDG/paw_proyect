@@ -31,6 +31,8 @@ describe("SettingsEditPage", () => {
 
     await user.click(screen.getByRole("button", { name: /edit/i }));
     expect(firstNameInput).not.toHaveAttribute("readonly");
+    expect(screen.getByText("Choose file")).toBeInTheDocument();
+    expect(screen.getByText("No file selected")).toBeInTheDocument();
 
     await user.clear(firstNameInput);
     await user.type(firstNameInput, "Alicia");

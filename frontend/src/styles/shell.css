@@ -53,17 +53,17 @@
 .app-header__primary-action.button-primary {
   flex: 0 0 auto;
   white-space: nowrap;
-  border-color: #86efac;
-  background: linear-gradient(135deg, #4ade80 0%, #16a34a 100%);
-  color: #f5fdf7;
-  box-shadow: 0 10px 22px rgba(22, 163, 74, 0.34);
+  border-color: #7dd3fc;
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  color: #f0f9ff;
+  box-shadow: 0 10px 22px rgba(2, 132, 199, 0.34);
 }
 
 .app-header__primary-action.button-primary:hover:not(:disabled) {
-  border-color: #bbf7d0;
-  background: linear-gradient(135deg, #6ee7a1 0%, #22c55e 100%);
-  color: #f5fdf7;
-  box-shadow: 0 12px 26px rgba(22, 163, 74, 0.4);
+  border-color: #bae6fd;
+  background: linear-gradient(135deg, #7dd3fc 0%, #0369a1 100%);
+  color: #f0f9ff;
+  box-shadow: 0 12px 26px rgba(2, 132, 199, 0.4);
 }
 
 .brand-mark {

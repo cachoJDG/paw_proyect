@@ -464,6 +464,8 @@
   "userUpdate.avatar.label": "Foto de perfil",
   "userUpdate.avatar.previewAlt": "Vista previa de la foto de perfil",
   "userUpdate.avatar.noImage": "Sin foto",
+  "userUpdate.avatar.chooseFile": "Seleccionar archivo",
+  "userUpdate.avatar.noFileSelected": "Sin archivo seleccionado",
   "userUpdate.avatar.uploadAction": "Subir imagen",
   "userUpdate.avatar.uploading": "Subiendo...",
   "userUpdate.submit.default": "Guardar cambios",

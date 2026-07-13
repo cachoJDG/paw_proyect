@@ -1,5 +1,5 @@
 // Minimal form for editing the current user details.
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SUPPORTED_LANGUAGES } from "../constants/i18n";
 import RawImage from "./RawImage";
@@ -36,6 +36,7 @@ function buildFormValues(user) {
 
 function UpdateUserForm({ initialValues, onSubmit, isSubmitting, isEditing, onEditingChange, submitError, onChangeWhileError }) {
   const { t } = useTranslation();
+  const fileInputId = useId();
   const [values, setValues] = useState(() => buildFormValues(initialValues));
   const [savedValues, setSavedValues] = useState(() => buildFormValues(initialValues));
   const [selectedFile, setSelectedFile] = useState(null);
@@ -138,11 +139,21 @@ function UpdateUserForm({ initialValues, onSubmit, isSubmitting, isEditing, onEd
             {isEditing ? (
               <div className="user-update-avatar-controls">
                 <input
+                  id={fileInputId}
+                  className="user-update-avatar-file-input"
                   type="file"
                   accept="image/png, image/jpeg, image/jpg"
                   onChange={handleFileChange}
                   disabled={uploadImageMutation.isPending}
                 />
+                <div className="user-update-avatar-file-picker">
+                  <label className="button-secondary user-update-avatar-file-button" htmlFor={fileInputId}>
+                    {t("userUpdate.avatar.chooseFile")}
+                  </label>
+                  <span className="user-update-avatar-file-name">
+                    {selectedFile?.name ?? t("userUpdate.avatar.noFileSelected")}
+                  </span>
+                </div>
                 {selectedFile ? (
                   <button
                     type="button"
