@@ -4,14 +4,29 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { APP_ROUTES } from "../constants/routes";
+import { extractPositiveIntegerFromLink } from "../data/helpers/links";
+import { buildInitials } from "../data/helpers/users";
 import { useAuth } from "../hooks/useAuth";
+import { useUserDetailQuery } from "../hooks/useUserDetailQuery";
+import RawImage from "./RawImage";
+
+function buildProfileInitial(user) {
+  return buildInitials(user?.firstName || user?.mail, "P");
+}
 
 function SettingsMenu() {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, logout, currentUserId } = useAuth();
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
+  const userState = useUserDetailQuery({
+    userId: currentUserId,
+    enabled: Boolean(isAuthenticated && currentUserId),
+  });
+  const currentUser = userState.status === "success" ? userState.item : null;
+  const profileImageId = extractPositiveIntegerFromLink(currentUser?.links?.Image);
+  const profileInitial = buildProfileInitial(currentUser);
 
   function handleOpenLogoutConfirm() {
     setIsLogoutConfirmOpen(true);
@@ -36,7 +51,12 @@ function SettingsMenu() {
         to={APP_ROUTES.settingsEdit}
         state={{ from: `${location.pathname}${location.search}` }}
       >
-        <span className="settings-menu__trigger-avatar" aria-hidden="true">S</span>
+        <RawImage
+          imageId={profileImageId}
+          alt=""
+          className="settings-menu__trigger-avatar settings-menu__trigger-avatar--image"
+          fallback={<span className="settings-menu__trigger-avatar" aria-hidden="true">{profileInitial}</span>}
+        />
         <span className="settings-menu__trigger-label">{t("settings.trigger")}</span>
       </Link>
 

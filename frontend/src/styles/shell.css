@@ -200,6 +200,11 @@
   flex-shrink: 0;
 }
 
+.settings-menu__trigger-avatar--image {
+  object-fit: cover;
+  display: block;
+}
+
 .settings-menu__trigger-label {
   font-weight: 600;
 }
