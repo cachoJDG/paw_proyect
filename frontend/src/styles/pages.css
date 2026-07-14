@@ -99,6 +99,59 @@
     linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 248, 253, 0.98) 100%);
 }
 
+.session-detail-creator-stat {
+  grid-column: 1 / -1;
+}
+
+.session-detail-creator-stat .stat__value {
+  display: block;
+  width: 100%;
+}
+
+.session-detail-creator-stat .back-link {
+  width: 100%;
+  box-sizing: border-box;
+  justify-content: center;
+}
+
+.session-create-card {
+  display: grid;
+  align-content: space-between;
+  gap: 1.25rem;
+  min-height: 100%;
+}
+
+.session-create-card__actions {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.session-create-card__actions .button-link,
+.session-create-card__actions .button-primary {
+  width: 100%;
+  justify-content: center;
+  min-height: 48px;
+}
+
+.session-manage-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 360px);
+  align-items: center;
+  gap: 1rem;
+}
+
+.session-manage-card__actions {
+  width: 100%;
+  justify-items: end;
+}
+
+.session-manage-card__actions > .button-primary,
+.session-manage-card__actions > .button-secondary {
+  width: min(100%, 260px);
+  justify-content: center;
+}
+
 .user-profile-hero {
   align-items: center;
 }

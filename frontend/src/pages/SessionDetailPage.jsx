@@ -381,7 +381,7 @@ function SessionDetailPage() {
                   <span className="stat__label">{t("session.detail.createdAt")}</span>
                   <span className="stat__value">{item.dateCreated || t("session.detail.notAvailable")}</span>
                 </div>
-                <div className="stat">
+                <div className="stat session-detail-creator-stat">
                   <span className="stat__label">{t("session.detail.creator")}</span>
                   <span className="stat__value">
                     {creatorId && creatorMail ? (
@@ -394,62 +394,12 @@ function SessionDetailPage() {
               </div>
             </section>
 
-            <section className="panel panel--padded detail-section-card">
-              <h3 className="section-title">{isSessionOwner ? t("sessionManage.title") : t("sessionAccess.title")}</h3>
-              <p className="helper-text">{isSessionOwner ? t("sessionManage.description") : t("sessionAccess.description")}</p>
-
-              <div className="detail-access-panel">
-                {!isSessionOwner ? (
-                  <>
-                    <button className="button-primary" type="button" onClick={handleJoinSession} disabled={joinSessionMutation.isPending || joinFeedback === PARTICIPATION_STATUS.accepted || joinFeedback === PARTICIPATION_STATUS.pending}>
-                      {joinSessionMutation.isPending
-                        ? t("sessionJoin.loading")
-                        : joinFeedback === PARTICIPATION_STATUS.accepted
-                          ? t("sessionJoin.joined")
-                          : joinFeedback === PARTICIPATION_STATUS.pending
-                            ? t("sessionJoin.pending")
-                            : getJoinButtonLabel(item.private, t)}
-                    </button>
-
-                    {joinFeedback === PARTICIPATION_STATUS.accepted || joinFeedback === PARTICIPATION_STATUS.pending ? (
-                      <button
-                        className="button-secondary"
-                        type="button"
-                        onClick={handleOpenLeaveConfirm}
-                        disabled={removeParticipantMutation.isPending || !currentUserId}
-                      >
-                        {removeParticipantMutation.isPending
-                          ? t("sessionParticipantRemove.loading")
-                          : joinFeedback === PARTICIPATION_STATUS.pending
-                            ? t("sessionParticipantRemove.cancel")
-                            : t("sessionParticipantRemove.leave")}
-                      </button>
-                    ) : null}
-
-                    {joinSuccessFeedback === PARTICIPATION_STATUS.accepted ? (
-                      <div className="status-panel">{t("sessionJoin.successAccepted")}</div>
-                    ) : null}
-
-                    {joinSuccessFeedback === PARTICIPATION_STATUS.pending ? (
-                      <div className="status-panel">{t("sessionJoin.successPending")}</div>
-                    ) : null}
-                  </>
-                ) : (
-                  <button className="button-secondary" type="button" onClick={handleOpenDeleteConfirm} disabled={deleteSessionMutation.isPending}>
-                    {deleteSessionMutation.isPending ? t("sessionDelete.loading") : t("sessionDelete.action")}
-                  </button>
-                )}
-              </div>
-            </section>
-          </div>
-
-          <section className="panel panel--padded detail-section-card">
-            <div className="toolbar toolbar--between">
+            <section className="panel panel--padded detail-section-card session-create-card">
               <div>
                 <h3 className="section-title">{t("eventCreate.title")}</h3>
                 <p className="helper-text">{t("eventCreate.sectionDescription")}</p>
               </div>
-              <div className="actions" style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
+              <div className="actions session-create-card__actions">
                 <Link className="button-secondary button-link" to={`${APP_ROUTES.events}?sessionId=${item.id}`} state={{ from: backTo }}>
                   {t("session.detail.viewEvents")}
                 </Link>
@@ -459,6 +409,56 @@ function SessionDetailPage() {
                   </button>
                 ) : null}
               </div>
+            </section>
+          </div>
+
+          <section className="panel panel--padded detail-section-card session-manage-card">
+            <div>
+              <h3 className="section-title">{isSessionOwner ? t("sessionManage.title") : t("sessionAccess.title")}</h3>
+              <p className="helper-text">{isSessionOwner ? t("sessionManage.description") : t("sessionAccess.description")}</p>
+            </div>
+
+            <div className="detail-access-panel session-manage-card__actions">
+              {!isSessionOwner ? (
+                <>
+                  <button className="button-primary" type="button" onClick={handleJoinSession} disabled={joinSessionMutation.isPending || joinFeedback === PARTICIPATION_STATUS.accepted || joinFeedback === PARTICIPATION_STATUS.pending}>
+                    {joinSessionMutation.isPending
+                      ? t("sessionJoin.loading")
+                      : joinFeedback === PARTICIPATION_STATUS.accepted
+                        ? t("sessionJoin.joined")
+                        : joinFeedback === PARTICIPATION_STATUS.pending
+                          ? t("sessionJoin.pending")
+                          : getJoinButtonLabel(item.private, t)}
+                  </button>
+
+                  {joinFeedback === PARTICIPATION_STATUS.accepted || joinFeedback === PARTICIPATION_STATUS.pending ? (
+                    <button
+                      className="button-secondary"
+                      type="button"
+                      onClick={handleOpenLeaveConfirm}
+                      disabled={removeParticipantMutation.isPending || !currentUserId}
+                    >
+                      {removeParticipantMutation.isPending
+                        ? t("sessionParticipantRemove.loading")
+                        : joinFeedback === PARTICIPATION_STATUS.pending
+                          ? t("sessionParticipantRemove.cancel")
+                          : t("sessionParticipantRemove.leave")}
+                    </button>
+                  ) : null}
+
+                  {joinSuccessFeedback === PARTICIPATION_STATUS.accepted ? (
+                    <div className="status-panel">{t("sessionJoin.successAccepted")}</div>
+                  ) : null}
+
+                  {joinSuccessFeedback === PARTICIPATION_STATUS.pending ? (
+                    <div className="status-panel">{t("sessionJoin.successPending")}</div>
+                  ) : null}
+                </>
+              ) : (
+                <button className="button-secondary" type="button" onClick={handleOpenDeleteConfirm} disabled={deleteSessionMutation.isPending}>
+                  {deleteSessionMutation.isPending ? t("sessionDelete.loading") : t("sessionDelete.action")}
+                </button>
+              )}
             </div>
           </section>
 
