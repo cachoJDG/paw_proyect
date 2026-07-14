@@ -118,8 +118,6 @@ function SessionsPage() {
     <section className="page">
       <div className="list-page-hero">
         <div className="list-page-hero__content">
-          <p className="list-page-hero__eyebrow">{t("sessions.filters.title")}</p>
-
           <div className="list-page-hero__summary">
             <div className="list-page-hero__copy">
               <h1 className="page__title">{t("sessions.title")}</h1>

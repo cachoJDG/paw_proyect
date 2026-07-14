@@ -309,7 +309,26 @@ img.user-profile-avatar {
 .list-page-hero__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.75rem;
+  width: 100%;
+}
+
+.events-hero-create-button {
+  margin-left: auto;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  border-color: #7dd3fc;
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  color: #f0f9ff;
+  box-shadow: 0 10px 22px rgba(2, 132, 199, 0.34);
+}
+
+.events-hero-create-button:hover:not(:disabled) {
+  border-color: #bae6fd;
+  background: linear-gradient(135deg, #7dd3fc 0%, #0369a1 100%);
+  color: #f0f9ff;
+  box-shadow: 0 12px 26px rgba(2, 132, 199, 0.4);
 }
 
 .list-page-highlights {

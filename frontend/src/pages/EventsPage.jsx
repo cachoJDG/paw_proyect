@@ -135,8 +135,6 @@ function EventsPage() {
             <Link className="back-link" to={backTo} state={backState}>{t("events.back")}</Link>
           </div>
 
-          <p className="list-page-hero__eyebrow">{t("events.filters.title")}</p>
-
           <div className="list-page-hero__summary">
             <div className="list-page-hero__copy">
               <h1 className="page__title">{t("events.title")}</h1>
@@ -145,28 +143,18 @@ function EventsPage() {
 
             <div className="list-page-hero__actions inline-meta">
               {currentUserId ? <span className="tag">{t("events.meta.mine")}</span> : null}
+              {totalCount !== null ? <span className="tag">{t("events.meta.total", { count: totalCount })}</span> : null}
               <span className="tag">{t("events.meta.page", { page })}</span>
+              {filters.sessionId ? <span className="tag">{t("events.meta.session", { sessionId: filters.sessionId })}</span> : null}
               {hasActiveFilters ? <span className="tag">{t("events.meta.filtersActive")}</span> : null}
+              {filters.sessionId && isSessionOwner ? (
+                <button className="button-primary events-hero-create-button" type="button" onClick={() => setIsCreateEventOpen(true)}>
+                  + {t("eventCreate.open")}
+                </button>
+              ) : null}
             </div>
           </div>
 
-        </div>
-      </div>
-
-      <div className="panel panel--padded list-page-panel">
-        <div className="toolbar toolbar--between">
-          <div className="inline-meta">
-            <span className="tag">{t("events.meta.page", { page })}</span>
-            {totalCount !== null ? <span className="tag">{t("events.meta.total", { count: totalCount })}</span> : null}
-            {currentUserId ? <span className="tag">{t("events.meta.mine")}</span> : null}
-            {filters.sessionId ? <span className="tag">{t("events.meta.session", { sessionId: filters.sessionId })}</span> : null}
-            {hasActiveFilters ? <span className="tag">{t("events.meta.filtersActive")}</span> : null}
-          </div>
-          {filters.sessionId && isSessionOwner ? (
-            <button className="button-primary" type="button" onClick={() => setIsCreateEventOpen(true)}>
-              + {t("eventCreate.open")}
-            </button>
-          ) : null}
         </div>
       </div>
 
