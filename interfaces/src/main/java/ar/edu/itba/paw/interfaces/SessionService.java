@@ -12,7 +12,7 @@ public interface SessionService {
 
     Session createSession(UUID creator_ID,
                           String description,
-                          String location,
+                          Location location,
                           Sports sport,
                           Integer max_players,
                           String groupName,
@@ -52,7 +52,7 @@ public interface SessionService {
 
 
     PaginatedResult<Session> getFilteredSessionsWithPage(
-            String location,
+            Location location,
             String groupName,
             String startDate,
             String endDate,
@@ -75,7 +75,7 @@ public interface SessionService {
 
     void removeParticipant(UUID actorId, UUID targetUserId, long sessionId);
 
-    Session updateSession(long sessionId, String description, String location, Integer max_players, String groupName, Long imageId);
+    Session updateSession(long sessionId, String description, Location location, Integer maxPlayers, String groupName, Long imageId);
 
 
 

@@ -1,4 +1,5 @@
 package ar.edu.itba.paw.services;
+
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
@@ -99,6 +100,7 @@ public class RequestsServiceImpl implements RequestsService {
     @Transactional
     public Participation inviteToSession(long sessionId, String email) {
         Session session = sessionService.findSessionById(sessionId);
+
         Optional<User> maybeUser = userDao.findByEmail(email);
 
         if(maybeUser.isEmpty()) {
@@ -127,7 +129,7 @@ public class RequestsServiceImpl implements RequestsService {
             Locale locale = Locale.forLanguageTag(invitation.get().getUser().getuLanguage());
             mailService.sendExistingUserInvitationEmail
                     (invitation.get().getUser().getMail(), invitation.get().getSession().getCreator().getMail(), invitation.get().getSession().getGroupName(),
-                            invitation.get().getSession().getSport(), invitation.get().getSession().getLocation(),
+                            invitation.get().getSession().getSport(), invitation.get().getSession().getLocation().getDisplayName(),
                             invitation.get().getSession().getMaxPlayers(), invitation.get().getSession().getsId(),
                             invitation.get().getUser().getuId(), locale);
         }
@@ -146,8 +148,6 @@ public class RequestsServiceImpl implements RequestsService {
         User sessionCreator = sessionService.getSessionCreator(session.getsId());
         String sessionCreatorEmail = sessionCreator.getMail();
         String groupName = session.getGroupName();
-        Sports sport = session.getSport();
-        String location = session.getLocation();
         long sessionId = session.getsId();
 
         Optional<User> maybeUser = userDao.findByEmail(email);
@@ -215,7 +215,7 @@ public class RequestsServiceImpl implements RequestsService {
         String userMail = user.getMail();
 
         Sports sport = sessionService.getSessionSport(sessionId);
-        String location = sessionService.findSessionById(sessionId).getLocation();
+        String location = sessionService.findSessionById(sessionId).getLocation().getDisplayName();
         int maxPlayers = sessionService.getSessionMaxPlayers(sessionId);
         Locale locale = Locale.forLanguageTag(user.getuLanguage());
         try {

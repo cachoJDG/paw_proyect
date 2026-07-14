@@ -375,3 +375,86 @@ WHERE mime_type IS NULL
   AND substring(content from 1 for 3) = '\xffd8ff'::bytea;
 
 -- HASTA ACA YA LO TENEMOS EN PROD
+
+-- Location ENUM DANGER! 09/07/2026
+-- 1. Iniciamos una transacción por seguridad
+BEGIN;
+
+-- 2. Ejecutamos la normalización masiva en un solo paso eficiente
+UPDATE sport_session
+SET location = CASE LOWER(TRIM(location))
+                   WHEN 'almagro' THEN 'ALMAGRO'
+                   WHEN 'balvanera' THEN 'BALVANERA'
+                   WHEN 'barracas' THEN 'BARRACAS'
+                   WHEN 'belgrano' THEN 'BELGRANO'
+                   WHEN 'boedo' THEN 'BOEDO'
+                   WHEN 'caballito' THEN 'CABALLITO'
+                   WHEN 'chacarita' THEN 'CHACARITA'
+                   WHEN 'coghlan' THEN 'COGHLAN'
+                   WHEN 'colegiales' THEN 'COLEGIALES'
+                   WHEN 'constitución' THEN 'CONSTITUCION'
+                   WHEN 'flores' THEN 'FLORES'
+                   WHEN 'floresta' THEN 'FLORESTA'
+                   WHEN 'la boca' THEN 'LA_BOCA'
+                   WHEN 'la paternal' THEN 'LA_PATERNAL'
+                   WHEN 'liniers' THEN 'LINIERS'
+                   WHEN 'mataderos' THEN 'MATADEROS'
+                   WHEN 'monte castro' THEN 'MONTE_CASTRO'
+                   WHEN 'montserrat' THEN 'MONTSERRAT'
+                   WHEN 'nueva pompeya' THEN 'NUEVA_POMPEYA'
+                   WHEN 'núñez' THEN 'NUNEZ'
+                   WHEN 'palermo' THEN 'PALERMO'
+                   WHEN 'parque avellaneda' THEN 'PARQUE_AVELLANEDA'
+                   WHEN 'parque chacabuco' THEN 'PARQUE_CHACABUCO'
+                   WHEN 'parque chas' THEN 'PARQUE_CHAS'
+                   WHEN 'parque patricios' THEN 'PARQUE_PATRICIOS'
+                   WHEN 'puerto madero' THEN 'PUERTO_MADERO'
+                   WHEN 'recoleta' THEN 'RECOLETA'
+                   WHEN 'retiro' THEN 'RETIRO'
+                   WHEN 'saavedra' THEN 'SAAVEDRA'
+                   WHEN 'san cristóbal' THEN 'SAN_CRISTOBAL'
+                   WHEN 'san nicolás' THEN 'SAN_NICOLAS'
+                   WHEN 'san telmo' THEN 'SAN_TELMO'
+                   WHEN 'vélez sarsfield' THEN 'VELEZ_SARSFIELD'
+                   WHEN 'versalles' THEN 'VERSALLES'
+                   WHEN 'villa crespo' THEN 'VILLA_CRESPO'
+                   WHEN 'villa del parque' THEN 'VILLA_DEL_PARQUE'
+                   WHEN 'villa devoto' THEN 'VILLA_DEVOTO'
+                   WHEN 'villa general mitre' THEN 'VILLA_GENERAL_MITRE'
+                   WHEN 'villa lugano' THEN 'VILLA_LUGANO'
+                   WHEN 'villa luro' THEN 'VILLA_LURO'
+                   WHEN 'villa ortúzar' THEN 'VILLA_ORTUZAR'
+                   WHEN 'villa pueyrredón' THEN 'VILLA_PUEYRREDON'
+                   WHEN 'villa real' THEN 'VILLA_REAL'
+                   WHEN 'villa riachuelo' THEN 'VILLA_RIACHUELO'
+                   WHEN 'villa santa rita' THEN 'VILLA_SANTA_RITA'
+                   WHEN 'villa soldati' THEN 'VILLA_SOLDATI'
+                   WHEN 'villa urquiza' THEN 'VILLA_URQUIZA'
+                   WHEN '-' THEN 'RAYA'
+                   ELSE 'RAYA'
+    END;
+
+SELECT sport_session.location FROM sport_session;
+
+-- 3. Una vez limpios los datos, alteramos la estructura de la columna
+ALTER TABLE sport_session ALTER COLUMN location TYPE VARCHAR(50);
+ALTER TABLE sport_session ALTER COLUMN location SET NOT NULL;
+
+-- 4. Agregamos el CHECK CONSTRAINT definitivo para resguardar la API
+-- TODO: Verificar si este constrain es necesario, ya que la API debería validar esto antes de insertar. Pero por seguridad lo dejo.
+ALTER TABLE sport_session
+    ADD CONSTRAINT chk_session_location CHECK (
+        location IN (
+                     'ALMAGRO', 'BALVANERA', 'BARRACAS', 'BELGRANO', 'BOEDO', 'CABALLITO', 'CHACARITA',
+                     'COGHLAN', 'COLEGIALES', 'CONSTITUCION', 'FLORES', 'FLORESTA', 'LA_BOCA', 'LA_PATERNAL',
+                     'LINIERS', 'MATADEROS', 'MONTE_CASTRO', 'MONTSERRAT', 'NUEVA_POMPEYA', 'NUNEZ', 'PALERMO',
+                     'PARQUE_AVELLANEDA', 'PARQUE_CHACABUCO', 'PARQUE_CHAS', 'PARQUE_PATRICIOS', 'PUERTO_MADERO',
+                     'RECOLETA', 'RETIRO', 'SAAVEDRA', 'SAN_CRISTOBAL', 'SAN_NICOLAS', 'SAN_TELMO', 'VELEZ_SARSFIELD',
+                     'VERSALLES', 'VILLA_CRESPO', 'VILLA_DEL_PARQUE', 'VILLA_DEVOTO', 'VILLA_GENERAL_MITRE',
+                     'VILLA_LUGANO', 'VILLA_LURO', 'VILLA_ORTUZAR', 'VILLA_PUEYRREDON', 'VILLA_REAL', 'VILLA_RIACHUELO',
+                     'VILLA_SANTA_RITA', 'VILLA_SOLDATI', 'VILLA_URQUIZA', 'RAYA'
+            )
+        );
+
+-- 5. Si todo anduvo bien y no tiró error, impactamos los cambios
+COMMIT;

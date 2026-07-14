@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.webapp.form.rest;
 
-import ar.edu.itba.paw.webapp.form.annotations.LocationConstraintForFilterForm;
+import ar.edu.itba.paw.models.Location;
+import ar.edu.itba.paw.webapp.form.annotations.LocationConstraint;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
@@ -12,7 +13,7 @@ public class EditGroupForm {
     @Size(max = 100, message = "{Size.CreateSessionForm.description}")
     private String description;
 
-    @LocationConstraintForFilterForm
+    @LocationConstraint
     private String location;
 
     @Pattern(regexp = ".*\\S.*", message = "El nombre no puede estar vacío ni tener solo espacios")
@@ -42,5 +43,12 @@ public class EditGroupForm {
     }
     public void setImageId(Long imageId){
         this.imageId = imageId;
+    }
+
+    public Location getLocationEnum() {
+        if (location == null || location.trim().isEmpty()) {
+            return null;
+        }
+        return Location.fromDisplayName(location);
     }
 }

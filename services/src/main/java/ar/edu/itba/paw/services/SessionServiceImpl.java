@@ -52,7 +52,7 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional
-    public Session createSession(UUID creatorId, String description, String location, Sports sport, Integer maxPlayers,
+    public Session createSession(UUID creatorId, String description, Location location, Sports sport, Integer maxPlayers,
                                  String groupName, boolean isPrivate) {
 
         Session createdSession = sessionDao
@@ -87,7 +87,7 @@ public class SessionServiceImpl implements SessionService {
         Locale locale = Locale.forLanguageTag(creator.getuLanguage());
         String sessionCreatorMail = creator.getMail();
         String groupName = session.getGroupName();
-        String location = session.getLocation();
+        String location = session.getLocation().getDisplayName();
         String newMemberMail = newMember.getMail();
         try {
             mailService.sendNewMemberEmail(sessionCreatorMail, newMemberMail, groupName, location, sessionId, locale);
@@ -204,7 +204,7 @@ public class SessionServiceImpl implements SessionService {
 
 
 
-    public PaginatedResult<Session> getFilteredSessionsWithPage(String location, String groupName, String startDate, String endDate,
+    public PaginatedResult<Session> getFilteredSessionsWithPage(Location location, String groupName, String startDate, String endDate,
                                                                 UUID loggedUserId, UUID joinedBy, UUID ownedBy, UUID withRequestsFrom,UUID withInvitationsTo ,boolean isPrivate, UUID friendsOf, Sports sport, int page,
                                                                 int pageSize) {
 
@@ -249,7 +249,7 @@ public class SessionServiceImpl implements SessionService {
         String groupName = session.getGroupName();
         String groupCreator = sessionDao.getSessionCreator(sessionId)
                 .orElseThrow(UserNotFoundException::new).getMail();
-        String location = session.getLocation();
+        String location = session.getLocation().getDisplayName();
 
         String userLanguage = userDao.getLanguage(userId);
         Locale locale = Locale.forLanguageTag(userLanguage);
@@ -293,7 +293,7 @@ public class SessionServiceImpl implements SessionService {
 
     @Override
     @Transactional
-    public Session updateSession(long sessionId, String description, String location, Integer maxPlayers, String groupName, Long imageId) {
+    public Session updateSession(long sessionId, String description, Location location, Integer maxPlayers, String groupName, Long imageId) {
         Session sessionOptional = findSessionById(sessionId);
 
         if(imageId != null){
