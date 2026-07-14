@@ -35,7 +35,6 @@ public interface UserService {
 
     User findUserByEmail(String email);
 
-    User findGuestByMail(String mail);
 
     User findUserByRequestId(UUID requestId);
 
@@ -53,16 +52,7 @@ public interface UserService {
 
     User createInvitedUser(String email);
 
-    Optional<ProfileStats> getFootballStatsByUserId(UUID id);
-
-    Optional<ProfileStats> getTennisStatsByUserId(UUID id);
-
-    int getNumberOfSessionsJoined(UUID id);
-
-    int getNumberOfEventsJoined(UUID id);
-
     void createTokenPasswordChange(String email);
-
 
     boolean updatePasswordWithCheck(UUID id, String password, String oldPassword);
 

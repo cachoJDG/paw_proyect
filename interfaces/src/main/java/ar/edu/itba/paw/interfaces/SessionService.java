@@ -49,20 +49,7 @@ public interface SessionService {
 
 
 
-    List<Session> getFilteredSessions(
-            String location,
-            String groupName,
-            String startDate,
-            String endDate,
-            UUID loggedUserId,
-            boolean joinedGroup,
-            boolean myGroup,
-            boolean isPrivate,
-            boolean withFriends,
-            Sports sport,
-            int page,
-            int pageSize
-    );
+
 
     PaginatedResult<Session> getFilteredSessionsWithPage(
             String location,
@@ -84,13 +71,13 @@ public interface SessionService {
 
     void deleteSession(long sessionId);
 
-    void deleteUserFromSession(UUID userId, long sessionId);
+
 
     void removeParticipant(UUID actorId, UUID targetUserId, long sessionId);
 
     Session updateSession(long sessionId, String description, String location, Integer max_players, String groupName, Long imageId);
 
-    List<User> getFriendsInSession(UUID userId, long sessionId);
+
 
 
 }

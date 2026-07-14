@@ -96,17 +96,7 @@ public class SessionDaoJpa implements SessionDao {
                 .anyMatch(p -> p.getUser().getuId().equals(userId) && p.getStatus() == ParticipationStatus.ACCEPTED);
     }
 
-    @Override
-    public List<Long> getUserSessionsIDs(UUID userId) {
-        User user = em.find(User.class, userId);
-        if (user == null) {
-            return Collections.emptyList();
-        }
-        return user.getParticipations()
-                .stream()
-                .map(p -> p.getSession().getsId())
-                .collect(Collectors.toList());
-    }
+
 
     @Override
     public List<User> getSesionParticipants(long sessionId) {
@@ -165,19 +155,7 @@ public class SessionDaoJpa implements SessionDao {
         return q.getResultList();
     }
 
-    @Override
-    public List<SessionStats> getSessionStats(long sessionId, Sports sport) {
-        switch (sport) {
-            case FOOTBALL:
 
-                return new ArrayList<>(getSessionStatsGeneric(sessionId, SessionFootballStats.class));
-            case TENNIS:
-
-                return new ArrayList<>(getSessionStatsGeneric(sessionId, SessionTennisStats.class));
-            default:
-                return Collections.emptyList();
-        }
-    }
 
 
     private <T extends SessionStats> List<UserWithSessionStats<T>> getSessionStatsWithUserGeneric(
@@ -199,13 +177,7 @@ public class SessionDaoJpa implements SessionDao {
                 .collect(Collectors.toList());
     }
 
-    @Override
-    public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport) {
-        return switch (sport) {
-            case FOOTBALL -> (List) getSessionStatsWithUserGeneric(sessionId, SessionFootballStats.class);
-            case TENNIS -> (List) getSessionStatsWithUserGeneric(sessionId, SessionTennisStats.class);
-        };
-    }
+
 
     @Override
     public PaginatedResult<Session> getFilteredSessionsWithPage(
@@ -324,87 +296,6 @@ public class SessionDaoJpa implements SessionDao {
         return session;
     }
 
-    @Override
-    public List<User> getUserFriendsNotInSessionNorInvited(UUID userId, long sessionId, int page, int pageSize) {
-        int offset = (page - 1) * pageSize;
-        String idSql = "SELECT * FROM user_accounts u " +
-                "WHERE u.u_id IN (SELECT f.friend_id FROM friendships f WHERE f.user_id = ?1) " +
-                "AND u.u_id NOT IN (SELECT ups.u_id FROM users_per_session ups WHERE ups.s_id = ?2) " +
-                "AND u.u_id NOT IN (SELECT i.u_id FROM session_invitations i WHERE i.s_id = ?2) " +
-                "ORDER BY u.mail " +
-                "LIMIT ?3 OFFSET ?4";
-        Query query = em.createNativeQuery(idSql, User.class);
-        query.setParameter(1, userId);
-        query.setParameter(2, sessionId);
-        query.setParameter(3, pageSize);
-        query.setParameter(4, offset);
-
-        @SuppressWarnings("unchecked")
-        List<User> users = query.getResultList();
-        return users;
-    }
-
-
-    @Override
-    public int countFilteredSessions(String location,
-            String groupName,
-            String startDate,
-            String endDate,
-            UUID loggedUserId,
-            boolean joinedGroup,
-            Sports sport,
-            boolean myGroup,
-            boolean isPrivate,
-            boolean withFriends) {
-
-        String sportS = sport != null ? sport.name() : null;
-
-        StringBuilder jpql = new StringBuilder("SELECT COUNT(DISTINCT s) FROM Session s");
-        jpql.append(" LEFT JOIN s.participants p");
-
-        if (withFriends && loggedUserId != null) {
-            jpql.append(" JOIN s.participants friendUser");
-            jpql.append(" JOIN friendUser.friends f");
-        }
-
-        List<String> where = new ArrayList<>();
-        Map<String, Object> params = new HashMap<>();
-
-        if (withFriends && loggedUserId != null) {
-            where.add("f.uId = :userId");
-            params.put("userId", loggedUserId);
-        }
-
-        if (location != null && !location.isEmpty()) {
-            where.add("s.location = :loc");
-            params.put("loc", location);
-        }
-        if (groupName != null) {
-            where.add("LOWER(s.groupName) LIKE :gn");
-            params.put("gn", "%" + groupName.toLowerCase() + "%");
-        }
-        if (loggedUserId != null && myGroup) {
-            where.add("s.creator.uId = :uid");
-            params.put("uid", loggedUserId);
-        }
-        if (loggedUserId != null && joinedGroup) {
-            where.add("p.uId = :uid");
-            params.put("uid", loggedUserId);
-        }
-        if (sportS != null && !sportS.isEmpty()) {
-            where.add("s.sport = :sp");
-            params.put("sp", Sports.valueOf(sportS));
-        }
-        if (isPrivate) {
-            where.add("s.isPrivate = true");
-        }
-        if (!where.isEmpty()) {
-            jpql.append(" WHERE ").append(String.join(" AND ", where));
-        }
-        TypedQuery<Long> q = em.createQuery(jpql.toString(), Long.class);
-        params.forEach(q::setParameter);
-        return q.getSingleResult().intValue();
-    }
 
     @Override
     public List<Session> getFilteredSessions(String location,

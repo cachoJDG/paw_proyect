@@ -41,16 +41,7 @@ public class EventsServiceImpl implements EventsService {
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsServiceImpl.class);
 
 
-    @Override
-    @Transactional(readOnly = true)
-    public Map<Long, Boolean> getEventsJoinedByUser(long sessionId, UUID uId) {
-        if(sessionService.isUserJoinedInSession(uId, sessionId)) {
-            return eventsDao.getEventsJoinedByUserInSession(sessionId, uId);
-        }
-        else{
-            return Collections.emptyMap();
-        }
-    }
+
 
     @Autowired
     public EventsServiceImpl(final EventsDao eventsDao, final SessionDao sessionDao, UserService userService, SessionService sessionService,
@@ -76,43 +67,6 @@ public class EventsServiceImpl implements EventsService {
         return new PaginatedResult<>(eventsWithScores, evs.totalCount(), evs.totalPages(), evs.pageSize(),evs.currentPage());
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<Events> findEventsBySessionId(long sessionId, int page, int pageSize) {
-
-        return eventsDao.findEventsBySessionId(sessionId, page, pageSize);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Session findSessionByEventId(long eventId) {
-        Events e = getEventDetails(eventId);
-        if(e == null) {
-            throw new EventNotFoundException("exception.event.NotFound");
-        }
-        return e.getSession();
-    }
-
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize) {
-        return eventsDao.getUpcomingEventsByUserId(u, page, pageSize);
-    }
-    @Override
-    @Transactional(readOnly = true)
-    public List<Events> getPastEventsByUserId(UUID u, int page, int pageSize) {
-        return eventsDao.getPastEventsByUserId(u, page, pageSize);
-    }
-    @Override
-    @Transactional(readOnly = true)
-    public List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize) {
-        return eventsDao.getUploadedEventsByUserId(u, page, pageSize);
-    }
-
-
-
-
 
     @Override
     @Transactional(readOnly = true)
@@ -137,11 +91,6 @@ public class EventsServiceImpl implements EventsService {
         return null;
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished) {
-        return eventsDao.findEventsBySessionIdAndFinished(sessionId, page, pageSize, finished);
-    }
 
     @Override
     @Transactional
@@ -175,25 +124,6 @@ public class EventsServiceImpl implements EventsService {
         addUserToEvent(e.getEvId(),sessionId,creator);
         return e;
     }
-
-    @Override
-    @Transactional(readOnly = true)
-    public boolean isInEvent(long eventId, UUID userId,long sessionId) {
-        return eventsDao.isInEvent(eventId, userId, sessionService.findSessionById(sessionId).getSport());
-    }
-
-
-
-    @Override
-    @Transactional(readOnly = true)
-    public String getEventLocation(long eventId) {
-        String location = eventsDao.getEventLocation(eventId);
-        if(location == null){
-            throw new EventNotFoundException("exception.event.NotFound");
-        }
-        return location;
-    }
-
 
     @Override
     @Transactional(readOnly = true)
@@ -433,11 +363,7 @@ public class EventsServiceImpl implements EventsService {
         return getEventStatsWithUser(eventId,e.getSession().getsId());
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId,long sessionId) {
-        return eventsDao.getSessionFootballStatsByEvent(eventId,sessionId);
-    }
+
 
 
     @Override
@@ -452,39 +378,6 @@ public class EventsServiceImpl implements EventsService {
         }
         return stats;
     }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<UserWithEventStats<FootballEventStat>> getFootballEventStatsWithUser(long eventId, long sessionId) {
-        return getSportEventStatsWithUser(eventId,sessionId,Sports.FOOTBALL);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<UserWithEventStats<TennisEventStat>> getTennisEventStatsWithUser(long eventId, long sessionId) {
-        return getSportEventStatsWithUser(eventId,sessionId,Sports.TENNIS);
-    }
-    @Override
-    @Transactional(readOnly = true)
-    public <T extends EventStat> List<UserWithEventStats<T>> getSportEventStatsWithUser(long eventId, long sessionId) {
-        Sports s = sessionService.findSessionById(sessionId).getSport();
-        return getSportEventStatsWithUser(eventId,sessionId,s);
-
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public  TeamsWithStats getTeamsWithStats(long eventId, Sports sports) {
-
-        Map<Integer, List<UserWithEventStats<? extends EventStat>>> map = new HashMap<>();
-        List<UserWithEventStats<? extends EventStat>> users = eventsDao.getEventUsersWithStats(eventId, sports);
-        for (UserWithEventStats<? extends EventStat> u : users) {
-            int teamId = u.getEventStat().getTeam();
-            map.computeIfAbsent(teamId, k -> new ArrayList<>()).add(u);
-        }
-        return new TeamsWithStats(map);
-    }
-
 
 
     @Override

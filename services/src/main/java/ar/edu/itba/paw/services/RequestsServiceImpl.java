@@ -299,11 +299,6 @@ public class RequestsServiceImpl implements RequestsService {
         return updated;
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<User> getRequests(long sessionId) {
-        return requestsDao.getRequests(sessionId);
-    }
 
     @Transactional
     @Override
@@ -362,14 +357,6 @@ public class RequestsServiceImpl implements RequestsService {
         return requestsDao.findParticipation(sessionId, userId);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<Long> getUserPendingSessionsIDs(UUID uId) {
-        return requestsDao.getUserPendingSessionRequests(uId);
-    }
-
-
-
     @Transactional
     @Override
     public boolean cancelFriendship(UUID userOrFriendId, long friendshipId) {
@@ -397,24 +384,10 @@ public class RequestsServiceImpl implements RequestsService {
                     sendFriendRequestRejectedEmail(f1.getUser().getuId(), f1.getFriend().getuId());
                 }
                 requestsDao.rejectFriendRequest(f1.getUser().getuId(), f1.getFriend().getuId());
-
             }
-
-
-
 
         return false;
     }
-
-
-    @Transactional
-    public void deleteReceivedFriendRequest(UUID userId, UUID friendId) {
-        requestsDao.rejectFriendRequest(userId, friendId);
-        LOGGER.info("Friend request from user {} has been deleted", userDao.findById(friendId));
-    }
-
-
-
 
     private void sendFriendRequestRejectedEmail(UUID userId, UUID friendId) {
         User user = userDao.findById(userId)

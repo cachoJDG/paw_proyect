@@ -203,19 +203,6 @@ public class SessionServiceImpl implements SessionService {
 
 
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<Session> getFilteredSessions(String location, String groupName, String startDate, String endDate,
-                                             UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport, int page,
-                                             int pageSize) {
-
-        if (loggedUserId == null) {
-            joinedGroup = false;
-            myGroup = false;
-        }
-        return sessionDao.getFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup,
-                myGroup, isPrivate, withFriends, sport, page, pageSize);
-    }
 
     public PaginatedResult<Session> getFilteredSessionsWithPage(String location, String groupName, String startDate, String endDate,
                                                                 UUID loggedUserId, UUID joinedBy, UUID ownedBy, UUID withRequestsFrom,UUID withInvitationsTo ,boolean isPrivate, UUID friendsOf, Sports sport, int page,
@@ -273,13 +260,7 @@ public class SessionServiceImpl implements SessionService {
         }
     }
 
-    @Override
-    @Transactional
-    public void deleteUserFromSession(UUID userId, long sessionId) {
-        LOGGER.info("USER {} BEING DELETED FROM SESSION WITH ID {}", userId, sessionId);
-        sendMailToKickedMember(userId, sessionId);
-        sessionDao.deleteUserFromSession(userId, sessionId);
-    }
+
 
     @Override
     @Transactional
@@ -330,12 +311,4 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.updateSession(sessionId, description, location, maxPlayers, groupName, imageId);
     }
 
-
-
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<User> getFriendsInSession(UUID userId, long sessionId) {
-        return userDao.getFriendsInSession(userId, sessionId, 1, 5);
-    }
 }

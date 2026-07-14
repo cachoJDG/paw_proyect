@@ -24,31 +24,15 @@ public interface EventsService {
 
 
 
-    List<Events> findEventsBySessionId(long sessionId, int page, int pageSize);
 
-    Session findSessionByEventId(long eventId);
 
     EventScore getEventScore(long eventId, long sessionId);
 
 
 
-    List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished);
-
-
-    List<Events> getUpcomingEventsByUserId(UUID u, int page, int pageSize);
-
-    List<Events> getPastEventsByUserId(UUID u, int page, int pageSize);
-
-    List<Events> getUploadedEventsByUserId(UUID u, int page, int pageSize);
 
     Events createEvents(Long sessionId, UUID creator, LocalDateTime eventDate, String eventLocation, int maxAttendees, Integer winner);
 
-    boolean isInEvent(long eventId, UUID userId, long sessionId);
-
-
-
-
-    String getEventLocation(long eventId);
 
     boolean isValidEvent(long eventId, long sessionId);
 
@@ -75,17 +59,10 @@ public interface EventsService {
 
     List<UserWithEventStats<? extends EventStat>> getEventStatsWithUser(long eventId);
 
-    List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId, long sessionId);
+
 
     <T extends EventStat> List<UserWithEventStats<T>> getSportEventStatsWithUser(long eventId, long sessionId, Sports sports);
 
-    List<UserWithEventStats<FootballEventStat>> getFootballEventStatsWithUser(long eventId, long sessionId);
-
-    List<UserWithEventStats<TennisEventStat>> getTennisEventStatsWithUser(long eventId, long sessionId);
-
-    <T extends EventStat> List<UserWithEventStats<T>> getSportEventStatsWithUser(long eventId, long sessionId);
-
-    TeamsWithStats getTeamsWithStats(long eventId, Sports sports);
 
 
 
@@ -102,7 +79,7 @@ public interface EventsService {
 
     Events getEventDetails(long eventId);
 
-    Map<Long,Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
+
 
 
     Events editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, Integer maxParticipants, Boolean hasFinished);

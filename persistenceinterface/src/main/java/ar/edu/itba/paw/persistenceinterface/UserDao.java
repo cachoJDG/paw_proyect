@@ -44,7 +44,6 @@ public interface UserDao {
 
     boolean registerGuest(UUID userId, String rawPassword);
 
-    boolean updateUserDetails(UUID id, String encode, String firstName, String lastName, String language);
 
     boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language, Long imageId);
 
@@ -62,7 +61,6 @@ public interface UserDao {
 
     List<VerifyRequestModel> getAllMailRequests();
 
-    List<User> getFriends(UUID id, int page, int pageSize);
 
     List<User> getFriendsInSession(UUID id, long sessionId, int page, int pageSize);
 }

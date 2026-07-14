@@ -171,18 +171,7 @@ public class UserDaoJpa implements UserDao {
         return true;
     }
 
-    @Override
-    public boolean updateUserDetails(UUID id, String password, String firstName, String lastName, String language) {
-        User user = em.find(User.class, id);
-        if (user == null) {
-            return false;
-        }
-        user.setPassword(password);
-        user.setFirstName(firstName);
-        user.setLastName(lastName);
-        user.setuLanguage(language);
-        return true;
-    }
+
 
     @Override
     public boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language, Long imageId) {
@@ -285,38 +274,7 @@ public class UserDaoJpa implements UserDao {
     }
 
 
-    @Override
-    public List<User> getFriends(UUID userId, int page, int pageSize) {
-        int offset = (page - 1) * pageSize;
 
-        String idSql =
-                "SELECT CAST(f.friend_id AS text) AS fid " +
-                        "FROM friendships f " +
-                        "WHERE f.user_id = :userId " +
-                        "LIMIT :limit OFFSET :offset";
-        Query idQ = em.createNativeQuery(idSql);
-        idQ.setParameter("userId", userId);
-        idQ.setParameter("limit", pageSize);
-        idQ.setParameter("offset", offset);
-
-        @SuppressWarnings("unchecked")
-        List<String> idsText = idQ.getResultList();
-        if (idsText.isEmpty()) {
-            return List.of();
-        }
-
-        List<UUID> friendIds = idsText.stream()
-                .map(UUID::fromString)
-                .toList();
-
-
-        List<User> users = em.createQuery(
-                        "SELECT u FROM User u WHERE u.id IN :ids", User.class)
-                .setParameter("ids", friendIds)
-                .getResultList();
-
-        return users;
-    }
 
     @Override
     public List<User> getFriendsInSession(UUID userId, long sessionId, int page, int pageSize) {

@@ -202,11 +202,7 @@ public class UserServiceImpl implements UserService {
         return userDao.findByEmail(email).orElseThrow(() -> new UserNotFoundException(email));
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public User findGuestByMail(String mail) {
-        return userDao.findGuestByMail(mail).orElseThrow(() -> new UserNotFoundException(mail));
-    }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -355,29 +351,6 @@ public class UserServiceImpl implements UserService {
         return invited.orElseThrow(() -> new IllegalStateException("Error creating invited user"));
     }
 
-    @Override
-    @Transactional
-    public Optional<ProfileStats> getFootballStatsByUserId(UUID id) {
-        return userDao.getProfileStatsByUserId(id, Sports.FOOTBALL);
-    }
-
-    @Override
-    @Transactional
-    public Optional<ProfileStats> getTennisStatsByUserId(UUID id) {
-        return userDao.getProfileStatsByUserId(id, Sports.TENNIS);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public int getNumberOfSessionsJoined(UUID id) {
-        return userDao.getNumberOfSessionsJoined(id);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public int getNumberOfEventsJoined(UUID id) {
-        return userDao.getNumberOfEventsJoined(id);
-    }
 
     @Override
     @Transactional
