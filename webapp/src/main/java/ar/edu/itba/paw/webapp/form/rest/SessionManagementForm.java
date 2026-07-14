@@ -1,14 +1,13 @@
 package ar.edu.itba.paw.webapp.form.rest;
 
-import ar.edu.itba.paw.models.session.ParticipationStatus;
 import ar.edu.itba.paw.webapp.form.annotations.ParticipationStatusConstraint;
 
-public class SessionPatchRequestForm {
+public class SessionManagementForm {
 
     @ParticipationStatusConstraint
     private String status;
 
-    public SessionPatchRequestForm () {
+    public SessionManagementForm() {
     }
 
     public String getStatus() {

@@ -3,7 +3,6 @@ package ar.edu.itba.paw.webapp.controller.resources;
 import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.models.Location;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.session.Participation;
@@ -128,7 +127,6 @@ public class SessionResource {
 
     }
 
-    //TODO: Arreglar acces helper que si paso de id letras tira 500
     @PATCH
     @Path("/{id:\\d+}")
     @PreAuthorize("@accessHelper.isSessionCreator(#id)")
@@ -232,7 +230,7 @@ public class SessionResource {
     public Response handleParticipation(
             @PathParam("id") long sessionId,
             @PathParam("userId") UUID userId,
-            @Valid @NotNull(message = "{null.body}") SessionPatchRequestForm form) {
+            @Valid @NotNull(message = "{null.body}") SessionManagementForm form) {
 
         final PawAuthUser loggedUser = Utils.getLoggedUser();
 

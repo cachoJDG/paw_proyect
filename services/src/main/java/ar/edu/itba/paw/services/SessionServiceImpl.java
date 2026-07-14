@@ -3,6 +3,8 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.*;
 
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidStatusException;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.LessThanCurrentParticipantsException;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.OwnerCannotLeaveException;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.UserAlreadyInSessionException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.ImageNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.SessionNotFoundException;
@@ -123,7 +125,6 @@ public class SessionServiceImpl implements SessionService {
             return participation;
         } else {
             LOGGER.error("Failed to join session {} with user {}", sessionId, userId);
-            //TODO: Hacer una excepción personalizada para este caso, porque no sé en qué casos puede fallar el joinSession y sería bueno tener un mensaje más específico que "Failed to join session"
             throw new SessionNotFoundException();
         }
     }
@@ -133,8 +134,6 @@ public class SessionServiceImpl implements SessionService {
     public boolean isUserJoinedInSession(UUID userId, long sessionId) {
         return sessionDao.isUserJoinedInSession(userId, sessionId);
     }
-
-
 
     @Override
     @Transactional(readOnly = true)
@@ -201,27 +200,21 @@ public class SessionServiceImpl implements SessionService {
         return i;
     }
 
-
-
-
     public PaginatedResult<Session> getFilteredSessionsWithPage(Location location, String groupName, String startDate, String endDate,
                                                                 UUID loggedUserId, UUID joinedBy, UUID ownedBy, UUID withRequestsFrom,UUID withInvitationsTo ,boolean isPrivate, UUID friendsOf, Sports sport, int page,
                                                                 int pageSize) {
 
-        //TODO: esto estaba pensado antes para que un usuario no logueado no pueda ver a las que está unido justamente
-        //porque no existían pero ahora medio que podría preguntar por las de cualquiera... ¿Cambiamos?¿Tiramos forbidden? ¿Es un atractivo para que creen cuenta?
-
         if (loggedUserId == null) {
-            joinedBy = null;
-            ownedBy = null;
-            friendsOf = null;
+            if (joinedBy != null || ownedBy != null || friendsOf != null || withInvitationsTo != null || withRequestsFrom != null) {
+                throw new AccessDeniedException("exception.user.mustBeLoggedInToFilterByUser");
+            }
         }
         if(!(loggedUserId == null)) {
             if (withRequestsFrom != null && !loggedUserId.equals(withRequestsFrom)) {
-                throw new AccessDeniedException("Cannot filter by requests from another user");
+                throw new AccessDeniedException("exception.user.cannotFilterRequestsFromOthers");
             }
             if (withInvitationsTo != null && !loggedUserId.equals(withInvitationsTo)) {
-                throw new AccessDeniedException("Cannot filter by invitations for other users");
+                throw new AccessDeniedException("exception.user.cannotFilterInvitationsFromOthers");
             }
         }
         return sessionDao.getFilteredSessionsWithPage(location, groupName, startDate, endDate, loggedUserId, joinedBy,
@@ -232,11 +225,7 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional
     public void deleteSession(long sessionId) {
-
-        //TODO: No sé si esta búsqueda hace falta o mejor chequear esto en el DAO antes de eliminar, para evitar hacer una query extra
-        //Pero sino está tirando un 500 si no encuentra la sesión, y me parece que es mejor tirar un 404
         Session session = findSessionById(sessionId);
-
         LOGGER.info("SESSION BEING DELETED WITH ID {}", sessionId);
         sessionDao.deleteSession(sessionId);
     }
@@ -260,20 +249,17 @@ public class SessionServiceImpl implements SessionService {
         }
     }
 
-
-
     @Override
     @Transactional
     public void removeParticipant(UUID actorId, UUID targetUserId, long sessionId) {
         LOGGER.info("Attempting to remove user {} from session {} by actor {}", targetUserId, sessionId, actorId);
 
         if (!isUserJoinedInSession(targetUserId, sessionId)) {
-            throw new UserNotFoundException("User is not a participant of the session");
+            throw new UserNotFoundException();
         }
 
         if (targetUserId.equals(getSessionCreator(sessionId).getuId())){
-            //TODO: Hacer custom o ver este caso. MEjor manera que hacer todos los ifs? ATAJARLA
-            throw new IllegalArgumentException("Cannot remove the session creator from the session");
+            throw new OwnerCannotLeaveException();
         }
 
         boolean success = sessionDao.deleteUserFromSession(targetUserId, sessionId);
@@ -304,8 +290,7 @@ public class SessionServiceImpl implements SessionService {
 
         if (maxPlayers != null) {
             if (maxPlayers < sessionOptional.getCurrentPlayers()) {
-                //TODO: Hacer custom exception
-                throw new IllegalArgumentException("Max players cannot be less than current players");
+                throw new LessThanCurrentParticipantsException();
             }
         }
         return sessionDao.updateSession(sessionId, description, location, maxPlayers, groupName, imageId);
