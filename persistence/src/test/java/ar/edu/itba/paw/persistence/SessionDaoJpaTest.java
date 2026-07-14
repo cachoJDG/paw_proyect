@@ -51,7 +51,7 @@ public class SessionDaoJpaTest {
     public void setUp() {
         jdbc = new JdbcTemplate(ds);
 
-        // 1) Borrar todas las tablas involucradas
+
         JdbcTestUtils.deleteFromTables(jdbc,
                 "event_futbol_stats",
                 "event_tennis_stats",
@@ -62,12 +62,12 @@ public class SessionDaoJpaTest {
                 "user_accounts"
         );
 
-        // 2) Reiniciar las secuencias **por encima** del máximo ID ya insertado
-        jdbc.execute("ALTER SEQUENCE sport_session_s_id_seq RESTART WITH 4");      // <--- antes era RESTART WITH 1
+
+        jdbc.execute("ALTER SEQUENCE sport_session_s_id_seq RESTART WITH 4");
         jdbc.execute("ALTER SEQUENCE event_sport_ev_id_seq RESTART WITH 1");
         jdbc.execute("ALTER SEQUENCE images_image_id_seq RESTART WITH 1");
 
-        // 3) Crear el usuario “creator”
+
         jdbc.update(
                 "INSERT INTO user_accounts (u_id, mail, password, firstname, lastname, u_language, is_guest, is_verified) " +
                         "VALUES (?, ?, ?, ?, ?, ?, FALSE, TRUE)",

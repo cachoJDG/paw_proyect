@@ -40,14 +40,14 @@ import java.nio.charset.StandardCharsets;
 @EnableTransactionManagement
 @Configuration
 @EnableAsync
-public class WebConfig /*implements WebMvcConfigurer*/ {
+public class WebConfig {
 
     @Bean
     public static PropertySourcesPlaceholderConfigurer propertySourcesPlaceholderConfigurer() {
         return new PropertySourcesPlaceholderConfigurer();
     }
 
-    // Inyectar las propiedades desde el archivo
+
     @Value("${spring.datasource.url}")
     private String dbUrl;
 
@@ -70,9 +70,7 @@ public class WebConfig /*implements WebMvcConfigurer*/ {
 
     @Bean
     public PlatformTransactionManager transactionManager(final EntityManagerFactory emf) {
-        // Este transaction manager no nos sirve más! Ahora que tenemos object-relational-mapping de Hibernate
-        // necesitamos un transaction manager que entienda JPA.
-        // return new DataSourceTransactionManager(ds);
+
 
         return new JpaTransactionManager(emf);
     }
@@ -123,9 +121,6 @@ public class WebConfig /*implements WebMvcConfigurer*/ {
         properties.setProperty("hibernate.hbm2ddl.auto", "update"); // podes user update si hay q updetear o none para el desarroyo
         properties.setProperty("hibernate.dialect", "org.hibernate.dialect.PostgreSQL92Dialect");
 
-        // Esto imprime a STDOUT las consultas SQL (SI LO PONES EN PRODUCCIÓN REPROBAS):
-//        properties.setProperty("hibernate.show_sql", "true");
-//        properties.setProperty("format_sql", "true");
 
         factoryBean.setJpaProperties(properties);
         return factoryBean;
@@ -135,7 +130,6 @@ public class WebConfig /*implements WebMvcConfigurer*/ {
     public ObjectMapper objectMapper() {
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
-        //Esto para poder usar LocalDate de Java en formato ISO (yyyy-MM-dd) y no como timestamps
         mapper.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
         mapper.configure(SerializationFeature.INDENT_OUTPUT, true);
         return mapper;

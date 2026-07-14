@@ -20,8 +20,6 @@ import javax.persistence.TypedQuery;
 import java.util.*;
 
 
-//TODO handle error?
-/// TODO para mi usar queries es innecesario y no es la idea
 @Repository
 public class RequestDaoJpa implements RequestsDao {
     @PersistenceContext

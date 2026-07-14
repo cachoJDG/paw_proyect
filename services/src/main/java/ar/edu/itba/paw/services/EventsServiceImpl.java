@@ -66,15 +66,9 @@ public class EventsServiceImpl implements EventsService {
     @Transactional
     public PaginatedResult<EventsWithScore> getFilteredEventsWithPage(UUID eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize) {
         PaginatedResult<Events> evs= eventsDao.getFilteredEventsWithPage(eventId, sessionId, joinedBy, startDate, endDate, page, pageSize);
-
-
-        //Sports sport = sessionService.findSessionById(sessionId).getSport();
-
-
         List<EventsWithScore> eventsWithScores = new ArrayList<>();
         for(Events e : evs.results()) {
-            
-            //TODO optimize if possible e.getSession().getSport()
+
             Sports sport = e.getSession().getSport();
             EventScore score = getEventScore(e.getEvId(), e.getSession().getsId());
             eventsWithScores.add(new EventsWithScore(e, score,sport));
@@ -240,10 +234,10 @@ public class EventsServiceImpl implements EventsService {
 
         int max = ev.getMaxParticipants();
 
-        // 2) Cuento cuántos ya hay
+
         int current = eventsDao.countParticipants(eventId);
 
-        // 3) Si no cabe, lanzo excepción
+
         if (current >= max) {
             LOGGER.error("Participants limit exceeded for event {} ({}/{})", uId, eventId, sport);
             throw new ParticipantLimitExceededException(
@@ -274,20 +268,20 @@ public class EventsServiceImpl implements EventsService {
     @Override
     @Transactional
     public void addParticipantsToEvent(long eventId, List<UUID> uIds, Sports sport) {
-        // 1) Recupero el evento por su ID
+
         Events ev = eventsDao.getEvent(eventId)
                 .orElseThrow(() -> new EventNotFoundException("exception.event.NotFound"));
 
         int max       = ev.getMaxParticipants();
         int current   = ev.getParticipantsCount();
 
-        // 2) Validación de cupo
+
         if (current + uIds.size() > max) {
             throw new ParticipantLimitExceededException(
                     "More than " + max + " participants");
         }
 
-        // 3) Agrego uno a uno (ya valida duplicados y cupo en addUserToEvent)
+
         for (UUID u : uIds) {
             addUserToEvent(eventId, u, sport);
         }
@@ -389,7 +383,7 @@ public class EventsServiceImpl implements EventsService {
                                      int participantsAmount, long sessionId, long evId) {
         String competitorMail = competitor.getMail();
 
-        // Obtenemos el idioma del usuario y lo formateamos a Locale
+
         String userLanguage = userService.getLanguage(competitor.getuId());
         Locale locale = Locale.forLanguageTag(userLanguage);
         try {

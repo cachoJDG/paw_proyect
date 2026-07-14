@@ -1,12 +1,10 @@
 package ar.edu.itba.paw.webapp.auth.filters;
 
-// You need to import your Service interfaces
-// import ar.edu.itba.paw.service.UserService;
 import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.VerifyRequestModel;
+
 import ar.edu.itba.paw.webapp.auth.JwtTokenUtil;
-import ar.edu.itba.paw.webapp.auth.PawAuthUser;
+
 import ar.edu.itba.paw.webapp.exception.UserIsNotVerifiedException;
 import ar.edu.itba.paw.webapp.utils.UUIDParser;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -61,7 +59,7 @@ public class BasicAuthFilter extends OncePerRequestFilter {
 
         final String header = request.getHeader(HttpHeaders.AUTHORIZATION);
 
-        // 1. Ignore if not Basic Auth
+
         if (!StringUtils.hasText(header) || !header.startsWith(BASIC_PREFIX)) {
             chain.doFilter(request, response);
             return;
@@ -84,9 +82,6 @@ public class BasicAuthFilter extends OncePerRequestFilter {
                 {
                     if(UUIDParser.isValidUUID(password))
                     {
-                        //TODO Este verifyUser va a throwear una InvalidRequestId exception si esta expirada
-                        //o si el uuid no coincide tira una BadRequest. Habria que ver bien como manejamos estos casos
-                        //o quien lo agarra o etc.
                         UUID requestId = UUID.fromString(password);
                         userService.verifyUser(requestId, user.getuId());
                         UserDetails userDetails = userDetailsService.loadUserByUsername(user.getMail());

@@ -30,10 +30,6 @@ public class EventStatsListDto {
         }
 
         eventStatsListDto.sports = usersWithStats.getFirst().getEventStat().getSports();
-
-        //In the page, Event stat would refer to the statistics of a certain player
-        //in a match. It also stores which team it belongs to.
-        // .filter takes a predicate and only saves objects that "fulfill" the predicate.
         eventStatsListDto.team1 = usersWithStats.stream()
                 .filter(stat -> stat.getEventStat().getTeam() == 1)
                 .map(EventStatBaseDto.mapper(uriInfo)).toList();

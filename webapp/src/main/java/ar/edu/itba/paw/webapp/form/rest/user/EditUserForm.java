@@ -12,7 +12,7 @@ public class EditUserForm {
     @Size(max = 20, message = "{editUserForm.lastName.size}")
     private String lastName;
 
-    //TODO: Oliva tiene que poder ser null.
+
     @LanguageConstraintForUpdateUser()
     private String language;
 

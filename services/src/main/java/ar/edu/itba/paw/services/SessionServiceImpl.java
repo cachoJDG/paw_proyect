@@ -149,7 +149,6 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional
     public List<Participation> getSessionParticipations(long sessionId, String status) {
-        //Todo: Any better way to say session does not exist without looking for it?
         Session session = findSessionById(sessionId);
         List<String> possibleStatuses = Arrays.stream(ParticipationStatus.values()).map(Enum::name).toList();
         if(status == null){
@@ -164,7 +163,6 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional
     public Participation getSessionParticipation(long sessionId, UUID userId){
-        //Todo: Any better way to say session does not exist without looking for it?
         Session session = findSessionById(sessionId);
         Optional<Participation> participation = sessionDao.getSessionParticipation(sessionId, userId);
         if (participation.isEmpty()) {
@@ -179,7 +177,7 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.countParticipants(sessionId);
     }
 
-    //Todo: Antes tiraba userNotFoundException pero con mensaje Session not found. Ver si queda mejor así
+
     @Override
     @Transactional(readOnly = true)
     public User getSessionCreator(long sessionId) {

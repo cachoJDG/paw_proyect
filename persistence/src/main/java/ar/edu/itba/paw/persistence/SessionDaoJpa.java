@@ -169,30 +169,28 @@ public class SessionDaoJpa implements SessionDao {
     public List<SessionStats> getSessionStats(long sessionId, Sports sport) {
         switch (sport) {
             case FOOTBALL:
-                // SessionFootballUserStats es la entidad @Entity sobre la vista
-                // sessionfootball_user_stats
+
                 return new ArrayList<>(getSessionStatsGeneric(sessionId, SessionFootballStats.class));
             case TENNIS:
-                // SessionTennisUserStats es la entidad @Entity sobre la vista
-                // sessiontennis_user_stats
+
                 return new ArrayList<>(getSessionStatsGeneric(sessionId, SessionTennisStats.class));
             default:
                 return Collections.emptyList();
         }
     }
 
-    // Todo preguntar pasa lo mismo es una vista generica
+
     private <T extends SessionStats> List<UserWithSessionStats<T>> getSessionStatsWithUserGeneric(
             long sessionId,
             Class<T> statsClass) {
-        // 1) Traer los stats desde la vista mapeada como entidad JPA
+
         TypedQuery<T> q = em.createQuery(
                 "SELECT s FROM " + statsClass.getSimpleName() + " s WHERE s.session.sId = :sid",
                 statsClass);
         q.setParameter("sid", sessionId);
         List<T> statsList = q.getResultList();
 
-        // 2) Por cada stat, buscar al User y construir el DTO
+
         return statsList.stream()
                 .map(stat -> {
                     User u = em.find(User.class, stat.getUser().getuId());
@@ -221,9 +219,6 @@ public class SessionDaoJpa implements SessionDao {
 
         QueryParts queryParts = new SessionQueryParts(location, groupName, startDate, endDate, loggedUserId, joinedBy, ownedBy, withRequestsFrom,withInvitationsTo,isPrivate, friendsOf, sportName);
 
-        // ---------------------------------------------------------
-        // Contar el total de resultados filtrados (sin paginar)
-        // ---------------------------------------------------------
         String countSql = "SELECT COUNT(DISTINCT ss.s_id) FROM sport_session ss " +
                 queryParts.getJoins() + queryParts.getWhere();
 
@@ -238,9 +233,6 @@ public class SessionDaoJpa implements SessionDao {
             return new PaginatedResult<>(Collections.emptyList(), 0, totalPages, pageSize, 1);
         }
 
-        // ---------------------------------------------------------
-        // Obtener los IDs paginados con los mismos filtros (en la página solicitada)
-        // ---------------------------------------------------------
         int offset = (currentPage - 1) * pageSize;
 
         String idsSql = "SELECT DISTINCT ss.s_id, ss.group_name FROM sport_session ss " +
@@ -250,19 +242,18 @@ public class SessionDaoJpa implements SessionDao {
         Query idQuery = em.createNativeQuery(idsSql);
         queryParts.applyParameters(idQuery, queryParts.getParameters());
 
-        //Todo definamos un pageSize maximo para evitar que alguien pida un numero gigante y reviente la consulta,
-        // o al menos que no permita un pageSize negativo
+
         idQuery.setParameter(queryParts.getParameters().size() + 1, pageSize);
         idQuery.setParameter(queryParts.getParameters().size() + 2, offset);
 
         List<Object[]> rawResults = idQuery.getResultList();
 
-        // Mapeamos a lista de IDs
+
         List<Long> ids = rawResults.stream()
                 .map(row -> ((Number) row[0]).longValue())
                 .collect(Collectors.toList());
 
-        // Esto evita el problema N+1
+
         List<Session> sessions = Collections.emptyList();
         if (!ids.isEmpty()) {
             TypedQuery<Session> sessionQ = em.createQuery(
@@ -276,7 +267,7 @@ public class SessionDaoJpa implements SessionDao {
 
     @Override
     public void deleteSession(long sessionId) {
-        // Remover participantes (ManyToMany)
+
         Session session = em.find(Session.class, sessionId);
         if (session != null) {
             session.getParticipations().clear();
@@ -284,7 +275,7 @@ public class SessionDaoJpa implements SessionDao {
         }
     }
 
-    //TODO: check correct behavior
+
     @Override
     public boolean deleteUserFromSession(UUID userId, long sessionId) {
         Session session = em.find(Session.class, sessionId);
@@ -295,7 +286,6 @@ public class SessionDaoJpa implements SessionDao {
         return false;
     }
 
-    //Todo: Esta seguidilla de ifs va acá o en el service?
     @Override
     public Session updateSession(long sessionId,
                                  String description,
@@ -354,9 +344,7 @@ public class SessionDaoJpa implements SessionDao {
         return users;
     }
 
-    // Todo preguntar como hago para sacar la cuenta de las filtradas, mirar la
-    // query normal
-    // TODO usar native query para contar los resultados
+
     @Override
     public int countFilteredSessions(String location,
             String groupName,
@@ -418,7 +406,6 @@ public class SessionDaoJpa implements SessionDao {
         return q.getSingleResult().intValue();
     }
 
-    // Todo Preguntar si la paginacion con filtros seria algo asi
     @Override
     public List<Session> getFilteredSessions(String location,
                                              String groupName,
@@ -438,7 +425,7 @@ public class SessionDaoJpa implements SessionDao {
         int currentPage = Math.max(page, 1);
         int offset      = (currentPage - 1) * pageSize;
 
-        // 1) Construir SQL nativo para obtener sólo los IDs paginados
+
         StringBuilder idSql = new StringBuilder(
                 "SELECT DISTINCT ss.s_id, ss.group_name " +
                         "FROM sport_session ss ");
@@ -455,7 +442,7 @@ public class SessionDaoJpa implements SessionDao {
         idSql.append("WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
 
-        // Añadir el parámetro para el filtro de amigos si está activado
+
         if (withFriends && loggedUserId != null) {
             params.add(loggedUserId);
         }
@@ -512,7 +499,7 @@ public class SessionDaoJpa implements SessionDao {
             return Collections.emptyList();
         }
 
-        // 2) Extract session IDs (first column) from results
+
         List<Long> ids = rawResults.stream()
                 .map(row -> ((Number) row[0]).longValue())
                 .collect(Collectors.toList());

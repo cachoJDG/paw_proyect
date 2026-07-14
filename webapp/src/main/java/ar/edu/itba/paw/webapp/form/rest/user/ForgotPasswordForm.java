@@ -7,7 +7,7 @@ public class ForgotPasswordForm {
     private String email;
 
     public ForgotPasswordForm() {
-        // Empty constructor for deserialization
+
     }
 
     public String getEmail() {

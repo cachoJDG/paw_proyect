@@ -27,7 +27,7 @@ public class RequestModel {
     @JoinColumn(name = "u_id", insertable = false, updatable = false)
     private User user;
 
-    // Constructor por defecto requerido por JPA
+
     public RequestModel() {
     }
 

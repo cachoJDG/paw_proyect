@@ -23,7 +23,7 @@ public class SessionQueryParts implements QueryParts {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("uuuu-MM-dd")
                 .withResolverStyle(ResolverStyle.STRICT);
 
-        // 1. JOINS GENERALES
+
         if (startDate != null || endDate != null) {
             joins.append("LEFT JOIN event_sport es ON ss.s_id = es.s_id ");
         }
@@ -46,7 +46,7 @@ public class SessionQueryParts implements QueryParts {
             params.add(loggedUserId);
         }
 
-        // 2. CONDICIONES WHERE
+
         if (location != null && !location.isEmpty()) {
             where.append("AND ss.location = ? ");
             params.add(location);

@@ -62,9 +62,6 @@ public class EventDto {
         eventDto.hasFinished = event.isFinished();
         eventDto.winTeam = NO_TEAM_WINNER;
 
-
-
-        // Primary self link
         if(event.getEvId() != 0){
             eventDto.links.put("self", EventsUriUtils.getEventUri(uriInfo, event.getEvId()));
             eventDto.links.put("participants", UserUriUtils.getEventParticipants(uriInfo, event.getEvId()));

@@ -23,7 +23,7 @@ public class Image {
     private String imageType;
 
     public Image(){
-        // Just for Hibernate, we love you!
+
     }
 
     public long getImageId() {

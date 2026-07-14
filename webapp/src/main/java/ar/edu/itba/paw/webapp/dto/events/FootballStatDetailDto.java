@@ -25,7 +25,7 @@ public class FootballStatDetailDto extends EventStatDetailDto{
         return dto;
     }
 
-    //TODO check if getters and seters should be here
+
 
     public int getGoals() {
         return goals;

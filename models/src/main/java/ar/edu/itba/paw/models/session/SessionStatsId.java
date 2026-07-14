@@ -6,7 +6,7 @@ import ar.edu.itba.paw.models.User;
 import java.io.Serializable;
 import java.util.Objects;
 
-/// [Baeldung composite keys guide](https://www.baeldung.com/jpa-composite-primary-keys)
+
 public class SessionStatsId implements Serializable {
     private Session session;
     private User user;

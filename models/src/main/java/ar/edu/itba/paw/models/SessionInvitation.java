@@ -23,16 +23,9 @@ public class SessionInvitation {
     @Id
     private User user;
 
-    // Constructor vacío requerido por JPA
+
     public SessionInvitation() {
     }
-
-    // Constructor con parámetros
-    public SessionInvitation(Session session, User user) {
-        this.session = session;
-        this.user = user;
-    }
-
 
 
     public Session getSession() {

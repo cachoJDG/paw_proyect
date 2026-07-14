@@ -28,10 +28,7 @@ public class Events {
     private Session session;
 
 
-    /// MUY IMPORTANTE. este oneToMany tiene que ser si o si pegarle a la clase concreta, no se
-    /// puede hacer uno solo para la abstracta que agarre a las 2 concretas.
-    /// Y MUY IMPORTANTE el mappedBy TIENE QUE SER EL NOMBRE DE LA VARIABLE JAVA DE LA CLASE HIJA
-    /// NO DE LA BASE DE DATOS.
+
     @OneToMany(orphanRemoval = true,mappedBy = "event", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
 
     private Set<FootballEventStat> footballEventStats;
@@ -66,7 +63,7 @@ public class Events {
 
     @Column(name = "win_team")
     private int winTeam;
-    // 1 = Win team 1, 2 = Win team 2
+
 
     @Column(name = "finished", nullable = false)
     private  boolean finished;
@@ -78,10 +75,7 @@ public class Events {
     private boolean invalid;
 
 
-    /// Esto lo estoy poniendo transient xq no quiero que la base de datos
-    /// me lo cargue o me lo guarde automaticamente. quiero que JPA lo ignore
-    /// como lo tengo que calcular a partir de otras tabas, no hay una forma feliz de hacerlo.
-    /// en todas las queries tengo que fetchearlo y guardarlo a mano.
+
     @Transient
     private Set<User> participants = new HashSet<>();
 

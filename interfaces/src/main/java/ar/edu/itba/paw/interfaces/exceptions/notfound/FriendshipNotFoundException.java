@@ -11,7 +11,7 @@ public class FriendshipNotFoundException extends NotFoundException {
 
     private final long friendshipId;
 
-    //TODO check if null is ok
+
     public FriendshipNotFoundException(UUID sender, UUID receiver) {
         super(DEFAULT_MESSAGE);
         this.sender = sender;

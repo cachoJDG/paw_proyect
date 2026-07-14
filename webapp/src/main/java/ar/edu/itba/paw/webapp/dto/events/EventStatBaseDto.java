@@ -38,10 +38,10 @@ public class EventStatBaseDto {
         return dto;
     }
 
-    //TODO: ¿Está bien devolver el puntero a la lista o debería devolver una copia?
+
     public Map<String, URI> getLinks() {
         return links;
-        //return new HashMap<>(links); // Devuelve una copia para evitar modificaciones externas
+
     }
     public String getUserMail() {
         return userMail;

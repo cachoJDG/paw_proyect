@@ -223,10 +223,6 @@ public class MailServiceImpl implements MailService {
                         context.setVariable("requestId", requestId);
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
-
-
-                        //TODO i have added the userId to the email button url
-                        //so check that it still works
                         final String htmlContent = templateEngine.process("password-reset-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
                         final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
@@ -246,7 +242,7 @@ public class MailServiceImpl implements MailService {
         }
 
 
-        //TODO creo q no se usa
+
         @Override
         @Async
         public void sendExistingUserInvitationEmail(String to, String creatorName, String groupName, Sports sport,
@@ -283,7 +279,7 @@ public class MailServiceImpl implements MailService {
                 }
         }
 
-        //TODO falta implementar en REST
+
         @Override
         @Async
         public void sendNewUserInvitationEmail(String to, String creatorName, String groupName, UUID userId, Long sessionId,
@@ -382,7 +378,7 @@ public class MailServiceImpl implements MailService {
                 }
         }
 
-        //TODO falta implementar en rest
+
         @Override
         @Async
         public void sendKickedOutEmail(String to, String creatorMail, String groupName, String location, Locale locale) {

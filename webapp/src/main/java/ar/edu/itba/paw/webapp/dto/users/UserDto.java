@@ -39,7 +39,7 @@ public class UserDto {
         userDto.lastName = user.getLastName();
 
 
-        // Primary self link
+
         if (user.getuId() != null) {
             userDto.links.put("self", UserUriUtils.getUserUri(uriInfo, user.getuId()));
         }

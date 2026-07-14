@@ -45,8 +45,6 @@ public interface SessionDao {
 
         List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport);
 
-//        Integer getNumberOfMatchesPlayedLastMonth(long sessionId);
-
         List<Session> getFilteredSessions(String location, String groupName, String startDate, String endDate,
                         UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate,boolean withFriends, Sports sport,
                         int page,

@@ -2,19 +2,19 @@ package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.BadRequestException;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidEmailException;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidRequestId;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.UserExistsException;
-import ar.edu.itba.paw.interfaces.exceptions.notfound.UserNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.UserIsNotGuestException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.UserNotFoundException;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
-import ar.edu.itba.paw.models.profile.ProfileStats;
-import ar.edu.itba.paw.models.VerifyRequestModel;
-import ar.edu.itba.paw.persistenceinterface.UserDao;
-import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.VerifyRequestModel;
+import ar.edu.itba.paw.models.profile.ProfileStats;
+import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,7 +24,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -46,11 +48,11 @@ public class UserServiceImpl implements UserService {
         this.mailService = mailService;
     }
 
-    //TODO MAIL crea verification request
+
     @Override
     @Transactional
     public User createUser(String username, String password, String firstName, String lastName) {
-        // Paso a minuscula el username (mail en el register)
+
         username = Optional.ofNullable(username)
                 .map(String::toLowerCase)
                 .orElse(null);
@@ -81,7 +83,7 @@ public class UserServiceImpl implements UserService {
         return u.get();
     }
 
-    //TODO proper params
+
     @Override
     public PaginatedResult<User> findUsers(String firstName,
                                            String lastName,
@@ -136,13 +138,9 @@ public class UserServiceImpl implements UserService {
         return u;
     }
 
-    @Override
-    @Transactional
-    public Optional<VerifyRequestModel> getVerificationRequest(final UUID requestId){
-        return userDao.getVerificationRequest(requestId);
-    }
 
-    //TODO MAIL sirve
+
+
     @Override
     @Transactional
     public void resendVerificationMail(String email) {
@@ -227,7 +225,7 @@ public class UserServiceImpl implements UserService {
         userDao.deleteVerificationRequest(requestId);
     }
 
-    //TODO MAIL sirve
+
     @Override
     @Transactional(readOnly = true)
     public boolean isTokenValid(UUID requestId) {
@@ -271,25 +269,7 @@ public class UserServiceImpl implements UserService {
 
     }
 
-    @Override
-    @Transactional
-    public void updateUserDetails(UUID id, String password, String firstName,
-            String lastName, String language) {
-        if (userDao.findById(id).isEmpty()) {
-            throw new UserNotFoundException(id.toString());
-        }
 
-        LOGGER.info("User with ID {} updating", id);
-        if (!userDao.updateUserDetails(
-                id,
-                passwordEncoder.encode(password),
-                firstName,
-                lastName,
-                language)) {
-            throw new RuntimeException("Error updating user");
-        }
-
-    }
 
     @Override
     @Transactional
@@ -339,8 +319,7 @@ public class UserServiceImpl implements UserService {
         User user = userDao.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found with id " + id.toString()));
 
-        /// This checks if the old password, when encoded matches the provided encoded password.
-        /// the encoded password is never decoded
+
         if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
             LOGGER.warn("Old password does not match for user {}", id);
             return false;
@@ -349,18 +328,6 @@ public class UserServiceImpl implements UserService {
         return true;
     }
 
-//    @Transactional
-//    @Override
-//    public boolean updatePassword(UUID optLoggedId, UUID id, String oldPassword, String password, String email) {
-//        if(optLoggedId != null)
-//        {
-//            if(email != null){
-//                //TODO send forgot password email
-//                createTokenPasswordChange(email);
-//            }
-//
-//        }
-//    }
 
     @Transactional
     public boolean updatePassword(String password, UUID requestId) {
@@ -379,11 +346,11 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public User createInvitedUser(String email) {
-        // 1) si el mail ya existe, no creamos
+
         if (userDao.findByEmail(email).isPresent()) {
             throw new UserExistsException(email);
         }
-        // 2) delegamos al DAO, que inserta con contraseña vacía e is_guest = true
+
         Optional<User> invited = userDao.createInvitedUser(email);
         return invited.orElseThrow(() -> new IllegalStateException("Error creating invited user"));
     }
@@ -442,16 +409,5 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<User> getFriends(UUID id, int page, int pageSize) {
-        User user = userDao.findById(id).orElseThrow(() -> new UserNotFoundException(id.toString()));
-        return userDao.getFriends(user.getuId(), page, pageSize);
-    }
-
-    @Override
-    public boolean isProfileOwner(UUID profileId, UUID loggedUserId) {
-        return profileId.equals(loggedUserId);
-    }
 
 }

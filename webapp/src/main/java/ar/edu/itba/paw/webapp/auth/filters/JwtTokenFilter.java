@@ -61,7 +61,6 @@ public class JwtTokenFilter extends OncePerRequestFilter {
         final String token = header.substring(AUTH_HEADER_TYPE.length() + 1).trim();
 
         try {
-            //Lanza excepción si falla
             final JwtTokenDetails jwtDetails = jwtTokenUtil.validateTokenAndGetDetails(token);
 
             if (jwtDetails.getTokenType() == JwtTokenType.REFRESH) {
@@ -71,7 +70,6 @@ public class JwtTokenFilter extends OncePerRequestFilter {
                 if (maybeUser.isPresent()) {
                     User user = maybeUser.get();
 
-                    //Creamos nuevos tokens si o si
                     String newAccessToken = jwtTokenUtil.generateAccessToken(user);
                     response.setHeader("X-SportTrack-Access-Token", newAccessToken);
 
@@ -83,7 +81,6 @@ public class JwtTokenFilter extends OncePerRequestFilter {
                 }
             }
 
-            //Autentico en ambos casos
             authenticateUser(request, jwtDetails.getEmail());
 
             //TODO: ¿Hay mejor manera de manejar estas excepciones?
@@ -103,7 +100,7 @@ public class JwtTokenFilter extends OncePerRequestFilter {
         chain.doFilter(request, response);
     }
 
-    //Helpers (para no abrumar el doFilterInternal)
+
     private void authenticateUser(HttpServletRequest request, String email) {
         final UserDetails userDetails = userDetailsService.loadUserByUsername(email);
         if (userDetails != null) {
