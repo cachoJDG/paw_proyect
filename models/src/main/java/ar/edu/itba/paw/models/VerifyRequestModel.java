@@ -7,8 +7,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 import java.util.UUID;
 
-
-
 @Entity
 @Table(name = "mail_verification_requests")
 public class VerifyRequestModel {
@@ -16,14 +14,12 @@ public class VerifyRequestModel {
     @Column(name = "verification_code", columnDefinition = "UUID", updatable = false, nullable = false)
     private UUID requestId;
 
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "u_id")
     private User user;
 
     @Column(name = "expires_at", nullable = false)
     private LocalDateTime expirationDate;
-
 
     @Transient
     private String expirationDateOld;

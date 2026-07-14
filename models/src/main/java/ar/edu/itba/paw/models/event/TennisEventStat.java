@@ -8,8 +8,6 @@ import javax.persistence.Entity;
 import javax.persistence.Table;
 import java.util.UUID;
 
-
-
 @Entity
 @Table(name = "event_tennis_stats")
 public class TennisEventStat extends EventStat {
@@ -22,17 +20,22 @@ public class TennisEventStat extends EventStat {
 
     @Column(name = "set_3_games_won")
     private  Integer set3GamesWon;
+
     @Column(name = "set_4_games_won")
     private  Integer set4GamesWon;
+
     @Column(name = "set_5_games_won")
     private Integer set5GamesWon;
+
     @Column(name = "aces")
     private int aces;
+
     @Column(name = "double_faults")
     private  int doubleFaults;
 
+    public TennisEventStat(){
 
-    TennisEventStat(){}
+    }
     public TennisEventStat(long evId, UUID uId, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int aces, int doubleFaults, int team) {
 
         this(

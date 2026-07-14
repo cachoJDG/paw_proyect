@@ -57,11 +57,8 @@ public class Session implements Serializable {
     @JoinColumn(name = "image_id", referencedColumnName = "image_id")
     private Image image;
 
-
-
     @OneToMany(mappedBy = "session", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Participation> participations = new HashSet<>();
-
 
     @Formula("(SELECT count(*) FROM users_per_session p WHERE p.s_id = s_id AND p.status = 'ACCEPTED')")
     private int currentsParticipants;
@@ -70,10 +67,8 @@ public class Session implements Serializable {
     @JoinColumn(name = "s_id", nullable = false)
     private Set<SessionInvitation> invitations = new HashSet<>();
 
-
     @OneToMany(orphanRemoval = true, mappedBy = "session", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private Set<Events> events;
-
 
     @OneToMany(orphanRemoval = false,mappedBy = "session", fetch = FetchType.LAZY,cascade = CascadeType.DETACH)
     private Set<SessionFootballStats> sessionFootballStats;

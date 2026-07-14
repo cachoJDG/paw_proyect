@@ -26,9 +26,6 @@ public class FootballEventStat extends EventStat {
     @Column(name = "minutes_played")
     private int minutesPlayed;
 
-
-
-
     public FootballEventStat(long eventId, UUID userId, Integer goals, Integer assists, Integer team, String cardStatus, Integer minutesPlayed) {
         this(
                 new Events(eventId),
@@ -40,7 +37,6 @@ public class FootballEventStat extends EventStat {
                 minutesPlayed
         );
     }
-
 
     public void setGoals(int goals) {
         this.goals = goals;
@@ -58,9 +54,8 @@ public class FootballEventStat extends EventStat {
         this.minutesPlayed = minutesPlayed;
     }
 
-    FootballEventStat() {
+    public FootballEventStat() {
     }
-
 
     public FootballEventStat(Events evId, User uId, int goals, int assists, int team, String cardStatus, int minutesPlayed) {
 
@@ -77,20 +72,21 @@ public class FootballEventStat extends EventStat {
         return Sports.FOOTBALL;
     }
 
-
     public int getGoals() {
         return goals;
     }
+
     public int getAssists() {
         return assists;
     }
+
     public String getCardStatus() {
         return cardStatus;
     }
+
     public int getMinutesPlayed() {
         return minutesPlayed;
     }
-
 
     @Override
     public String toString() {

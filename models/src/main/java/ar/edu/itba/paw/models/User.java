@@ -48,21 +48,17 @@ public class User implements Serializable {
     @Column(name = "lastname", length = 50)
     private String lastName;
 
-
     @Column(name = "is_guest", nullable = false)
-    private Boolean isGuest;
+    private boolean isGuest;
 
     @Column(name = "is_verified", nullable = false)
-    private Boolean isVerified;
-
-
+    private boolean isVerified;
 
     @OneToMany(mappedBy = "creator", fetch = FetchType.LAZY)
     private Set<Session> sessionsCreated;
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<FootballEventStat> eventFootballStats;
-
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<TennisEventStat> eventTennisStats;
@@ -86,15 +82,11 @@ public class User implements Serializable {
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<VerifyRequestModel> verifyRequestModel;
 
-
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<Participation> participations = new HashSet<>();
 
-
-
     @OneToMany(mappedBy = "user")
     private Set<Friendship> sentFriendships;
-
 
     @OneToMany(mappedBy = "friend")
     private Set<Friendship> receivedFriendships;
@@ -103,14 +95,13 @@ public class User implements Serializable {
 
     }
 
-
     public User(String mail,
                 String password,
                 String firstName,
                 String lastName,
                 String uLanguage,
-                Boolean isGuest,
-                Boolean isVerified) {
+                boolean isGuest,
+                boolean isVerified) {
         this.mail = mail;
         this.password = password;
         this.firstName = firstName;
@@ -120,19 +111,15 @@ public class User implements Serializable {
         this.isVerified = isVerified;
     }
 
-
     public User(UUID userId) {
         this.uId = userId;
     }
-
 
     @PrePersist
     private void generateUuid() {
         if (uId == null) {
             uId = UUID.randomUUID();
         }
-        if (isGuest == null)    isGuest    = false;
-        if (isVerified == null) isVerified = false;
     }
 
     public Set<Session> getSessionsCreated() {
@@ -143,19 +130,19 @@ public class User implements Serializable {
         this.sessionsCreated = sessionsCreated;
     }
 
-    public Boolean getVerified() {
+    public boolean getVerified() {
         return isVerified;
     }
 
-    public void setVerified(Boolean verified) {
+    public void setVerified(boolean verified) {
         isVerified = verified;
     }
 
-    public Boolean getGuest() {
+    public boolean getGuest() {
         return isGuest;
     }
 
-    public void setGuest(Boolean guest) {
+    public void setGuest(boolean guest) {
         isGuest = guest;
     }
 
