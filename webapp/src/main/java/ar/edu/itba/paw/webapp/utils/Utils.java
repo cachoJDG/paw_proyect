@@ -30,7 +30,9 @@ public final class Utils {
         return (PawAuthUser) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
     }
 
-    private Utils() {}
+    private Utils() {
+        throw new AssertionError();
+    }
 
 
 
