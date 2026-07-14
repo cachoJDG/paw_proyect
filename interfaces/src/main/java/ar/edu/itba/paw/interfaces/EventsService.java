@@ -30,7 +30,7 @@ public interface EventsService {
 
     EventScore getEventScore(long eventId, long sessionId);
 
-    List<EventsWithScore> findFinishedEventsWithScoreBySessionId(long sessionId, int page, int pageSize);
+
 
     List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished);
 
@@ -45,7 +45,7 @@ public interface EventsService {
 
     boolean isInEvent(long eventId, UUID userId, long sessionId);
 
-    void addParticipantsToEvent(long eventId, List<UUID> uIds, Sports sport);
+
 
 
     String getEventLocation(long eventId);
@@ -61,9 +61,7 @@ public interface EventsService {
 
     void addUserToEvent(long eventId, long sessionId, UUID uId);
 
-    void addUserToEvent(long eventId, UUID uId);
 
-    //TODO Deprecated
     void saveTeams(long eventId,long sessionId, Map<Integer,List<UUID>> teams);
 
     void saveTeams(long eventId, List<TeamAssignmentNew> teams);
@@ -89,13 +87,13 @@ public interface EventsService {
 
     TeamsWithStats getTeamsWithStats(long eventId, Sports sports);
 
-    TeamsWithStats getTeamsWithStats(long eventId, long sessionId);
+
 
     void saveFootballPlayerStats(long eventId, long sessionId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 
     void saveTennisPlayerStats(long eventId, long sessionId, List<TennisEventStat> stats, int winTeam);
 
-    // Este es transactional
+
     void saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam);
 
     void saveTennisPlayerStats(long evId, long sessionId, UUID userId, int aces, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int doubleFaults, int team);
@@ -106,8 +104,6 @@ public interface EventsService {
 
     Map<Long,Boolean> getEventsJoinedByUser(long sessionId, UUID uId);
 
-
-    void duplicateEvent(long eventId, LocalDateTime scheduledAtAsTimestamp, Long sessionId, UUID userId);
 
     Events editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, Integer maxParticipants, Boolean hasFinished);
 

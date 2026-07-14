@@ -134,11 +134,7 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.isUserJoinedInSession(userId, sessionId);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<Long> getUserSessionsIDs(UUID userId) {
-        return sessionDao.getUserSessionsIDs(userId);
-    }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -205,23 +201,7 @@ public class SessionServiceImpl implements SessionService {
         return i;
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<SessionStats> getSessionStats(long sessionId) {
-        Sports s = sessionDao.findSessionById(sessionId)
-                .orElseThrow(SessionNotFoundException::new)
-                .getSport();
-        return sessionDao.getSessionStats(sessionId, s);
-    }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId) {
-        Sports sport = sessionDao.findSessionById(sessionId)
-                .orElseThrow(SessionNotFoundException::new)
-                .getSport();
-        return sessionDao.getSessionStatsWithUser(sessionId, sport);
-    }
 
     @Override
     @Transactional(readOnly = true)
@@ -261,44 +241,6 @@ public class SessionServiceImpl implements SessionService {
                 ownedBy, withRequestsFrom, withInvitationsTo ,isPrivate, friendsOf, sport, page, pageSize);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Map<Session, List<User>> getFilteredSessionsWithFriends(String location, String groupName, String startDate, String endDate,
-                                                                   UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport, int page,
-                                                                   int pageSize) {
-        List<Session> filteredSessions = getFilteredSessions(location, groupName, startDate, endDate, loggedUserId,
-                joinedGroup, myGroup, isPrivate, withFriends, sport, page, pageSize);
-
-        Map<Session, List<User>> sessionsWithFriends = new HashMap<>();
-        for (Session session : filteredSessions) {
-            List<User> friendsInSession = getFriendsInSession(loggedUserId, session.getsId());
-            sessionsWithFriends.put(session, friendsInSession);
-        }
-        return sessionsWithFriends;
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public Map<Session, List<User>> getJoinedSessionsByAUserWithCurrentUserFriends(String location, String groupName, String startDate, String endDate, UUID aUserId,
-                                                                                   UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport, int page,
-                                                                                   int pageSize) {
-        List<Session> filteredSessions = getFilteredSessions(location, groupName, startDate, endDate, aUserId,
-                joinedGroup, myGroup, isPrivate, withFriends, sport, page, pageSize);
-        Map<Session, List<User>> sessionsWithFriends = new HashMap<>();
-        for (Session session : filteredSessions) {
-            List<User> friendsInSession = getFriendsInSession(loggedUserId, session.getsId());
-            sessionsWithFriends.put(session, friendsInSession);
-        }
-        return sessionsWithFriends;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public long countFilteredSessions(String location, String groupName, String startDate, String endDate,
-                                      UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, Sports sport, boolean withFriends) {
-        return sessionDao.countFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup,
-                sport, myGroup, isPrivate, withFriends);
-    }
 
     @Override
     @Transactional
@@ -388,28 +330,7 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.updateSession(sessionId, description, location, maxPlayers, groupName, imageId);
     }
 
-    @Override
-    @Transactional
-    public void exitSession(UUID uuid, long sessionId) {
-        sessionDao.deleteUserFromSession(uuid, sessionId);
-        LOGGER.info("USER {} EXITED SESSION WITH ID {}", uuid, sessionId);
-    }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Integer getNumberOfMatchesPlayedLastMonth(long sessionId) {
-        Session s = sessionDao.findSessionById(sessionId)
-                .orElseThrow(SessionNotFoundException::new);
-        return (int) s.getEvents().stream()
-                .filter(event -> event.getScheduledAt().isAfter(LocalDateTime.now().minusMonths(1)))
-                .count();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<User> getUserFriendsNotInSessionNorInvited(UUID userId, long sessionId, int page, int pageSize) {
-        return sessionDao.getUserFriendsNotInSessionNorInvited(userId, sessionId, page, 3);
-    }
 
 
     @Override

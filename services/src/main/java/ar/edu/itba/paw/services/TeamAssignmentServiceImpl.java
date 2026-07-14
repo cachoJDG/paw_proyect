@@ -37,29 +37,7 @@ public class TeamAssignmentServiceImpl implements TeamAssignmentService {
         return new TeamAssignment(team1, team2, unassigned);
     }
 
-    @Override
-    public TeamAssignment buildFull(long eventId, long sessionId) {
-        TeamAssignment base = buildBase(eventId, sessionId);
 
-        List<User> allUsers = new ArrayList<>();
-        allUsers.addAll(base.getTeam1());
-        allUsers.addAll(base.getTeam2());
-        allUsers.addAll(base.getUnassigned());
-
-        List<SessionFootballStats> statsList = eventService.getSessionFootballStatsByEvent(eventId,sessionId);
-        Map<UUID, SessionFootballStats> statsMap = statsList.stream()
-                .collect(Collectors.toMap((sessionFootballStats -> sessionFootballStats.getUser().getuId()), s -> s));
-
-        List<PlayerInfo> players = allUsers.stream()
-                .map(u -> new PlayerInfo(u,
-                        Optional.ofNullable(statsMap.get(u.getuId()))
-                                .map(SessionFootballStats::getSkillScore)
-                                .orElse(0.0)))
-                .sorted((a,b) -> Double.compare(b.score, a.score))
-                .collect(Collectors.toList());
-
-        return computeBalancedTeams(players);
-    }
 
     @Override
     public List<User> getSessionParticipantsNotInMatch(long sessionId, long eventId) {

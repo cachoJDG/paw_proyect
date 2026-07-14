@@ -1,6 +1,4 @@
 package ar.edu.itba.paw.services;
-
-import ar.edu.itba.paw.interfaces.InvitationService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
@@ -256,7 +254,7 @@ public class RequestsServiceImpl implements RequestsService {
     }
 
 
-  
+
 
     @Transactional
     public Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status, UUID loggedUser) {

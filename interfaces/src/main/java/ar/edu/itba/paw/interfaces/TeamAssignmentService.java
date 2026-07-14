@@ -9,7 +9,7 @@ public interface TeamAssignmentService {
 
     TeamAssignment buildBase(long eventId, long sessionId);
 
-    TeamAssignment buildFull(long eventId, long sessionId);
+
 
     List<User> getSessionParticipantsNotInMatch(long sessionId, long eventId);
 

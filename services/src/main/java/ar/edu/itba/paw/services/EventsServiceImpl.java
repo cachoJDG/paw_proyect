@@ -113,21 +113,6 @@ public class EventsServiceImpl implements EventsService {
 
 
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<EventsWithScore> findFinishedEventsWithScoreBySessionId(long sessionId, int page, int pageSize) {
-        Session s = sessionService.findSessionById(sessionId);
-        if(s == null){
-            throw new SessionNotFoundException();
-        }
-        List<Events> events = findEventsBySessionIdAndFinished(sessionId, page, pageSize,true);
-        List<EventsWithScore> eventsWithScores = new ArrayList<>();
-        for(Events e : events){
-            EventScore score = getEventScore(e.getEvId(),sessionId);
-            eventsWithScores.add(new EventsWithScore(e, score));
-        }
-        return eventsWithScores;
-    }
 
     @Override
     @Transactional(readOnly = true)
@@ -265,27 +250,7 @@ public class EventsServiceImpl implements EventsService {
         }
     }
 
-    @Override
-    @Transactional
-    public void addParticipantsToEvent(long eventId, List<UUID> uIds, Sports sport) {
 
-        Events ev = eventsDao.getEvent(eventId)
-                .orElseThrow(() -> new EventNotFoundException("exception.event.NotFound"));
-
-        int max       = ev.getMaxParticipants();
-        int current   = ev.getParticipantsCount();
-
-
-        if (current + uIds.size() > max) {
-            throw new ParticipantLimitExceededException(
-                    "More than " + max + " participants");
-        }
-
-
-        for (UUID u : uIds) {
-            addUserToEvent(eventId, u, sport);
-        }
-    }
 
 
     @Override
@@ -295,12 +260,6 @@ public class EventsServiceImpl implements EventsService {
         addUserToEvent(eventId, uId, s.getSport());
     }
 
-    @Override
-    @Transactional
-    public void addUserToEvent(long eventId, UUID uId) {
-        Session s = findSessionByEventId(eventId);
-        addUserToEvent(eventId, uId, s.getSport());
-    }
 
 
     @Override
@@ -526,12 +485,6 @@ public class EventsServiceImpl implements EventsService {
         return new TeamsWithStats(map);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public TeamsWithStats getTeamsWithStats(long eventId, long sessionId) {
-        Sports s = sessionService.findSessionById(sessionId).getSport();
-        return getTeamsWithStats(eventId, s);
-    }
 
 
     @Override
@@ -565,29 +518,9 @@ public class EventsServiceImpl implements EventsService {
     }
 
 
-    @Override
-    @Transactional
-    public void duplicateEvent(long eventId, LocalDateTime scheduledAtAsTimestamp, Long sessionId, UUID userId) {
-        Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
 
-        List<User> competitors = sessionService.getSesionParticipants(sessionId);
-        String groupName = sessionService.findSessionById(sessionId).getGroupName();
-        eventsDao.createEvents(sessionId, scheduledAtAsTimestamp, e.getLocation(), e.getMaxParticipants(), 0, (long) e.getMaxParticipants())
-                .orElseThrow(() -> new EventNotFoundException("Failed to duplicate event"));
 
-        for (User competitor : competitors) {
-            String userLanguage = userService.getLanguage(competitor.getuId());
-            Locale locale = Locale.forLanguageTag(userLanguage);
-            String competitorMail = competitor.getMail();
-            try {
-            mailService.sendNewEventEmail(competitorMail, groupName, e.getLocation(),
-                   scheduledAtAsTimestamp, e.getMaxParticipants(), sessionId, locale);
-            } catch (Exception ex) {
-                LOGGER.error("Failed to send duplicated event email to user {}.", competitorMail);
-            }
-        }
 
-    }
 
 
 
