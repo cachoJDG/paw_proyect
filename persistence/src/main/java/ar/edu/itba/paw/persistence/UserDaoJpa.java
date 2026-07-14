@@ -6,7 +6,6 @@ import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.VerifyRequestModel;
 import ar.edu.itba.paw.models.profile.ProfileStats;
-//import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
 import ar.edu.itba.paw.persistence.query.QueryParts;
 import ar.edu.itba.paw.persistence.query.UserQueryParts;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
@@ -64,9 +63,7 @@ public class UserDaoJpa implements UserDao {
             return new PaginatedResult<>(Collections.emptyList(), 0, totalPages, pageSize, 1);
         }
 
-        // ---------------------------------------------------------
-        // Obtener los IDs paginados con los mismos filtros (en la página solicitada)
-        // ---------------------------------------------------------
+
         String idsSql = "select distinct CAST(user_accounts.u_id AS text) from user_accounts " +
                 queryParts.getJoins() + queryParts.getWhere() +
                 " LIMIT ? OFFSET ?";
@@ -110,15 +107,15 @@ public class UserDaoJpa implements UserDao {
 
     @Override
     public Optional<VerifyRequestModel> createVerificationRequest(UUID userId) {
-        // 1) Borro anteriores
+
         em.createQuery("DELETE FROM VerifyRequestModel v WHERE v.user.uId = :uid")
                 .setParameter("uid", userId)
                 .executeUpdate();
 
-        // 2) Creo el proxy user sin cargar sus stats
+
         User userProxy = em.getReference(User.class, userId);
 
-        // 3) Persisto sólo la VerifyRequestModel
+
         LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(10);
         VerifyRequestModel req = new VerifyRequestModel(userProxy, expiresAt);
         em.persist(req);
@@ -136,7 +133,7 @@ public class UserDaoJpa implements UserDao {
     public Optional<User> findByEmail(String email) {
         final TypedQuery<User> q = em.createQuery("FROM User u WHERE u.mail = :mail", User.class);
         q.setParameter("mail", email);
-//        User r = em.find(User.class, email);
+
         return q.getResultList().stream().findFirst();
     }
 
@@ -145,7 +142,7 @@ public class UserDaoJpa implements UserDao {
         if (findByEmail(email).isPresent()) {
             return Optional.empty();
         }
-        // Fix the parameter order to match the constructor
+
         User user = new User(email, "", "", null, "en",true,true);
         em.persist(user);
         return Optional.of(user);
@@ -174,18 +171,7 @@ public class UserDaoJpa implements UserDao {
         return true;
     }
 
-    @Override
-    public boolean updateUserDetails(UUID id, String password, String firstName, String lastName, String language) {
-        User user = em.find(User.class, id);
-        if (user == null) {
-            return false;
-        }
-        user.setPassword(password);
-        user.setFirstName(firstName);
-        user.setLastName(lastName);
-        user.setuLanguage(language);
-        return true;
-    }
+
 
     @Override
     public boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language, Long imageId) {
@@ -225,17 +211,6 @@ public class UserDaoJpa implements UserDao {
         return u != null ? u.getFirstName() : null;
     }
 
-    // Todo preguntar si esta bien esta forma de hacer las cosas
-//    @Override
-//    public boolean deleteVerificationRequest(UUID requestId) {
-//        VerifyRequestModel req = em.find(VerifyRequestModel.class, requestId);
-//        if (req == null) {
-//            return false;
-//        }
-//        em.remove(req);
-//        return true;
-//    }
-
     @Override
     public boolean deleteVerificationRequest(UUID requestId) {
         int deleted = em.createQuery(
@@ -260,20 +235,6 @@ public class UserDaoJpa implements UserDao {
         return true;
     }
 
-    // TOdo Preguntar si es mejor asi con otro llamado a funcion
-//    @Override
-//    public boolean verifyUser(UUID requestId) {
-//        return getVerificationRequest(requestId)
-//                .map(req -> {
-//                    int updated = em.createQuery(
-//                                    "UPDATE User u SET u.isVerified = true WHERE u.uId = :id"
-//                            )
-//                            .setParameter("id", req.getUserId())
-//                            .executeUpdate();
-//                    return updated > 0;
-//                })
-//                .orElse(false);
-//    }
 
     @Override
     public Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport) {
@@ -312,46 +273,14 @@ public class UserDaoJpa implements UserDao {
         return q.getResultList();
     }
 
-    /* Acá comienza la magia de la paginación de SALINI */
 
-    @Override
-    public List<User> getFriends(UUID userId, int page, int pageSize) {
-        int offset = (page - 1) * pageSize;
 
-        String idSql =
-                "SELECT CAST(f.friend_id AS text) AS fid " +
-                        "FROM friendships f " +
-                        "WHERE f.user_id = :userId " +
-                        "LIMIT :limit OFFSET :offset";
-        Query idQ = em.createNativeQuery(idSql);
-        idQ.setParameter("userId", userId);
-        idQ.setParameter("limit", pageSize);
-        idQ.setParameter("offset", offset);
-
-        @SuppressWarnings("unchecked")
-        List<String> idsText = idQ.getResultList();
-        if (idsText.isEmpty()) {
-            return List.of();
-        }
-
-        List<UUID> friendIds = idsText.stream()
-                .map(UUID::fromString)
-                .toList();
-
-        // 2) Cargar entidades User con JPQL
-        List<User> users = em.createQuery(
-                        "SELECT u FROM User u WHERE u.id IN :ids", User.class)
-                .setParameter("ids", friendIds)
-                .getResultList();
-
-        return users;
-    }
 
     @Override
     public List<User> getFriendsInSession(UUID userId, long sessionId, int page, int pageSize) {
         int offset = (page - 1) * pageSize;
 
-        // Using native SQL to get friends who are also in the session
+
         Query query = em.createNativeQuery(
                 "SELECT DISTINCT u.* FROM user_accounts u " +
                         "JOIN friendships f ON u.u_id = f.friend_id " +

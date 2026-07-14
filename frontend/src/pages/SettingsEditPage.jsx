@@ -16,6 +16,7 @@ function SettingsEditPage() {
   const { logout, currentUserId: userId } = useAuth();
   const updateUserDetailMutation = useUpdateUserDetailMutation();
   const [submitError, setSubmitError] = useState(null);
+  const [isProfileEditing, setIsProfileEditing] = useState(false);
   const backTo = location.state?.from ?? APP_ROUTES.sessions;
 
   const handleUnauthorized = useCallback(() => {
@@ -35,7 +36,8 @@ function SettingsEditPage() {
       if (updatedUser.language && updatedUser.language !== i18n.resolvedLanguage) {
         await i18n.changeLanguage(updatedUser.language);
       }
-      navigate(backTo, { replace: true });
+      setIsProfileEditing(false);
+      return updatedUser;
     } catch (updateError) {
       if (updateError?.key === "errors.auth.sessionExpired") {
         handleUnauthorized();
@@ -44,10 +46,6 @@ function SettingsEditPage() {
 
       setSubmitError(updateError?.key ? updateError : { key: "errors.userUpdate.network" });
     }
-  }
-
-  function handleCancel() {
-    navigate(backTo);
   }
 
   return (
@@ -65,20 +63,28 @@ function SettingsEditPage() {
               <p className="page__description">{t("settingsEdit.description")}</p>
             </div>
 
-            <div className="list-page-hero__actions inline-meta">
-              <span className="tag">{t("settingsEdit.title")}</span>
-              <span className="tag">{t("settings.language")}</span>
-            </div>
           </div>
         </div>
       </div>
 
       <div className="panel panel--padded settings-edit-page detail-section-card">
-        <div className="toolbar toolbar--start">
+        <div className="toolbar toolbar--between">
           <div>
             <h2 className="section-title">{t("settings.profile")}</h2>
             <p className="helper-text">{t("settingsEdit.description")}</p>
           </div>
+          {status === "success" && item && !isProfileEditing ? (
+            <button
+              className="button-primary"
+              type="button"
+              onClick={() => {
+                setSubmitError(null);
+                setIsProfileEditing(true);
+              }}
+            >
+              <span aria-hidden="true">✏</span> {t("userUpdate.edit")}
+            </button>
+          ) : null}
         </div>
 
         {status === "loading" ? <div className="status-panel">{t("settings.loading")}</div> : null}
@@ -89,8 +95,9 @@ function SettingsEditPage() {
           <UpdateUserForm
             initialValues={item}
             onSubmit={handleSubmit}
-            onCancel={handleCancel}
             isSubmitting={updateUserDetailMutation.isPending}
+            isEditing={isProfileEditing}
+            onEditingChange={setIsProfileEditing}
             submitError={submitError}
             onChangeWhileError={() => setSubmitError(null)}
           />

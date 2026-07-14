@@ -9,7 +9,7 @@ import java.time.format.ResolverStyle;
 public class DateValidator implements ConstraintValidator<ValidDate, String> {
 
     private String pattern;
-    // Definimos un año mínimo lógico para tu negocio
+
     private static final int MIN_YEAR = 0;
 
     @Override

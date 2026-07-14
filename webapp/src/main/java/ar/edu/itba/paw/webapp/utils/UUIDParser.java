@@ -17,6 +17,6 @@ public class UUIDParser {
 
 
     private UUIDParser() {
-
+        throw new AssertionError();
     }
 }

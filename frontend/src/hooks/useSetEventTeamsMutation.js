@@ -1,6 +1,6 @@
 // Updates team assignments for an event and invalidates related query caches.
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { buildNetworkError, buildRequestError, buildUnauthorizedError, isUnauthorizedStatus } from "../data/apiErrors";
+import { buildAppError, buildNetworkError, buildRequestError, buildUnauthorizedError, isForbiddenStatus, isUnauthorizedStatus } from "../data/apiErrors";
 import { setEventTeams } from "../data/eventsApi";
 
 export function useSetEventTeamsMutation() {
@@ -22,6 +22,10 @@ export function useSetEventTeamsMutation() {
 
       if (isUnauthorizedStatus(response.status)) {
         throw buildUnauthorizedError();
+      }
+
+      if (isForbiddenStatus(response.status)) {
+        throw buildAppError("errors.eventTeams.forbidden");
       }
 
       throw buildRequestError("errors.events.requestFailed", response.status, response.message);

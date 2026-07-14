@@ -38,9 +38,7 @@ public class JwtTokenUtil {
 
     public String generateAccessToken(User user) {
         Map<String, Object> claims = new HashMap<>();
-
-        // TODO: Ver si hay que agregar más claims
-        claims.put("id", user.getuId()); // Asumo que tu User tiene getId()
+        claims.put("id", user.getuId());
         claims.put("tokenType", JwtTokenType.ACCESS);
 
         return createToken(claims, user.getMail(), ACCESS_TOKEN_EXPIRATION_MINUTES * 60 * 1000L);
@@ -50,8 +48,6 @@ public class JwtTokenUtil {
         Map<String, Object> claims = new HashMap<>();
         claims.put("id", user.getuId());
         claims.put("tokenType", JwtTokenType.REFRESH);
-
-        // Días a ms
         long expirationTime = REFRESH_TOKEN_EXPIRATION_DAYS * 24 * 60 * 60 * 1000L;
 
         return createToken(claims, user.getMail(), expirationTime);

@@ -16,9 +16,6 @@ import java.util.function.Function;
 
 public class UserDetailsDto {
 
-    //TODO check if id and password handling is
-    //correct
-    //maybe try patch password in PATCH /user/id ??
     private UUID id;
     private String mail;
     private String firstName;
@@ -50,7 +47,7 @@ public class UserDetailsDto {
         userDetailsDto.isGuest = user.isGuest();
         userDetailsDto.isVerified = user.isVerified();
 
-        // Primary self link
+
         if (user.getuId() != null) {
             userDetailsDto.links.put("self", UserUriUtils.getUserUri(uriInfo, user.getuId()));
         }
@@ -62,8 +59,7 @@ public class UserDetailsDto {
         }
         userDetailsDto.links.put("friends", UserUriUtils.getUserFriendsUri(uriInfo, user.getuId()));
         userDetailsDto.links.put("changePassword", UserUriUtils.getChangePasswordUri(uriInfo, user.getuId()));
-        //TODO stats
-        //TODO add links section for friend requests handling
+
 
         return userDetailsDto;
     }
@@ -134,36 +130,6 @@ public class UserDetailsDto {
     public void setPassword(String password) {
         this.password = password;
     }
-
-//    public static SessionDto fromSession(Session session, UriInfo uriInfo) {
-//        final SessionDto dto = new SessionDto();
-//
-//        dto.id = session.getsId();
-//        dto.description = session.getDescription();
-//        dto.location = session.getLocation();
-//        dto.sport = (session.getSport() != null) ? session.getSport().name() : null;
-//        dto.maxPlayers = session.getMaxPlayers();
-//        dto.isPrivate = session.getIsPrivate();
-//
-//        dto.currentPlayers = session.getParticipants().size(); //TODO revisar si esto no manda muchas queries por atrás
-//
-//        if (session.getDateCreated() != null) {
-//            dto.dateCreated = session.getDateCreated();
-//        }
-//
-//        dto.links.put("self", UriUtils.getSessionUri(uriInfo, session.getsId()));
-//        dto.links.put("events", UriUtils.getSessionEventsUri(uriInfo, session.getsId()));
-//
-//        //todo: ¿Hace falta validar esto?
-//        if (session.getCreator() != null) {
-//            dto.links.put("creator", UriUtils.getUserUri(uriInfo, session.getCreator().getuId()));
-//        }
-//        dto.links.put("participants", UriUtils.getSessionParticipantsUri(uriInfo, session.getsId()));
-//        if (session.getSport() != null) {
-//            dto.links.put("stats", UriUtils.getSportStatsUri(uriInfo, session.getsId(), session.getSport().name()));
-//        }
-//        return dto;
-//    }
 
 
     @Override

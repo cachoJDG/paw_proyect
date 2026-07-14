@@ -15,7 +15,7 @@ import org.hibernate.annotations.Synchronize;
 @Table(name = "sessionFootball_user_stats")
 public class SessionFootballStats extends SessionStats{
 
-    // TODO preguntar si una vista tiene q ser asi porque el problema es que los setters no se donde van a setear tampoco porque es una vista
+
     @Column(name = "goals", updatable = false)
     private  long goals;
     @Column(name = "assists", updatable = false)

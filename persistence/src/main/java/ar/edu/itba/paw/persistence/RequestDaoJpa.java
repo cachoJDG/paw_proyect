@@ -20,8 +20,6 @@ import javax.persistence.TypedQuery;
 import java.util.*;
 
 
-//TODO handle error?
-/// TODO para mi usar queries es innecesario y no es la idea
 @Repository
 public class RequestDaoJpa implements RequestsDao {
     @PersistenceContext
@@ -40,42 +38,7 @@ public class RequestDaoJpa implements RequestsDao {
         return request_participation;
     }
 
-    @Override
-    public Optional<Participation> cleanUpRequest(long sessionId, UUID userId){
-        Optional<Participation> participation = findParticipation(sessionId, userId);
-        if(participation.isPresent()){
-            em.remove(participation.get());
-            return participation;
-        } else {
-            return Optional.empty();
-        }
-    }
 
-    @Override
-    public Optional<Participation> rejectJoinRequest(long sessionId, UUID userId){
-        Optional<Participation> participation = findParticipation(sessionId, userId);
-        if(participation.isPresent()){
-            Participation p = participation.get();
-            p.setStatus(ParticipationStatus.REJECTED);
-            em.persist(p);
-            return Optional.of(p);
-        } else {
-            return Optional.empty();
-        }
-    }
-
-    @Override
-    public Optional<Participation> acceptSessionRequest(long sessionId, UUID userId) {
-        Optional<Participation> participation = findParticipation(sessionId, userId);
-        if(participation.isPresent()){
-            Participation p = participation.get();
-            p.setStatus(ParticipationStatus.ACCEPTED);
-            em.persist(p);
-            return Optional.of(p);
-        } else {
-            return Optional.empty();
-        }
-    }
 
     @Override
     public Optional<Participation> handleParticipation(long sessionId, UUID userId, ParticipationStatus status) {
@@ -99,17 +62,7 @@ public class RequestDaoJpa implements RequestsDao {
         return query.getResultList();
     }
 
-    @Override
-    public boolean findRequest(long sessionId, UUID userId) {
-        String query = "SELECT COUNT(p) FROM Participation p WHERE p.session.sId = :sessionId AND p.user.uId = :userId";
 
-        Long count = em.createQuery(query, Long.class)
-                .setParameter("sessionId", sessionId)
-                .setParameter("userId", userId)
-                .getSingleResult();
-
-        return count > 0;
-    }
 
     @Override
     public Optional<Participation> findParticipation(long sessionId, UUID userId) {
@@ -130,34 +83,6 @@ public class RequestDaoJpa implements RequestsDao {
                 Long.class);
         query.setParameter("userId", uId);
         return query.getResultList();
-    }
-
-    @Override
-    public boolean createInvitation(long sessionId, UUID userId) {
-        // Primero eliminamos cualquier invitación existente
-        Session s = em.find(Session.class, sessionId);
-        User u = em.find(User.class, userId);
-        SessionInvitation existingInvitation = em.find(SessionInvitation.class, new SessionInvitationId(s, u));
-        if (existingInvitation != null) {
-            em.remove(existingInvitation);
-        }
-        /// TODO esto por las dudas para que no explote agregue este chequeo pero no se si es necesario
-        if(s.getParticipations().contains(u)){
-            return false;
-        }
-
-
-        /// TODO esto esta mal seguro. no se xq usar el modelo java me esta tirando un dataIntegrity exception
-        /// Y no me deja hacer el insert.
-        Query query = em.createNativeQuery("INSERT INTO session_invitations (s_id, u_id) VALUES (?, ?)");
-        query.setParameter(1, sessionId);
-        query.setParameter(2, userId);
-        query.executeUpdate();
-
-//        // Luego creamos la nueva invitación
-//        SessionInvitation invitation = new SessionInvitation(s,u);
-//        em.persist(invitation);
-        return true;
     }
 
     @Override
@@ -184,43 +109,6 @@ public class RequestDaoJpa implements RequestsDao {
         }
     }
 
-    @Override
-    public boolean acceptInvitation(long sessionId, UUID userId) {
-        // Buscamos la invitación usando la clave compuesta
-        Session s = em.find(Session.class, sessionId);
-        User u = em.find(User.class, userId);
-        SessionInvitation invitation = em.find(SessionInvitation.class, new SessionInvitationId(s,u));
-
-        if (invitation != null) {
-            em.remove(invitation);
-            return true;
-        }
-
-        return false;
-    }
-
-    //TODO es igual al de arriba pero es cierto que representan cosas diferentes.
-    @Override
-    public boolean deleteInvitation(long sessionId, UUID userId) {
-        Session s = em.find(Session.class, sessionId);
-        User u = em.find(User.class, userId);
-        SessionInvitation invitation = em.find(SessionInvitation.class, new SessionInvitationId(s,u));
-
-        if (invitation != null) {
-            em.remove(invitation);
-            return true;
-        }
-
-        return false;
-    }
-
-    //Friends requests:
-
-    /// note, even if hibernate will automatically update the getSentFriendRequests and getReceivedFriendRequests
-    /// sets, it wont update for the current transaction, so it is safe to update it manually.
-    /// hibernate will update the database, and the sets will be updated next time the entity is fetched.
-    /// but it wont have them ready for the current transaction, unless we add them manually.
-    ///
 
     @Override
     public Friendship sendFriendRequest(UUID sender, UUID receiver) {
@@ -239,22 +127,7 @@ public class RequestDaoJpa implements RequestsDao {
         return Optional.ofNullable(em.find(Friendship.class, friendshipId));
     }
 
-    @Override
-    public Optional<Friendship> getFriendship(UUID userId, UUID friendId) {
-        return em.createQuery(
-                "SELECT fr FROM Friendship fr WHERE fr.user.id = :userId AND fr.friend.id = :friendId",
-                Friendship.class)
-                .setParameter("userId", userId)
-                .setParameter("friendId", friendId)
-                .getResultList()
-                .stream()
-                .findFirst();
-    }
 
-    @Override
-    public void cancelFriendRequest(UUID userId, UUID friendId) {
-        removeFriendRequestFromDatabase(userId, friendId);
-    }
 
     private boolean removeFriendRequestFromDatabase(User sender, User receiver) {
         Friendship request = em.find(Friendship.class, new FriendshipId(sender, receiver));
@@ -277,7 +150,7 @@ public class RequestDaoJpa implements RequestsDao {
         removeFriendRequestFromDatabase(senderId, receiverId);
     }
 
-    //TODO MODULARIZAR (?)
+
     @Override
     public void acceptFriendRequest(UUID receiverId, UUID senderId) {
         User receiver = em.find(User.class, receiverId);
@@ -302,29 +175,6 @@ public class RequestDaoJpa implements RequestsDao {
             em.persist(sender);
             em.persist(receiver);
         }
-
-//        removeFriendRequestFromDatabase(sender, receiver);
-//
-//        // Verificar si la relación ya existe antes de insertar
-//        if (!existsFriendship(userId, friendId)) {
-//            Query addFriendQuery1 = em.createNativeQuery(
-//                    "INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)"
-//            );
-//            addFriendQuery1.setParameter(1, userId);
-//            addFriendQuery1.setParameter(2, friendId);
-//            addFriendQuery1.executeUpdate();
-//        }
-//
-//        // Verificar si la relación inversa ya existe antes de insertar
-//        if (!existsFriendship(friendId, userId)) {
-//            Query addFriendQuery2 = em.createNativeQuery(
-//                    "INSERT INTO friendships (user_id, friend_id) VALUES (?, ?)"
-//            );
-//            addFriendQuery2.setParameter(1, friendId);
-//            addFriendQuery2.setParameter(2, userId);
-//            addFriendQuery2.executeUpdate();
-//        }
-
         em.flush();
     }
 
@@ -351,38 +201,7 @@ public class RequestDaoJpa implements RequestsDao {
 
     }
 
-    @Override
-    public List<Friendship> getFriendRequests(UUID receiverId, int page, int pageSize) {
-        int offset = (page - 1) * pageSize;
 
-        // Usamos JPQL para paginar directamente sobre la entidad
-        TypedQuery<Friendship> query = em.createQuery(
-                "SELECT fr FROM Friendship fr WHERE fr.friend.id = :receiverId",
-                Friendship.class
-        );
-        query.setParameter("receiverId", receiverId);
-        query.setFirstResult(offset);
-        query.setMaxResults(pageSize);
-
-        return query.getResultList();
-    }
-
-
-    @Override
-    public List<Friendship> getSentFriendRequests(UUID uId, int page, int pageSize) {
-        int offset = (page - 1) * pageSize;
-
-        // Usamos JPQL para paginar directamente sobre la entidad
-        TypedQuery<Friendship> query = em.createQuery(
-                "SELECT fr FROM Friendship fr WHERE fr.user.id = :senderId",
-                Friendship.class
-        );
-        query.setParameter("senderId", uId);
-        query.setFirstResult(offset);
-        query.setMaxResults(pageSize);
-
-        return query.getResultList();
-    }
 
 
     @Override
@@ -415,31 +234,7 @@ public class RequestDaoJpa implements RequestsDao {
         return ((Number) query.getSingleResult()).intValue() > 0;
     }
 
-    @Override
-    public List<User> getSessionInvitations(long sessionId, int page, int pageSize) {
-        int offset = (page - 1) * pageSize;
 
-        // Usamos JPQL para paginar directamente sobre la entidad
-        TypedQuery<SessionInvitation> query = em.createQuery(
-                "SELECT si FROM SessionInvitation si WHERE si.session.id = :sessionId",
-                SessionInvitation.class
-        );
-        query.setParameter("sessionId", sessionId);
-        query.setFirstResult(offset);
-        query.setMaxResults(pageSize);
-
-        return query.getResultList().stream()
-                .map(SessionInvitation::getUser)
-                .toList();
-    }
-
-    @Override
-    public Optional<User> getInvitationBySessionIdAndUserId(long sessionId, UUID userId) {
-        Session session = em.find(Session.class, sessionId);
-        User user = em.find(User.class, userId);
-        SessionInvitation s = em.find(SessionInvitation.class, new SessionInvitationId(session, user));
-        return Optional.ofNullable(s != null ? s.getUser() : null);
-    }
 
     @Override
     public PaginatedResult<Friendship> getFriendships(FriendshipStatus status,Long id, UUID sentBy, UUID sentTo, String sentByMail, String sentToMail, int page, int pageSize) {
@@ -464,9 +259,7 @@ public class RequestDaoJpa implements RequestsDao {
             return new PaginatedResult<>(Collections.emptyList(), 0, totalPages, pageSize, 1);
         }
 
-        // ---------------------------------------------------------
-        // Obtener los IDs paginados con los mismos filtros (en la página solicitada)
-        // ---------------------------------------------------------
+
         String idsSql = "select f.id from friendships f " +
                 queryParts.getJoins() + queryParts.getWhere() +
                 " LIMIT ? OFFSET ?";
@@ -492,14 +285,6 @@ public class RequestDaoJpa implements RequestsDao {
             friendshipQ.setParameter("ids", ids);
             friendships = friendshipQ.getResultList();
         }
-
-
         return new PaginatedResult<>(friendships,totalPages,pageSize,page,currentPage);
-
-
-
-
     }
-
-
 }

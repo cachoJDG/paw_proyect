@@ -113,7 +113,6 @@ public class RequestsServiceImpl implements RequestsService {
             throw new UserAlreadyInSessionException();
         }
 
-        //Todo: maybe a better way than bringing the whole participation to check existence
         Optional<Participation> maybeParticipation = findParticipation(sessionId, user.getuId());
 
         if (maybeParticipation.isPresent() && !maybeParticipation.get().getStatus().equals(ParticipationStatus.REJECTED)) {
@@ -146,8 +145,6 @@ public class RequestsServiceImpl implements RequestsService {
             LOGGER.warn("Session {} is full", session.getsId());
             throw new SessionFullException();
         }
-
-        // Datos comunes
         User sessionCreator = sessionService.getSessionCreator(session.getsId());
         String sessionCreatorEmail = sessionCreator.getMail();
         String groupName = session.getGroupName();
@@ -205,26 +202,7 @@ public class RequestsServiceImpl implements RequestsService {
         }
     }
 
-    @Override
-    @Transactional
-    public List<JoinSessionResult> getParticipantsWithStatus(long sessionId, String status) {
-        //Todo: chequear excepciones si no existe la session o el status no es valido
-        //Todo: Estoy usando esta clase JoinSessionResult porque me sirve pero por ahi habria que crear una clase nueva para esto.
-        List<User> participants = sessionService.getSesionParticipants(sessionId);
-        List<User> pendingUsers = getRequests(sessionId);
-        if (status != null && status.equalsIgnoreCase("pending")) {
-            return pendingUsers.stream()
-                    .map(JoinSessionResult::requestSent)
-                    .toList();
-        }
-        //Todo: chequear si no es mejor devolver vacío si el status no es válido o algo así, capaz es un poco raro devolver los aceptados ante casos no tolerados.
-        else{
-            return participants.stream()
-                    .filter(user -> !pendingUsers.contains(user))
-                    .map(JoinSessionResult::joined)
-                    .toList();
-        }
-    }
+
 
     private void sendAcceptedRequestEmail(long sessionId, UUID userId) {
         User creator = sessionService.getSessionCreator(sessionId);
@@ -275,27 +253,8 @@ public class RequestsServiceImpl implements RequestsService {
         }
     }
 
-    private Participation acceptJoin(long sessionId, UUID userId) {
-        Optional<Participation> participation = requestsDao.acceptSessionRequest(sessionId, userId);
-        sendAcceptedRequestEmail(sessionId, userId);
-        if(participation.isEmpty()) {
-            LOGGER.warn("Join request for session {} from user {} does not exist", sessionId, userId);
-            throw new SessionRequestNotExistsException("Session request does not exist");
-        }
-        //requestsDao.cleanUpRequest(sessionId, userId);
-        LOGGER.info("Join request for session {} from user {} marked as handled", sessionId, userId);
-        return participation.get();
-    }
 
-    public Participation rejectJoin(long sessionId, UUID userId) {
-        sendRejectedRequestEmail(sessionId, userId);
-        Optional<Participation> participation = requestsDao.rejectJoinRequest(sessionId, userId);
-        LOGGER.info("Join request for session {} from user {} marked as rejected", sessionId, userId);
-        if (participation.isEmpty()) {
-            throw new SessionRequestNotExistsException("Session request does not exist");
-        }
-        return participation.get();
-    }
+
 
     @Transactional
     public Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status, UUID loggedUser) {
@@ -340,11 +299,6 @@ public class RequestsServiceImpl implements RequestsService {
         return updated;
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<User> getRequests(long sessionId) {
-        return requestsDao.getRequests(sessionId);
-    }
 
     @Transactional
     @Override
@@ -365,7 +319,7 @@ public class RequestsServiceImpl implements RequestsService {
             throw new AlreadySentFriendRequestException(sender, receiverUser.getuId());
         }
 
-        //check if other side has a pending friend request, and create friendship instead of request
+
         if(requestsDao.existsFriendRequest(receiverUser.getuId(), sender)) {
             sendFriendRequestAcceptedEmail(sender, receiverUser.getuId());
            requestsDao.acceptFriendRequest(sender, receiverUser.getuId());
@@ -396,28 +350,11 @@ public class RequestsServiceImpl implements RequestsService {
         return requestsDao.getFriendships(status,id,sentBy,sentTo,sentByMail,sentToMail,page,pageSize);
     }
 
-    @Transactional
-    @Override
-    public boolean findRequest(long sessionId, UUID userId) {
-        return requestsDao.findRequest(sessionId, userId);
-    }
 
     @Transactional
     @Override
     public Optional<Participation> findParticipation(long sessionId, UUID userId) {
         return requestsDao.findParticipation(sessionId, userId);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Long> getUserPendingSessionsIDs(UUID uId) {
-        return requestsDao.getUserPendingSessionRequests(uId);
-    }
-
-    @Override
-    @Transactional
-    public List<Friendship> getSentFriendRequests(UUID uId, int page, int pageSize) {
-        return requestsDao.getSentFriendRequests(uId, page, pageSize);
     }
 
     @Transactional
@@ -434,58 +371,22 @@ public class RequestsServiceImpl implements RequestsService {
                 throw new FriendShipNotFromUser("Friendsip is not from user");
             }
 
-            //Check if friendship is accepted, find second friendship
+
             if(f1.getStatus() == FriendshipStatus.ACCEPTED) {
                 requestsDao.removeFriend(f1.getUser().getuId(), f1.getFriend().getuId());
             }
-            //else, this is a pending request that should get deleted
+
             else
             {
-                //if endpoint is hit by FRIENDID, send rejected friend request email to userId
+
                 if(f1.getFriend().getuId().equals(userOrFriendId))
                 {
                     sendFriendRequestRejectedEmail(f1.getUser().getuId(), f1.getFriend().getuId());
                 }
                 requestsDao.rejectFriendRequest(f1.getUser().getuId(), f1.getFriend().getuId());
-
             }
 
-
-
-
         return false;
-    }
-
-    @Transactional
-    @Override
-    public boolean cancelFriendship(UUID userId, UUID friendId) {
-        if(!existsFriendRequestOrFriendship(userId, friendId)) {
-            throw new FriendshipNotFoundException(userId, friendId);
-        }
-        requestsDao.removeFriend(friendId, userId);
-
-        return true;
-    }
-
-    @Override
-    @Transactional
-    public void cancelFriendRequest(UUID userId, UUID friendId) {
-        requestsDao.cancelFriendRequest(userId, friendId);
-        LOGGER.info("Friend request for user {} has been deleted", userId);
-    }
-
-    @Transactional
-    public void deleteReceivedFriendRequest(UUID userId, UUID friendId) {
-        requestsDao.rejectFriendRequest(userId, friendId);
-        LOGGER.info("Friend request from user {} has been deleted", userDao.findById(friendId));
-    }
-
-
-    @Override
-    @Transactional
-    public void rejectFriendRequest(UUID userId, UUID friendId) {
-        requestsDao.rejectFriendRequest(userId, friendId);
-        sendFriendRequestRejectedEmail(userId, friendId);
     }
 
     private void sendFriendRequestRejectedEmail(UUID userId, UUID friendId) {
@@ -505,12 +406,7 @@ public class RequestsServiceImpl implements RequestsService {
         }
     }
 
-    @Override
-    @Transactional
-    public void acceptFriendRequest(UUID userId, UUID friendId) {
-        requestsDao.acceptFriendRequest(userId, friendId);
-        sendFriendRequestAcceptedEmail(userId, friendId);
-    }
+
 
     @Override
     public boolean acceptFriendRequest(UUID friendId, long requestId) {
@@ -546,10 +442,5 @@ public class RequestsServiceImpl implements RequestsService {
         }
     }
 
-    @Override
-    @Transactional
-    public void removeFriend(UUID userId, UUID friendId) {
-        requestsDao.removeFriend(userId, friendId);
-    }
 
 }

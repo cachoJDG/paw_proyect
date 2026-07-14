@@ -24,7 +24,7 @@ public class VerifyRequestModel {
     @Column(name = "expires_at", nullable = false)
     private LocalDateTime expirationDate;
 
-    /// TODO sacar, es solo para que compile
+
     @Transient
     private String expirationDateOld;
 
@@ -40,7 +40,7 @@ public class VerifyRequestModel {
         this.expirationDate = expirationDate;
     }
 
-    // Esto se deberia correr antes de guardarlo en la database
+
     @PrePersist
     public void generateUuid() {
         if (requestId == null) {
@@ -49,7 +49,7 @@ public class VerifyRequestModel {
     }
 
     public VerifyRequestModel(){
-        // Just for Hibernate, we love you!
+
     }
 
     public UUID getRequestId() {
@@ -96,9 +96,4 @@ public class VerifyRequestModel {
     }
 
 
-//    public boolean isExpired() {
-//        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS");
-//        LocalDateTime expirationDateOld = LocalDateTime.parse(getExpirationDate(), formatter);
-//        return LocalDateTime.now().isAfter(expirationDate);
-//    }
 }

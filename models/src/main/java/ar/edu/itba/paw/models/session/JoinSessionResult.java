@@ -1,4 +1,4 @@
-// models/src/main/java/ar/edu/itba/paw/models/session/JoinSessionResult.java
+
 package ar.edu.itba.paw.models.session;
 
 import ar.edu.itba.paw.models.User;

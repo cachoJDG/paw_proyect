@@ -134,18 +134,18 @@ function TeamAssignmentPanel({ eventId, eventDetailItem, canManageTeams = true, 
         </div>
       ) : null}
 
-      <div className="detail-grid detail-grid--teams">
+      <div className="event-teams-grid detail-grid--teams">
         {/* Team 1 Column */}
-        <div className="panel panel--padded" style={{ background: "rgba(37, 99, 235, 0.04)", borderColor: "rgba(37, 99, 235, 0.2)" }}>
+        <div className="panel panel--padded team-assignment-card team-assignment-card--team1">
           <h4 className="section-title" style={{ color: "#2563eb", marginBottom: "0.8rem" }}>
             🟦 {t("teamsAssignment.team1")} ({team1Players.length})
           </h4>
           {team1Players.length === 0 ? (
             <p className="helper-text">{t("teamsAssignment.empty")}</p>
           ) : (
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.5rem" }}>
+            <ul className="team-assignment-list">
               {team1Players.map((player) => (
-                <li key={player.userId} className="toolbar toolbar--between" style={{ padding: "0.5rem 0.75rem", background: "#ffffff", borderRadius: "10px", border: "1px solid rgba(0,0,0,0.06)" }}>
+                <li key={player.userId} className="toolbar toolbar--between team-assignment-player">
                   <span style={{ fontWeight: 600 }}>{player.name}</span>
                   {canManageTeams ? (
                     <button
@@ -164,16 +164,16 @@ function TeamAssignmentPanel({ eventId, eventDetailItem, canManageTeams = true, 
         </div>
 
         {/* Team 2 Column */}
-        <div className="panel panel--padded" style={{ background: "rgba(220, 38, 38, 0.04)", borderColor: "rgba(220, 38, 38, 0.2)" }}>
+        <div className="panel panel--padded team-assignment-card team-assignment-card--team2">
           <h4 className="section-title" style={{ color: "#dc2626", marginBottom: "0.8rem" }}>
             🟥 {t("teamsAssignment.team2")} ({team2Players.length})
           </h4>
           {team2Players.length === 0 ? (
             <p className="helper-text">{t("teamsAssignment.empty")}</p>
           ) : (
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.5rem" }}>
+            <ul className="team-assignment-list">
               {team2Players.map((player) => (
-                <li key={player.userId} className="toolbar toolbar--between" style={{ padding: "0.5rem 0.75rem", background: "#ffffff", borderRadius: "10px", border: "1px solid rgba(0,0,0,0.06)" }}>
+                <li key={player.userId} className="toolbar toolbar--between team-assignment-player">
                   <span style={{ fontWeight: 600 }}>{player.name}</span>
                   {canManageTeams ? (
                     <button

@@ -52,7 +52,6 @@ public class SessionFilterForm {
     @DefaultValue("false")
     private boolean isPrivate;
 
-    // Paginación única y estándar
     @QueryParam("page")
     @DefaultValue("1")
     @Min(value = 1, message = "{filterForm.page.invalid}")

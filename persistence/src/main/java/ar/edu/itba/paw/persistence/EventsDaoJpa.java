@@ -24,8 +24,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 
-/// TODO en muchos casos yo hago em.find y estoy felizmente esperando que encuentre algo.
-/// no se si deberia chequear en todos por null y returnear null o tirar excepcion para service
+
 @Repository
 public class EventsDaoJpa implements EventsDao {
 
@@ -67,7 +66,7 @@ public class EventsDaoJpa implements EventsDao {
 
     @Override
     public List<Events> getUpcomingEventsByUserId(UUID userId, int page, int pageSize) {
-        // 1) Native query para traer sólo los ev_id de los eventos pendientes del usuario
+
         String idSql =
                 "SELECT es.ev_id " +
                         "FROM event_sport es " +
@@ -89,12 +88,12 @@ public class EventsDaoJpa implements EventsDao {
             return Collections.emptyList();
         }
 
-        // Convierte a lista de enteros (o Long si tu PK es Long)
+
         List<Long> evIds = rawIds.stream()
                 .map(Number::longValue)
                 .collect(Collectors.toList());
 
-        // 2) JPQL para cargar los Events completos y mantener el mismo orden
+
         TypedQuery<Events> q = em.createQuery(
                 "SELECT e FROM Events e " +
                         "WHERE e.evId IN :ids " +
@@ -137,7 +136,7 @@ public class EventsDaoJpa implements EventsDao {
                 .map(Number::longValue)
                 .collect(Collectors.toList());
 
-        // 2) JPQL para cargar las entidades completas en orden descendente
+
         TypedQuery<Events> q = em.createQuery(
                 "SELECT e FROM Events e " +
                         "WHERE e.evId IN :ids " +
@@ -150,7 +149,7 @@ public class EventsDaoJpa implements EventsDao {
 
     @Override
     public List<Events> getUploadedEventsByUserId(UUID userId, int page, int pageSize) {
-        // 1) Native query para traer sólo los ev_id de los eventos ya subidos
+
         String idSql =
                 "SELECT es.ev_id " +
                         "FROM event_sport es " +
@@ -176,7 +175,7 @@ public class EventsDaoJpa implements EventsDao {
                 .map(Number::longValue)
                 .collect(Collectors.toList());
 
-        // 2) JPQL para cargar las entidades completas en orden descendente
+
         TypedQuery<Events> q = em.createQuery(
                 "SELECT e FROM Events e " +
                         "WHERE e.evId IN :ids " +
@@ -474,7 +473,6 @@ public class EventsDaoJpa implements EventsDao {
                 .filter(stat -> stat.getTeam() == 2)
                 .findFirst()
                 .orElse(null);
-        /// No deberia tirar null pointer xq el evento tendria que tener 2 equipos con 1 player cada uno minimo
         if(team1Stat == null || team2Stat == null) {
             return Optional.empty();
         }
@@ -534,7 +532,7 @@ public class EventsDaoJpa implements EventsDao {
                 .map(row -> ((Number) row[0]).longValue())
                 .collect(Collectors.toList());
 
-        // Esto evita el problema N+1
+
         List<Events> events = Collections.emptyList();
         if (!ids.isEmpty()) {
             TypedQuery<Events> eventsQ = em.createQuery(

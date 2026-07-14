@@ -5,6 +5,7 @@ import apiClient from "./apiClient";
 import {
   getStoredAccessToken,
   getStoredRefreshToken,
+  isJwtExpired,
   saveJwtTokensFromHeaders,
 } from "./authStorage";
 
@@ -27,13 +28,17 @@ export async function sendAuthorizedRequest({ authorization, ...config }) {
 
 export async function sendAuthenticatedRequest(config) {
   const accessToken = getStoredAccessToken();
+  const refreshToken = getStoredRefreshToken();
+  const requestToken = accessToken && isJwtExpired(accessToken) && refreshToken
+    ? refreshToken
+    : accessToken;
 
   const response = await apiClient.request({
     ...config,
     headers: {
       ...config.headers,
-      ...(accessToken && !config.headers?.[API_HEADERS.authorization]
-        ? { [API_HEADERS.authorization]: `${AUTH_SCHEMES.bearer} ${accessToken}` }
+      ...(requestToken && !config.headers?.[API_HEADERS.authorization]
+        ? { [API_HEADERS.authorization]: `${AUTH_SCHEMES.bearer} ${requestToken}` }
         : {}),
     },
   });
@@ -43,8 +48,6 @@ export async function sendAuthenticatedRequest(config) {
   if (syncedResponse.status !== 401) {
     return syncedResponse;
   }
-
-  const refreshToken = getStoredRefreshToken();
 
   if (!refreshToken) {
     return syncedResponse;

@@ -68,7 +68,6 @@ public class AccessHelper {
 
 
         if(sentBy == null && sentTo == null && sentByMail == null && sentToMail == null) {
-            //tira bad request en el recurso
             return true;
         }
         return userId.equals(sentBy) || userId.equals(sentTo) || userMail.equals(sentByMail) || userMail.equals(sentToMail);
@@ -78,9 +77,6 @@ public class AccessHelper {
 
     public boolean canAccessSession(long sessionId) {
         Optional<Session> s = sessionService.findByIdOptional(sessionId);
-
-        /// SI la session no existe, te dejo pasar y va a tirar un 404 o el service te va a tirar una excepcion controlada
-        /// pero no creo que sea responsabilidad de spring security manejar eso
         if(s.isEmpty() || !s.get().getIsPrivate()){
             return true;
         }
@@ -89,7 +85,7 @@ public class AccessHelper {
         return user.filter(pawAuthUser -> sessionService.isUserJoinedInSession(pawAuthUser.getU_id(), sessionId)).isPresent();
     }
 
-    //returns true if user has joined the corresponding session and can join the event
+
     public boolean canJoinEvent(long eventId) {
         Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
         if(user.isEmpty()){
@@ -100,7 +96,6 @@ public class AccessHelper {
             return false;
         }
         return sessionService.isUserJoinedInSession(user.get().getU_id(), s.getsId());
-       // return s.filter(session -> user.filter(pawAuthUser -> sessionService.isUserJoinedInSession(pawAuthUser.getU_id(), session.getsId())).isPresent()).isPresent();
     }
 
     public boolean canAccessEvent(long eventId) {
@@ -112,14 +107,6 @@ public class AccessHelper {
     public boolean isProfileOwner(UUID profileId) {
         Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
         return user.filter(pawAuthUser -> pawAuthUser.getU_id().equals(profileId)).isPresent();
-    }
-    public boolean isInSession(long sessionId) {
-        Optional<Session> s = sessionService.findByIdOptional(sessionId);
-        if(s.isEmpty()){
-            return false;
-        }
-        Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
-        return user.filter(pawAuthUser -> sessionService.isUserJoinedInSession(pawAuthUser.getU_id(), sessionId)).isPresent();
     }
 
 }

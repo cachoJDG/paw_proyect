@@ -134,11 +134,7 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.isUserJoinedInSession(userId, sessionId);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<Long> getUserSessionsIDs(UUID userId) {
-        return sessionDao.getUserSessionsIDs(userId);
-    }
+
 
     @Override
     @Transactional(readOnly = true)
@@ -149,7 +145,6 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional
     public List<Participation> getSessionParticipations(long sessionId, String status) {
-        //Todo: Any better way to say session does not exist without looking for it?
         Session session = findSessionById(sessionId);
         List<String> possibleStatuses = Arrays.stream(ParticipationStatus.values()).map(Enum::name).toList();
         if(status == null){
@@ -164,7 +159,6 @@ public class SessionServiceImpl implements SessionService {
     @Override
     @Transactional
     public Participation getSessionParticipation(long sessionId, UUID userId){
-        //Todo: Any better way to say session does not exist without looking for it?
         Session session = findSessionById(sessionId);
         Optional<Participation> participation = sessionDao.getSessionParticipation(sessionId, userId);
         if (participation.isEmpty()) {
@@ -179,7 +173,7 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.countParticipants(sessionId);
     }
 
-    //Todo: Antes tiraba userNotFoundException pero con mensaje Session not found. Ver si queda mejor así
+
     @Override
     @Transactional(readOnly = true)
     public User getSessionCreator(long sessionId) {
@@ -207,37 +201,8 @@ public class SessionServiceImpl implements SessionService {
         return i;
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<SessionStats> getSessionStats(long sessionId) {
-        Sports s = sessionDao.findSessionById(sessionId)
-                .orElseThrow(SessionNotFoundException::new)
-                .getSport();
-        return sessionDao.getSessionStats(sessionId, s);
-    }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId) {
-        Sports sport = sessionDao.findSessionById(sessionId)
-                .orElseThrow(SessionNotFoundException::new)
-                .getSport();
-        return sessionDao.getSessionStatsWithUser(sessionId, sport);
-    }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<Session> getFilteredSessions(String location, String groupName, String startDate, String endDate,
-                                             UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport, int page,
-                                             int pageSize) {
-
-        if (loggedUserId == null) {
-            joinedGroup = false;
-            myGroup = false;
-        }
-        return sessionDao.getFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup,
-                myGroup, isPrivate, withFriends, sport, page, pageSize);
-    }
 
     public PaginatedResult<Session> getFilteredSessionsWithPage(Location location, String groupName, String startDate, String endDate,
                                                                 UUID loggedUserId, UUID joinedBy, UUID ownedBy, UUID withRequestsFrom,UUID withInvitationsTo ,boolean isPrivate, UUID friendsOf, Sports sport, int page,
@@ -263,44 +228,6 @@ public class SessionServiceImpl implements SessionService {
                 ownedBy, withRequestsFrom, withInvitationsTo ,isPrivate, friendsOf, sport, page, pageSize);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Map<Session, List<User>> getFilteredSessionsWithFriends(String location, String groupName, String startDate, String endDate,
-                                                                   UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport, int page,
-                                                                   int pageSize) {
-        List<Session> filteredSessions = getFilteredSessions(location, groupName, startDate, endDate, loggedUserId,
-                joinedGroup, myGroup, isPrivate, withFriends, sport, page, pageSize);
-
-        Map<Session, List<User>> sessionsWithFriends = new HashMap<>();
-        for (Session session : filteredSessions) {
-            List<User> friendsInSession = getFriendsInSession(loggedUserId, session.getsId());
-            sessionsWithFriends.put(session, friendsInSession);
-        }
-        return sessionsWithFriends;
-    }
-
-    @Transactional(readOnly = true)
-    @Override
-    public Map<Session, List<User>> getJoinedSessionsByAUserWithCurrentUserFriends(String location, String groupName, String startDate, String endDate, UUID aUserId,
-                                                                                   UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, boolean withFriends, Sports sport, int page,
-                                                                                   int pageSize) {
-        List<Session> filteredSessions = getFilteredSessions(location, groupName, startDate, endDate, aUserId,
-                joinedGroup, myGroup, isPrivate, withFriends, sport, page, pageSize);
-        Map<Session, List<User>> sessionsWithFriends = new HashMap<>();
-        for (Session session : filteredSessions) {
-            List<User> friendsInSession = getFriendsInSession(loggedUserId, session.getsId());
-            sessionsWithFriends.put(session, friendsInSession);
-        }
-        return sessionsWithFriends;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public long countFilteredSessions(String location, String groupName, String startDate, String endDate,
-                                      UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate, Sports sport, boolean withFriends) {
-        return sessionDao.countFilteredSessions(location, groupName, startDate, endDate, loggedUserId, joinedGroup,
-                sport, myGroup, isPrivate, withFriends);
-    }
 
     @Override
     @Transactional
@@ -333,13 +260,7 @@ public class SessionServiceImpl implements SessionService {
         }
     }
 
-    @Override
-    @Transactional
-    public void deleteUserFromSession(UUID userId, long sessionId) {
-        LOGGER.info("USER {} BEING DELETED FROM SESSION WITH ID {}", userId, sessionId);
-        sendMailToKickedMember(userId, sessionId);
-        sessionDao.deleteUserFromSession(userId, sessionId);
-    }
+
 
     @Override
     @Transactional
@@ -390,33 +311,4 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.updateSession(sessionId, description, location, maxPlayers, groupName, imageId);
     }
 
-    @Override
-    @Transactional
-    public void exitSession(UUID uuid, long sessionId) {
-        sessionDao.deleteUserFromSession(uuid, sessionId);
-        LOGGER.info("USER {} EXITED SESSION WITH ID {}", uuid, sessionId);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Integer getNumberOfMatchesPlayedLastMonth(long sessionId) {
-        Session s = sessionDao.findSessionById(sessionId)
-                .orElseThrow(SessionNotFoundException::new);
-        return (int) s.getEvents().stream()
-                .filter(event -> event.getScheduledAt().isAfter(LocalDateTime.now().minusMonths(1)))
-                .count();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<User> getUserFriendsNotInSessionNorInvited(UUID userId, long sessionId, int page, int pageSize) {
-        return sessionDao.getUserFriendsNotInSessionNorInvited(userId, sessionId, page, 3);
-    }
-
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<User> getFriendsInSession(UUID userId, long sessionId) {
-        return userDao.getFriendsInSession(userId, sessionId, 1, 5);
-    }
 }

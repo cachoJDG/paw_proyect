@@ -16,9 +16,9 @@ import java.util.function.Function;
 
 public class ParticipantDto {
 
-    // --- Datos del Recurso ---
+
     private UUID userId;
-    // Si quisiera devolver esto también debería cambiar lo que devuelve el joinSession?
+
     private String email;
 
     private ParticipationStatus joinType;
@@ -27,7 +27,7 @@ public class ParticipantDto {
 
     private Map<String, URI> links = new HashMap<>();
 
-    // Constructor vacío necesario para la serialización JSON (Jackson/Jersey)
+
     public ParticipantDto() {
     }
 
@@ -43,8 +43,7 @@ public class ParticipantDto {
         dto.email = participant.getUser().getMail();
         dto.isGuest = participant.getUser().isGuest();
 
-        //Todo: esto es para tener un /session/{sessionId}/participants/{userId} como para el DELETE, ¿Está bien?
-        //Es como "esta participacion"
+
         dto.links.put("user", UserUriUtils.getUserUri(uriInfo, participant.getUser().getuId()));
         dto.links.put("session", SessionUriUtils.getSessionUri(uriInfo, sessionId));
         dto.links.put("self", SessionUriUtils.getParticipantUri(uriInfo, sessionId, participant.getUser().getuId()));

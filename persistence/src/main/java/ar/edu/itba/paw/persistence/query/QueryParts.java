@@ -4,7 +4,7 @@ import javax.persistence.Query;
 import java.util.List;
 
 
-//TODO check abstract class?
+
 public interface QueryParts {
 
     String getJoins();

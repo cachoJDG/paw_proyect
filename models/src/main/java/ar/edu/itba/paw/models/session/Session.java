@@ -21,7 +21,6 @@ public class Session implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Id
-//    @GeneratedValue(strategy = GenerationType.IDENTITY) porque no le pongo esto y listo
     @SequenceGenerator(name = "session_seq_gen", sequenceName = "sport_session_s_id_seq", allocationSize = 1)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "session_seq_gen")
     @Column(name = "s_id")
@@ -44,7 +43,7 @@ public class Session implements Serializable {
     @Column(name = "date_created", nullable = false, updatable = false)
     private LocalDate dateCreated;
 
-   @Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.STRING)
     @Column(name="location", length=100)
     private Location location;
 
@@ -59,18 +58,11 @@ public class Session implements Serializable {
     private Image image;
 
 
-//    // TODO preguntar si es correcto hacer esto
-//    @ManyToMany
-//    @JoinTable(
-//            name = "users_per_session",
-//            joinColumns = @JoinColumn(name = "s_id"),
-//            inverseJoinColumns = @JoinColumn(name = "u_id")
-//    )
-//    private Set<User> participants = new HashSet<>();
+
     @OneToMany(mappedBy = "session", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Participation> participations = new HashSet<>();
 
-    //TODO Revisar si esto está bien. La idea es evitar hacer un participants.size().
+
     @Formula("(SELECT count(*) FROM users_per_session p WHERE p.s_id = s_id AND p.status = 'ACCEPTED')")
     private int currentsParticipants;
 
@@ -78,19 +70,11 @@ public class Session implements Serializable {
     @JoinColumn(name = "s_id", nullable = false)
     private Set<SessionInvitation> invitations = new HashSet<>();
 
-    /// MUY IMPORTANTE. este oneToMany tiene que ser si o si pegarle a la clase concreta, no se
-    /// puede hacer uno solo para la abstracta que agarre a las 2 concretas.
-    /// Y MUY IMPORTANTE el mappedBy TIENE QUE SER EL NOMBRE DE LA VARIABLE JAVA DE LA CLASE HIJA
-    /// NO DE LA BASE DE DATOS.
 
     @OneToMany(orphanRemoval = true, mappedBy = "session", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private Set<Events> events;
 
 
-    /// OrpahnRemoval = true hace que hibernate
-    /// marque a la tabla hija (session_football_stats o session_tennis_stats)
-    /// y que las intente borrar si su padre (session) deja de existir. esto explota xq son vistas y si intento
-    /// escribirles explota
     @OneToMany(orphanRemoval = false,mappedBy = "session", fetch = FetchType.LAZY,cascade = CascadeType.DETACH)
     private Set<SessionFootballStats> sessionFootballStats;
 
@@ -168,6 +152,7 @@ public class Session implements Serializable {
         isPrivate = aPrivate;
     }
 
+
     public void setParticipations(Set<Participation> participations) {
         this.participations = participations;
     }
@@ -216,13 +201,6 @@ public class Session implements Serializable {
         return isPrivate;
     }
 
-    /// TODO PREGUNTAR MAS GRANDE QUE UNA CASA
-    public int getNumberOfMatchesPlayedLastMonth()
-    {
-        return (int) getEvents().stream()
-                .filter(event -> event.getScheduledAt().isAfter(LocalDateTime.now().minusMonths(1)) && event.getScheduledAt().isBefore(LocalDateTime.now()))
-                .count();
-    }
 
     @Override
     public boolean equals(Object o) {

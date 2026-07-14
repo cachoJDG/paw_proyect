@@ -35,11 +35,8 @@ public class Friendship implements Serializable {
     private FriendshipStatus status;
 
     public Friendship() {
-        // Just for Hibernate, we love you!
-    }
 
-    //VERY IMPORTANT do not confuse user and friend.
-    //user SENDS the request and friend RECEIVES the request
+    }
     public Friendship(User user, User friend, FriendshipStatus status) {
         this.user = user;
         this.friend = friend;

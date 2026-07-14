@@ -32,7 +32,7 @@ public class EventQueryParts implements QueryParts {
         StringBuilder where = new StringBuilder(" WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
 
-        //select * from event_sport es
+
         if(joinedBy != null){
             joins.append(" left join event_futbol_stats efs on es.ev_id = efs.ev_id left join event_tennis_stats ets on es.ev_id = ets.ev_id ");
             where.append(" AND (efs.u_id = ? or ets.u_id = ?) ");

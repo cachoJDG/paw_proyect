@@ -1,5 +1,5 @@
 // Page for editing an existing session.
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LOCATIONS } from "../constants/domain";
 import { useUploadImageMutation } from "../hooks/useUploadImageMutation";
@@ -40,6 +40,7 @@ function validate(values) {
 
 function UpdateSessionForm({ initialValues, onSubmit, onCancel, isSubmitting, submitError, onChangeWhileError }) {
   const { t } = useTranslation();
+  const fileInputId = useId();
   const [values, setValues] = useState({
     groupName: initialValues.groupName ?? "",
     description: initialValues.description ?? "",
@@ -155,28 +156,38 @@ function UpdateSessionForm({ initialValues, onSubmit, onCancel, isSubmitting, su
         </label>
 
         <div className="field create-session-form__field--wide">
-          <span className="field__label">{t("sessionUpdate.coverImage.label", { defaultValue: "Imagen de portada" })}</span>
-          <div style={{ display: "flex", gap: "1rem", alignItems: "center", flexWrap: "wrap", marginTop: "0.5rem" }}>
+          <span className="field__label">{t("sessionUpdate.coverImage.label")}</span>
+          <div className="user-update-avatar-row session-update-cover-row">
             {values.imageId ? (
-              <div style={{ position: "relative", width: "120px", height: "68px", borderRadius: "12px", overflow: "hidden", border: "2px solid var(--color-border)" }}>
+              <div className="session-update-cover-preview">
                 <RawImage
                   imageId={Number(values.imageId)}
-                  alt="Session cover preview"
+                  alt={t("sessionUpdate.coverImage.previewAlt")}
                   style={{ width: "100%", height: "100%", objectFit: "cover" }}
                 />
               </div>
             ) : (
-              <div style={{ width: "120px", height: "68px", borderRadius: "12px", background: "var(--color-surface-accent)", display: "grid", placeItems: "center", border: "2px dashed var(--color-border)", color: "var(--color-text-muted)", fontSize: "0.8rem" }}>
-                {t("sessionUpdate.coverImage.noImage", { defaultValue: "Sin imagen" })}
+              <div className="session-update-cover-empty">
+                {t("sessionUpdate.coverImage.noImage")}
               </div>
             )}
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+            <div className="user-update-avatar-controls">
               <input
+                id={fileInputId}
+                className="user-update-avatar-file-input"
                 type="file"
                 accept="image/png, image/jpeg, image/jpg"
                 onChange={handleFileChange}
                 disabled={uploadImageMutation.isPending}
               />
+              <div className="user-update-avatar-file-picker">
+                <label className="button-secondary user-update-avatar-file-button" htmlFor={fileInputId}>
+                  {t("sessionUpdate.coverImage.chooseFile")}
+                </label>
+                <span className="user-update-avatar-file-name">
+                  {selectedFile?.name ?? t("sessionUpdate.coverImage.noFileSelected")}
+                </span>
+              </div>
               {selectedFile && (
                 <button
                   type="button"
@@ -185,7 +196,7 @@ function UpdateSessionForm({ initialValues, onSubmit, onCancel, isSubmitting, su
                   onClick={handleUploadImage}
                   disabled={uploadImageMutation.isPending}
                 >
-                  {uploadImageMutation.isPending ? t("sessionUpdate.coverImage.uploading", { defaultValue: "Subiendo..." }) : t("sessionUpdate.coverImage.uploadAction", { defaultValue: "Subir imagen" })}
+                  {uploadImageMutation.isPending ? t("sessionUpdate.coverImage.uploading") : t("sessionUpdate.coverImage.uploadAction")}
                 </button>
               )}
             </div>

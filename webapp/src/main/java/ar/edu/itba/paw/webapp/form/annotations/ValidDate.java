@@ -16,6 +16,6 @@ public @interface ValidDate {
 
     Class<? extends Payload>[] payload() default {};
 
-    // Hay que usar uuuu en vez de yyyy para que el año se valide correctamente
+
     String pattern() default "uuuu-MM-dd";
 }

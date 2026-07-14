@@ -6,9 +6,7 @@ import javax.persistence.*;
 import java.io.Serializable;
 import java.util.Objects;
 
-/// TODO PODEMOS USAR ENTYTY E INHERITANCE COMO EVNET STAT
 @MappedSuperclass //Se
-/// DESDE CUANDO ES SERIALIZABLE???
 public abstract class ProfileStats  implements Serializable {
 
 

@@ -21,14 +21,15 @@ public class CustomLoginSuccessHandler extends SavedRequestAwareAuthenticationSu
     private final UserService userService;
 
 
-   // private final SessionLocaleResolver localeResolver;
+
 
     @Autowired
-    public CustomLoginSuccessHandler(final UserService userService /*final SessionLocaleResolver localeResolver*/) {
+    public CustomLoginSuccessHandler(final UserService userService ) {
         this.userService = userService;
-      //  this.localeResolver = localeResolver;
+
     }
 
+    //TODO JUAMBA esto ver cuando se usa o si lo borramos
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request,
                                         HttpServletResponse response,
@@ -38,11 +39,7 @@ public class CustomLoginSuccessHandler extends SavedRequestAwareAuthenticationSu
         User user = userService.findByUsernameOptional(username)
                 .orElseThrow(() -> new ServletException("User not found"));
 
-        if (user.getuLanguage() != null) {
-            Locale userLocale = Locale.forLanguageTag(user.getuLanguage());
-            // Set in session
-          //  localeResolver.setLocale(request, response, userLocale);
-        }
+
 
         super.onAuthenticationSuccess(request, response, authentication);
     }

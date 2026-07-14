@@ -90,9 +90,66 @@
   gap: 1rem;
 }
 
+.user-detail-stats-grid {
+  grid-template-columns: 1fr;
+}
+
 .detail-section-card {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 248, 253, 0.98) 100%);
+}
+
+.session-detail-creator-stat {
+  grid-column: 1 / -1;
+}
+
+.session-detail-creator-stat .stat__value {
+  display: block;
+  width: 100%;
+}
+
+.session-detail-creator-stat .back-link {
+  width: 100%;
+  box-sizing: border-box;
+  justify-content: center;
+}
+
+.session-create-card {
+  display: grid;
+  align-content: space-between;
+  gap: 1.25rem;
+  min-height: 100%;
+}
+
+.session-create-card__actions {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.session-create-card__actions .button-link,
+.session-create-card__actions .button-primary {
+  width: 100%;
+  justify-content: center;
+  min-height: 48px;
+}
+
+.session-manage-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 360px);
+  align-items: center;
+  gap: 1rem;
+}
+
+.session-manage-card__actions {
+  width: 100%;
+  justify-items: end;
+}
+
+.session-manage-card__actions > .button-primary,
+.session-manage-card__actions > .button-secondary {
+  width: min(100%, 260px);
+  justify-content: center;
 }
 
 .user-profile-hero {
@@ -252,7 +309,26 @@ img.user-profile-avatar {
 .list-page-hero__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.75rem;
+  width: 100%;
+}
+
+.events-hero-create-button {
+  margin-left: auto;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  border-color: #7dd3fc;
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  color: #f0f9ff;
+  box-shadow: 0 10px 22px rgba(2, 132, 199, 0.34);
+}
+
+.events-hero-create-button:hover:not(:disabled) {
+  border-color: #bae6fd;
+  background: linear-gradient(135deg, #7dd3fc 0%, #0369a1 100%);
+  color: #f0f9ff;
+  box-shadow: 0 12px 26px rgba(2, 132, 199, 0.4);
 }
 
 .list-page-highlights {

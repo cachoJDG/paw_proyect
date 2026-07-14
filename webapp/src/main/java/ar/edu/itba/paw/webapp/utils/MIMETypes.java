@@ -1,6 +1,12 @@
 package ar.edu.itba.paw.webapp.utils;
 
 public class MIMETypes {
+
+    private MIMETypes() {
+        throw new AssertionError();
+    }
+
+
     public static final String USER_TYPE = "application/vnd.sportrack.user.v1+json";
     public static final String USER_DETAILS_TYPE = "application/vnd.sportrack.userdetails.v1+json";
     public static final String USER_REGISTER_TYPE = "application/vnd.sportrack.userregister.v1+json";

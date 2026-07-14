@@ -38,6 +38,13 @@ function renderSessionDetailPage() {
 }
 
 describe("SessionDetailPage", () => {
+  it("shows the creator email and keeps only the event action panel link", async () => {
+    renderSessionDetailPage();
+
+    expect(await screen.findByRole("link", { name: TEST_USER_EMAIL })).toHaveAttribute("href", `/users/${TEST_USER_ID}`);
+    expect(screen.getAllByRole("link", { name: "Browse group events" })).toHaveLength(1);
+  });
+
   it("lets a non-owner join a public session and shows joined feedback", async () => {
     let acceptedParticipants = [];
 

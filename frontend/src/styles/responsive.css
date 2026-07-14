@@ -53,6 +53,10 @@
     grid-template-columns: 1fr;
   }
 
+  .session-manage-card {
+    grid-template-columns: 1fr;
+  }
+
   .user-profile-hero__identity {
     align-items: flex-start;
   }

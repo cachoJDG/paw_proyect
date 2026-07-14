@@ -10,19 +10,12 @@ import java.util.UUID;
 
 
 
-/// TODO PREGUNTAR no tengo idea si esto esta bien por el tema de las vistas SQL
-/// SUPUESTAMENTE las usas felizmente como si fuera una tabla, pero no se como hacer
-/// con la estrategia, si va o no va.
+
 @MappedSuperclass
 @IdClass(SessionStatsId.class)
 public abstract class SessionStats {
 
 
-
-
-
-    /// Insertable y updatable en false porque no se puede modificar
-    /// es para que no tenga conflictos con los de arriba que tocan los mismos campos
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "u_id", insertable = false, updatable = false, foreignKey = @ForeignKey(name = "none"))
     @Id

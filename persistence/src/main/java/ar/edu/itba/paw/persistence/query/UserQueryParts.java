@@ -22,17 +22,17 @@ public class UserQueryParts implements QueryParts {
         StringBuilder where = new StringBuilder(" WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
 
-        //build joins based on which fields are set
+
         if(joinedInSessionId != null) {
             joins.append(" join users_per_session on user_accounts.u_id = users_per_session.u_id ");
             where.append(" and users_per_session.s_id = ? and users_per_session.status = 'ACCEPTED' ");
             params.add(joinedInSessionId);
         }
-        // if any friends field is set make the join
+
         if(friendsWithUserId != null || friendRequestSentByUserId != null || friendRequestReceivedByUserId != null) {
             joins.append(" join friendships on user_accounts.u_id = friendships.user_id ");
         }
-        // handle friend request or friendship
+
         if(friendsWithUserId != null) {
             where.append(" and friendships.friend_id = ? and friendships.status = 'ACCEPTED'");
             params.add(friendsWithUserId);

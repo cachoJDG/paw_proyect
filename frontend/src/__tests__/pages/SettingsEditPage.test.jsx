@@ -13,7 +13,7 @@ beforeEach(async () => {
 });
 
 describe("SettingsEditPage", () => {
-  it("loads the current user, updates the profile, switches language and navigates back", async () => {
+  it("loads the current user, enables editing, updates the profile and returns to read-only mode", async () => {
     const user = userEvent.setup();
 
     renderWithProviders(
@@ -26,14 +26,21 @@ describe("SettingsEditPage", () => {
       },
     );
 
-    expect(await screen.findByDisplayValue("Ada")).toBeInTheDocument();
+    const firstNameInput = await screen.findByDisplayValue("Ada");
+    expect(firstNameInput).toHaveAttribute("readonly");
 
-    await user.clear(screen.getByLabelText("First name"));
-    await user.type(screen.getByLabelText("First name"), "Alicia");
+    await user.click(screen.getByRole("button", { name: /edit/i }));
+    expect(firstNameInput).not.toHaveAttribute("readonly");
+    expect(screen.getByText("Choose file")).toBeInTheDocument();
+    expect(screen.getByText("No file selected")).toBeInTheDocument();
+
+    await user.clear(firstNameInput);
+    await user.type(firstNameInput, "Alicia");
     await user.selectOptions(screen.getByLabelText("Language"), "es");
     await user.click(screen.getByRole("button", { name: "Save changes" }));
 
-    expect(await screen.findByText("Back target page")).toBeInTheDocument();
     await waitFor(() => expect(i18n.resolvedLanguage).toBe("es"));
+    expect(screen.queryByText("Back target page")).not.toBeInTheDocument();
+    expect(await screen.findByDisplayValue("Alicia")).toHaveAttribute("readonly");
   });
 });

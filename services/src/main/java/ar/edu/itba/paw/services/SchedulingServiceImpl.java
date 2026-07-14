@@ -16,17 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 
-/*
-Una cron expression se usa para especificar que tan seguido y cuando ejecuto cierta tarea.
-tiene 6 campos posibles para <second> <minute> <hour> <day-of-month> <month> <day-of-week>
-tambien puede recibir ciertas expresiones para rangos, cada x tiempo, etc
 
-
-from https://javatechonline.com/spring-scheduling-cron-expression/?utm_source=chatgpt.com#How_To_Write_a_Cron_Expression
-6) Forward slash(/) denotes a period of time
-
-For example, the expression “0 0/30 2-4 * * *” denotes ‘2:00, 2:30, 3:00, 3:30, 4:00 and 4:30AM every day’.
- */
 @Service
 public class SchedulingServiceImpl implements SchedulingService {
 
