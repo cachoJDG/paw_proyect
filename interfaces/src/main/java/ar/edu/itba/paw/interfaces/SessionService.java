@@ -66,10 +66,7 @@ public interface SessionService {
             int pageSize
     );
 
-
     void deleteSession(long sessionId);
-
-
 
     void removeParticipant(UUID actorId, UUID targetUserId, long sessionId);
 

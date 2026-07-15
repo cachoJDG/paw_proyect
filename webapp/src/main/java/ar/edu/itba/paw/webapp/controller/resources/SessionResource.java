@@ -130,7 +130,7 @@ public class SessionResource {
     @PATCH
     @Path("/{id:\\d+}")
     @PreAuthorize("@accessHelper.isSessionCreator(#id)")
-    @Consumes(MediaType.APPLICATION_JSON) //TODO: Ver si le ponemos un MIMETYPE custom
+    @Consumes(MIMETypes.SESSION_UPDATE_TYPE)
     @Produces(MIMETypes.SESSION_DETAILS_TYPE)
     public Response updateSession(@PathParam("id") long id,
                                   @Valid EditGroupForm form) {
@@ -185,7 +185,6 @@ public class SessionResource {
                 .build();
     }
 
-    //TODO: habría que paginar si son muchos participantes o asi?
     @GET
     @Path("{id:\\d+}/participants")
     @Produces(MIMETypes.SESSION_PARTICIPANT_STATUS_TYPE)
@@ -234,7 +233,6 @@ public class SessionResource {
 
         final PawAuthUser loggedUser = Utils.getLoggedUser();
 
-        //Todo: Al usar el enum como type, el mensaje de error de la validación no es claro si pasa algo que no sea del enum pero de todas formas lo bloquea
         Participation participation = requestsService.handleParticipation(sessionId, userId, ParticipationStatus.valueOf(form.getStatus().toUpperCase()), loggedUser.getU_id());
         final ParticipantDto dto = ParticipantDto.fromParticipation(participation, uriInfo);
         //Esto es que te acepten o rechacen la invitación
@@ -243,7 +241,6 @@ public class SessionResource {
                 .build();
     }
 
-    //TODO: IMPORTANTE VER QUE HACER EN CASO DEL QUE SE QUIERA IR SEA EL CREADOR. ACTUALMENTE SE PERMITÍA PERO EL FRONT LO TAPABA.
     @DELETE
     @Path("{id:\\d+}/participants/{userId}")
     @PreAuthorize("@accessHelper.isSessionCreator(#sessionId) or @accessHelper.isYourId(#userId)")
