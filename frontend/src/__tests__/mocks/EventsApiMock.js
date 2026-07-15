@@ -65,6 +65,16 @@ export const eventsHandlers = [
     });
   }),
 
+  http.get(eventsUrl(API_ROUTES.eventDetail(":eventId")), ({ params }) => {
+    const eventId = Number(params.eventId);
+    return HttpResponse.json(buildEventListPayload({ id: eventId }), {
+      status: 200,
+      headers: {
+        [API_HEADERS.contentType]: "application/vnd.sportrack.eventdetails.v1+json",
+      },
+    });
+  }),
+
   http.get(eventsUrl(API_ROUTES.eventTeams(":eventId")), () => {
     return HttpResponse.json([], {
       status: 200,

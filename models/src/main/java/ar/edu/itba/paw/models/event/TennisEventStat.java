@@ -36,7 +36,7 @@ public class TennisEventStat extends EventStat {
     public TennisEventStat(){
 
     }
-    public TennisEventStat(long evId, UUID uId, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int aces, int doubleFaults, int team) {
+    public TennisEventStat(long evId, UUID uId, int set1GamesWon, int set2GamesWon, int set3GamesWon, int set4GamesWon, int set5GamesWon, int aces, int doubleFaults, int team) {
 
         this(
                 new Events(evId),
@@ -52,7 +52,7 @@ public class TennisEventStat extends EventStat {
         );
     }
 
-    public TennisEventStat(Events evId, User uId, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int aces, int doubleFaults, int team) {
+    public TennisEventStat(Events evId, User uId, int set1GamesWon, int set2GamesWon, int set3GamesWon, int set4GamesWon, int set5GamesWon, int aces, int doubleFaults, int team) {
 
         super(evId, uId, team);
         this.set1GamesWon = set1GamesWon;

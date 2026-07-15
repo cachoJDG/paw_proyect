@@ -125,6 +125,8 @@ function SessionDetailPage() {
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [participantToRemove, setParticipantToRemove] = useState(null);
   const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false);
+  const [isInviteFormOpen, setIsInviteFormOpen] = useState(false);
+  const [isPendingRequestsOpen, setIsPendingRequestsOpen] = useState(false);
 
   function closeAccessRequestModal() {
     setAccessRequestFeedback(null);
@@ -400,7 +402,7 @@ function SessionDetailPage() {
                 <p className="helper-text">{t("eventCreate.sectionDescription")}</p>
               </div>
               <div className="actions session-create-card__actions">
-                <Link className="button-secondary button-link" to={`${APP_ROUTES.events}?sessionId=${item.id}`} state={{ from: backTo }}>
+                <Link className="button-secondary button-link session-create-card__events-link" to={`${APP_ROUTES.events}?sessionId=${item.id}`} state={{ from: backTo }}>
                   {t("session.detail.viewEvents")}
                 </Link>
                 {isSessionOwner ? (
@@ -468,47 +470,71 @@ function SessionDetailPage() {
 
           {isSessionOwner ? (
             <section className="panel panel--padded detail-section-card">
-              <div className="toolbar toolbar--start">
+              <div className="toolbar session-invite-card__header">
                 <div>
                   <h3 className="section-title">{t("sessionRequests.title")}</h3>
                   <p className="helper-text">{t("sessionRequests.description")}</p>
                 </div>
+                <button
+                  className="session-invite-toggle"
+                  type="button"
+                  aria-label={t(isPendingRequestsOpen ? "sessionRequests.collapse" : "sessionRequests.expand")}
+                  aria-expanded={isPendingRequestsOpen}
+                  onClick={() => setIsPendingRequestsOpen((current) => !current)}
+                >
+                  <span aria-hidden="true">{isPendingRequestsOpen ? "▴" : "▾"}</span>
+                </button>
               </div>
 
-              {pendingParticipantsState.status === "loading" ? (
-                <div className="status-panel">{t("sessionRequests.loading")}</div>
-              ) : null}
+              {isPendingRequestsOpen ? (
+                <>
+                  {pendingParticipantsState.status === "loading" ? (
+                    <div className="status-panel">{t("sessionRequests.loading")}</div>
+                  ) : null}
 
-              {pendingParticipantsState.status === "error" ? (
-                <div className="status-panel status-panel--error">{pendingParticipantsState.error.message ?? t(pendingParticipantsState.error.key, pendingParticipantsState.error.values)}</div>
-              ) : null}
+                  {pendingParticipantsState.status === "error" ? (
+                    <div className="status-panel status-panel--error">{pendingParticipantsState.error.message ?? t(pendingParticipantsState.error.key, pendingParticipantsState.error.values)}</div>
+                  ) : null}
 
-              {pendingParticipantsState.status === "empty" ? (
-                <div className="status-panel">{t("sessionRequests.empty")}</div>
-              ) : null}
+                  {pendingParticipantsState.status === "empty" ? (
+                    <div className="status-panel">{t("sessionRequests.empty")}</div>
+                  ) : null}
 
-              {pendingParticipantsState.status === "success" ? (
-                <PendingParticipantsList
-                  participants={pendingParticipantsState.items}
-                  onResolve={handleResolveParticipation}
-                  isSubmitting={handleParticipationMutation.isPending}
-                />
+                  {pendingParticipantsState.status === "success" ? (
+                    <PendingParticipantsList
+                      participants={pendingParticipantsState.items}
+                      onResolve={handleResolveParticipation}
+                      isSubmitting={handleParticipationMutation.isPending}
+                    />
+                  ) : null}
+                </>
               ) : null}
             </section>
           ) : null}
 
           {isSessionOwner ? (
             <section className="panel panel--padded detail-section-card">
-              <div className="toolbar toolbar--start">
+              <div className="toolbar session-invite-card__header">
                 <div>
                   <h3 className="section-title">{t("sessionInvite.title")}</h3>
                   <p className="helper-text">{t("sessionInvite.description")}</p>
                 </div>
+                <button
+                  className="session-invite-toggle"
+                  type="button"
+                  aria-label={t(isInviteFormOpen ? "sessionInvite.collapse" : "sessionInvite.expand")}
+                  aria-expanded={isInviteFormOpen}
+                  onClick={() => setIsInviteFormOpen((current) => !current)}
+                >
+                  <span aria-hidden="true">{isInviteFormOpen ? "▴" : "▾"}</span>
+                </button>
               </div>
-              <InviteParticipantForm
-                onSubmit={handleInviteParticipant}
-                isSubmitting={inviteToSessionMutation.isPending}
-              />
+              {isInviteFormOpen ? (
+                <InviteParticipantForm
+                  onSubmit={handleInviteParticipant}
+                  isSubmitting={inviteToSessionMutation.isPending}
+                />
+              ) : null}
             </section>
           ) : null}
 

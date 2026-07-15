@@ -234,6 +234,18 @@ public class EventResource {
     }
 
 
+    @GET
+    @Produces(MIMETypes.EVENT_DETAILS_TYPE)
+    @Path("{id:\\d+}")
+    @PreAuthorize("@accessHelper.canAccessEvent(#eventId)")
+    public Response getEventById(@PathParam("id") long eventId) {
+        Events e = eventsService.getEventDetails(eventId);
+        final EventScore score = eventsService.getEventScore(eventId, e.getSession().getsId());
+        final EventDto dto = EventDto.fromEventWithScore(new EventsWithScore(e, score, e.getSession().getSport()), uriInfo);
+        return Response.ok(dto).build();
+    }
+
+
     @PATCH
     @Consumes(MIMETypes.EVENT_UPDATE_TYPE)
     @Produces(MIMETypes.EVENT_DETAILS_TYPE)
@@ -265,7 +277,7 @@ public class EventResource {
                                 @Valid EventsCreateForm form) {
         final PawAuthUser loggedUser = Utils.getLoggedUser();
 
-        Events e = eventsService.createEvents(form.getSessionId(), loggedUser.getU_id(), form.getScheduledAtAsTimestamp().toLocalDateTime(), form.getLocation(), form.getMaxParticipants(),
+        Events e = eventsService.createEvents(form.getSessionId(), loggedUser.getU_id(), form.getScheduledAt(), form.getLocation(), form.getMaxParticipants(),
                 NO_WINNERS);
 
         final EventDto eventDto = EventDto.fromEvent(e, uriInfo);

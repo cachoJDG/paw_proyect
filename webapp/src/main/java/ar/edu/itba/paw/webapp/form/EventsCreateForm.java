@@ -6,7 +6,6 @@ import javax.validation.constraints.Min;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDateTime;
-import java.sql.Timestamp;
 
 public class EventsCreateForm {
 
@@ -30,19 +29,6 @@ public class EventsCreateForm {
 
     public void setScheduledAt(LocalDateTime scheduledAt) {
         this.scheduledAt = scheduledAt;
-    }
-
-    public Timestamp getScheduledAtAsTimestamp() {
-        if (scheduledAt == null) {
-            return null;
-        }
-        return Timestamp.valueOf(scheduledAt);
-    }
-
-    public void setScheduledAtFromTimestamp(Timestamp timestamp) {
-        if (timestamp != null) {
-            this.scheduledAt = timestamp.toLocalDateTime();
-        }
     }
 
     public String getLocation() {

@@ -134,9 +134,21 @@
   min-height: 48px;
 }
 
+.session-create-card__events-link {
+  border-radius: 999px;
+  background: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.34);
+  box-shadow: 0 6px 14px rgba(27, 38, 79, 0.08);
+}
+
+.session-create-card__events-link:hover {
+  background: #e8eef6;
+  border-color: rgba(87, 108, 168, 0.32);
+}
+
 .session-manage-card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 360px);
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
   align-items: center;
   gap: 1rem;
 }
@@ -148,8 +160,42 @@
 
 .session-manage-card__actions > .button-primary,
 .session-manage-card__actions > .button-secondary {
-  width: min(100%, 260px);
+  width: min(100%, 210px);
   justify-content: center;
+}
+
+.session-invite-card__header {
+  align-items: flex-start;
+  margin-bottom: 0;
+}
+
+.session-invite-toggle {
+  width: 2.7rem;
+  height: 2.7rem;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(87, 108, 168, 0.22);
+  border-radius: 999px;
+  background: rgba(39, 70, 144, 0.1);
+  color: var(--color-primary-hover);
+  font-size: 1.05rem;
+  font-weight: 800;
+  box-shadow: 0 6px 14px rgba(27, 38, 79, 0.08);
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.session-invite-toggle:hover,
+.session-invite-toggle:focus-visible {
+  transform: translateY(-1px);
+  border-color: rgba(39, 70, 144, 0.34);
+  background: rgba(39, 70, 144, 0.14);
+}
+
+.session-invite-card__header + .filters-form,
+.session-invite-card__header + .status-panel,
+.session-invite-card__header + .participants-list {
+  margin-top: 1rem;
 }
 
 .user-profile-hero {
