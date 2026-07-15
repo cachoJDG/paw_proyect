@@ -16,9 +16,7 @@ public interface SessionDao {
         Optional<Session> create(UUID creatorId, String description, Location location, Sports sport, int maxPlayers,
                         String groupName, boolean isPrivate);
 
-
         int countParticipants(long sessionId);
-
 
 
         Optional<User> getSessionCreator(long sessionId);
@@ -30,7 +28,6 @@ public interface SessionDao {
         Participation joinSession(UUID userId, long sessionId);
 
         boolean isUserJoinedInSession(UUID userId, long sessionId);
-
 
         List<User> getSesionParticipants(long sessionId);
 

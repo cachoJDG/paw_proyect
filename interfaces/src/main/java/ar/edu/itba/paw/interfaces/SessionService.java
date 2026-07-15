@@ -32,8 +32,6 @@ public interface SessionService {
 
     boolean isUserJoinedInSession(UUID userId, long sessionId);
 
-
-
     Sports getSessionSport(long sessionId);
 
     int getSessionMaxPlayers(long sessionId);
