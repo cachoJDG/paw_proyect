@@ -16,7 +16,6 @@ import ar.edu.itba.paw.interfaces.exceptions.notfound.UserNotFoundException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.event.*;
 import ar.edu.itba.paw.models.session.Session;
-import ar.edu.itba.paw.models.session.SessionFootballStats;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import org.slf4j.Logger;
@@ -55,7 +54,7 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public PaginatedResult<EventsWithScore> getFilteredEventsWithPage(UUID eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize) {
+    public PaginatedResult<EventsWithScore> getFilteredEventsWithPage(Long eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize) {
         PaginatedResult<Events> evs= eventsDao.getFilteredEventsWithPage(eventId, sessionId, joinedBy, startDate, endDate, page, pageSize);
         List<EventsWithScore> eventsWithScores = new ArrayList<>();
         for(Events e : evs.results()) {
@@ -419,14 +418,17 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public Events editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, Integer maxParticipants, Boolean hasFinished) {
+    public Events editEvent(long eventId, LocalDateTime scheduledAtAsTimestamp, String location, Integer maxParticipants, Boolean hasFinished) {
 
         Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("Event not found"));
         if(e.isFinished()){
             throw new EventAlreadyFinished("Cannot edit finished event");
         }
-        Session session = sessionService.findSessionById(sessionId);
+
+        //Session session = sessionService.findSessionById(sessionId);
+        Session session = e.getSession();
         String groupName = session.getGroupName();
+        long sessionId = session.getsId();
         String creator = sessionDao.getSessionCreator(sessionId).orElseThrow(() -> new UserNotFoundException("Creator Not Found")).getMail();
         Sports sport = session.getSport();
 

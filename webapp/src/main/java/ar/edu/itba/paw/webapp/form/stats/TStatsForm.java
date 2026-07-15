@@ -4,6 +4,7 @@ import ar.edu.itba.paw.models.event.TennisEventStat;
 
 import javax.validation.constraints.Max;
 import javax.validation.constraints.Min;
+import javax.validation.constraints.NotNull;
 
 public class TStatsForm extends SportStatForm{
 
@@ -11,83 +12,84 @@ public class TStatsForm extends SportStatForm{
 
     @Min(value = 0,message = "{tStatForm.setGamesWon.min}")
     @Max(value = 7, message = "{tStatForm.setGamesWon.max}")
-    private  Integer set1GamesWon;
+    private  int set1GamesWon;
 
     @Min(value = 0,message = "{tStatForm.setGamesWon.min}")
     @Max(value = 7, message = "{tStatForm.setGamesWon.max}")
-    private  Integer set2GamesWon;
+    @NotNull
+    private  int set2GamesWon;
 
     @Min(value = 0,message = "{tStatForm.setGamesWon.min}")
     @Max(value = 7, message = "{tStatForm.setGamesWon.max}")
-    private  Integer set3GamesWon;
+    private  int set3GamesWon;
 
     @Min(value = 0,message = "{tStatForm.setGamesWon.min}")
     @Max(value = 7, message = "{tStatForm.setGamesWon.max}")
-    private  Integer set4GamesWon;
+    private  int set4GamesWon;
 
     @Min(value = 0,message = "{tStatForm.setGamesWon.min}")
     @Max(value = 7, message = "{tStatForm.setGamesWon.max}")
-    private Integer set5GamesWon;
+    private int set5GamesWon;
 
     @Min(value = 0, message = "{tStatForm.aces.min}")
-    private Integer aces;
+    private int aces;
 
     @Min(value = 0, message = "{tStatForm.doubleFaults.min}")
-    private  Integer doubleFaults;
+    private  int doubleFaults;
 
-    public Integer getSet1GamesWon() {
+    public int getSet1GamesWon() {
         return set1GamesWon;
     }
 
-    public void setSet1GamesWon(Integer set1GamesWon) {
+    public void setSet1GamesWon(int set1GamesWon) {
         this.set1GamesWon = set1GamesWon;
     }
 
-    public Integer getSet2GamesWon() {
+    public int getSet2GamesWon() {
         return set2GamesWon;
     }
 
-    public void setSet2GamesWon(Integer set2GamesWon) {
+    public void setSet2GamesWon(int set2GamesWon) {
         this.set2GamesWon = set2GamesWon;
     }
 
-    public Integer getSet3GamesWon() {
+    public int getSet3GamesWon() {
         return set3GamesWon;
     }
 
-    public void setSet3GamesWon(Integer set3GamesWon) {
+    public void setSet3GamesWon(int set3GamesWon) {
         this.set3GamesWon = set3GamesWon;
     }
 
-    public Integer getSet4GamesWon() {
+    public int getSet4GamesWon() {
         return set4GamesWon;
     }
 
-    public void setSet4GamesWon(Integer set4GamesWon) {
+    public void setSet4GamesWon(int set4GamesWon) {
         this.set4GamesWon = set4GamesWon;
     }
 
-    public Integer getSet5GamesWon() {
+    public int getSet5GamesWon() {
         return set5GamesWon;
     }
 
-    public void setSet5GamesWon(Integer set5GamesWon) {
+    public void setSet5GamesWon(int set5GamesWon) {
         this.set5GamesWon = set5GamesWon;
     }
 
-    public Integer getAces() {
+    public int getAces() {
         return aces;
     }
 
-    public void setAces(Integer aces) {
+    public void setAces(int aces) {
         this.aces = aces;
     }
 
-    public Integer getDoubleFaults() {
+    public int getDoubleFaults() {
         return doubleFaults;
     }
 
-    public void setDoubleFaults(Integer doubleFaults) {
+    public void setDoubleFaults(int doubleFaults) {
         this.doubleFaults = doubleFaults;
     }
 

@@ -11,7 +11,7 @@ import java.util.UUID;
 public class EventFilterForm {
 
     @QueryParam("eventId")
-    private UUID eventId;
+    private Long eventId;
 
     @QueryParam("sessionId")
     private Long sessionId;
@@ -44,11 +44,11 @@ public class EventFilterForm {
     }
 
 
-    public UUID getEventId() {
+    public Long getEventId() {
         return eventId;
     }
 
-    public void setEventId(UUID eventId) {
+    public void setEventId(Long eventId) {
         this.eventId = eventId;
     }
 
