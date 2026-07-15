@@ -174,8 +174,6 @@ public class SessionDaoJpa implements SessionDao {
                 .collect(Collectors.toList());
     }
 
-
-
     @Override
     public PaginatedResult<Session> getFilteredSessionsWithPage(
             Location location, String groupName, String startDate, String endDate,
@@ -212,17 +210,14 @@ public class SessionDaoJpa implements SessionDao {
         Query idQuery = em.createNativeQuery(idsSql);
         queryParts.applyParameters(idQuery, queryParts.getParameters());
 
-
         idQuery.setParameter(queryParts.getParameters().size() + 1, pageSize);
         idQuery.setParameter(queryParts.getParameters().size() + 2, offset);
 
         List<Object[]> rawResults = idQuery.getResultList();
 
-
         List<Long> ids = rawResults.stream()
                 .map(row -> ((Number) row[0]).longValue())
                 .collect(Collectors.toList());
-
 
         List<Session> sessions = Collections.emptyList();
         if (!ids.isEmpty()) {
@@ -244,7 +239,6 @@ public class SessionDaoJpa implements SessionDao {
             em.remove(session);
         }
     }
-
 
     @Override
     public boolean deleteUserFromSession(UUID userId, long sessionId) {
@@ -292,112 +286,5 @@ public class SessionDaoJpa implements SessionDao {
         }
 
         return session;
-    }
-
-
-    @Override
-    public List<Session> getFilteredSessions(String location,
-                                             String groupName,
-                                             String startDate,
-                                             String endDate,
-                                             UUID loggedUserId,
-                                             boolean joinedGroup,
-                                             boolean myGroup,
-                                             boolean isPrivate,
-                                             boolean withFriends,
-                                             Sports sport,
-                                             int page,
-                                             int pageSize) {
-
-        String sportS = sport != null ? sport.name() : null;
-
-        int currentPage = Math.max(page, 1);
-        int offset      = (currentPage - 1) * pageSize;
-
-
-        StringBuilder idSql = new StringBuilder(
-                "SELECT DISTINCT ss.s_id, ss.group_name " +
-                        "FROM sport_session ss ");
-        if (startDate != null || endDate != null) {
-            idSql.append("LEFT JOIN event_sport es ON ss.s_id = es.s_id ");
-        }
-        if (joinedGroup) {
-            idSql.append("JOIN users_per_session ups ON ss.s_id = ups.s_id ");
-        }
-        if (withFriends && loggedUserId != null) {
-            idSql.append("JOIN users_per_session ups_friends ON ss.s_id = ups_friends.s_id ");
-            idSql.append("JOIN friendships f ON ups_friends.u_id = f.friend_id AND f.user_id = ? ");
-        }
-        idSql.append("WHERE 1=1 ");
-        List<Object> params = new ArrayList<>();
-
-
-        if (withFriends && loggedUserId != null) {
-            params.add(loggedUserId);
-        }
-        if (location != null && !location.isEmpty()) {
-            idSql.append("AND ss.location = ? ");
-            params.add(location);
-        }
-        if (groupName != null && !groupName.isEmpty()) {
-            String esc = groupName.replace("\\", "\\\\")
-                    .replace("%", "\\%")
-                    .replace("_", "\\_");
-            idSql.append("AND LOWER(ss.group_name) LIKE LOWER(?) ");
-            params.add("%" + esc + "%");
-        }
-        if (startDate != null && !startDate.trim().isEmpty()) {
-            idSql.append("AND CAST(es.scheduled_at AS date) >= CAST(? AS date) ");
-            params.add(startDate.trim());
-        }
-        if (endDate != null && !endDate.trim().isEmpty()) {
-            idSql.append("AND CAST(es.scheduled_at AS date) <= CAST(? AS date) ");
-            params.add(endDate.trim());
-        }
-        if (sportS != null && !sportS.isEmpty()) {
-            idSql.append("AND ss.sport = ? ");
-            params.add(sportS);
-        }
-        if (loggedUserId != null) {
-            if (myGroup) {
-                idSql.append("AND ss.creator_id = ? ");
-                params.add(loggedUserId);
-            }
-            if (joinedGroup) {
-                idSql.append("AND ups.u_id = ? ");
-                params.add(loggedUserId);
-            }
-        }
-        if (isPrivate) {
-            idSql.append("AND ss.is_private = ? ");
-            params.add(true);
-        }
-        idSql.append("ORDER BY ss.group_name ASC ");
-        idSql.append("LIMIT ? OFFSET ?");
-        params.add(pageSize);
-        params.add(offset);
-
-        Query idQuery = em.createNativeQuery(idSql.toString());
-        for (int i = 0; i < params.size(); i++) {
-            idQuery.setParameter(i + 1, params.get(i));
-        }
-
-        @SuppressWarnings("unchecked")
-        List<Object[]> rawResults = idQuery.getResultList();
-        if (rawResults.isEmpty()) {
-            return Collections.emptyList();
-        }
-
-
-        List<Long> ids = rawResults.stream()
-                .map(row -> ((Number) row[0]).longValue())
-                .collect(Collectors.toList());
-
-        TypedQuery<Session> sessionQ = em.createQuery(
-                "FROM Session s WHERE s.sId IN :ids ORDER BY s.groupName", Session.class);
-        sessionQ.setParameter("ids", ids);
-        List<Session> sessions = sessionQ.getResultList();
-
-        return sessions;
     }
 }

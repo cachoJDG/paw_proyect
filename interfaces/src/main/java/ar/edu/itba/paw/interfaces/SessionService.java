@@ -44,11 +44,6 @@ public interface SessionService {
 
     User getSessionCreator(long sessionId);
 
-
-
-
-
-
     PaginatedResult<Session> getFilteredSessionsWithPage(
             Location location,
             String groupName,

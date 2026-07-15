@@ -18,7 +18,6 @@ public interface SessionDao {
 
         int countParticipants(long sessionId);
 
-
         Optional<User> getSessionCreator(long sessionId);
 
         Sports getSessionSport(long sessionId);
@@ -34,12 +33,6 @@ public interface SessionDao {
         List<Participation> getSessionParticipations(long sessionId, String status);
 
         Optional<Participation> getSessionParticipation(long sessionId, UUID userId);
-
-
-        List<Session> getFilteredSessions(String location, String groupName, String startDate, String endDate,
-                        UUID loggedUserId, boolean joinedGroup, boolean myGroup, boolean isPrivate,boolean withFriends, Sports sport,
-                        int page,
-                        int pagesize);
 
         PaginatedResult<Session> getFilteredSessionsWithPage(Location location, String groupName, String startDate, String endDate,
                         UUID loggedUserId, UUID joinedBy, UUID ownedBy,UUID withRequestsFrom,UUID withInvitationsTo, boolean isPrivate, UUID friendsOf, Sports sport,
