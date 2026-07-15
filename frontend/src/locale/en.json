@@ -528,5 +528,15 @@
   "teamsAssignment.saving": "Saving Teams...",
   "teamsAssignment.success": "Team assignments saved successfully.",
   "teamsAssignment.empty": "No participants to assign yet.",
-  "teamsAssignment.readOnlyNotice": "Only the session creator can update team assignments."
+  "teamsAssignment.readOnlyNotice": "Only the session creator can update team assignments.",
+  "event.statsUpload.titleFinish": "Finish Event & Upload Stats",
+  "event.statsUpload.titleUploadOnly": "Upload Match Statistics",
+  "event.statsUpload.winnerLabel": "Winning Team",
+  "event.statsUpload.winnerDraw": "Draw / Tie",
+  "event.statsUpload.winnerTeam1": "Team 1 Won",
+  "event.statsUpload.winnerTeam2": "Team 2 Won",
+  "event.statsUpload.submitFinish": "Finish Event & Save Stats",
+  "event.statsUpload.submitOnly": "Save Stats",
+  "event.statsUpload.success": "Stats saved successfully.",
+  "event.statsUpload.invalidWarning": "Both Team 1 and Team 2 must have at least one player to finish the event."
 }

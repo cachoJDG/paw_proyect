@@ -528,5 +528,15 @@
   "teamsAssignment.saving": "Guardando Equipos...",
   "teamsAssignment.success": "Equipos guardados correctamente.",
   "teamsAssignment.empty": "No hay participantes para asignar todavía.",
-  "teamsAssignment.readOnlyNotice": "Solo el creador del grupo puede modificar la asignación de equipos."
+  "teamsAssignment.readOnlyNotice": "Solo el creador del grupo puede modificar la asignacion de equipos.",
+  "event.statsUpload.titleFinish": "Finalizar evento y cargar estadísticas",
+  "event.statsUpload.titleUploadOnly": "Cargar estadísticas del partido",
+  "event.statsUpload.winnerLabel": "Equipo ganador",
+  "event.statsUpload.winnerDraw": "Empate",
+  "event.statsUpload.winnerTeam1": "Ganó el Equipo 1",
+  "event.statsUpload.winnerTeam2": "Ganó el Equipo 2",
+  "event.statsUpload.submitFinish": "Finalizar evento y guardar estadísticas",
+  "event.statsUpload.submitOnly": "Guardar estadísticas",
+  "event.statsUpload.success": "Estadísticas guardadas con éxito.",
+  "event.statsUpload.invalidWarning": "Ambos Equipo 1 y Equipo 2 deben tener al menos un jugador para finalizar el evento."
 }
