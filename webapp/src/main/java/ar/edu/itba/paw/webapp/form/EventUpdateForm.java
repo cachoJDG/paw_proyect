@@ -6,23 +6,19 @@ import javax.validation.constraints.Min;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
-public class EventUpdateForm{
-
+public class EventUpdateForm {
 
     private Boolean hasFinished;
-
 
     private String location;
 
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime scheduledAt;
 
-
-
     private Integer maxParticipants;
 
     @Min(1)
-    private long sessionId;
+    private Long sessionId;
 
     public LocalDateTime getScheduledAt() {
         return scheduledAt;
@@ -61,14 +57,13 @@ public class EventUpdateForm{
         this.maxParticipants = maxParticipants;
     }
 
-    public long getSessionId() {
+    public Long getSessionId() {
         return sessionId;
     }
 
-    public void setSessionId(long sessionId) {
+    public void setSessionId(Long sessionId) {
         this.sessionId = sessionId;
     }
-
 
     public Boolean isHasFinished() {
         return hasFinished;
