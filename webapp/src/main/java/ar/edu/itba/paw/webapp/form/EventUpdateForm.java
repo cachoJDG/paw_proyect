@@ -3,7 +3,7 @@ package ar.edu.itba.paw.webapp.form;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import javax.validation.constraints.Min;
-import java.sql.Timestamp;
+
 import java.time.LocalDateTime;
 
 public class EventUpdateForm {
@@ -28,18 +28,6 @@ public class EventUpdateForm {
         this.scheduledAt = scheduledAt;
     }
 
-    public Timestamp getScheduledAtAsTimestamp() {
-        if (scheduledAt == null) {
-            return null;
-        }
-        return Timestamp.valueOf(scheduledAt);
-    }
-
-    public void setScheduledAtFromTimestamp(Timestamp timestamp) {
-        if (timestamp != null) {
-            this.scheduledAt = timestamp.toLocalDateTime();
-        }
-    }
 
     public String getLocation() {
         return location;

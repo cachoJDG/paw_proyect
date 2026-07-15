@@ -277,7 +277,7 @@ public class EventResource {
                                 @Valid EventsCreateForm form) {
         final PawAuthUser loggedUser = Utils.getLoggedUser();
 
-        Events e = eventsService.createEvents(form.getSessionId(), loggedUser.getU_id(), form.getScheduledAtAsTimestamp().toLocalDateTime(), form.getLocation(), form.getMaxParticipants(),
+        Events e = eventsService.createEvents(form.getSessionId(), loggedUser.getU_id(), form.getScheduledAt(), form.getLocation(), form.getMaxParticipants(),
                 NO_WINNERS);
 
         final EventDto eventDto = EventDto.fromEvent(e, uriInfo);

@@ -26,7 +26,7 @@ public class FootballEventStat extends EventStat {
     @Column(name = "minutes_played")
     private int minutesPlayed;
 
-    public FootballEventStat(long eventId, UUID userId, Integer goals, Integer assists, Integer team, String cardStatus, Integer minutesPlayed) {
+    public FootballEventStat(long eventId, UUID userId, int goals, int assists, int team, String cardStatus, int minutesPlayed) {
         this(
                 new Events(eventId),
                 new User(userId),
