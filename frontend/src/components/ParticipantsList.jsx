@@ -34,7 +34,7 @@ function ParticipantsList({
             <div className="inline-meta">
               <span className="tag">{participant.joinType ? t(`status.${participant.joinType}`, { defaultValue: participant.joinType }) : t("participants.noStatus")}</span>
               {detailUserId ? (
-                <Link className="button-secondary button-link" to={APP_ROUTES.userDetail(detailUserId)} state={{ from }}>
+                <Link className="button-secondary button-link participant-card__detail-link" to={APP_ROUTES.userDetail(detailUserId)} state={{ from }}>
                   {t("users.card.viewDetail")}
                 </Link>
               ) : null}

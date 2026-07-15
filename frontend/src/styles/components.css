@@ -234,6 +234,18 @@
   overflow-wrap: anywhere;
 }
 
+.participant-card__detail-link {
+  border-radius: 999px;
+  background: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.34);
+  box-shadow: 0 6px 14px rgba(27, 38, 79, 0.08);
+}
+
+.participant-card__detail-link:hover:not(:disabled) {
+  background: #e8eef6;
+  border-color: rgba(87, 108, 168, 0.32);
+}
+
 .back-link {
   display: inline-flex;
   align-items: center;

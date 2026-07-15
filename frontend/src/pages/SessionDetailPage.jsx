@@ -400,7 +400,7 @@ function SessionDetailPage() {
                 <p className="helper-text">{t("eventCreate.sectionDescription")}</p>
               </div>
               <div className="actions session-create-card__actions">
-                <Link className="button-secondary button-link" to={`${APP_ROUTES.events}?sessionId=${item.id}`} state={{ from: backTo }}>
+                <Link className="button-secondary button-link session-create-card__events-link" to={`${APP_ROUTES.events}?sessionId=${item.id}`} state={{ from: backTo }}>
                   {t("session.detail.viewEvents")}
                 </Link>
                 {isSessionOwner ? (

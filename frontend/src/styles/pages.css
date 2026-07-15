@@ -134,9 +134,21 @@
   min-height: 48px;
 }
 
+.session-create-card__events-link {
+  border-radius: 999px;
+  background: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.34);
+  box-shadow: 0 6px 14px rgba(27, 38, 79, 0.08);
+}
+
+.session-create-card__events-link:hover {
+  background: #e8eef6;
+  border-color: rgba(87, 108, 168, 0.32);
+}
+
 .session-manage-card {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 360px);
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
   align-items: center;
   gap: 1rem;
 }
@@ -148,7 +160,7 @@
 
 .session-manage-card__actions > .button-primary,
 .session-manage-card__actions > .button-secondary {
-  width: min(100%, 260px);
+  width: min(100%, 210px);
   justify-content: center;
 }
 
