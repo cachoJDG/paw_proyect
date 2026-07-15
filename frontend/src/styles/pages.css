@@ -164,6 +164,38 @@
   justify-content: center;
 }
 
+.session-invite-card__header {
+  align-items: flex-start;
+  margin-bottom: 0;
+}
+
+.session-invite-toggle {
+  width: 2.7rem;
+  height: 2.7rem;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(87, 108, 168, 0.22);
+  border-radius: 999px;
+  background: rgba(39, 70, 144, 0.1);
+  color: var(--color-primary-hover);
+  font-size: 1.05rem;
+  font-weight: 800;
+  box-shadow: 0 6px 14px rgba(27, 38, 79, 0.08);
+  transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+
+.session-invite-toggle:hover,
+.session-invite-toggle:focus-visible {
+  transform: translateY(-1px);
+  border-color: rgba(39, 70, 144, 0.34);
+  background: rgba(39, 70, 144, 0.14);
+}
+
+.session-invite-card__header + .filters-form {
+  margin-top: 1rem;
+}
+
 .user-profile-hero {
   align-items: center;
 }

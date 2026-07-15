@@ -346,6 +346,8 @@
   "sessionInvite.action": "Send invitation",
   "sessionInvite.loading": "Sending invitation...",
   "sessionInvite.success": "Invitation sent successfully.",
+  "sessionInvite.expand": "Show invitation form",
+  "sessionInvite.collapse": "Hide invitation form",
   "sessionUpdate.title": "Edit group",
   "sessionUpdate.description": "Update the editable details for this group.",
   "sessionUpdate.open": "Edit group",

@@ -125,6 +125,7 @@ function SessionDetailPage() {
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
   const [participantToRemove, setParticipantToRemove] = useState(null);
   const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false);
+  const [isInviteFormOpen, setIsInviteFormOpen] = useState(false);
 
   function closeAccessRequestModal() {
     setAccessRequestFeedback(null);
@@ -499,16 +500,27 @@ function SessionDetailPage() {
 
           {isSessionOwner ? (
             <section className="panel panel--padded detail-section-card">
-              <div className="toolbar toolbar--start">
+              <div className="toolbar session-invite-card__header">
                 <div>
                   <h3 className="section-title">{t("sessionInvite.title")}</h3>
                   <p className="helper-text">{t("sessionInvite.description")}</p>
                 </div>
+                <button
+                  className="session-invite-toggle"
+                  type="button"
+                  aria-label={t(isInviteFormOpen ? "sessionInvite.collapse" : "sessionInvite.expand")}
+                  aria-expanded={isInviteFormOpen}
+                  onClick={() => setIsInviteFormOpen((current) => !current)}
+                >
+                  <span aria-hidden="true">{isInviteFormOpen ? "▴" : "▾"}</span>
+                </button>
               </div>
-              <InviteParticipantForm
-                onSubmit={handleInviteParticipant}
-                isSubmitting={inviteToSessionMutation.isPending}
-              />
+              {isInviteFormOpen ? (
+                <InviteParticipantForm
+                  onSubmit={handleInviteParticipant}
+                  isSubmitting={inviteToSessionMutation.isPending}
+                />
+              ) : null}
             </section>
           ) : null}
 

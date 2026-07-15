@@ -346,6 +346,8 @@
   "sessionInvite.action": "Enviar invitación",
   "sessionInvite.loading": "Enviando invitación...",
   "sessionInvite.success": "Invitación enviada con éxito.",
+  "sessionInvite.expand": "Mostrar formulario de invitación",
+  "sessionInvite.collapse": "Ocultar formulario de invitación",
   "sessionUpdate.title": "Editar grupo",
   "sessionUpdate.description": "Actualiza los datos editables de este grupo.",
   "sessionUpdate.open": "Editar grupo",
