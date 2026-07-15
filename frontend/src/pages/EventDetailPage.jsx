@@ -11,6 +11,8 @@ import { useAuth } from "../hooks/useAuth";
 import { useEventDetailQuery } from "../hooks/useEventDetailQuery";
 import { useSessionDetailQuery } from "../hooks/useSessionDetailQuery";
 import { useJoinEventMutation } from "../hooks/useJoinEventMutation";
+import { useEventSummaryQuery } from "../hooks/useEventSummaryQuery";
+import EventStatsUploadForm from "../components/EventStatsUploadForm";
 import { extractUserIdFromLink } from "../data/helpers/users";
 
 function findCachedEventSummary(queryClient, eventId) {
@@ -39,10 +41,18 @@ function EventDetailPage() {
   const { currentUserId, currentUserEmail, logout } = useAuth();
 
   const backTo = location.state?.from ?? APP_ROUTES.events;
-  const eventSummary = useMemo(
-    () => location.state?.eventSummary ?? findCachedEventSummary(queryClient, eventId),
-    [eventId, location.state, queryClient],
-  );
+
+  const handleUnauthorized = useCallback(() => {
+    logout();
+    navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.eventDetail(eventId) } });
+  }, [eventId, logout, navigate]);
+
+  const summaryQuery = useEventSummaryQuery({
+    eventId,
+    onUnauthorized: handleUnauthorized,
+  });
+
+  const eventSummary = summaryQuery.item ?? location.state?.eventSummary ?? findCachedEventSummary(queryClient, eventId);
 
   const joinEventMutation = useJoinEventMutation();
 
@@ -54,11 +64,6 @@ function EventDetailPage() {
   const canManageTeams = sessionQuery?.item && currentUserId
     ? extractUserIdFromLink(sessionQuery.item.creator) === currentUserId
     : true;
-
-  const handleUnauthorized = useCallback(() => {
-    logout();
-    navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.eventDetail(eventId) } });
-  }, [eventId, logout, navigate]);
 
   const { status, item, error } = useEventDetailQuery({
     eventId,
@@ -207,6 +212,15 @@ function EventDetailPage() {
             canManageTeams={canManageTeams}
             onUnauthorized={handleUnauthorized}
           />
+
+          {canManageTeams && !eventSummary?.hasStatistics ? (
+            <EventStatsUploadForm
+              eventId={eventId}
+              eventDetailItem={item}
+              sport={item?.sport ?? eventSummary?.sport}
+              hasFinished={eventSummary?.hasFinished}
+            />
+          ) : null}
 
           {status === "success" && item ? (
             <div className="event-teams-grid detail-grid--teams">

@@ -126,3 +126,59 @@ export async function setEventTeams({ eventId, teamAssignments }) {
     message: extractApiErrorMessage(response.data),
   };
 }
+
+export async function fetchEventSummary({ eventId, signal }) {
+  const response = await sendAuthenticatedRequest({
+    method: "get",
+    url: API_ROUTES.eventDetail(eventId),
+    signal,
+    headers: {
+      [API_HEADERS.accept]: "application/vnd.sportrack.eventdetails.v1+json",
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    message: extractApiErrorMessage(response.data),
+    item: response.status === 200 ? normalizeEventListItem(response.data) : null,
+  };
+}
+
+export async function updateEvent({ eventId, payload }) {
+  const response = await sendAuthenticatedRequest({
+    method: "patch",
+    url: API_ROUTES.eventDetail(eventId),
+    data: payload,
+    headers: {
+      [API_HEADERS.contentType]: "application/vnd.sportrack.eventupdate.v1+json",
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    message: extractApiErrorMessage(response.data),
+  };
+}
+
+export async function uploadEventStats({ eventId, sport, payload }) {
+  const contentType = String(sport).toUpperCase() === "FOOTBALL"
+    ? "application/vnd.sportrack.uploadfootballstats.v1+json"
+    : "application/vnd.sportrack.uploadtennisstats.v1+json";
+
+  const response = await sendAuthenticatedRequest({
+    method: "post",
+    url: API_ROUTES.eventStats(eventId),
+    data: payload,
+    headers: {
+      [API_HEADERS.contentType]: contentType,
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    message: extractApiErrorMessage(response.data),
+  };
+}
