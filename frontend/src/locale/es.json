@@ -330,6 +330,8 @@
   "sessionRequests.description": "Acepta o rechaza pedidos de acceso para grupos privados.",
   "sessionRequests.loading": "Cargando solicitudes pendientes...",
   "sessionRequests.empty": "No hay solicitudes pendientes para este grupo.",
+  "sessionRequests.expand": "Mostrar solicitudes pendientes",
+  "sessionRequests.collapse": "Ocultar solicitudes pendientes",
   "sessionRequests.accept": "Aceptar",
   "sessionRequests.reject": "Rechazar",
   "sessionAccessRequest.title": "Grupo privado",

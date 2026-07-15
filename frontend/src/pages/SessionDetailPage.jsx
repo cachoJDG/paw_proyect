@@ -126,6 +126,7 @@ function SessionDetailPage() {
   const [participantToRemove, setParticipantToRemove] = useState(null);
   const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false);
   const [isInviteFormOpen, setIsInviteFormOpen] = useState(false);
+  const [isPendingRequestsOpen, setIsPendingRequestsOpen] = useState(false);
 
   function closeAccessRequestModal() {
     setAccessRequestFeedback(null);
@@ -469,31 +470,44 @@ function SessionDetailPage() {
 
           {isSessionOwner ? (
             <section className="panel panel--padded detail-section-card">
-              <div className="toolbar toolbar--start">
+              <div className="toolbar session-invite-card__header">
                 <div>
                   <h3 className="section-title">{t("sessionRequests.title")}</h3>
                   <p className="helper-text">{t("sessionRequests.description")}</p>
                 </div>
+                <button
+                  className="session-invite-toggle"
+                  type="button"
+                  aria-label={t(isPendingRequestsOpen ? "sessionRequests.collapse" : "sessionRequests.expand")}
+                  aria-expanded={isPendingRequestsOpen}
+                  onClick={() => setIsPendingRequestsOpen((current) => !current)}
+                >
+                  <span aria-hidden="true">{isPendingRequestsOpen ? "▴" : "▾"}</span>
+                </button>
               </div>
 
-              {pendingParticipantsState.status === "loading" ? (
-                <div className="status-panel">{t("sessionRequests.loading")}</div>
-              ) : null}
+              {isPendingRequestsOpen ? (
+                <>
+                  {pendingParticipantsState.status === "loading" ? (
+                    <div className="status-panel">{t("sessionRequests.loading")}</div>
+                  ) : null}
 
-              {pendingParticipantsState.status === "error" ? (
-                <div className="status-panel status-panel--error">{pendingParticipantsState.error.message ?? t(pendingParticipantsState.error.key, pendingParticipantsState.error.values)}</div>
-              ) : null}
+                  {pendingParticipantsState.status === "error" ? (
+                    <div className="status-panel status-panel--error">{pendingParticipantsState.error.message ?? t(pendingParticipantsState.error.key, pendingParticipantsState.error.values)}</div>
+                  ) : null}
 
-              {pendingParticipantsState.status === "empty" ? (
-                <div className="status-panel">{t("sessionRequests.empty")}</div>
-              ) : null}
+                  {pendingParticipantsState.status === "empty" ? (
+                    <div className="status-panel">{t("sessionRequests.empty")}</div>
+                  ) : null}
 
-              {pendingParticipantsState.status === "success" ? (
-                <PendingParticipantsList
-                  participants={pendingParticipantsState.items}
-                  onResolve={handleResolveParticipation}
-                  isSubmitting={handleParticipationMutation.isPending}
-                />
+                  {pendingParticipantsState.status === "success" ? (
+                    <PendingParticipantsList
+                      participants={pendingParticipantsState.items}
+                      onResolve={handleResolveParticipation}
+                      isSubmitting={handleParticipationMutation.isPending}
+                    />
+                  ) : null}
+                </>
               ) : null}
             </section>
           ) : null}

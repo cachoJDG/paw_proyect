@@ -330,6 +330,8 @@
   "sessionRequests.description": "Accept or reject access requests for private groups.",
   "sessionRequests.loading": "Loading pending requests...",
   "sessionRequests.empty": "There are no pending requests for this group.",
+  "sessionRequests.expand": "Show pending requests",
+  "sessionRequests.collapse": "Hide pending requests",
   "sessionRequests.accept": "Accept",
   "sessionRequests.reject": "Reject",
   "sessionAccessRequest.title": "Private group",
