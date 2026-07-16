@@ -1,5 +1,5 @@
 // Central route map for the SPA screens.
-import { Navigate, createBrowserRouter } from "react-router-dom";
+import { Navigate, createBrowserRouter, useParams } from "react-router-dom";
 import { APP_ROUTES } from "./constants/routes";
 import AppShell from "./components/AppShell";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -15,6 +15,14 @@ import VerifyEmailPage from "./pages/VerifyEmailPage";
 import SessionDetailPage from "./pages/SessionDetailPage";
 import SessionsPage from "./pages/SessionsPage";
 import UserDetailPage from "./pages/UserDetailPage";
+import { useAuth } from "./hooks/useAuth";
+
+function UserProfileRoute() {
+  const { userId } = useParams();
+  const { currentUserId } = useAuth();
+
+  return currentUserId && currentUserId === userId ? <SettingsEditPage /> : <UserDetailPage />;
+}
 
 export const router = createBrowserRouter(
   [
@@ -97,7 +105,7 @@ export const router = createBrowserRouter(
           path: `${APP_ROUTES.users}/:userId`,
           element: (
             <ProtectedRoute>
-              <UserDetailPage />
+              <UserProfileRoute />
             </ProtectedRoute>
           ),
         },
