@@ -41,22 +41,20 @@ function ProfileSessionsTabs({ currentUserId, onUnauthorized }) {
         </div>
       </div>
 
-      <div className="group-scope-switch">
-        <div className="group-scope-tabs" role="tablist" aria-label={t("profile.sessions.title")}>
-          {TABS.map((tab) => (
+      <ul className="uk-tab uk-tab--spaced" role="tablist" aria-label={t("profile.sessions.title")}>
+        {TABS.map((tab) => (
+          <li key={tab} className={activeTab === tab ? "uk-active" : ""}>
             <button
-              key={tab}
               type="button"
               role="tab"
               aria-selected={activeTab === tab}
-              className={`group-scope-tabs__button ${activeTab === tab ? "group-scope-tabs__button--active" : ""}`.trim()}
               onClick={() => setActiveTab(tab)}
             >
               {t(`profile.sessions.tabs.${tab}`)}
             </button>
-          ))}
-        </div>
-      </div>
+          </li>
+        ))}
+      </ul>
 
       {status === "loading" ? (
         <div className="status-panel">{t("sessions.loading")}</div>

@@ -603,5 +603,17 @@
   "legacy.session.create.form.sport.football": " ⚽",
   "legacy.session.create.form.sport.tennis": " 🎾",
   "legacy.session.create.form.sport.FOOTBALL": " ⚽",
-  "legacy.session.create.form.sport.TENNIS": " 🎾"
+  "legacy.session.create.form.sport.TENNIS": " 🎾",
+  "legacy.profile.tabs.profile": "Profile",
+  "legacy.profile.tabs.stats": "Stats",
+  "legacy.profile.tabs.events": "Events",
+  "legacy.profile.tabs.friends": "Friends",
+  "legacy.profile.editProfile": "Edit Profile",
+  "legacy.profile.changePassword": "Change Password",
+  "legacy.profile.stats.title": "Your Stats",
+  "legacy.profile.stats.comingSoon": "Coming soon",
+  "legacy.profile.stats.comingSoonDescription": "Sports statistics will be available here once the feature is ready.",
+  "legacy.profile.friends.sendRequest": "Send friend request",
+  "legacy.profile.friends.emailPlaceholder": "Enter friend's email",
+  "legacy.profile.friends.send": "Send"
 }
