@@ -66,10 +66,10 @@ public interface EventsService {
 
     void saveFootballPlayerStats(long eventId, long sessionId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 
-    void saveTennisPlayerStats(long eventId, long sessionId, List<TennisEventStat> stats, int winTeam);
+    List<UserWithEventStats<? extends EventStat>> saveTennisPlayerStats(long eventId, long sessionId, List<TennisEventStat> stats, int winTeam);
 
 
-    void saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam);
+    List<UserWithEventStats<? extends EventStat>> saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam);
 
     void saveTennisPlayerStats(long evId, long sessionId, UUID userId, int aces, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int doubleFaults, int team);
 

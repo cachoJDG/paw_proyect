@@ -192,12 +192,12 @@ public class EventResource {
         Events e = eventsService.getEventDetails(eventId);
         final long sessionId = e.getSession().getsId();
 
-        //TODO check if saveFootballPlayerStats can directly return userWithStats
-        eventsService.saveFootballPlayerStats(eventId, sessionId,
+
+        List<UserWithEventStats<? extends EventStat>> userWithStats = eventsService.saveFootballPlayerStats(eventId, sessionId,
                 stats.getStats().stream().map(fsf -> fsf.asFootballEventStat(eventId)).collect(Collectors.toList()),
                 stats.getWinTeam());
 
-        List<UserWithEventStats<? extends EventStat>> userWithStats = eventsService.getEventStatsWithUser(eventId);
+
         EventStatsListDto dto = EventStatsListDto.fromUserWithEventStat(userWithStats, uriInfo);
 
         return Response.created(EventStatsUriUtils.getStatsUri(uriInfo,eventId))
@@ -217,12 +217,12 @@ public class EventResource {
         final long sessionId = e.getSession().getsId();
 
 
-        //TODO check if saveTennisPlayerStats can directly return userWithStats
-        eventsService.saveTennisPlayerStats(eventId, sessionId,
+
+        List<UserWithEventStats<? extends EventStat>> userWithStats = eventsService.saveTennisPlayerStats(eventId, sessionId,
                 stats.getStats().stream().map(tsf -> tsf.asTennisEventStat(eventId)).collect(Collectors.toList()),
                 stats.getWinTeam());
 
-        List<UserWithEventStats<? extends EventStat>> userWithStats = eventsService.getEventStatsWithUser(eventId);
+
         EventStatsListDto dto = EventStatsListDto.fromUserWithEventStat(userWithStats, uriInfo);
 
         return Response.created(EventStatsUriUtils.getStatsUri(uriInfo,eventId))

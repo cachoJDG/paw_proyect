@@ -217,7 +217,7 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public void saveTennisPlayerStats(long eventId, long sessionId, List<TennisEventStat> stats, int winTeam) {
+    public List<UserWithEventStats<? extends EventStat>> saveTennisPlayerStats(long eventId, long sessionId, List<TennisEventStat> stats, int winTeam) {
 
         LOGGER.info("SAVING TENNIS STATS {}",stats);
         Events e = getEventDetails(eventId);
@@ -242,6 +242,7 @@ public class EventsServiceImpl implements EventsService {
         }
         saveWinningTeam(eventId, winTeam);
         setAlreadyUploaded(eventId);
+        return getEventStatsWithUser(eventId);
     }
 
     @Override
@@ -381,7 +382,7 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public void saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam) {
+    public List<UserWithEventStats<? extends EventStat>> saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam) {
         LOGGER.info("Saving footbal stats for event {}, winning team: {}", eventId, winTeam);
         Events e = getEventDetails(eventId);
         if(e.getSession().getSport() != Sports.FOOTBALL) {
@@ -401,6 +402,7 @@ public class EventsServiceImpl implements EventsService {
         saveWinningTeam(eventId, winTeam);
         setAlreadyUploaded(eventId);
         LOGGER.info("Stats saved correctly for event {}", eventId);
+        return getEventStatsWithUser(eventId);
     }
 
     @Override
