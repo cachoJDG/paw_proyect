@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import EventCard from "../components/EventCard";
 import RawImage from "../components/RawImage";
 import { PARTICIPATION_STATUS } from "../constants/domain";
-import { extractPositiveIntegerFromLink } from "../data/helpers/links";
+import { extractPositiveIntegerFromLink, getPositiveIntegerQueryParamFromUrl } from "../data/helpers/links";
 import { extractUserIdFromLink } from "../data/helpers/users";
 import { clearJoinState, getStoredJoinState, saveJoinState } from "../data/sessionJoinState";
 import PendingParticipantsList from "../components/PendingParticipantsList";
@@ -190,19 +190,55 @@ function SessionDetailPage() {
   const joinFeedback = status === "success" && item
     ? resolveJoinState({ sessionId, item, participantsState, currentUserEmail })
     : null;
+  const [eventsSubTab, setEventsSubTab] = useState("upcoming");
+  const [eventsPage, setEventsPage] = useState(1);
+
+  const getLocalDateString = () => {
+    const d = new Date();
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
+  const getYesterdayDateString = () => {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
+  const todayStr = getLocalDateString();
+  const yesterdayStr = getYesterdayDateString();
+
   const eventsState = useEventsQuery({
-    page: 1,
+    page: eventsPage,
     filters: {
       sessionId: sessionId ?? "",
       joinedBy: "",
       pageSize: DEFAULT_EVENT_PAGE_SIZE,
+      startDate: eventsSubTab === "upcoming" ? todayStr : "",
+      endDate: eventsSubTab === "past" ? yesterdayStr : "",
+    },
+    onUnauthorized: handleUnauthorized,
+  });
+
+  const totalEventsState = useEventsQuery({
+    page: 1,
+    filters: {
+      sessionId: sessionId ?? "",
+      joinedBy: "",
+      pageSize: 1,
       startDate: "",
       endDate: "",
     },
     onUnauthorized: handleUnauthorized,
   });
+
   const summaryImageId = item ? extractPositiveIntegerFromLink(item.links?.image) : null;
-  const totalMatches = eventsState.status === "success" ? eventsState.items.length : null;
+  const totalMatches = totalEventsState.status === "success" ? totalEventsState.totalCount : null;
   const occupationRatio = item?.maxPlayers ? Math.min((item.currentPlayers ?? 0) / item.maxPlayers, 1) : 0;
   const sportLabel = item?.sport
     ? t(`sports.${item.sport}`, { defaultValue: item.sport })
@@ -476,7 +512,6 @@ function SessionDetailPage() {
               ))}
             </ul>
           </div>
-
           {activeTab === "events" ? (
             <section className="panel panel--padded detail-section-card session-detail-events-tab">
               <div className="toolbar toolbar--start">
@@ -489,12 +524,41 @@ function SessionDetailPage() {
                 </button>
               </div>
 
-              <div className="toolbar toolbar--start">
+              <div className="toolbar toolbar--start" style={{ marginBottom: "1rem" }}>
                 <div>
                   <h3 className="section-title">{t("session.detail.events")}</h3>
                   <p className="helper-text">{t("session.detail.description")}</p>
                 </div>
               </div>
+
+              <ul className="uk-tab uk-tab--spaced" role="tablist" style={{ justifyContent: "flex-start", marginBottom: "1.5rem" }}>
+                <li className={eventsSubTab === "upcoming" ? "uk-active" : ""}>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={eventsSubTab === "upcoming"}
+                    onClick={() => {
+                      setEventsSubTab("upcoming");
+                      setEventsPage(1);
+                    }}
+                  >
+                    {t("events.subtabs.upcoming", "Upcoming")}
+                  </button>
+                </li>
+                <li className={eventsSubTab === "past" ? "uk-active" : ""}>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={eventsSubTab === "past"}
+                    onClick={() => {
+                      setEventsSubTab("past");
+                      setEventsPage(1);
+                    }}
+                  >
+                    {t("events.subtabs.past", "Past")}
+                  </button>
+                </li>
+              </ul>
 
               {eventsState.status === "loading" ? (
                 <div className="status-panel">{t("events.loading")}</div>
@@ -505,15 +569,50 @@ function SessionDetailPage() {
               ) : null}
 
               {eventsState.status === "empty" ? (
-                <div className="status-panel">{t("events.empty")}</div>
+                <div className="status-panel">
+                  {eventsSubTab === "upcoming"
+                    ? t("events.empty.upcoming", "No upcoming events are scheduled for this group.")
+                    : t("events.empty.past", "No past events found for this group.")}
+                </div>
               ) : null}
 
               {eventsState.status === "success" ? (
-                <div className="sessions-grid">
-                  {eventsState.items.map((event) => (
-                    <EventCard key={event.id ?? event.links?.self} event={event} activeSessionId={sessionId} />
-                  ))}
-                </div>
+                <>
+                  <div className="sessions-grid">
+                    {eventsState.items.map((event) => (
+                      <EventCard key={event.id ?? event.links?.self} event={event} activeSessionId={sessionId} />
+                    ))}
+                  </div>
+
+                  {eventsState.links && (eventsState.links.prev || eventsState.links.next) ? (
+                    <div className="pager pager--spaced">
+                      <div className="actions">
+                        <button
+                          className="button-secondary"
+                          type="button"
+                          onClick={() => {
+                            const prevPage = getPositiveIntegerQueryParamFromUrl(eventsState.links.prev, "page");
+                            if (prevPage) setEventsPage(prevPage);
+                          }}
+                          disabled={!eventsState.links.prev}
+                        >
+                          {t("events.pagination.prev")}
+                        </button>
+                        <button
+                          className="button-secondary"
+                          type="button"
+                          onClick={() => {
+                            const nextPage = getPositiveIntegerQueryParamFromUrl(eventsState.links.next, "page");
+                            if (nextPage) setEventsPage(nextPage);
+                          }}
+                          disabled={!eventsState.links.next}
+                        >
+                          {t("events.pagination.next")}
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                </>
               ) : null}
             </section>
           ) : null}
