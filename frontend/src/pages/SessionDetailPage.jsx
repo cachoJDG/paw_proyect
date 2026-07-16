@@ -770,13 +770,11 @@ function SessionDetailPage() {
                         </div>
                       )}
                     />
-                    <span className="detail-summary-cover-edit" aria-hidden="true">✎</span>
                   </div>
 
                   <div className="detail-summary-identity">
                     <h3 className="detail-summary-title">{item.groupName || t("session.card.unnamed")}</h3>
                     <p className="detail-summary-creator">{creatorMail || t("session.detail.notAvailable")}</p>
-                    <span className="tag tag--accent detail-summary-tag">{sportLabel}</span>
                   </div>
 
                   <div className="detail-summary-metrics">

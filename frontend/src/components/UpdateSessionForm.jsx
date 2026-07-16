@@ -131,6 +131,7 @@ function UpdateSessionForm({
         <label className="field create-session-form__field--wide">
           <span className="field__label">{t("sessionUpdate.description.label")}</span>
           <textarea
+            className="session-update-description-input"
             name="description"
             rows="3"
             value={values.description}

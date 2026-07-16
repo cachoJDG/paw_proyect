@@ -133,6 +133,10 @@ input[type="datetime-local"] {
   grid-column: 1 / -1;
 }
 
+.session-update-description-input {
+  min-height: 84px;
+}
+
 .create-session-form__privacy {
   align-self: center;
 }
