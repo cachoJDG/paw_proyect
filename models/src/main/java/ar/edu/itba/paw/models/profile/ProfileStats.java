@@ -6,7 +6,7 @@ import javax.persistence.*;
 import java.io.Serializable;
 import java.util.Objects;
 
-@MappedSuperclass //Se
+@MappedSuperclass
 public abstract class ProfileStats  implements Serializable {
 
 

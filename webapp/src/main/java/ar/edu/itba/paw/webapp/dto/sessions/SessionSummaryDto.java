@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.dto.sessions;
 
-import ar.edu.itba.paw.models.Location;
 import ar.edu.itba.paw.models.session.Session;
 
 import javax.ws.rs.core.UriInfo;
@@ -14,7 +13,7 @@ import ar.edu.itba.paw.webapp.utils.UriUtils.ImageUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
 
 public class SessionSummaryDto {
-    private Long id;
+    private long id;
     private String groupName;
     private String description;
     private String location;
@@ -54,11 +53,11 @@ public class SessionSummaryDto {
         return dto;
     }
 
-    public Long getId() {
+    public long getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(long id) {
         this.id = id;
     }
 

@@ -16,6 +16,7 @@ public class MIMETypes {
     public static final String USER_FORGOT_PASSWORD_TYPE = "application/vnd.sportrack.userforgotpassword.v1+json";
     public static final String USER_PASSWORD_CHANGE_TOKEN_TYPE = "application/vnd.sportrack.userpasswordchangetoken.v1+json";
     public static final String USER_PASSWORD_CHANGE_TYPE = "application/vnd.sportrack.userpasswordchange.v1+json";
+    public static final String USER_FOOTBALL_STATS_TYPE = "application/vnd.sportrack.userfootballstats.v1+json";
 
     public static final String FRIENDS_SEND_REQUEST_TYPE = "application/vnd.sportrack.friendsendrequest.v1+json";
     public static final String FRIENDS_REQUEST_TYPE = "application/vnd.sportrack.friendrequest.v1+json";

@@ -22,19 +22,15 @@ public class Events {
     @Column(name = "ev_id")
     private long evId;
 
-
     @ManyToOne(fetch = FetchType.LAZY , optional = false)
     @JoinColumn(name="s_id", nullable=true)
     private Session session;
-
-
 
     @OneToMany(orphanRemoval = true,mappedBy = "event", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
 
     private Set<FootballEventStat> footballEventStats;
     @OneToMany(orphanRemoval = true,mappedBy = "event", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
     private Set<TennisEventStat> tennisEventStats;
-
 
     @Column(name = "scheduled_at", nullable = false)
     private LocalDateTime scheduledAt;
@@ -60,10 +56,8 @@ public class Events {
     @Column(name = "max_participants")
     private int maxParticipants;
 
-
     @Column(name = "win_team")
     private int winTeam;
-
 
     @Column(name = "finished", nullable = false)
     private  boolean finished;
@@ -73,8 +67,6 @@ public class Events {
 
     @Column(name = "invalid_event", nullable = false)
     private boolean invalid;
-
-
 
     @Transient
     private Set<User> participants = new HashSet<>();
@@ -98,7 +90,6 @@ public class Events {
         return getParticipants().size();
     }
 
-
     public boolean isAlreadyUploaded() {
         return alreadyUploaded;
     }
@@ -121,7 +112,6 @@ public class Events {
     public int getWinTeam() {
         return winTeam;
     }
-
 
 
     public boolean isFinished() {
@@ -174,7 +164,7 @@ public class Events {
         this.session = session;
     }
 
-    Events(){
+    public Events(){
 
     }
 

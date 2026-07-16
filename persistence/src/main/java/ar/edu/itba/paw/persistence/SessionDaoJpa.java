@@ -273,4 +273,12 @@ public class SessionDaoJpa implements SessionDao {
 
         return session;
     }
+
+    @Override
+    public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport) {
+        return switch (sport) {
+            case FOOTBALL -> (List) getSessionStatsWithUserGeneric(sessionId, SessionFootballStats.class);
+            case TENNIS -> (List) getSessionStatsWithUserGeneric(sessionId, SessionTennisStats.class);
+        };
+    }
 }

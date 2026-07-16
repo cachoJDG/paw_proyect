@@ -43,5 +43,6 @@ public interface SessionDao {
 
         Session updateSession(long sessionId, String description, Location location, Integer max_players, String groupName, Long imageId);
 
+        List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId, Sports sport);
 }
 

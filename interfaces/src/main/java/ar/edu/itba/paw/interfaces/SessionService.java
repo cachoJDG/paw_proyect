@@ -64,4 +64,5 @@ public interface SessionService {
 
     Session updateSession(long sessionId, String description, Location location, Integer maxPlayers, String groupName, Long imageId);
 
+    List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId);
 }

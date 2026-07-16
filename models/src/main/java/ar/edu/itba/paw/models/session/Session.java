@@ -63,10 +63,6 @@ public class Session implements Serializable {
     @Formula("(SELECT count(*) FROM users_per_session p WHERE p.s_id = s_id AND p.status = 'ACCEPTED')")
     private int currentsParticipants;
 
-    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @JoinColumn(name = "s_id", nullable = false)
-    private Set<SessionInvitation> invitations = new HashSet<>();
-
     @OneToMany(orphanRemoval = true, mappedBy = "session", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private Set<Events> events;
 
@@ -184,18 +180,9 @@ public class Session implements Serializable {
         this.image = image;
     }
 
-    public Set<SessionInvitation> getInvitations() {
-        return invitations;
-    }
-
-    public void setInvitations(Set<SessionInvitation> invitations) {
-        this.invitations = invitations;
-    }
-
     public boolean isPrivate() {
         return isPrivate;
     }
-
 
     @Override
     public boolean equals(Object o) {

@@ -154,13 +154,6 @@ public class UserDaoJpa implements UserDao {
     }
 
     @Override
-    public Optional<User> findGuestByMail(String mail) {
-        final TypedQuery<User> q = em.createQuery("FROM User u WHERE u.mail = :mail AND u.isGuest = true", User.class);
-        q.setParameter("mail", mail);
-        return q.getResultList().stream().findFirst();
-    }
-
-    @Override
     public boolean registerGuest(UUID userId, String rawPassword) {
         User user = em.find(User.class, userId);
         if (user == null) {
@@ -206,12 +199,6 @@ public class UserDaoJpa implements UserDao {
     }
 
     @Override
-    public String getFirstName(UUID id) {
-        User u = em.find(User.class, id);
-        return u != null ? u.getFirstName() : null;
-    }
-
-    @Override
     public boolean deleteVerificationRequest(UUID requestId) {
         int deleted = em.createQuery(
                         "DELETE FROM VerifyRequestModel v WHERE v.requestId = :rid")
@@ -219,7 +206,6 @@ public class UserDaoJpa implements UserDao {
                 .executeUpdate();
         return deleted > 0;
     }
-
 
     @Override
     public boolean verifyUser(UUID requestId) {
@@ -235,6 +221,12 @@ public class UserDaoJpa implements UserDao {
         return true;
     }
 
+    @Override
+    public List<VerifyRequestModel> getAllMailRequests() {
+        TypedQuery<VerifyRequestModel> q = em.createQuery("FROM VerifyRequestModel v", VerifyRequestModel.class);
+        return q.getResultList();
+    }
+
 
     @Override
     public Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport) {
@@ -246,63 +238,4 @@ public class UserDaoJpa implements UserDao {
             return Optional.ofNullable(u.getTennisStats());
         }
     }
-
-
-    @Override
-    public int getNumberOfSessionsJoined(UUID id) {
-        Long count = em.createQuery(
-                        "SELECT COUNT(s) FROM Session s JOIN s.participations p WHERE p.uId = :uid", Long.class
-                )
-                .setParameter("uid", id)
-                .getSingleResult();
-        return count.intValue();
-    }
-
-    @Override
-    public int getNumberOfEventsJoined(UUID id) {
-            Long count = em.createQuery(
-                            "SELECT COUNT(e) FROM EventStat e WHERE e.user.uId = :uid", Long.class)
-                    .setParameter("uid", id)
-                    .getSingleResult();
-            return count.intValue();
-    }
-
-    @Override
-    public List<VerifyRequestModel> getAllMailRequests() {
-        TypedQuery<VerifyRequestModel> q = em.createQuery("FROM VerifyRequestModel v", VerifyRequestModel.class);
-        return q.getResultList();
-    }
-
-
-
-
-    @Override
-    public List<User> getFriendsInSession(UUID userId, long sessionId, int page, int pageSize) {
-        int offset = (page - 1) * pageSize;
-
-
-        Query query = em.createNativeQuery(
-                "SELECT DISTINCT u.* FROM user_accounts u " +
-                        "JOIN friendships f ON u.u_id = f.friend_id " +
-                        "JOIN users_per_session ups ON u.u_id = ups.u_id " +
-                        "WHERE f.user_id = :userId AND ups.s_id = :sessionId " +
-                        "ORDER BY u.mail " +
-                        "LIMIT :pageSize OFFSET :offset",
-                User.class
-        );
-
-        query.setParameter("userId", userId);
-        query.setParameter("sessionId", sessionId);
-        query.setParameter("pageSize", pageSize);
-        query.setParameter("offset", offset);
-
-        return query.getResultList();
-    }
-
-
-
-
-
-
-
 }

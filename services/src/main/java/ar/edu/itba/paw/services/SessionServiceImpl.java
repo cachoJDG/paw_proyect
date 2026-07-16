@@ -21,7 +21,6 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.*;
 
 @Service
@@ -286,6 +285,15 @@ public class SessionServiceImpl implements SessionService {
             }
         }
         return sessionDao.updateSession(sessionId, description, location, maxPlayers, groupName, imageId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UserWithSessionStats<SessionStats>> getSessionStatsWithUser(long sessionId) {
+        Sports sport = sessionDao.findSessionById(sessionId)
+                .orElseThrow(SessionNotFoundException::new)
+                .getSport();
+        return sessionDao.getSessionStatsWithUser(sessionId, sport);
     }
 
 }

@@ -54,4 +54,8 @@ public interface UserService {
 
     boolean updatePasswordWithCheck(UUID id, String password, String oldPassword);
 
+    Optional<ProfileStats> getFootballStatsByUserId(UUID id);
+
+    Optional<ProfileStats> getTennisStatsByUserId(UUID id);
+
 }

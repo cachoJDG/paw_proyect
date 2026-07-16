@@ -1,20 +1,13 @@
 package ar.edu.itba.paw.models.session;
 
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.event.EventStatId;
 
 import javax.persistence.*;
 import java.util.Objects;
-import java.util.UUID;
-
-
-
-
 
 @MappedSuperclass
 @IdClass(SessionStatsId.class)
 public abstract class SessionStats {
-
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "u_id", insertable = false, updatable = false, foreignKey = @ForeignKey(name = "none"))
@@ -26,7 +19,6 @@ public abstract class SessionStats {
     @Id
     private Session session;
 
-
     @Column(name = "wins")
     private int wins;
     @Column(name = "defeats")
@@ -35,8 +27,6 @@ public abstract class SessionStats {
     private double winrate;
     @Column(name = "participations")
     private int participations;
-
-
 
     public SessionStats(Session sId, User uId, int wins, int defeats, double winrate, int participations) {
 
@@ -47,8 +37,6 @@ public abstract class SessionStats {
     }
 
     SessionStats() {}
-
-
 
     public void setWins(int wins) {
         this.wins = wins;

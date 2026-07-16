@@ -381,5 +381,15 @@ public class UserServiceImpl implements UserService {
         }
     }
 
+    @Override
+    @Transactional
+    public Optional<ProfileStats> getFootballStatsByUserId(UUID id) {
+        return userDao.getProfileStatsByUserId(id, Sports.FOOTBALL);
+    }
 
+    @Override
+    @Transactional
+    public Optional<ProfileStats> getTennisStatsByUserId(UUID id) {
+        return userDao.getProfileStatsByUserId(id, Sports.TENNIS);
+    }
 }

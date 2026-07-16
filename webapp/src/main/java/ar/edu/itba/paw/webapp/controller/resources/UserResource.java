@@ -7,6 +7,7 @@ import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.friends.Friendship;
+import ar.edu.itba.paw.models.profile.ProfileStats;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.dto.users.FriendshipDto;
 import ar.edu.itba.paw.webapp.dto.users.UserDetailsDto;
@@ -29,6 +30,7 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 @Path(UserUriUtils.USERS)
@@ -260,6 +262,20 @@ public class UserResource {
         PaginationUtils.addPagingLinks(builder, friends.currentPage(), friends.totalPages(), uriInfo);
         builder.header("X-Total-Count", friends.totalCount());
         return builder.build();
+    }
+
+    @GET
+    @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}/footballStats")
+    @PreAuthorize("@accessHelper.isProfileOwner(#id)")
+    @Produces(MIMETypes.USER_FOOTBALL_STATS_TYPE)
+    public Response getFootbalStats(@PathParam("id")UUID id, @Context Request request){
+        Optional<ProfileStats> stats = userService.getFootballStatsByUserId(id);
+
+        if(stats.isEmpty()){
+            return Response.noContent().build();
+        }
+
+
     }
 
 //    @PUT

@@ -11,7 +11,6 @@ import java.util.UUID;
 
 public interface EventsService {
 
-
     PaginatedResult<EventsWithScore> getFilteredEventsWithPage(Long eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize);
 
     EventScore getEventScore(long eventId, long sessionId);
@@ -39,7 +38,6 @@ public interface EventsService {
     void saveFootballPlayerStats(long eventId, long sessionId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 
     List<UserWithEventStats<? extends EventStat>> saveTennisPlayerStats(long eventId, long sessionId, List<TennisEventStat> stats, int winTeam);
-
 
     List<UserWithEventStats<? extends EventStat>> saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam);
 

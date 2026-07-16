@@ -40,10 +40,7 @@ public interface UserDao {
 
     Optional<User> findById(final UUID id);
 
-    Optional<User> findGuestByMail(String mail);
-
     boolean registerGuest(UUID userId, String rawPassword);
-
 
     boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language, Long imageId);
 
@@ -51,16 +48,7 @@ public interface UserDao {
 
     String getLanguage(UUID id);
 
-    String getFirstName(UUID id);
-
-    Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport);
-
-    int getNumberOfSessionsJoined(UUID id);
-
-    int getNumberOfEventsJoined(UUID id);
-
     List<VerifyRequestModel> getAllMailRequests();
 
-
-    List<User> getFriendsInSession(UUID id, long sessionId, int page, int pageSize);
+    Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport);
 }

@@ -1,7 +1,5 @@
 package ar.edu.itba.paw.models.event;
 
-import ar.edu.itba.paw.models.TeamAssignment;
-
 import java.util.UUID;
 
 public class TeamAssignmentNew {
