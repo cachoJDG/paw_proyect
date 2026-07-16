@@ -299,7 +299,7 @@
   "event.detail.back": "Back to events",
   "event.detail.title": "Event detail",
   "event.detail.description": "Review event details, participation, and uploaded team stats.",
-  "event.detail.heroTitle": "Event #{{id}}",
+  "event.detail.heroTitle": "Event details",
   "event.detail.loading": "Loading event detail...",
   "event.detail.summary": "Summary",
   "event.detail.date": "Date",

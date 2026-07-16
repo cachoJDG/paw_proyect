@@ -401,7 +401,6 @@ function EventDetailPage() {
             <span className="detail-hero__glyph" aria-hidden="true">{sportTheme.glyph}</span>
             <div className="detail-hero__main">
               <div className="inline-meta">
-                <span className="tag">#{eventId}</span>
                 <span className="tag tag--accent">
                   {(item?.sport || eventSummary?.sport)
                     ? t(`sports.${item?.sport || eventSummary?.sport}`, {
@@ -410,11 +409,13 @@ function EventDetailPage() {
                     : t("sports.unknown")}
                 </span>
               </div>
-              <h2 className="detail-title">{t("event.detail.heroTitle", { id: eventId })}</h2>
+              <h2 className="detail-title">
+                {eventSummary?.time && eventSummary?.date
+                  ? `${eventSummary.time} - ${eventSummary.date}`
+                  : eventSummary?.date || t("event.card.notAvailable")}
+              </h2>
               <p className="detail-description">
-                {eventSummary?.date || t("event.card.notAvailable")}
-                {eventSummary?.time ? `, ${eventSummary.time}` : ""}
-                {eventSummary?.location ? ` · ${eventSummary.location}` : ""}
+                {eventSummary?.location || t("event.card.notAvailable")}
               </p>
             </div>
 
@@ -427,43 +428,14 @@ function EventDetailPage() {
           </div>
 
           <div className="detail-grid detail-grid--feature">
-            <section className="panel panel--padded detail-section-card">
-              <h3 className="section-title">{t("event.detail.summary")}</h3>
-              <div className="detail-stats-grid">
-                <div className="stat">
-                  <span className="stat__label">{t("event.detail.date")}</span>
-                  <span className="stat__value">{eventSummary?.date || t("event.card.notAvailable")}</span>
-                </div>
-                <div className="stat">
-                  <span className="stat__label">{t("event.detail.time")}</span>
-                  <span className="stat__value">{eventSummary?.time || t("event.card.notAvailable")}</span>
-                </div>
-                <div className="stat">
-                  <span className="stat__label">{t("event.detail.location")}</span>
-                  <span className="stat__value">{eventSummary?.location || t("event.card.notAvailable")}</span>
-                </div>
-                <div className="stat">
-                  <span className="stat__label">{t("event.detail.participants")}</span>
-                  <span className="stat__value">
-                    {eventSummary?.participantsJoined ?? 0} / {eventSummary?.participantsLimit ?? "-"}
-                  </span>
-                </div>
-              </div>
 
-              {status === "empty" ? (
-                <div className="status-panel">{t("event.detail.empty")}</div>
-              ) : null}
-            </section>
-
-            {isBeforeMatch ? (
+            {isBeforeMatch && !isAlreadyJoined ? (
               <section className="panel panel--padded detail-section-card">
                 <h3 className="section-title">{t("event.detail.accessTitle")}</h3>
                 <p className="helper-text">{t("event.detail.accessDescription")}</p>
 
                 <div className="detail-access-panel" style={{ marginTop: "1rem" }}>
-                  {isAlreadyJoined ? (
-                    <div className="status-panel">{t("eventJoin.joined")}</div>
-                  ) : isFull ? (
+                  {isFull ? (
                     <div className="status-panel">{t("eventJoin.full")}</div>
                   ) : (
                     <button
