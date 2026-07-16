@@ -1,10 +1,11 @@
 // Inline panel for editing an existing session.
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import UpdateSessionForm from "./UpdateSessionForm";
 
 function UpdateSessionPanel({ session, onSubmit }) {
   const { t } = useTranslation();
+  const formId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [submitError, setSubmitError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,7 +47,7 @@ function UpdateSessionPanel({ session, onSubmit }) {
       {isOpen ? (
         <div className="app-modal" role="dialog" aria-modal="true">
           <div className="app-modal__backdrop" onClick={handleCancel} />
-          <div className="app-modal__card panel panel--padded" style={{ width: "min(760px, 100%)" }}>
+          <div className="app-modal__card panel panel--padded session-update-modal-card" style={{ width: "min(760px, 100%)" }}>
             <div className="toolbar" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
               <div>
                 <h3 className="section-title">{t("sessionUpdate.title")}</h3>
@@ -57,14 +58,27 @@ function UpdateSessionPanel({ session, onSubmit }) {
               </button>
             </div>
 
-            <UpdateSessionForm
-              initialValues={session}
-              onSubmit={handleSubmit}
-              onCancel={handleCancel}
-              isSubmitting={isSubmitting}
-              submitError={submitError}
-              onChangeWhileError={() => setSubmitError(null)}
-            />
+            <div className="session-update-modal-body">
+              <UpdateSessionForm
+                formId={formId}
+                initialValues={session}
+                onSubmit={handleSubmit}
+                onCancel={handleCancel}
+                isSubmitting={isSubmitting}
+                submitError={submitError}
+                onChangeWhileError={() => setSubmitError(null)}
+                showActions={false}
+              />
+            </div>
+
+            <div className="actions create-session-form__actions session-update-modal-actions">
+              <button className="button-primary" type="submit" form={formId} disabled={isSubmitting}>
+                {isSubmitting ? t("sessionUpdate.submit.loading") : t("sessionUpdate.submit.default")}
+              </button>
+              <button className="button-secondary" type="button" onClick={handleCancel} disabled={isSubmitting}>
+                {t("sessionUpdate.cancel")}
+              </button>
+            </div>
           </div>
         </div>
       ) : null}

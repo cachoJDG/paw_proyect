@@ -141,6 +141,25 @@ input[type="datetime-local"] {
   justify-content: flex-start;
 }
 
+.session-update-modal-card {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.session-update-modal-body {
+  min-height: 0;
+  overflow: auto;
+  padding-right: 0.25rem;
+}
+
+.session-update-modal-actions {
+  padding-top: 1rem;
+  margin-top: 1rem;
+  border-top: 1px solid rgba(87, 108, 168, 0.16);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, #ffffff 100%);
+}
+
 .user-update-avatar-row {
   display: flex;
   gap: 1.5rem;

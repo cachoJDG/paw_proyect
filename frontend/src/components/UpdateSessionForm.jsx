@@ -38,7 +38,16 @@ function validate(values) {
   return errors;
 }
 
-function UpdateSessionForm({ initialValues, onSubmit, onCancel, isSubmitting, submitError, onChangeWhileError }) {
+function UpdateSessionForm({
+  initialValues,
+  onSubmit,
+  onCancel,
+  isSubmitting,
+  submitError,
+  onChangeWhileError,
+  formId,
+  showActions = true,
+}) {
   const { t } = useTranslation();
   const fileInputId = useId();
   const [values, setValues] = useState({
@@ -105,7 +114,7 @@ function UpdateSessionForm({ initialValues, onSubmit, onCancel, isSubmitting, su
   const locationOptions = LOCATIONS.filter((location) => location !== "-");
 
   return (
-    <form className="create-session-form" onSubmit={handleSubmit}>
+    <form id={formId} className="create-session-form" onSubmit={handleSubmit}>
       <div className="create-session-form__grid">
         <label className="field">
           <span className="field__label">{t("sessionUpdate.groupName.label")}</span>
@@ -207,14 +216,16 @@ function UpdateSessionForm({ initialValues, onSubmit, onCancel, isSubmitting, su
 
       {submitError ? <div className="status-panel status-panel--error">{submitError.message ?? t(submitError.key, submitError.values)}</div> : null}
 
-      <div className="actions create-session-form__actions">
-        <button className="button-primary" type="submit" disabled={isSubmitting}>
-          {isSubmitting ? t("sessionUpdate.submit.loading") : t("sessionUpdate.submit.default")}
-        </button>
-        <button className="button-secondary" type="button" onClick={onCancel} disabled={isSubmitting}>
-          {t("sessionUpdate.cancel")}
-        </button>
-      </div>
+      {showActions ? (
+        <div className="actions create-session-form__actions">
+          <button className="button-primary" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? t("sessionUpdate.submit.loading") : t("sessionUpdate.submit.default")}
+          </button>
+          <button className="button-secondary" type="button" onClick={onCancel} disabled={isSubmitting}>
+            {t("sessionUpdate.cancel")}
+          </button>
+        </div>
+      ) : null}
     </form>
   );
 }

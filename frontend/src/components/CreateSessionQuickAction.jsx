@@ -73,10 +73,6 @@ function CreateSessionQuickAction() {
             <h2 className="section-title">{t("sessionCreate.title")}</h2>
             <p className="helper-text">{t("sessionCreate.description")}</p>
           </div>
-
-          <button className="button-secondary" type="button" onClick={handleClose}>
-            {t("sessionCreate.cancel")}
-          </button>
         </div>
 
         <CreateSessionForm
