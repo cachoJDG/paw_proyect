@@ -638,5 +638,17 @@
   "stats.footballStats": "Estadísticas de Fútbol",
   "stats.tennisStats": "Estadísticas de Tenis",
   "stats.noStats": "Aún no hay estadísticas disponibles.",
-  "stats.participant": "Participante"
+  "stats.participant": "Participante",
+  "eventUpdate.action": "Editar evento",
+  "eventCancel.action": "Cancelar evento",
+  "eventCancel.confirmTitle": "Cancelar evento",
+  "eventCancel.confirmDescription": "Esta acción cancelará el evento. ¿Deseas continuar?",
+  "eventCancel.loading": "Cancelando...",
+  "eventUpdate.title": "Editar evento",
+  "eventUpdate.description": "Modifica los detalles de este partido programado.",
+  "eventUpdate.submit.loading": "Guardando...",
+  "eventUpdate.submit.default": "Guardar cambios",
+  "errors.eventCancel.network": "No se pudo conectar con el servidor para cancelar el evento.",
+  "errors.eventCancel.forbidden": "No tienes permisos para cancelar este evento.",
+  "errors.eventCancel.requestFailed": "La solicitud para cancelar el evento falló."
 }

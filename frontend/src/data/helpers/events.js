@@ -119,6 +119,7 @@ export function normalizeEventListItem(rawItem) {
     id: parseEventIdFromSelfLink(selfLink),
     date: asString(item?.dateString),
     time: asString(item?.time),
+    scheduledAt: asString(item?.scheduledAt),
     location: asString(item?.location),
     participantsJoined: asNumber(item?.participantsJoined),
     participantsLimit: asNumber(item?.participantsLimit),

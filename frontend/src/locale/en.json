@@ -638,5 +638,17 @@
   "stats.footballStats": "Football Statistics",
   "stats.tennisStats": "Tennis Statistics",
   "stats.noStats": "No statistics are available yet.",
-  "stats.participant": "Participant"
+  "stats.participant": "Participant",
+  "eventUpdate.action": "Edit event",
+  "eventCancel.action": "Cancel event",
+  "eventCancel.confirmTitle": "Cancel event",
+  "eventCancel.confirmDescription": "This action will cancel the event. Do you want to continue?",
+  "eventCancel.loading": "Canceling...",
+  "eventUpdate.title": "Edit event",
+  "eventUpdate.description": "Modify the details for this scheduled match.",
+  "eventUpdate.submit.loading": "Saving...",
+  "eventUpdate.submit.default": "Save changes",
+  "errors.eventCancel.network": "Could not connect to the server to cancel the event.",
+  "errors.eventCancel.forbidden": "You do not have permission to cancel this event.",
+  "errors.eventCancel.requestFailed": "Request to cancel event failed."
 }

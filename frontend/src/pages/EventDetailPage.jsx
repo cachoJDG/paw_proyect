@@ -1,5 +1,5 @@
 // Event stats page with team detail.
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -14,6 +14,230 @@ import { useJoinEventMutation } from "../hooks/useJoinEventMutation";
 import { useEventSummaryQuery } from "../hooks/useEventSummaryQuery";
 import EventStatsUploadForm from "../components/EventStatsUploadForm";
 import { extractUserIdFromLink } from "../data/helpers/users";
+import { useUpdateEventMutation } from "../hooks/useUpdateEventMutation";
+import { useCancelEventMutation } from "../hooks/useCancelEventMutation";
+
+function EventActionsMenu({ onEdit, onCancel }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const { t } = useTranslation();
+
+  return (
+    <div style={{ position: "relative" }}>
+      <button
+        className="button-secondary"
+        style={{
+          width: "40px",
+          height: "40px",
+          borderRadius: "50%",
+          padding: 0,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontSize: "1.5rem",
+          lineHeight: 1,
+        }}
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-label="Actions"
+      >
+        ⋮
+      </button>
+
+      {isOpen ? (
+        <>
+          <div
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 99,
+            }}
+            onClick={() => setIsOpen(false)}
+          />
+          <ul
+            className="panel"
+            style={{
+              position: "absolute",
+              top: "45px",
+              right: 0,
+              width: "160px",
+              margin: 0,
+              padding: "8px 0",
+              listStyle: "none",
+              background: "#ffffff",
+              border: "1px solid var(--color-border)",
+              borderRadius: "10px",
+              boxShadow: "0 6px 20px rgba(0,0,0,0.1)",
+              zIndex: 100,
+              textAlign: "left",
+            }}
+          >
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  onEdit();
+                }}
+                style={{
+                  width: "100%",
+                  border: "none",
+                  background: "none",
+                  padding: "10px 16px",
+                  borderRadius: 0,
+                  textAlign: "left",
+                  color: "var(--color-text-strong)",
+                  fontSize: "0.95rem",
+                }}
+                className="dropdown-item"
+              >
+                ✏️ {t("eventUpdate.action")}
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  onCancel();
+                }}
+                style={{
+                  width: "100%",
+                  border: "none",
+                  background: "none",
+                  padding: "10px 16px",
+                  borderRadius: 0,
+                  textAlign: "left",
+                  color: "var(--color-danger, #e15252)",
+                  fontSize: "0.95rem",
+                }}
+                className="dropdown-item"
+              >
+                🗑️ {t("eventCancel.action")}
+              </button>
+            </li>
+          </ul>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function EditEventModal({ eventSummary, isOpen, onClose, onSubmit, isSubmitting, submitError }) {
+  const { t } = useTranslation();
+
+  const [values, setValues] = useState({
+    scheduledAt: eventSummary?.scheduledAt ? eventSummary.scheduledAt.substring(0, 16) : "",
+    location: eventSummary?.location ?? "",
+    maxParticipants: String(eventSummary?.participantsLimit ?? 10),
+  });
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setValues((current) => ({ ...current, [name]: value }));
+
+    if (fieldErrors[name]) {
+      setFieldErrors((current) => {
+        const next = { ...current };
+        delete next[name];
+        return next;
+      });
+    }
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    const errors = {};
+    if (!values.scheduledAt) {
+      errors.scheduledAt = "errors.eventCreate.scheduledAtRequired";
+    }
+    if (!values.location.trim()) {
+      errors.location = "errors.eventCreate.locationRequired";
+    }
+    if (!values.maxParticipants) {
+      errors.maxParticipants = "errors.eventCreate.maxParticipantsRequired";
+    } else if (Number(values.maxParticipants) < 2) {
+      errors.maxParticipants = "errors.eventCreate.maxParticipantsMin";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      return;
+    }
+
+    onSubmit({
+      location: values.location.trim(),
+      scheduledAt: values.scheduledAt,
+      maxParticipants: Number(values.maxParticipants),
+    });
+  }
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="app-modal" role="dialog" aria-modal="true" aria-label={t("eventUpdate.title")}>
+      <div className="app-modal__backdrop" onClick={onClose} aria-hidden="true" />
+      <div className="app-modal__card panel panel--padded" style={{ maxWidth: "500px", width: "90%", zIndex: 1000 }}>
+        <h2 className="section-title">{t("eventUpdate.title")}</h2>
+        <p className="helper-text">{t("eventUpdate.description")}</p>
+
+        <form onSubmit={handleSubmit} style={{ marginTop: "1.5rem" }}>
+          <div className="create-session-form__grid" style={{ display: "grid", gap: "1rem", marginBottom: "1.5rem" }}>
+            <label className="field">
+              <span className="field__label">{t("eventCreate.scheduledAt.label")}</span>
+              <input
+                type="datetime-local"
+                name="scheduledAt"
+                value={values.scheduledAt}
+                onChange={handleChange}
+              />
+              {fieldErrors.scheduledAt ? <span className="form-error-text">{t(fieldErrors.scheduledAt)}</span> : null}
+            </label>
+
+            <label className="field">
+              <span className="field__label">{t("eventCreate.maxParticipants.label")}</span>
+              <input
+                type="number"
+                name="maxParticipants"
+                min="2"
+                max="100"
+                value={values.maxParticipants}
+                onChange={handleChange}
+              />
+              {fieldErrors.maxParticipants ? <span className="form-error-text">{t(fieldErrors.maxParticipants)}</span> : null}
+            </label>
+
+            <label className="field">
+              <span className="field__label">{t("eventCreate.location.label")}</span>
+              <input
+                type="text"
+                name="location"
+                value={values.location}
+                onChange={handleChange}
+              />
+              {fieldErrors.location ? <span className="form-error-text">{t(fieldErrors.location)}</span> : null}
+            </label>
+          </div>
+
+          {submitError ? (
+            <div className="status-panel status-panel--error" style={{ marginBottom: "1rem" }}>
+              {t(submitError.key, submitError.values)}
+            </div>
+          ) : null}
+
+          <div className="actions filters-form__actions settings-menu__logout-confirm-actions">
+            <button className="button-primary" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? t("eventUpdate.submit.loading") : t("eventUpdate.submit.default")}
+            </button>
+            <button className="button-secondary" type="button" onClick={onClose} disabled={isSubmitting}>
+              {t("eventCreate.cancel")}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
 
 function findCachedEventSummary(queryClient, eventId) {
   const normalizedEventId = Number(eventId);
@@ -55,6 +279,45 @@ function EventDetailPage() {
   const eventSummary = summaryQuery.item ?? location.state?.eventSummary ?? findCachedEventSummary(queryClient, eventId);
 
   const joinEventMutation = useJoinEventMutation();
+  const updateMutation = useUpdateEventMutation();
+  const cancelMutation = useCancelEventMutation();
+
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [isCancelConfirmOpen, setIsCancelConfirmOpen] = useState(false);
+  const [editError, setEditError] = useState(null);
+
+  const isBeforeMatch = useMemo(() => {
+    if (!eventSummary?.scheduledAt) return true;
+    return new Date() < new Date(eventSummary.scheduledAt);
+  }, [eventSummary]);
+
+  async function handleUpdateEvent(payload) {
+    setEditError(null);
+    try {
+      await updateMutation.mutateAsync({ eventId: Number(eventId), payload });
+      setIsEditOpen(false);
+    } catch (err) {
+      if (err?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+      setEditError(err);
+    }
+  }
+
+  async function handleConfirmCancelEvent() {
+    try {
+      await cancelMutation.mutateAsync(Number(eventId));
+      setIsCancelConfirmOpen(false);
+      navigate(backTo, { replace: true });
+    } catch (err) {
+      if (err?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+      alert(err?.message ?? t(err?.key ?? "errors.eventCancel.network", err?.values));
+    }
+  }
 
   const sessionQuery = useSessionDetailQuery({
     sessionId: eventSummary?.sessionId,
@@ -107,7 +370,7 @@ function EventDetailPage() {
 
   return (
     <section className="page">
-      <div className="page__hero">
+      <div className="page__hero" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div>
           <div className="page__eyebrow">
             <Link className="back-link" to={backTo}>
@@ -117,6 +380,15 @@ function EventDetailPage() {
           <h1 className="page__title">{t("event.detail.title")}</h1>
           <p className="page__description">{t("event.detail.description")}</p>
         </div>
+        {canManageTeams ? (
+          <EventActionsMenu
+            onEdit={() => {
+              setEditError(null);
+              setIsEditOpen(true);
+            }}
+            onCancel={() => setIsCancelConfirmOpen(true)}
+          />
+        ) : null}
       </div>
 
       {status === "loading" ? <div className="status-panel">{t("event.detail.loading")}</div> : null}
@@ -183,52 +455,104 @@ function EventDetailPage() {
               ) : null}
             </section>
 
-            <section className="panel panel--padded detail-section-card">
-              <h3 className="section-title">{t("event.detail.accessTitle")}</h3>
-              <p className="helper-text">{t("event.detail.accessDescription")}</p>
+            {isBeforeMatch ? (
+              <section className="panel panel--padded detail-section-card">
+                <h3 className="section-title">{t("event.detail.accessTitle")}</h3>
+                <p className="helper-text">{t("event.detail.accessDescription")}</p>
 
-              <div className="detail-access-panel" style={{ marginTop: "1rem" }}>
-                {isAlreadyJoined ? (
-                  <div className="status-panel">{t("eventJoin.joined")}</div>
-                ) : isFull ? (
-                  <div className="status-panel">{t("eventJoin.full")}</div>
-                ) : (
+                <div className="detail-access-panel" style={{ marginTop: "1rem" }}>
+                  {isAlreadyJoined ? (
+                    <div className="status-panel">{t("eventJoin.joined")}</div>
+                  ) : isFull ? (
+                    <div className="status-panel">{t("eventJoin.full")}</div>
+                  ) : (
+                    <button
+                      className="button-primary"
+                      type="button"
+                      onClick={handleJoinEvent}
+                      disabled={joinEventMutation.isPending || !currentUserId}
+                    >
+                      {joinEventMutation.isPending ? t("eventJoin.loading") : t("eventJoin.action")}
+                    </button>
+                  )}
+                </div>
+              </section>
+            ) : null}
+          </div>
+
+          {isBeforeMatch ? (
+            <TeamAssignmentPanel
+              eventId={eventId}
+              eventDetailItem={item}
+              canManageTeams={canManageTeams}
+              onUnauthorized={handleUnauthorized}
+            />
+          ) : (
+            <>
+              {canManageTeams && !eventSummary?.hasStatistics ? (
+                <EventStatsUploadForm
+                  eventId={eventId}
+                  eventDetailItem={item}
+                  sport={item?.sport ?? eventSummary?.sport}
+                  hasFinished={eventSummary?.hasFinished}
+                />
+              ) : null}
+
+              {status === "success" && item ? (
+                <div className="event-teams-grid detail-grid--teams">
+                  <EventStatsTeamList title={t("event.detail.team1")} items={item.team1} />
+                  <EventStatsTeamList title={t("event.detail.team2")} items={item.team2} />
+                  {item.unassigned.length > 0 ? (
+                    <EventStatsTeamList title={t("event.detail.unassigned")} items={item.unassigned} className="event-teams-grid__full-width" />
+                  ) : null}
+                </div>
+              ) : null}
+            </>
+          )}
+
+          <EditEventModal
+            eventSummary={eventSummary}
+            isOpen={isEditOpen}
+            onClose={() => setIsEditOpen(false)}
+            onSubmit={handleUpdateEvent}
+            isSubmitting={updateMutation.isPending}
+            submitError={editError}
+          />
+
+          {isCancelConfirmOpen ? (
+            <div
+              className="app-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("eventCancel.confirmTitle")}
+            >
+              <div className="app-modal__backdrop" onClick={() => setIsCancelConfirmOpen(false)} aria-hidden="true"></div>
+
+              <div className="app-modal__card app-modal__card--logout-confirm panel panel--padded">
+                <h2 className="section-title">{t("eventCancel.confirmTitle")}</h2>
+                <p className="helper-text">{t("eventCancel.confirmDescription")}</p>
+
+                <div className="actions filters-form__actions settings-menu__logout-confirm-actions">
                   <button
                     className="button-primary"
                     type="button"
-                    onClick={handleJoinEvent}
-                    disabled={joinEventMutation.isPending || !currentUserId}
+                    onClick={handleConfirmCancelEvent}
+                    disabled={cancelMutation.isPending}
                   >
-                    {joinEventMutation.isPending ? t("eventJoin.loading") : t("eventJoin.action")}
+                    {cancelMutation.isPending
+                      ? t("eventCancel.loading")
+                      : t("sessionDelete.accept")}
                   </button>
-                )}
+                  <button
+                    className="button-secondary"
+                    type="button"
+                    onClick={() => setIsCancelConfirmOpen(false)}
+                    disabled={cancelMutation.isPending}
+                  >
+                    {t("sessionDelete.cancel")}
+                  </button>
+                </div>
               </div>
-            </section>
-          </div>
-
-          <TeamAssignmentPanel
-            eventId={eventId}
-            eventDetailItem={item}
-            canManageTeams={canManageTeams}
-            onUnauthorized={handleUnauthorized}
-          />
-
-          {canManageTeams && !eventSummary?.hasStatistics ? (
-            <EventStatsUploadForm
-              eventId={eventId}
-              eventDetailItem={item}
-              sport={item?.sport ?? eventSummary?.sport}
-              hasFinished={eventSummary?.hasFinished}
-            />
-          ) : null}
-
-          {status === "success" && item ? (
-            <div className="event-teams-grid detail-grid--teams">
-              <EventStatsTeamList title={t("event.detail.team1")} items={item.team1} />
-              <EventStatsTeamList title={t("event.detail.team2")} items={item.team2} />
-              {item.unassigned.length > 0 ? (
-                <EventStatsTeamList title={t("event.detail.unassigned")} items={item.unassigned} className="event-teams-grid__full-width" />
-              ) : null}
             </div>
           ) : null}
         </>

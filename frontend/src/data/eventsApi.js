@@ -162,6 +162,19 @@ export async function updateEvent({ eventId, payload }) {
   };
 }
 
+export async function cancelEvent({ eventId }) {
+  const response = await sendAuthenticatedRequest({
+    method: "delete",
+    url: API_ROUTES.eventDetail(eventId),
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    message: extractApiErrorMessage(response.data),
+  };
+}
+
 export async function uploadEventStats({ eventId, sport, payload }) {
   const contentType = String(sport).toUpperCase() === "FOOTBALL"
     ? "application/vnd.sportrack.uploadfootballstats.v1+json"
