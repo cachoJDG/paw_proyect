@@ -1,5 +1,5 @@
 // Header shortcuts for settings and logout.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -15,7 +15,7 @@ function buildProfileInitial(user) {
 }
 
 function SettingsMenu() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated, logout, currentUserId } = useAuth();
@@ -27,6 +27,12 @@ function SettingsMenu() {
   const currentUser = userState.status === "success" ? userState.item : null;
   const profileImageId = extractPositiveIntegerFromLink(currentUser?.links?.Image);
   const profileInitial = buildProfileInitial(currentUser);
+
+  useEffect(() => {
+    if (currentUser?.language && currentUser.language !== i18n.resolvedLanguage) {
+      i18n.changeLanguage(currentUser.language);
+    }
+  }, [currentUser?.language, i18n]);
 
   function handleOpenLogoutConfirm() {
     setIsLogoutConfirmOpen(true);
