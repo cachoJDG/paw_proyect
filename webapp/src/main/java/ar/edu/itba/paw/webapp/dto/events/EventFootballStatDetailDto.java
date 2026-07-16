@@ -4,7 +4,7 @@ import ar.edu.itba.paw.models.event.FootballEventStat;
 
 import java.util.Objects;
 
-public class FootballStatDetailDto extends EventStatDetailDto{
+public class EventFootballStatDetailDto extends EventStatDetailDto{
 
     private int goals;
     private int assists;
@@ -12,12 +12,12 @@ public class FootballStatDetailDto extends EventStatDetailDto{
     private int minutesPlayed;
 
 
-    public FootballStatDetailDto() {
+    public EventFootballStatDetailDto() {
 
     }
 
     public static EventStatDetailDto fromFootballEventStat(FootballEventStat eventStat) {
-        FootballStatDetailDto dto = new FootballStatDetailDto();
+        EventFootballStatDetailDto dto = new EventFootballStatDetailDto();
         dto.goals = eventStat.getGoals();
         dto.assists = eventStat.getAssists();
         dto.cardStatus = eventStat.getCardStatus();
@@ -62,7 +62,7 @@ public class FootballStatDetailDto extends EventStatDetailDto{
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof FootballStatDetailDto that)) return false;
+        if (!(o instanceof EventFootballStatDetailDto that)) return false;
         return getGoals() == that.getGoals() && getAssists() == that.getAssists() && getMinutesPlayed() == that.getMinutesPlayed() && Objects.equals(getCardStatus(), that.getCardStatus());
     }
 

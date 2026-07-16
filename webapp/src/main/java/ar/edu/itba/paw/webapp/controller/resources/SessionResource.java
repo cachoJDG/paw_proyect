@@ -5,13 +5,13 @@ import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
-import ar.edu.itba.paw.models.session.Participation;
-import ar.edu.itba.paw.models.session.ParticipationStatus;
-import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.models.session.*;
 import ar.edu.itba.paw.webapp.auth.AccessHelper;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
+import ar.edu.itba.paw.webapp.dto.events.EventStatsListDto;
 import ar.edu.itba.paw.webapp.dto.sessions.ParticipantDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionDto;
+import ar.edu.itba.paw.webapp.dto.sessions.SessionStatListDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionSummaryDto;
 import ar.edu.itba.paw.webapp.form.rest.*;
 import ar.edu.itba.paw.webapp.utils.*;
@@ -103,6 +103,25 @@ public class SessionResource {
                                    @Context Request request) {
         Session session = sessionService.findSessionById(id);
         return CacheUtils.buildResponseUsingEtag(request, session.eTagHashCode(), () -> SessionDto.fromSession(session, uriInfo));
+    }
+
+    @GET
+    @Path("/{id:\\d+}/stats")
+    @PreAuthorize("@accessHelper.canAccessSession(#id)")
+    @Produces(MIMETypes.SESSION_STATS_TYPE)
+    public Response getSessionStats(@PathParam("id") long id,
+                                    @Context Request request) {
+        List<UserWithSessionStats<SessionStats>> stats = sessionService.getSessionStatsWithUser(id);
+        if (stats.isEmpty()) {
+            return Response.noContent().build();
+        }
+        SessionStatListDto dto = SessionStatListDto.fromUserWithStats(stats, uriInfo);
+        GenericEntity<SessionStatListDto> entity = new GenericEntity<>(dto) {
+        };
+        Response.ResponseBuilder builder = Response.ok(entity);
+        return builder.build();
+
+
     }
 
     @POST

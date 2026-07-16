@@ -5,9 +5,11 @@ import ar.edu.itba.paw.models.session.Session;
 import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 
+import ar.edu.itba.paw.models.session.UserWithSessionStats;
 import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 
@@ -16,6 +18,8 @@ public class SessionDto extends SessionSummaryDto {
 
 
     private URI creator;
+
+
 
     public SessionDto() {
 

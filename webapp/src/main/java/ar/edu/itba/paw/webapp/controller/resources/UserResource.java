@@ -275,7 +275,7 @@ public class UserResource {
     @GET
     @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}/tennisStats")
     @PreAuthorize("@accessHelper.isProfileOwner(#id)")
-    @Produces(MIMETypes.USER_FOOTBALL_STATS_TYPE)
+    @Produces(MIMETypes.USER_TENNIS_STATS_TYPE)
     public Response getTennisStats(@PathParam("id")UUID id, @Context Request request){
         Optional<ProfileStats> stats = userService.getTennisStatsByUserId(id);
         if(stats.isEmpty()){

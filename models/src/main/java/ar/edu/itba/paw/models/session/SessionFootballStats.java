@@ -5,6 +5,7 @@ import javax.persistence.Entity;
 import javax.persistence.Table;
 import java.util.UUID;
 
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import org.hibernate.annotations.Immutable;
 import org.hibernate.annotations.Subselect;
@@ -37,6 +38,11 @@ public class SessionFootballStats extends SessionStats{
         this.redCards = redCards;
     }
     protected SessionFootballStats() {}
+
+    @Override
+    public Sports getSports() {
+        return Sports.FOOTBALL;
+    }
 
     @Override
     public String toString() {

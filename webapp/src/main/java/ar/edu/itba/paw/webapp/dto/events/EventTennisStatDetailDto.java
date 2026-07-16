@@ -1,11 +1,10 @@
 package ar.edu.itba.paw.webapp.dto.events;
 
-import ar.edu.itba.paw.models.event.EventStat;
 import ar.edu.itba.paw.models.event.TennisEventStat;
 
 import java.util.Objects;
 
-public class TennisStatDetailDto extends EventStatDetailDto{
+public class EventTennisStatDetailDto extends EventStatDetailDto{
     private int set1GamesWon;
     private int set2GamesWon;
     private int set3GamesWon;
@@ -15,10 +14,10 @@ public class TennisStatDetailDto extends EventStatDetailDto{
     private int aces;
     private int doubleFaults;
 
-    public TennisStatDetailDto() {}
+    public EventTennisStatDetailDto() {}
 
-    public static TennisStatDetailDto fromTennisEventStat(final TennisEventStat eventStat) {
-        TennisStatDetailDto dto = new TennisStatDetailDto();
+    public static EventTennisStatDetailDto fromTennisEventStat(final TennisEventStat eventStat) {
+        EventTennisStatDetailDto dto = new EventTennisStatDetailDto();
         dto.set1GamesWon = eventStat.getSet1GamesWon();
         dto.set2GamesWon = eventStat.getSet2GamesWon();
         dto.set3GamesWon = eventStat.getSet3GamesWon();
@@ -90,7 +89,7 @@ public class TennisStatDetailDto extends EventStatDetailDto{
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof TennisStatDetailDto that)) return false;
+        if (!(o instanceof EventTennisStatDetailDto that)) return false;
         return getSet1GamesWon() == that.getSet1GamesWon() && getSet2GamesWon() == that.getSet2GamesWon() && getSet3GamesWon() == that.getSet3GamesWon() && getSet4GamesWon() == that.getSet4GamesWon() && getSet5GamesWon() == that.getSet5GamesWon() && getAces() == that.getAces() && getDoubleFaults() == that.getDoubleFaults();
     }
 

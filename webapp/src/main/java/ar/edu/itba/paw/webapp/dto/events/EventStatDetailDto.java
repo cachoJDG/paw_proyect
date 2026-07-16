@@ -11,10 +11,10 @@ public abstract class EventStatDetailDto {
             if (eventStat == null) return null;
 
             if (sport == Sports.FOOTBALL) {
-                return FootballStatDetailDto.fromFootballEventStat((FootballEventStat) eventStat);
+                return EventFootballStatDetailDto.fromFootballEventStat((FootballEventStat) eventStat);
             }
             else{
-                return TennisStatDetailDto.fromTennisEventStat((TennisEventStat) eventStat);
+                return EventTennisStatDetailDto.fromTennisEventStat((TennisEventStat) eventStat);
             }
         }
 }

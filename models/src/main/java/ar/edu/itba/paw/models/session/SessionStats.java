@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models.session;
 
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 
 import javax.persistence.*;
@@ -87,6 +88,8 @@ public abstract class SessionStats {
     public void setSession(Session session) {
         this.session = session;
     }
+
+    public abstract Sports getSports();
 
     @Override
     public String toString() {
