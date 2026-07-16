@@ -48,7 +48,7 @@ public class FriendshipQueryParts implements QueryParts{
         }
         if(status != null) {
             where.append(" AND f.status = ? ");
-            params.add(status);
+            params.add(status.name());
         }
         this.joins = joins;
         this.where = where.toString();

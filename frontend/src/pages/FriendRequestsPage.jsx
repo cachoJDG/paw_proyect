@@ -2,7 +2,7 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { APP_ROUTES } from "../constants/routes";
-import { buildUserDisplayName } from "../data/helpers/users";
+import { buildUserDisplayName, buildInitials } from "../data/helpers/users";
 import { useAuth } from "../hooks/useAuth";
 import { useCreateFriendRequestMutation } from "../hooks/useCreateFriendRequestMutation";
 import { useFriendRequestsQuery } from "../hooks/useFriendRequestsQuery";
@@ -50,6 +50,65 @@ function FriendRequestPreviewCard({ request, currentUserId, cancelLabel, isWorki
   );
 }
 
+function FriendPreviewCard({ friendRequest, removeLabel, isWorking, onRemove }) {
+  const friend = friendRequest.receiverUser;
+  const friendId = friendRequest.receiverId;
+  const displayName = buildUserDisplayName(friend, shortenIdentifier(friendId));
+  const initials = buildInitials(friend?.firstName || friend?.mail || displayName, "?");
+
+  return (
+    <article className="entity-card">
+      <div className="entity-card__main">
+        <div className="entity-card__lead">
+          <span className="identity-avatar entity-card__icon" aria-hidden="true">
+            {initials}
+          </span>
+          <div>
+            <h3 className="entity-card__title">{displayName}</h3>
+            <p className="entity-card__subtitle">{friend?.mail || "-"}</p>
+          </div>
+        </div>
+        {onRemove ? (
+          <button className="button-secondary" type="button" onClick={() => onRemove(friendRequest)} disabled={isWorking}>
+            {isWorking ? "..." : removeLabel}
+          </button>
+        ) : null}
+      </div>
+    </article>
+  );
+}
+
+function ReceivedRequestCard({ request, isWorking, acceptLabel, rejectLabel, onAccept, onReject }) {
+  const sender = request.senderUser;
+  const senderId = request.senderId;
+  const displayName = buildUserDisplayName(sender, shortenIdentifier(senderId));
+  const initials = buildInitials(sender?.firstName || sender?.mail || displayName, "?");
+
+  return (
+    <article className="entity-card">
+      <div className="entity-card__main">
+        <div className="entity-card__lead">
+          <span className="identity-avatar entity-card__icon" aria-hidden="true">
+            {initials}
+          </span>
+          <div>
+            <h3 className="entity-card__title">{displayName}</h3>
+            <p className="entity-card__subtitle">{sender?.mail || "-"}</p>
+          </div>
+        </div>
+        <div className="inline-meta">
+          <button className="button-primary" type="button" onClick={() => onAccept(request)} disabled={isWorking}>
+            {isWorking ? "..." : acceptLabel}
+          </button>
+          <button className="button-secondary" type="button" onClick={() => onReject(request)} disabled={isWorking}>
+            {isWorking ? "..." : rejectLabel}
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 function FriendRequestsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -60,12 +119,23 @@ function FriendRequestsPage() {
   const handleFriendRequestMutation = useHandleFriendRequestMutation();
   const createFriendRequestMutation = useCreateFriendRequestMutation();
   const queryEnabled = Boolean(currentUserId || currentUserEmail);
-  const sentFilters = currentUserId ? { sentBy: currentUserId } : { sentByMail: currentUserEmail };
 
   const handleUnauthorized = useCallback(() => {
     logout();
     navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.friendRequests } });
   }, [logout, navigate]);
+
+  const sentFilters = currentUserId
+    ? { sentBy: currentUserId, status: "PENDING" }
+    : { sentByMail: currentUserEmail, status: "PENDING" };
+
+  const receivedFilters = currentUserId
+    ? { sentTo: currentUserId, status: "PENDING" }
+    : { sentToMail: currentUserEmail, status: "PENDING" };
+
+  const friendsFilters = currentUserId
+    ? { sentBy: currentUserId, status: "ACCEPTED" }
+    : { sentByMail: currentUserEmail, status: "ACCEPTED" };
 
   const sentState = useFriendRequestsQuery({
     page: 1,
@@ -74,7 +144,26 @@ function FriendRequestsPage() {
     enabled: queryEnabled,
     onUnauthorized: handleUnauthorized,
   });
+
+  const receivedState = useFriendRequestsQuery({
+    page: 1,
+    filters: receivedFilters,
+    currentUserId,
+    enabled: queryEnabled,
+    onUnauthorized: handleUnauthorized,
+  });
+
+  const friendsState = useFriendRequestsQuery({
+    page: 1,
+    filters: friendsFilters,
+    currentUserId,
+    enabled: queryEnabled,
+    onUnauthorized: handleUnauthorized,
+  });
+
   const sentItems = sentState.items;
+  const receivedItems = receivedState.items;
+  const friendsItems = friendsState.items;
 
   async function handleCreateRequest(event) {
     event.preventDefault();
@@ -134,11 +223,18 @@ function FriendRequestsPage() {
   }
 
   const sentStatus = sentState.status;
-  const pageError = actionState.error;
-  const sentError = sentStatus === "error" ? sentState.error : null;
-  const isLoading = sentStatus === "loading";
-  const receivedCount = 0;
+  const receivedStatus = receivedState.status;
+  const friendsStatus = friendsState.status;
+
+  const pageError = actionState.error || 
+    (sentStatus === "error" ? sentState.error : null) ||
+    (receivedStatus === "error" ? receivedState.error : null) ||
+    (friendsStatus === "error" ? friendsState.error : null);
+
+  const isLoading = sentStatus === "loading" || receivedStatus === "loading" || friendsStatus === "loading";
+  const receivedCount = receivedItems.length;
   const sentCount = sentItems.length;
+  const friendsCount = friendsItems.length;
 
   return (
     <section className="page social-scope">
@@ -153,7 +249,7 @@ function FriendRequestsPage() {
             </div>
 
             <div className="list-page-hero__actions inline-meta">
-              <span className="tag">{t("friendRequests.friends.title")}</span>
+              <span className="tag">{t("friendRequests.friends.title")}: {friendsCount}</span>
               <span className="tag">{t("friendRequests.received.title")}: {receivedCount}</span>
               <span className="tag">{t("friendRequests.sent.title")}: {sentCount}</span>
             </div>
@@ -211,66 +307,92 @@ function FriendRequestsPage() {
         </div>
       </section>
 
-      {activeTab === "friends" ? (
+      {activeTab === "friends" && friendsStatus !== "loading" ? (
         <section className="panel panel--padded list-page-panel">
           <div className="toolbar toolbar--start">
             <div>
               <h2 className="section-title">{t("friendRequests.friends.title")}</h2>
               <p className="helper-text">{t("friendRequests.friends.description")}</p>
             </div>
+            <span className="tag">{t("friendRequests.meta.total", { count: friendsItems.length })}</span>
           </div>
 
-          <div className="status-panel">{t("friendRequests.friends.unavailable")}</div>
+          {friendsItems.length === 0 ? (
+            <div className="status-panel">{t("friendRequests.friends.empty")}</div>
+          ) : (
+            <div className="participants-list">
+              {friendsItems.map((request) => (
+                <FriendPreviewCard
+                  key={request.id}
+                  friendRequest={request}
+                  removeLabel={t("friendRequests.remove")}
+                  isWorking={handleFriendRequestMutation.isPending && actionState.requestId === request.id}
+                  onRemove={(item) => handleAction("reject", item)}
+                />
+              ))}
+            </div>
+          )}
         </section>
       ) : null}
 
-      {activeTab === "pending" ? (
+      {activeTab === "pending" && receivedStatus !== "loading" ? (
         <section className="panel panel--padded list-page-panel">
           <div className="toolbar toolbar--start">
             <div>
               <h2 className="section-title">{t("friendRequests.received.title")}</h2>
               <p className="helper-text">{t("friendRequests.received.description")}</p>
             </div>
+            <span className="tag">{t("friendRequests.meta.total", { count: receivedItems.length })}</span>
           </div>
 
-          <div className="status-panel">{t("friendRequests.pending.unavailable")}</div>
+          {receivedItems.length === 0 ? (
+            <div className="status-panel">{t("friendRequests.received.empty")}</div>
+          ) : (
+            <div className="participants-list">
+              {receivedItems.map((request) => (
+                <ReceivedRequestCard
+                  key={request.id}
+                  request={request}
+                  isWorking={handleFriendRequestMutation.isPending && actionState.requestId === request.id}
+                  acceptLabel={t("friendRequests.accept")}
+                  rejectLabel={t("friendRequests.reject")}
+                  onAccept={(item) => handleAction("accept", item)}
+                  onReject={(item) => handleAction("reject", item)}
+                />
+              ))}
+            </div>
+          )}
         </section>
       ) : null}
 
       {activeTab === "sent" && sentStatus !== "loading" ? (
-        sentError ? (
-          <div className="panel panel--padded list-page-panel">
-            <div className="status-panel status-panel--error">{sentError.message ?? t(sentError.key, sentError.values)}</div>
-          </div>
-        ) : (
-          <section className="panel panel--padded list-page-panel">
-            <div className="toolbar toolbar--start">
-              <div>
-                <h2 className="section-title">{t("friendRequests.sent.title")}</h2>
-                <p className="helper-text">{t("friendRequests.sent.description")}</p>
-              </div>
-
-              <span className="tag">{t("friendRequests.meta.total", { count: sentItems.length })}</span>
+        <section className="panel panel--padded list-page-panel">
+          <div className="toolbar toolbar--start">
+            <div>
+              <h2 className="section-title">{t("friendRequests.sent.title")}</h2>
+              <p className="helper-text">{t("friendRequests.sent.description")}</p>
             </div>
 
-            {sentItems.length === 0 ? (
-              <div className="status-panel">{t("friendRequests.sent.empty")}</div>
-            ) : (
-              <div className="participants-list">
-                {sentItems.map((request) => (
-                  <FriendRequestPreviewCard
-                    key={request.id}
-                    request={request}
-                    currentUserId={currentUserId}
-                    cancelLabel={t("friendRequests.cancel")}
-                    isWorking={handleFriendRequestMutation.isPending && actionState.requestId === request.id}
-                    onCancel={request.status === "PENDING" ? (item) => handleAction("reject", item) : null}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        )
+            <span className="tag">{t("friendRequests.meta.total", { count: sentItems.length })}</span>
+          </div>
+
+          {sentItems.length === 0 ? (
+            <div className="status-panel">{t("friendRequests.sent.empty")}</div>
+          ) : (
+            <div className="participants-list">
+              {sentItems.map((request) => (
+                <FriendRequestPreviewCard
+                  key={request.id}
+                  request={request}
+                  currentUserId={currentUserId}
+                  cancelLabel={t("friendRequests.cancel")}
+                  isWorking={handleFriendRequestMutation.isPending && actionState.requestId === request.id}
+                  onCancel={request.status === "PENDING" ? (item) => handleAction("reject", item) : null}
+                />
+              ))}
+            </div>
+          )}
+        </section>
       ) : null}
     </section>
   );
