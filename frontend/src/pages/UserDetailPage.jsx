@@ -290,13 +290,6 @@ function UserDetailPage() {
                       <p className="stat__value">{item.guest ? t("settings.guestUser") : t("settings.registeredUser")}</p>
                     </div>
                   </div>
-                  <div className="stat stat--lead">
-                    <span className="stat__icon" aria-hidden="true">🆔</span>
-                    <div className="stat__body">
-                      <p className="stat__label">{t("users.detail.userId")}</p>
-                      <p className="stat__value">{userId ?? t("settings.notAvailable")}</p>
-                    </div>
-                  </div>
                 </div>
               </section>
             </div>
