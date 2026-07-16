@@ -727,6 +727,32 @@ function SessionDetailPage() {
                 {isSessionOwner ? (
                   <UpdateSessionPanel key={`${item.id}-${item.description}-${item.groupName}-${item.location}-${item.maxPlayers}`} session={item} onSubmit={handleUpdateSession} />
                 ) : null}
+
+                {isSessionOwner ? (
+                  <section className="panel panel--padded detail-section-card">
+                    <div className="toolbar session-invite-card__header">
+                      <div>
+                        <h3 className="section-title">{t("sessionInvite.title")}</h3>
+                        <p className="helper-text">{t("sessionInvite.description")}</p>
+                      </div>
+                      <button
+                        className="session-invite-toggle"
+                        type="button"
+                        aria-label={t(isInviteFormOpen ? "sessionInvite.collapse" : "sessionInvite.expand")}
+                        aria-expanded={isInviteFormOpen}
+                        onClick={() => setIsInviteFormOpen((current) => !current)}
+                      >
+                        <span aria-hidden="true">▾</span>
+                      </button>
+                    </div>
+                    {isInviteFormOpen ? (
+                      <InviteParticipantForm
+                        onSubmit={handleInviteParticipant}
+                        isSubmitting={inviteToSessionMutation.isPending}
+                      />
+                    ) : null}
+                  </section>
+                ) : null}
               </div>
 
               <aside className="panel panel--padded detail-section-card detail-summary-sidebar">
@@ -871,31 +897,6 @@ function SessionDetailPage() {
               </section>
             ) : null}
 
-            {isSessionOwner ? (
-              <section className="panel panel--padded detail-section-card">
-                <div className="toolbar session-invite-card__header">
-                  <div>
-                    <h3 className="section-title">{t("sessionInvite.title")}</h3>
-                    <p className="helper-text">{t("sessionInvite.description")}</p>
-                  </div>
-                  <button
-                    className="session-invite-toggle"
-                    type="button"
-                    aria-label={t(isInviteFormOpen ? "sessionInvite.collapse" : "sessionInvite.expand")}
-                    aria-expanded={isInviteFormOpen}
-                    onClick={() => setIsInviteFormOpen((current) => !current)}
-                  >
-                    <span aria-hidden="true">▾</span>
-                  </button>
-                </div>
-                {isInviteFormOpen ? (
-                  <InviteParticipantForm
-                    onSubmit={handleInviteParticipant}
-                    isSubmitting={inviteToSessionMutation.isPending}
-                  />
-                ) : null}
-              </section>
-            ) : null}
             </>
           ) : null}
 
