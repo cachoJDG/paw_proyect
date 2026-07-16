@@ -253,6 +253,7 @@ function SessionDetailPage() {
   const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false);
   const [isInviteFormOpen, setIsInviteFormOpen] = useState(false);
   const [isPendingRequestsOpen, setIsPendingRequestsOpen] = useState(false);
+  const [isEditingParticipants, setIsEditingParticipants] = useState(false);
 
   function closeAccessRequestModal() {
     setAccessRequestFeedback(null);
@@ -668,11 +669,34 @@ function SessionDetailPage() {
                 </section>
 
                 <section className="panel panel--padded detail-section-card">
-                  <div className="toolbar toolbar--start">
+                  <div className="toolbar" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <div>
                       <h3 className="section-title">{t("session.detail.participants.title")}</h3>
                       <p className="helper-text">{t("session.detail.participants.description")}</p>
                     </div>
+                    {isSessionOwner ? (
+                      <button
+                        className="button-secondary"
+                        type="button"
+                        style={{
+                          padding: "0.5rem",
+                          minHeight: "auto",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: "36px",
+                          height: "36px",
+                          borderRadius: "8px",
+                          fontSize: "1.1rem",
+                          border: isEditingParticipants ? "1px solid var(--color-danger)" : "1px solid var(--color-border-strong)",
+                          color: isEditingParticipants ? "var(--color-danger)" : "inherit"
+                        }}
+                        onClick={() => setIsEditingParticipants(!isEditingParticipants)}
+                        aria-label="Toggle edit participants"
+                      >
+                        ✎
+                      </button>
+                    ) : null}
                   </div>
 
                   {participantsState.status === "loading" ? (
@@ -694,6 +718,8 @@ function SessionDetailPage() {
                       canManageParticipants={isSessionOwner}
                       isSubmitting={removeParticipantMutation.isPending}
                       onRemove={handleOpenRemoveParticipantConfirm}
+                      isEditing={isEditingParticipants}
+                      creatorId={creatorId}
                     />
                   ) : null}
                 </section>
@@ -874,13 +900,36 @@ function SessionDetailPage() {
 
           {activeTab === "participants" ? (
             <section className="panel panel--padded detail-section-card">
-              <div className="toolbar toolbar--start">
+              <div className="toolbar" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <div>
                   <h3 className="section-title">{t("session.detail.participants.title")}</h3>
                   <p className="helper-text">
                     {t("session.detail.participants.description")}
                   </p>
                 </div>
+                {isSessionOwner ? (
+                  <button
+                    className="button-secondary"
+                    type="button"
+                    style={{
+                      padding: "0.5rem",
+                      minHeight: "auto",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: "36px",
+                      height: "36px",
+                      borderRadius: "8px",
+                      fontSize: "1.1rem",
+                      border: isEditingParticipants ? "1px solid var(--color-danger)" : "1px solid var(--color-border-strong)",
+                      color: isEditingParticipants ? "var(--color-danger)" : "inherit"
+                    }}
+                    onClick={() => setIsEditingParticipants(!isEditingParticipants)}
+                    aria-label="Toggle edit participants"
+                  >
+                    ✎
+                  </button>
+                ) : null}
               </div>
 
               {participantsState.status === "loading" ? (
@@ -902,6 +951,8 @@ function SessionDetailPage() {
                   canManageParticipants={isSessionOwner}
                   isSubmitting={removeParticipantMutation.isPending}
                   onRemove={handleOpenRemoveParticipantConfirm}
+                  isEditing={isEditingParticipants}
+                  creatorId={creatorId}
                 />
               ) : null}
             </section>
