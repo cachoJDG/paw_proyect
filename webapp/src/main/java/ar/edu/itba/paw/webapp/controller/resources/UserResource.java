@@ -159,6 +159,22 @@ public class UserResource {
         return Response.noContent().build();
     }
 
+    @GET
+    @Path("/verification-requests/{requestId:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}")
+    @Produces(MIMETypes.USER_TYPE)
+    public Response getUserByVerificationId(@PathParam("requestId") UUID requestId) {
+        User user = userService.findUserByRequestId(requestId);
+        return Response.ok(UserDto.fromUser(user, uriInfo)).build();
+    }
+
+    @POST
+    @Path("/verification-requests")
+    @Consumes(MIMETypes.USER_RESEND_VERIFICATION_TYPE)
+    public Response resendVerification(@Valid ForgotPasswordForm form) {
+        userService.resendVerificationMail(form.getEmail());
+        return Response.noContent().build();
+    }
+
     @PUT
     @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}/password")
     @Consumes(MIMETypes.USER_PASSWORD_CHANGE_TOKEN_TYPE)

@@ -134,6 +134,9 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.POST, "/api/sessions/participants").authenticated()
                 .antMatchers(HttpMethod.POST, "/api/users").permitAll()
                 .antMatchers(HttpMethod.PATCH, "/api/users/{id}").permitAll() //forgot password
+                .antMatchers(HttpMethod.PUT, "/api/users/{id}/password").permitAll()
+                .antMatchers(HttpMethod.GET, "/api/users/verification-requests/*").permitAll()
+                .antMatchers(HttpMethod.POST, "/api/users/verification-requests").permitAll()
                 .antMatchers(HttpMethod.DELETE, "/api/sessions/{id}/participants/{userId}").authenticated()
                 .antMatchers(HttpMethod.GET, "/api/sessions/{id}/participants/{userId}").authenticated()
                 .antMatchers(HttpMethod.PATCH, "/api/sessions/{id}/participants/{userId}").authenticated()
