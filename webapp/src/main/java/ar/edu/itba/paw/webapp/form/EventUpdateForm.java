@@ -17,9 +17,6 @@ public class EventUpdateForm {
 
     private Integer maxParticipants;
 
-    @Min(1)
-    private Long sessionId;
-
     public LocalDateTime getScheduledAt() {
         return scheduledAt;
     }
@@ -43,14 +40,6 @@ public class EventUpdateForm {
 
     public void setMaxParticipants(int maxParticipants) {
         this.maxParticipants = maxParticipants;
-    }
-
-    public Long getSessionId() {
-        return sessionId;
-    }
-
-    public void setSessionId(Long sessionId) {
-        this.sessionId = sessionId;
     }
 
     public Boolean isHasFinished() {

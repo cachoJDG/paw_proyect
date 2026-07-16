@@ -11,10 +11,9 @@ public class SportStatForm{
     @NotNull(message = "{sportStatForm.userId.null}")
     private UUID userId;
 
-    @NotNull(message = "{sportStatForm.team.null}")
-    @Min(value = 0, message = "{sportStatForm.team.min}")
-    @Max(value = 2, message = "{sportStatForm.team.max}")
-    private Integer team;
+    @Min(0)
+    @Max(2)
+    private int team;
 
     public SportStatForm() {
         this.userId = null;
@@ -29,11 +28,11 @@ public class SportStatForm{
         this.userId = userId;
     }
 
-    public Integer getTeam() {
+    public int getTeam() {
         return team;
     }
 
-    public void setTeam(Integer team) {
+    public void setTeam(int team) {
         this.team = team;
     }
 

@@ -7,9 +7,9 @@ import javax.validation.constraints.Min;
 public class FStatsForm extends SportStatForm{
 
     @Min(value=0, message = "{fStatForm.goals.min}")
-    private Integer goals;
+    private int goals;
     @Min(value=0, message = "{fStatForm.assists.min}")
-    private Integer assists;
+    private int assists;
 
 
 
@@ -18,7 +18,7 @@ public class FStatsForm extends SportStatForm{
     private String cardStatus; // 'none', 'yellow', 'red'
 
     @Min(value = 0, message = "{fStatForm.minutesPlayed.min}")
-    private Integer minutesPlayed; // minutos en cancha
+    private int minutesPlayed; // minutos en cancha
 
 
 
@@ -30,16 +30,16 @@ public class FStatsForm extends SportStatForm{
         this.minutesPlayed = 0;
     }
 
-    public Integer getGoals() {
+    public int getGoals() {
         return goals;
     }
-    public void setGoals(Integer goals) {
+    public void setGoals(int goals) {
         this.goals = goals;
     }
-    public Integer getAssists() {
+    public int getAssists() {
         return assists;
     }
-    public void setAssists(Integer assits) {
+    public void setAssists(int assits) {
         this.assists = assits;
     }
     public String getCardStatus() {
@@ -48,10 +48,10 @@ public class FStatsForm extends SportStatForm{
     public void setCardStatus(String cardStatus) {
         this.cardStatus = cardStatus;
     }
-    public Integer getMinutesPlayed() {
+    public int getMinutesPlayed() {
         return minutesPlayed;
     }
-    public void setMinutesPlayed(Integer minutes_played) {
+    public void setMinutesPlayed(int minutes_played) {
         this.minutesPlayed = minutes_played;
     }
 

@@ -2,8 +2,6 @@ package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.event.*;
-import ar.edu.itba.paw.models.session.Session;
-import ar.edu.itba.paw.models.session.SessionFootballStats;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -13,7 +11,8 @@ import java.util.UUID;
 
 public interface EventsService {
 
-    PaginatedResult<EventsWithScore> getFilteredEventsWithPage(UUID eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize);
+
+    PaginatedResult<EventsWithScore> getFilteredEventsWithPage(Long eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize);
 
     EventScore getEventScore(long eventId, long sessionId);
 
@@ -39,9 +38,10 @@ public interface EventsService {
 
     void saveFootballPlayerStats(long eventId, long sessionId, UUID userId, int goals, int assists, int teams, String card_status, int minutes_played);
 
-    void saveTennisPlayerStats(long eventId, long sessionId, List<TennisEventStat> stats, int winTeam);
+    List<UserWithEventStats<? extends EventStat>> saveTennisPlayerStats(long eventId, long sessionId, List<TennisEventStat> stats, int winTeam);
 
-    void saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam);
+
+    List<UserWithEventStats<? extends EventStat>> saveFootballPlayerStats(long eventId, long sessionId, List<FootballEventStat> stats, int winTeam);
 
     void saveTennisPlayerStats(long evId, long sessionId, UUID userId, int aces, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int doubleFaults, int team);
 
@@ -49,7 +49,7 @@ public interface EventsService {
 
     Events getEventDetails(long eventId);
 
-    Events editEvent(long eventId, long sessionId, LocalDateTime scheduledAtAsTimestamp, String location, Integer maxParticipants, Boolean hasFinished);
+    Events editEvent(long eventId, LocalDateTime scheduledAtAsTimestamp, String location, Integer maxParticipants, Boolean hasFinished);
 
     void cancelEvent(long eventId);
 

@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.persistence.query;
 
-import javax.persistence.Query;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -27,7 +26,7 @@ public class EventQueryParts implements QueryParts {
         return parameters;
     }
 
-    public EventQueryParts(UUID eventId, Long sessionId, UUID joinedBy, String startDate, String endDate){
+    public EventQueryParts(Long eventId, Long sessionId, UUID joinedBy, String startDate, String endDate){
         StringBuilder joins = new StringBuilder();
         StringBuilder where = new StringBuilder(" WHERE 1=1 ");
         List<Object> params = new ArrayList<>();

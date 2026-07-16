@@ -17,7 +17,6 @@ import ar.edu.itba.paw.webapp.form.rest.events.TeamAssignmentForm;
 import ar.edu.itba.paw.webapp.form.rest.events.TeamAssignmentListForm;
 import ar.edu.itba.paw.webapp.form.stats.FStatsFormList;
 import ar.edu.itba.paw.webapp.form.stats.TStatsFormList;
-import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import ar.edu.itba.paw.webapp.utils.MIMETypes;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.EventStatsUriUtils;
@@ -33,7 +32,6 @@ import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 
@@ -194,12 +192,12 @@ public class EventResource {
         Events e = eventsService.getEventDetails(eventId);
         final long sessionId = e.getSession().getsId();
 
-        //TODO check if saveFootballPlayerStats can directly return userWithStats
-        eventsService.saveFootballPlayerStats(eventId, sessionId,
+
+        List<UserWithEventStats<? extends EventStat>> userWithStats = eventsService.saveFootballPlayerStats(eventId, sessionId,
                 stats.getStats().stream().map(fsf -> fsf.asFootballEventStat(eventId)).collect(Collectors.toList()),
                 stats.getWinTeam());
 
-        List<UserWithEventStats<? extends EventStat>> userWithStats = eventsService.getEventStatsWithUser(eventId);
+
         EventStatsListDto dto = EventStatsListDto.fromUserWithEventStat(userWithStats, uriInfo);
 
         return Response.created(EventStatsUriUtils.getStatsUri(uriInfo,eventId))
@@ -219,12 +217,12 @@ public class EventResource {
         final long sessionId = e.getSession().getsId();
 
 
-        //TODO check if saveTennisPlayerStats can directly return userWithStats
-        eventsService.saveTennisPlayerStats(eventId, sessionId,
+
+        List<UserWithEventStats<? extends EventStat>> userWithStats = eventsService.saveTennisPlayerStats(eventId, sessionId,
                 stats.getStats().stream().map(tsf -> tsf.asTennisEventStat(eventId)).collect(Collectors.toList()),
                 stats.getWinTeam());
 
-        List<UserWithEventStats<? extends EventStat>> userWithStats = eventsService.getEventStatsWithUser(eventId);
+
         EventStatsListDto dto = EventStatsListDto.fromUserWithEventStat(userWithStats, uriInfo);
 
         return Response.created(EventStatsUriUtils.getStatsUri(uriInfo,eventId))
@@ -255,12 +253,10 @@ public class EventResource {
                                 @Valid EventUpdateForm form) {
 
 
-        Events e = eventsService.getEventDetails(eventId);
-        final long sessionId = e.getSession().getsId();
 
-        e = eventsService.editEvent(
+
+        Events e = eventsService.editEvent(
                 eventId,
-                sessionId,
                 form.getScheduledAt(),
                 form.getLocation(),
                 form.getMaxParticipants(),

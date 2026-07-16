@@ -2,6 +2,8 @@ package ar.edu.itba.paw.webapp.form.rest.events;
 
 import ar.edu.itba.paw.models.event.TeamAssignmentNew;
 
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
 import javax.validation.constraints.NotNull;
 import java.util.UUID;
 
@@ -11,7 +13,9 @@ public class TeamAssignmentForm {
     private UUID userId;
 
     @NotNull(message = "{teamAssignmentForm.team.notNull}")
-    private Integer team;
+    @Min(0)
+    @Max(2)
+    private int team;
 
 
     public TeamAssignmentForm() {
@@ -25,11 +29,11 @@ public class TeamAssignmentForm {
         this.userId = userId;
     }
 
-    public Integer getTeam() {
+    public int getTeam() {
         return team;
     }
 
-    public void setTeam(Integer team) {
+    public void setTeam(int team) {
         this.team = team;
     }
 

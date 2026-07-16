@@ -309,7 +309,7 @@ public class EventsDaoJpa implements EventsDao {
 
 
     @Override
-    public PaginatedResult<Events> getFilteredEventsWithPage(UUID eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize) {
+    public PaginatedResult<Events> getFilteredEventsWithPage(Long eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize) {
 
 
         int currentPage = Math.max(page, 1);
