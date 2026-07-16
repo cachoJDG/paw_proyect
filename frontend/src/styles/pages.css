@@ -264,6 +264,14 @@
   display: none;
 }
 
+.session-events-create-toolbar > div {
+  min-width: 0;
+}
+
+.session-events-create-toolbar > .button-primary {
+  margin-left: auto;
+}
+
 .detail-grid--teams {
   margin-top: 0.5rem;
 }

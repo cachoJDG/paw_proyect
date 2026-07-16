@@ -514,7 +514,7 @@ function SessionDetailPage() {
           </div>
           {activeTab === "events" ? (
             <section className="panel panel--padded detail-section-card session-detail-events-tab">
-              <div className="toolbar toolbar--start">
+              <div className="toolbar session-events-create-toolbar">
                 <div>
                   <h3 className="section-title">{t("eventCreate.title")}</h3>
                   <p className="helper-text">{t("eventCreate.sectionDescription")}</p>
@@ -622,11 +622,19 @@ function SessionDetailPage() {
               <div className="detail-summary-layout">
                 <div className="detail-summary-main">
                   <section className="panel panel--padded detail-section-card">
-                    <div className="toolbar toolbar--start">
+                    <div className="toolbar">
                       <div>
                         <h3 className="section-title">Group Details</h3>
                         <p className="helper-text">{item.description || t("session.card.noDescription")}</p>
                       </div>
+                      {isSessionOwner ? (
+                        <UpdateSessionPanel
+                          key={`${item.id}-${item.description}-${item.groupName}-${item.location}-${item.maxPlayers}`}
+                          session={item}
+                          onSubmit={handleUpdateSession}
+                          variant="button"
+                        />
+                      ) : null}
                     </div>
 
                     <div className="detail-stats-grid detail-summary-grid">
@@ -722,10 +730,6 @@ function SessionDetailPage() {
                       />
                     ) : null}
                   </section>
-
-                  {isSessionOwner ? (
-                    <UpdateSessionPanel key={`${item.id}-${item.description}-${item.groupName}-${item.location}-${item.maxPlayers}`} session={item} onSubmit={handleUpdateSession} />
-                  ) : null}
 
                   {isSessionOwner ? (
                     <section className="panel panel--padded detail-section-card">
