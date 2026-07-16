@@ -38,6 +38,10 @@ export function AuthProvider({ children }) {
       clearStoredSession();
       setAuthState(buildStoredAuthState());
 
+      if (response.status === 403 || response.errorType === "USER_NOT_VERIFIED") {
+        return { ok: false, error: buildAppError("errors.auth.unverifiedEmail", { email }) };
+      }
+
       if (isUnauthorizedStatus(response.status)) {
         return { ok: false, error: buildAppError("errors.auth.invalidCredentials") };
       }

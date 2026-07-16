@@ -8,6 +8,8 @@ function ResetPasswordForm({ initialUserId = "", initialToken = "", onSubmit, is
   const [requestToken, setRequestToken] = useState(initialToken);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
+  const isUserIdPrepopulated = Boolean(initialUserId);
+  const isTokenPrepopulated = Boolean(initialToken);
   const [fieldError, setFieldError] = useState(null);
 
   async function handleSubmit(event) {
@@ -40,23 +42,27 @@ function ResetPasswordForm({ initialUserId = "", initialToken = "", onSubmit, is
   return (
     <>
       <form className="auth-form" onSubmit={handleSubmit}>
-        <label className="field">
-          <span className="field__label">{t("passwordReset.userId.label")}</span>
-          <input
-            value={userId}
-            onChange={(event) => setUserId(event.target.value)}
-            placeholder={t("passwordReset.userId.placeholder")}
-          />
-        </label>
+        {!isUserIdPrepopulated && (
+          <label className="field">
+            <span className="field__label">{t("passwordReset.userId.label")}</span>
+            <input
+              value={userId}
+              onChange={(event) => setUserId(event.target.value)}
+              placeholder={t("passwordReset.userId.placeholder")}
+            />
+          </label>
+        )}
 
-        <label className="field">
-          <span className="field__label">{t("passwordReset.token.label")}</span>
-          <input
-            value={requestToken}
-            onChange={(event) => setRequestToken(event.target.value)}
-            placeholder={t("passwordReset.token.placeholder")}
-          />
-        </label>
+        {!isTokenPrepopulated && (
+          <label className="field">
+            <span className="field__label">{t("passwordReset.token.label")}</span>
+            <input
+              value={requestToken}
+              onChange={(event) => setRequestToken(event.target.value)}
+              placeholder={t("passwordReset.token.placeholder")}
+            />
+          </label>
+        )}
 
         <label className="field">
           <span className="field__label">{t("passwordReset.password.label")}</span>

@@ -88,15 +88,26 @@ function LoginPage() {
           </div>
         </form>
 
-        {error ? <div className="status-panel status-panel--error">{error.message ?? t(error.key, error.values)}</div> : null}
+        {error ? (
+          <div className="status-panel status-panel--error">
+            <p>{error.message ?? t(error.key, error.values)}</p>
+            {error.key === "errors.auth.unverifiedEmail" && (
+              <div style={{ marginTop: "0.5rem" }}>
+                <Link
+                  className="auth-inline-link"
+                  to={`${APP_ROUTES.verifyEmail}?email=${encodeURIComponent(email)}`}
+                  style={{ textDecoration: "underline", fontWeight: "bold" }}
+                >
+                  {t("verification.title")}
+                </Link>
+              </div>
+            )}
+          </div>
+        ) : null}
 
         <div className="auth-card__footer-links">
           <Link className="auth-inline-link" to={APP_ROUTES.forgotPassword}>
             {t("login.forgotPassword")}
-          </Link>
-          <span className="auth-footer-separator" aria-hidden="true"></span>
-          <Link className="auth-inline-link" to={APP_ROUTES.resetPassword}>
-            {t("login.resetPassword")}
           </Link>
           <span className="auth-footer-separator" aria-hidden="true"></span>
           <Link className="auth-inline-link" to={APP_ROUTES.register}>

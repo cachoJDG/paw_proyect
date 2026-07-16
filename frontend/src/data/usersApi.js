@@ -149,11 +149,11 @@ export async function requestPasswordReset({ email }) {
 
 export async function resetPasswordWithToken({ userId, password, requestToken }) {
   const response = await apiClient.request({
-    method: "patch",
-    url: API_ROUTES.userDetail(userId),
+    method: "put",
+    url: API_ROUTES.userPassword(userId),
     data: { password, requestToken },
     headers: {
-      [API_HEADERS.contentType]: API_ACCEPT.userPasswordChange,
+      [API_HEADERS.contentType]: API_ACCEPT.userPasswordChangeToken,
     },
     validateStatus: () => true,
   });
@@ -244,6 +244,41 @@ export async function rejectFriendRequest({ requestId }) {
   const response = await sendAuthenticatedRequest({
     method: "delete",
     url: API_ROUTES.friendRequestDetail(requestId),
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    message: extractApiErrorMessage(response.data),
+  };
+}
+
+export async function fetchUserByVerificationId({ requestId, signal }) {
+  const response = await apiClient.request({
+    method: "get",
+    url: API_ROUTES.verifyUser(requestId),
+    signal,
+    headers: {
+      [API_HEADERS.accept]: API_ACCEPT.userList,
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    message: extractApiErrorMessage(response.data),
+    item: response.data && typeof response.data === "object" ? normalizeUserDetail(response.data) : null,
+  };
+}
+
+export async function resendVerificationRequest({ email }) {
+  const response = await apiClient.request({
+    method: "post",
+    url: API_ROUTES.resendVerification,
+    data: { email },
+    headers: {
+      [API_HEADERS.contentType]: API_ACCEPT.userResendVerification,
+    },
     validateStatus: () => true,
   });
 

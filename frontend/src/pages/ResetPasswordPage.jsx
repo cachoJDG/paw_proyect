@@ -1,19 +1,20 @@
 // Public page to complete a password reset with a token.
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import ResetPasswordForm from "../components/ResetPasswordForm";
 import { APP_ROUTES } from "../constants/routes";
 import { useResetPasswordMutation } from "../hooks/useResetPasswordMutation";
 
 function ResetPasswordPage() {
   const { t } = useTranslation();
-  const { userId } = useParams();
+  const { userId, requestId } = useParams();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const resetPasswordMutation = useResetPasswordMutation();
   const [submitError, setSubmitError] = useState(null);
   const [successMessage, setSuccessMessage] = useState("");
-  const initialToken = useMemo(() => searchParams.get("token") ?? "", [searchParams]);
+  const initialToken = useMemo(() => requestId ?? searchParams.get("token") ?? "", [requestId, searchParams]);
 
   async function handleSubmit({ userId: submittedUserId, password, requestToken }) {
     setSubmitError(null);
@@ -22,6 +23,9 @@ function ResetPasswordPage() {
     try {
       await resetPasswordMutation.mutateAsync({ userId: submittedUserId, password, requestToken });
       setSuccessMessage(t("passwordReset.success"));
+      setTimeout(() => {
+        navigate(APP_ROUTES.login, { replace: true });
+      }, 1500);
     } catch (requestError) {
       setSubmitError(requestError?.key ? requestError : { key: "errors.passwordReset.network" });
     }
