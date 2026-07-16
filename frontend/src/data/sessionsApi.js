@@ -56,7 +56,7 @@ export async function updateSession({ sessionId, payload }) {
     url: API_ROUTES.sessionDetail(sessionId),
     data: payload,
     headers: {
-      [API_HEADERS.contentType]: "application/json",
+      [API_HEADERS.contentType]: API_ACCEPT.sessionUpdate,
       [API_HEADERS.accept]: API_ACCEPT.sessionDetail,
     },
     validateStatus: () => true,
