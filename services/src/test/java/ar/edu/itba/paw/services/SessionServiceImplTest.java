@@ -12,7 +12,6 @@ import ar.edu.itba.paw.models.Location;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.session.Session;
-import ar.edu.itba.paw.models.session.SessionDetails;
 import ar.edu.itba.paw.models.session.Participation;
 import ar.edu.itba.paw.persistenceinterface.SessionDao;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
@@ -34,7 +33,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @RunWith(MockitoJUnitRunner.class)
-public class SessionServiceRestImplTest {
+public class SessionServiceImplTest {
 
     @InjectMocks
     private SessionServiceImpl sessionService;
@@ -234,28 +233,6 @@ public class SessionServiceRestImplTest {
     }
 
     @Test
-    public void testFindSessionDetailsById_Success() {
-        // Arrange
-        SessionDetails details = mock(SessionDetails.class);
-        when(sessionDao.findSessionDetailsById(SESSION_ID)).thenReturn(Optional.of(details));
-
-        // Act
-        SessionDetails result = sessionService.findSessionDetailsById(SESSION_ID);
-
-        // Assert
-        assertSame(details, result);
-    }
-
-    @Test(expected = SessionNotFoundException.class)
-    public void testFindSessionDetailsById_NotFound() {
-        // Arrange
-        when(sessionDao.findSessionDetailsById(SESSION_ID)).thenReturn(Optional.empty());
-
-        // Act
-        sessionService.findSessionDetailsById(SESSION_ID);
-    }
-
-    @Test
     public void testGetSessionCreator_Success() {
         // Arrange
         User creatorUser = new User(CREATOR_EMAIL, "pwd", "first", "last", "en", false, false);
@@ -384,7 +361,7 @@ public class SessionServiceRestImplTest {
     }
 
     @Test(expected = SessionNotFoundException.class)
-    public void testRemoveParticipant_DeleteFails() {
+    public void testRemoveParticipant_SessionNotFound() {
         // Arrange
         User creatorUser = new User(CREATOR_EMAIL, "pwd", "first", "last", "en", false, false);
 

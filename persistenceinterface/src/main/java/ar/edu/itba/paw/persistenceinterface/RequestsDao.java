@@ -18,11 +18,7 @@ public interface RequestsDao {
 
     Optional<Participation> handleParticipation(long sessionId, UUID userId, ParticipationStatus status);
 
-    List<User> getRequests(long sessionId);
-
     Optional<Participation> findParticipation(long sessionId, UUID userId);
-
-    List<Long> getUserPendingSessionRequests(UUID uId);
 
     Optional<Participation> sendInvitationToSession(long sessionId, UUID userId);
 
@@ -41,7 +37,6 @@ public interface RequestsDao {
     boolean existsFriendRequest(UUID senderId, UUID receiverId);
 
     boolean existsFriendship(UUID senderId, UUID receiverId);
-
 
     PaginatedResult<Friendship> getFriendships(FriendshipStatus status,Long id, UUID sentBy, UUID sentTo, String sentByMail, String sentToMail, int page, int pageSize);
 }

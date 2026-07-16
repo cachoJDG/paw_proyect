@@ -26,15 +26,6 @@ public class SessionDaoJpa implements SessionDao {
     }
 
     @Override
-    public Optional<SessionDetails> findSessionDetailsById(long sId) {
-        Session session = em.find(Session.class, sId);
-        if (session == null)
-            return Optional.empty();
-        User creator = session.getCreator();
-        return Optional.of(new SessionDetails(session, creator));
-    }
-
-    @Override
     public Optional<Session> create(UUID creatorId,
             String description,
             Location location,
@@ -93,8 +84,6 @@ public class SessionDaoJpa implements SessionDao {
                 .anyMatch(p -> p.getUser().getuId().equals(userId) && p.getStatus() == ParticipationStatus.ACCEPTED);
     }
 
-
-
     @Override
     public List<User> getSesionParticipants(long sessionId) {
         Session session = em.find(Session.class, sessionId);
@@ -151,9 +140,6 @@ public class SessionDaoJpa implements SessionDao {
         q.setParameter("sid", sessionId);
         return q.getResultList();
     }
-
-
-
 
     private <T extends SessionStats> List<UserWithSessionStats<T>> getSessionStatsWithUserGeneric(
             long sessionId,

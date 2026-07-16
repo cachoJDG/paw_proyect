@@ -26,7 +26,6 @@ public interface UserService {
 
     Optional<User> findByIdOptional(UUID id);
 
-
     void resendVerificationMail(String email);
 
     User findUserByUsername(String username);
@@ -34,7 +33,6 @@ public interface UserService {
     Optional<User> findByUsernameOptional(String username);
 
     User findUserByEmail(String email);
-
 
     User findUserByRequestId(UUID requestId);
 
@@ -55,6 +53,5 @@ public interface UserService {
     void createTokenPasswordChange(String email);
 
     boolean updatePasswordWithCheck(UUID id, String password, String oldPassword);
-
 
 }

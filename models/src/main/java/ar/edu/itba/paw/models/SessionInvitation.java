@@ -11,8 +11,6 @@ import java.util.UUID;
 @IdClass(SessionInvitationId.class)
 public class SessionInvitation {
 
-
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "s_id", insertable = false, updatable = false)
     @Id

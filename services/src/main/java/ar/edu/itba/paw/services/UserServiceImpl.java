@@ -48,7 +48,6 @@ public class UserServiceImpl implements UserService {
         this.mailService = mailService;
     }
 
-
     @Override
     @Transactional
     public User createUser(String username, String password, String firstName, String lastName) {

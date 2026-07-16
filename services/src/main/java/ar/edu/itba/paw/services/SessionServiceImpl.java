@@ -78,13 +78,6 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.findSessionById(id);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public SessionDetails findSessionDetailsById(long id) {
-        return sessionDao.findSessionDetailsById(id)
-                .orElseThrow(SessionNotFoundException::new);
-    }
-
     private void sendMailToCreator(long sessionId, User creator, User newMember, Session session) {
         Locale locale = Locale.forLanguageTag(creator.getuLanguage());
         String sessionCreatorMail = creator.getMail();
@@ -171,7 +164,6 @@ public class SessionServiceImpl implements SessionService {
     public int countParticipants(long sessionId) {
         return sessionDao.countParticipants(sessionId);
     }
-
 
     @Override
     @Transactional(readOnly = true)

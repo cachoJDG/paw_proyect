@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.dto.sessions;
 
-import ar.edu.itba.paw.models.session.JoinSessionResult;
 import ar.edu.itba.paw.models.session.Participation;
 import ar.edu.itba.paw.models.session.ParticipationStatus;
 import ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils;
@@ -16,7 +15,6 @@ import java.util.function.Function;
 
 public class ParticipantDto {
 
-
     private UUID userId;
 
     private String email;
@@ -26,7 +24,6 @@ public class ParticipantDto {
     private boolean isGuest;
 
     private Map<String, URI> links = new HashMap<>();
-
 
     public ParticipantDto() {
     }

@@ -201,7 +201,7 @@ public class SessionResource {
                 .map(ParticipantDto.mapper(uriInfo))
                 .toList();
 
-        //Esto es obtener participación por estado, (ACCEPTED = unidos, PENDING = requests)
+        //Esto es obtener participación por estado, (ACCEPTED = unidos, PENDING = requests, INVITED = invitaciones)
         return Response
                 .ok(new GenericEntity<List<ParticipantDto>>(participantDtos) {})
                 .build();

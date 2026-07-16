@@ -458,3 +458,20 @@ ALTER TABLE sport_session
 
 -- 5. Si todo anduvo bien y no tiró error, impactamos los cambios
 COMMIT;
+
+-- IMPORTANTE 15-07-2026: Se agregaron los siguientes cambios para la migración a REST. Esto es para el nuevo manejo de invitaciones y requests
+-- y no perder las que ya fueron emitidas antes.
+
+INSERT INTO users_per_session (s_id, u_id, status, created_at)
+SELECT s_id, u_id, 'PENDING', CURRENT_DATE
+FROM session_requests
+    ON CONFLICT (s_id, u_id) DO NOTHING;
+
+INSERT INTO users_per_session(s_id, u_id, status, created_at)
+SELECT s_id, u_id, 'INVITED', CURRENT_DATE
+FROM session_invitations
+    ON CONFLICT (s_id, u_id) DO NOTHING;
+
+-- Eliminamos las que ya no se usan.
+DROP TABLE session_invitations;
+DROP TABLE session_requests

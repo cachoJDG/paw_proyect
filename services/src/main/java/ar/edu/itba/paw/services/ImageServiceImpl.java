@@ -1,42 +1,27 @@
 package ar.edu.itba.paw.services;
 
 import ar.edu.itba.paw.interfaces.ImageService;
-import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.ImageNotFoundException;
 import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.persistenceinterface.ImageDao;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.cache.annotation.CacheEvict;
-import org.springframework.cache.annotation.Cacheable;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.Optional;
-import java.util.UUID;
-
 
 @Service
 public class ImageServiceImpl implements ImageService {
 
-
-
     private static final Logger LOGGER = LoggerFactory.getLogger(ImageServiceImpl.class);
 
-    ImageDao imageDao;
-    UserService userService;
+    public ImageDao imageDao;
 
     @Autowired
-    public ImageServiceImpl(ImageDao imageDao, @Lazy UserService userService) {
+    public ImageServiceImpl(ImageDao imageDao) {
         this.imageDao = imageDao;
-        this.userService = userService;
     }
-
 
     @Override
     @Transactional

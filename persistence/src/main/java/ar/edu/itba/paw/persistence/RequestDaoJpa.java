@@ -38,8 +38,6 @@ public class RequestDaoJpa implements RequestsDao {
         return request_participation;
     }
 
-
-
     @Override
     public Optional<Participation> handleParticipation(long sessionId, UUID userId, ParticipationStatus status) {
         Optional<Participation> participation = findParticipation(sessionId, userId);
@@ -54,17 +52,6 @@ public class RequestDaoJpa implements RequestsDao {
     }
 
     @Override
-    public List<User> getRequests(long sessionId) {
-        TypedQuery<User> query = em.createQuery(
-                "SELECT u FROM User u JOIN RequestModel r ON u.uId = r.uId WHERE r.sId = :sessionId",
-                User.class);
-        query.setParameter("sessionId", sessionId);
-        return query.getResultList();
-    }
-
-
-
-    @Override
     public Optional<Participation> findParticipation(long sessionId, UUID userId) {
         String jpql = "SELECT p FROM Participation p WHERE p.session.sId = :sessionId AND p.user.uId = :userId";
 
@@ -74,15 +61,6 @@ public class RequestDaoJpa implements RequestsDao {
                 .getResultList()
                 .stream()
                 .findFirst();
-    }
-
-    @Override
-    public List<Long> getUserPendingSessionRequests(UUID uId) {
-        TypedQuery<Long> query = em.createQuery(
-                "SELECT r.sId FROM RequestModel r WHERE r.uId = :userId",
-                Long.class);
-        query.setParameter("userId", uId);
-        return query.getResultList();
     }
 
     @Override

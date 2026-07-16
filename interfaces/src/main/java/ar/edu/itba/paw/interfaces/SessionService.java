@@ -4,7 +4,6 @@ import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.session.*;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -23,8 +22,6 @@ public interface SessionService {
     Optional<Session> findByIdOptional(long id);
 
     int countParticipants(long sessionId);
-
-    SessionDetails findSessionDetailsById(long id);
 
     Participation joinSession(UUID userId, long sessionIdm);
 
@@ -66,8 +63,5 @@ public interface SessionService {
     void removeParticipant(UUID actorId, UUID targetUserId, long sessionId);
 
     Session updateSession(long sessionId, String description, Location location, Integer maxPlayers, String groupName, Long imageId);
-
-
-
 
 }

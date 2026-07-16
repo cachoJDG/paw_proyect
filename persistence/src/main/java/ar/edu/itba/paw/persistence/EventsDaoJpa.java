@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.persistence;
 
-
 import ar.edu.itba.paw.interfaces.exceptions.notfound.EventNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.SessionNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.UserNotFoundException;
@@ -23,8 +22,6 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
-
-
 @Repository
 public class EventsDaoJpa implements EventsDao {
 
@@ -44,163 +41,6 @@ public class EventsDaoJpa implements EventsDao {
                 false, false, false);
         em.persist(e);
         return Optional.of(e);
-    }
-
-    @Override
-    public List<Events> findEventsBySessionId(long sessionId, int page, int pageSize) {
-        int currentPage = Math.max(page, 1);
-
-        TypedQuery<Events> q = em.createQuery(
-                "SELECT e FROM Events e " +
-                        "WHERE e.session.sId = :sessionId " +
-                        "ORDER BY e.scheduledAt ASC",
-                Events.class
-        );
-        q.setParameter("sessionId", sessionId);
-
-        q.setFirstResult((currentPage - 1) * pageSize);
-        q.setMaxResults(pageSize);
-
-        return q.getResultList();
-    }
-
-    @Override
-    public List<Events> getUpcomingEventsByUserId(UUID userId, int page, int pageSize) {
-
-        String idSql =
-                "SELECT es.ev_id " +
-                        "FROM event_sport es " +
-                        "  JOIN users_per_session ups ON es.s_id = ups.s_id " +
-                        "WHERE ups.u_id = ?1 " +
-                        "  AND es.finished = FALSE " +
-                        "ORDER BY es.scheduled_at ASC " +
-                        "LIMIT ?2 OFFSET ?3";
-
-        Query idQuery = em.createNativeQuery(idSql);
-        idQuery.setParameter(1, userId);
-        idQuery.setParameter(2, pageSize);
-        int currentPage = Math.max(page, 1);
-        idQuery.setParameter(3, (currentPage - 1) * pageSize);
-
-        @SuppressWarnings("unchecked")
-        List<Number> rawIds = idQuery.getResultList();
-        if (rawIds.isEmpty()) {
-            return Collections.emptyList();
-        }
-
-
-        List<Long> evIds = rawIds.stream()
-                .map(Number::longValue)
-                .collect(Collectors.toList());
-
-
-        TypedQuery<Events> q = em.createQuery(
-                "SELECT e FROM Events e " +
-                        "WHERE e.evId IN :ids " +
-                        "ORDER BY e.scheduledAt ASC",
-                Events.class
-        );
-        q.setParameter("ids", evIds);
-
-        return q.getResultList();
-
-    }
-
-
-    @Override
-    public List<Events> getPastEventsByUserId(UUID userId, int page, int pageSize) {
-
-        String idSql =
-                "SELECT es.ev_id " +
-                        "FROM event_sport es " +
-                        "  JOIN users_per_session ups ON es.s_id = ups.s_id " +
-                        "WHERE ups.u_id = ?1 " +
-                        "  AND es.finished = TRUE " +
-                        "  AND es.already_uploaded = FALSE " +
-                        "ORDER BY es.scheduled_at DESC " +
-                        "LIMIT ?2 OFFSET ?3";
-
-        Query idQuery = em.createNativeQuery(idSql);
-        idQuery.setParameter(1, userId);
-        idQuery.setParameter(2, pageSize);
-        int currentPage = Math.max(page, 1);
-        idQuery.setParameter(3, (currentPage - 1) * pageSize);
-
-        @SuppressWarnings("unchecked")
-        List<Number> rawIds = idQuery.getResultList();
-        if (rawIds.isEmpty()) {
-            return Collections.emptyList();
-        }
-
-        List<Long> evIds = rawIds.stream()
-                .map(Number::longValue)
-                .collect(Collectors.toList());
-
-
-        TypedQuery<Events> q = em.createQuery(
-                "SELECT e FROM Events e " +
-                        "WHERE e.evId IN :ids " +
-                        "ORDER BY e.scheduledAt DESC",
-                Events.class
-        );
-        q.setParameter("ids", evIds);
-        return q.getResultList();
-    }
-
-    @Override
-    public List<Events> getUploadedEventsByUserId(UUID userId, int page, int pageSize) {
-
-        String idSql =
-                "SELECT es.ev_id " +
-                        "FROM event_sport es " +
-                        "  JOIN users_per_session ups ON es.s_id = ups.s_id " +
-                        "WHERE ups.u_id = ?1 " +
-                        "  AND es.already_uploaded = TRUE " +
-                        "ORDER BY es.scheduled_at DESC " +
-                        "LIMIT ?2 OFFSET ?3";
-
-        Query idQuery = em.createNativeQuery(idSql);
-        idQuery.setParameter(1, userId);
-        idQuery.setParameter(2, pageSize);
-        int currentPage = Math.max(page, 1);
-        idQuery.setParameter(3, (currentPage - 1) * pageSize);
-
-        @SuppressWarnings("unchecked")
-        List<Number> rawIds = idQuery.getResultList();
-        if (rawIds.isEmpty()) {
-            return Collections.emptyList();
-        }
-
-        List<Long> evIds = rawIds.stream()
-                .map(Number::longValue)
-                .collect(Collectors.toList());
-
-
-        TypedQuery<Events> q = em.createQuery(
-                "SELECT e FROM Events e " +
-                        "WHERE e.evId IN :ids " +
-                        "ORDER BY e.scheduledAt DESC",
-                Events.class
-        );
-        q.setParameter("ids", evIds);
-        return q.getResultList();
-    }
-
-    @Override
-    public List<Events> findEventsBySessionIdAndFinished(long sessionId, int page, int pageSize, boolean finished) {
-        int currentPage = Math.max(page, 1);
-        TypedQuery<Events> q = em.createQuery(
-                "SELECT e FROM Events e " +
-                        " WHERE e.session.sId = :sessionId" +
-                        "   AND e.finished = :finished" +
-                        " ORDER BY e.scheduledAt ASC",
-                Events.class
-        );
-        q.setParameter("sessionId", sessionId);
-        q.setParameter("finished", finished);
-        q.setFirstResult((currentPage - 1) * pageSize);
-        q.setMaxResults(pageSize);
-        return q.getResultList();
     }
 
     @Override
@@ -234,8 +74,6 @@ public class EventsDaoJpa implements EventsDao {
         }
         return e.getLocation();
     }
-
-
 
     @Override
     public void addUserToEvent(long eventId, UUID userId, Sports sports) {
@@ -348,15 +186,6 @@ public class EventsDaoJpa implements EventsDao {
     }
 
     @Override
-    public List<SessionFootballStats> getSessionFootballStatsByEvent(long eventId,long sessionId) {
-        Session s = em.find(Session.class, sessionId);
-        if (s == null) {
-            throw new SessionNotFoundException("exception.session.NotFound");
-        }
-        return s.getSessionFootballStats().stream().toList();
-    }
-
-    @Override
     public void saveFootballPlayerStats(long eventId, UUID userId, int goals, int assists, int teams, String cardStatus, int minutesPlayed) {
         FootballEventStat fstat = em.find(FootballEventStat.class, new EventStatId(em.find(Events.class,eventId), em.find(User.class,userId)));
         fstat.setGoals(goals);
@@ -373,17 +202,6 @@ public class EventsDaoJpa implements EventsDao {
         e.setWinTeam(winner);
         em.persist(e);
 
-    }
-
-    @Override
-    public Map<Long, Boolean> getEventsJoinedByUserInSession(long sessionId, UUID uId) {
-        Map<Long, Boolean> events = new HashMap<>();
-        Session s = em.find(Session.class, sessionId);
-        User u = em.find(User.class, uId);
-        for (Events e : s.getEvents()) {
-            events.put(e.getEvId(),e.getParticipants().contains(u));
-        }
-        return events;
     }
 
     @Override

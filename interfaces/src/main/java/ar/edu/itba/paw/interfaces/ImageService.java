@@ -8,12 +8,9 @@ import java.util.UUID;
 
 public interface ImageService {
 
-
-
     Image createImage(byte[] image, String mimeType);
 
     Image getImageById(long imageId);
-
 
     boolean exists(long imageId);
 }

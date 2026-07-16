@@ -403,8 +403,6 @@ public class RequestsServiceImpl implements RequestsService {
         }
     }
 
-
-
     @Override
     public boolean acceptFriendRequest(UUID friendId, long requestId) {
         Optional<Friendship> friendOpt = requestsDao.getFriendship(requestId);
@@ -438,6 +436,4 @@ public class RequestsServiceImpl implements RequestsService {
             LOGGER.error("Error sending friend request accepted email", e);
         }
     }
-
-
 }

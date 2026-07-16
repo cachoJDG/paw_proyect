@@ -328,13 +328,6 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional(readOnly = true)
-    public Teams getTeams(long eventId, long sessionId){
-        Sports s = sessionService.findSessionById(sessionId).getSport();
-        return new Teams(eventsDao.getTeams(eventId,s));
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public List<TeamAssignmentNew> getTeams(long eventId) {
         Events e = getEventDetails(eventId);
         Map<Integer, List<User>> teams = eventsDao.getTeams(eventId, e.getSession().getSport());
@@ -362,23 +355,6 @@ public class EventsServiceImpl implements EventsService {
         Events e = getEventDetails(eventId);
         return getEventStatsWithUser(eventId,e.getSession().getsId());
     }
-
-
-
-
-    @Override
-    @Transactional(readOnly = true)
-    public <T extends EventStat> List<UserWithEventStats<T>> getSportEventStatsWithUser(long eventId, long sessionId, Sports sports) {
-        List<UserWithEventStats<? extends EventStat>> allStats = eventsDao.getEventUsersWithStats(eventId, sports);
-        List<UserWithEventStats<T>> stats = new ArrayList<>();
-        for (UserWithEventStats<? extends EventStat> stat : allStats) {
-            @SuppressWarnings("unchecked")
-            UserWithEventStats<T> eventStat = (UserWithEventStats<T>) stat;
-            stats.add(eventStat);
-        }
-        return stats;
-    }
-
 
     @Override
     @Transactional

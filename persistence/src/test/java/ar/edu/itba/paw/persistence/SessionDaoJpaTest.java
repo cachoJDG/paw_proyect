@@ -4,7 +4,6 @@
 //import ar.edu.itba.paw.models.User;
 //import ar.edu.itba.paw.models.session.Participation;
 //import ar.edu.itba.paw.models.session.Session;
-//import ar.edu.itba.paw.models.session.SessionDetails;
 //import ar.edu.itba.paw.persistence.config.TestConfig;
 //import org.junit.Before;
 //import org.junit.Test;

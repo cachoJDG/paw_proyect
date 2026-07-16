@@ -9,8 +9,6 @@ import java.util.UUID;
 
 public interface SessionDao {
 
-        Optional<SessionDetails> findSessionDetailsById(long id);
-
         Optional<Session> findSessionById(long id);
 
         Optional<Session> create(UUID creatorId, String description, Location location, Sports sport, int maxPlayers,
