@@ -1,4 +1,4 @@
-// Renders a team's participants and stats for an event.
+// Renders a team's participants and stats for an event as simple rows.
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { APP_ROUTES } from "../constants/routes";
@@ -50,41 +50,42 @@ function EventStatsTeamList({ title, items, className = "" }) {
       {items.length === 0 ? (
         <div className="status-panel">{t("event.detail.teamEmpty")}</div>
       ) : (
-        <div className="participants-list">
+        <div className="event-stats-rows">
           {items.map((participant, index) => {
             const userId = extractUserIdFromLink(participant.userLink);
+            const stats = buildStatRows(participant.stats, t);
 
             return (
-            <article className="participant-card" key={`${participant.email ?? "participant"}-${index}`}>
-              <div className="participant-card__identity">
-                <span className="identity-avatar participant-card__avatar" aria-hidden="true">
-                  {buildInitials(participant.email)}
-                </span>
-                <div className="participant-card__main">
-                  <h4 className="participant-card__title">{participant.email || t("participants.noEmail")}</h4>
-                  <p className="participant-card__subtitle">
+              <div className="event-stats-row" key={`${participant.email ?? "participant"}-${index}`}>
+                <div className="event-stats-row__player">
+                  <span className="identity-avatar event-stats-row__avatar" aria-hidden="true">
+                    {buildInitials(participant.email)}
+                  </span>
+                  <div>
+                    <span className="event-stats-row__name">
+                      {participant.email || t("participants.noEmail")}
+                    </span>
                     {userId ? (
-                      <Link className="back-link" to={APP_ROUTES.userDetail(userId)} state={{ from }}>
+                      <Link className="event-stats-row__link" to={APP_ROUTES.userDetail(userId)} state={{ from }}>
                         {t("users.card.viewDetail")}
                       </Link>
-                    ) : (
-                      participant.userLink || t("event.detail.userLinkUnavailable")
-                    )}
-                  </p>
-                </div>
-              </div>
-
-              <div className="event-stats-inline">
-                {buildStatRows(participant.stats, t).map((stat) => (
-                  <div className="stat" key={stat.label}>
-                    <span className="stat__label">{stat.label}</span>
-                    <span className="stat__value">{String(stat.value)}</span>
+                    ) : null}
                   </div>
-                ))}
+                </div>
+
+                {stats.length > 0 ? (
+                  <div className="event-stats-row__values">
+                    {stats.map((stat) => (
+                      <span className="event-stats-row__stat" key={stat.label}>
+                        <span className="event-stats-row__stat-label">{stat.label}</span>
+                        <span className="event-stats-row__stat-value">{String(stat.value ?? "-")}</span>
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
               </div>
-            </article>
-          );
-        })}
+            );
+          })}
         </div>
       )}
     </section>
