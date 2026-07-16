@@ -1,8 +1,10 @@
 // Sessions list page with filters and pagination.
 import { useCallback, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import SessionsFilters from "../components/SessionsFilters";
+import CreateSessionForm from "../components/CreateSessionForm";
 import { APP_ROUTES } from "../constants/routes";
 import {
   buildSessionFiltersFromSearchParams,
@@ -15,6 +17,7 @@ import {
 import SessionCard from "../components/SessionCard";
 import { useAuth } from "../hooks/useAuth";
 import { useSessionsQuery } from "../hooks/useSessionsQuery";
+import { useCreateSessionMutation } from "../hooks/useCreateSessionMutation";
 
 const MAX_VISIBLE_PAGES = 5;
 
@@ -46,11 +49,24 @@ function SessionsPage() {
   const navigate = useNavigate();
   const { logout, currentUserId } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
+  const createSessionMutation = useCreateSessionMutation();
+
   const page = getSessionsPageFromSearchParams(searchParams);
   const filters = buildSessionFiltersFromSearchParams(searchParams);
   const scope = getSessionScopeFromSearchParams(searchParams);
   const scopedFilters = buildScopedFilters(filters, scope, currentUserId);
+
+  const hasActiveFilters = Boolean(
+    filters.groupName
+    || filters.location
+    || filters.startDate
+    || filters.endDate
+    || filters.sport
+    || filters.isPrivate,
+  );
 
   const handleUnauthorized = useCallback(() => {
     logout();
@@ -105,183 +121,270 @@ function SessionsPage() {
     });
   }
 
-  const hasActiveFilters = Boolean(
-    filters.groupName
-    || filters.location
-    || filters.startDate
-    || filters.endDate
-    || filters.sport
-    || filters.isPrivate,
-  );
+  function handleCreateGroupClick() {
+    if (!currentUserId) {
+      navigate(APP_ROUTES.login, { state: { from: APP_ROUTES.sessions } });
+    } else {
+      setIsCreateModalOpen(true);
+    }
+  }
 
-  return (
-    <section className="page">
-      <div className="list-page-hero">
-        <div className="list-page-hero__content">
-          <div className="list-page-hero__summary">
-            <div className="list-page-hero__copy">
-              <h1 className="page__title">{t("sessions.title")}</h1>
-              <p className="page__description">{t("sessions.description")}</p>
+  function handleCloseCreateModal() {
+    setSubmitError(null);
+    setIsCreateModalOpen(false);
+  }
+
+  async function handleCreateSubmit(payload) {
+    setSubmitError(null);
+    try {
+      const createdSession = await createSessionMutation.mutateAsync(payload);
+      setIsCreateModalOpen(false);
+      navigate(APP_ROUTES.sessionDetail(createdSession.id), {
+        replace: true,
+        state: { from: APP_ROUTES.sessions },
+      });
+    } catch (createError) {
+      if (createError?.key === "errors.auth.sessionExpired") {
+        logout();
+        navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.sessions } });
+        return;
+      }
+      setSubmitError(createError?.key ? createError : { key: "errors.sessionCreate.network" });
+    }
+  }
+
+  const createModal = isCreateModalOpen
+    ? createPortal(
+        <div className="app-modal" role="dialog" aria-modal="true" aria-label={t("sessionCreate.title")}>
+          <div className="app-modal__backdrop" onClick={handleCloseCreateModal} aria-hidden="true"></div>
+
+          <div className="app-modal__card panel panel--padded create-session-panel">
+            <div className="toolbar">
+              <div>
+                <h2 className="section-title">{t("sessionCreate.title")}</h2>
+                <p className="helper-text">{t("sessionCreate.description")}</p>
+              </div>
+
+              <button className="button-secondary" type="button" onClick={handleCloseCreateModal}>
+                {t("sessionCreate.cancel")}
+              </button>
             </div>
 
-            {hasActiveFilters ? (
-              <div className="list-page-hero__actions inline-meta">
-                <span className="tag">{t("sessions.meta.filtersActive")}</span>
-              </div>
-            ) : null}
+            <CreateSessionForm
+              onSubmit={handleCreateSubmit}
+              onCancel={handleCloseCreateModal}
+              isSubmitting={createSessionMutation.isPending}
+              submitError={submitError}
+              onChangeWhileError={() => setSubmitError(null)}
+            />
           </div>
+        </div>,
+        document.body,
+      )
+    : null;
 
+  return (
+    <section className="page" style={{ padding: 0 }}>
+      {/* Hero Welcome Section */}
+      <div className="hero-section">
+        <div className="hero-content">
+          <h1 className="hero-title">{t("legacy.landing.welcome.title")}</h1>
+          <p className="hero-subtitle">{t("legacy.landing.welcome.subtitle")}</p>
+
+          <div className="hero-options">
+            <div className="option-card">
+              <div className="option-content">
+                <h3>{t("legacy.landing.create.title")}</h3>
+                <p>{t("legacy.landing.create.description")}</p>
+                <button
+                  className="create-button primary-color"
+                  type="button"
+                  onClick={handleCreateGroupClick}
+                >
+                  {t("legacy.landing.create.button")}
+                </button>
+              </div>
+            </div>
+
+            <div className="option-card">
+              <div className="option-content">
+                <h3>{t("legacy.landing.join.title")}</h3>
+                <p>{t("legacy.landing.join.description")}</p>
+                <a href="#available-sessions" className="create-button text-primary-color">
+                  {t("legacy.landing.join.button")}
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      {location.state?.accessDenied ? (
-        <div className="panel panel--padded list-page-panel">
-          <div className="status-panel status-panel--error">{t("errors.sessionDetail.forbidden")}</div>
-        </div>
-      ) : null}
+      <div id="available-sessions" className="container-legacy">
+        {location.state?.accessDenied ? (
+          <div className="status-panel status-panel--error" style={{ marginBottom: "20px" }}>
+            {t("errors.sessionDetail.forbidden")}
+          </div>
+        ) : null}
 
-      <div className="panel panel--padded list-page-panel">
-        <div className="list-page-section__header">
+        {/* Centered Switching Tabs */}
+        <ul className="uk-tab">
+          <li className={scope === SESSION_SCOPE.all ? "uk-active" : ""}>
+            <button type="button" onClick={() => handleScopeChange(SESSION_SCOPE.all)}>
+              {t("legacy.session.tabs.allGroups")}
+            </button>
+          </li>
+          {currentUserId ? (
+            <>
+              <li className={scope === SESSION_SCOPE.mine ? "uk-active" : ""}>
+                <button type="button" onClick={() => handleScopeChange(SESSION_SCOPE.mine)}>
+                  {t("legacy.session.tabs.myGroups")}
+                </button>
+              </li>
+              <li className={scope === SESSION_SCOPE.joined ? "uk-active" : ""}>
+                <button type="button" onClick={() => handleScopeChange(SESSION_SCOPE.joined)}>
+                  {t("legacy.session.tabs.joinedGroups")}
+                </button>
+              </li>
+            </>
+          ) : null}
+        </ul>
+
+        {/* Filters Toggle Button */}
+        <div className="filter-button-section">
           <button
-            className="filters-toggle"
+            id="toggle-filters-btn"
             type="button"
             onClick={() => setFiltersOpen((current) => !current)}
             aria-expanded={filtersOpen}
           >
-            <span className="filters-toggle__copy">
-              <span className="filters-toggle__eyebrow">{t("sessions.filters.title")}</span>
-              <span className="filters-toggle__title">
-                {filtersOpen ? t("sessions.filters.collapse") : t("sessions.filters.expand")}
-              </span>
-              <span className="filters-toggle__description">{t("sessions.filters.description")}</span>
-            </span>
-            <span className="filters-toggle__icon" aria-hidden="true">{filtersOpen ? "▴" : "▾"}</span>
+            {filtersOpen ? t("sessions.filters.collapse") : t("sessions.filters.expand")}
           </button>
+          {hasActiveFilters ? (
+            <span className="tag" style={{ marginLeft: "10px" }}>{t("sessions.meta.filtersActive")}</span>
+          ) : null}
         </div>
 
-        <div className="group-scope-switch">
-          <span className="group-scope-switch__label">{t("groups.scope.label")}</span>
-          <div className="group-scope-tabs" role="tablist" aria-label={t("groups.scope.label")}>
-            <button
-              className={`group-scope-tabs__button ${scope === SESSION_SCOPE.all ? "group-scope-tabs__button--active" : ""}`.trim()}
-              type="button"
-              onClick={() => handleScopeChange(SESSION_SCOPE.all)}
-            >
-              {t("groups.scope.all")}
-            </button>
-            <button
-              className={`group-scope-tabs__button ${scope === SESSION_SCOPE.mine ? "group-scope-tabs__button--active" : ""}`.trim()}
-              type="button"
-              onClick={() => handleScopeChange(SESSION_SCOPE.mine)}
-              disabled={!currentUserId}
-            >
-              {t("groups.scope.mine")}
-            </button>
-            <button
-              className={`group-scope-tabs__button ${scope === SESSION_SCOPE.joined ? "group-scope-tabs__button--active" : ""}`.trim()}
-              type="button"
-              onClick={() => handleScopeChange(SESSION_SCOPE.joined)}
-              disabled={!currentUserId}
-            >
-              {t("groups.scope.joined")}
-            </button>
-          </div>
-        </div>
-
+        {/* Filters Form Panel */}
         {filtersOpen ? (
-          <>
+          <div className="filter-section">
             <SessionsFilters
               initialValues={filters}
               onApply={handleApplyFilters}
               onReset={handleResetFilters}
               isLoading={status === "loading"}
+              currentUserId={currentUserId}
             />
-          </>
+          </div>
         ) : null}
-      </div>
 
-      <div className="panel panel--padded list-page-panel">
+        {/* Status Panels */}
         {status === "loading" ? (
-          <div className="status-panel">{t("sessions.loading")}</div>
+          <div className="status-panel" style={{ marginTop: "20px" }}>
+            {t("sessions.loading")}
+          </div>
         ) : null}
 
         {status === "error" ? (
-          <div className="status-panel status-panel--error">{error.message ?? t(error.key, error.values)}</div>
+          <div className="status-panel status-panel--error" style={{ marginTop: "20px" }}>
+            {error.message ?? t(error.key, error.values)}
+          </div>
         ) : null}
 
+        {/* Empty States */}
         {status === "empty" ? (
-          <div className="status-panel">{t("sessions.empty")}</div>
+          <div className="no-sessions-message">
+            <span>
+              {scope === SESSION_SCOPE.mine ? "👥" : scope === SESSION_SCOPE.joined ? "🔗" : "🔍"}
+            </span>
+            <p style={{ margin: 0 }}>
+              {scope === SESSION_SCOPE.mine
+                ? t("legacy.session.all.noMyGroups")
+                : scope === SESSION_SCOPE.joined
+                  ? t("legacy.session.all.noJoinedGroups")
+                  : t("legacy.session.all.noSessions")}
+            </p>
+          </div>
         ) : null}
 
+        {/* Success Grid */}
         {status === "success" ? (
-          <div className="sessions-grid">
+          <div className="sessions-grid-legacy">
             {items.map((session) => (
-              <SessionCard key={session.id ?? session.links?.self} session={session} />
+              <SessionCard
+                key={session.id ?? session.links?.self}
+                session={session}
+                isJoinedInScope={scope === SESSION_SCOPE.joined}
+              />
             ))}
           </div>
         ) : null}
 
-        <div className="pager pager--spaced">
-          <div className="actions">
-            <button
-              className="button-secondary"
-              type="button"
-              onClick={() => goToLink("prev")}
-              disabled={!links.prev}
-            >
-              {t("sessions.pagination.prev")}
-            </button>
-            <button
-              className="button-secondary"
-              type="button"
-              onClick={() => goToLink("next")}
-              disabled={!links.next}
-            >
-              {t("sessions.pagination.next")}
-            </button>
-          </div>
-
-          {visiblePages.length > 0 ? (
-            <div className="pager__pages" aria-label={t("sessions.pagination.pages")}>
-              {visiblePages.map((visiblePage) => {
-                const isCurrentPage = visiblePage === page;
-
-                return (
-                  <button
-                    key={visiblePage}
-                    className={`button-secondary pager__page ${isCurrentPage ? "pager__page--active" : ""}`.trim()}
-                    type="button"
-                    onClick={() => goToPage(visiblePage)}
-                    disabled={isCurrentPage}
-                    aria-current={isCurrentPage ? "page" : undefined}
-                  >
-                    {visiblePage}
-                  </button>
-                );
-              })}
+        {/* Pagination Section */}
+        {status === "success" && totalPages > 1 ? (
+          <div className="pager pager--spaced">
+            <div className="actions">
+              <button
+                className="button-secondary"
+                type="button"
+                onClick={() => goToLink("prev")}
+                disabled={!links.prev}
+              >
+                {t("sessions.pagination.prev")}
+              </button>
+              <button
+                className="button-secondary"
+                type="button"
+                onClick={() => goToLink("next")}
+                disabled={!links.next}
+              >
+                {t("sessions.pagination.next")}
+              </button>
             </div>
-          ) : null}
 
-          <div className="inline-meta">
-            <button
-              className="button-secondary"
-              type="button"
-              onClick={() => goToLink("first")}
-              disabled={!links.first}
-            >
-              {t("sessions.pagination.first")}
-            </button>
-            <button
-              className="button-secondary"
-              type="button"
-              onClick={() => goToLink("last")}
-              disabled={!links.last}
-            >
-              {t("sessions.pagination.last")}
-            </button>
+            {visiblePages.length > 0 ? (
+              <div className="pager__pages" aria-label={t("sessions.pagination.pages")}>
+                {visiblePages.map((visiblePage) => {
+                  const isCurrentPage = visiblePage === page;
+
+                  return (
+                    <button
+                      key={visiblePage}
+                      className={`button-secondary pager__page ${isCurrentPage ? "pager__page--active" : ""}`.trim()}
+                      type="button"
+                      onClick={() => goToPage(visiblePage)}
+                      disabled={isCurrentPage}
+                      aria-current={isCurrentPage ? "page" : undefined}
+                    >
+                      {visiblePage}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+
+            <div className="inline-meta">
+              <button
+                className="button-secondary"
+                type="button"
+                onClick={() => goToLink("first")}
+                disabled={!links.first}
+              >
+                {t("sessions.pagination.first")}
+              </button>
+              <button
+                className="button-secondary"
+                type="button"
+                onClick={() => goToLink("last")}
+                disabled={!links.last}
+              >
+                {t("sessions.pagination.last")}
+              </button>
+            </div>
           </div>
-        </div>
+        ) : null}
       </div>
+
+      {createModal}
     </section>
   );
 }

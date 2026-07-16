@@ -42,7 +42,18 @@ function SettingsMenu() {
     navigate(APP_ROUTES.login, { replace: true });
   }
 
-  if (!isAuthenticated) return null;
+  if (!isAuthenticated) {
+    return (
+      <div className="settings-menu">
+        <Link className="settings-menu__logout button-secondary" to={APP_ROUTES.login}>
+          {t("login.submit")}
+        </Link>
+        <Link className="settings-menu__logout button-secondary" to={APP_ROUTES.register}>
+          {t("register.submit")}
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="settings-menu">
