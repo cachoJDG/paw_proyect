@@ -11,6 +11,7 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import SettingsEditPage from "./pages/SettingsEditPage";
+import VerifyEmailPage from "./pages/VerifyEmailPage";
 import SessionDetailPage from "./pages/SessionDetailPage";
 import SessionsPage from "./pages/SessionsPage";
 import UserDetailPage from "./pages/UserDetailPage";
@@ -29,6 +30,14 @@ export const router = createBrowserRouter(
           element: <LoginPage />,
         },
         {
+          path: APP_ROUTES.verifyEmail,
+          element: <VerifyEmailPage />,
+        },
+        {
+          path: `${APP_ROUTES.verifyEmail}/:requestId`,
+          element: <VerifyEmailPage />,
+        },
+        {
           path: APP_ROUTES.register,
           element: <RegisterPage />,
         },
@@ -42,6 +51,10 @@ export const router = createBrowserRouter(
         },
         {
           path: `${APP_ROUTES.resetPassword}/:userId`,
+          element: <ResetPasswordPage />,
+        },
+        {
+          path: "/verify/changePassword/:userId/:requestId",
           element: <ResetPasswordPage />,
         },
         {

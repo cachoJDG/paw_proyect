@@ -33,6 +33,9 @@ export const API_ROUTES = {
   friendRequestDetail: (requestId) => `/api/users/friend-requests/${requestId}`,
   images: "/api/images",
   imageDetail: (imageId) => `/api/images/${imageId}`,
+  verifyUser: (requestId) => `/api/users/verification-requests/${requestId}`,
+  resendVerification: "/api/users/verification-requests",
+  userPassword: (userId) => `/api/users/${userId}/password`,
 };
 
 export const API_ACCEPT = {
@@ -55,7 +58,9 @@ export const API_ACCEPT = {
   userPatch: "application/vnd.sportrack.userpatch.v1+json",
   userRegister: "application/vnd.sportrack.userregister.v1+json",
   userForgotPassword: "application/vnd.sportrack.userforgotpassword.v1+json",
+  userResendVerification: "application/vnd.sportrack.userresendverification.v1+json",
   userPasswordChange: "application/vnd.sportrack.userpasswordchange.v1+json",
+  userPasswordChangeToken: "application/vnd.sportrack.userpasswordchangetoken.v1+json",
   friendRequestCreate: "application/vnd.sportrack.friendsendrequest.v1+json",
   friendRequestList: "application/vnd.sportrack.friendrequest.v1+json",
   friendRequestAccept: "application/vnd.sportrack.friendacceptrequest.v1+json",

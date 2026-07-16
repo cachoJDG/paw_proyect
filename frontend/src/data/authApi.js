@@ -21,10 +21,11 @@ export async function authenticateWithBasicCredentials({ email, password }) {
   });
 
   const accessToken = saveJwtTokensFromHeaders(response.headers) ?? getStoredAccessToken();
-
+  
   return {
     status: response.status,
     message: extractApiErrorMessage(response.data),
+    errorType: response.data?.error ?? null,
     accessToken,
   };
 }
