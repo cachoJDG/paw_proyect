@@ -624,7 +624,7 @@ function SessionDetailPage() {
                   <section className="panel panel--padded detail-section-card">
                     <div className="toolbar">
                       <div>
-                        <h3 className="section-title">Group Details</h3>
+                        <h3 className="section-title">{t("session.detail.groupDetails")}</h3>
                         <p className="helper-text">{item.description || t("session.card.noDescription")}</p>
                       </div>
                       {isSessionOwner ? (
@@ -779,19 +779,24 @@ function SessionDetailPage() {
 
                   <div className="detail-summary-metrics">
                     <div className="detail-summary-metric">
-                      <span className="detail-summary-metric-label">Total amount of matches</span>
+                      <span className="detail-summary-metric-label">{t("session.detail.totalMatches")}</span>
                       <span className="detail-summary-metric-value">{totalMatches ?? "-"}</span>
                     </div>
                     <div className="detail-summary-metric">
-                      <span className="detail-summary-metric-label">Players in the group</span>
+                      <span className="detail-summary-metric-label">{t("session.detail.playersInGroup")}</span>
                       <span className="detail-summary-metric-value">{item.currentPlayers ?? 0}</span>
                     </div>
                   </div>
 
                   <div className="detail-summary-occupation">
                     <div className="detail-summary-occupation-header">
-                      <span className="detail-summary-occupation-label">Occupation</span>
-                      <span className="detail-summary-occupation-value">{item.currentPlayers ?? 0}/{item.maxPlayers ?? "-"} Players</span>
+                      <span className="detail-summary-occupation-label">{t("session.detail.occupation")}</span>
+                      <span className="detail-summary-occupation-value">
+                        {t("session.detail.playersCount", {
+                          current: item.currentPlayers ?? 0,
+                          max: item.maxPlayers ?? "-",
+                        })}
+                      </span>
                     </div>
                     <div className="detail-summary-occupation-bar" aria-hidden="true">
                       <span style={{ width: `${occupationRatio * 100}%` }}></span>
