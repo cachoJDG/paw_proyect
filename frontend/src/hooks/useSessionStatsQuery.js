@@ -12,9 +12,11 @@ const initialState = {
 };
 
 export function useSessionStatsQuery({ sessionId, enabled = true, onUnauthorized }) {
+  const isQueryEnabled = Boolean(sessionId) && enabled;
+
   const query = useQuery({
     queryKey: ["session-stats", String(sessionId)],
-    enabled,
+    enabled: isQueryEnabled,
     queryFn: ({ signal }) => fetchSessionStats({ sessionId, signal }),
   });
 
@@ -29,9 +31,10 @@ export function useSessionStatsQuery({ sessionId, enabled = true, onUnauthorized
   return buildEntityQueryState({
     query,
     initialState,
-    enabled,
+    enabled: isQueryEnabled,
     networkErrorKey: "errors.sessionStats.network",
     requestErrorKey: "errors.sessionStats.requestFailed",
+    notFoundErrorKey: "errors.sessionStats.notFound",
     getEmptyState: () => ({ status: "empty", item: null, error: null }),
   });
 }

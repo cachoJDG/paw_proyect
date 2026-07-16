@@ -1,8 +1,8 @@
 // Global header action to create a session without leaving the current screen.
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import CreateSessionForm from "./CreateSessionForm";
 import { APP_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
@@ -11,12 +11,29 @@ import { useCreateSessionMutation } from "../hooks/useCreateSessionMutation";
 function CreateSessionQuickAction() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const { isAuthenticated, logout } = useAuth();
   const createSessionMutation = useCreateSessionMutation();
   const [isOpen, setIsOpen] = useState(false);
   const [submitError, setSubmitError] = useState(null);
+  const [showFloating, setShowFloating] = useState(false);
 
-  if (!isAuthenticated) {
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 80) {
+        setShowFloating(true);
+      } else {
+        setShowFloating(false);
+      }
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const isSessionsPage = location.pathname === APP_ROUTES.sessions || location.pathname === "/";
+
+  if (!isAuthenticated || !isSessionsPage) {
     return null;
   }
 
@@ -74,11 +91,22 @@ function CreateSessionQuickAction() {
     document.body,
   ) : null;
 
+  const floatingButton = createPortal(
+    <button
+      className={`floating-create-action${showFloating ? " floating-create-action--visible" : ""}`}
+      type="button"
+      onClick={() => setIsOpen(true)}
+      aria-label={t("sessionCreate.title")}
+    >
+      <span className="floating-create-action__icon" aria-hidden="true">＋</span>
+      <span className="floating-create-action__tooltip">{t("sessionCreate.title")}</span>
+    </button>,
+    document.body,
+  );
+
   return (
     <>
-      <button className="app-header__primary-action button-primary" type="button" onClick={() => setIsOpen(true)}>
-        {t("sessionCreate.title")}
-      </button>
+      {floatingButton}
 
       {modal}
     </>

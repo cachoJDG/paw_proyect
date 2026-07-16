@@ -32,6 +32,7 @@ public class EventDto {
     private int winTeam;
     private boolean hasStatistics;
     private boolean hasFinished;
+    private String scheduledAt;
 
 
 
@@ -61,6 +62,9 @@ public class EventDto {
         eventDto.sport = event.getSession().getSport();
         eventDto.hasFinished = event.isFinished();
         eventDto.winTeam = NO_TEAM_WINNER;
+        if (event.getScheduledAt() != null) {
+            eventDto.scheduledAt = event.getScheduledAt().toString();
+        }
 
         if(event.getEvId() != 0){
             eventDto.links.put("self", EventsUriUtils.getEventUri(uriInfo, event.getEvId()));
@@ -156,6 +160,14 @@ public class EventDto {
 
     public void setHasStatistics(boolean hasStatistics) {
         this.hasStatistics = hasStatistics;
+    }
+
+    public String getScheduledAt() {
+        return scheduledAt;
+    }
+
+    public void setScheduledAt(String scheduledAt) {
+        this.scheduledAt = scheduledAt;
     }
 
     public Map<String, URI> getLinks() {

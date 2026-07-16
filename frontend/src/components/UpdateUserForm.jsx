@@ -118,104 +118,114 @@ function UpdateUserForm({ initialValues, onSubmit, isSubmitting, isEditing, onEd
   }
 
   return (
-    <form className="create-session-form" onSubmit={handleSubmit}>
-      <div className="create-session-form__grid">
-        <div className="field create-session-form__field--wide user-update-avatar-field">
-          <span className="field__label">{t("userUpdate.avatar.label")}</span>
-          <div className="user-update-avatar-row">
-            {values.imageId ? (
-              <div className="user-update-avatar-preview">
-                <RawImage
-                  imageId={Number(values.imageId)}
-                  alt={t("userUpdate.avatar.previewAlt")}
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                />
-              </div>
-            ) : (
-              <div className="user-update-avatar-empty">
-                {t("userUpdate.avatar.noImage")}
-              </div>
-            )}
-            {isEditing ? (
-              <div className="user-update-avatar-controls">
-                <input
-                  id={fileInputId}
-                  className="user-update-avatar-file-input"
-                  type="file"
-                  accept="image/png, image/jpeg, image/jpg"
-                  onChange={handleFileChange}
-                  disabled={uploadImageMutation.isPending}
-                />
-                <div className="user-update-avatar-file-picker">
-                  <label className="button-secondary user-update-avatar-file-button" htmlFor={fileInputId}>
-                    {t("userUpdate.avatar.chooseFile")}
-                  </label>
-                  <span className="user-update-avatar-file-name">
-                    {selectedFile?.name ?? t("userUpdate.avatar.noFileSelected")}
-                  </span>
-                </div>
-                {selectedFile ? (
-                  <button
-                    type="button"
-                    className="button-secondary"
-                    style={{ minHeight: "36px", padding: "0.4rem 0.8rem", fontSize: "0.85rem", width: "fit-content" }}
-                    onClick={handleUploadImage}
-                    disabled={uploadImageMutation.isPending}
-                  >
-                    {uploadImageMutation.isPending ? t("userUpdate.avatar.uploading") : t("userUpdate.avatar.uploadAction")}
-                  </button>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-          {uploadError ? <span className="form-error-text">{uploadError.message ?? t(uploadError.key, uploadError.values)}</span> : null}
-        </div>
-
-        <label className="field user-update-identity-field">
-          <span className="field__label">{t("userUpdate.firstName.label")}</span>
+    <form onSubmit={handleSubmit}>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+        <div>
+          <label className="uk-form-label" htmlFor="firstName">{t("userUpdate.firstName.label")}</label>
           <input
+            id="firstName"
             type="text"
             name="firstName"
             value={values.firstName}
             onChange={handleChange}
             readOnly={!isEditing}
             placeholder={t("userUpdate.firstName.placeholder")}
+            className="profile-field"
+            style={{ width: "100%", marginTop: "4px" }}
           />
           {fieldErrors.firstName ? <span className="form-error-text">{t(fieldErrors.firstName)}</span> : null}
-        </label>
+        </div>
 
-        <label className="field user-update-identity-field">
-          <span className="field__label">{t("userUpdate.lastName.label")}</span>
+        <div>
+          <label className="uk-form-label" htmlFor="lastName">{t("userUpdate.lastName.label")}</label>
           <input
+            id="lastName"
             type="text"
             name="lastName"
             value={values.lastName}
             onChange={handleChange}
             readOnly={!isEditing}
             placeholder={t("userUpdate.lastName.placeholder")}
+            className="profile-field"
+            style={{ width: "100%", marginTop: "4px" }}
           />
           {fieldErrors.lastName ? <span className="form-error-text">{t(fieldErrors.lastName)}</span> : null}
-        </label>
+        </div>
 
-        <label className="field create-session-form__field--wide user-update-language-field">
-          <span className="field__label">{t("userUpdate.language.label")}</span>
-          <select className="select-input" name="language" value={values.language} onChange={handleChange} disabled={!isEditing}>
+        <div style={{ gridColumn: "1 / -1" }}>
+          <label className="uk-form-label" htmlFor="language">{t("userUpdate.language.label")}</label>
+          <select
+            id="language"
+            className="select-input profile-field"
+            name="language"
+            value={values.language}
+            onChange={handleChange}
+            disabled={!isEditing}
+            style={{ width: "100%", marginTop: "4px" }}
+          >
             {SUPPORTED_LANGUAGES.map((language) => (
               <option key={language} value={language}>{t(`language.${language}`)}</option>
             ))}
           </select>
           {fieldErrors.language ? <span className="form-error-text">{t(fieldErrors.language)}</span> : null}
-        </label>
+        </div>
+
+        {isEditing ? (
+          <div style={{ gridColumn: "1 / -1" }}>
+            <label className="uk-form-label">{t("userUpdate.avatar.label")}</label>
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "8px", flexWrap: "wrap" }}>
+              {values.imageId ? (
+                <div className="user-update-avatar-preview" style={{ width: "60px", height: "60px" }}>
+                  <RawImage
+                    imageId={Number(values.imageId)}
+                    alt={t("userUpdate.avatar.previewAlt")}
+                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                  />
+                </div>
+              ) : (
+                <div className="user-update-avatar-empty" style={{ width: "60px", height: "60px", fontSize: "0.7rem" }}>
+                  {t("userUpdate.avatar.noImage")}
+                </div>
+              )}
+              <input
+                id={fileInputId}
+                className="user-update-avatar-file-input"
+                type="file"
+                accept="image/png, image/jpeg, image/jpg"
+                onChange={handleFileChange}
+                disabled={uploadImageMutation.isPending}
+              />
+              <label className="button-secondary user-update-avatar-file-button" htmlFor={fileInputId} style={{ minHeight: "32px", padding: "0.3rem 0.7rem", fontSize: "0.82rem" }}>
+                {t("userUpdate.avatar.chooseFile")}
+              </label>
+              <span style={{ fontSize: "0.85rem", color: "#576ca8" }}>
+                {selectedFile?.name ?? t("userUpdate.avatar.noFileSelected")}
+              </span>
+              {selectedFile ? (
+                <button
+                  type="button"
+                  className="button-secondary"
+                  style={{ minHeight: "32px", padding: "0.3rem 0.7rem", fontSize: "0.82rem" }}
+                  onClick={handleUploadImage}
+                  disabled={uploadImageMutation.isPending}
+                >
+                  {uploadImageMutation.isPending ? t("userUpdate.avatar.uploading") : t("userUpdate.avatar.uploadAction")}
+                </button>
+              ) : null}
+            </div>
+            {uploadError ? <span className="form-error-text">{uploadError.message ?? t(uploadError.key, uploadError.values)}</span> : null}
+          </div>
+        ) : null}
       </div>
 
-      {submitError ? <div className="status-panel status-panel--error">{submitError.message ?? t(submitError.key, submitError.values)}</div> : null}
+      {submitError ? <div className="status-panel status-panel--error" style={{ marginTop: "16px" }}>{submitError.message ?? t(submitError.key, submitError.values)}</div> : null}
 
       {isEditing ? (
-        <div className="actions create-session-form__actions">
-          <button className="button-primary" type="submit" disabled={isSubmitting}>
+        <div style={{ display: "flex", gap: "10px", marginTop: "20px" }}>
+          <button className="filter-button filter-button-primary" type="submit" disabled={isSubmitting}>
             {isSubmitting ? t("userUpdate.submit.loading") : t("userUpdate.submit.default")}
           </button>
-          <button className="button-secondary" type="button" onClick={handleCancelEdit} disabled={isSubmitting}>
+          <button className="filter-button filter-button-secondary" type="button" onClick={handleCancelEdit} disabled={isSubmitting}>
             {t("userUpdate.cancel")}
           </button>
         </div>

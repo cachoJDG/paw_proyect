@@ -189,11 +189,14 @@ public class UserResource {
     @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}/password")
     public Response changePassword(@PathParam("id") UUID id, @Valid PasswordChangeForm form)
     {
-        userService.updatePasswordWithCheck(
+        boolean updated = userService.updatePasswordWithCheck(
                 id,
-                form.getOldPassword(),
-                form.getNewPassword()
+                form.getNewPassword(),
+                form.getOldPassword()
         );
+        if (!updated) {
+            return Response.status(Response.Status.FORBIDDEN).build();
+        }
         return Response.noContent().build();
     }
 

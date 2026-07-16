@@ -237,4 +237,3 @@ export async function fetchSessionStats({ sessionId, signal }) {
     item,
   };
 }
-

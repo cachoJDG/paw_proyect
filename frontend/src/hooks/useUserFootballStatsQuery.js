@@ -12,9 +12,11 @@ const initialState = {
 };
 
 export function useUserFootballStatsQuery({ userId, enabled = true, onUnauthorized }) {
+  const isQueryEnabled = Boolean(userId) && enabled;
+
   const query = useQuery({
     queryKey: ["user-football-stats", String(userId)],
-    enabled,
+    enabled: isQueryEnabled,
     queryFn: ({ signal }) => fetchUserFootballStats({ userId, signal }),
   });
 
@@ -29,9 +31,10 @@ export function useUserFootballStatsQuery({ userId, enabled = true, onUnauthoriz
   return buildEntityQueryState({
     query,
     initialState,
-    enabled,
-    networkErrorKey: "errors.userStats.network",
-    requestErrorKey: "errors.userStats.requestFailed",
+    enabled: isQueryEnabled,
+    networkErrorKey: "errors.userFootballStats.network",
+    requestErrorKey: "errors.userFootballStats.requestFailed",
+    notFoundErrorKey: "errors.userFootballStats.notFound",
     getEmptyState: () => ({ status: "empty", item: null, error: null }),
   });
 }

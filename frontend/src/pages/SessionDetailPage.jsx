@@ -1,10 +1,11 @@
-// Session detail page with summary and participants.
+// Session detail page with summary, events, and participants.
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import EventCard from "../components/EventCard";
 import RawImage from "../components/RawImage";
 import { PARTICIPATION_STATUS } from "../constants/domain";
-import { extractPositiveIntegerFromLink } from "../data/helpers/links";
+import { extractPositiveIntegerFromLink, getPositiveIntegerQueryParamFromUrl } from "../data/helpers/links";
 import { extractUserIdFromLink } from "../data/helpers/users";
 import { clearJoinState, getStoredJoinState, saveJoinState } from "../data/sessionJoinState";
 import PendingParticipantsList from "../components/PendingParticipantsList";
@@ -15,17 +16,80 @@ import UpdateSessionPanel from "../components/UpdateSessionPanel";
 import CreateEventModal from "../components/CreateEventModal";
 import { APP_ROUTES } from "../constants/routes";
 import { getSportTheme } from "../constants/sportTheme";
+import { DEFAULT_EVENT_PAGE_SIZE } from "../data/eventSearch";
 import { useHandleSessionParticipationMutation } from "../hooks/useHandleSessionParticipationMutation";
 import { useInviteToSessionMutation } from "../hooks/useInviteToSessionMutation";
 import { useJoinSessionMutation } from "../hooks/useJoinSessionMutation";
 import { useDeleteSessionMutation } from "../hooks/useDeleteSessionMutation";
 import { useRemoveSessionParticipantMutation } from "../hooks/useRemoveSessionParticipantMutation";
 import { useAuth } from "../hooks/useAuth";
+import { useEventsQuery } from "../hooks/useEventsQuery";
 import { useSessionDetailQuery } from "../hooks/useSessionDetailQuery";
 import { useSessionParticipantsQuery } from "../hooks/useSessionParticipantsQuery";
 import { useUpdateSessionMutation } from "../hooks/useUpdateSessionMutation";
 import { useUserDetailQuery } from "../hooks/useUserDetailQuery";
 import { useSessionStatsQuery } from "../hooks/useSessionStatsQuery";
+
+function SessionStatsTable({ sports, statsList, t }) {
+  const isFootball = sports?.toUpperCase() === "FOOTBALL";
+
+  return (
+    <div style={{ overflowX: "auto", marginTop: "1rem" }}>
+      <table className="uk-table uk-table-striped" style={{ width: "100%", borderCollapse: "collapse" }}>
+        <thead>
+          <tr style={{ borderBottom: "2px solid var(--color-border-strong)", textAlign: "left" }}>
+            <th style={{ padding: "12px 8px" }}>{t("stats.participant")}</th>
+            {isFootball ? (
+              <>
+                <th style={{ padding: "12px 8px" }}>{t("stats.goals")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.assists")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.minutesPlayed")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.yellowCards")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.redCards")}</th>
+              </>
+            ) : (
+              <>
+                <th style={{ padding: "12px 8px" }}>{t("stats.setsWon")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.setsLost")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.gamesWon")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.gamesLost")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.aces")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.doubleFaults")}</th>
+              </>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {statsList.map((row, idx) => (
+            <tr key={idx} style={{ borderBottom: "1px solid var(--color-border)" }}>
+              <td style={{ padding: "12px 8px", fontWeight: "600", color: "var(--color-text-strong)" }}>
+                {row.userMail}
+              </td>
+              {isFootball ? (
+                <>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.goals ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.assists ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.minutesPlayed ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.yellowCards ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.redCards ?? 0}</td>
+                </>
+              ) : (
+                <>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.setsWon ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.setsLost ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.gamesWon ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.gamesLost ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.aces ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.doubleFaults ?? 0}</td>
+                </>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 function formatPrivacy(isPrivate, t) {
   return isPrivate ? t("session.visibility.private") : t("session.visibility.public");
@@ -80,6 +144,7 @@ function SessionDetailPage() {
   const deleteSessionMutation = useDeleteSessionMutation();
   const removeParticipantMutation = useRemoveSessionParticipantMutation();
   const updateSessionMutation = useUpdateSessionMutation();
+  const [activeTab, setActiveTab] = useState("events");
 
   const backTo = location.state?.from ?? APP_ROUTES.sessions;
   const currentPath = location.pathname + location.search;
@@ -88,6 +153,12 @@ function SessionDetailPage() {
     logout();
     navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.sessionDetail(sessionId) } });
   }, [logout, navigate, sessionId]);
+
+  const sessionStatsState = useSessionStatsQuery({
+    sessionId,
+    enabled: activeTab === "stats",
+    onUnauthorized: handleUnauthorized,
+  });
 
   const { status, item, error } = useSessionDetailQuery({
     sessionId,
@@ -119,12 +190,60 @@ function SessionDetailPage() {
   const joinFeedback = status === "success" && item
     ? resolveJoinState({ sessionId, item, participantsState, currentUserEmail })
     : null;
+  const [eventsSubTab, setEventsSubTab] = useState("upcoming");
+  const [eventsPage, setEventsPage] = useState(1);
 
-  const sessionStatsState = useSessionStatsQuery({
-    sessionId,
-    enabled: status === "success" && Boolean(item),
+  const getLocalDateString = () => {
+    const d = new Date();
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
+  const getYesterdayDateString = () => {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
+  const todayStr = getLocalDateString();
+  const yesterdayStr = getYesterdayDateString();
+
+  const eventsState = useEventsQuery({
+    page: eventsPage,
+    filters: {
+      sessionId: sessionId ?? "",
+      joinedBy: "",
+      pageSize: DEFAULT_EVENT_PAGE_SIZE,
+      startDate: eventsSubTab === "upcoming" ? todayStr : "",
+      endDate: eventsSubTab === "past" ? yesterdayStr : "",
+    },
     onUnauthorized: handleUnauthorized,
   });
+
+  const totalEventsState = useEventsQuery({
+    page: 1,
+    filters: {
+      sessionId: sessionId ?? "",
+      joinedBy: "",
+      pageSize: 1,
+      startDate: "",
+      endDate: "",
+    },
+    onUnauthorized: handleUnauthorized,
+  });
+
+  const summaryImageId = item ? extractPositiveIntegerFromLink(item.links?.image) : null;
+  const totalMatches = totalEventsState.status === "success" ? totalEventsState.totalCount : null;
+  const occupationRatio = item?.maxPlayers ? Math.min((item.currentPlayers ?? 0) / item.maxPlayers, 1) : 0;
+  const sportLabel = item?.sport
+    ? t(`sports.${item.sport}`, { defaultValue: item.sport })
+    : t("session.card.noSport");
+  const participantCards = participantsState.status === "success" ? participantsState.items : [];
 
   const [accessRequestFeedback, setAccessRequestFeedback] = useState(null);
   const [isCreateEventOpen, setIsCreateEventOpen] = useState(false);
@@ -134,6 +253,7 @@ function SessionDetailPage() {
   const [isLeaveConfirmOpen, setIsLeaveConfirmOpen] = useState(false);
   const [isInviteFormOpen, setIsInviteFormOpen] = useState(false);
   const [isPendingRequestsOpen, setIsPendingRequestsOpen] = useState(false);
+  const [isEditingParticipants, setIsEditingParticipants] = useState(false);
 
   function closeAccessRequestModal() {
     setAccessRequestFeedback(null);
@@ -324,7 +444,7 @@ function SessionDetailPage() {
       <div className="page__hero">
         <div>
           <div className="page__eyebrow">
-              <Link className="back-link" to={backTo}>
+            <Link className="back-link" to={backTo}>
               {t("session.detail.back")}
             </Link>
           </div>
@@ -372,86 +492,352 @@ function SessionDetailPage() {
             </div>
           </div>
 
-          <div className="detail-grid detail-grid--feature">
-            <section className="panel panel--padded detail-section-card">
-              <h3 className="section-title">{t("session.detail.summary")}</h3>
-              <div className="detail-stats-grid">
-                <div className="stat">
-                  <span className="stat__label">{t("session.detail.location")}</span>
-                  <span className="stat__value">{item.location || t("session.card.noLocation")}</span>
-                </div>
-                <div className="stat">
-                  <span className="stat__label">{t("session.detail.players")}</span>
-                  <span className="stat__value">
-                    {item.currentPlayers ?? 0} / {item.maxPlayers ?? "-"}
-                  </span>
-                </div>
-                <div className="stat">
-                  <span className="stat__label">{t("session.detail.createdAt")}</span>
-                  <span className="stat__value">{item.dateCreated || t("session.detail.notAvailable")}</span>
-                </div>
-                <div className="stat session-detail-creator-stat">
-                  <span className="stat__label">{t("session.detail.creator")}</span>
-                  <span className="stat__value">
-                    {creatorId && creatorMail ? (
-                      <Link className="back-link" to={APP_ROUTES.userDetail(creatorId)} state={{ from: currentPath }}>{creatorMail}</Link>
-                    ) : (
-                      creatorMail || t("session.detail.notAvailable")
-                    )}
-                  </span>
-                </div>
-              </div>
-            </section>
-
-            <section className="panel panel--padded detail-section-card session-create-card">
-              <div>
-                <h3 className="section-title">{t("eventCreate.title")}</h3>
-                <p className="helper-text">{t("eventCreate.sectionDescription")}</p>
-              </div>
-              <div className="actions session-create-card__actions">
-                <Link className="button-secondary button-link session-create-card__events-link" to={`${APP_ROUTES.events}?sessionId=${item.id}`} state={{ from: backTo }}>
-                  {t("session.detail.viewEvents")}
-                </Link>
-                {isSessionOwner ? (
-                  <button className="button-primary" type="button" onClick={() => setIsCreateEventOpen(true)}>
-                    + {t("eventCreate.open")}
+          <div className="panel panel--padded detail-section-card">
+            <ul className="uk-tab uk-tab--spaced session-detail-tabs" role="tablist" aria-label={t("session.detail.tabs.ariaLabel")}>
+              {[
+                ["events", t("session.detail.tabs.events")],
+                ["summary", t("session.detail.tabs.summary")],
+                ["stats", t("legacy.profile.tabs.stats")],
+              ].map(([tab, label]) => (
+                <li key={tab} className={activeTab === tab ? "uk-active" : ""}>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === tab}
+                    onClick={() => setActiveTab(tab)}
+                  >
+                    {label}
                   </button>
-                ) : null}
-              </div>
-            </section>
+                </li>
+              ))}
+            </ul>
           </div>
+          {activeTab === "events" ? (
+            <section className="panel panel--padded detail-section-card session-detail-events-tab">
+              <div className="toolbar toolbar--start">
+                <div>
+                  <h3 className="section-title">{t("eventCreate.title")}</h3>
+                  <p className="helper-text">{t("eventCreate.sectionDescription")}</p>
+                </div>
+                <button className="button-primary" type="button" onClick={() => setIsCreateEventOpen(true)}>
+                  + {t("eventCreate.open")}
+                </button>
+              </div>
 
-          <section className="panel panel--padded detail-section-card session-manage-card">
-            <div>
-              <h3 className="section-title">{isSessionOwner ? t("sessionManage.title") : t("sessionAccess.title")}</h3>
-              <p className="helper-text">{isSessionOwner ? t("sessionManage.description") : t("sessionAccess.description")}</p>
-            </div>
+              <div className="toolbar toolbar--start" style={{ marginBottom: "1rem" }}>
+                <div>
+                  <h3 className="section-title">{t("session.detail.events")}</h3>
+                  <p className="helper-text">{t("session.detail.description")}</p>
+                </div>
+              </div>
 
-            <div className="detail-access-panel session-manage-card__actions">
-              {!isSessionOwner ? (
-                <>
-                  <button className="button-primary" type="button" onClick={handleJoinSession} disabled={joinSessionMutation.isPending || joinFeedback === PARTICIPATION_STATUS.accepted || joinFeedback === PARTICIPATION_STATUS.pending}>
-                    {joinSessionMutation.isPending
-                      ? t("sessionJoin.loading")
-                      : joinFeedback === PARTICIPATION_STATUS.accepted
-                        ? t("sessionJoin.joined")
-                        : joinFeedback === PARTICIPATION_STATUS.pending
-                          ? t("sessionJoin.pending")
-                          : getJoinButtonLabel(item.private, t)}
+              <ul className="uk-tab uk-tab--spaced" role="tablist" style={{ justifyContent: "flex-start", marginBottom: "1.5rem" }}>
+                <li className={eventsSubTab === "upcoming" ? "uk-active" : ""}>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={eventsSubTab === "upcoming"}
+                    onClick={() => {
+                      setEventsSubTab("upcoming");
+                      setEventsPage(1);
+                    }}
+                  >
+                    {t("events.subtabs.upcoming", "Upcoming")}
                   </button>
+                </li>
+                <li className={eventsSubTab === "past" ? "uk-active" : ""}>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={eventsSubTab === "past"}
+                    onClick={() => {
+                      setEventsSubTab("past");
+                      setEventsPage(1);
+                    }}
+                  >
+                    {t("events.subtabs.past", "Past")}
+                  </button>
+                </li>
+              </ul>
 
-                  {joinFeedback === PARTICIPATION_STATUS.accepted || joinFeedback === PARTICIPATION_STATUS.pending ? (
-                    <button
-                      className="button-secondary"
-                      type="button"
-                      onClick={handleOpenLeaveConfirm}
-                      disabled={removeParticipantMutation.isPending || !currentUserId}
-                    >
-                      {removeParticipantMutation.isPending
-                        ? t("sessionParticipantRemove.loading")
-                        : joinFeedback === PARTICIPATION_STATUS.pending
-                          ? t("sessionParticipantRemove.cancel")
-                          : t("sessionParticipantRemove.leave")}
+              {eventsState.status === "loading" ? (
+                <div className="status-panel">{t("events.loading")}</div>
+              ) : null}
+
+              {eventsState.status === "error" ? (
+                <div className="status-panel status-panel--error">{eventsState.error.message ?? t(eventsState.error.key, eventsState.error.values)}</div>
+              ) : null}
+
+              {eventsState.status === "empty" ? (
+                <div className="status-panel">
+                  {eventsSubTab === "upcoming"
+                    ? t("events.empty.upcoming", "No upcoming events are scheduled for this group.")
+                    : t("events.empty.past", "No past events found for this group.")}
+                </div>
+              ) : null}
+
+              {eventsState.status === "success" ? (
+                <>
+                  <div className="sessions-grid">
+                    {eventsState.items.map((event) => (
+                      <EventCard key={event.id ?? event.links?.self} event={event} activeSessionId={sessionId} />
+                    ))}
+                  </div>
+
+                  {eventsState.links && (eventsState.links.prev || eventsState.links.next) ? (
+                    <div className="pager pager--spaced">
+                      <div className="actions">
+                        <button
+                          className="button-secondary"
+                          type="button"
+                          onClick={() => {
+                            const prevPage = getPositiveIntegerQueryParamFromUrl(eventsState.links.prev, "page");
+                            if (prevPage) setEventsPage(prevPage);
+                          }}
+                          disabled={!eventsState.links.prev}
+                        >
+                          {t("events.pagination.prev")}
+                        </button>
+                        <button
+                          className="button-secondary"
+                          type="button"
+                          onClick={() => {
+                            const nextPage = getPositiveIntegerQueryParamFromUrl(eventsState.links.next, "page");
+                            if (nextPage) setEventsPage(nextPage);
+                          }}
+                          disabled={!eventsState.links.next}
+                        >
+                          {t("events.pagination.next")}
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+                </>
+              ) : null}
+            </section>
+          ) : null}
+
+          {activeTab === "summary" ? (
+            <>
+              <div className="detail-summary-layout">
+                <div className="detail-summary-main">
+                  <section className="panel panel--padded detail-section-card">
+                    <div className="toolbar toolbar--start">
+                      <div>
+                        <h3 className="section-title">Group Details</h3>
+                        <p className="helper-text">{item.description || t("session.card.noDescription")}</p>
+                      </div>
+                    </div>
+
+                    <div className="detail-stats-grid detail-summary-grid">
+                      <div className="stat stat--lead">
+                        <span className="stat__icon" aria-hidden="true">📍</span>
+                        <div className="stat__body">
+                          <span className="stat__label">{t("session.detail.location")}</span>
+                          <span className="stat__value">{item.location || t("session.card.noLocation")}</span>
+                        </div>
+                      </div>
+                      <div className="stat stat--lead">
+                        <span className="stat__icon" aria-hidden="true">📅</span>
+                        <div className="stat__body">
+                          <span className="stat__label">{t("session.detail.createdAt")}</span>
+                          <span className="stat__value">{item.dateCreated || t("session.detail.notAvailable")}</span>
+                        </div>
+                      </div>
+                      <div className="stat stat--lead">
+                        <span className="stat__icon" aria-hidden="true">👥</span>
+                        <div className="stat__body">
+                          <span className="stat__label">{t("session.detail.players")}</span>
+                          <span className="stat__value">{item.currentPlayers ?? 0} / {item.maxPlayers ?? "-"}</span>
+                        </div>
+                      </div>
+                      <div className="stat stat--lead session-detail-creator-stat">
+                        <span className="stat__icon" aria-hidden="true">👤</span>
+                        <div className="stat__body">
+                          <span className="stat__label">{t("session.detail.creator")}</span>
+                          <span className="stat__value">
+                            {creatorId && creatorMail ? (
+                              <Link className="back-link" to={APP_ROUTES.userDetail(creatorId)} state={{ from: currentPath }}>{creatorMail}</Link>
+                            ) : (
+                              creatorMail || t("session.detail.notAvailable")
+                            )}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section className="panel panel--padded detail-section-card">
+                    <div className="toolbar" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <div>
+                        <h3 className="section-title">{t("session.detail.participants.title")}</h3>
+                        <p className="helper-text">{t("session.detail.participants.description")}</p>
+                      </div>
+                      {isSessionOwner ? (
+                        <button
+                          className="button-secondary"
+                          type="button"
+                          style={{
+                            padding: "0.5rem",
+                            minHeight: "auto",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            width: "36px",
+                            height: "36px",
+                            borderRadius: "8px",
+                            fontSize: "1.1rem",
+                            border: isEditingParticipants ? "1px solid var(--color-danger)" : "1px solid var(--color-border-strong)",
+                            color: isEditingParticipants ? "var(--color-danger)" : "inherit"
+                          }}
+                          onClick={() => setIsEditingParticipants(!isEditingParticipants)}
+                          aria-label="Toggle edit participants"
+                        >
+                          ✎
+                        </button>
+                      ) : null}
+                    </div>
+
+                    {participantsState.status === "loading" ? (
+                      <div className="status-panel">{t("session.detail.participants.loading")}</div>
+                    ) : null}
+
+                    {participantsState.status === "error" ? (
+                      <div className="status-panel status-panel--error">{participantsState.error.message ?? t(participantsState.error.key, participantsState.error.values)}</div>
+                    ) : null}
+
+                    {participantsState.status === "empty" ? (
+                      <div className="status-panel">{t("session.detail.participants.empty")}</div>
+                    ) : null}
+
+                    {participantsState.status === "success" ? (
+                      <ParticipantsList
+                        participants={participantCards}
+                        currentUserId={currentUserId}
+                        canManageParticipants={isSessionOwner}
+                        isSubmitting={removeParticipantMutation.isPending}
+                        onRemove={handleOpenRemoveParticipantConfirm}
+                        isEditing={isEditingParticipants}
+                        creatorId={creatorId}
+                      />
+                    ) : null}
+                  </section>
+
+                  {isSessionOwner ? (
+                    <UpdateSessionPanel key={`${item.id}-${item.description}-${item.groupName}-${item.location}-${item.maxPlayers}`} session={item} onSubmit={handleUpdateSession} />
+                  ) : null}
+
+                  {isSessionOwner ? (
+                    <section className="panel panel--padded detail-section-card">
+                      <div className="toolbar session-invite-card__header">
+                        <div>
+                          <h3 className="section-title">{t("sessionInvite.title")}</h3>
+                          <p className="helper-text">{t("sessionInvite.description")}</p>
+                        </div>
+                        <button
+                          className="session-invite-toggle"
+                          type="button"
+                          aria-label={t(isInviteFormOpen ? "sessionInvite.collapse" : "sessionInvite.expand")}
+                          aria-expanded={isInviteFormOpen}
+                          onClick={() => setIsInviteFormOpen((current) => !current)}
+                        >
+                          <span aria-hidden="true">{isInviteFormOpen ? "▴" : "▾"}</span>
+                        </button>
+                      </div>
+                      {isInviteFormOpen ? (
+                        <InviteParticipantForm
+                          onSubmit={handleInviteParticipant}
+                          isSubmitting={inviteToSessionMutation.isPending}
+                        />
+                      ) : null}
+                    </section>
+                  ) : null}
+                </div>
+
+                <aside className="panel panel--padded detail-section-card detail-summary-sidebar">
+                  <div className="detail-summary-cover">
+                    <RawImage
+                      imageId={summaryImageId}
+                      alt={item.groupName}
+                      className="detail-summary-cover-image"
+                      fallback={(
+                        <div className="detail-summary-cover-fallback" aria-hidden="true">
+                          <span className="detail-summary-cover-glyph">{sportTheme.glyph}</span>
+                        </div>
+                      )}
+                    />
+                    <span className="detail-summary-cover-edit" aria-hidden="true">✎</span>
+                  </div>
+
+                  <div className="detail-summary-identity">
+                    <h3 className="detail-summary-title">{item.groupName || t("session.card.unnamed")}</h3>
+                    <p className="detail-summary-creator">{creatorMail || t("session.detail.notAvailable")}</p>
+                    <span className="tag tag--accent detail-summary-tag">{sportLabel}</span>
+                  </div>
+
+                  <div className="detail-summary-metrics">
+                    <div className="detail-summary-metric">
+                      <span className="detail-summary-metric-label">Total amount of matches</span>
+                      <span className="detail-summary-metric-value">{totalMatches ?? "-"}</span>
+                    </div>
+                    <div className="detail-summary-metric">
+                      <span className="detail-summary-metric-label">Players in the group</span>
+                      <span className="detail-summary-metric-value">{item.currentPlayers ?? 0}</span>
+                    </div>
+                  </div>
+
+                  <div className="detail-summary-occupation">
+                    <div className="detail-summary-occupation-header">
+                      <span className="detail-summary-occupation-label">Occupation</span>
+                      <span className="detail-summary-occupation-value">{item.currentPlayers ?? 0}/{item.maxPlayers ?? "-"} Players</span>
+                    </div>
+                    <div className="detail-summary-occupation-bar" aria-hidden="true">
+                      <span style={{ width: `${occupationRatio * 100}%` }}></span>
+                    </div>
+                  </div>
+
+                  <div className="detail-summary-actions">
+                    {isSessionOwner ? (
+                      <>
+                        <button className="button-primary detail-summary-primary-action" type="button" onClick={() => setIsCreateEventOpen(true)}>
+                          + {t("eventCreate.open")}
+                        </button>
+                        <button className="button-secondary" type="button" onClick={() => setActiveTab("events")}>
+                          {t("session.detail.tabs.events")}
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button className="button-primary detail-summary-primary-action" type="button" onClick={handleJoinSession} disabled={joinSessionMutation.isPending || joinFeedback === PARTICIPATION_STATUS.accepted || joinFeedback === PARTICIPATION_STATUS.pending}>
+                          {joinSessionMutation.isPending
+                            ? t("sessionJoin.loading")
+                            : joinFeedback === PARTICIPATION_STATUS.accepted
+                              ? t("sessionJoin.joined")
+                              : joinFeedback === PARTICIPATION_STATUS.pending
+                                ? t("sessionJoin.pending")
+                                : getJoinButtonLabel(item.private, t)}
+                        </button>
+                        {joinFeedback === PARTICIPATION_STATUS.accepted || joinFeedback === PARTICIPATION_STATUS.pending ? (
+                          <button
+                            className="button-secondary"
+                            type="button"
+                            onClick={handleOpenLeaveConfirm}
+                            disabled={removeParticipantMutation.isPending || !currentUserId}
+                          >
+                            {removeParticipantMutation.isPending
+                              ? t("sessionParticipantRemove.loading")
+                              : joinFeedback === PARTICIPATION_STATUS.pending
+                                ? t("sessionParticipantRemove.cancel")
+                                : t("sessionParticipantRemove.leave")}
+                          </button>
+                        ) : null}
+                      </>
+                    )}
+                  </div>
+
+                  {isSessionOwner ? (
+                    <button className="button-secondary detail-summary-delete" type="button" onClick={handleOpenDeleteConfirm} disabled={deleteSessionMutation.isPending}>
+                      {deleteSessionMutation.isPending ? t("sessionDelete.loading") : t("sessionDelete.action")}
                     </button>
                   ) : null}
 
@@ -462,184 +848,89 @@ function SessionDetailPage() {
                   {joinSuccessFeedback === PARTICIPATION_STATUS.pending ? (
                     <div className="status-panel">{t("sessionJoin.successPending")}</div>
                   ) : null}
-                </>
-              ) : (
-                <button className="button-secondary" type="button" onClick={handleOpenDeleteConfirm} disabled={deleteSessionMutation.isPending}>
-                  {deleteSessionMutation.isPending ? t("sessionDelete.loading") : t("sessionDelete.action")}
-                </button>
-              )}
-            </div>
-          </section>
-
-          {isSessionOwner ? (
-            <UpdateSessionPanel key={`${item.id}-${item.description}-${item.groupName}-${item.location}-${item.maxPlayers}`} session={item} onSubmit={handleUpdateSession} />
-          ) : null}
-
-          {isSessionOwner ? (
-            <section className="panel panel--padded detail-section-card">
-              <div className="toolbar session-invite-card__header">
-                <div>
-                  <h3 className="section-title">{t("sessionRequests.title")}</h3>
-                  <p className="helper-text">{t("sessionRequests.description")}</p>
-                </div>
-                <button
-                  className="session-invite-toggle"
-                  type="button"
-                  aria-label={t(isPendingRequestsOpen ? "sessionRequests.collapse" : "sessionRequests.expand")}
-                  aria-expanded={isPendingRequestsOpen}
-                  onClick={() => setIsPendingRequestsOpen((current) => !current)}
-                >
-                  <span aria-hidden="true">{isPendingRequestsOpen ? "▴" : "▾"}</span>
-                </button>
+                </aside>
               </div>
 
-              {isPendingRequestsOpen ? (
-                <>
-                  {pendingParticipantsState.status === "loading" ? (
-                    <div className="status-panel">{t("sessionRequests.loading")}</div>
-                  ) : null}
 
-                  {pendingParticipantsState.status === "error" ? (
-                    <div className="status-panel status-panel--error">{pendingParticipantsState.error.message ?? t(pendingParticipantsState.error.key, pendingParticipantsState.error.values)}</div>
-                  ) : null}
+              {isSessionOwner ? (
+                <section className="panel panel--padded detail-section-card">
+                  <div className="toolbar session-invite-card__header">
+                    <div>
+                      <h3 className="section-title">{t("sessionRequests.title")}</h3>
+                      <p className="helper-text">{t("sessionRequests.description")}</p>
+                    </div>
+                    <button
+                      className="session-invite-toggle"
+                      type="button"
+                      aria-label={t(isPendingRequestsOpen ? "sessionRequests.collapse" : "sessionRequests.expand")}
+                      aria-expanded={isPendingRequestsOpen}
+                      onClick={() => setIsPendingRequestsOpen((current) => !current)}
+                    >
+                      <span aria-hidden="true">{isPendingRequestsOpen ? "▴" : "▾"}</span>
+                    </button>
+                  </div>
 
-                  {pendingParticipantsState.status === "empty" ? (
-                    <div className="status-panel">{t("sessionRequests.empty")}</div>
-                  ) : null}
+                  {isPendingRequestsOpen ? (
+                    <>
+                      {pendingParticipantsState.status === "loading" ? (
+                        <div className="status-panel">{t("sessionRequests.loading")}</div>
+                      ) : null}
 
-                  {pendingParticipantsState.status === "success" ? (
-                    <PendingParticipantsList
-                      participants={pendingParticipantsState.items}
-                      onResolve={handleResolveParticipation}
-                      isSubmitting={handleParticipationMutation.isPending}
-                    />
+                      {pendingParticipantsState.status === "error" ? (
+                        <div className="status-panel status-panel--error">{pendingParticipantsState.error.message ?? t(pendingParticipantsState.error.key, pendingParticipantsState.error.values)}</div>
+                      ) : null}
+
+                      {pendingParticipantsState.status === "empty" ? (
+                        <div className="status-panel">{t("sessionRequests.empty")}</div>
+                      ) : null}
+
+                      {pendingParticipantsState.status === "success" ? (
+                        <PendingParticipantsList
+                          participants={pendingParticipantsState.items}
+                          onResolve={handleResolveParticipation}
+                          isSubmitting={handleParticipationMutation.isPending}
+                        />
+                      ) : null}
+                    </>
                   ) : null}
-                </>
+                </section>
               ) : null}
-            </section>
+
+            </>
           ) : null}
 
-          {isSessionOwner ? (
+          {activeTab === "stats" ? (
             <section className="panel panel--padded detail-section-card">
-              <div className="toolbar session-invite-card__header">
+              <div className="toolbar toolbar--start">
                 <div>
-                  <h3 className="section-title">{t("sessionInvite.title")}</h3>
-                  <p className="helper-text">{t("sessionInvite.description")}</p>
+                  <h3 className="section-title">{t("legacy.profile.stats.title")}</h3>
+                  <p className="helper-text">{t("session.detail.description")}</p>
                 </div>
-                <button
-                  className="session-invite-toggle"
-                  type="button"
-                  aria-label={t(isInviteFormOpen ? "sessionInvite.collapse" : "sessionInvite.expand")}
-                  aria-expanded={isInviteFormOpen}
-                  onClick={() => setIsInviteFormOpen((current) => !current)}
-                >
-                  <span aria-hidden="true">{isInviteFormOpen ? "▴" : "▾"}</span>
-                </button>
               </div>
-              {isInviteFormOpen ? (
-                <InviteParticipantForm
-                  onSubmit={handleInviteParticipant}
-                  isSubmitting={inviteToSessionMutation.isPending}
+
+              {sessionStatsState.status === "loading" ? (
+                <div className="status-panel">{t("session.detail.participants.loading")}</div>
+              ) : null}
+
+              {sessionStatsState.status === "error" ? (
+                <div className="status-panel status-panel--error">
+                  {sessionStatsState.error.message ?? t(sessionStatsState.error.key, sessionStatsState.error.values)}
+                </div>
+              ) : null}
+
+              {sessionStatsState.status === "empty" || !sessionStatsState.item || !sessionStatsState.item.stats || sessionStatsState.item.stats.length === 0 ? (
+                <div className="status-panel">{t("stats.noStats")}</div>
+              ) : null}
+
+              {sessionStatsState.status === "success" && sessionStatsState.item && sessionStatsState.item.stats && sessionStatsState.item.stats.length > 0 ? (
+                <SessionStatsTable
+                  sports={sessionStatsState.item.sports}
+                  statsList={sessionStatsState.item.stats}
+                  t={t}
                 />
               ) : null}
             </section>
           ) : null}
-
-          {sessionStatsState.status === "success" && sessionStatsState.item && sessionStatsState.item.stats && sessionStatsState.item.stats.length > 0 ? (
-            <section className="panel panel--padded detail-section-card">
-              <div className="toolbar toolbar--start">
-                <div>
-                  <h3 className="section-title">{t("session.detail.stats.title")}</h3>
-                  <p className="helper-text">{t("session.detail.stats.description")}</p>
-                </div>
-              </div>
-              <div style={{ overflowX: "auto" }}>
-                <table className="stats-table" style={{ width: "100%", borderCollapse: "collapse", marginTop: "1rem" }}>
-                  <thead>
-                    <tr style={{ borderBottom: "2px solid rgba(87, 108, 168, 0.18)", textAlign: "left" }}>
-                      <th style={{ padding: "0.75rem 0.5rem" }}>{t("session.detail.stats.player")}</th>
-                      {sessionStatsState.item.sports === "FOOTBALL" ? (
-                        <>
-                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.goals")}</th>
-                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.assists")}</th>
-                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.yellowCards")}</th>
-                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.redCards")}</th>
-                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.minutesPlayed")}</th>
-                        </>
-                      ) : (
-                        <>
-                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.aces")}</th>
-                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.doubleFaults")}</th>
-                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.gamesWon")}</th>
-                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.gamesLost")}</th>
-                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.setsWon")}</th>
-                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.setsLost")}</th>
-                        </>
-                      )}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sessionStatsState.item.stats.map((statEntry, index) => (
-                      <tr key={index} style={{ borderBottom: "1px solid rgba(87, 108, 168, 0.08)" }}>
-                        <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.userMail}</td>
-                        {sessionStatsState.item.sports === "FOOTBALL" ? (
-                          <>
-                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.goals ?? 0}</td>
-                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.assists ?? 0}</td>
-                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.yellowCards ?? 0}</td>
-                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.redCards ?? 0}</td>
-                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.minutesPlayed ?? 0}</td>
-                          </>
-                        ) : (
-                          <>
-                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.aces ?? 0}</td>
-                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.doubleFaults ?? 0}</td>
-                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.gamesWon ?? 0}</td>
-                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.gamesLost ?? 0}</td>
-                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.setsWon ?? 0}</td>
-                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.setsLost ?? 0}</td>
-                          </>
-                        )}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          ) : null}
-
-          <section className="panel panel--padded detail-section-card">
-            <div className="toolbar toolbar--start">
-              <div>
-                <h3 className="section-title">{t("session.detail.participants.title")}</h3>
-                <p className="helper-text">
-                  {t("session.detail.participants.description")}
-                </p>
-              </div>
-            </div>
-
-            {participantsState.status === "loading" ? (
-              <div className="status-panel">{t("session.detail.participants.loading")}</div>
-            ) : null}
-
-            {participantsState.status === "error" ? (
-              <div className="status-panel status-panel--error">{participantsState.error.message ?? t(participantsState.error.key, participantsState.error.values)}</div>
-            ) : null}
-
-            {participantsState.status === "empty" ? (
-              <div className="status-panel">{t("session.detail.participants.empty")}</div>
-            ) : null}
-
-            {participantsState.status === "success" ? (
-              <ParticipantsList
-                participants={participantsState.items}
-                currentUserId={currentUserId}
-                canManageParticipants={isSessionOwner}
-                isSubmitting={removeParticipantMutation.isPending}
-                onRemove={handleOpenRemoveParticipantConfirm}
-              />
-            ) : null}
-          </section>
 
           <CreateEventModal
             sessionId={item.id}

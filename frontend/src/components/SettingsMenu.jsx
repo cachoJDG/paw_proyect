@@ -1,5 +1,5 @@
 // Header shortcuts for settings and logout.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -15,7 +15,7 @@ function buildProfileInitial(user) {
 }
 
 function SettingsMenu() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const { isAuthenticated, logout, currentUserId } = useAuth();
@@ -27,6 +27,12 @@ function SettingsMenu() {
   const currentUser = userState.status === "success" ? userState.item : null;
   const profileImageId = extractPositiveIntegerFromLink(currentUser?.links?.Image);
   const profileInitial = buildProfileInitial(currentUser);
+
+  useEffect(() => {
+    if (currentUser?.language && currentUser.language !== i18n.resolvedLanguage) {
+      i18n.changeLanguage(currentUser.language);
+    }
+  }, [currentUser?.language, i18n]);
 
   function handleOpenLogoutConfirm() {
     setIsLogoutConfirmOpen(true);
@@ -42,7 +48,28 @@ function SettingsMenu() {
     navigate(APP_ROUTES.login, { replace: true });
   }
 
-  if (!isAuthenticated) return null;
+  const AUTH_PATHS = [
+    APP_ROUTES.login,
+    APP_ROUTES.register,
+    APP_ROUTES.forgotPassword,
+    APP_ROUTES.resetPassword,
+    APP_ROUTES.verifyEmail,
+  ];
+  const isOnAuthPage = AUTH_PATHS.some((p) => location.pathname.startsWith(p));
+
+  if (!isAuthenticated) {
+    if (isOnAuthPage) return null;
+    return (
+      <div className="settings-menu">
+        <Link className="settings-menu__logout button-secondary" to={APP_ROUTES.login}>
+          {t("login.submit")}
+        </Link>
+        <Link className="settings-menu__logout button-secondary" to={APP_ROUTES.register}>
+          {t("register.submit")}
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="settings-menu">

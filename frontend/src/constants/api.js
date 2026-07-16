@@ -22,6 +22,7 @@ export const API_ROUTES = {
   sessions: "/api/sessions",
   sessionDetail: (sessionId) => `/api/sessions/${sessionId}`,
   sessionParticipants: (sessionId) => `/api/sessions/${sessionId}/participants`,
+  sessionStats: (sessionId) => `/api/sessions/${sessionId}/stats`,
   events: "/api/events",
   eventDetail: (eventId) => `/api/events/${eventId}`,
   eventStats: (eventId) => `/api/events/${eventId}/stats`,
@@ -29,6 +30,8 @@ export const API_ROUTES = {
   eventTeams: (eventId) => `/api/events/${eventId}/teams`,
   users: "/api/users",
   userDetail: (userId) => `/api/users/${userId}`,
+  userFootballStats: (userId) => `/api/users/${userId}/footballStats`,
+  userTennisStats: (userId) => `/api/users/${userId}/tennisStats`,
   friendRequests: "/api/users/friend-requests",
   friendRequestDetail: (requestId) => `/api/users/friend-requests/${requestId}`,
   images: "/api/images",
@@ -36,9 +39,6 @@ export const API_ROUTES = {
   verifyUser: (requestId) => `/api/users/verification-requests/${requestId}`,
   resendVerification: "/api/users/verification-requests",
   userPassword: (userId) => `/api/users/${userId}/password`,
-  sessionStats: (sessionId) => `/api/sessions/${sessionId}/stats`,
-  userTennisStats: (userId) => `/api/users/${userId}/tennisStats`,
-  userFootballStats: (userId) => `/api/users/${userId}/footballStats`,
 };
 
 export const API_ACCEPT = {

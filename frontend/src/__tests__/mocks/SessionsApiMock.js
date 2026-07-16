@@ -8,6 +8,7 @@ const API_BASE = resolveApiBase();
 
 export const TEST_USER_ID = "11111111-1111-1111-1111-111111111111";
 export const TEST_USER_EMAIL = "ada@example.com";
+const TEST_SESSION_IMAGE_ID = "7";
 
 function encodeBase64Url(value) {
   return btoa(JSON.stringify(value))
@@ -51,6 +52,7 @@ export function buildSessionDetailPayload(overrides = {}) {
     dateCreated: "2026-07-08",
     links: {
       self: sessionsUrl(API_ROUTES.sessionDetail(id)),
+      image: sessionsUrl(API_ROUTES.imageDetail(TEST_SESSION_IMAGE_ID)),
     },
     ...overrides,
   };
@@ -136,6 +138,10 @@ export const sessionsHandlers = [
         [API_HEADERS.contentType]: API_ACCEPT.sessionDetail,
       },
     });
+  }),
+
+  http.get(sessionsUrl(API_ROUTES.imageDetail(":imageId")), () => {
+    return new HttpResponse(null, { status: 204 });
   }),
 
   http.get(sessionsUrl(API_ROUTES.sessionParticipants(":sessionId")), ({ request }) => {

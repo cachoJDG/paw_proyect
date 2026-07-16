@@ -53,6 +53,15 @@
     grid-template-columns: 1fr;
   }
 
+  .detail-summary-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-summary-metrics,
+  .detail-summary-actions {
+    grid-template-columns: 1fr;
+  }
+
   .session-manage-card {
     grid-template-columns: 1fr;
   }
@@ -69,4 +78,20 @@
   .list-page-section__header {
     flex-direction: column;
   }
+
+  .floating-create-action {
+    bottom: 1.25rem;
+    right: 1.25rem;
+    width: 44px;
+    height: 44px;
+  }
+
+  .floating-create-action__icon {
+    font-size: 1.3rem;
+  }
+
+  .floating-create-action__tooltip {
+    display: none;
+  }
 }
+

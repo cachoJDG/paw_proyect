@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  border-bottom: 1px solid rgba(87, 108, 168, 0.2);
+  border-bottom: none;
   background: linear-gradient(135deg, rgba(27, 38, 79, 0.98) 0%, rgba(39, 70, 144, 0.96) 100%);
   box-shadow: 0 10px 24px rgba(27, 38, 79, 0.18);
   backdrop-filter: blur(10px);
@@ -10,7 +10,7 @@
 
 .app-header__inner,
 .app-main {
-  width: min(1120px, calc(100% - 2rem));
+  width: min(1440px, calc(100% - 3rem));
   margin: 0 auto;
 }
 
@@ -255,3 +255,79 @@
 .settings-menu__logout-confirm-actions {
   justify-content: center;
 }
+
+/* Floating Action Button for Create Group */
+.floating-create-action {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  border: 1px solid #7dd3fc;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 25px rgba(2, 132, 199, 0.45);
+  cursor: pointer;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(20px) scale(0.8);
+  transition: opacity 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+              transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.2s ease,
+              background 0.2s ease;
+}
+
+.floating-create-action--visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.floating-create-action:hover {
+  transform: scale(1.1);
+  box-shadow: 0 14px 30px rgba(2, 132, 199, 0.55);
+  background: linear-gradient(135deg, #7dd3fc 0%, #0369a1 100%);
+  border-color: #bae6fd;
+}
+
+.floating-create-action__icon {
+  font-size: 1.5rem;
+  font-weight: bold;
+  line-height: 1;
+  transition: transform 0.3s ease;
+  display: inline-block;
+  user-select: none;
+}
+
+.floating-create-action:hover .floating-create-action__icon {
+  transform: rotate(90deg);
+}
+
+.floating-create-action__tooltip {
+  position: absolute;
+  right: 60px;
+  background: rgba(27, 38, 79, 0.95);
+  color: #ffffff;
+  padding: 0.5rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(10px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 6px 16px rgba(27, 38, 79, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.floating-create-action:hover .floating-create-action__tooltip {
+  opacity: 1;
+  transform: translateX(0);
+}
+

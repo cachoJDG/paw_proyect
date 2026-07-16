@@ -1,7 +1,5 @@
 // Renders accepted participants for a session detail view.
-import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { APP_ROUTES } from "../constants/routes";
 import { buildInitials, extractUserIdFromLink } from "../data/helpers/users";
 
 function ParticipantsList({
@@ -10,15 +8,16 @@ function ParticipantsList({
   canManageParticipants = false,
   isSubmitting = false,
   onRemove = null,
+  isEditing = false,
+  creatorId = null,
 }) {
   const { t } = useTranslation();
-  const location = useLocation();
-  const from = `${location.pathname}${location.search}`;
 
   return (
     <div className="participants-list">
       {participants.map((participant) => {
         const detailUserId = participant.userId ?? extractUserIdFromLink(participant.links?.user);
+        const isCreator = detailUserId && creatorId && detailUserId === creatorId;
 
         return (
           <article key={participant.userId} className="participant-card">
@@ -27,28 +26,41 @@ function ParticipantsList({
                 {buildInitials(participant.email)}
               </span>
               <div className="participant-card__main">
-                <h4 className="participant-card__title">{participant.email || t("participants.noEmail")}</h4>
-                <p className="participant-card__subtitle">{participant.userId}</p>
+                <h4 className="participant-card__title" style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
+                  {participant.email || t("participants.noEmail")}
+                  {isCreator ? (
+                    <span
+                      style={{
+                        backgroundColor: "var(--color-success)",
+                        color: "#ffffff",
+                        fontSize: "0.72rem",
+                        fontWeight: "700",
+                        padding: "0.2rem 0.45rem",
+                        borderRadius: "4px",
+                        textTransform: "uppercase",
+                        letterSpacing: "0.02em"
+                      }}
+                    >
+                      {t("session.detail.creator", "Creator").toUpperCase()}:
+                    </span>
+                  ) : null}
+                </h4>
               </div>
             </div>
-            <div className="inline-meta">
-              <span className="tag">{participant.joinType ? t(`status.${participant.joinType}`, { defaultValue: participant.joinType }) : t("participants.noStatus")}</span>
-              {detailUserId ? (
-                <Link className="button-secondary button-link participant-card__detail-link" to={APP_ROUTES.userDetail(detailUserId)} state={{ from }}>
-                  {t("users.card.viewDetail")}
-                </Link>
-              ) : null}
-              {canManageParticipants && participant.userId !== currentUserId && onRemove ? (
+
+            {isEditing && canManageParticipants && detailUserId !== currentUserId && !isCreator && onRemove ? (
+              <div className="inline-meta">
                 <button
                   className="button-secondary"
                   type="button"
+                  style={{ borderColor: "var(--color-danger)", color: "var(--color-danger)", padding: "0.4rem 0.8rem", minHeight: "auto" }}
                   disabled={isSubmitting}
                   onClick={() => onRemove(participant.userId)}
                 >
                   {t("participants.remove")}
                 </button>
-              ) : null}
-            </div>
+              </div>
+            ) : null}
           </article>
         );
       })}

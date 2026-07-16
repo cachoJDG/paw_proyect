@@ -81,10 +81,6 @@ export const usersHandlers = [
   }),
 
   http.patch(usersUrl(API_ROUTES.userDetail(":userId")), async ({ params, request }) => {
-    if (requestHasContentType(request, API_ACCEPT.userPasswordChange)) {
-      return new HttpResponse(null, { status: 204 });
-    }
-
     if (requestHasContentType(request, API_ACCEPT.userPatch)) {
       const body = await request.json().catch(() => ({}));
 
@@ -100,6 +96,17 @@ export const usersHandlers = [
           [API_HEADERS.contentType]: API_ACCEPT.userDetail,
         },
       });
+    }
+
+    return HttpResponse.json({ message: "Unsupported request" }, { status: 400 });
+  }),
+
+  http.put(usersUrl(API_ROUTES.userPassword(":userId")), ({ request }) => {
+    if (
+      requestHasContentType(request, API_ACCEPT.userPasswordChange)
+      || requestHasContentType(request, API_ACCEPT.userPasswordChangeToken)
+    ) {
+      return new HttpResponse(null, { status: 204 });
     }
 
     return HttpResponse.json({ message: "Unsupported request" }, { status: 400 });

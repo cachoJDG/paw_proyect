@@ -20,7 +20,8 @@ function EventCard({ event, activeSessionId }) {
   const sportLabel = event.sport
     ? t(`sports.${event.sport}`, { defaultValue: event.sport })
     : t("sports.unknown");
-  const schedule = `${event.date || t("event.card.notAvailable")}${event.time ? `, ${event.time}` : ""}`;
+  const title = event.date || t("event.card.notAvailable");
+  const timeLabel = event.time || t("event.card.notAvailable");
 
   return (
     <Link
@@ -37,8 +38,8 @@ function EventCard({ event, activeSessionId }) {
       </div>
 
       <div className="market-card__body">
-        <h2 className="market-card__title">{t("event.card.title", { id: event.id ?? "-" })}</h2>
-        <p className="market-card__description">{schedule}</p>
+        <h2 className="market-card__title">{title}</h2>
+        <p className="market-card__description">{timeLabel}</p>
 
         <ul className="market-card__meta">
           <li className="market-card__meta-item">

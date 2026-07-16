@@ -12,9 +12,11 @@ const initialState = {
 };
 
 export function useUserTennisStatsQuery({ userId, enabled = true, onUnauthorized }) {
+  const isQueryEnabled = Boolean(userId) && enabled;
+
   const query = useQuery({
     queryKey: ["user-tennis-stats", String(userId)],
-    enabled,
+    enabled: isQueryEnabled,
     queryFn: ({ signal }) => fetchUserTennisStats({ userId, signal }),
   });
 
@@ -29,9 +31,10 @@ export function useUserTennisStatsQuery({ userId, enabled = true, onUnauthorized
   return buildEntityQueryState({
     query,
     initialState,
-    enabled,
-    networkErrorKey: "errors.userStats.network",
-    requestErrorKey: "errors.userStats.requestFailed",
+    enabled: isQueryEnabled,
+    networkErrorKey: "errors.userTennisStats.network",
+    requestErrorKey: "errors.userTennisStats.requestFailed",
+    notFoundErrorKey: "errors.userTennisStats.notFound",
     getEmptyState: () => ({ status: "empty", item: null, error: null }),
   });
 }

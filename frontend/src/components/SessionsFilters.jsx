@@ -1,18 +1,11 @@
-// Controlled filters form for the sessions list.
+// Controlled filters form for the sessions list, mimicking the legacy JSP layout.
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SPORTS } from "../constants/domain";
-import { SESSION_PAGE_SIZE_OPTIONS } from "../data/sessionSearch";
+import { SPORTS, LOCATIONS } from "../constants/domain";
 
-function SessionsFilters({ initialValues, onApply, onReset, isLoading }) {
+function SessionsFilters({ initialValues, onApply, onReset, isLoading, currentUserId }) {
   const { t } = useTranslation();
   const [formValues, setFormValues] = useState(initialValues);
-
-  const sportOptions = [
-    { value: "", label: t("sessions.filters.sport.all") },
-    { value: SPORTS.football, label: t(`sports.${SPORTS.football}`) },
-    { value: SPORTS.tennis, label: t(`sports.${SPORTS.tennis}`) },
-  ];
 
   useEffect(() => {
     setFormValues(initialValues);
@@ -23,7 +16,7 @@ function SessionsFilters({ initialValues, onApply, onReset, isLoading }) {
 
     setFormValues((current) => ({
       ...current,
-      [name]: type === "checkbox" ? checked : name === "pageSize" ? Number(value) : value,
+      [name]: type === "checkbox" ? checked : value,
     }));
   }
 
@@ -33,87 +26,136 @@ function SessionsFilters({ initialValues, onApply, onReset, isLoading }) {
   }
 
   return (
-    <form className="filters-form" onSubmit={handleSubmit}>
-      <label className="field">
-        <span className="field__label">{t("sessions.filters.groupName.label")}</span>
+    <form className="filter-form-legacy" onSubmit={handleSubmit}>
+      <div>
+        <label htmlFor="location" className="uk-form-label">
+          {t("legacy.session.filters.location")}
+        </label>
+        <select
+          id="location"
+          name="location"
+          value={formValues.location}
+          onChange={handleChange}
+        >
+          <option value="">{t("legacy.session.filters.locationSelect")}</option>
+          {LOCATIONS.filter((loc) => loc !== "-").map((loc) => (
+            <option key={loc} value={loc}>
+              {loc}
+            </option>
+          ))}
+          <option value="-">{t("legacy.session.filters.unassigned")}</option>
+        </select>
+      </div>
+
+      <div>
+        <label htmlFor="groupName" className="uk-form-label">
+          {t("legacy.session.filters.groupName")}
+        </label>
         <input
+          id="groupName"
           type="text"
           name="groupName"
           value={formValues.groupName}
           onChange={handleChange}
-          placeholder={t("sessions.filters.groupName.placeholder")}
+          placeholder={t("legacy.session.filters.groupNamePlaceholder")}
         />
-      </label>
+      </div>
 
-      <label className="field">
-        <span className="field__label">{t("sessions.filters.location.label")}</span>
+      <div>
+        <label htmlFor="startDate" className="uk-form-label">
+          {t("legacy.session.filters.startdate")}
+        </label>
         <input
-          type="text"
-          name="location"
-          value={formValues.location}
-          onChange={handleChange}
-          placeholder={t("sessions.filters.location.placeholder")}
-        />
-      </label>
-
-      <label className="field">
-        <span className="field__label">{t("sessions.filters.startDate.label")}</span>
-        <input
+          id="startDate"
           type="date"
           name="startDate"
           value={formValues.startDate}
           onChange={handleChange}
         />
-      </label>
+      </div>
 
-      <label className="field">
-        <span className="field__label">{t("sessions.filters.endDate.label")}</span>
+      <div>
+        <label htmlFor="endDate" className="uk-form-label">
+          {t("legacy.session.filters.enddate")}
+        </label>
         <input
+          id="endDate"
           type="date"
           name="endDate"
           value={formValues.endDate}
           onChange={handleChange}
+          onKeyDown={(e) => e.preventDefault()}
         />
-      </label>
+      </div>
 
-      <label className="field">
-        <span className="field__label">{t("sessions.filters.sport.label")}</span>
-        <select name="sport" value={formValues.sport} onChange={handleChange} className="select-input">
-          {sportOptions.map((option) => (
-            <option key={option.value || "all"} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="checkbox-field">
-        <input
-          type="checkbox"
-          name="isPrivate"
-          checked={formValues.isPrivate}
+      <div>
+        <label htmlFor="sport" className="uk-form-label">
+          {t("legacy.session.filters.sport")}
+        </label>
+        <select
+          id="sport"
+          name="sport"
+          value={formValues.sport}
           onChange={handleChange}
-        />
-        <span>{t("sessions.filters.privateOnly")}</span>
-      </label>
-
-      <label className="field">
-        <span className="field__label">{t("sessions.filters.pageSize.label")}</span>
-        <select name="pageSize" value={String(formValues.pageSize)} onChange={handleChange} className="select-input">
-          {SESSION_PAGE_SIZE_OPTIONS.map((pageSizeOption) => (
-            <option key={pageSizeOption} value={pageSizeOption}>
-              {t("sessions.filters.pageSize.option", { count: pageSizeOption })}
-            </option>
-          ))}
+        >
+          <option value="">{t("legacy.session.filters.sportSelect")}</option>
+          <option value={SPORTS.football}>{t(`sports.${SPORTS.football}`)}</option>
+          <option value={SPORTS.tennis}>{t(`sports.${SPORTS.tennis}`)}</option>
         </select>
-      </label>
+      </div>
 
-      <div className="actions filters-form__actions">
-        <button className="button-primary" type="submit" disabled={isLoading}>
-          {isLoading ? t("sessions.filters.applying") : t("sessions.filters.apply")}
+      <div className="filter-checkbox-container">
+        <label className="filter-checkbox-label">
+          <input
+            type="checkbox"
+            name="isPrivate"
+            className="uk-checkbox"
+            checked={formValues.isPrivate}
+            onChange={handleChange}
+          />
+          <span className="filter-checkbox-text">
+            {t("legacy.session.filters.private")}
+          </span>
+        </label>
+      </div>
+
+      {currentUserId ? (
+        <div className="filter-checkbox-container">
+          <label className="filter-checkbox-label">
+            <input
+              type="checkbox"
+              name="withFriends"
+              className="uk-checkbox"
+              checked={Boolean(formValues.friendsOf)}
+              onChange={(e) => {
+                setFormValues((current) => ({
+                  ...current,
+                  friendsOf: e.target.checked ? currentUserId : "",
+                }));
+              }}
+            />
+            <span className="filter-checkbox-text">
+              {t("legacy.session.filters.withFriends")}
+            </span>
+          </label>
+        </div>
+      ) : null}
+
+      <div className="filter-button-group">
+        <button
+          className="filter-button filter-button-secondary"
+          type="button"
+          onClick={onReset}
+          disabled={isLoading}
+        >
+          {t("legacy.session.filters.clear")}
         </button>
-        <button className="button-secondary" type="button" onClick={onReset} disabled={isLoading}>
-          {t("sessions.filters.reset")}
+        <button
+          className="filter-button filter-button-primary"
+          type="submit"
+          disabled={isLoading}
+        >
+          {t("legacy.session.filters.apply")}
         </button>
       </div>
     </form>

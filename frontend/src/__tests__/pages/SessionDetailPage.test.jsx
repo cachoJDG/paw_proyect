@@ -38,11 +38,15 @@ function renderSessionDetailPage() {
 }
 
 describe("SessionDetailPage", () => {
-  it("shows the creator email and keeps only the event action panel link", async () => {
+  it("opens on the events tab and still exposes the summary details", async () => {
     renderSessionDetailPage();
 
+    expect(await screen.findByRole("tab", { name: "Events" })).toHaveAttribute("aria-selected", "true");
+    expect(await screen.findByRole("heading", { name: "2026-07-08" })).toBeInTheDocument();
+
+    await userEvent.setup().click(screen.getByRole("tab", { name: "Summary" }));
+
     expect(await screen.findByRole("link", { name: TEST_USER_EMAIL })).toHaveAttribute("href", `/users/${TEST_USER_ID}`);
-    expect(screen.getAllByRole("link", { name: "Browse group events" })).toHaveLength(1);
   });
 
   it("lets a non-owner join a public session and shows joined feedback", async () => {
@@ -98,6 +102,8 @@ describe("SessionDetailPage", () => {
 
     const user = userEvent.setup();
     renderSessionDetailPage();
+
+    await user.click(await screen.findByRole("tab", { name: "Summary" }));
 
     const joinButton = await screen.findByRole("button", { name: "Join group" });
     await user.click(joinButton);

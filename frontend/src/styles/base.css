@@ -101,12 +101,13 @@ select:focus {
 }
 
 .app-main {
-  padding: 2rem 0 3rem;
+  padding: 0 0 3rem;
 }
 
 .page {
   display: grid;
   gap: 1.5rem;
+  padding-top: 2rem;
 }
 
 .page__hero {

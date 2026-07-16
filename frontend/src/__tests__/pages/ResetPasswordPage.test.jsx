@@ -44,7 +44,7 @@ describe("ResetPasswordPage", () => {
 
   it("shows the invalid-token error when the API returns 409", async () => {
     server.use(
-      http.patch(usersUrl(API_ROUTES.userDetail(":userId")), () =>
+      http.put(usersUrl(API_ROUTES.userPassword(":userId")), () =>
         HttpResponse.json({ message: "Token expired" }, { status: 409 })),
     );
 
