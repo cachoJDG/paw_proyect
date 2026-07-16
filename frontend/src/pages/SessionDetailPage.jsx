@@ -723,6 +723,10 @@ function SessionDetailPage() {
                     />
                   ) : null}
                 </section>
+
+                {isSessionOwner ? (
+                  <UpdateSessionPanel key={`${item.id}-${item.description}-${item.groupName}-${item.location}-${item.maxPlayers}`} session={item} onSubmit={handleUpdateSession} />
+                ) : null}
               </div>
 
               <aside className="panel panel--padded detail-section-card detail-summary-sidebar">
@@ -822,9 +826,6 @@ function SessionDetailPage() {
               </aside>
             </div>
 
-            {isSessionOwner ? (
-              <UpdateSessionPanel key={`${item.id}-${item.description}-${item.groupName}-${item.location}-${item.maxPlayers}`} session={item} onSubmit={handleUpdateSession} />
-            ) : null}
 
             {isSessionOwner ? (
               <section className="panel panel--padded detail-section-card">

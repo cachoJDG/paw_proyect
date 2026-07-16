@@ -38,22 +38,35 @@ function UpdateSessionPanel({ session, onSubmit }) {
           <p className="helper-text">{t("sessionUpdate.description")}</p>
         </div>
 
-        {!isOpen ? (
-          <button className="button-secondary" type="button" onClick={() => setIsOpen(true)}>
-            {t("sessionUpdate.open")}
-          </button>
-        ) : null}
+        <button className="button-secondary" type="button" onClick={() => setIsOpen(true)}>
+          {t("sessionUpdate.open")}
+        </button>
       </div>
 
       {isOpen ? (
-        <UpdateSessionForm
-          initialValues={session}
-          onSubmit={handleSubmit}
-          onCancel={handleCancel}
-          isSubmitting={isSubmitting}
-          submitError={submitError}
-          onChangeWhileError={() => setSubmitError(null)}
-        />
+        <div className="app-modal" role="dialog" aria-modal="true">
+          <div className="app-modal__backdrop" onClick={handleCancel} />
+          <div className="app-modal__card panel panel--padded" style={{ width: "min(760px, 100%)" }}>
+            <div className="toolbar" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>
+              <div>
+                <h3 className="section-title">{t("sessionUpdate.title")}</h3>
+                <p className="helper-text">{t("sessionUpdate.description")}</p>
+              </div>
+              <button className="button-secondary" type="button" onClick={handleCancel} style={{ minHeight: "36px", padding: "0.5rem" }} disabled={isSubmitting}>
+                ✕
+              </button>
+            </div>
+
+            <UpdateSessionForm
+              initialValues={session}
+              onSubmit={handleSubmit}
+              onCancel={handleCancel}
+              isSubmitting={isSubmitting}
+              submitError={submitError}
+              onChangeWhileError={() => setSubmitError(null)}
+            />
+          </div>
+        </div>
       ) : null}
     </section>
   );
