@@ -28,6 +28,68 @@ import { useSessionDetailQuery } from "../hooks/useSessionDetailQuery";
 import { useSessionParticipantsQuery } from "../hooks/useSessionParticipantsQuery";
 import { useUpdateSessionMutation } from "../hooks/useUpdateSessionMutation";
 import { useUserDetailQuery } from "../hooks/useUserDetailQuery";
+import { useSessionStatsQuery } from "../hooks/useSessionStatsQuery";
+
+function SessionStatsTable({ sports, statsList, t }) {
+  const isFootball = sports?.toUpperCase() === "FOOTBALL";
+
+  return (
+    <div style={{ overflowX: "auto", marginTop: "1rem" }}>
+      <table className="uk-table uk-table-striped" style={{ width: "100%", borderCollapse: "collapse" }}>
+        <thead>
+          <tr style={{ borderBottom: "2px solid var(--color-border-strong)", textAlign: "left" }}>
+            <th style={{ padding: "12px 8px" }}>{t("stats.participant")}</th>
+            {isFootball ? (
+              <>
+                <th style={{ padding: "12px 8px" }}>{t("stats.goals")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.assists")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.minutesPlayed")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.yellowCards")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.redCards")}</th>
+              </>
+            ) : (
+              <>
+                <th style={{ padding: "12px 8px" }}>{t("stats.setsWon")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.setsLost")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.gamesWon")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.gamesLost")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.aces")}</th>
+                <th style={{ padding: "12px 8px" }}>{t("stats.doubleFaults")}</th>
+              </>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {statsList.map((row, idx) => (
+            <tr key={idx} style={{ borderBottom: "1px solid var(--color-border)" }}>
+              <td style={{ padding: "12px 8px", fontWeight: "600", color: "var(--color-text-strong)" }}>
+                {row.userMail}
+              </td>
+              {isFootball ? (
+                <>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.goals ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.assists ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.minutesPlayed ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.yellowCards ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.redCards ?? 0}</td>
+                </>
+              ) : (
+                <>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.setsWon ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.setsLost ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.gamesWon ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.gamesLost ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.aces ?? 0}</td>
+                  <td style={{ padding: "12px 8px" }}>{row.stats?.doubleFaults ?? 0}</td>
+                </>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 function formatPrivacy(isPrivate, t) {
   return isPrivate ? t("session.visibility.private") : t("session.visibility.public");
@@ -91,6 +153,12 @@ function SessionDetailPage() {
     logout();
     navigate(APP_ROUTES.login, { replace: true, state: { from: APP_ROUTES.sessionDetail(sessionId) } });
   }, [logout, navigate, sessionId]);
+
+  const sessionStatsState = useSessionStatsQuery({
+    sessionId,
+    enabled: activeTab === "stats",
+    onUnauthorized: handleUnauthorized,
+  });
 
   const { status, item, error } = useSessionDetailQuery({
     sessionId,
@@ -393,6 +461,7 @@ function SessionDetailPage() {
                 ["events", t("session.detail.tabs.events")],
                 ["summary", t("session.detail.tabs.summary")],
                 ["participants", t("session.detail.tabs.participants")],
+                ["stats", t("legacy.profile.tabs.stats")],
               ].map(([tab, label]) => (
                 <li key={tab} className={activeTab === tab ? "uk-active" : ""}>
                   <button
@@ -734,6 +803,39 @@ function SessionDetailPage() {
                   canManageParticipants={isSessionOwner}
                   isSubmitting={removeParticipantMutation.isPending}
                   onRemove={handleOpenRemoveParticipantConfirm}
+                />
+              ) : null}
+            </section>
+          ) : null}
+
+          {activeTab === "stats" ? (
+            <section className="panel panel--padded detail-section-card">
+              <div className="toolbar toolbar--start">
+                <div>
+                  <h3 className="section-title">{t("legacy.profile.stats.title")}</h3>
+                  <p className="helper-text">{t("session.detail.description")}</p>
+                </div>
+              </div>
+
+              {sessionStatsState.status === "loading" ? (
+                <div className="status-panel">{t("session.detail.participants.loading")}</div>
+              ) : null}
+
+              {sessionStatsState.status === "error" ? (
+                <div className="status-panel status-panel--error">
+                  {sessionStatsState.error.message ?? t(sessionStatsState.error.key, sessionStatsState.error.values)}
+                </div>
+              ) : null}
+
+              {sessionStatsState.status === "empty" || !sessionStatsState.item || !sessionStatsState.item.stats || sessionStatsState.item.stats.length === 0 ? (
+                <div className="status-panel">{t("stats.noStats")}</div>
+              ) : null}
+
+              {sessionStatsState.status === "success" && sessionStatsState.item && sessionStatsState.item.stats && sessionStatsState.item.stats.length > 0 ? (
+                <SessionStatsTable
+                  sports={sessionStatsState.item.sports}
+                  statsList={sessionStatsState.item.stats}
+                  t={t}
                 />
               ) : null}
             </section>

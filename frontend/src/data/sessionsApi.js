@@ -205,3 +205,22 @@ export async function removeSessionParticipant({ sessionId, userId }) {
     message: extractApiErrorMessage(response.data),
   };
 }
+
+export async function fetchSessionStats({ sessionId, signal }) {
+  const response = await sendAuthenticatedRequest({
+    method: "get",
+    url: API_ROUTES.sessionStats(sessionId),
+    signal,
+    headers: {
+      [API_HEADERS.accept]: API_ACCEPT.sessionStats,
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    message: extractApiErrorMessage(response.data),
+    item: response.data && typeof response.data === "object" ? response.data : null,
+  };
+}
+

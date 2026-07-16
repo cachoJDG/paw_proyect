@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import ProfileSessionsTabs from "../components/ProfileSessionsTabs";
 import UpdateUserForm from "../components/UpdateUserForm";
 import RawImage from "../components/RawImage";
+import ProfileStatsTab from "../components/ProfileStatsTab";
 import { APP_ROUTES } from "../constants/routes";
 import { extractPositiveIntegerFromLink } from "../data/helpers/links";
 import { buildInitials } from "../data/helpers/users";
@@ -212,18 +213,9 @@ function SettingsEditPage() {
             </div>
           ) : null}
 
-          {/* Stats Tab - Coming Soon */}
+          {/* Stats Tab */}
           {activeTab === "stats" ? (
-            <div className="legacy-profile-card">
-              <div className="legacy-profile-card-header">
-                <h3>{t("legacy.profile.stats.title")}</h3>
-              </div>
-              <div className="legacy-coming-soon">
-                <div className="coming-soon-icon">📊</div>
-                <h4>{t("legacy.profile.stats.comingSoon")}</h4>
-                <p>{t("legacy.profile.stats.comingSoonDescription")}</p>
-              </div>
-            </div>
+            <ProfileStatsTab userId={userId} onUnauthorized={handleUnauthorized} />
           ) : null}
 
           {/* Events Tab */}
@@ -274,7 +266,6 @@ function SettingsEditPage() {
                 friendsState={friendsState}
                 receivedState={receivedState}
                 sentState={sentState}
-                userId={userId}
                 friendActionState={friendActionState}
                 handleFriendRequestMutation={handleFriendRequestMutation}
                 onFriendAction={handleFriendAction}
@@ -293,7 +284,7 @@ function SettingsEditPage() {
   );
 }
 
-function FriendsSubTabs({ t, friendsState, receivedState, sentState, userId, friendActionState, handleFriendRequestMutation, onFriendAction }) {
+function FriendsSubTabs({ t, friendsState, receivedState, sentState, friendActionState, handleFriendRequestMutation, onFriendAction }) {
   const [subTab, setSubTab] = useState("friends");
 
   const isLoading = friendsState.status === "loading" || receivedState.status === "loading" || sentState.status === "loading";

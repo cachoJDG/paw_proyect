@@ -22,6 +22,7 @@ export const API_ROUTES = {
   sessions: "/api/sessions",
   sessionDetail: (sessionId) => `/api/sessions/${sessionId}`,
   sessionParticipants: (sessionId) => `/api/sessions/${sessionId}/participants`,
+  sessionStats: (sessionId) => `/api/sessions/${sessionId}/stats`,
   events: "/api/events",
   eventDetail: (eventId) => `/api/events/${eventId}`,
   eventStats: (eventId) => `/api/events/${eventId}/stats`,
@@ -29,6 +30,8 @@ export const API_ROUTES = {
   eventTeams: (eventId) => `/api/events/${eventId}/teams`,
   users: "/api/users",
   userDetail: (userId) => `/api/users/${userId}`,
+  userFootballStats: (userId) => `/api/users/${userId}/footballStats`,
+  userTennisStats: (userId) => `/api/users/${userId}/tennisStats`,
   friendRequests: "/api/users/friend-requests",
   friendRequestDetail: (requestId) => `/api/users/friend-requests/${requestId}`,
   images: "/api/images",
@@ -65,6 +68,9 @@ export const API_ACCEPT = {
   friendRequestCreate: "application/vnd.sportrack.friendsendrequest.v1+json",
   friendRequestList: "application/vnd.sportrack.friendrequest.v1+json",
   friendRequestAccept: "application/vnd.sportrack.friendacceptrequest.v1+json",
+  userFootballStats: "application/vnd.sportrack.userfootballstats.v1+json",
+  userTennisStats: "application/vnd.sportrack.usertennisstats.v1+json",
+  sessionStats: "application/vnd.sportrack.sessionstats.v1+json",
 };
 
 export const API_HEADERS = {
