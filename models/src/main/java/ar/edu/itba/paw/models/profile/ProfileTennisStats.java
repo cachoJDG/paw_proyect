@@ -6,6 +6,7 @@ import org.hibernate.annotations.Immutable;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
+import java.util.Objects;
 
 @Immutable
 @Table(name = "user_tennis_stats")
@@ -83,5 +84,11 @@ public class ProfileTennisStats extends ProfileStats {
 
     public void setSetsLost(int setsLost) {
         this.setsLost = setsLost;
+    }
+
+
+    public  String eTagHashCode(){
+        int hash = Objects.hash(getWinRate(), getWins(), getLosses(), getTotalMatches(), aces, doubleFaults, gamesWon, gamesLost, setsWon, setsLost);
+        return Integer.toHexString(hash);
     }
 }

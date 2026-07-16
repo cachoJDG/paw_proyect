@@ -4,7 +4,6 @@ import ar.edu.itba.paw.models.event.FootballEventStat;
 import ar.edu.itba.paw.models.event.TennisEventStat;
 
 import ar.edu.itba.paw.models.friends.Friendship;
-import ar.edu.itba.paw.models.friends.FriendshipStatus;
 import ar.edu.itba.paw.models.profile.ProfileFootballStats;
 import ar.edu.itba.paw.models.profile.ProfileTennisStats;
 import ar.edu.itba.paw.models.session.Participation;
@@ -19,7 +18,6 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 
 @Entity
@@ -294,7 +292,7 @@ public class User implements Serializable {
     }
 
     //TODO: check fields OLIVE
-    public String eTagHasCode(){
+    public String eTagHashCode(){
         int hash = Objects.hash(uId, mail, firstName, lastName, uLanguage, isGuest, isVerified, profileImg);
         return Integer.toHexString(hash);
     }

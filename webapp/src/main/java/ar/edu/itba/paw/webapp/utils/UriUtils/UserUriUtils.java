@@ -18,11 +18,19 @@ public class UserUriUtils extends UriUtils {
                 .build();
     }
 
-    public static URI getUserStatsUri(UriInfo uriInfo, UUID userId) {
+    public static URI getFootballUserStatsUri(UriInfo uriInfo, UUID userId) {
         return uriInfo.getBaseUriBuilder()
                 .path(USERS)
                 .path(String.valueOf(userId))
-                .path("stats")
+                .path("footballStats")
+                .build();
+    }
+
+    public static URI getTennisUserStatsUri(UriInfo uriInfo, UUID userId) {
+        return uriInfo.getBaseUriBuilder()
+                .path(USERS)
+                .path(String.valueOf(userId))
+                .path("tennisStats")
                 .build();
     }
 

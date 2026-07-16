@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.dto.users;
 
-import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.profile.ProfileFootballStats;
 import ar.edu.itba.paw.models.profile.ProfileStats;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
@@ -9,10 +8,9 @@ import javax.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Function;
 
-public class FootbalStatsDto {
+public class UserFootballStatsDto {
 
     private int totalMatches;
     private float winRate;
@@ -27,15 +25,15 @@ public class FootbalStatsDto {
 
     private final Map<String, URI> links = new HashMap<>();
 
-    public FootbalStatsDto() {
+    public UserFootballStatsDto() {
 
     }
 
-    public static Function<ProfileStats, FootbalStatsDto> mapper(final UriInfo uriInfo) {
+    public static Function<ProfileStats, UserFootballStatsDto> mapper(final UriInfo uriInfo) {
         return stats -> fromProfileStats(stats, uriInfo);
     }
-    public static FootbalStatsDto fromProfileStats(final ProfileStats stats, final UriInfo uriInfo) {
-        final FootbalStatsDto statsDto = new FootbalStatsDto();
+    public static UserFootballStatsDto fromProfileStats(final ProfileStats stats, final UriInfo uriInfo) {
+        final UserFootballStatsDto statsDto = new UserFootballStatsDto();
 
         if (stats == null) return statsDto;
         statsDto.totalMatches = stats.getTotalMatches();
@@ -44,7 +42,7 @@ public class FootbalStatsDto {
         statsDto.losses = stats.getLosses();
 
         if (stats.getUser() != null && stats.getUser().getuId() != null) {
-            statsDto.links.put("self", UserUriUtils.getUserFootballStatsUri(uriInfo, stats.getUser().getuId()));
+            statsDto.links.put("self", UserUriUtils.getFootballUserStatsUri(uriInfo, stats.getUser().getuId()));
         }
 
         ProfileFootballStats aux = stats instanceof ProfileFootballStats ? (ProfileFootballStats) stats : null;
@@ -57,6 +55,7 @@ public class FootbalStatsDto {
         }
         return statsDto;
     }
+
 
     public int getTotalMatches() {
         return totalMatches;
@@ -90,8 +89,47 @@ public class FootbalStatsDto {
         this.losses = losses;
     }
 
+    public int getGoals() {
+        return goals;
+    }
+
+    public void setGoals(int goals) {
+        this.goals = goals;
+    }
+
+    public int getAssists() {
+        return assists;
+    }
+
+    public void setAssists(int assists) {
+        this.assists = assists;
+    }
+
+    public int getYellowCards() {
+        return yellowCards;
+    }
+
+    public void setYellowCards(int yellowCards) {
+        this.yellowCards = yellowCards;
+    }
+
+    public int getRedCards() {
+        return redCards;
+    }
+
+    public void setRedCards(int redCards) {
+        this.redCards = redCards;
+    }
+
+    public int getMinutesPlayed() {
+        return minutesPlayed;
+    }
+
+    public void setMinutesPlayed(int minutesPlayed) {
+        this.minutesPlayed = minutesPlayed;
+    }
+
     public Map<String, URI> getLinks() {
         return links;
     }
-
 }

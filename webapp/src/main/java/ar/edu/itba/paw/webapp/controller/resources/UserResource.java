@@ -9,9 +9,7 @@ import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.friends.Friendship;
 import ar.edu.itba.paw.models.profile.ProfileStats;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
-import ar.edu.itba.paw.webapp.dto.users.FriendshipDto;
-import ar.edu.itba.paw.webapp.dto.users.UserDetailsDto;
-import ar.edu.itba.paw.webapp.dto.users.UserDto;
+import ar.edu.itba.paw.webapp.dto.users.*;
 import ar.edu.itba.paw.webapp.form.rest.user.*;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
 import ar.edu.itba.paw.webapp.utils.MIMETypes;
@@ -29,7 +27,6 @@ import javax.validation.constraints.NotNull;
 import javax.ws.rs.*;
 import javax.ws.rs.core.*;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -90,7 +87,7 @@ public class UserResource {
     @Produces(value = {MIMETypes.USER_DETAILS_TYPE})
     public Response getUserById(@PathParam("id")UUID id, @Context Request request){
         User u = userService.findUserById(id);
-        return CacheUtils.buildResponseUsingEtag(request, u.eTagHasCode(), () -> UserDetailsDto.fromUser(u, uriInfo));
+        return CacheUtils.buildResponseUsingEtag(request, u.eTagHashCode(), () -> UserDetailsDto.fromUser(u, uriInfo));
     }
 
 
@@ -268,14 +265,23 @@ public class UserResource {
     @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}/footballStats")
     @PreAuthorize("@accessHelper.isProfileOwner(#id)")
     @Produces(MIMETypes.USER_FOOTBALL_STATS_TYPE)
-    public Response getFootbalStats(@PathParam("id")UUID id, @Context Request request){
+    public Response getFootballStats(@PathParam("id")UUID id, @Context Request request){
         Optional<ProfileStats> stats = userService.getFootballStatsByUserId(id);
-
         if(stats.isEmpty()){
             return Response.noContent().build();
         }
-
-
+        return CacheUtils.buildResponseUsingEtag(request, stats.get().eTagHashCode(), () -> UserFootballStatsDto.fromProfileStats(stats.get(), uriInfo));
+    }
+    @GET
+    @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}/tennisStats")
+    @PreAuthorize("@accessHelper.isProfileOwner(#id)")
+    @Produces(MIMETypes.USER_FOOTBALL_STATS_TYPE)
+    public Response getTennisStats(@PathParam("id")UUID id, @Context Request request){
+        Optional<ProfileStats> stats = userService.getTennisStatsByUserId(id);
+        if(stats.isEmpty()){
+            return Response.noContent().build();
+        }
+        return CacheUtils.buildResponseUsingEtag(request, stats.get().eTagHashCode(), () -> UserTennisStatsDto.fromProfileStats(stats.get(), uriInfo));
     }
 
 //    @PUT

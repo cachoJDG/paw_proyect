@@ -86,4 +86,7 @@ public abstract class ProfileStats  implements Serializable {
     public int hashCode() {
         return Objects.hashCode(getUser());
     }
+
+
+    public abstract String eTagHashCode();
 }
