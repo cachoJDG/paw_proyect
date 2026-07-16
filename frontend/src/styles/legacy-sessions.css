@@ -139,27 +139,22 @@ html {
 
 .filter-form-legacy {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px 20px;
   margin-bottom: 10px;
-  position: relative;
+  align-items: end;
 }
 
-.filter-form-legacy::after {
-  content: '';
-  position: absolute;
-  bottom: -20px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg,
-  rgba(87, 108, 168, 0),
-  rgba(87, 108, 168, 0.2),
-  rgba(87, 108, 168, 0.4),
-  rgba(87, 108, 168, 0.2),
-  rgba(87, 108, 168, 0));
-  margin: 0 auto;
-  width: 80%;
+@media (max-width: 900px) {
+  .filter-form-legacy {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 540px) {
+  .filter-form-legacy {
+    grid-template-columns: 1fr;
+  }
 }
 
 .uk-form-label {
@@ -196,9 +191,8 @@ html {
 
 .filter-checkbox-container {
   display: flex;
-  align-items: center;
-  height: 100%;
-  margin-top: 1.5rem;
+  align-items: flex-end;
+  padding-bottom: 6px;
 }
 
 .filter-checkbox-label {
@@ -257,7 +251,9 @@ html {
   display: flex;
   gap: 15px;
   justify-content: flex-end;
-  margin-top: 20px;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(87, 108, 168, 0.1);
 }
 
 .filter-button {

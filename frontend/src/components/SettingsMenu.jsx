@@ -42,7 +42,17 @@ function SettingsMenu() {
     navigate(APP_ROUTES.login, { replace: true });
   }
 
+  const AUTH_PATHS = [
+    APP_ROUTES.login,
+    APP_ROUTES.register,
+    APP_ROUTES.forgotPassword,
+    APP_ROUTES.resetPassword,
+    APP_ROUTES.verifyEmail,
+  ];
+  const isOnAuthPage = AUTH_PATHS.some((p) => location.pathname.startsWith(p));
+
   if (!isAuthenticated) {
+    if (isOnAuthPage) return null;
     return (
       <div className="settings-menu">
         <Link className="settings-menu__logout button-secondary" to={APP_ROUTES.login}>
