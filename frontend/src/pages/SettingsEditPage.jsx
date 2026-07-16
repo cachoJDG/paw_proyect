@@ -15,6 +15,7 @@ import { useUserDetailQuery } from "../hooks/useUserDetailQuery";
 import { useCreateFriendRequestMutation } from "../hooks/useCreateFriendRequestMutation";
 import { useFriendRequestsQuery } from "../hooks/useFriendRequestsQuery";
 import { useHandleFriendRequestMutation } from "../hooks/useHandleFriendRequestMutation";
+import { useChangePasswordMutation } from "../hooks/useChangePasswordMutation";
 import { buildUserDisplayName } from "../data/helpers/users";
 
 const PROFILE_TABS = ["profile", "stats", "events", "friends"];
@@ -25,9 +26,15 @@ function SettingsEditPage() {
   const navigate = useNavigate();
   const { logout, currentUserId: userId, currentUserEmail } = useAuth();
   const updateUserDetailMutation = useUpdateUserDetailMutation();
+  const changePasswordMutation = useChangePasswordMutation();
   const [submitError, setSubmitError] = useState(null);
   const [isProfileEditing, setIsProfileEditing] = useState(false);
   const [activeTab, setActiveTab] = useState("profile");
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({ oldPassword: "", newPassword: "", confirmPassword: "" });
+  const [passwordFieldErrors, setPasswordFieldErrors] = useState({});
+  const [passwordSubmitError, setPasswordSubmitError] = useState(null);
+  const [passwordSuccess, setPasswordSuccess] = useState(false);
   const backTo = location.state?.from ?? APP_ROUTES.sessions;
 
   // Friend request state
@@ -169,11 +176,129 @@ function SettingsEditPage() {
               <p>{item.mail ?? t("settings.notAvailable")}</p>
             </div>
             <div className="legacy-profile-hero-actions">
-              <button className="change-password-btn" type="button" onClick={() => navigate(APP_ROUTES.resetPassword + "/" + userId)}>
+              <button className="change-password-btn" type="button" onClick={() => {
+                setPasswordForm({ oldPassword: "", newPassword: "", confirmPassword: "" });
+                setPasswordFieldErrors({});
+                setPasswordSubmitError(null);
+                setPasswordSuccess(false);
+                setIsChangePasswordOpen(true);
+              }}>
                 🔒 {t("legacy.profile.changePassword")}
               </button>
             </div>
           </div>
+
+          {isChangePasswordOpen ? (
+            <div className="app-modal" role="dialog" aria-modal="true" aria-label={t("changePassword.title")}>
+              <div className="app-modal__backdrop" onClick={() => setIsChangePasswordOpen(false)} aria-hidden="true" />
+              <div className="app-modal__card panel panel--padded" style={{ maxWidth: "460px", width: "90%", zIndex: 1000 }}>
+                <h2 className="section-title">{t("changePassword.title")}</h2>
+                <p className="helper-text">{t("changePassword.description")}</p>
+
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const errors = {};
+                    if (!passwordForm.oldPassword) errors.oldPassword = "errors.changePassword.oldPasswordRequired";
+                    if (!passwordForm.newPassword) {
+                      errors.newPassword = "errors.changePassword.newPasswordRequired";
+                    } else if (passwordForm.newPassword.length < 6 || passwordForm.newPassword.length > 20) {
+                      errors.newPassword = "errors.changePassword.newPasswordLength";
+                    }
+                    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+                      errors.confirmPassword = "errors.changePassword.confirmMismatch";
+                    }
+                    if (Object.keys(errors).length > 0) {
+                      setPasswordFieldErrors(errors);
+                      return;
+                    }
+                    setPasswordFieldErrors({});
+                    setPasswordSubmitError(null);
+                    setPasswordSuccess(false);
+                    try {
+                      await changePasswordMutation.mutateAsync({
+                        userId,
+                        oldPassword: passwordForm.oldPassword,
+                        newPassword: passwordForm.newPassword,
+                      });
+                      setPasswordSuccess(true);
+                      setPasswordForm({ oldPassword: "", newPassword: "", confirmPassword: "" });
+                    } catch (err) {
+                      if (err?.key === "errors.auth.sessionExpired") {
+                        handleUnauthorized();
+                        return;
+                      }
+                      setPasswordSubmitError(err);
+                    }
+                  }}
+                  style={{ marginTop: "1.5rem" }}
+                >
+                  <div style={{ display: "grid", gap: "1rem", marginBottom: "1.5rem" }}>
+                    <label className="field">
+                      <span className="field__label">{t("changePassword.oldPassword.label")}</span>
+                      <input
+                        type="password"
+                        value={passwordForm.oldPassword}
+                        onChange={(e) => {
+                          setPasswordForm((cur) => ({ ...cur, oldPassword: e.target.value }));
+                          if (passwordFieldErrors.oldPassword) setPasswordFieldErrors((cur) => { const n = { ...cur }; delete n.oldPassword; return n; });
+                        }}
+                        placeholder={t("changePassword.oldPassword.placeholder")}
+                      />
+                      {passwordFieldErrors.oldPassword ? <span className="form-error-text">{t(passwordFieldErrors.oldPassword)}</span> : null}
+                    </label>
+                    <label className="field">
+                      <span className="field__label">{t("changePassword.newPassword.label")}</span>
+                      <input
+                        type="password"
+                        value={passwordForm.newPassword}
+                        onChange={(e) => {
+                          setPasswordForm((cur) => ({ ...cur, newPassword: e.target.value }));
+                          if (passwordFieldErrors.newPassword) setPasswordFieldErrors((cur) => { const n = { ...cur }; delete n.newPassword; return n; });
+                        }}
+                        placeholder={t("changePassword.newPassword.placeholder")}
+                      />
+                      {passwordFieldErrors.newPassword ? <span className="form-error-text">{t(passwordFieldErrors.newPassword)}</span> : null}
+                    </label>
+                    <label className="field">
+                      <span className="field__label">{t("changePassword.confirmPassword.label")}</span>
+                      <input
+                        type="password"
+                        value={passwordForm.confirmPassword}
+                        onChange={(e) => {
+                          setPasswordForm((cur) => ({ ...cur, confirmPassword: e.target.value }));
+                          if (passwordFieldErrors.confirmPassword) setPasswordFieldErrors((cur) => { const n = { ...cur }; delete n.confirmPassword; return n; });
+                        }}
+                        placeholder={t("changePassword.confirmPassword.placeholder")}
+                      />
+                      {passwordFieldErrors.confirmPassword ? <span className="form-error-text">{t(passwordFieldErrors.confirmPassword)}</span> : null}
+                    </label>
+                  </div>
+
+                  {passwordSubmitError ? (
+                    <div className="status-panel status-panel--error" style={{ marginBottom: "1rem" }}>
+                      {passwordSubmitError.message ?? t(passwordSubmitError.key, passwordSubmitError.values)}
+                    </div>
+                  ) : null}
+
+                  {passwordSuccess ? (
+                    <div className="status-panel" style={{ marginBottom: "1rem" }}>
+                      {t("changePassword.success")}
+                    </div>
+                  ) : null}
+
+                  <div className="actions filters-form__actions settings-menu__logout-confirm-actions">
+                    <button className="button-primary" type="submit" disabled={changePasswordMutation.isPending}>
+                      {changePasswordMutation.isPending ? t("changePassword.submit.loading") : t("changePassword.submit.default")}
+                    </button>
+                    <button className="button-secondary" type="button" onClick={() => setIsChangePasswordOpen(false)} disabled={changePasswordMutation.isPending}>
+                      {t("changePassword.cancel")}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          ) : null}
 
           {/* Centered UIKit Tabs */}
           <ul className="legacy-profile-tabs" role="tablist">

@@ -324,3 +324,20 @@ export async function fetchUserTennisStats({ userId, signal }) {
   };
 }
 
+export async function changePassword({ userId, oldPassword, newPassword }) {
+  const response = await sendAuthenticatedRequest({
+    method: "put",
+    url: API_ROUTES.userPassword(userId),
+    data: { oldPassword, newPassword },
+    headers: {
+      [API_HEADERS.contentType]: API_ACCEPT.userPasswordChange,
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    message: extractApiErrorMessage(response.data),
+  };
+}
+
