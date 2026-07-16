@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import CreateSessionForm from "./CreateSessionForm";
 import { APP_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
@@ -11,6 +11,7 @@ import { useCreateSessionMutation } from "../hooks/useCreateSessionMutation";
 function CreateSessionQuickAction() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
   const { isAuthenticated, logout } = useAuth();
   const createSessionMutation = useCreateSessionMutation();
   const [isOpen, setIsOpen] = useState(false);
@@ -30,7 +31,9 @@ function CreateSessionQuickAction() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  if (!isAuthenticated) {
+  const isSessionsPage = location.pathname === APP_ROUTES.sessions || location.pathname === "/";
+
+  if (!isAuthenticated || !isSessionsPage) {
     return null;
   }
 
