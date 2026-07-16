@@ -17,11 +17,19 @@ function shortenIdentifier(value) {
 }
 
 function FriendRequestPreviewCard({ request, currentUserId, cancelLabel, isWorking, onCancel }) {
+  const { t } = useTranslation();
   const receiverFallback = shortenIdentifier(request.receiverId);
   const senderFallback = shortenIdentifier(request.senderId);
   const receiverLabel = buildUserDisplayName(request.receiverUser, receiverFallback);
   const senderLabel = buildUserDisplayName(request.senderUser, senderFallback);
   const isOutgoing = request.senderId === currentUserId;
+
+  const subtitle = isOutgoing
+    ? t("friendRequests.sentTo", { name: receiverLabel })
+    : t("friendRequests.receivedFrom", { name: senderLabel });
+  const statusVal = request.status?.toLowerCase() ?? "unknown";
+  const localizedStatus = t(`friendRequests.status.${statusVal}`);
+  const statusLabel = t("friendRequests.statusLabel", { status: localizedStatus });
 
   return (
     <article className="entity-card">
@@ -30,15 +38,13 @@ function FriendRequestPreviewCard({ request, currentUserId, cancelLabel, isWorki
           <span className="identity-avatar entity-card__icon" aria-hidden="true">📨</span>
           <div>
             <h3 className="entity-card__title">{`#${request.id ?? "-"}`}</h3>
-            <p className="entity-card__subtitle">
-              {isOutgoing ? `Sent to ${receiverLabel}` : `Received from ${senderLabel}`}
-            </p>
-            <p className="entity-card__subtitle">Status: {request.status ?? "UNKNOWN"}</p>
+            <p className="entity-card__subtitle">{subtitle}</p>
+            <p className="entity-card__subtitle">{statusLabel}</p>
           </div>
         </div>
 
         <div className="inline-meta">
-          <span className="tag">{request.status ?? "UNKNOWN"}</span>
+          <span className="tag">{localizedStatus}</span>
           {request.status === "PENDING" && onCancel ? (
             <button className="button-secondary" type="button" onClick={() => onCancel(request)} disabled={isWorking}>
               {isWorking ? "..." : cancelLabel}
