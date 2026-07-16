@@ -59,6 +59,22 @@
   max-width: 760px;
 }
 
+.event-detail-hero-actions {
+  align-self: stretch;
+  min-width: min(280px, 100%);
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.event-detail-hero-meta {
+  justify-content: flex-end;
+}
+
+.event-detail-join-button {
+  width: min(260px, 100%);
+}
+
 .detail-title {
   margin: 0;
   font-size: clamp(1.5rem, 2vw, 2rem);
@@ -78,6 +94,21 @@
 
 .detail-grid--feature {
   align-items: start;
+}
+
+@media (max-width: 720px) {
+  .event-detail-hero-actions {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .event-detail-hero-meta {
+    justify-content: flex-start;
+  }
+
+  .event-detail-join-button {
+    width: 100%;
+  }
 }
 
 .detail-summary-layout {

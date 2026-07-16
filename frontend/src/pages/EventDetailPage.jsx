@@ -419,37 +419,29 @@ function EventDetailPage() {
               </p>
             </div>
 
-            <div className="detail-actions">
-              <span className="tag">
-                {eventSummary?.participantsJoined ?? 0} / {eventSummary?.participantsLimit ?? "-"}
-              </span>
-              <span className="tag">{eventSummary?.score?.summary || t("event.card.noScore")}</span>
+            <div className="detail-actions event-detail-hero-actions">
+              <div className="inline-meta event-detail-hero-meta">
+                <span className="tag">
+                  {eventSummary?.participantsJoined ?? 0} / {eventSummary?.participantsLimit ?? "-"}
+                </span>
+                <span className="tag">{eventSummary?.score?.summary || t("event.card.noScore")}</span>
+              </div>
+
+              {isBeforeMatch && !isAlreadyJoined ? (
+                isFull ? (
+                  <span className="tag">{t("eventJoin.full")}</span>
+                ) : (
+                  <button
+                    className="button-primary event-detail-join-button"
+                    type="button"
+                    onClick={handleJoinEvent}
+                    disabled={joinEventMutation.isPending || !currentUserId}
+                  >
+                    {joinEventMutation.isPending ? t("eventJoin.loading") : t("eventJoin.action")}
+                  </button>
+                )
+              ) : null}
             </div>
-          </div>
-
-          <div className="detail-grid detail-grid--feature">
-
-            {isBeforeMatch && !isAlreadyJoined ? (
-              <section className="panel panel--padded detail-section-card">
-                <h3 className="section-title">{t("event.detail.accessTitle")}</h3>
-                <p className="helper-text">{t("event.detail.accessDescription")}</p>
-
-                <div className="detail-access-panel" style={{ marginTop: "1rem" }}>
-                  {isFull ? (
-                    <div className="status-panel">{t("eventJoin.full")}</div>
-                  ) : (
-                    <button
-                      className="button-primary"
-                      type="button"
-                      onClick={handleJoinEvent}
-                      disabled={joinEventMutation.isPending || !currentUserId}
-                    >
-                      {joinEventMutation.isPending ? t("eventJoin.loading") : t("eventJoin.action")}
-                    </button>
-                  )}
-                </div>
-              </section>
-            ) : null}
           </div>
 
           {isBeforeMatch ? (
