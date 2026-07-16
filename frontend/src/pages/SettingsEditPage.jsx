@@ -62,7 +62,6 @@ function SettingsEditPage() {
               <h1 className="page__title">{t("settingsEdit.title")}</h1>
               <p className="page__description">{t("settingsEdit.description")}</p>
             </div>
-
           </div>
         </div>
       </div>

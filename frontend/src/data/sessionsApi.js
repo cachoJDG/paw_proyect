@@ -205,3 +205,36 @@ export async function removeSessionParticipant({ sessionId, userId }) {
     message: extractApiErrorMessage(response.data),
   };
 }
+
+export async function fetchSessionStats({ sessionId, signal }) {
+  const cacheKey = `session-stats:${sessionId}`;
+  const cached = getConditionalEntry(cacheKey);
+
+  const response = await sendAuthenticatedRequest({
+    method: "get",
+    url: API_ROUTES.sessionStats(sessionId),
+    signal,
+    headers: {
+      [API_HEADERS.accept]: API_ACCEPT.sessionStats,
+      ...(cached ? { [API_HEADERS.ifNoneMatch]: cached.etag } : {}),
+    },
+    validateStatus: () => true,
+  });
+
+  if (response.status === 304 && cached) {
+    return { status: 200, message: null, item: cached.data };
+  }
+
+  const item = response.data && typeof response.data === "object" ? response.data : null;
+
+  if (response.status === 200 && item) {
+    rememberConditionalEntry(cacheKey, response.headers[API_HEADERS.etag], item);
+  }
+
+  return {
+    status: response.status,
+    message: extractApiErrorMessage(response.data),
+    item,
+  };
+}
+

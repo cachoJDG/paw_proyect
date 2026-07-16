@@ -287,3 +287,68 @@ export async function resendVerificationRequest({ email }) {
     message: extractApiErrorMessage(response.data),
   };
 }
+
+export async function fetchUserTennisStats({ userId, signal }) {
+  const cacheKey = `user-tennis-stats:${userId}`;
+  const cached = getConditionalEntry(cacheKey);
+
+  const response = await sendAuthenticatedRequest({
+    method: "get",
+    url: API_ROUTES.userTennisStats(userId),
+    signal,
+    headers: {
+      [API_HEADERS.accept]: API_ACCEPT.userTennisStats,
+      ...(cached ? { [API_HEADERS.ifNoneMatch]: cached.etag } : {}),
+    },
+    validateStatus: () => true,
+  });
+
+  if (response.status === 304 && cached) {
+    return { status: 200, message: null, item: cached.data };
+  }
+
+  const item = response.data && typeof response.data === "object" ? response.data : null;
+
+  if (response.status === 200 && item) {
+    rememberConditionalEntry(cacheKey, response.headers[API_HEADERS.etag], item);
+  }
+
+  return {
+    status: response.status,
+    message: extractApiErrorMessage(response.data),
+    item,
+  };
+}
+
+export async function fetchUserFootballStats({ userId, signal }) {
+  const cacheKey = `user-football-stats:${userId}`;
+  const cached = getConditionalEntry(cacheKey);
+
+  const response = await sendAuthenticatedRequest({
+    method: "get",
+    url: API_ROUTES.userFootballStats(userId),
+    signal,
+    headers: {
+      [API_HEADERS.accept]: API_ACCEPT.userFootballStats,
+      ...(cached ? { [API_HEADERS.ifNoneMatch]: cached.etag } : {}),
+    },
+    validateStatus: () => true,
+  });
+
+  if (response.status === 304 && cached) {
+    return { status: 200, message: null, item: cached.data };
+  }
+
+  const item = response.data && typeof response.data === "object" ? response.data : null;
+
+  if (response.status === 200 && item) {
+    rememberConditionalEntry(cacheKey, response.headers[API_HEADERS.etag], item);
+  }
+
+  return {
+    status: response.status,
+    message: extractApiErrorMessage(response.data),
+    item,
+  };
+}
+

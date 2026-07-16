@@ -36,6 +36,9 @@ export const API_ROUTES = {
   verifyUser: (requestId) => `/api/users/verification-requests/${requestId}`,
   resendVerification: "/api/users/verification-requests",
   userPassword: (userId) => `/api/users/${userId}/password`,
+  sessionStats: (sessionId) => `/api/sessions/${sessionId}/stats`,
+  userTennisStats: (userId) => `/api/users/${userId}/tennisStats`,
+  userFootballStats: (userId) => `/api/users/${userId}/footballStats`,
 };
 
 export const API_ACCEPT = {
@@ -48,6 +51,9 @@ export const API_ACCEPT = {
   sessionParticipants: "application/vnd.sportrack.sessionparticipantstatus.v1+json",
   sessionHandleParticipation: "application/vnd.sportrack.sessionhandleparticipation.v1+json",
   sessionInvite: "application/vnd.sportrack.sessioninvite.v1+json",
+  sessionStats: "application/vnd.sportrack.sessionstats.v1+json",
+  userTennisStats: "application/vnd.sportrack.usertennisstats.v1+json",
+  userFootballStats: "application/vnd.sportrack.userfootballstats.v1+json",
   eventList: "application/vnd.sportrack.event.v1+json",
   eventStats: "application/vnd.sportrack.eventstats.v1+json",
   eventAddParticipant: "application/vnd.sportrack.addparticipant.v1+json",

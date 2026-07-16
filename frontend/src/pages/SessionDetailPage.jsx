@@ -25,6 +25,7 @@ import { useSessionDetailQuery } from "../hooks/useSessionDetailQuery";
 import { useSessionParticipantsQuery } from "../hooks/useSessionParticipantsQuery";
 import { useUpdateSessionMutation } from "../hooks/useUpdateSessionMutation";
 import { useUserDetailQuery } from "../hooks/useUserDetailQuery";
+import { useSessionStatsQuery } from "../hooks/useSessionStatsQuery";
 
 function formatPrivacy(isPrivate, t) {
   return isPrivate ? t("session.visibility.private") : t("session.visibility.public");
@@ -118,6 +119,12 @@ function SessionDetailPage() {
   const joinFeedback = status === "success" && item
     ? resolveJoinState({ sessionId, item, participantsState, currentUserEmail })
     : null;
+
+  const sessionStatsState = useSessionStatsQuery({
+    sessionId,
+    enabled: status === "success" && Boolean(item),
+    onUnauthorized: handleUnauthorized,
+  });
 
   const [accessRequestFeedback, setAccessRequestFeedback] = useState(null);
   const [isCreateEventOpen, setIsCreateEventOpen] = useState(false);
@@ -535,6 +542,69 @@ function SessionDetailPage() {
                   isSubmitting={inviteToSessionMutation.isPending}
                 />
               ) : null}
+            </section>
+          ) : null}
+
+          {sessionStatsState.status === "success" && sessionStatsState.item && sessionStatsState.item.stats && sessionStatsState.item.stats.length > 0 ? (
+            <section className="panel panel--padded detail-section-card">
+              <div className="toolbar toolbar--start">
+                <div>
+                  <h3 className="section-title">{t("session.detail.stats.title")}</h3>
+                  <p className="helper-text">{t("session.detail.stats.description")}</p>
+                </div>
+              </div>
+              <div style={{ overflowX: "auto" }}>
+                <table className="stats-table" style={{ width: "100%", borderCollapse: "collapse", marginTop: "1rem" }}>
+                  <thead>
+                    <tr style={{ borderBottom: "2px solid rgba(87, 108, 168, 0.18)", textAlign: "left" }}>
+                      <th style={{ padding: "0.75rem 0.5rem" }}>{t("session.detail.stats.player")}</th>
+                      {sessionStatsState.item.sports === "FOOTBALL" ? (
+                        <>
+                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.goals")}</th>
+                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.assists")}</th>
+                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.yellowCards")}</th>
+                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.redCards")}</th>
+                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.minutesPlayed")}</th>
+                        </>
+                      ) : (
+                        <>
+                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.aces")}</th>
+                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.doubleFaults")}</th>
+                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.gamesWon")}</th>
+                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.gamesLost")}</th>
+                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.setsWon")}</th>
+                          <th style={{ padding: "0.75rem 0.5rem" }}>{t("users.detail.stats.setsLost")}</th>
+                        </>
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sessionStatsState.item.stats.map((statEntry, index) => (
+                      <tr key={index} style={{ borderBottom: "1px solid rgba(87, 108, 168, 0.08)" }}>
+                        <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.userMail}</td>
+                        {sessionStatsState.item.sports === "FOOTBALL" ? (
+                          <>
+                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.goals ?? 0}</td>
+                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.assists ?? 0}</td>
+                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.yellowCards ?? 0}</td>
+                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.redCards ?? 0}</td>
+                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.minutesPlayed ?? 0}</td>
+                          </>
+                        ) : (
+                          <>
+                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.aces ?? 0}</td>
+                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.doubleFaults ?? 0}</td>
+                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.gamesWon ?? 0}</td>
+                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.gamesLost ?? 0}</td>
+                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.setsWon ?? 0}</td>
+                            <td style={{ padding: "0.75rem 0.5rem" }}>{statEntry.stats?.setsLost ?? 0}</td>
+                          </>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </section>
           ) : null}
 

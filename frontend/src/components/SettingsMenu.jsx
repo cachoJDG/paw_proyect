@@ -48,7 +48,7 @@ function SettingsMenu() {
     <div className="settings-menu">
       <Link
         className="settings-menu__trigger"
-        to={APP_ROUTES.settingsEdit}
+        to={APP_ROUTES.userDetail(currentUserId)}
         state={{ from: `${location.pathname}${location.search}` }}
       >
         <RawImage

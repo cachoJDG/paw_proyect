@@ -9,8 +9,10 @@ import { buildUserDisplayName } from "../data/helpers/users";
 import { useAuth } from "../hooks/useAuth";
 import { useCreateFriendRequestMutation } from "../hooks/useCreateFriendRequestMutation";
 import { useUserDetailQuery } from "../hooks/useUserDetailQuery";
+import { useUserFootballStatsQuery } from "../hooks/useUserFootballStatsQuery";
+import { useUserTennisStatsQuery } from "../hooks/useUserTennisStatsQuery";
 
-const USER_DETAIL_TABS = new Set(["overview", "activity", "network"]);
+const USER_DETAIL_TABS = new Set(["overview", "activity", "network", "statistics"]);
 
 function buildUserInitials(user, fallback) {
   const initials = [user?.firstName?.[0], user?.lastName?.[0]].filter(Boolean).join("").toUpperCase();
@@ -80,6 +82,18 @@ function UserDetailPage() {
   const { status, item, error } = useUserDetailQuery({
     userId,
     enabled: Boolean(userId),
+    onUnauthorized: handleUnauthorized,
+  });
+
+  const footballStatsState = useUserFootballStatsQuery({
+    userId,
+    enabled: isCurrentUser && activeTab === "statistics",
+    onUnauthorized: handleUnauthorized,
+  });
+
+  const tennisStatsState = useUserTennisStatsQuery({
+    userId,
+    enabled: isCurrentUser && activeTab === "statistics",
     onUnauthorized: handleUnauthorized,
   });
 
@@ -196,6 +210,7 @@ function UserDetailPage() {
                 ["overview", t("users.detail.tabs.overview")],
                 ["activity", t("users.detail.tabs.activity")],
                 ["network", t("users.detail.tabs.network")],
+                ...(isCurrentUser ? [["statistics", t("users.detail.tabs.statistics")]] : []),
               ].map(([tab, label]) => (
                 <button
                   key={tab}
@@ -350,6 +365,194 @@ function UserDetailPage() {
                 ) : null}
               </div>
             </section>
+          ) : null}
+
+          {activeTab === "statistics" && isCurrentUser ? (
+            <>
+              {(footballStatsState.status === "loading" || tennisStatsState.status === "loading") ? (
+                <div className="status-panel">{t("users.detail.loading")}</div>
+              ) : (footballStatsState.status === "error" || tennisStatsState.status === "error") ? (
+                <div className="status-panel status-panel--error">
+                  {footballStatsState.error?.message ?? tennisStatsState.error?.message ?? t("errors.userStats.network")}
+                </div>
+              ) : (
+                (() => {
+                  const isFootballEmpty = footballStatsState.status === "empty" || !footballStatsState.item || footballStatsState.item.totalMatches === 0;
+                  const isTennisEmpty = tennisStatsState.status === "empty" || !tennisStatsState.item || tennisStatsState.item.totalMatches === 0;
+
+                  if (isFootballEmpty && isTennisEmpty) {
+                    return (
+                      <section className="panel panel--padded detail-section-card">
+                        <h2 className="section-title">{t("users.detail.stats.title")}</h2>
+                        <p className="helper-text">{t("users.detail.stats.description")}</p>
+                        <div className="status-panel">{t("users.detail.stats.empty")}</div>
+                      </section>
+                    );
+                  }
+
+                  return (
+                    <div className="detail-grid detail-grid--feature">
+                      {!isFootballEmpty ? (
+                        <section className="panel panel--padded detail-section-card">
+                          <h2 className="section-title">{t("users.detail.stats.footballTitle")}</h2>
+                          <p className="helper-text">{t("users.detail.stats.description")}</p>
+                          
+                          <div className="detail-stats-grid">
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">⚽</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.totalMatches")}</p>
+                                <p className="stat__value">{footballStatsState.item.totalMatches}</p>
+                              </div>
+                            </div>
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">📈</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.winRate")}</p>
+                                <p className="stat__value">
+                                  {((footballStatsState.item.winRate > 1 ? footballStatsState.item.winRate : footballStatsState.item.winRate * 100)).toFixed(1)}%
+                                </p>
+                              </div>
+                            </div>
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">🏆</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.wins")}</p>
+                                <p className="stat__value">{footballStatsState.item.wins}</p>
+                              </div>
+                            </div>
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">❌</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.losses")}</p>
+                                <p className="stat__value">{footballStatsState.item.losses}</p>
+                              </div>
+                            </div>
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">🥅</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.goals")}</p>
+                                <p className="stat__value">{footballStatsState.item.goals}</p>
+                              </div>
+                            </div>
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">👟</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.assists")}</p>
+                                <p className="stat__value">{footballStatsState.item.assists}</p>
+                              </div>
+                            </div>
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">🟨</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.yellowCards")}</p>
+                                <p className="stat__value">{footballStatsState.item.yellowCards}</p>
+                              </div>
+                            </div>
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">🟥</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.redCards")}</p>
+                                <p className="stat__value">{footballStatsState.item.redCards}</p>
+                              </div>
+                            </div>
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">⏱️</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.minutesPlayed")}</p>
+                                <p className="stat__value">{footballStatsState.item.minutesPlayed}</p>
+                              </div>
+                            </div>
+                          </div>
+                        </section>
+                      ) : null}
+
+                      {!isTennisEmpty ? (
+                        <section className="panel panel--padded detail-section-card">
+                          <h2 className="section-title">{t("users.detail.stats.tennisTitle")}</h2>
+                          <p className="helper-text">{t("users.detail.stats.description")}</p>
+
+                          <div className="detail-stats-grid">
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">🎾</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.totalMatches")}</p>
+                                <p className="stat__value">{tennisStatsState.item.totalMatches}</p>
+                              </div>
+                            </div>
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">📈</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.winRate")}</p>
+                                <p className="stat__value">
+                                  {((tennisStatsState.item.winRate > 1 ? tennisStatsState.item.winRate : tennisStatsState.item.winRate * 100)).toFixed(1)}%
+                                </p>
+                              </div>
+                            </div>
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">🏆</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.wins")}</p>
+                                <p className="stat__value">{tennisStatsState.item.wins}</p>
+                              </div>
+                            </div>
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">❌</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.losses")}</p>
+                                <p className="stat__value">{tennisStatsState.item.losses}</p>
+                              </div>
+                            </div>
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">⚡</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.aces")}</p>
+                                <p className="stat__value">{tennisStatsState.item.aces}</p>
+                              </div>
+                            </div>
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">⚠️</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.doubleFaults")}</p>
+                                <p className="stat__value">{tennisStatsState.item.doubleFaults}</p>
+                              </div>
+                            </div>
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">🟢</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.gamesWon")}</p>
+                                <p className="stat__value">{tennisStatsState.item.gamesWon}</p>
+                              </div>
+                            </div>
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">🔴</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.gamesLost")}</p>
+                                <p className="stat__value">{tennisStatsState.item.gamesLost}</p>
+                              </div>
+                            </div>
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">🥈</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.setsWon")}</p>
+                                <p className="stat__value">{tennisStatsState.item.setsWon}</p>
+                              </div>
+                            </div>
+                            <div className="stat stat--lead">
+                              <span className="stat__icon" aria-hidden="true">🥉</span>
+                              <div className="stat__body">
+                                <p className="stat__label">{t("users.detail.stats.setsLost")}</p>
+                                <p className="stat__value">{tennisStatsState.item.setsLost}</p>
+                              </div>
+                            </div>
+                          </div>
+                        </section>
+                      ) : null}
+                    </div>
+                  );
+                })()
+              )}
+            </>
           ) : null}
         </>
       ) : null}
