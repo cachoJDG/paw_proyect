@@ -798,17 +798,8 @@ function SessionDetailPage() {
                     </div>
                   </div>
 
-                  <div className="detail-summary-actions">
-                    {isSessionOwner ? (
-                      <>
-                        <button className="button-primary detail-summary-primary-action" type="button" onClick={() => setIsCreateEventOpen(true)}>
-                          + {t("eventCreate.open")}
-                        </button>
-                        <button className="button-secondary" type="button" onClick={() => setActiveTab("events")}>
-                          {t("session.detail.tabs.events")}
-                        </button>
-                      </>
-                    ) : (
+                  {!isSessionOwner ? (
+                    <div className="detail-summary-actions">
                       <>
                         <button className="button-primary detail-summary-primary-action" type="button" onClick={handleJoinSession} disabled={joinSessionMutation.isPending || joinFeedback === PARTICIPATION_STATUS.accepted || joinFeedback === PARTICIPATION_STATUS.pending}>
                           {joinSessionMutation.isPending
@@ -834,8 +825,8 @@ function SessionDetailPage() {
                           </button>
                         ) : null}
                       </>
-                    )}
-                  </div>
+                    </div>
+                  ) : null}
 
                   {isSessionOwner ? (
                     <button className="button-secondary detail-summary-delete" type="button" onClick={handleOpenDeleteConfirm} disabled={deleteSessionMutation.isPending}>
