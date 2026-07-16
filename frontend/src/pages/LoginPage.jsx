@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import PasswordInput from "../components/PasswordInput";
 import { APP_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
 
@@ -72,8 +73,7 @@ function LoginPage() {
 
           <label className="field">
             <span className="field__label">{t("login.password.label")}</span>
-            <input
-              type="password"
+            <PasswordInput
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}

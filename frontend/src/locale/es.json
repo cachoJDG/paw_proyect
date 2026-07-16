@@ -49,6 +49,8 @@
   "login.email.placeholder": "example@example.com",
   "login.password.label": "Password",
   "login.password.placeholder": "********",
+  "login.password.show": "Mostrar password",
+  "login.password.hide": "Ocultar password",
   "login.submit": "Ingresar",
   "login.submitting": "Conectando...",
   "login.forgotPassword": "Olvidé mi password",

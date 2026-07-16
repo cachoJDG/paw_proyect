@@ -2,6 +2,7 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import PasswordInput from "../components/PasswordInput";
 import ProfileSessionsTabs from "../components/ProfileSessionsTabs";
 import UpdateUserForm from "../components/UpdateUserForm";
 import RawImage from "../components/RawImage";
@@ -257,8 +258,8 @@ function SettingsEditPage() {
                   <div style={{ display: "grid", gap: "1rem", marginBottom: "1.5rem" }}>
                     <label className="field">
                       <span className="field__label">{t("changePassword.oldPassword.label")}</span>
-                      <input
-                        type="password"
+                      <PasswordInput
+                        autoComplete="current-password"
                         value={passwordForm.oldPassword}
                         onChange={(e) => {
                           setPasswordForm((cur) => ({ ...cur, oldPassword: e.target.value }));
@@ -270,8 +271,8 @@ function SettingsEditPage() {
                     </label>
                     <label className="field">
                       <span className="field__label">{t("changePassword.newPassword.label")}</span>
-                      <input
-                        type="password"
+                      <PasswordInput
+                        autoComplete="new-password"
                         value={passwordForm.newPassword}
                         onChange={(e) => {
                           setPasswordForm((cur) => ({ ...cur, newPassword: e.target.value }));
@@ -283,8 +284,8 @@ function SettingsEditPage() {
                     </label>
                     <label className="field">
                       <span className="field__label">{t("changePassword.confirmPassword.label")}</span>
-                      <input
-                        type="password"
+                      <PasswordInput
+                        autoComplete="new-password"
                         value={passwordForm.confirmPassword}
                         onChange={(e) => {
                           setPasswordForm((cur) => ({ ...cur, confirmPassword: e.target.value }));
