@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { Route, Routes } from "react-router-dom";
 import { STORAGE_KEYS } from "../../constants/auth";
 import i18n from "../../i18n";
-import SettingsEditPage from "../../pages/SettingsEditPage";
+import UserDetailPage from "../../pages/UserDetailPage";
 import { TEST_ACCESS_TOKEN } from "../mocks/SessionsApiMock";
 import { renderWithProviders, screen, waitFor } from "../setup/react";
 
@@ -12,17 +12,17 @@ beforeEach(async () => {
   window.localStorage.setItem(STORAGE_KEYS.primaryAccessToken, TEST_ACCESS_TOKEN);
 });
 
-describe("SettingsEditPage", () => {
+describe("UserDetailPage", () => {
   it("loads the current user, enables editing, updates the profile and returns to read-only mode", async () => {
     const user = userEvent.setup();
 
     renderWithProviders(
       <Routes>
         <Route path="/origin" element={<div>Back target page</div>} />
-        <Route path="/settings/edit" element={<SettingsEditPage />} />
+        <Route path="/users/:userId" element={<UserDetailPage />} />
       </Routes>,
       {
-        initialEntries: [{ pathname: "/settings/edit", state: { from: "/origin" } }],
+        initialEntries: [{ pathname: "/users/11111111-1111-1111-1111-111111111111", state: { from: "/origin" } }],
       },
     );
 

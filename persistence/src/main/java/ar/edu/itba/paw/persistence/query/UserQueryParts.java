@@ -47,25 +47,25 @@ public class UserQueryParts implements QueryParts {
         }
 
         if(eventId != null) {
-            where.append(" exists(select 1 from event_tennis_stats ets where ua.u_id = ets.u_id and ets.ev_id = ?) or exists(select 1 from event_futbol_stats efs where ua.u_id = efs.u_id and efs.ev_id = ?) ");
+            where.append(" exists(select 1 from event_tennis_stats ets where user_accounts.u_id = ets.u_id and ets.ev_id = ?) or exists(select 1 from event_futbol_stats efs where user_accounts.u_id = efs.u_id and efs.ev_id = ?) ");
             params.add(eventId);
             params.add(eventId);
         }
 
         if(firstName != null) {
-            where.append(" AND u.first_name = ? ");
+            where.append(" AND user_accounts.first_name = ? ");
             params.add(firstName);
         }
         if(lastName != null) {
-            where.append(" AND u.last_name = ? ");
+            where.append(" AND user_accounts.last_name = ? ");
             params.add(lastName);
         }
         if(mail != null) {
-            where.append(" AND u.mail = ? ");
+            where.append(" AND user_accounts.mail = ? ");
             params.add(mail);
         }
         if(userId != null) {
-            where.append(" AND u.id = ? ");
+            where.append(" AND user_accounts.u_id = ? ");
             params.add(userId);
         }
         this.joins = joins.toString();

@@ -10,7 +10,6 @@ import EventsPage from "./pages/EventsPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
-import SettingsEditPage from "./pages/SettingsEditPage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
 import SessionDetailPage from "./pages/SessionDetailPage";
 import SessionInvitationPage from "./pages/SessionInvitationPage";
@@ -18,11 +17,9 @@ import SessionsPage from "./pages/SessionsPage";
 import UserDetailPage from "./pages/UserDetailPage";
 import { useAuth } from "./hooks/useAuth";
 
-function UserProfileRoute() {
-  const { userId } = useParams();
+function RedirectToOwnProfile() {
   const { currentUserId } = useAuth();
-
-  return currentUserId && currentUserId === userId ? <SettingsEditPage /> : <UserDetailPage />;
+  return <Navigate to={APP_ROUTES.userDetail(currentUserId)} replace />;
 }
 
 export const router = createBrowserRouter(
@@ -106,7 +103,7 @@ export const router = createBrowserRouter(
           path: APP_ROUTES.settingsEdit,
           element: (
             <ProtectedRoute>
-              <SettingsEditPage />
+              <RedirectToOwnProfile />
             </ProtectedRoute>
           ),
         },
@@ -114,7 +111,7 @@ export const router = createBrowserRouter(
           path: `${APP_ROUTES.users}/:userId`,
           element: (
             <ProtectedRoute>
-              <UserProfileRoute />
+              <UserDetailPage />
             </ProtectedRoute>
           ),
         },

@@ -2,7 +2,11 @@ package ar.edu.itba.paw.webapp.auth;
 
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.RequestsService;
+import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.event.Events;
+import ar.edu.itba.paw.models.friends.Friendship;
+import ar.edu.itba.paw.models.friends.FriendshipStatus;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.webapp.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,11 +21,13 @@ public class AccessHelper {
 
     private final SessionService sessionService;
     private final EventsService eventsService;
+    private final RequestsService requestsService;
 
     @Autowired
-    public AccessHelper(SessionService sessionService, EventsService eventsService) {
+    public AccessHelper(SessionService sessionService, EventsService eventsService, RequestsService requestsService) {
         this.sessionService = sessionService;
         this.eventsService = eventsService;
+        this.requestsService = requestsService;
     }
 
     public boolean isSessionCreator(long sessionId) {
@@ -107,6 +113,25 @@ public class AccessHelper {
     public boolean isProfileOwner(UUID profileId) {
         Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
         return user.filter(pawAuthUser -> pawAuthUser.getU_id().equals(profileId)).isPresent();
+    }
+
+    public boolean isProfileOwnerOrFriend(UUID profileId) {
+        Optional<PawAuthUser> user = Utils.getOptionalLoggedUser();
+        if (user.isEmpty()) {
+            return false;
+        }
+        UUID loggedUserId = user.get().getU_id();
+        if (loggedUserId.equals(profileId)) {
+            return true;
+        }
+        try {
+            PaginatedResult<Friendship> friendships = requestsService.getFriendships(
+                    FriendshipStatus.ACCEPTED, null, loggedUserId, profileId, null, null, 1, 1
+            );
+            return !friendships.results().isEmpty();
+        } catch (Exception e) {
+            return false;
+        }
     }
 
 }

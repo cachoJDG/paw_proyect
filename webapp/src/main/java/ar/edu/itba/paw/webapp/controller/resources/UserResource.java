@@ -282,7 +282,7 @@ public class UserResource {
 
     @GET
     @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}/footballStats")
-    @PreAuthorize("@accessHelper.isProfileOwner(#id)")
+    @PreAuthorize("@accessHelper.isProfileOwnerOrFriend(#id)")
     @Produces(MIMETypes.USER_FOOTBALL_STATS_TYPE)
     public Response getFootballStats(@PathParam("id")UUID id, @Context Request request){
         Optional<ProfileStats> stats = userService.getFootballStatsByUserId(id);
@@ -293,7 +293,7 @@ public class UserResource {
     }
     @GET
     @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}/tennisStats")
-    @PreAuthorize("@accessHelper.isProfileOwner(#id)")
+    @PreAuthorize("@accessHelper.isProfileOwnerOrFriend(#id)")
     @Produces(MIMETypes.USER_TENNIS_STATS_TYPE)
     public Response getTennisStats(@PathParam("id")UUID id, @Context Request request){
         Optional<ProfileStats> stats = userService.getTennisStatsByUserId(id);

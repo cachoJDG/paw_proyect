@@ -44,7 +44,7 @@ public class UserUriUtils extends UriUtils {
     public static URI getUserFriendsUri(UriInfo uriInfo, UUID userId) {
         return uriInfo.getBaseUriBuilder()
                 .path(USERS)
-                .queryParam("friendsWith", userId)
+                .queryParam("friendsWithUserId", userId)
                 .build();
     }
 

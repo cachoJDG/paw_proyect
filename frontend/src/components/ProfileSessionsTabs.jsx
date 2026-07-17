@@ -17,11 +17,14 @@ function buildTabFilters(tab, currentUserId) {
   };
 }
 
-function ProfileSessionsTabs({ currentUserId, onUnauthorized }) {
+function ProfileSessionsTabs({ currentUserId, isCurrentUser = true, onUnauthorized }) {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState(TABS[0]);
 
-  const filters = buildTabFilters(activeTab, currentUserId);
+  const filters = isCurrentUser
+    ? buildTabFilters(activeTab, currentUserId)
+    : { ...DEFAULT_SESSION_FILTERS, joinedBy: currentUserId };
+
   const { status, items, error } = useSessionsQuery({
     page: 1,
     filters,
@@ -36,25 +39,31 @@ function ProfileSessionsTabs({ currentUserId, onUnauthorized }) {
     <div className="panel panel--padded detail-section-card">
       <div className="toolbar toolbar--start">
         <div>
-          <h2 className="section-title">{t("profile.sessions.title")}</h2>
-          <p className="helper-text">{t("profile.sessions.description")}</p>
+          <h2 className="section-title">
+            {isCurrentUser ? t("profile.sessions.title") : t("users.detail.sections.joinedSessionsTitle", { defaultValue: "Joined Groups" })}
+          </h2>
+          <p className="helper-text">
+            {isCurrentUser ? t("profile.sessions.description") : t("users.detail.sections.joinedSessionsDesc", { defaultValue: "Groups this user participates in." })}
+          </p>
         </div>
       </div>
 
-      <ul className="uk-tab uk-tab--spaced" role="tablist" aria-label={t("profile.sessions.title")}>
-        {TABS.map((tab) => (
-          <li key={tab} className={activeTab === tab ? "uk-active" : ""}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === tab}
-              onClick={() => setActiveTab(tab)}
-            >
-              {t(`profile.sessions.tabs.${tab}`)}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {isCurrentUser ? (
+        <ul className="uk-tab uk-tab--spaced" role="tablist" aria-label={t("profile.sessions.title")}>
+          {TABS.map((tab) => (
+            <li key={tab} className={activeTab === tab ? "uk-active" : ""}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab}
+                onClick={() => setActiveTab(tab)}
+              >
+                {t(`profile.sessions.tabs.${tab}`)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       {status === "loading" ? (
         <div className="status-panel">{t("sessions.loading")}</div>
@@ -65,7 +74,11 @@ function ProfileSessionsTabs({ currentUserId, onUnauthorized }) {
       ) : null}
 
       {status === "empty" ? (
-        <div className="status-panel">{t(`profile.sessions.empty.${activeTab}`)}</div>
+        <div className="status-panel">
+          {isCurrentUser
+            ? t(`profile.sessions.empty.${activeTab}`)
+            : t("users.detail.sections.joinedSessionsEmpty", { defaultValue: "This user has not joined any groups yet." })}
+        </div>
       ) : null}
 
       {status === "success" ? (

@@ -108,9 +108,15 @@ public class RequestDaoJpa implements RequestsDao {
 
 
     private boolean removeFriendRequestFromDatabase(User sender, User receiver) {
-        Friendship request = em.find(Friendship.class, new FriendshipId(sender, receiver));
-        if (request != null) {
-            em.remove(request);
+        TypedQuery<Friendship> query = em.createQuery(
+                "SELECT f FROM Friendship f WHERE f.user.uId = :senderId AND f.friend.uId = :receiverId",
+                Friendship.class
+        );
+        query.setParameter("senderId", sender.getuId());
+        query.setParameter("receiverId", receiver.getuId());
+        List<Friendship> list = query.getResultList();
+        if (!list.isEmpty()) {
+            em.remove(list.get(0));
             return true;
         }
         return false;
@@ -163,20 +169,30 @@ public class RequestDaoJpa implements RequestsDao {
         User userOne = em.find(User.class, userId);
         User userTwo = em.find(User.class, friendId);
 
-        Friendship friendshipOne = em.find(Friendship.class, new FriendshipId(userOne,userTwo));
-        Friendship friendshipTwo = em.find(Friendship.class, new FriendshipId(userTwo,userOne));
+        TypedQuery<Friendship> queryOne = em.createQuery(
+                "SELECT f FROM Friendship f WHERE f.user.uId = :userId AND f.friend.uId = :friendId",
+                Friendship.class
+        );
+        queryOne.setParameter("userId", userId);
+        queryOne.setParameter("friendId", friendId);
+        List<Friendship> listOne = queryOne.getResultList();
 
-        if(friendshipOne == null){
-            throw new FriendshipNotFoundException(userId,friendId);
+        TypedQuery<Friendship> queryTwo = em.createQuery(
+                "SELECT f FROM Friendship f WHERE f.user.uId = :friendId AND f.friend.uId = :userId",
+                Friendship.class
+        );
+        queryTwo.setParameter("userId", userId);
+        queryTwo.setParameter("friendId", friendId);
+        List<Friendship> listTwo = queryTwo.getResultList();
+
+        if (listOne.isEmpty() || listTwo.isEmpty()) {
+            throw new FriendshipNotFoundException(userId, friendId);
         }
-        if(friendshipTwo == null){
-            throw new FriendshipNotFoundException(userId,friendId);
-        }
-        em.remove(friendshipOne);
-        em.remove(friendshipTwo);
+
+        em.remove(listOne.get(0));
+        em.remove(listTwo.get(0));
         em.persist(userOne);
         em.persist(userTwo);
-
     }
 
 

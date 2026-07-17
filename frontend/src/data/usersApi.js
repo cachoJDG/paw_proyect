@@ -368,3 +368,43 @@ export async function changePassword({ userId, oldPassword, newPassword }) {
     message: extractApiErrorMessage(response.data),
   };
 }
+
+export async function fetchUsers({ page = 1, filters = {}, signal }) {
+  const requestParams = {
+    page,
+    pageSize: filters.pageSize || 18,
+    firstName: filters.firstName || undefined,
+    lastName: filters.lastName || undefined,
+    mail: filters.mail || undefined,
+    userId: filters.userId || undefined,
+    joinedInSessionId: filters.joinedInSessionId || undefined,
+    joinedInEventId: filters.joinedInEventId || undefined,
+    friendsWithUserId: filters.friendsWithUserId || undefined,
+    friendRequestSentByUserId: filters.friendRequestSentByUserId || undefined,
+    friendRequestReceivedByUserId: filters.friendRequestReceivedByUserId || undefined,
+  };
+
+  const response = await sendAuthenticatedRequest({
+    method: "get",
+    url: API_ROUTES.users,
+    params: requestParams,
+    signal,
+    headers: {
+      [API_HEADERS.accept]: API_ACCEPT.userList,
+    },
+    validateStatus: () => true,
+  });
+
+  const rawItems = readArrayPayload(response.data);
+  const normalizedItems = rawItems.map((item) => normalizeUserDetail(item));
+
+  return {
+    status: response.status,
+    message: extractApiErrorMessage(response.data),
+    items: normalizedItems,
+    links: parseLinkHeader(response.headers[API_HEADERS.link]),
+    totalCount: Number.isNaN(Number(response.headers[API_HEADERS.totalCount]))
+      ? null
+      : Number(response.headers[API_HEADERS.totalCount]),
+  };
+}

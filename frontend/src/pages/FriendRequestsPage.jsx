@@ -7,7 +7,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useCreateFriendRequestMutation } from "../hooks/useCreateFriendRequestMutation";
 import { useFriendRequestsQuery } from "../hooks/useFriendRequestsQuery";
 import { useHandleFriendRequestMutation } from "../hooks/useHandleFriendRequestMutation";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const FRIEND_TABS = ["friends", "pending", "sent"];
 
@@ -57,8 +57,11 @@ function FriendRequestPreviewCard({ request, currentUserId, cancelLabel, isWorki
 }
 
 function FriendPreviewCard({ friendRequest, removeLabel, isWorking, onRemove }) {
-  const friend = friendRequest.receiverUser;
-  const friendId = friendRequest.receiverId;
+  const { t } = useTranslation();
+  const { currentUserId } = useAuth();
+  const isSenderCurrent = currentUserId && currentUserId === friendRequest.senderId;
+  const friend = isSenderCurrent ? friendRequest.receiverUser : friendRequest.senderUser;
+  const friendId = isSenderCurrent ? friendRequest.receiverId : friendRequest.senderId;
   const displayName = buildUserDisplayName(friend, shortenIdentifier(friendId));
   const initials = buildInitials(friend?.firstName || friend?.mail || displayName, "?");
 
@@ -70,15 +73,27 @@ function FriendPreviewCard({ friendRequest, removeLabel, isWorking, onRemove }) 
             {initials}
           </span>
           <div>
-            <h3 className="entity-card__title">{displayName}</h3>
+            <h3 className="entity-card__title">
+              <Link to={APP_ROUTES.userDetail(friendId)}>
+                {displayName}
+              </Link>
+            </h3>
             <p className="entity-card__subtitle">{friend?.mail || "-"}</p>
           </div>
         </div>
-        {onRemove ? (
-          <button className="button-secondary" type="button" onClick={() => onRemove(friendRequest)} disabled={isWorking}>
-            {isWorking ? "..." : removeLabel}
-          </button>
-        ) : null}
+        <div className="inline-meta">
+          <Link
+            className="button-primary button-link"
+            to={APP_ROUTES.userDetail(friendId)}
+          >
+            {t("users.card.viewDetail")}
+          </Link>
+          {onRemove ? (
+            <button className="button-secondary" type="button" onClick={() => onRemove(friendRequest)} disabled={isWorking}>
+              {isWorking ? "..." : removeLabel}
+            </button>
+          ) : null}
+        </div>
       </div>
     </article>
   );
