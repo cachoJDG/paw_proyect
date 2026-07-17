@@ -359,6 +359,8 @@
   "eventJoin.loading": "Joining...",
   "eventJoin.joined": "Already joined",
   "eventJoin.full": "Event full",
+  "eventJoin.errorTitle": "Event access",
+  "eventJoin.mustJoinGroup": "You must join the group to participate in this event.",
   "event.stats.goals": "Goals",
   "event.stats.assists": "Assists",
   "event.stats.cards": "Card status",

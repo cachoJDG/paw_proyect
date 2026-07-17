@@ -359,6 +359,8 @@
   "eventJoin.loading": "Uniendo...",
   "eventJoin.joined": "Ya unido",
   "eventJoin.full": "Evento lleno",
+  "eventJoin.errorTitle": "Acceso al evento",
+  "eventJoin.mustJoinGroup": "Debes unirte al grupo para poder participar de este evento.",
   "event.stats.goals": "Goles",
   "event.stats.assists": "Asistencias",
   "event.stats.cards": "Tarjetas",

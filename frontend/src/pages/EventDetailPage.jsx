@@ -285,6 +285,7 @@ function EventDetailPage() {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isCancelConfirmOpen, setIsCancelConfirmOpen] = useState(false);
   const [editError, setEditError] = useState(null);
+  const [joinAccessError, setJoinAccessError] = useState(null);
 
   const isBeforeMatch = useMemo(() => {
     if (!eventSummary?.scheduledAt) return true;
@@ -352,10 +353,13 @@ function EventDetailPage() {
 
   async function handleJoinEvent() {
     if (!currentUserId) return;
+    setJoinAccessError(null);
     try {
       await joinEventMutation.mutateAsync({ eventId: Number(eventId), userId: currentUserId });
     } catch (err) {
-      alert(err?.message ?? t(err?.key ?? "errors.eventJoin.network", err?.values));
+      setJoinAccessError(err?.key === "errors.eventJoin.forbidden"
+        ? { key: "eventJoin.mustJoinGroup" }
+        : (err?.key ? err : { key: "errors.eventJoin.network" }));
     }
   }
 
@@ -514,6 +518,32 @@ function EventDetailPage() {
                     disabled={cancelMutation.isPending}
                   >
                     {t("sessionDelete.cancel")}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          {joinAccessError ? (
+            <div
+              className="app-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("eventJoin.errorTitle")}
+            >
+              <div className="app-modal__backdrop" onClick={() => setJoinAccessError(null)} aria-hidden="true"></div>
+
+              <div className="app-modal__card app-modal__card--logout-confirm panel panel--padded">
+                <h2 className="section-title">{t("eventJoin.errorTitle")}</h2>
+                <p className="helper-text">{joinAccessError.message ?? t(joinAccessError.key, joinAccessError.values)}</p>
+
+                <div className="actions filters-form__actions settings-menu__logout-confirm-actions">
+                  <button
+                    className="button-primary"
+                    type="button"
+                    onClick={() => setJoinAccessError(null)}
+                  >
+                    {t("sessionAccessRequest.close")}
                   </button>
                 </div>
               </div>
