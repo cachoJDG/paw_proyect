@@ -39,7 +39,7 @@ public class MailServiceImpl implements MailService {
 
         public MailServiceImpl(JavaMailSender mailSender, TemplateEngine templateEngine, MessageSource messageSource,
                                @Value("${spring.mail.username}") String senderEmail,
-                               @Value("${app.base-url:http://localhost:8080}") String baseUrl) {
+                               @Value("${app.base-url:http://localhost:8080/paw-2025a-07}") String baseUrl) {
                 this.mailSender = mailSender;
                 this.templateEngine = templateEngine;
                 this.messageSource = messageSource;
