@@ -319,9 +319,11 @@ function EventDetailPage() {
   const [finishError, setFinishError] = useState(null);
   const [finishConfirmed, setFinishConfirmed] = useState(false);
   const [joinAccessError, setJoinAccessError] = useState(null);
+  const [isStatsEditorOpen, setIsStatsEditorOpen] = useState(false);
 
   useEffect(() => {
     setFinishConfirmed(false);
+    setIsStatsEditorOpen(false);
   }, [eventId]);
 
   const effectiveEventSummary = eventSummary
@@ -385,6 +387,17 @@ function EventDetailPage() {
   const canManageTeams = sessionQuery?.item && currentUserId
     ? extractUserIdFromLink(sessionQuery.item.creator) === currentUserId
     : true;
+  const shouldShowStatsForm = Boolean(
+    canManageTeams
+      && effectiveEventSummary?.hasFinished
+      && (!effectiveEventSummary?.hasStatistics || isStatsEditorOpen),
+  );
+  const canModifyStats = Boolean(
+    canManageTeams
+      && effectiveEventSummary?.hasFinished
+      && effectiveEventSummary?.hasStatistics
+      && !isStatsEditorOpen,
+  );
 
   const { status, item, error } = useEventDetailQuery({
     eventId,
@@ -536,6 +549,16 @@ function EventDetailPage() {
                   </button>
                 )
               ) : null}
+
+              {canModifyStats ? (
+                <button
+                  className="button-primary event-detail-stats-edit-button"
+                  type="button"
+                  onClick={() => setIsStatsEditorOpen(true)}
+                >
+                  {t("event.statsUpload.modifyAction")}
+                </button>
+              ) : null}
             </div>
           </div>
 
@@ -548,16 +571,21 @@ function EventDetailPage() {
             />
           ) : (
             <>
-              {canManageTeams && !effectiveEventSummary?.hasStatistics ? (
+              {shouldShowStatsForm ? (
                 <EventStatsUploadForm
                   eventId={eventId}
                   eventDetailItem={item}
                   sport={item?.sport ?? effectiveEventSummary?.sport}
                   hasFinished={effectiveEventSummary?.hasFinished}
+                  onSuccess={() => {
+                    setFinishConfirmed(true);
+                    setIsStatsEditorOpen(false);
+                  }}
+                  onCancel={isStatsEditorOpen ? () => setIsStatsEditorOpen(false) : undefined}
                 />
               ) : null}
 
-              {status === "success" && item ? (
+              {status === "success" && item && !shouldShowStatsForm && effectiveEventSummary?.hasStatistics ? (
                 <div className="event-teams-grid detail-grid--teams">
                   <EventStatsTeamList title={t("event.detail.team1")} items={item.team1} />
                   <EventStatsTeamList title={t("event.detail.team2")} items={item.team2} />
@@ -565,6 +593,9 @@ function EventDetailPage() {
                     <EventStatsTeamList title={t("event.detail.unassigned")} items={item.unassigned} className="event-teams-grid__full-width" />
                   ) : null}
                 </div>
+              ) : null}
+              {status === "success" && item && !shouldShowStatsForm && !effectiveEventSummary?.hasStatistics ? (
+                <div className="status-panel">{t("event.detail.empty")}</div>
               ) : null}
             </>
           )}

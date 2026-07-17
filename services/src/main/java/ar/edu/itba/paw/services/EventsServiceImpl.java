@@ -8,7 +8,6 @@ import ar.edu.itba.paw.interfaces.exceptions.forbidden.AddOthersToEventException
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.EventAlreadyFinished;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.IncorrectSportType;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.EventNotFinishedException;
-import ar.edu.itba.paw.interfaces.exceptions.conflict.EventStatsAlreadyUploadedException;
 import ar.edu.itba.paw.interfaces.exceptions.forbidden.NotSessionCreatorException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.EventNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.SessionNotFoundException;
@@ -194,7 +193,10 @@ public class EventsServiceImpl implements EventsService {
     @Override
     @Transactional
     public void saveFootballPlayerStats(long eventId, long sessionId, UUID userId, int goals, int assists, int teams, String cardStatus, int minutesPlayed) {
+        saveFootballPlayerStats(eventId, sessionId, userId, goals, assists, teams, cardStatus, minutesPlayed, true);
+    }
 
+    private void saveFootballPlayerStats(long eventId, long sessionId, UUID userId, int goals, int assists, int teams, String cardStatus, int minutesPlayed, boolean notifyUser) {
         Optional<Events> e = eventsDao.getEvent(eventId);
         if(e.isEmpty()){
             LOGGER.error("Event not found when saving football stats");
@@ -211,7 +213,9 @@ public class EventsServiceImpl implements EventsService {
         User competitor = u.get();
 
         LocalDateTime eventDate = eventsDao.getEventDate(eventId);
-        sendEventStatsEmail(competitor, eventLocation, eventDate, participantsAmount, sessionId, eventId);
+        if (notifyUser) {
+            sendEventStatsEmail(competitor, eventLocation, eventDate, participantsAmount, sessionId, eventId);
+        }
         eventsDao.saveFootballPlayerStats(eventId, userId, goals, assists, teams, cardStatus, minutesPlayed);
     }
 
@@ -228,26 +232,28 @@ public class EventsServiceImpl implements EventsService {
         {
             throw new EventNotFinishedException("Event " + eventId + " is not finished yet");
         }
-        if(e.isAlreadyUploaded())
-        {
-            throw new EventStatsAlreadyUploadedException("Stats for event " + eventId + " have already been uploaded");
-        }
-
+        final boolean notifyUsers = !e.isAlreadyUploaded();
 
         for (TennisEventStat s : stats){
             saveTennisPlayerStats(
                     s.getEvent().getEvId(), sessionId, s.getUser().getuId(),s.getAces(),s.getSet1GamesWon(),s.getSet2GamesWon(),
-                    s.getSet3GamesWon(),s.getSet4GamesWon(),s.getSet5GamesWon(),s.getDoubleFaults(),s.getTeam()
+                    s.getSet3GamesWon(),s.getSet4GamesWon(),s.getSet5GamesWon(),s.getDoubleFaults(),s.getTeam(), notifyUsers
             );
         }
         saveWinningTeam(eventId, winTeam);
-        setAlreadyUploaded(eventId);
+        if (notifyUsers) {
+            setAlreadyUploaded(eventId);
+        }
         return getEventStatsWithUser(eventId);
     }
 
     @Override
     @Transactional
     public void saveTennisPlayerStats(long evId, long sessionId, UUID userId, int aces, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int doubleFaults, int team) {
+        saveTennisPlayerStats(evId, sessionId, userId, aces, set1GamesWon, set2GamesWon, set3GamesWon, set4GamesWon, set5GamesWon, doubleFaults, team, true);
+    }
+
+    private void saveTennisPlayerStats(long evId, long sessionId, UUID userId, int aces, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int doubleFaults, int team, boolean notifyUser) {
         Optional<User> u = userService.findByIdOptional(userId);
         if(u.isEmpty()){
             LOGGER.error("User not found when saving tennis stats");
@@ -260,11 +266,12 @@ public class EventsServiceImpl implements EventsService {
         }
         User competitor = u.get();
 
-        String eventLocation = eventsDao.getEventLocation(evId);
-        int participantsAmount = eventsDao.countParticipants(evId);
-        LocalDateTime eventDate = eventsDao.getEventDate(evId);
-
-        sendEventStatsEmail(competitor, eventLocation, eventDate, participantsAmount, sessionId, evId);
+        if (notifyUser) {
+            String eventLocation = eventsDao.getEventLocation(evId);
+            int participantsAmount = eventsDao.countParticipants(evId);
+            LocalDateTime eventDate = eventsDao.getEventDate(evId);
+            sendEventStatsEmail(competitor, eventLocation, eventDate, participantsAmount, sessionId, evId);
+        }
         eventsDao.saveTennisPlayerStats(evId, userId, set1GamesWon, set2GamesWon,set3GamesWon,set4GamesWon,set5GamesWon,aces,doubleFaults,team);
     }
 
@@ -368,15 +375,14 @@ public class EventsServiceImpl implements EventsService {
         {
             throw new EventNotFinishedException("Event " + eventId + " is not finished yet");
         }
-        if(e.isAlreadyUploaded())
-        {
-            throw new EventStatsAlreadyUploadedException("Stats for event " + eventId + " have already been uploaded");
-        }
+        final boolean notifyUsers = !e.isAlreadyUploaded();
         for (FootballEventStat stat : stats) {
-            saveFootballPlayerStats(stat.getEvent().getEvId(), sessionId, stat.getUser().getuId(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed());
+            saveFootballPlayerStats(stat.getEvent().getEvId(), sessionId, stat.getUser().getuId(), stat.getGoals(), stat.getAssists(), stat.getTeam(), stat.getCardStatus(), stat.getMinutesPlayed(), notifyUsers);
         }
         saveWinningTeam(eventId, winTeam);
-        setAlreadyUploaded(eventId);
+        if (notifyUsers) {
+            setAlreadyUploaded(eventId);
+        }
         LOGGER.info("Stats saved correctly for event {}", eventId);
         return getEventStatsWithUser(eventId);
     }

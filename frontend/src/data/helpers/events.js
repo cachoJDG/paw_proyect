@@ -124,7 +124,7 @@ export function normalizeEventListItem(rawItem) {
     participantsJoined: asNumber(item?.participantsJoined),
     participantsLimit: asNumber(item?.participantsLimit),
     sport: asString(item?.sport),
-    score: hasFinished || hasStatistics ? normalizeEventScore(item?.eventScore) : null,
+    score: hasStatistics ? normalizeEventScore(item?.eventScore) : null,
     winTeam: asNumber(item?.winTeam),
     hasStatistics,
     hasFinished,

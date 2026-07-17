@@ -10,7 +10,7 @@ function extractUserId(linkOrId) {
   return extractUserIdFromLink(linkOrId) ?? String(linkOrId);
 }
 
-function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, onSuccess }) {
+function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, onSuccess, onCancel }) {
   const { t } = useTranslation();
   const finishEventMutation = useFinishEventMutation();
   const uploadStatsMutation = useUploadEventStatsMutation();
@@ -477,6 +477,11 @@ function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, on
               ? t("event.statsUpload.submitOnly")
               : t("event.statsUpload.submitFinish")}
           </button>
+          {onCancel ? (
+            <button className="button-secondary" type="button" onClick={onCancel} disabled={isPending}>
+              {t("event.statsUpload.cancelEdit")}
+            </button>
+          ) : null}
         </div>
       </form>
     </section>

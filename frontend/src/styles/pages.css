@@ -75,6 +75,11 @@
   width: min(260px, 100%);
 }
 
+.event-detail-stats-edit-button {
+  width: min(260px, 100%);
+  align-self: flex-end;
+}
+
 .detail-title {
   margin: 0;
   font-size: clamp(1.5rem, 2vw, 2rem);
@@ -128,6 +133,10 @@
   }
 
   .event-detail-join-button {
+    width: 100%;
+  }
+
+  .event-detail-stats-edit-button {
     width: 100%;
   }
 }
