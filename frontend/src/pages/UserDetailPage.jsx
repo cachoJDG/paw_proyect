@@ -155,6 +155,9 @@ function UserDetailPage() {
         payload: { senderId: userId, recipientEmail: createForm.recipientEmail.trim() },
       });
       setCreateForm({ recipientEmail: "", error: null, success: true });
+      setTimeout(() => {
+        setCreateForm((cur) => ({ ...cur, success: false }));
+      }, 5000);
     } catch (requestError) {
       if (requestError?.key === "errors.auth.sessionExpired") {
         handleUnauthorized();
