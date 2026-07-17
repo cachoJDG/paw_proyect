@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.models.event;
 
-
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.session.Session;
 
@@ -22,14 +21,14 @@ public class Events {
     @Column(name = "ev_id")
     private long evId;
 
-    @ManyToOne(fetch = FetchType.LAZY , optional = false)
-    @JoinColumn(name="s_id", nullable=true)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "s_id", nullable = true)
     private Session session;
 
-    @OneToMany(orphanRemoval = true,mappedBy = "event", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
+    @OneToMany(orphanRemoval = true, mappedBy = "event", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 
     private Set<FootballEventStat> footballEventStats;
-    @OneToMany(orphanRemoval = true,mappedBy = "event", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
+    @OneToMany(orphanRemoval = true, mappedBy = "event", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private Set<TennisEventStat> tennisEventStats;
 
     @Column(name = "scheduled_at", nullable = false)
@@ -38,19 +37,16 @@ public class Events {
     @Transient
     public String getScheduledDateFormatted() {
         return scheduledAt.format(
-                DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", new Locale("es","AR"))
-        );
+                DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", new Locale("es", "AR")));
     }
 
     @Transient
     public String getScheduledTimeFormatted() {
         return scheduledAt.format(
-                DateTimeFormatter.ofPattern("HH:mm")
-        );
+                DateTimeFormatter.ofPattern("HH:mm"));
     }
 
-
-    @Column(name="location", length=100)
+    @Column(name = "location", length = 100)
     private String location;
 
     @Column(name = "max_participants")
@@ -60,7 +56,7 @@ public class Events {
     private int winTeam;
 
     @Column(name = "finished", nullable = false)
-    private  boolean finished;
+    private boolean finished;
 
     @Column(name = "already_uploaded", nullable = false)
     private boolean alreadyUploaded;
@@ -97,6 +93,7 @@ public class Events {
     public long getEvId() {
         return evId;
     }
+
     public LocalDateTime getScheduledAt() {
         return scheduledAt;
     }
@@ -112,7 +109,6 @@ public class Events {
     public int getWinTeam() {
         return winTeam;
     }
-
 
     public boolean isFinished() {
         return finished;
@@ -138,8 +134,6 @@ public class Events {
         this.maxParticipants = maxParticipants;
     }
 
-
-
     public void setWinTeam(int winTeam) {
         this.winTeam = winTeam;
     }
@@ -164,11 +158,12 @@ public class Events {
         this.session = session;
     }
 
-    public Events(){
+    public Events() {
 
     }
 
-    public Events(Session sId, LocalDateTime scheduledAt, String location, int maxParticipants, int winTeam, boolean finished, boolean alreadyUploaded, boolean invalid) {
+    public Events(Session sId, LocalDateTime scheduledAt, String location, int maxParticipants, int winTeam,
+            boolean finished, boolean alreadyUploaded, boolean invalid) {
         this.session = sId;
         this.scheduledAt = scheduledAt;
         this.location = location;
@@ -179,8 +174,6 @@ public class Events {
         this.invalid = invalid;
         this.alreadyUploaded = alreadyUploaded;
     }
-
-
 
     @Override
     public String toString() {
@@ -198,7 +191,8 @@ public class Events {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Events events)) return false;
+        if (!(o instanceof Events events))
+            return false;
         return getEvId() == events.getEvId();
     }
 
