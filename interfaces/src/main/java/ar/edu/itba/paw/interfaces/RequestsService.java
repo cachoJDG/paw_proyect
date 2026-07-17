@@ -18,15 +18,15 @@ public interface RequestsService {
 
     Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status, UUID loggedUser);
 
-    Friendship sendFriendRequest(UUID sender, String receiver);
+    Friendship sendFriendRequest(UUID userId, String receiver, UUID sender);
 
     Optional<Participation> findParticipation(long sessionId, UUID userId);
 
     PaginatedResult<Friendship> getFriendships(FriendshipStatus status,Long id, UUID sentBy, UUID sentTo, String sentByMail, String sentToMail, int page, int pageSize);
 
-    boolean cancelFriendship(UUID userOrFriendId, long friendshipId);
+    void cancelFriendship(UUID userOrFriendId, long friendshipId);
 
-    boolean acceptFriendRequest(UUID userId, long requestId);
+    void acceptFriendRequest(UUID userId, long requestId);
 
     Participation joinSession(long sessionId, UUID userID);
 
