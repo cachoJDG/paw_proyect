@@ -204,17 +204,7 @@ function SessionDetailPage() {
     return `${year}-${month}-${day}`;
   };
 
-  const getYesterdayDateString = () => {
-    const d = new Date();
-    d.setDate(d.getDate() - 1);
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  };
-
   const todayStr = getLocalDateString();
-  const yesterdayStr = getYesterdayDateString();
 
   const eventsState = useEventsQuery({
     page: eventsPage,
@@ -223,7 +213,8 @@ function SessionDetailPage() {
       joinedBy: "",
       pageSize: DEFAULT_EVENT_PAGE_SIZE,
       startDate: eventsSubTab === "upcoming" ? todayStr : "",
-      endDate: eventsSubTab === "past" ? yesterdayStr : "",
+      endDate: "",
+      finished: eventsSubTab === "upcoming" ? false : true,
     },
     onUnauthorized: handleUnauthorized,
   });

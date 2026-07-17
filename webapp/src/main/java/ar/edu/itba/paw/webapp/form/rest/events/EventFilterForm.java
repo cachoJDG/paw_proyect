@@ -28,6 +28,9 @@ public class EventFilterForm {
     @ValidDate
     private String endDate;
 
+    @QueryParam("finished")
+    private Boolean finished;
+
     @QueryParam("page")
     @DefaultValue("1")
     @Min(value = 1, message = "{filterForm.page.invalid}")
@@ -82,6 +85,14 @@ public class EventFilterForm {
 
     public void setEndDate(String endDate) {
         this.endDate = endDate;
+    }
+
+    public Boolean getFinished() {
+        return finished;
+    }
+
+    public void setFinished(Boolean finished) {
+        this.finished = finished;
     }
 
     public Integer getPage() {

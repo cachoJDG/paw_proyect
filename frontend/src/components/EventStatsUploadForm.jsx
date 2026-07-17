@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { extractUserIdFromLink } from "../data/helpers/users";
-import { useUpdateEventMutation } from "../hooks/useUpdateEventMutation";
+import { useFinishEventMutation } from "../hooks/useFinishEventMutation";
 import { useUploadEventStatsMutation } from "../hooks/useUploadEventStatsMutation";
 
 function extractUserId(linkOrId) {
@@ -12,7 +12,7 @@ function extractUserId(linkOrId) {
 
 function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, onSuccess }) {
   const { t } = useTranslation();
-  const updateEventMutation = useUpdateEventMutation();
+  const finishEventMutation = useFinishEventMutation();
   const uploadStatsMutation = useUploadEventStatsMutation();
 
   const [winTeam, setWinTeam] = useState("0");
@@ -87,10 +87,7 @@ function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, on
     try {
       // Step 1: Finish event if not finished yet
       if (!hasFinished) {
-        await updateEventMutation.mutateAsync({
-          eventId: Number(eventId),
-          payload: { hasFinished: true },
-        });
+        await finishEventMutation.mutateAsync(Number(eventId));
       }
 
       // Step 2: Prepare payload for stats
@@ -140,11 +137,11 @@ function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, on
       setSuccessMessage(true);
       onSuccess?.();
     } catch (err) {
-      setErrorMessage(err?.message ?? t("errors.events.network"));
+      setErrorMessage(err?.message ?? (err?.key ? t(err.key, err.values) : t("errors.events.network")));
     }
   }
 
-  const isPending = updateEventMutation.isPending || uploadStatsMutation.isPending;
+  const isPending = finishEventMutation.isPending || uploadStatsMutation.isPending;
 
   return (
     <section className="panel panel--padded detail-section-card">

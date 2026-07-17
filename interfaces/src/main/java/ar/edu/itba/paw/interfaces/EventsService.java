@@ -11,7 +11,7 @@ import java.util.UUID;
 
 public interface EventsService {
 
-    PaginatedResult<EventsWithScore> getFilteredEventsWithPage(Long eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize);
+    PaginatedResult<EventsWithScore> getFilteredEventsWithPage(Long eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, Boolean finished, int page, int pageSize);
 
     EventScore getEventScore(long eventId, long sessionId);
 
@@ -59,4 +59,3 @@ public interface EventsService {
 
     boolean finishEvent(long sessionId, long eventId);
 }
-

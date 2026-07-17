@@ -54,8 +54,8 @@ public class EventsServiceImpl implements EventsService {
 
     @Override
     @Transactional
-    public PaginatedResult<EventsWithScore> getFilteredEventsWithPage(Long eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize) {
-        PaginatedResult<Events> evs= eventsDao.getFilteredEventsWithPage(eventId, sessionId, joinedBy, startDate, endDate, page, pageSize);
+    public PaginatedResult<EventsWithScore> getFilteredEventsWithPage(Long eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, Boolean finished, int page, int pageSize) {
+        PaginatedResult<Events> evs= eventsDao.getFilteredEventsWithPage(eventId, sessionId, joinedBy, startDate, endDate, finished, page, pageSize);
         List<EventsWithScore> eventsWithScores = new ArrayList<>();
         for(Events e : evs.results()) {
 

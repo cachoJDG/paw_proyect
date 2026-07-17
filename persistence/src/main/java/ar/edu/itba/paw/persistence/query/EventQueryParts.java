@@ -26,7 +26,7 @@ public class EventQueryParts implements QueryParts {
         return parameters;
     }
 
-    public EventQueryParts(Long eventId, Long sessionId, UUID joinedBy, String startDate, String endDate){
+    public EventQueryParts(Long eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, Boolean finished){
         StringBuilder joins = new StringBuilder();
         StringBuilder where = new StringBuilder(" WHERE 1=1 ");
         List<Object> params = new ArrayList<>();
@@ -54,6 +54,10 @@ public class EventQueryParts implements QueryParts {
         if (endDate != null) {
             where.append(" AND es.scheduled_at <= ? ");
             params.add(LocalDate.parse(endDate).atTime(LocalTime.MAX));
+        }
+        if (finished != null) {
+            where.append(" AND es.finished = ? ");
+            params.add(finished);
         }
         this.joins = joins.toString();
         this.where = where.toString();

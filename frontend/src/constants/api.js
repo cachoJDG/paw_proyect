@@ -25,6 +25,7 @@ export const API_ROUTES = {
   sessionStats: (sessionId) => `/api/sessions/${sessionId}/stats`,
   events: "/api/events",
   eventDetail: (eventId) => `/api/events/${eventId}`,
+  eventCompletion: (eventId) => `/api/events/${eventId}/completion`,
   eventStats: (eventId) => `/api/events/${eventId}/stats`,
   eventParticipants: (eventId) => `/api/events/${eventId}/participants`,
   eventTeams: (eventId) => `/api/events/${eventId}/teams`,

@@ -18,6 +18,7 @@ export async function fetchEventsPage({ page = 1, filters = {}, signal }) {
       joinedBy: filters.joinedBy || undefined,
       startDate: filters.startDate || undefined,
       endDate: filters.endDate || undefined,
+      finished: typeof filters.finished === "boolean" ? filters.finished : undefined,
     },
     headers: {
       [API_HEADERS.accept]: API_ACCEPT.eventList,
@@ -172,6 +173,23 @@ export async function cancelEvent({ eventId }) {
   return {
     status: response.status,
     message: extractApiErrorMessage(response.data),
+  };
+}
+
+export async function finishEvent({ eventId }) {
+  const response = await sendAuthenticatedRequest({
+    method: "put",
+    url: API_ROUTES.eventCompletion(eventId),
+    headers: {
+      [API_HEADERS.accept]: "application/vnd.sportrack.eventdetails.v1+json",
+    },
+    validateStatus: () => true,
+  });
+
+  return {
+    status: response.status,
+    message: extractApiErrorMessage(response.data),
+    item: response.data && typeof response.data === "object" ? normalizeEventListItem(response.data) : null,
   };
 }
 

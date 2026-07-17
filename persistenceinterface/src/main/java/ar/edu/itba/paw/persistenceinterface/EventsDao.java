@@ -55,5 +55,5 @@ public interface EventsDao {
 
     Optional<TennisScore> getTennisEventResult(long eventId);
 
-    PaginatedResult<Events> getFilteredEventsWithPage(Long eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize);
+    PaginatedResult<Events> getFilteredEventsWithPage(Long eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, Boolean finished, int page, int pageSize);
 }

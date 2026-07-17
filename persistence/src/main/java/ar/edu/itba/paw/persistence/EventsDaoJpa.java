@@ -309,13 +309,13 @@ public class EventsDaoJpa implements EventsDao {
 
 
     @Override
-    public PaginatedResult<Events> getFilteredEventsWithPage(Long eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, int page, int pageSize) {
+    public PaginatedResult<Events> getFilteredEventsWithPage(Long eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, Boolean finished, int page, int pageSize) {
 
 
         int currentPage = Math.max(page, 1);
         int offset      = (currentPage - 1) * pageSize;
 
-        QueryParts queryParts = new EventQueryParts(eventId, sessionId, joinedBy, startDate, endDate);
+        QueryParts queryParts = new EventQueryParts(eventId, sessionId, joinedBy, startDate, endDate, finished);
 
         String countSql = "select count(distinct es.ev_id) from event_sport es " +
                 queryParts.getJoins() + queryParts.getWhere();

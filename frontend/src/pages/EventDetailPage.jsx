@@ -19,8 +19,9 @@ import { extractUserIdFromLink } from "../data/helpers/users";
 import { saveJoinState } from "../data/sessionJoinState";
 import { useUpdateEventMutation } from "../hooks/useUpdateEventMutation";
 import { useCancelEventMutation } from "../hooks/useCancelEventMutation";
+import { useFinishEventMutation } from "../hooks/useFinishEventMutation";
 
-function EventActionsMenu({ onEdit, onCancel }) {
+function EventActionsMenu({ onEdit, onFinish, onCancel, canFinish }) {
   const [isOpen, setIsOpen] = useState(false);
   const { t } = useTranslation();
 
@@ -96,6 +97,30 @@ function EventActionsMenu({ onEdit, onCancel }) {
                 ✏️ {t("eventUpdate.action")}
               </button>
             </li>
+            {canFinish ? (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOpen(false);
+                    onFinish();
+                  }}
+                  style={{
+                    width: "100%",
+                    border: "none",
+                    background: "none",
+                    padding: "10px 16px",
+                    borderRadius: 0,
+                    textAlign: "left",
+                    color: "var(--color-text-strong)",
+                    fontSize: "0.95rem",
+                  }}
+                  className="dropdown-item"
+                >
+                  ✅ {t("eventFinish.action")}
+                </button>
+              </li>
+            ) : null}
             <li>
               <button
                 type="button"
@@ -285,16 +310,29 @@ function EventDetailPage() {
   const joinSessionMutation = useJoinSessionMutation();
   const updateMutation = useUpdateEventMutation();
   const cancelMutation = useCancelEventMutation();
+  const finishMutation = useFinishEventMutation();
 
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isCancelConfirmOpen, setIsCancelConfirmOpen] = useState(false);
+  const [isFinishConfirmOpen, setIsFinishConfirmOpen] = useState(false);
   const [editError, setEditError] = useState(null);
+  const [finishError, setFinishError] = useState(null);
+  const [finishConfirmed, setFinishConfirmed] = useState(false);
   const [joinAccessError, setJoinAccessError] = useState(null);
 
+  useEffect(() => {
+    setFinishConfirmed(false);
+  }, [eventId]);
+
+  const effectiveEventSummary = eventSummary
+    ? { ...eventSummary, hasFinished: Boolean(eventSummary.hasFinished || finishConfirmed) }
+    : eventSummary;
+
   const isBeforeMatch = useMemo(() => {
-    if (!eventSummary?.scheduledAt) return true;
-    return new Date() < new Date(eventSummary.scheduledAt);
-  }, [eventSummary]);
+    if (!effectiveEventSummary?.scheduledAt) return true;
+    return new Date() < new Date(effectiveEventSummary.scheduledAt);
+  }, [effectiveEventSummary]);
+  const isOpenForPreMatchActions = isBeforeMatch && !effectiveEventSummary?.hasFinished;
 
   async function handleUpdateEvent(payload) {
     setEditError(null);
@@ -324,9 +362,24 @@ function EventDetailPage() {
     }
   }
 
+  async function handleConfirmFinishEvent() {
+    setFinishError(null);
+    try {
+      await finishMutation.mutateAsync(Number(eventId));
+      setFinishConfirmed(true);
+      setIsFinishConfirmOpen(false);
+    } catch (err) {
+      if (err?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+      setFinishError(err?.key ? err : { key: "errors.eventFinish.network" });
+    }
+  }
+
   const sessionQuery = useSessionDetailQuery({
-    sessionId: eventSummary?.sessionId,
-    enabled: Boolean(eventSummary?.sessionId),
+    sessionId: effectiveEventSummary?.sessionId,
+    enabled: Boolean(effectiveEventSummary?.sessionId),
   });
 
   const canManageTeams = sessionQuery?.item && currentUserId
@@ -337,7 +390,7 @@ function EventDetailPage() {
     eventId,
     onUnauthorized: handleUnauthorized,
   });
-  const sportTheme = getSportTheme(item?.sport ?? eventSummary?.sport);
+  const sportTheme = getSportTheme(item?.sport ?? effectiveEventSummary?.sport);
 
   const isAlreadyJoined = useMemo(() => {
     if (!item) return false;
@@ -349,11 +402,11 @@ function EventDetailPage() {
   }, [item, currentUserId, currentUserEmail]);
 
   const isFull = useMemo(() => {
-    if (!eventSummary) return false;
-    const joined = eventSummary.participantsJoined ?? 0;
-    const limit = eventSummary.participantsLimit;
+    if (!effectiveEventSummary) return false;
+    const joined = effectiveEventSummary.participantsJoined ?? 0;
+    const limit = effectiveEventSummary.participantsLimit;
     return Boolean(limit && joined >= limit);
-  }, [eventSummary]);
+  }, [effectiveEventSummary]);
 
   async function handleJoinEvent() {
     if (!currentUserId) return;
@@ -368,7 +421,7 @@ function EventDetailPage() {
   }
 
   async function handleJoinGroupFromModal() {
-    const targetSessionId = eventSummary?.sessionId;
+    const targetSessionId = effectiveEventSummary?.sessionId;
     if (!targetSessionId) return;
 
     try {
@@ -423,7 +476,12 @@ function EventDetailPage() {
               setEditError(null);
               setIsEditOpen(true);
             }}
+            onFinish={() => {
+              setFinishError(null);
+              setIsFinishConfirmOpen(true);
+            }}
             onCancel={() => setIsCancelConfirmOpen(true)}
+            canFinish={!effectiveEventSummary?.hasFinished}
           />
         ) : null}
       </div>
@@ -439,32 +497,32 @@ function EventDetailPage() {
             <div className="detail-hero__main">
               <div className="inline-meta">
                 <span className="tag tag--accent">
-                  {(item?.sport || eventSummary?.sport)
-                    ? t(`sports.${item?.sport || eventSummary?.sport}`, {
-                      defaultValue: item?.sport || eventSummary?.sport,
+                  {(item?.sport || effectiveEventSummary?.sport)
+                    ? t(`sports.${item?.sport || effectiveEventSummary?.sport}`, {
+                      defaultValue: item?.sport || effectiveEventSummary?.sport,
                     })
                     : t("sports.unknown")}
                 </span>
               </div>
               <h2 className="detail-title">
-                {eventSummary?.time && eventSummary?.date
-                  ? `${eventSummary.time} - ${eventSummary.date}`
-                  : eventSummary?.date || t("event.card.notAvailable")}
+                {effectiveEventSummary?.time && effectiveEventSummary?.date
+                  ? `${effectiveEventSummary.time} - ${effectiveEventSummary.date}`
+                  : effectiveEventSummary?.date || t("event.card.notAvailable")}
               </h2>
               <p className="detail-description">
-                {eventSummary?.location || t("event.card.notAvailable")}
+                {effectiveEventSummary?.location || t("event.card.notAvailable")}
               </p>
             </div>
 
             <div className="detail-actions event-detail-hero-actions">
               <div className="inline-meta event-detail-hero-meta">
                 <span className="tag">
-                  {eventSummary?.participantsJoined ?? 0} / {eventSummary?.participantsLimit ?? "-"}
+                  {effectiveEventSummary?.participantsJoined ?? 0} / {effectiveEventSummary?.participantsLimit ?? "-"}
                 </span>
-                <span className="tag">{eventSummary?.score?.summary || t("event.card.noScore")}</span>
+                <span className="tag">{effectiveEventSummary?.score?.summary || t("event.card.noScore")}</span>
               </div>
 
-              {isBeforeMatch && !isAlreadyJoined ? (
+              {isOpenForPreMatchActions && !isAlreadyJoined ? (
                 isFull ? (
                   <span className="tag">{t("eventJoin.full")}</span>
                 ) : (
@@ -481,7 +539,7 @@ function EventDetailPage() {
             </div>
           </div>
 
-          {isBeforeMatch ? (
+          {isOpenForPreMatchActions ? (
             <TeamAssignmentPanel
               eventId={eventId}
               eventDetailItem={item}
@@ -490,12 +548,12 @@ function EventDetailPage() {
             />
           ) : (
             <>
-              {canManageTeams && !eventSummary?.hasStatistics ? (
+              {canManageTeams && !effectiveEventSummary?.hasStatistics ? (
                 <EventStatsUploadForm
                   eventId={eventId}
                   eventDetailItem={item}
-                  sport={item?.sport ?? eventSummary?.sport}
-                  hasFinished={eventSummary?.hasFinished}
+                  sport={item?.sport ?? effectiveEventSummary?.sport}
+                  hasFinished={effectiveEventSummary?.hasFinished}
                 />
               ) : null}
 
@@ -549,6 +607,49 @@ function EventDetailPage() {
                     type="button"
                     onClick={() => setIsCancelConfirmOpen(false)}
                     disabled={cancelMutation.isPending}
+                  >
+                    {t("sessionDelete.cancel")}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : null}
+
+          {isFinishConfirmOpen ? (
+            <div
+              className="app-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("eventFinish.confirmTitle")}
+            >
+              <div className="app-modal__backdrop" onClick={() => setIsFinishConfirmOpen(false)} aria-hidden="true"></div>
+
+              <div className="app-modal__card app-modal__card--logout-confirm panel panel--padded">
+                <h2 className="section-title">{t("eventFinish.confirmTitle")}</h2>
+                <p className="helper-text">{t("eventFinish.confirmDescription")}</p>
+
+                {finishError ? (
+                  <div className="status-panel status-panel--error" style={{ marginBottom: "1rem" }}>
+                    {finishError.message ?? t(finishError.key, finishError.values)}
+                  </div>
+                ) : null}
+
+                <div className="actions filters-form__actions settings-menu__logout-confirm-actions">
+                  <button
+                    className="button-primary"
+                    type="button"
+                    onClick={handleConfirmFinishEvent}
+                    disabled={finishMutation.isPending}
+                  >
+                    {finishMutation.isPending
+                      ? t("eventFinish.loading")
+                      : t("sessionDelete.accept")}
+                  </button>
+                  <button
+                    className="button-secondary"
+                    type="button"
+                    onClick={() => setIsFinishConfirmOpen(false)}
+                    disabled={finishMutation.isPending}
                   >
                     {t("sessionDelete.cancel")}
                   </button>
