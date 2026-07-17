@@ -671,7 +671,7 @@
   "legacy.profile.stats.comingSoon": "Coming soon",
   "legacy.profile.stats.comingSoonDescription": "Sports statistics will be available here once the feature is ready.",
   "legacy.profile.friends.sendRequest": "Send friend request",
-  "legacy.profile.friends.emailPlaceholder": "Enter friend's email",
+  "legacy.profile.friends.emailPlaceholder": "Enter the email of the user you want to add",
   "legacy.profile.friends.send": "Send",
   "stats.totalMatches": "Total Matches",
   "stats.winRate": "Win Rate",
