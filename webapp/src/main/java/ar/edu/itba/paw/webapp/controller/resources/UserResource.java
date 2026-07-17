@@ -219,10 +219,7 @@ public class UserResource {
     public Response acceptFriendRequest(@PathParam("friendRequestId") long friendRequestId){
         PawAuthUser loggedUser = Utils.getLoggedUser();
 
-        if(!requestsService.acceptFriendRequest(loggedUser.getU_id(),friendRequestId)){
-            //TODO check error
-            return Response.status(Response.Status.FORBIDDEN).build();
-        }
+        requestsService.acceptFriendRequest(loggedUser.getU_id(),friendRequestId);
         return Response.noContent().build();
     }
 

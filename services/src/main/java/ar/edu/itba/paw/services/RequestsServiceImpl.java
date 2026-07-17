@@ -3,12 +3,11 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.interfaces.exceptions.badrequest.BadRequestException;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidFriendFilters;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidSenderId;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidStatusException;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.*;
-import ar.edu.itba.paw.interfaces.exceptions.forbidden.FriendShipNotFromUser;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.FriendShipNotFromUser;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.*;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
@@ -363,7 +362,7 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Transactional
     @Override
-    public boolean cancelFriendship(UUID userOrFriendId, long friendshipId) {
+    public void cancelFriendship(UUID userOrFriendId, long friendshipId) {
             Optional<Friendship> f1Opt = requestsDao.getFriendship(friendshipId);
             if (f1Opt.isEmpty()) {
                 throw new FriendshipNotFoundException(friendshipId);
@@ -390,7 +389,6 @@ public class RequestsServiceImpl implements RequestsService {
                 requestsDao.rejectFriendRequest(f1.getUser().getuId(), f1.getFriend().getuId());
             }
 
-        return false;
     }
 
     private void sendFriendRequestRejectedEmail(UUID userId, UUID friendId) {
@@ -411,7 +409,7 @@ public class RequestsServiceImpl implements RequestsService {
     }
 
     @Override
-    public boolean acceptFriendRequest(UUID friendId, long requestId) {
+    public void acceptFriendRequest(UUID friendId, long requestId) {
         Optional<Friendship> friendOpt = requestsDao.getFriendship(requestId);
         if (friendOpt.isEmpty()) {
             throw new FriendshipNotFoundException(requestId);
@@ -419,11 +417,9 @@ public class RequestsServiceImpl implements RequestsService {
         Friendship f = friendOpt.get();
         if(!f.getFriend().getuId().equals(friendId))
         {
-            //todo check if exception
-            return false;
+            throw new FriendShipNotFromUser();
         }
         requestsDao.acceptFriendRequest(f.getUser().getuId(), friendId);
-        return true;
     }
 
     private void sendFriendRequestAcceptedEmail(UUID userId, UUID friendId) {

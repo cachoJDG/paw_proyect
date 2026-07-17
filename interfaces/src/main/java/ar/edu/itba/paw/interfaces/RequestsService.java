@@ -24,9 +24,9 @@ public interface RequestsService {
 
     PaginatedResult<Friendship> getFriendships(FriendshipStatus status,Long id, UUID sentBy, UUID sentTo, String sentByMail, String sentToMail, int page, int pageSize);
 
-    boolean cancelFriendship(UUID userOrFriendId, long friendshipId);
+    void cancelFriendship(UUID userOrFriendId, long friendshipId);
 
-    boolean acceptFriendRequest(UUID userId, long requestId);
+    void acceptFriendRequest(UUID userId, long requestId);
 
     Participation joinSession(long sessionId, UUID userID);
 
