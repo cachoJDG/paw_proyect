@@ -13,6 +13,7 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import SettingsEditPage from "./pages/SettingsEditPage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
 import SessionDetailPage from "./pages/SessionDetailPage";
+import SessionInvitationPage from "./pages/SessionInvitationPage";
 import SessionsPage from "./pages/SessionsPage";
 import UserDetailPage from "./pages/UserDetailPage";
 import { useAuth } from "./hooks/useAuth";
@@ -74,6 +75,14 @@ export const router = createBrowserRouter(
           element: (
             <ProtectedRoute>
               <SessionDetailPage />
+            </ProtectedRoute>
+          ),
+        },
+        {
+          path: `${APP_ROUTES.sessions}/:sessionId/participants/:userId`,
+          element: (
+            <ProtectedRoute>
+              <SessionInvitationPage />
             </ProtectedRoute>
           ),
         },

@@ -7,6 +7,7 @@ export const APP_ROUTES = {
   resetPasswordForUser: (userId) => `/reset-password/${userId}`,
   sessions: "/sessions",
   sessionDetail: (sessionId) => `/sessions/${sessionId}`,
+  sessionParticipant: (sessionId, userId) => `/sessions/${sessionId}/participants/${userId}`,
   events: "/events",
   eventDetail: (eventId) => `/events/${eventId}`,
   users: "/users",
