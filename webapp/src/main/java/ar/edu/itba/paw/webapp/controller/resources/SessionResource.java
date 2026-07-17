@@ -175,30 +175,20 @@ public class SessionResource {
         return Response.noContent().build();
     }
 
-    @POST
-    @Path("{id:\\d+}/participants")
-    @Produces(MIMETypes.SESSION_PARTICIPANT_TYPE)
-    @Consumes(MIMETypes.SESSION_JOIN_TYPE)
-    public Response joinSession(@PathParam("id") long id) {
-        final PawAuthUser loggedUser = Utils.getLoggedUser();
-        final Participation participation = requestsService.joinSession(id, loggedUser.getU_id());
-        final ParticipantDto dto = ParticipantDto.fromParticipation(participation, uriInfo);
-        //Esto es unirse o enviar petición de unirse nueva
-        return Response.created(SessionUriUtils.getParticipantUri(uriInfo, id, loggedUser.getU_id()))
-                .entity(dto)
-                .build();
-    }
 
+    //Controla invitaciones o solicitudes de unirse según el id enviado en el body del request.
     @POST
     @Path("{id:\\d+}/participants")
     @Consumes(MIMETypes.SESSION_INVITE_TYPE)
     @Produces(MIMETypes.SESSION_PARTICIPANT_TYPE)
     public Response inviteToSession(@PathParam("id") long id,
-                                    @Valid InviteToSessionForm form) {
-        final PawAuthUser loggedUser = Utils.getLoggedUser();
-        final Participation participation = requestsService.inviteToSession(id, form.getEmail());
+                                    @Valid @NotNull(message = "{null.body}") InviteToSessionForm form) {
+
+        final UUID loggedUserId = Utils.getLoggedUser().getU_id();
+
+        final Participation participation = requestsService.inviteToSession(id, form.getEmail(), loggedUserId);
         final ParticipantDto dto = ParticipantDto.fromParticipation(participation, uriInfo);
-        //Esto es invitar a alguien a unirse a la sesión
+
         return Response.created(SessionUriUtils.getParticipantUri(uriInfo, id, participation.getUser().getuId()))
                 .entity(dto)
                 .build();

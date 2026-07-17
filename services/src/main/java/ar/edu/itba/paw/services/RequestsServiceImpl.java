@@ -5,8 +5,10 @@ import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidFriendFilters;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidStatusException;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.NotInSessionException;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.*;
 import ar.edu.itba.paw.interfaces.exceptions.forbidden.FriendShipNotFromUser;
+import ar.edu.itba.paw.interfaces.exceptions.forbidden.NotSessionCreatorException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.*;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
@@ -92,46 +94,65 @@ public class RequestsServiceImpl implements RequestsService {
         return sessionService.joinSession(userID, sessionId);
     }
 
-    //Todo: está bien llamar al userDAO o sería mejor llamar al servicio?
     @Override
     @Transactional
-    public Participation inviteToSession(long sessionId, String email) {
-        Session session = sessionService.findSessionById(sessionId);
+    public Participation inviteToSession(long sessionId, String email, UUID loggedUserId) {
 
+        Session session = sessionService.findSessionById(sessionId);
         Optional<User> maybeUser = userDao.findByEmail(email);
 
         if(maybeUser.isEmpty()) {
+            if(!sessionService.isUserJoinedInSession(loggedUserId, sessionId)) {
+                throw new NotInSessionException("not.in.session");
+            }
+            if (session.isPrivate() && !session.getCreator().getuId().equals(loggedUserId)){
+                throw new NotSessionCreatorException("owner.can.invite.in.private");
+            }
             return inviteNewUser(session, email);
         }
 
         User user = maybeUser.get();
 
+        if (session.isPrivate() && !session.getCreator().getuId().equals(loggedUserId) && !user.getuId().equals(loggedUserId)) {
+            throw new NotSessionCreatorException("owner.can.invite.in.private");
+        }
+
         if(sessionService.isUserJoinedInSession(user.getuId(), sessionId)) {
             throw new UserAlreadyInSessionException();
         }
 
-        Optional<Participation> maybeParticipation = findParticipation(sessionId, user.getuId());
-
-        if (maybeParticipation.isPresent() && !maybeParticipation.get().getStatus().equals(ParticipationStatus.REJECTED)) {
-            throw new InvitationAlreadyExists();
+        if (user.getuId().equals(loggedUserId)) {
+            return joinSession(sessionId, user.getuId());
         }
 
-        if(user.isGuest()) {
-            return addGuestToSession(user, sessionId, session.getGroupName(), sessionService.getSessionCreator(sessionId).getMail());
+        if(sessionService.isUserJoinedInSession(loggedUserId, sessionId)) {
+
+            Optional<Participation> maybeParticipation = findParticipation(sessionId, user.getuId());
+
+            if (maybeParticipation.isPresent() && !maybeParticipation.get().getStatus().equals(ParticipationStatus.REJECTED)) {
+                throw new InvitationAlreadyExists();
+            }
+
+            if (user.isGuest()) {
+                return addGuestToSession(user, sessionId, session.getGroupName(), sessionService.getSessionCreator(sessionId).getMail());
+            }
+
+            Optional<Participation> invitation = requestsDao.sendInvitationToSession(sessionId, user.getuId());
+
+            if (invitation.isPresent()) {
+                Locale locale = Locale.forLanguageTag(invitation.get().getUser().getuLanguage());
+                mailService.sendExistingUserInvitationEmail
+                        (invitation.get().getUser().getMail(), invitation.get().getSession().getCreator().getMail(), invitation.get().getSession().getGroupName(),
+                                invitation.get().getSession().getSport(), invitation.get().getSession().getLocation().getDisplayName(),
+                                invitation.get().getSession().getMaxPlayers(), invitation.get().getSession().getsId(),
+                                invitation.get().getUser().getuId(), locale);
+            }
+            return invitation.get();
+        }
+        else{
+            throw new NotInSessionException("not.in.session");
         }
 
-        Optional<Participation> invitation = requestsDao.sendInvitationToSession(sessionId, user.getuId());
-
-        if(invitation.isPresent()) {
-            Locale locale = Locale.forLanguageTag(invitation.get().getUser().getuLanguage());
-            mailService.sendExistingUserInvitationEmail
-                    (invitation.get().getUser().getMail(), invitation.get().getSession().getCreator().getMail(), invitation.get().getSession().getGroupName(),
-                            invitation.get().getSession().getSport(), invitation.get().getSession().getLocation().getDisplayName(),
-                            invitation.get().getSession().getMaxPlayers(), invitation.get().getSession().getsId(),
-                            invitation.get().getUser().getuId(), locale);
-        }
-
-        return invitation.get();
     }
 
     private Participation inviteNewUser(Session session, String email) {
