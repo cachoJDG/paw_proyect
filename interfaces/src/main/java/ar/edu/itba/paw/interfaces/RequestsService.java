@@ -18,7 +18,7 @@ public interface RequestsService {
 
     Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status, UUID loggedUser);
 
-    Friendship sendFriendRequest(UUID sender, String receiver);
+    Friendship sendFriendRequest(UUID userId, String receiver, UUID sender);
 
     Optional<Participation> findParticipation(long sessionId, UUID userId);
 

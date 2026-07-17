@@ -8,7 +8,7 @@ public class ReceiverNotFoundException extends NotFoundException {
     private final UUID sender;
 
     public ReceiverNotFoundException(String email, UUID sender) {
-        super("exception.user.NotFound");
+        super("exception.friend.receiverNotExists");
         this.email = email;
         this.sender = sender;
     }

@@ -209,11 +209,10 @@ public class UserResource {
         if(!loggedUser.getU_id().equals(form.getSenderId())){
             //TODO bad request sender must be logued user o forbiden no se
         }
-        //TODO ojo que esto esta hecho para que reciba el email del receptor
-        //habria que ver que es mas comodo si el mail o el uuid
 
 
-        Friendship f = requestsService.sendFriendRequest(loggedUser.getU_id(),form.getRecipientEmail());
+
+        Friendship f = requestsService.sendFriendRequest(loggedUser.getU_id(),form.getRecipientEmail(), form.getSenderId());
         FriendshipDto dto = FriendshipDto.fromFriendship(f,uriInfo);
 
 
