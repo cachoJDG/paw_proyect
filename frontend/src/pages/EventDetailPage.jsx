@@ -6,14 +6,17 @@ import { useQueryClient } from "@tanstack/react-query";
 import EventStatsTeamList from "../components/EventStatsTeamList";
 import TeamAssignmentPanel from "../components/TeamAssignmentPanel";
 import { APP_ROUTES } from "../constants/routes";
+import { PARTICIPATION_STATUS } from "../constants/domain";
 import { getSportTheme } from "../constants/sportTheme";
 import { useAuth } from "../hooks/useAuth";
 import { useEventDetailQuery } from "../hooks/useEventDetailQuery";
 import { useSessionDetailQuery } from "../hooks/useSessionDetailQuery";
 import { useJoinEventMutation } from "../hooks/useJoinEventMutation";
+import { useJoinSessionMutation } from "../hooks/useJoinSessionMutation";
 import { useEventSummaryQuery } from "../hooks/useEventSummaryQuery";
 import EventStatsUploadForm from "../components/EventStatsUploadForm";
 import { extractUserIdFromLink } from "../data/helpers/users";
+import { saveJoinState } from "../data/sessionJoinState";
 import { useUpdateEventMutation } from "../hooks/useUpdateEventMutation";
 import { useCancelEventMutation } from "../hooks/useCancelEventMutation";
 
@@ -279,6 +282,7 @@ function EventDetailPage() {
   const eventSummary = summaryQuery.item ?? location.state?.eventSummary ?? findCachedEventSummary(queryClient, eventId);
 
   const joinEventMutation = useJoinEventMutation();
+  const joinSessionMutation = useJoinSessionMutation();
   const updateMutation = useUpdateEventMutation();
   const cancelMutation = useCancelEventMutation();
 
@@ -360,6 +364,35 @@ function EventDetailPage() {
       setJoinAccessError(err?.key === "errors.eventJoin.forbidden"
         ? { key: "eventJoin.mustJoinGroup" }
         : (err?.key ? err : { key: "errors.eventJoin.network" }));
+    }
+  }
+
+  async function handleJoinGroupFromModal() {
+    const targetSessionId = eventSummary?.sessionId;
+    if (!targetSessionId) return;
+
+    try {
+      const participation = await joinSessionMutation.mutateAsync(targetSessionId);
+      if (participation?.joinType) {
+        saveJoinState(targetSessionId, participation.joinType);
+      }
+      setJoinAccessError(null);
+    } catch (joinError) {
+      if (joinError?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+
+      if (joinError?.key === "errors.sessionJoin.conflict") {
+        const nextJoinState = sessionQuery.item?.private
+          ? PARTICIPATION_STATUS.pending
+          : PARTICIPATION_STATUS.accepted;
+        saveJoinState(targetSessionId, nextJoinState);
+        setJoinAccessError(null);
+        return;
+      }
+
+      setJoinAccessError(joinError?.key ? joinError : { key: "errors.sessionJoin.network" });
     }
   }
 
@@ -541,9 +574,18 @@ function EventDetailPage() {
                   <button
                     className="button-primary"
                     type="button"
-                    onClick={() => setJoinAccessError(null)}
+                    onClick={handleJoinGroupFromModal}
+                    disabled={joinSessionMutation.isPending}
                   >
-                    {t("sessionAccessRequest.close")}
+                    {joinSessionMutation.isPending ? t("sessionJoin.loading") : t("sessionJoin.joinAction")}
+                  </button>
+                  <button
+                    className="button-secondary"
+                    type="button"
+                    onClick={() => setJoinAccessError(null)}
+                    disabled={joinSessionMutation.isPending}
+                  >
+                    {t("sessionDelete.cancel")}
                   </button>
                 </div>
               </div>
