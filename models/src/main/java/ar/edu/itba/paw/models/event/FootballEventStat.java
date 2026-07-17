@@ -6,9 +6,7 @@ import ar.edu.itba.paw.models.User;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
-import javax.persistence.Transient;
 import java.util.UUID;
-
 
 @Entity
 @Table(name = "event_futbol_stats")
@@ -26,7 +24,8 @@ public class FootballEventStat extends EventStat {
     @Column(name = "minutes_played")
     private int minutesPlayed;
 
-    public FootballEventStat(long eventId, UUID userId, int goals, int assists, int team, String cardStatus, int minutesPlayed) {
+    public FootballEventStat(long eventId, UUID userId, int goals, int assists, int team, String cardStatus,
+            int minutesPlayed) {
         this(
                 new Events(eventId),
                 new User(userId),
@@ -34,8 +33,7 @@ public class FootballEventStat extends EventStat {
                 assists,
                 team,
                 cardStatus,
-                minutesPlayed
-        );
+                minutesPlayed);
     }
 
     public void setGoals(int goals) {
@@ -57,7 +55,8 @@ public class FootballEventStat extends EventStat {
     public FootballEventStat() {
     }
 
-    public FootballEventStat(Events evId, User uId, int goals, int assists, int team, String cardStatus, int minutesPlayed) {
+    public FootballEventStat(Events evId, User uId, int goals, int assists, int team, String cardStatus,
+            int minutesPlayed) {
 
         super(evId, uId, team);
         this.goals = goals;

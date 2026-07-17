@@ -9,24 +9,17 @@ public class FriendshipNotFoundException extends NotFoundException {
     private final UUID sender;
     private final UUID receiver;
 
-    private final long friendshipId;
-
-
     public FriendshipNotFoundException(UUID sender, UUID receiver) {
         super(DEFAULT_MESSAGE);
         this.sender = sender;
         this.receiver = receiver;
-        this.friendshipId = -1;
     }
 
-    public FriendshipNotFoundException(long friendshipId){
+    public FriendshipNotFoundException(long friendshipId) {
         super(DEFAULT_MESSAGE);
-        this.friendshipId = friendshipId;
         this.sender = null;
         this.receiver = null;
     }
-
-
 
     public UUID getSender() {
         return sender;
