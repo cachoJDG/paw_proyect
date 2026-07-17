@@ -20,7 +20,7 @@
         <p><span th:text="#{member.email.group.details(${groupName},${location})}"></span></p>
         <p th:text="#{member.email.view.sessions}"></p>
         <div class="button-container">
-            <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button">
+            <a th:href="${baseUrl + 'sessions/' + sessionId}" class="action-button">
                 <span th:text="#{member.email.view.sessions.button}"></span>
             </a>
         </div>
