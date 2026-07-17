@@ -187,6 +187,9 @@ function SessionDetailPage() {
     requestErrorKey: "errors.sessionRequests.requestFailed",
     networkErrorKey: "errors.sessionRequests.network",
   });
+  const pendingRequestsCount = isSessionOwner && item?.private && pendingParticipantsState.status === "success"
+    ? pendingParticipantsState.items.length
+    : 0;
   const joinFeedback = status === "success" && item
     ? resolveJoinState({ sessionId, item, participantsState, currentUserEmail })
     : null;
@@ -506,7 +509,12 @@ function SessionDetailPage() {
                     aria-selected={activeTab === tab}
                     onClick={() => setActiveTab(tab)}
                   >
-                    {label}
+                    <span className="session-detail-tab-label">
+                      {label}
+                      {tab === "summary" && pendingRequestsCount > 0 ? (
+                        <span className="session-detail-tab-badge">{pendingRequestsCount}</span>
+                      ) : null}
+                    </span>
                   </button>
                 </li>
               ))}
