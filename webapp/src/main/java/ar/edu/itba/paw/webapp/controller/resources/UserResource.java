@@ -206,20 +206,8 @@ public class UserResource {
     @Produces(MIMETypes.FRIENDS_REQUEST_TYPE)
     public Response sendFriendRequest(@Valid @NotNull FriendRequestForm form){
         final PawAuthUser loggedUser = Utils.getLoggedUser();
-        if(!loggedUser.getU_id().equals(form.getSenderId())){
-            //TODO bad request sender must be logued user o forbiden no se
-        }
-
-
-
         Friendship f = requestsService.sendFriendRequest(loggedUser.getU_id(),form.getRecipientEmail(), form.getSenderId());
         FriendshipDto dto = FriendshipDto.fromFriendship(f,uriInfo);
-
-
-
-
-        //TODO if by business logic, a friendShip request got accepted instead of creating a new request
-        // what should the response be? in that case an existing resource got updated
         return Response.created(UserUriUtils.getFriendRequestsUri(uriInfo,dto.getId()))
                 .entity(dto)
                 .build();
