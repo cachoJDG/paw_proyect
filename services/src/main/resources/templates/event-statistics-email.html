@@ -26,7 +26,7 @@
         <p th:text="#{stats.email.dashboardText}"></p>
 
         <div class="button-container">
-            <a th:href="${baseUrl + '/session/' + sessionId + '/events/'}" class="action-button"
+            <a th:href="${baseUrl + 'sessions/' + sessionId}" class="action-button"
                th:text="#{stats.email.viewDashboard}"></a>
         </div>
 
