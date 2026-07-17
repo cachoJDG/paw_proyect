@@ -182,7 +182,7 @@ function SessionDetailPage() {
   const pendingParticipantsState = useSessionParticipantsQuery({
     sessionId,
     status: PARTICIPATION_STATUS.pending,
-    enabled: isSessionOwner,
+    enabled: Boolean(isSessionOwner && item?.private),
     onUnauthorized: handleUnauthorized,
     requestErrorKey: "errors.sessionRequests.requestFailed",
     networkErrorKey: "errors.sessionRequests.network",
@@ -858,7 +858,7 @@ function SessionDetailPage() {
               </div>
 
 
-              {isSessionOwner ? (
+              {isSessionOwner && item.private ? (
                 <section className="panel panel--padded detail-section-card">
                   <div className="toolbar session-invite-card__header">
                     <div>
