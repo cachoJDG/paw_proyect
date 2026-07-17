@@ -20,7 +20,7 @@ import { useChangePasswordMutation } from "../hooks/useChangePasswordMutation";
 import { buildUserDisplayName } from "../data/helpers/users";
 import { useUsersQuery } from "../hooks/useUsersQuery";
 
-const PROFILE_TABS = ["profile", "stats", "events", "friends"];
+const PROFILE_TABS = ["profile", "stats", "sessions", "friends"];
 
 function UserDetailPage() {
   const { t, i18n } = useTranslation();
@@ -399,7 +399,7 @@ function UserDetailPage() {
           {/* Centered UIKit Tabs */}
           <ul className="legacy-profile-tabs" role="tablist">
             {PROFILE_TABS.filter((tab) => {
-              if (tab === "stats" || tab === "events") return isFriend;
+              if (tab === "stats" || tab === "sessions") return isFriend;
               return true;
             }).map((tab) => (
               <li key={tab} className={activeTab === tab ? "active" : ""}>
@@ -442,8 +442,8 @@ function UserDetailPage() {
             <ProfileStatsTab userId={userId} onUnauthorized={handleUnauthorized} />
           ) : null}
 
-          {/* Events Tab */}
-          {activeTab === "events" && isFriend ? (
+          {/* Sessions Tab */}
+          {activeTab === "sessions" && isFriend ? (
             <ProfileSessionsTabs currentUserId={userId} isCurrentUser={isCurrentUser} onUnauthorized={handleUnauthorized} />
           ) : null}
 
