@@ -179,7 +179,7 @@
   "passwordForgot.back": "Back to login",
   "passwordReset.eyebrow": "Token reset",
   "passwordReset.title": "Reset password",
-  "passwordReset.description": "Set a new password for user {{userId}} and confirm the change.",
+  "passwordReset.description": "Set a new password and confirm the change.",
   "passwordReset.userId.label": "User id",
   "passwordReset.userId.placeholder": "Paste the user UUID",
   "passwordReset.token.label": "Request token",

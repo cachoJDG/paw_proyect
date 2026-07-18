@@ -37,7 +37,7 @@ function ResetPasswordPage() {
         <div className="auth-card__header">
           <p className="auth-card__eyebrow">{t("passwordReset.eyebrow")}</p>
           <h1 className="auth-card__title">{t("passwordReset.title")}</h1>
-          <p className="muted">{t("passwordReset.description", { userId: userId ?? "?" })}</p>
+          <p className="muted">{t("passwordReset.description")}</p>
         </div>
 
         <ResetPasswordForm
