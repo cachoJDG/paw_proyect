@@ -68,7 +68,25 @@ public class UserServiceImpl implements UserService {
 
         Optional<User> u = userDao.findByEmail(username);
         if (u.isPresent()) {
-            throw new UserExistsException(username);
+            if(u.get().isGuest())
+            {
+                String hashed = passwordEncoder.encode(password);
+
+                boolean updated = userDao.registerGuest(u.get().getuId(), hashed);
+                if (!updated) {
+                    throw new IllegalStateException("Not possible to register guest " + u.get().getuId());
+                }
+                userDao.updateUserDetailsWithoutPassword(
+                        u.get().getuId(),
+                        firstName,
+                        lastName,
+                        language,
+                        null);
+                return u.get();
+            }
+            else{
+                throw new UserExistsException(username);
+            }
         }
 
         u = userDao.create(username, passwordEncoder.encode(password), language, firstName, lastName);
