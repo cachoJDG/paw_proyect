@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS user_accounts (
 CREATE TABLE IF NOT EXISTS images (
                         image_id   INTEGER IDENTITY PRIMARY KEY,
                         content    BLOB NOT NULL,
+                        mime_type VARCHAR(255),
                         uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

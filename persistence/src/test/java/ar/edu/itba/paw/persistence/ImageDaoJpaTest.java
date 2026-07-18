@@ -5,6 +5,8 @@ import ar.edu.itba.paw.persistenceinterface.ImageDao;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.time.LocalDateTime;
+
 import static org.junit.Assert.*;
 
 public class ImageDaoJpaTest extends AbstractJpaTest {
@@ -16,7 +18,7 @@ public class ImageDaoJpaTest extends AbstractJpaTest {
         Image image = imageDao.createImage(content, "image/png").orElseThrow();
         flushAndClear();
 
-        Image found = imageDao.getImageById(image.getImageId()).orElseThrow();
+        Image found = em.find(Image.class, image.getImageId());
         assertArrayEquals(content, found.getContent());
         assertEquals("image/png", found.getImageType());
     }
@@ -28,10 +30,21 @@ public class ImageDaoJpaTest extends AbstractJpaTest {
 
     @Test
     public void existsReflectsPersistedImages() {
-        Image image = imageDao.createImage(new byte[] {7}, "image/jpeg").orElseThrow();
+//        Image image = imageDao.createImage(new byte[] {7}, "image/jpeg").orElseThrow();
+        Image img = toImageEntity(new byte[] {7});
+        em.persist(img);
         flushAndClear();
 
-        assertTrue(imageDao.exists(image.getImageId()));
-        assertFalse(imageDao.exists(image.getImageId() + 1000));
+
+        assertTrue(imageDao.exists(img.getImageId()));
+        assertFalse(imageDao.exists(img.getImageId() + 1000));
+    }
+
+    private Image toImageEntity( byte[] image) {
+        Image img = new Image();
+        img.setContent(image);
+        img.setUploadedAt(LocalDateTime.now());
+        img.setImageType("image/jpeg");
+        return img;
     }
 }
