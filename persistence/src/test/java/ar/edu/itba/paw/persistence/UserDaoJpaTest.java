@@ -23,7 +23,7 @@ public class UserDaoJpaTest extends AbstractJpaTest {
         User user = userDao.create("person@example.com", "encoded", "es", "First", "Last").orElseThrow();
         flushAndClear();
 
-        // Assert: Verify directly against the database context
+        // Assert
         User found = em.find(User.class, user.getuId());
         assertNotNull(found);
         assertEquals("person@example.com", found.getMail());

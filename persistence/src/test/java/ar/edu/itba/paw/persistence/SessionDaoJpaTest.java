@@ -30,7 +30,7 @@ public class SessionDaoJpaTest extends AbstractJpaTest {
         Session created = sessionDao.create(creator.getuId(), "description", Location.PALERMO, Sports.FOOTBALL, 6, "group", true).orElseThrow();
         flushAndClear();
 
-        // Assert: Use EntityManager to strictly verify the persistence
+        // Assert
         Session found = em.find(Session.class, created.getsId());
         assertNotNull(found);
         assertEquals(creator.getuId(), found.getCreator().getuId());
@@ -74,7 +74,7 @@ public class SessionDaoJpaTest extends AbstractJpaTest {
         Participation participation = sessionDao.joinSession(member.getuId(), session.getsId());
         flushAndClear();
 
-        // Assert: Verify directly against the database context
+        // Assert
         Participation found = em.find(Participation.class, participation.getId());
         assertNotNull(found);
         assertEquals(ParticipationStatus.ACCEPTED, found.getStatus());
@@ -134,7 +134,7 @@ public class SessionDaoJpaTest extends AbstractJpaTest {
         Session updated = sessionDao.updateSession(session.getsId(), "updated", Location.BELGRANO, 10, "renamed", image.getImageId());
         flushAndClear();
 
-        // Assert: Use EntityManager to strictly verify changes
+        // Assert
         Session found = em.find(Session.class, session.getsId());
         assertEquals("updated", found.getDescription());
         assertEquals(Location.BELGRANO, found.getLocation());

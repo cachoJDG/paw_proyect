@@ -31,7 +31,7 @@ public class EventsDaoJpaTest extends AbstractJpaTest {
         Events created = eventsDao.createEvents(session.getsId(), LocalDateTime.now().plusDays(1), "pitch", 10, 0, 0L).orElseThrow();
         flushAndClear();
 
-        // Assert: Use EntityManager directly instead of DAO to read
+        // Assert
         Events found = em.find(Events.class, created.getEvId());
         assertNotNull(found);
         assertEquals(session.getsId(), found.getSession().getsId());
@@ -130,7 +130,7 @@ public class EventsDaoJpaTest extends AbstractJpaTest {
         eventsDao.editEvent(event.getEvId(), scheduledAt, "new court", 6, true);
         flushAndClear();
 
-        // Assert: Use EntityManager to strictly verify changes
+        // Assert
         Events updated = em.find(Events.class, event.getEvId());
         assertEquals("new court", updated.getLocation());
         assertEquals(6, updated.getMaxParticipants());

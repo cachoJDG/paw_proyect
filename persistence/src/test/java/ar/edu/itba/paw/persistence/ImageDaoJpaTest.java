@@ -30,12 +30,9 @@ public class ImageDaoJpaTest extends AbstractJpaTest {
 
     @Test
     public void existsReflectsPersistedImages() {
-//        Image image = imageDao.createImage(new byte[] {7}, "image/jpeg").orElseThrow();
         Image img = toImageEntity(new byte[] {7});
         em.persist(img);
         flushAndClear();
-
-
         assertTrue(imageDao.exists(img.getImageId()));
         assertFalse(imageDao.exists(img.getImageId() + 1000));
     }

@@ -3,6 +3,7 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.friends.Friendship;
+import ar.edu.itba.paw.models.friends.FriendshipStatus;
 import ar.edu.itba.paw.models.session.Participation;
 import ar.edu.itba.paw.models.session.ParticipationStatus;
 import ar.edu.itba.paw.models.session.Session;
@@ -29,7 +30,7 @@ public class RequestDaoJpaTest extends AbstractJpaTest {
         Participation pending = requestsDao.requestJoin(session, requester);
         flushAndClear();
 
-        // Assert: Verify directly against the database context
+        // Assert
         Participation found = em.find(Participation.class, pending.getId());
         assertNotNull(found);
         assertEquals(ParticipationStatus.PENDING, found.getStatus());
@@ -41,7 +42,6 @@ public class RequestDaoJpaTest extends AbstractJpaTest {
         User creator = persistUser("creator@example.com");
         User requester = persistUser("requester@example.com");
         Session session = persistSession(creator, Sports.FOOTBALL);
-//        Participation pending = requestsDao.requestJoin(session, requester); // Fixture setup
         Participation pendingParticipation = new Participation(session, requester, ParticipationStatus.PENDING);
         em.persist(pendingParticipation);
         flushAndClear();
@@ -84,7 +84,7 @@ public class RequestDaoJpaTest extends AbstractJpaTest {
         requestsDao.sendFriendRequest(sender.getuId(), receiver.getuId());
         flushAndClear();
 
-        // Assert: Use JPQL to check if exactly 1 friendship entity was persisted in the clean DB
+        // Assert
         long count = em.createQuery("SELECT count(f) FROM Friendship f", Long.class).getSingleResult();
         assertEquals(1L, count);
     }
@@ -94,7 +94,8 @@ public class RequestDaoJpaTest extends AbstractJpaTest {
         // Arrange
         User sender = persistUser("sender@example.com");
         User receiver = persistUser("receiver@example.com");
-        requestsDao.sendFriendRequest(sender.getuId(), receiver.getuId()); // Fixture setup
+        Friendship fr = new Friendship(sender, receiver, FriendshipStatus.PENDING);
+        em.persist(fr);
         flushAndClear();
 
         // Act
@@ -109,7 +110,8 @@ public class RequestDaoJpaTest extends AbstractJpaTest {
         // Arrange
         User sender = persistUser("sender@example.com");
         User receiver = persistUser("receiver@example.com");
-        requestsDao.sendFriendRequest(sender.getuId(), receiver.getuId()); // Fixture setup
+        Friendship fr = new Friendship(sender, receiver, FriendshipStatus.PENDING);
+        em.persist(fr);
         flushAndClear();
 
         // Act
@@ -124,14 +126,15 @@ public class RequestDaoJpaTest extends AbstractJpaTest {
         // Arrange
         User sender = persistUser("sender@example.com");
         User receiver = persistUser("receiver@example.com");
-        requestsDao.sendFriendRequest(sender.getuId(), receiver.getuId()); // Fixture setup
+        Friendship fr = new Friendship(sender, receiver, FriendshipStatus.PENDING);
+        em.persist(fr);
         flushAndClear();
 
         // Act
         requestsDao.rejectFriendRequest(sender.getuId(), receiver.getuId());
         flushAndClear();
 
-        // Assert: The database should no longer contain any Friendship entities
+        // Assert
         long count = em.createQuery("SELECT count(f) FROM Friendship f", Long.class).getSingleResult();
         assertEquals(0L, count);
     }
