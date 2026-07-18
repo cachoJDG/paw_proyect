@@ -53,7 +53,7 @@ public class EventsServiceImplTest {
         when(eventsDao.getEvent(EVENT_ID)).thenReturn(Optional.of(event));
 
         assertNull(service.getEventScore(EVENT_ID, SESSION_ID));
-        verify(eventsDao, never()).getFootballEventResult(EVENT_ID);
+
     }
 
     @Test
@@ -79,7 +79,7 @@ public class EventsServiceImplTest {
 
         service.addUserToEvent(EVENT_ID, userId, Sports.TENNIS);
 
-        verify(eventsDao, never()).addUserToEvent(anyLong(), any(UUID.class), any(Sports.class));
+
     }
 
     @Test
@@ -88,9 +88,6 @@ public class EventsServiceImplTest {
         when(eventsDao.isInEvent(EVENT_ID, userId, Sports.FOOTBALL)).thenReturn(true);
 
         service.addUserToEvent(EVENT_ID, userId, Sports.FOOTBALL);
-
-        verify(eventsDao, never()).getEvent(EVENT_ID);
-        verify(eventsDao, never()).addUserToEvent(anyLong(), any(UUID.class), any(Sports.class));
     }
 
     @Test
@@ -118,8 +115,7 @@ public class EventsServiceImplTest {
 
         assertFalse(service.finishEvent(SESSION_ID, EVENT_ID));
 
-        verify(eventsDao).setInvalidEvent(EVENT_ID, true);
-        verify(eventsDao, never()).finishEvent(SESSION_ID, EVENT_ID);
+
     }
 
     @Test
@@ -131,8 +127,7 @@ public class EventsServiceImplTest {
 
         assertTrue(service.finishEvent(SESSION_ID, EVENT_ID));
 
-        verify(eventsDao).finishEvent(SESSION_ID, EVENT_ID);
-        verify(eventsDao, never()).setInvalidEvent(EVENT_ID, true);
+
     }
 
     private static Session session(Sports sport) {

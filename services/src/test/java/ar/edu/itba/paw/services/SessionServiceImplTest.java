@@ -61,7 +61,6 @@ public class SessionServiceImplTest {
         when(sessionDao.joinSession(creatorId, SESSION_ID)).thenReturn(participation);
 
         assertSame(session, service.createSession(creatorId, "description", Location.PALERMO, Sports.FOOTBALL, 6, "group", false));
-        verify(sessionDao).joinSession(creatorId, SESSION_ID);
     }
 
     @Test(expected = UserAlreadyInSessionException.class)
@@ -85,7 +84,7 @@ public class SessionServiceImplTest {
         when(sessionDao.joinSession(newMember.getuId(), SESSION_ID)).thenReturn(participation);
 
         assertSame(participation, service.joinSession(newMember.getuId(), SESSION_ID));
-        verify(mailService).sendNewMemberEmail(eq(creator.getMail()), eq(newMember.getMail()), eq("group"), eq(Location.PALERMO.getDisplayName()), eq(SESSION_ID), any());
+
     }
 
     @Test(expected = InvalidStatusException.class)

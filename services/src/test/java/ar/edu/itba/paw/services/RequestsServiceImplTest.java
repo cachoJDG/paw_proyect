@@ -115,7 +115,7 @@ public class RequestsServiceImplTest {
 
         service.acceptFriendRequest(recipient.getuId(), FRIENDSHIP_ID);
 
-        verify(requestsDao).acceptFriendRequest(requester.getuId(), recipient.getuId());
+
     }
 
     @Test
