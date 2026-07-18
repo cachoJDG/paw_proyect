@@ -13,51 +13,126 @@ import org.springframework.beans.factory.annotation.Autowired;
 import static org.junit.Assert.*;
 
 public class RequestDaoJpaTest extends AbstractJpaTest {
-    @Autowired private RequestsDao requestsDao;
+
+    @Autowired
+    private RequestsDao requestsDao;
 
     @Test
-    public void requestJoinCreatesAndUpdatesParticipationStatus() {
+    public void testRequestJoin() {
+        // Arrange
         User creator = persistUser("creator@example.com");
         User requester = persistUser("requester@example.com");
         Session session = persistSession(creator, Sports.FOOTBALL);
         flushAndClear();
 
+        // Act
         Participation pending = requestsDao.requestJoin(session, requester);
         flushAndClear();
-        assertEquals(ParticipationStatus.PENDING, requestsDao.findParticipation(session.getsId(), requester.getuId()).orElseThrow().getStatus());
 
-        Participation accepted = requestsDao.handleParticipation(session.getsId(), requester.getuId(), ParticipationStatus.ACCEPTED).orElseThrow();
-        assertEquals(pending.getId(), accepted.getId());
-        assertEquals(ParticipationStatus.ACCEPTED, accepted.getStatus());
+        // Assert: Verify directly against the database context
+        Participation found = em.find(Participation.class, pending.getId());
+        assertNotNull(found);
+        assertEquals(ParticipationStatus.PENDING, found.getStatus());
     }
 
     @Test
-    public void sendInvitationCreatesAnInvitedParticipation() {
+    public void testHandleParticipation() {
+        // Arrange
+        User creator = persistUser("creator@example.com");
+        User requester = persistUser("requester@example.com");
+        Session session = persistSession(creator, Sports.FOOTBALL);
+//        Participation pending = requestsDao.requestJoin(session, requester); // Fixture setup
+        Participation pendingParticipation = new Participation(session, requester, ParticipationStatus.PENDING);
+        em.persist(pendingParticipation);
+        flushAndClear();
+
+        // Act
+        requestsDao.handleParticipation(session.getsId(), requester.getuId(), ParticipationStatus.ACCEPTED);
+        flushAndClear();
+
+        // Assert
+        Participation found = em.find(Participation.class, pendingParticipation.getId());
+        assertEquals(ParticipationStatus.ACCEPTED, found.getStatus());
+    }
+
+    @Test
+    public void testSendInvitationToSession() {
+        // Arrange
         User creator = persistUser("creator@example.com");
         User invited = persistUser("invited@example.com");
         Session session = persistSession(creator, Sports.TENNIS);
         flushAndClear();
 
+        // Act
         Participation invitation = requestsDao.sendInvitationToSession(session.getsId(), invited.getuId()).orElseThrow();
         flushAndClear();
 
-        assertEquals(ParticipationStatus.INVITED, invitation.getStatus());
-        assertEquals(ParticipationStatus.INVITED, requestsDao.findParticipation(session.getsId(), invited.getuId()).orElseThrow().getStatus());
+        // Assert
+        Participation found = em.find(Participation.class, invitation.getId());
+        assertNotNull(found);
+        assertEquals(ParticipationStatus.INVITED, found.getStatus());
     }
 
     @Test
-    public void friendRequestsCanBeCreatedDetectedAndRejected() {
+    public void testSendFriendRequest() {
+        // Arrange
         User sender = persistUser("sender@example.com");
         User receiver = persistUser("receiver@example.com");
         flushAndClear();
 
-        Friendship request = requestsDao.sendFriendRequest(sender.getuId(), receiver.getuId());
+        // Act
+        requestsDao.sendFriendRequest(sender.getuId(), receiver.getuId());
         flushAndClear();
-        assertTrue(requestsDao.existsFriendRequest(sender.getuId(), receiver.getuId()));
-        assertTrue(requestsDao.existsFriendRequestOrFriendship(sender.getuId(), receiver.getuId()));
 
+        // Assert: Use JPQL to check if exactly 1 friendship entity was persisted in the clean DB
+        long count = em.createQuery("SELECT count(f) FROM Friendship f", Long.class).getSingleResult();
+        assertEquals(1L, count);
+    }
+
+    @Test
+    public void testExistsFriendRequest() {
+        // Arrange
+        User sender = persistUser("sender@example.com");
+        User receiver = persistUser("receiver@example.com");
+        requestsDao.sendFriendRequest(sender.getuId(), receiver.getuId()); // Fixture setup
+        flushAndClear();
+
+        // Act
+        boolean exists = requestsDao.existsFriendRequest(sender.getuId(), receiver.getuId());
+
+        // Assert
+        assertTrue(exists);
+    }
+
+    @Test
+    public void testExistsFriendRequestOrFriendship() {
+        // Arrange
+        User sender = persistUser("sender@example.com");
+        User receiver = persistUser("receiver@example.com");
+        requestsDao.sendFriendRequest(sender.getuId(), receiver.getuId()); // Fixture setup
+        flushAndClear();
+
+        // Act
+        boolean exists = requestsDao.existsFriendRequestOrFriendship(sender.getuId(), receiver.getuId());
+
+        // Assert
+        assertTrue(exists);
+    }
+
+    @Test
+    public void testRejectFriendRequest() {
+        // Arrange
+        User sender = persistUser("sender@example.com");
+        User receiver = persistUser("receiver@example.com");
+        requestsDao.sendFriendRequest(sender.getuId(), receiver.getuId()); // Fixture setup
+        flushAndClear();
+
+        // Act
         requestsDao.rejectFriendRequest(sender.getuId(), receiver.getuId());
         flushAndClear();
-        assertFalse(requestsDao.existsFriendRequest(sender.getuId(), receiver.getuId()));
+
+        // Assert: The database should no longer contain any Friendship entities
+        long count = em.createQuery("SELECT count(f) FROM Friendship f", Long.class).getSingleResult();
+        assertEquals(0L, count);
     }
 }
