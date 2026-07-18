@@ -6,6 +6,8 @@ import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.BadRequestException;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidEmailException;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidRequestId;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.RequestIdNotFormUser;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.UserAlreadyVerifiedException;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.UserExistsException;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.UserIsNotGuestException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.UserNotFoundException;
@@ -66,7 +68,25 @@ public class UserServiceImpl implements UserService {
 
         Optional<User> u = userDao.findByEmail(username);
         if (u.isPresent()) {
-            throw new UserExistsException(username);
+            if(u.get().isGuest())
+            {
+                String hashed = passwordEncoder.encode(password);
+
+                boolean updated = userDao.registerGuest(u.get().getuId(), hashed);
+                if (!updated) {
+                    throw new IllegalStateException("Not possible to register guest " + u.get().getuId());
+                }
+                userDao.updateUserDetailsWithoutPassword(
+                        u.get().getuId(),
+                        firstName,
+                        lastName,
+                        language,
+                        null);
+                return u.get();
+            }
+            else{
+                throw new UserExistsException(username);
+            }
         }
 
         u = userDao.create(username, passwordEncoder.encode(password), language, firstName, lastName);
@@ -107,30 +127,29 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    //TODO chequear excepcion en casos de error
+
     @Override
     @Transactional
     public User verifyUser(final UUID requestId, UUID userId) {
         LOGGER.info("Verifying user with request: {}", requestId);
 
         VerifyRequestModel request = userDao.getVerificationRequest(requestId)
-                .orElseThrow(() -> new InvalidRequestId("Invalid Request Id"));
+                .orElseThrow(InvalidRequestId::new);
 
         if(!request.getUser().getuId().equals(userId))
         {
-            throw new BadRequestException("request user id does not match provided user id");
+            throw new RequestIdNotFormUser();
         }
         User u = userDao.findById(request.getUser().getuId())
                 .orElseThrow(() -> new UserNotFoundException(request.getUser().getuId().toString()));
         if(u.isVerified())
         {
-            //que excepcion usamos
-            throw new BadRequestException("User is already verified");
+            throw new UserAlreadyVerifiedException();
         }
 
         if (request.isExpired()) {
             userDao.deleteVerificationRequest(requestId);
-            throw new InvalidRequestId("Invalid Request Id");
+            throw new InvalidRequestId();
         }
         userDao.verifyUser(requestId);
         userDao.deleteVerificationRequest(requestId);
@@ -207,7 +226,7 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true)
     public User findUserByRequestId(UUID requestId) {
         if (userDao.getVerificationRequest(requestId).isEmpty()) {
-            throw new InvalidRequestId("Invalid Request Id");
+            throw new InvalidRequestId();
         }
         return userDao.getVerificationRequest(requestId)
                 .map((verifyRequestModel -> verifyRequestModel.getUser().getuId()))
@@ -257,7 +276,7 @@ public class UserServiceImpl implements UserService {
 
         boolean updated = userDao.registerGuest(userId, hashed);
         if (!updated) {
-            throw new IllegalStateException("Not possible to regist " + userId);
+            throw new IllegalStateException("Not possible to register guest " + userId);
         }
         sessionService.joinSession(userId, sessionId);
         LOGGER.info("Guest with ID {} registered successfully and joined to session {}", userId, sessionId);

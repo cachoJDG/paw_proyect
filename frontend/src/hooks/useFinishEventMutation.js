@@ -8,7 +8,7 @@ import {
   isNotFoundStatus,
   isUnauthorizedStatus,
 } from "../data/apiErrors";
-import { finishEvent } from "../data/eventsApi";
+import { updateEvent } from "../data/eventsApi";
 
 export function useFinishEventMutation() {
   const queryClient = useQueryClient();
@@ -18,13 +18,13 @@ export function useFinishEventMutation() {
       let response;
 
       try {
-        response = await finishEvent({ eventId });
+        response = await updateEvent({ eventId, payload: { hasFinished: true } });
       } catch {
         throw buildNetworkError("errors.eventFinish.network");
       }
 
       if (response.status === 200 || response.status === 204) {
-        return response.item ?? true;
+        return true;
       }
 
       if (isUnauthorizedStatus(response.status)) {

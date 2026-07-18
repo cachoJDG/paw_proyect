@@ -141,17 +141,19 @@ public class UserResource {
         return Response.created(UserUriUtils.getUserUri(uriInfo, user.getuId())).build();
     }
 
-    @PATCH
-    @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}")
-    @Consumes(MIMETypes.USER_GUEST_REGISTER_TYPE)
-    @Produces(MIMETypes.USER_TYPE)
-    public Response registerGuest(@PathParam("id") UUID id,
-                                  @Valid @NotNull(message = "{null.body}") RegisterGuestForm form) {
-        userService.registerGuest(id, form.getPassword(), form.getSessionId());
-        return Response.noContent().build();
-    }
+    //TODO borrar
+//
+//    @PATCH
+//    @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}")
+//    @Consumes(MIMETypes.USER_GUEST_REGISTER_TYPE)
+//    @Produces(MIMETypes.USER_TYPE)
+//    public Response registerGuest(@PathParam("id") UUID id,
+//                                  @Valid @NotNull(message = "{null.body}") RegisterGuestForm form) {
+//        userService.registerGuest(id, form.getPassword(), form.getSessionId());
+//        return Response.noContent().build();
+//    }
 
-    //TODO JUAMBA chequear este flujo con los del front como lo quieren manejar
+
     @POST
     @Consumes(MIMETypes.USER_FORGOT_PASSWORD_TYPE)
     public Response forgotPassword(@Valid ForgotPasswordForm form) {

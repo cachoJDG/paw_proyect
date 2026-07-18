@@ -1,6 +1,7 @@
 // Form to reset a password using a backend token.
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import PasswordInput from "./PasswordInput";
 
 function ResetPasswordForm({ initialUserId = "", initialToken = "", onSubmit, isSubmitting, submitError, successMessage }) {
   const { t } = useTranslation();
@@ -66,8 +67,7 @@ function ResetPasswordForm({ initialUserId = "", initialToken = "", onSubmit, is
 
         <label className="field">
           <span className="field__label">{t("passwordReset.password.label")}</span>
-          <input
-            type="password"
+          <PasswordInput
             autoComplete="new-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
@@ -77,8 +77,7 @@ function ResetPasswordForm({ initialUserId = "", initialToken = "", onSubmit, is
 
         <label className="field">
           <span className="field__label">{t("passwordReset.confirmation.label")}</span>
-          <input
-            type="password"
+          <PasswordInput
             autoComplete="new-password"
             value={confirmation}
             onChange={(event) => setConfirmation(event.target.value)}

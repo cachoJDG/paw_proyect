@@ -1,6 +1,7 @@
 package ar.edu.itba.paw.persistence.query;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -56,8 +57,15 @@ public class EventQueryParts implements QueryParts {
             params.add(LocalDate.parse(endDate).atTime(LocalTime.MAX));
         }
         if (finished != null) {
-            where.append(" AND es.finished = ? ");
-            params.add(finished);
+            if (finished) {
+                where.append(" AND (es.finished = ? OR es.scheduled_at <= ?) ");
+                params.add(true);
+                params.add(LocalDateTime.now());
+            } else {
+                where.append(" AND es.finished = ? AND es.scheduled_at > ? ");
+                params.add(false);
+                params.add(LocalDateTime.now());
+            }
         }
         this.joins = joins.toString();
         this.where = where.toString();

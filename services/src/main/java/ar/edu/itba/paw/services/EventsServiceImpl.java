@@ -7,6 +7,7 @@ import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.exceptions.forbidden.AddOthersToEventException;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.EventAlreadyFinished;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.IncorrectSportType;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.ConflictException;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.EventNotFinishedException;
 import ar.edu.itba.paw.interfaces.exceptions.forbidden.NotSessionCreatorException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.EventNotFoundException;
@@ -161,8 +162,7 @@ public class EventsServiceImpl implements EventsService {
         LOGGER.info("User {} added correctly to event {}", uId, eventId);
     }
 
-    //TODO should i throw an exception for a bad request check?
-    //should the resource use a try catch in that case?
+
     @Override
     @Transactional
     public void addUserListToEvent(long eventId, List<UUID> uIds, UUID currentUserId) {
@@ -171,7 +171,7 @@ public class EventsServiceImpl implements EventsService {
         User creator = session.getCreator();
         if(uIds.size() > 1 && !creator.getuId().equals(currentUserId))
         {
-            throw new AddOthersToEventException("Only the session creator can add multiple users to an event");
+            throw new AddOthersToEventException();
         }
         for (UUID u : uIds) {
             addUserToEvent(eventId, u, sport);
@@ -200,7 +200,7 @@ public class EventsServiceImpl implements EventsService {
         Optional<Events> e = eventsDao.getEvent(eventId);
         if(e.isEmpty()){
             LOGGER.error("Event not found when saving football stats");
-            throw new EventNotFoundException("Event not found");
+            throw new EventNotFoundException();
         }
         String eventLocation = e.get().getLocation();
         int participantsAmount = e.get().getParticipantsCount();
@@ -226,11 +226,11 @@ public class EventsServiceImpl implements EventsService {
         LOGGER.info("SAVING TENNIS STATS {}",stats);
         Events e = getEventDetails(eventId);
         if(e.getSession().getSport() != Sports.TENNIS) {
-            throw new IncorrectSportType("Event " + eventId + " is not a tennis event");
+            throw new IncorrectSportType();
         }
         if (!e.isFinished())
         {
-            throw new EventNotFinishedException("Event " + eventId + " is not finished yet");
+            throw new EventNotFinishedException();
         }
         final boolean notifyUsers = !e.isAlreadyUploaded();
 
@@ -262,7 +262,7 @@ public class EventsServiceImpl implements EventsService {
         Optional<Events> e = eventsDao.getEvent(evId);
         if(e.isEmpty()){
             LOGGER.error("Event not found when saving tennis stats");
-            throw new EventNotFoundException("Event not found");
+            throw new EventNotFoundException();
         }
         User competitor = u.get();
 
@@ -310,10 +310,10 @@ public class EventsServiceImpl implements EventsService {
     public void saveTeams(long eventId, long sessionId, Map<Integer, List<UUID>> teams) {
         Sports s = sessionService.findSessionById(sessionId).getSport();
         if(eventsDao.getEvent(eventId).isEmpty()){
-            throw new EventNotFoundException("EVENT NOT FOUND");
+            throw new EventNotFoundException();
         }
         eventsDao.saveTeams(eventId, teams, s);
-        Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException("EVENT NOT FOUND"));
+        Events e = eventsDao.getEvent(eventId).orElseThrow(() -> new EventNotFoundException());
         if(e.isInvalid()){
             eventsDao.setInvalidEvent(eventId, false);
         }
@@ -369,11 +369,11 @@ public class EventsServiceImpl implements EventsService {
         LOGGER.info("Saving footbal stats for event {}, winning team: {}", eventId, winTeam);
         Events e = getEventDetails(eventId);
         if(e.getSession().getSport() != Sports.FOOTBALL) {
-            throw new IncorrectSportType("Event " + eventId + " is not a football event");
+            throw new IncorrectSportType();
         }
         if (!e.isFinished())
         {
-            throw new EventNotFinishedException("Event " + eventId + " is not finished yet");
+            throw new EventNotFinishedException();
         }
         final boolean notifyUsers = !e.isAlreadyUploaded();
         for (FootballEventStat stat : stats) {
@@ -409,10 +409,23 @@ public class EventsServiceImpl implements EventsService {
             throw new EventAlreadyFinished("Cannot edit finished event");
         }
 
-        //Session session = sessionService.findSessionById(sessionId);
         Session session = e.getSession();
-        String groupName = session.getGroupName();
         long sessionId = session.getsId();
+        boolean isFinishOnlyRequest = Boolean.TRUE.equals(hasFinished)
+                && scheduledAtAsTimestamp == null
+                && location == null
+                && maxParticipants == null;
+
+        if (isFinishOnlyRequest) {
+            boolean finished = finishEvent(sessionId, eventId);
+            if (!finished) {
+                throw new ConflictException("event.invalid");
+            }
+            return getEventDetails(eventId);
+        }
+
+        //Session session = sessionService.findSessionById(sessionId);
+        String groupName = session.getGroupName();
         String creator = sessionDao.getSessionCreator(sessionId).orElseThrow(() -> new UserNotFoundException("Creator Not Found")).getMail();
         Sports sport = session.getSport();
 

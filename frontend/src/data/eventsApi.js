@@ -176,23 +176,6 @@ export async function cancelEvent({ eventId }) {
   };
 }
 
-export async function finishEvent({ eventId }) {
-  const response = await sendAuthenticatedRequest({
-    method: "put",
-    url: API_ROUTES.eventCompletion(eventId),
-    headers: {
-      [API_HEADERS.accept]: "application/vnd.sportrack.eventdetails.v1+json",
-    },
-    validateStatus: () => true,
-  });
-
-  return {
-    status: response.status,
-    message: extractApiErrorMessage(response.data),
-    item: response.data && typeof response.data === "object" ? normalizeEventListItem(response.data) : null,
-  };
-}
-
 export async function uploadEventStats({ eventId, sport, payload }) {
   const contentType = String(sport).toUpperCase() === "FOOTBALL"
     ? "application/vnd.sportrack.uploadfootballstats.v1+json"

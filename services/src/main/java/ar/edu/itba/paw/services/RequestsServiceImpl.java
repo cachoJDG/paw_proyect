@@ -283,31 +283,29 @@ public class RequestsServiceImpl implements RequestsService {
         User owner = sessionService.getSessionCreator(sessionId);
 
         if(status.equals(ParticipationStatus.PENDING)){
-            throw new InvalidStatusException("Cannot change status to PENDING");
+            throw new InvalidStatusException("exception.invalid.status.pending");
         }
 
         if(!loggedUser.equals(owner.getuId()) && !loggedUser.equals(userId)) {
-            //TODO hacer custom Forbidden / BAD REQUEST?
-            throw new AccessDeniedException("Only the owner of the session or the user can handle this request");
+            throw new NotSessionCreatorException("exception.participation.not.creator");
         }
 
         if(existing.getStatus() == ParticipationStatus.INVITED && loggedUser.equals(owner.getuId())){
-            throw new IllegalArgumentException("Please wait until user accepts or rejects the invitation");
+            throw new InvitationAlreadyExists();
         }
 
         if (existing.getStatus() == ParticipationStatus.INVITED && existing.getUser().getuId().equals(loggedUser)) {
-            Participation invitationAnswer = requestsDao.handleParticipation(sessionId, userId, status)
-                    .orElseThrow(() -> new SessionRequestNotExistsException("Session request does not exist"));
 
-            return invitationAnswer;
+            return requestsDao.handleParticipation(sessionId, userId, status)
+                    .orElseThrow(SessionRequestNotExistsException::new);
         }
 
         if (existing.getStatus() != ParticipationStatus.PENDING) {
-            throw new RequestAlreadyHandledException("Session request has already been handled");
+            throw new RequestAlreadyHandledException();
         }
 
         Participation updated = requestsDao.handleParticipation(sessionId, userId, status)
-                .orElseThrow(() -> new SessionRequestNotExistsException("Session request does not exist"));
+                .orElseThrow(SessionRequestNotExistsException::new);
 
         if (updated.getStatus() == ParticipationStatus.ACCEPTED) {
             sendAcceptedRequestEmail(sessionId, userId);
@@ -392,7 +390,7 @@ public class RequestsServiceImpl implements RequestsService {
 
             if(!f1.getUser().getuId().equals(userOrFriendId) && !f1.getFriend().getuId().equals(userOrFriendId))
             {
-                throw new FriendShipNotFromUser("Friendsip is not from user");
+                throw new FriendShipNotFromUser();
             }
 
 
@@ -414,11 +412,11 @@ public class RequestsServiceImpl implements RequestsService {
 
     private void sendFriendRequestRejectedEmail(UUID userId, UUID friendId) {
         User user = userDao.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(UserNotFoundException::new);
         String userMail = user.getMail();
 
         User friend = userDao.findById(friendId)
-                .orElseThrow(() -> new IllegalArgumentException("Friend user not found"));
+                .orElseThrow(UserNotFoundException::new);
         String friendMail = friend.getMail();
         Locale locale = Locale.forLanguageTag(friend.getuLanguage());
 
@@ -445,12 +443,12 @@ public class RequestsServiceImpl implements RequestsService {
 
     private void sendFriendRequestAcceptedEmail(UUID userId, UUID friendId) {
         User user = userDao.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(UserNotFoundException::new);
         String userMail = user.getMail();
         String userFirstName = user.getFirstName();
 
         User friend = userDao.findById(friendId)
-                .orElseThrow(() -> new IllegalArgumentException("Friend user not found"));
+                .orElseThrow(UserNotFoundException::new);
         String friendMail = friend.getMail();
         Locale locale = Locale.forLanguageTag(friend.getuLanguage());
 
