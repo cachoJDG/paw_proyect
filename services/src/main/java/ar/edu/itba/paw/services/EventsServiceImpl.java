@@ -7,6 +7,7 @@ import ar.edu.itba.paw.interfaces.UserService;
 import ar.edu.itba.paw.interfaces.exceptions.forbidden.AddOthersToEventException;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.EventAlreadyFinished;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.IncorrectSportType;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.ConflictException;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.EventNotFinishedException;
 import ar.edu.itba.paw.interfaces.exceptions.forbidden.NotSessionCreatorException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.EventNotFoundException;
@@ -408,10 +409,23 @@ public class EventsServiceImpl implements EventsService {
             throw new EventAlreadyFinished("Cannot edit finished event");
         }
 
-        //Session session = sessionService.findSessionById(sessionId);
         Session session = e.getSession();
-        String groupName = session.getGroupName();
         long sessionId = session.getsId();
+        boolean isFinishOnlyRequest = Boolean.TRUE.equals(hasFinished)
+                && scheduledAtAsTimestamp == null
+                && location == null
+                && maxParticipants == null;
+
+        if (isFinishOnlyRequest) {
+            boolean finished = finishEvent(sessionId, eventId);
+            if (!finished) {
+                throw new ConflictException("event.invalid");
+            }
+            return getEventDetails(eventId);
+        }
+
+        //Session session = sessionService.findSessionById(sessionId);
+        String groupName = session.getGroupName();
         String creator = sessionDao.getSessionCreator(sessionId).orElseThrow(() -> new UserNotFoundException("Creator Not Found")).getMail();
         Sports sport = session.getSport();
 

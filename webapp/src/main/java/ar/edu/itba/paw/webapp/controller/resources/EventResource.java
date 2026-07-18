@@ -2,7 +2,6 @@ package ar.edu.itba.paw.webapp.controller.resources;
 
 import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.interfaces.exceptions.conflict.ConflictException;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.event.*;
 import ar.edu.itba.paw.webapp.auth.AccessHelper;
@@ -265,24 +264,6 @@ public class EventResource {
                 form.isHasFinished());
 
         final EventDto dto = EventDto.fromEvent(e, uriInfo);
-        return Response.ok(dto).build();
-    }
-
-    @PUT
-    @Produces(MIMETypes.EVENT_DETAILS_TYPE)
-    @Path("{id:\\d+}/completion")
-    @PreAuthorize("@accessHelper.isEventCreator(#eventId)")
-    public Response finishEvent(@PathParam("id") long eventId) {
-        Events event = eventsService.getEventDetails(eventId);
-        boolean finished = eventsService.finishEvent(event.getSession().getsId(), eventId);
-
-        if (!finished) {
-            throw new ConflictException("event.invalid");
-        }
-
-        Events updatedEvent = eventsService.getEventDetails(eventId);
-        final EventScore score = eventsService.getEventScore(eventId, updatedEvent.getSession().getsId());
-        final EventDto dto = EventDto.fromEventWithScore(new EventsWithScore(updatedEvent, score, updatedEvent.getSession().getSport()), uriInfo);
         return Response.ok(dto).build();
     }
 
