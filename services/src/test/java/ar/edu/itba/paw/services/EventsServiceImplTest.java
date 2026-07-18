@@ -1,300 +1,156 @@
-//package ar.edu.itba.paw.services;
-//
-//import ar.edu.itba.paw.interfaces.MailService;
-//import ar.edu.itba.paw.interfaces.SessionService;
-//import ar.edu.itba.paw.interfaces.UserService;
-//import ar.edu.itba.paw.interfaces.exceptions.conflict.ParticipantLimitExceededException;
-//import ar.edu.itba.paw.interfaces.exceptions.notfound.EventNotFoundException;
-//import ar.edu.itba.paw.interfaces.exceptions.notfound.SessionNotFoundException;
-//import ar.edu.itba.paw.models.*;
-//import ar.edu.itba.paw.models.event.*;
-//import ar.edu.itba.paw.models.session.Session;
-//import ar.edu.itba.paw.models.session.SessionFootballStats;
-//import ar.edu.itba.paw.persistenceinterface.EventsDao;
-//import ar.edu.itba.paw.persistenceinterface.SessionDao;
-//import org.junit.Test;
-//import org.junit.runner.RunWith;
-//import org.mockito.InjectMocks;
-//import org.mockito.Mock;
-//import org.mockito.junit.MockitoJUnitRunner;
-//
-//import java.sql.Timestamp;
-//import java.time.LocalDate;
-//import java.time.LocalDateTime;
-//import java.util.*;
-//
-//import static org.junit.Assert.*;
-//import static org.mockito.ArgumentMatchers.*;
-//import static org.mockito.Mockito.*;
-//
-//@RunWith(MockitoJUnitRunner.class)
-//public class EventsServiceImplTest {
-//
-//    @InjectMocks
-//    private EventsServiceImpl eventsService;
-//
-//    @Mock
-//    private EventsDao eventsDaoMock;
-//
-//    @Mock
-//    private SessionService sessionServiceMock;
-//
-//    @Mock
-//    private UserService userServiceMock;
-//
-//    @Mock
-//    private MailService mailServiceMock;
-//
-//    @Mock
-//    private SessionDao sessionDaoMock;
-//
-//    private static final long EVENT_ID = 1L;
-//    private static final Long SESSION_ID = 1L;
-//    private static final UUID USER_ID = UUID.randomUUID();
-//    private static final UUID CREATOR_ID = UUID.randomUUID();
-//    private static final String LOCATION = "Test Location";
-//    private static final int MAX_PARTICIPANTS = 10;
-//    private static final Timestamp EVENT_DATE = new Timestamp(System.currentTimeMillis());
-//    private static final LocalDateTime SCHEDULED_AT = LocalDateTime.now();
-//    private static final String GROUP_NAME = "Test Group";
-//    private static final Sports SPORT = Sports.FOOTBALL;
-//
-//    // Helper to build a Session with preset ID and creator
-//    private Session buildSession() {
-//        User creator = new User("creator@example.com", "pw", "John", "Doe", "en", false, true);
-//        creator.setuId(CREATOR_ID);
-//        Session session = new Session(
-//                SPORT,
-//                creator,
-//                "Test Description",
-//                "Test Location",
-//                LocalDate.now(),
-//                MAX_PARTICIPANTS,
-//                GROUP_NAME,
-//                false
-//        );
-//        session.setsId(SESSION_ID);
-//        return session;
-//    }
-//
-//    // Helper for stats tests
-//    private static List<UserWithEventStats<? extends EventStat>> getUserWithStats(UUID userId1, UUID userId2, long eventId) {
-//        User user1 = new User(userId1);
-//        User user2 = new User(userId2);
-//        FootballEventStat stat1 = new FootballEventStat(eventId, userId1, 2, 1, 1, "yellow", 90);
-//        FootballEventStat stat2 = new FootballEventStat(eventId, userId2, 1, 0, 2, null, 90);
-//        return List.of(new UserWithEventStats<>(user1, stat1), new UserWithEventStats<>(user2, stat2));
-//    }
-//
-//    private static List<UserWithEventStats<? extends EventStat>> getTennisUserWithStats(UUID userId1, UUID userId2, long eventId) {
-//        User user1 = new User(userId1);
-//        User user2 = new User(userId2);
-//        TennisEventStat stat1 = new TennisEventStat(eventId, userId1, 6, 6, null, null, null, 3, 2, 1);
-//        TennisEventStat stat2 = new TennisEventStat(eventId, userId2, 4, 2, null, null, null, 1, 4, 2);
-//        return List.of(new UserWithEventStats<>(user1, stat1), new UserWithEventStats<>(user2, stat2));
-//    }
-//
-//    @Test
-//    public void testGetEventsJoinedByUserSuccess() {
-//        when(sessionServiceMock.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(true);
-//        Map<Long,Boolean> map = Map.of(EVENT_ID,true);
-//        when(eventsDaoMock.getEventsJoinedByUserInSession(SESSION_ID, USER_ID)).thenReturn(map);
-//        var res = eventsService.getEventsJoinedByUser(SESSION_ID, USER_ID);
-//        assertEquals(map, res);
-//    }
-//
-//    @Test
-//    public void testGetEventsJoinedByUserNotJoined() {
-//        when(sessionServiceMock.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
-//        var res = eventsService.getEventsJoinedByUser(SESSION_ID, USER_ID);
-//        assertTrue(res.isEmpty());
-//    }
-//
-//    @Test
-//    public void testFindEventsBySessionIdSuccess() {
-//        when(eventsDaoMock.findEventsBySessionId(SESSION_ID, 1, MAX_PARTICIPANTS))
-//                .thenReturn(List.of(new Events(EVENT_ID)));
-//        var res = eventsService.findEventsBySessionId(SESSION_ID, 1, MAX_PARTICIPANTS);
-//        assertEquals(EVENT_ID, res.get(0).getEvId());
-//    }
-//
-//    @Test
-//    public void testFindEventsBySessionIdInvalidPage() {
-//        when(eventsDaoMock.findEventsBySessionId(SESSION_ID, 0, MAX_PARTICIPANTS))
-//                .thenReturn(List.of(new Events(EVENT_ID)));
-//        var res = eventsService.findEventsBySessionId(SESSION_ID, 0, MAX_PARTICIPANTS);
-//        assertEquals(EVENT_ID, res.get(0).getEvId());
-//    }
-//
-//    @Test
-//    public void testGetUpcomingEventsByUserIdSuccess() {
-//        when(eventsDaoMock.getUpcomingEventsByUserId(USER_ID, 1, 5))
-//                .thenReturn(List.of(new Events(EVENT_ID)));
-//        var res = eventsService.getUpcomingEventsByUserId(USER_ID, 1, 5);
-//        assertEquals(EVENT_ID, res.get(0).getEvId());
-//    }
-//
-//    @Test
-//    public void testGetPastEventsByUserIdSuccess() {
-//        when(eventsDaoMock.getPastEventsByUserId(USER_ID, 1, 5))
-//                .thenReturn(List.of(new Events(EVENT_ID)));
-//        var res = eventsService.getPastEventsByUserId(USER_ID, 1, 5);
-//        assertEquals(EVENT_ID, res.get(0).getEvId());
-//    }
-//
-//    @Test
-//    public void testGetUploadedEventsByUserIdSuccess() {
-//        when(eventsDaoMock.getUploadedEventsByUserId(USER_ID, 1, 5))
-//                .thenReturn(List.of(new Events(EVENT_ID)));
-//        var res = eventsService.getUploadedEventsByUserId(USER_ID, 1, 5);
-//        assertEquals(EVENT_ID, res.get(0).getEvId());
-//    }
-//
-//    @Test(expected = NoSuchElementException.class)
-//    public void testCreateEventsDaoReturnsEmpty() {
-//        Session session = buildSession();
-//        when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
-//        when(eventsDaoMock.createEvents(eq(SESSION_ID), any(LocalDateTime.class), eq(LOCATION), eq(MAX_PARTICIPANTS), eq(0), eq(0L)))
-//                .thenReturn(Optional.empty());
-//        eventsService.createEvents(SESSION_ID, USER_ID, SCHEDULED_AT, LOCATION, MAX_PARTICIPANTS, 0);
-//    }
-//
-//    @Test
-//    public void testIsInEventTrue() {
-//        Session session = buildSession();
-//        when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
-//        when(eventsDaoMock.isInEvent(EVENT_ID, USER_ID, SPORT)).thenReturn(true);
-//        assertTrue(eventsService.isInEvent(EVENT_ID, USER_ID, SESSION_ID));
-//    }
-//
-//    @Test
-//    public void testIsInEventFalse() {
-//        Session session = buildSession();
-//        when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
-//        when(eventsDaoMock.isInEvent(EVENT_ID, USER_ID, SPORT)).thenReturn(false);
-//        assertFalse(eventsService.isInEvent(EVENT_ID, USER_ID, SESSION_ID));
-//    }
-//
-//    @Test
-//    public void testGetEventLocationSuccess() {
-//        when(eventsDaoMock.getEventLocation(EVENT_ID)).thenReturn(LOCATION);
-//        assertEquals(LOCATION, eventsService.getEventLocation(EVENT_ID));
-//    }
-//
-//    @Test(expected = EventNotFoundException.class)
-//    public void testGetEventLocationNotFound() {
-//        when(eventsDaoMock.getEventLocation(EVENT_ID)).thenReturn(null);
-//        eventsService.getEventLocation(EVENT_ID);
-//    }
-//
-//    @Test
-//    public void testIsValidEventTrue() {
-//        Session session = buildSession();
-//        Map<Integer,List<User>> teams = Map.of(1,List.of(new User(UUID.randomUUID())),
-//                2,List.of(new User(UUID.randomUUID())));
-//        when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
-//        when(eventsDaoMock.getTeams(EVENT_ID, SPORT)).thenReturn(teams);
-//        assertTrue(eventsService.isValidEvent(EVENT_ID, SESSION_ID));
-//    }
-//
-//    @Test
-//    public void testIsValidEventFalse() {
-//        Session session = buildSession();
-//        Map<Integer,List<User>> teams = Map.of(1,List.of(new User(UUID.randomUUID())));
-//        when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
-//        when(eventsDaoMock.getTeams(EVENT_ID, SPORT)).thenReturn(teams);
-//        assertFalse(eventsService.isValidEvent(EVENT_ID, SESSION_ID));
-//    }
-//
-//    @Test(expected = SessionNotFoundException.class)
-//    public void testIsValidEventSessionNotFound() {
-//        when(sessionServiceMock.findSessionById(SESSION_ID))
-//                .thenThrow(new SessionNotFoundException("Session not found"));
-//        eventsService.isValidEvent(EVENT_ID, SESSION_ID);
-//    }
-//
-//    @Test
-//    public void testAddUserToEventSuccess() {
-//        Events event = new Events(EVENT_ID);
-//        event.setMaxParticipants(2);
-//        when(eventsDaoMock.isInEvent(EVENT_ID, USER_ID, SPORT)).thenReturn(false);
-//        when(eventsDaoMock.getEvent(EVENT_ID)).thenReturn(Optional.of(event));
-//        eventsService.addUserToEvent(EVENT_ID, USER_ID, SPORT);
-//    }
-//
-//    @Test(expected = ParticipantLimitExceededException.class)
-//    public void testAddUserToEventLimitExceeded() {
-//        Events event = new Events(EVENT_ID);
-//        event.setMaxParticipants(1);
-//        when(eventsDaoMock.isInEvent(EVENT_ID, USER_ID, SPORT)).thenReturn(false);
-//        when(eventsDaoMock.getEvent(EVENT_ID)).thenReturn(Optional.of(event));
-//        when(eventsDaoMock.countParticipants(EVENT_ID)).thenReturn(1);
-//        eventsService.addUserToEvent(EVENT_ID, USER_ID, SPORT);
-//    }
-//
-//    @Test
-//    public void testAddUserToEventAlreadyInEvent() {
-//        when(eventsDaoMock.isInEvent(EVENT_ID, USER_ID, SPORT)).thenReturn(true);
-//        eventsService.addUserToEvent(EVENT_ID, USER_ID, SPORT);
-//    }
-//
-//    @Test
-//    public void testDeleteSessionCascadesStatsAndJoins() {
-//        // This test belongs to SessionService, skipped here
-//    }
-//
-//    @Test
-//    public void testGetEventStatsWithUserSuccess() {
-//        Session session = buildSession();
-//        var stats = getUserWithStats(USER_ID, UUID.randomUUID(), EVENT_ID);
-//        when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
-//        when(eventsDaoMock.getEventUsersWithStats(EVENT_ID, SPORT)).thenReturn(stats);
-//        var res = eventsService.getEventStatsWithUser(EVENT_ID, SESSION_ID);
-//        assertEquals(2, res.size());
-//    }
-//
-//    @Test
-//    public void testGetSessionFootballStatsByEventSuccess() {
-//        Session session = buildSession();
-//        User creator = new User("creator@example.com", "pw", "John", "Doe", "en", false, true);
-//        creator.setuId(CREATOR_ID);
-//        List<SessionFootballStats> stats = List.of(new SessionFootballStats(1L,1L,90L,0,0,session,creator,3,1,0.75,1));
-//        when(eventsDaoMock.getSessionFootballStatsByEvent(EVENT_ID, SESSION_ID)).thenReturn(stats);
-//        var res = eventsService.getSessionFootballStatsByEvent(EVENT_ID, SESSION_ID);
-//        assertEquals(1, res.size());
-//    }
-//
-//    @Test
-//    public void testGetSportEventStatsWithUserSuccess() {
-//        var stats = getUserWithStats(USER_ID, UUID.randomUUID(), EVENT_ID);
-//        when(eventsDaoMock.getEventUsersWithStats(EVENT_ID, SPORT)).thenReturn(stats);
-//        var res = eventsService.getSportEventStatsWithUser(EVENT_ID, SESSION_ID, SPORT);
-//        assertEquals(2, res.size());
-//    }
-//
-//    @Test
-//    public void testGetFootballEventStatsWithUserSuccess() {
-//        var stats = getUserWithStats(USER_ID, UUID.randomUUID(), EVENT_ID);
-//        when(eventsDaoMock.getEventUsersWithStats(EVENT_ID, SPORT)).thenReturn(stats);
-//        var res = eventsService.getFootballEventStatsWithUser(EVENT_ID, SESSION_ID);
-//        assertEquals(2, res.size());
-//    }
-//
-//    @Test
-//    public void testGetTennisEventStatsWithUserSuccess() {
-//        var stats = getTennisUserWithStats(USER_ID, UUID.randomUUID(), EVENT_ID);
-//        when(eventsDaoMock.getEventUsersWithStats(EVENT_ID, Sports.TENNIS)).thenReturn(stats);
-//        var res = eventsService.getTennisEventStatsWithUser(EVENT_ID, SESSION_ID);
-//        assertEquals(2, res.size());
-//    }
-//
-//    @Test
-//    public void testGetTeamsSuccess() {
-//        Session session = buildSession();
-//        Map<Integer,List<User>> teamsMap = Map.of(1, List.of(new User("u@example.com",USER_ID.toString(),"First","Last","en",false,true)));
-//        when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
-//        when(eventsDaoMock.getTeams(EVENT_ID, SPORT)).thenReturn(teamsMap);
-//        Teams res = eventsService.getTeams(EVENT_ID, SESSION_ID);
-//        assertEquals(1, res.getTeams().get(1).size());
-//    }
-//}
+package ar.edu.itba.paw.services;
+
+import ar.edu.itba.paw.interfaces.MailService;
+import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.ParticipantLimitExceededException;
+import ar.edu.itba.paw.models.Sports;
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.event.Events;
+import ar.edu.itba.paw.models.event.FootballScore;
+import ar.edu.itba.paw.models.event.TeamAssignmentNew;
+import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.persistenceinterface.EventsDao;
+import ar.edu.itba.paw.persistenceinterface.SessionDao;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.junit.Assert.*;
+import static org.mockito.Mockito.*;
+
+@RunWith(MockitoJUnitRunner.class)
+public class EventsServiceImplTest {
+    private static final long EVENT_ID = 10L;
+    private static final long SESSION_ID = 20L;
+
+    @Mock private EventsDao eventsDao;
+    @Mock private SessionDao sessionDao;
+    @Mock private SessionService sessionService;
+    @Mock private UserService userService;
+    @Mock private MailService mailService;
+
+    private EventsServiceImpl service;
+
+    @Before
+    public void setUp() {
+        service = new EventsServiceImpl(eventsDao, sessionDao, userService, sessionService, mailService);
+    }
+
+    @Test
+    public void getEventScoreReturnsNullForAnUnfinishedEvent() {
+        Session session = session(Sports.FOOTBALL);
+        Events event = event(session, false);
+        when(sessionService.findSessionById(SESSION_ID)).thenReturn(session);
+        when(eventsDao.getEvent(EVENT_ID)).thenReturn(Optional.of(event));
+
+        assertNull(service.getEventScore(EVENT_ID, SESSION_ID));
+        verify(eventsDao, never()).getFootballEventResult(EVENT_ID);
+    }
+
+    @Test
+    public void getEventScoreReturnsTheScoreForAFinishedFootballEvent() {
+        Session session = session(Sports.FOOTBALL);
+        Events event = event(session, true);
+        FootballScore score = new FootballScore(EVENT_ID, 2, 1);
+        when(sessionService.findSessionById(SESSION_ID)).thenReturn(session);
+        when(eventsDao.getEvent(EVENT_ID)).thenReturn(Optional.of(event));
+        when(eventsDao.getFootballEventResult(EVENT_ID)).thenReturn(Optional.of(score));
+
+        assertSame(score, service.getEventScore(EVENT_ID, SESSION_ID));
+    }
+
+    @Test(expected = ParticipantLimitExceededException.class)
+    public void addUserToEventRejectsAFullEvent() {
+        Events event = event(session(Sports.TENNIS), false);
+        event.setMaxParticipants(2);
+        UUID userId = UUID.randomUUID();
+        when(eventsDao.isInEvent(EVENT_ID, userId, Sports.TENNIS)).thenReturn(false);
+        when(eventsDao.getEvent(EVENT_ID)).thenReturn(Optional.of(event));
+        when(eventsDao.countParticipants(EVENT_ID)).thenReturn(2);
+
+        service.addUserToEvent(EVENT_ID, userId, Sports.TENNIS);
+
+        verify(eventsDao, never()).addUserToEvent(anyLong(), any(UUID.class), any(Sports.class));
+    }
+
+    @Test
+    public void addUserToEventDoesNotDuplicateAnExistingParticipant() {
+        UUID userId = UUID.randomUUID();
+        when(eventsDao.isInEvent(EVENT_ID, userId, Sports.FOOTBALL)).thenReturn(true);
+
+        service.addUserToEvent(EVENT_ID, userId, Sports.FOOTBALL);
+
+        verify(eventsDao, never()).getEvent(EVENT_ID);
+        verify(eventsDao, never()).addUserToEvent(anyLong(), any(UUID.class), any(Sports.class));
+    }
+
+    @Test
+    public void getTeamsFlattensDaoTeamsIntoAssignments() {
+        Session session = session(Sports.FOOTBALL);
+        Events event = event(session, false);
+        User first = user("first@example.com");
+        User second = user("second@example.com");
+        when(eventsDao.getEvent(EVENT_ID)).thenReturn(Optional.of(event));
+        when(eventsDao.getTeams(EVENT_ID, Sports.FOOTBALL))
+                .thenReturn(Map.of(1, List.of(first), 2, List.of(second)));
+
+        List<TeamAssignmentNew> result = service.getTeams(EVENT_ID);
+
+        assertEquals(2, result.size());
+        assertTrue(result.stream().anyMatch(team -> team.getUserId().equals(first.getuId()) && team.getTeamNumber() == 1));
+        assertTrue(result.stream().anyMatch(team -> team.getUserId().equals(second.getuId()) && team.getTeamNumber() == 2));
+    }
+
+    @Test
+    public void finishEventMarksInvalidEventsAndDoesNotFinishThem() {
+        Session session = session(Sports.FOOTBALL);
+        when(sessionService.findSessionById(SESSION_ID)).thenReturn(session);
+        when(eventsDao.getTeams(EVENT_ID, Sports.FOOTBALL)).thenReturn(Map.of(1, List.of(user("only@example.com"))));
+
+        assertFalse(service.finishEvent(SESSION_ID, EVENT_ID));
+
+        verify(eventsDao).setInvalidEvent(EVENT_ID, true);
+        verify(eventsDao, never()).finishEvent(SESSION_ID, EVENT_ID);
+    }
+
+    @Test
+    public void finishEventFinishesEventsWithBothTeamsAssigned() {
+        Session session = session(Sports.TENNIS);
+        when(sessionService.findSessionById(SESSION_ID)).thenReturn(session);
+        when(eventsDao.getTeams(EVENT_ID, Sports.TENNIS))
+                .thenReturn(Map.of(1, List.of(user("one@example.com")), 2, List.of(user("two@example.com"))));
+
+        assertTrue(service.finishEvent(SESSION_ID, EVENT_ID));
+
+        verify(eventsDao).finishEvent(SESSION_ID, EVENT_ID);
+        verify(eventsDao, never()).setInvalidEvent(EVENT_ID, true);
+    }
+
+    private static Session session(Sports sport) {
+        User creator = user("creator@example.com");
+        Session session = new Session(sport, creator, "description", null, LocalDate.now(), 4, "group", false);
+        session.setsId(SESSION_ID);
+        return session;
+    }
+
+    private static Events event(Session session, boolean finished) {
+        Events event = new Events(session, null, "court", 4, 0, finished, false, false);
+        event.setEvId(EVENT_ID);
+        return event;
+    }
+
+    private static User user(String email) {
+        User user = new User(email, "password", "first", "last", "en", false, true);
+        user.setuId(UUID.randomUUID());
+        return user;
+    }
+}

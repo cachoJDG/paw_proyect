@@ -1,174 +1,146 @@
-//package ar.edu.itba.paw.services;
-//
-//import ar.edu.itba.paw.interfaces.MailService;
-//import ar.edu.itba.paw.interfaces.SessionService;
-//import ar.edu.itba.paw.models.Sports;
-//import ar.edu.itba.paw.models.User;
-//import ar.edu.itba.paw.persistenceinterface.RequestsDao;
-//import ar.edu.itba.paw.persistenceinterface.UserDao;
-//import org.junit.Test;
-//import org.junit.runner.RunWith;
-//import org.mockito.InjectMocks;
-//import org.mockito.Mock;
-//import org.mockito.junit.MockitoJUnitRunner;
-//
-//import java.util.List;
-//import java.util.UUID;
-//
-//import static org.junit.Assert.*;
-//import static org.mockito.Mockito.when;
-//
-//@RunWith(MockitoJUnitRunner.class)
-//public class RequestsServiceImplTest {
-//
-//    private static final long SESSION_ID = 1L;
-//    private static final UUID USER_ID = UUID.randomUUID();
-//    private static final String PASSWORD = "password";
-//    private static final UUID CREATOR_ID = UUID.randomUUID();
-//    private static final String GROUP_NAME = "Test Group";
-//    private static final Sports SPORT = Sports.FOOTBALL;
-//    private static final String LOCATION = "Test Location";
-//    private static final int MAX_PLAYERS = 10;
-//
-//    @InjectMocks
-//    private RequestsServiceImpl requestsService;
-//
-//    @Mock
-//    private RequestsDao requestsDaoMock;
-//
-//    @Mock
-//    private UserDao userDaoMock;
-//
-//    @Mock
-//    private SessionService sessionServiceMock;
-//
-//    @Mock
-//    private MailService mailServiceMock;
-//
-////    @Test
-////    public void testRequestJoinSuccess() {
-////        // Arrange
-////        User user = new User("user@example.com", PASSWORD , "Test", "LTests", "en", false, true);
-////        user.setuId(USER_ID);
-////        User creator = new User("creator@example.com", PASSWORD, "creator", "LCreator", "en", false, true);
-////        creator.setuId(CREATOR_ID);
-////        Session session = new Session(Sports.FOOTBALL, creator,"Test Fut", LOCATION, LocalDate.now(), 2, "Football Test",false);
-////        when(sessionServiceMock.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(false);
-////
-////        // Act
-////        requestsService.requestJoin(SESSION_ID, USER_ID);
-////
-////        // Assert: No exception means success (void method)
-////    }
-//
-////    @Test
-////    public void testRequestJoinAlreadyJoined() {
-////        // Arrange
-////        when(sessionServiceMock.isUserJoinedInSession(USER_ID, SESSION_ID)).thenReturn(true);
-////
-////        // Act
-////        requestsService.requestJoin(SESSION_ID, USER_ID);
-////
-////        // Assert: No exception means success (void method, early return)
-////    }
-//
-//
-////    @Test
-////    public void testAcceptJoinSuccess() {
-////        // Arrange
-////        User user = new User("user@example.com", PASSWORD , "Test", "LTests", "en", false, true);
-////        user.setuId(USER_ID);
-////        User creator = new User("creator@example.com", PASSWORD, "creator", "LCreator", "en", false, true);
-////        creator.setuId(CREATOR_ID);
-////        Session session = new Session(Sports.FOOTBALL, creator,"Test Fut", LOCATION, LocalDate.now(), 2, "Football Test",false);
-////        when(requestsDaoMock.findRequest(SESSION_ID, USER_ID)).thenReturn(SESSION_ID);
-////        when(sessionServiceMock.getSessionCreator(SESSION_ID)).thenReturn(creator);
-////        when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
-////        when(userDaoMock.findById(USER_ID)).thenReturn(Optional.of(user));
-////        when(sessionServiceMock.getSessionSport(SESSION_ID)).thenReturn(SPORT);
-////        when(sessionServiceMock.getSessionMaxPlayers(SESSION_ID)).thenReturn(MAX_PLAYERS);
-////
-////        // Act
-////        requestsService.acceptJoin(SESSION_ID, USER_ID);
-////
-////        // Assert: No exception means success (void method)
-////    }
-//
-////    @Test(expected = SessionRequestNotExistsException.class)
-////    public void testAcceptJoinRequestNotFound() {
-////        // Arrange
-////        when(requestsDaoMock.findRequest(SESSION_ID, USER_ID)).thenReturn(null);
-////
-////        // Act
-////        requestsService.acceptJoin(SESSION_ID, USER_ID);
-////    }
-//
-////    @Test(expected = IllegalArgumentException.class)
-////    public void testAcceptJoinUserNotFound() {
-////        // Arrange
-////        User creator = new User("creator@example.com", PASSWORD, "creator", "LCreator", "en", false, true);
-////        creator.setuId(CREATOR_ID);
-////        Session session = new Session(Sports.FOOTBALL, creator,"Test Fut", LOCATION, LocalDate.now(), 2, "Football Test",false);
-////
-////        when(requestsDaoMock.findRequest(SESSION_ID, USER_ID)).thenReturn(SESSION_ID);
-////        when(sessionServiceMock.getSessionCreator(SESSION_ID)).thenReturn(creator);
-////        when(sessionServiceMock.findSessionById(SESSION_ID)).thenReturn(session);
-////        when(userDaoMock.findById(USER_ID)).thenReturn(Optional.empty());
-////
-////        // Act
-////        requestsService.acceptJoin(SESSION_ID, USER_ID);
-////    }
-//
-//
-//    @Test
-//    public void testGetRequests() {
-//        // Arrange
-//        User user = new User("user@example.com", PASSWORD , "Test", "LTests", "en", false, true);
-//        user.setuId(UUID.randomUUID());
-//        List<User> expectedRequests = List.of(user);
-//        when(requestsDaoMock.getRequests(SESSION_ID)).thenReturn(expectedRequests);
-//
-//        // Act
-//        List<User> result = requestsService.getRequests(SESSION_ID);
-//
-//        // Assert
-//        assertEquals(expectedRequests, result);
-//    }
-//
-////    @Test
-////    public void testFindRequestSuccess() {
-////        // Arrange
-////        when(requestsDaoMock.findRequest(SESSION_ID, USER_ID)).thenReturn(SESSION_ID);
-////
-////        // Act
-////        Long result = requestsService.findRequest(SESSION_ID, USER_ID);
-////
-////        // Assert
-////        assertEquals(SESSION_ID, result.longValue());
-////    }
-//
-////    @Test
-////    public void testFindRequestNotFound() {
-////        // Arrange
-////        when(requestsDaoMock.findRequest(SESSION_ID, USER_ID)).thenReturn(null);
-////
-////        // Act
-////        Long result = requestsService.findRequest(SESSION_ID, USER_ID);
-////
-////        // Assert
-////        assertNull(result);
-////    }
-//
-//    @Test
-//    public void testGetUserPendingSessionsIDs() {
-//        // Arrange
-//        List<Long> expectedSessions = List.of(SESSION_ID);
-//        when(requestsDaoMock.getUserPendingSessionRequests(USER_ID)).thenReturn(expectedSessions);
-//
-//        // Act
-//        List<Long> result = requestsService.getUserPendingSessionsIDs(USER_ID);
-//
-//        // Assert
-//        assertEquals(expectedSessions, result);
-//    }
-//}
+package ar.edu.itba.paw.services;
+
+import ar.edu.itba.paw.interfaces.MailService;
+import ar.edu.itba.paw.interfaces.SessionService;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidFriendFilters;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidSenderId;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.UserAlreadyInSessionException;
+import ar.edu.itba.paw.models.User;
+import ar.edu.itba.paw.models.friends.Friendship;
+import ar.edu.itba.paw.models.friends.FriendshipStatus;
+import ar.edu.itba.paw.models.session.Participation;
+import ar.edu.itba.paw.models.session.ParticipationStatus;
+import ar.edu.itba.paw.models.session.Session;
+import ar.edu.itba.paw.persistenceinterface.RequestsDao;
+import ar.edu.itba.paw.persistenceinterface.UserDao;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
+
+import java.time.LocalDate;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.junit.Assert.*;
+import static org.mockito.Mockito.*;
+
+@RunWith(MockitoJUnitRunner.class)
+public class RequestsServiceImplTest {
+    private static final long SESSION_ID = 7L;
+    private static final long FRIENDSHIP_ID = 9L;
+
+    @Mock private RequestsDao requestsDao;
+    @Mock private UserDao userDao;
+    @Mock private SessionService sessionService;
+    @Mock private MailService mailService;
+
+    private RequestsServiceImpl service;
+
+    @Before
+    public void setUp() {
+        service = new RequestsServiceImpl(requestsDao, userDao, sessionService, mailService);
+    }
+
+    @Test(expected = UserAlreadyInSessionException.class)
+    public void requestJoinRejectsUsersWhoAlreadyBelongToTheSession() {
+        Session session = session(false);
+        User user = user("member@example.com", false);
+        when(sessionService.isUserJoinedInSession(user.getuId(), SESSION_ID)).thenReturn(true);
+
+        service.requestJoin(session, user);
+
+        verify(requestsDao, never()).requestJoin(any(Session.class), any(User.class));
+    }
+
+    @Test
+    public void joinSessionImmediatelyJoinsPublicSessions() {
+        Session session = session(false);
+        UUID userId = UUID.randomUUID();
+        Participation participation = mock(Participation.class);
+        when(sessionService.findByIdOptional(SESSION_ID)).thenReturn(Optional.of(session));
+        when(sessionService.countParticipants(SESSION_ID)).thenReturn(1);
+        when(sessionService.joinSession(userId, SESSION_ID)).thenReturn(participation);
+
+        assertSame(participation, service.joinSession(SESSION_ID, userId));
+        verify(requestsDao, never()).requestJoin(any(Session.class), any(User.class));
+    }
+
+    @Test(expected = InvalidFriendFilters.class)
+    public void getFriendshipsRequiresASenderOrReceiverFilter() {
+        service.getFriendships(null, null, null, null, null, null, 1, 10);
+    }
+
+    @Test(expected = InvalidSenderId.class)
+    public void sendFriendRequestRejectsAnImpersonatedSender() {
+        service.sendFriendRequest(UUID.randomUUID(), "receiver@example.com", UUID.randomUUID());
+    }
+
+    @Test
+    public void sendFriendRequestCreatesARequestWhenThereIsNoExistingRelationship() {
+        UUID senderId = UUID.randomUUID();
+        User sender = user("sender@example.com", false);
+        sender.setuId(senderId);
+        User receiver = user("receiver@example.com", false);
+        Friendship friendship = new Friendship(sender, receiver, FriendshipStatus.PENDING);
+        when(userDao.findById(senderId)).thenReturn(Optional.of(sender));
+        when(userDao.findByEmail(receiver.getMail())).thenReturn(Optional.of(receiver));
+        when(requestsDao.existsFriendRequestOrFriendship(senderId, receiver.getuId())).thenReturn(false);
+        when(requestsDao.existsFriendRequest(receiver.getuId(), senderId)).thenReturn(false);
+        when(requestsDao.sendFriendRequest(senderId, receiver.getuId())).thenReturn(friendship);
+
+        assertSame(friendship, service.sendFriendRequest(senderId, receiver.getMail(), senderId));
+        verify(mailService).sendFriendRequestEmail(eq(receiver.getMail()), eq(sender.getMail()), eq(receiver.getuId()), any());
+    }
+
+    @Test
+    public void cancelFriendshipRemovesAnAcceptedRelationship() {
+        User user = user("user@example.com", false);
+        User friend = user("friend@example.com", false);
+        Friendship friendship = new Friendship(user, friend, FriendshipStatus.ACCEPTED);
+        when(requestsDao.getFriendship(FRIENDSHIP_ID)).thenReturn(Optional.of(friendship));
+
+        service.cancelFriendship(user.getuId(), FRIENDSHIP_ID);
+
+        verify(requestsDao).removeFriend(user.getuId(), friend.getuId());
+    }
+
+    @Test
+    public void acceptFriendRequestAcceptsOnlyTheRequestRecipient() {
+        User requester = user("requester@example.com", false);
+        User recipient = user("recipient@example.com", false);
+        Friendship friendship = new Friendship(requester, recipient, FriendshipStatus.PENDING);
+        when(requestsDao.getFriendship(FRIENDSHIP_ID)).thenReturn(Optional.of(friendship));
+
+        service.acceptFriendRequest(recipient.getuId(), FRIENDSHIP_ID);
+
+        verify(requestsDao).acceptFriendRequest(requester.getuId(), recipient.getuId());
+    }
+
+    @Test
+    public void invitedUserCanHandleTheirOwnInvitation() {
+        User owner = user("owner@example.com", false);
+        User invited = user("invited@example.com", false);
+        Participation existing = new Participation(session(true), invited, ParticipationStatus.INVITED);
+        Participation accepted = new Participation(session(true), invited, ParticipationStatus.ACCEPTED);
+        when(requestsDao.findParticipation(SESSION_ID, invited.getuId())).thenReturn(Optional.of(existing));
+        when(sessionService.getSessionCreator(SESSION_ID)).thenReturn(owner);
+        when(requestsDao.handleParticipation(SESSION_ID, invited.getuId(), ParticipationStatus.ACCEPTED))
+                .thenReturn(Optional.of(accepted));
+
+        assertSame(accepted, service.handleParticipation(SESSION_ID, invited.getuId(), ParticipationStatus.ACCEPTED, invited.getuId()));
+    }
+
+    private static Session session(boolean isPrivate) {
+        Session session = new Session(null, user("owner@example.com", false), "description", null, LocalDate.now(), 4, "group", isPrivate);
+        session.setsId(SESSION_ID);
+        return session;
+    }
+
+    private static User user(String email, boolean guest) {
+        User user = new User(email, "password", "first", "last", "en", guest, true);
+        user.setuId(UUID.randomUUID());
+        return user;
+    }
+}
