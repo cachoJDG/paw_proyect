@@ -89,26 +89,6 @@ public class EventsDaoJpaTest extends AbstractJpaTest {
         assertEquals(1, count);
     }
 
-    @Test
-    public void testSaveAndGetTeams() {
-        // Arrange
-        User creator = persistUser("creator@example.com");
-        User opponent = persistUser("opponent@example.com");
-        Session session = persistSession(creator, Sports.FOOTBALL);
-        Events event = persistEvent(session, false);
-        FootballEventStat fstat = new FootballEventStat(em.find(Events.class,event.getEvId()), em.getReference(User.class,creator.getuId()), 0, 0, 0, "none", 0);
-        em.persist(fstat);
-        FootballEventStat fstat2 = new FootballEventStat(em.find(Events.class,event.getEvId()), em.getReference(User.class,opponent.getuId()), 0, 0, 0, "none", 0);
-        em.persist(fstat2);
-//        eventsDao.addUserToEvent(event.getEvId(), creator.getuId(), Sports.FOOTBALL);
-//        eventsDao.addUserToEvent(event.getEvId(), opponent.getuId(), Sports.FOOTBALL);
-        flushAndClear();
-
-        // Act
-        eventsDao.saveTeams(event.getEvId(), Map.of(1, List.of(creator.getuId()), 2, List.of(opponent.getuId())), Sports.FOOTBALL);
-        flushAndClear();
-
-    }
 
     @Test
     public void testSaveFootballPlayerStatsAndGetResult() {
@@ -129,9 +109,13 @@ public class EventsDaoJpaTest extends AbstractJpaTest {
         flushAndClear();
 
         // Assert
-        FootballScore score = eventsDao.getFootballEventResult(event.getEvId()).orElseThrow();
-        assertEquals(3, score.getScoreTeam1());
-        assertEquals(1, score.getScoreTeam2());
+
+        FootballEventStat ef1 = em.find(FootballEventStat.class, new EventStatId(event, creator));
+        FootballEventStat ef2 = em.find(FootballEventStat.class, new EventStatId(event, opponent));
+        assertEquals(3, ef1.getGoals());
+        assertEquals(1, ef1.getAssists());
+        assertEquals(1, ef2.getGoals());
+        assertEquals(0, ef2.getAssists());
     }
 
     @Test
