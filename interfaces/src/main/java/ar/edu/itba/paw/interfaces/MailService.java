@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.Sports;
-
 import java.time.LocalDateTime;
 import java.util.Locale;
 import java.util.UUID;

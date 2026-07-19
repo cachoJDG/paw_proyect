@@ -31,5 +31,4 @@ public interface RequestsService {
     Participation joinSession(long sessionId, UUID userID);
 
     Participation inviteToSession(long sessionId, String email, UUID loggedUserId);
-
     }
