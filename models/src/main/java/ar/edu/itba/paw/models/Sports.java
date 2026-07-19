@@ -4,7 +4,6 @@ public enum Sports {
     FOOTBALL("FOOTBALL"),
     TENNIS("TENNIS"),;
 
-
     private final String displayName;
 
     Sports(String displayName) {

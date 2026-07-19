@@ -16,7 +16,6 @@ import org.hibernate.annotations.Synchronize;
 @Table(name = "sessionFootball_user_stats")
 public class SessionFootballStats extends SessionStats{
 
-
     @Column(name = "goals", updatable = false)
     private  long goals;
     @Column(name = "assists", updatable = false)

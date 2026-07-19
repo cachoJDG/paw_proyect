@@ -9,7 +9,6 @@ import java.util.Objects;
 @MappedSuperclass
 public abstract class ProfileStats  implements Serializable {
 
-
     @JoinColumn(name = "u_id",insertable = false, updatable = false, foreignKey = @ForeignKey(name = "none"))
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @Id

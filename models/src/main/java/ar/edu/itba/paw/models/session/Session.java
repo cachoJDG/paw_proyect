@@ -106,7 +106,6 @@ public class Session implements Serializable {
     public String getGroupName()         { return groupName; }
     public boolean getIsPrivate()           { return isPrivate; }
 
-
     public void setsId(long sId) {
         this.sId = sId;
     }
@@ -142,7 +141,6 @@ public class Session implements Serializable {
     public void setPrivate(boolean aPrivate) {
         isPrivate = aPrivate;
     }
-
 
     public void setParticipations(Set<Participation> participations) {
         this.participations = participations;

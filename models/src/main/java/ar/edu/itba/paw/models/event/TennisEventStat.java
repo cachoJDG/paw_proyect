@@ -99,7 +99,6 @@ public class TennisEventStat extends EventStat {
         return doubleFaults;
     }
 
-
     public void setSet1GamesWon(Integer set1GamesWon) {
         this.set1GamesWon = set1GamesWon;
     }

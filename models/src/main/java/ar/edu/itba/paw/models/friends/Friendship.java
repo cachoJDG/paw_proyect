@@ -12,7 +12,6 @@ import java.io.Serializable;
 })
 public class Friendship implements Serializable {
 
-
     @Serial
     private static final long serialVersionUID = 1L;
 
@@ -25,7 +24,6 @@ public class Friendship implements Serializable {
     @JoinColumn(name = "user_id")
     private User user;
 
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "friend_id")
     private User friend;
@@ -37,6 +35,7 @@ public class Friendship implements Serializable {
     public Friendship() {
 
     }
+
     public Friendship(User user, User friend, FriendshipStatus status) {
         this.user = user;
         this.friend = friend;

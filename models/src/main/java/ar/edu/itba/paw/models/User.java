@@ -144,8 +144,6 @@ public class User implements Serializable {
         isGuest = guest;
     }
 
-
-
     public void setLastName(String lastName) {
         this.lastName = lastName;
     }
@@ -258,8 +256,6 @@ public class User implements Serializable {
         this.sessionTennisStats = sessionTennisStats;
     }
 
-
-
     public Set<Participation> getParticipations() {
         return participations;
     }
@@ -276,15 +272,12 @@ public class User implements Serializable {
         this.profileImg = profileImg;
     }
 
-
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof User user)) return false;
         return Objects.equals(uId, user.uId);
     }
-
 
     @Override
     public int hashCode() {

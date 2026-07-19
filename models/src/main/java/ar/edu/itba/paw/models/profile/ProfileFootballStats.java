@@ -13,7 +13,6 @@ import java.util.Objects;
 @Entity
 public class ProfileFootballStats extends ProfileStats {
 
-
     @Column(name = "goals")
     private  int goals;
     @Column(name = "assists")
@@ -29,7 +28,6 @@ public class ProfileFootballStats extends ProfileStats {
 
     }
 
-
     public ProfileFootballStats(int totalMatches, float winRate, int wins, int losses, int goals, int assists, int yellowCards, int redCards, int minutesPlayed) {
         super(totalMatches, winRate, wins, losses);
         this.goals = goals;
@@ -42,8 +40,6 @@ public class ProfileFootballStats extends ProfileStats {
     public int getGoals() {
         return goals;
     }
-
-
 
     public int getAssists() {
         return assists;
@@ -80,7 +76,6 @@ public class ProfileFootballStats extends ProfileStats {
     public void setMinutesPlayed(int minutesPlayed) {
         this.minutesPlayed = minutesPlayed;
     }
-
 
     //TODO JUAMBA esto espero este bien
     public  String eTagHashCode(){

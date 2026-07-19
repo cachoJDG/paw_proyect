@@ -25,8 +25,6 @@ public abstract class EventStat {
     @Column(name = "team")
     private int team;
 
-
-
     protected EventStat(Events evId, User uId, int team) {
         this.user = uId;
         this.event = evId;
@@ -36,7 +34,6 @@ public abstract class EventStat {
     EventStat() {
 
     }
-
 
     public void setTeam(int team) {
         this.team = team;

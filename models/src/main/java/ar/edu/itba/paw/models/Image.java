@@ -7,6 +7,7 @@ import java.util.Objects;
 @Entity
 @Table(name = "images")
 public class Image {
+
     @Id
     @SequenceGenerator(name = "images_seq_gen", sequenceName = "images_image_id_seq", allocationSize = 1)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "images_seq_gen")

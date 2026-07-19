@@ -15,17 +15,18 @@ public class UserWithEventStats<T extends EventStat> {
     public User getUser() {
         return user;
     }
+
     public void setUser(User user) {
         this.user = user;
     }
+
     public T getEventStat() {
         return eventStat;
     }
+
     public void setEventStat(T eventStat) {
         this.eventStat = eventStat;
     }
-
-
 
     @Override
     public String toString() {

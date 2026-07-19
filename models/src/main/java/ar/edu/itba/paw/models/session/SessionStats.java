@@ -55,8 +55,6 @@ public abstract class SessionStats {
         this.participations = participations;
     }
 
-
-
     public int getWins() {
         return wins;
     }

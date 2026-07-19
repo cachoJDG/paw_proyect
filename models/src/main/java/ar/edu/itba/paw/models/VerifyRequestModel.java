@@ -34,7 +34,6 @@ public class VerifyRequestModel {
         this.expirationDate = expirationDate;
     }
 
-
     @PrePersist
     public void generateUuid() {
         if (requestId == null) {
@@ -81,6 +80,7 @@ public class VerifyRequestModel {
     public LocalDateTime getExpirationDateTime() {
         return expirationDate;
     }
+
     public void setExpirationDate(LocalDateTime expirationDate) {
         this.expirationDate = expirationDate;
     }
