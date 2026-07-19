@@ -86,7 +86,6 @@ public class EventTennisStatDetailDto extends EventStatDetailDto{
         this.doubleFaults = doubleFaults;
     }
 
-
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof EventTennisStatDetailDto that)) return false;

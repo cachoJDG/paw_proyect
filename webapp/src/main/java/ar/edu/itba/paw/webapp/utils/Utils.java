@@ -20,8 +20,6 @@ public final class Utils {
         throw new AssertionError();
     }
 
-
-
     public static Optional<PawAuthUser> getOptionalLoggedUser() {
         var context = SecurityContextHolder.getContext();
         if (context == null) return Optional.empty();
@@ -36,6 +34,5 @@ public final class Utils {
             return Optional.empty();
         }
     }
-
 
 }

@@ -1,8 +1,6 @@
-package ar.edu.itba.paw.webapp.form;
+package ar.edu.itba.paw.webapp.form.events;
 
 import org.springframework.format.annotation.DateTimeFormat;
-
-import javax.validation.constraints.Min;
 
 import java.time.LocalDateTime;
 

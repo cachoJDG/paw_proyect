@@ -31,7 +31,6 @@ public class UserDetailsDto {
         return user -> fromUser(user, uriInfo);
     }
 
-
     public UserDetailsDto() {
 
     }
@@ -63,8 +62,6 @@ public class UserDetailsDto {
 
         return userDetailsDto;
     }
-
-
 
     public void setId(UUID id) {
         this.id = id;

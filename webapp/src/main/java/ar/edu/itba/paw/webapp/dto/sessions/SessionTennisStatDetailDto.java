@@ -11,7 +11,6 @@ public class SessionTennisStatDetailDto extends SessionStatDetailDto {
     private  int aces;
     private int doubleFaults;
 
-
     public SessionTennisStatDetailDto() {
 
     }
@@ -26,7 +25,6 @@ public class SessionTennisStatDetailDto extends SessionStatDetailDto {
         dto.doubleFaults = stats.getDoubleFaults();
         return dto;
     }
-
 
     public int getGamesWon() {
         return gamesWon;

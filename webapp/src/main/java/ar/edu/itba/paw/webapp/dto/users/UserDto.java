@@ -16,7 +16,6 @@ import java.util.function.Function;
 
 public class UserDto {
 
-
     private String mail;
     private String firstName;
     private String lastName;
@@ -71,11 +70,9 @@ public class UserDto {
     }
 
 
-
     public Map<String, URI> getLinks() {
         return links;
     }
-
 
     @Override
     public boolean equals(Object o) {

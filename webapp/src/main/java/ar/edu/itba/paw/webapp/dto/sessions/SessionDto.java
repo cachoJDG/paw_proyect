@@ -16,10 +16,7 @@ import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 public class SessionDto extends SessionSummaryDto {
     private LocalDate dateCreated; // String ISO-8601
 
-
     private URI creator;
-
-
 
     public SessionDto() {
 

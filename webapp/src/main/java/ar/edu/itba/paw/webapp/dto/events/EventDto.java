@@ -34,9 +34,6 @@ public class EventDto {
     private boolean hasFinished;
     private String scheduledAt;
 
-
-
-
     private final Map<String, URI> links = new HashMap<>();
 
     public EventDto() {
@@ -173,7 +170,6 @@ public class EventDto {
     public Map<String, URI> getLinks() {
         return links;
     }
-
 
     @Override
     public boolean equals(Object o) {

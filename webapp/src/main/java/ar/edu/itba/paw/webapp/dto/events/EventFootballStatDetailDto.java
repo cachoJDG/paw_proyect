@@ -11,7 +11,6 @@ public class EventFootballStatDetailDto extends EventStatDetailDto{
     private String cardStatus;
     private int minutesPlayed;
 
-
     public EventFootballStatDetailDto() {
 
     }
@@ -24,7 +23,6 @@ public class EventFootballStatDetailDto extends EventStatDetailDto{
         dto.minutesPlayed = eventStat.getMinutesPlayed();
         return dto;
     }
-
 
 
     public int getGoals() {

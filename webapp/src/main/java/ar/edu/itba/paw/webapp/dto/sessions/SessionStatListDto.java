@@ -29,7 +29,6 @@ public class SessionStatListDto {
         return sessionStatListDto;
     }
 
-
     public Sports getSports() {
         return sports;
     }

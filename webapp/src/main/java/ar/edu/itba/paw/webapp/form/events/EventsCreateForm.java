@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.webapp.form;
+package ar.edu.itba.paw.webapp.form.events;
 
 import org.springframework.format.annotation.DateTimeFormat;
 

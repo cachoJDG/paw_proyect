@@ -26,14 +26,12 @@ public class NotFoundExceptionMapper implements ExceptionMapper<NotFoundExceptio
 
     @Override
     public Response toResponse(NotFoundException exception) {
-        // TODO: está bien logguear acá?
         final Locale currentLocale = LocaleContextHolder.getLocale();
         String logMessage = messageSource.getMessage(exception.getMessage(), null, Locale.ENGLISH);
 
-        LOGGER.warn("Not Found - {}: {}", exception.getClass().getSimpleName(), logMessage);
+        LOGGER.error("Not Found - {}: {}", exception.getClass().getSimpleName(), logMessage);
 
         String clientMessage = messageSource.getMessage(exception.getMessage(), null, currentLocale);
-
 
         return Response.status(Response.Status.NOT_FOUND)
                 .entity(new ErrorDto(clientMessage))

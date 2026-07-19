@@ -77,54 +77,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .and()
                 .authorizeRequests()
 
-                /// Login, registro, verificacion de mail y recuperar contraseña
-                .antMatchers("/register", "/register/guest").anonymous()
-                .antMatchers("/verify/**").anonymous()
-                .antMatchers("/changePassword/**").anonymous()
-
-
-                /// Profile edit
-                .antMatchers("/profile/{id}/details").
-                access("@accessHelper.isProfileOwner(#id)")
-                .antMatchers("/profile/{id}/password").
-                access("@accessHelper.isProfileOwner(#id)")
-
-
-                /// Dentro de la session
-                .antMatchers("/session/{id}/events/create")
-                .access("@accessHelper.isSessionCreator(#id)")
-                .antMatchers("/session/{id}/events/{eventId}/assignTeams")
-                .access("@accessHelper.isSessionCreator(#id)")
-
-                /// Subir estadisticas. creador Y evento valido
-                .antMatchers("/session/{id}/events/{eventId}/submitStats")
-                .access("@accessHelper.canSubmitStats(#eventId, #id)")
-                .antMatchers("/session/{id}/events/{eventId}/submitWinner")
-                .access("@accessHelper.canSubmitStats(#eventId,#id)")
-                .antMatchers("/session/{id}/events/{eventId}/submitTennisStats")
-                .access("@accessHelper.canSubmitStats(#eventId,#id)")
-                .antMatchers("/session/{id}/events/{eventId}/submitFootballStats")
-                .access("@accessHelper.canSubmitStats(#eventId,#id)")
-
-                .antMatchers("/session/{id}/join-from-email/{userId}")
-                .access("@accessHelper.isYourId(#userId)")
-
-                .antMatchers("/session/{id}/exit")
-                .access("@accessHelper.isNotCreator(#id)")
-
-
-                .antMatchers("/session/{id}/request/accept", "/session/{id}/request/reject")
-                .access("@accessHelper.isSessionCreator(#id)")
-
-                .antMatchers("/session/{id}/events/**")
-                .access("@accessHelper.canAccessSession(#id)")
-
-                .antMatchers("/session/create", "/session/join/**", "/session/*/stats/**").authenticated()
-                .antMatchers("/session/", "/session").permitAll()
-                .antMatchers("/session/{id:[\\d+]}").permitAll()
-
-
-                //REST API:
                 .antMatchers(HttpMethod.GET, "/api/sessions").permitAll()
                 .antMatchers(HttpMethod.GET, "/api/sessions/{id}").permitAll()
                 .antMatchers(HttpMethod.POST, "/api/sessions").authenticated()
@@ -141,14 +93,14 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .antMatchers(HttpMethod.GET, "/api/sessions/{id}/participants/{userId}").authenticated()
                 .antMatchers(HttpMethod.PATCH, "/api/sessions/{id}/participants/{userId}").authenticated()
                 .antMatchers(HttpMethod.GET, "/api/sessions/{id}/participants").permitAll()
-                        .antMatchers(HttpMethod.GET, "/api/sessions/{id}/stats").permitAll()
+                .antMatchers(HttpMethod.GET, "/api/sessions/{id}/stats").permitAll()
                 .antMatchers(HttpMethod.GET, "/api/users/friend-requests").authenticated()
                 .antMatchers(HttpMethod.POST, "/api/users/friend-requests").authenticated()
                 .antMatchers(HttpMethod.PATCH, "/api/users/friend-requests/{requestId}").authenticated()
                 .antMatchers(HttpMethod.DELETE, "/api/users/friend-requests/{requestId}").authenticated()
                 .antMatchers(HttpMethod.POST, "/api/images/{imageId}").authenticated()
                 .antMatchers(HttpMethod.GET, "/api/images/{imageId}").permitAll()
-                .antMatchers("/api/ping").authenticated() //TODO quitar esto despues de probar
+                .antMatchers("/api/ping").permitAll()
                 .antMatchers("/api/**").authenticated()
                 .antMatchers(HttpMethod.GET, "/**").permitAll()
                 .antMatchers("/**").authenticated()
@@ -156,7 +108,6 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
                 .and()
                 .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(basicAuthFilter, UsernamePasswordAuthenticationFilter.class)
-
                 .cors().and().csrf().disable();
 
     }

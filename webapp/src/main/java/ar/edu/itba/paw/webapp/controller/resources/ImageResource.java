@@ -5,6 +5,7 @@ import ar.edu.itba.paw.models.Image;
 import ar.edu.itba.paw.webapp.dto.ImageDto;
 import ar.edu.itba.paw.webapp.form.rest.UploadImageForm;
 import ar.edu.itba.paw.webapp.utils.CacheUtils;
+import ar.edu.itba.paw.webapp.utils.MIMETypes;
 import ar.edu.itba.paw.webapp.utils.UriUtils.ImageUriUtils;
 import ar.edu.itba.paw.webapp.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +32,7 @@ public class ImageResource {
 
     @GET
     @Path("{id:\\d+}")
+    @Produces("image/*")
     public Response getImage(@PathParam("id") long imageId) {
 
         Image image = imageService.getImageById(imageId);
@@ -47,8 +49,7 @@ public class ImageResource {
 
     @POST
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    //Todo: solo para errores, ¿está bien?
-    @Produces(MediaType.APPLICATION_JSON)
+    @Produces(MIMETypes.IMAGE_TYPE)
     public Response uploadImage(@Valid @BeanParam UploadImageForm uploadImageForm){
         Image image = imageService.createImage(uploadImageForm.getBytes(),
                 uploadImageForm.getFormDataBodyPart().getMediaType().toString());

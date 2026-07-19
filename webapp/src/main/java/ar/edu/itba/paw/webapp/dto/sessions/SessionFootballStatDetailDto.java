@@ -25,7 +25,6 @@ public class SessionFootballStatDetailDto extends SessionStatDetailDto{
         return dto;
     }
 
-
     public long getGoals() {
         return goals;
     }
