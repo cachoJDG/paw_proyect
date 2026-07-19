@@ -8,7 +8,6 @@ import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.session.*;
 import ar.edu.itba.paw.webapp.auth.AccessHelper;
 import ar.edu.itba.paw.webapp.auth.PawAuthUser;
-import ar.edu.itba.paw.webapp.dto.events.EventStatsListDto;
 import ar.edu.itba.paw.webapp.dto.sessions.ParticipantDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionDto;
 import ar.edu.itba.paw.webapp.dto.sessions.SessionStatListDto;
@@ -78,7 +77,6 @@ public class SessionResource {
         );
 
         if (result.results().isEmpty()) {
-            // No sessions found, return 204 No Content (instead of 200 with an empty list)
             return Response.noContent().build();
         }
 
@@ -88,7 +86,6 @@ public class SessionResource {
 
         Response.ResponseBuilder builder = Response.ok(new GenericEntity<List<SessionSummaryDto>>(dtos) {});
 
-        // Controles HATEOAS y metadatos
         PaginationUtils.addPagingLinks(builder, result.currentPage(), result.totalPages(), uriInfo);
         builder.header("X-Total-Count", result.totalCount());
 
@@ -120,8 +117,6 @@ public class SessionResource {
         };
         Response.ResponseBuilder builder = Response.ok(entity);
         return builder.build();
-
-
     }
 
     @POST
@@ -174,7 +169,6 @@ public class SessionResource {
         sessionService.deleteSession(id);
         return Response.noContent().build();
     }
-
 
     //Controla invitaciones o solicitudes de unirse según el id enviado en el body del request.
     @POST

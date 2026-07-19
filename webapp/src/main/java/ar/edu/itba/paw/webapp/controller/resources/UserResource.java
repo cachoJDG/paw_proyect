@@ -77,8 +77,6 @@ public class UserResource {
         return builder.build();
     }
 
-
-
     @GET
     @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}")
     @Produces(value = {MIMETypes.USER_DETAILS_TYPE})
@@ -86,7 +84,6 @@ public class UserResource {
         User u = userService.findUserById(id);
         return CacheUtils.buildResponseUsingEtag(request, u.eTagHashCode(), () -> UserDetailsDto.fromUser(u, uriInfo));
     }
-
 
     @PATCH
     @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}")
@@ -136,19 +133,6 @@ public class UserResource {
         final User user = userService.createInvitedUser(form.getEmail());
         return Response.created(UserUriUtils.getUserUri(uriInfo, user.getuId())).build();
     }
-
-    //TODO borrar
-//
-//    @PATCH
-//    @Path("/{id:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}}")
-//    @Consumes(MIMETypes.USER_GUEST_REGISTER_TYPE)
-//    @Produces(MIMETypes.USER_TYPE)
-//    public Response registerGuest(@PathParam("id") UUID id,
-//                                  @Valid @NotNull(message = "{null.body}") RegisterGuestForm form) {
-//        userService.registerGuest(id, form.getPassword(), form.getSessionId());
-//        return Response.noContent().build();
-//    }
-
 
     @POST
     @Consumes(MIMETypes.USER_FORGOT_PASSWORD_TYPE)
@@ -221,7 +205,6 @@ public class UserResource {
         return Response.noContent().build();
     }
 
-
     //this deletes friend request or existing friendship
     @DELETE
     @Path("/friend-requests/{friendRequestId:\\d+}")
@@ -284,20 +267,4 @@ public class UserResource {
         }
         return CacheUtils.buildResponseUsingEtag(request, stats.get().eTagHashCode(), () -> UserTennisStatsDto.fromProfileStats(stats.get(), uriInfo));
     }
-
-//    @PUT
-//    @Path("/{id:\\d+}/password")
-//    @Consumes(MediaType.APPLICATION_JSON)
-//    public Response changePasswordWithToken(@PathParam("id") UUID id, @Valid EditPasswordForm form) {
-//        Optional<UUID> optLoggedId = Utils.getOptionalLoggedUser().map(PawAuthUser::getU_id);
-//
-//        userService.updatePassword(
-//                optLoggedId,
-//                id,
-//                form.getOldPassword(),
-//                form.getPassword()
-//        );
-//        return Response.noContent().build();
-//    }
-
 }

@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.webapp.controller.resources;
 
 import ar.edu.itba.paw.interfaces.EventsService;
-import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.event.*;
 import ar.edu.itba.paw.webapp.auth.AccessHelper;
@@ -77,7 +76,6 @@ public class EventResource {
             return Response.noContent().build();
         }
 
-
         final List<EventDto> dtos = result.results().stream()
                 .map(EventDto.mapper(uriInfo))
                 .toList();
@@ -125,7 +123,6 @@ public class EventResource {
         return Response.noContent().build();
     }
 
-    //TODO check if filters are required
     @GET
     @Produces(MIMETypes.EVENT_TEAMS_TYPE)
     @Path("{id:\\d+}/teams")
@@ -141,29 +138,22 @@ public class EventResource {
         GenericEntity<List<TeamAssignmentDto>> entity = new GenericEntity<>(dtos) {
         };
 
-        //TODO if content is not paginated, how do i return?
         Response.ResponseBuilder builder = Response.ok(entity);
         PaginationUtils.addPagingLinks(builder, 1, 1, uriInfo);
         builder.header("X-Total-Count", result.size());
         return builder.build();
     }
 
-
-
-
-    //Are we returning
     @GET
     @Produces(MIMETypes.EVENT_STATS_TYPE)
     @Path("{id:\\d+}/stats")
     @PreAuthorize("@accessHelper.canAccessEvent(#eventId)")
-    //TODO: use pre authorize for this and the previous endpoint if possible
     public Response getEventStats(@PathParam("id") long eventId,
                                   @Context Request request){
         final PawAuthUser loggedUser = Utils.getLoggedUser();
 
         List<UserWithEventStats<? extends EventStat>> stats = eventsService.getEventStatsWithUser(eventId);
 
-        //TODO no stats should return no content???
         if (stats.isEmpty()) {
             return Response.noContent().build();
         }
@@ -171,14 +161,8 @@ public class EventResource {
         GenericEntity<EventStatsListDto> entity = new GenericEntity<>(dto) {
         };
 
-
         Response.ResponseBuilder builder = Response.ok(entity);
-//        PaginationUtils.addPagingLinks(builder, 1, 1, uriInfo);
-//        builder.header("X-Total-Count", result.size());
         return builder.build();
-
-
-       // return CacheUtils.buildResponseUsingEtag(request, Integer.toHexString(stats.hashCode()), () -> dto);
     }
 
     @POST
@@ -191,18 +175,15 @@ public class EventResource {
         Events e = eventsService.getEventDetails(eventId);
         final long sessionId = e.getSession().getsId();
 
-
         List<UserWithEventStats<? extends EventStat>> userWithStats = eventsService.saveFootballPlayerStats(eventId, sessionId,
                 stats.getStats().stream().map(fsf -> fsf.asFootballEventStat(eventId)).collect(Collectors.toList()),
                 stats.getWinTeam());
-
 
         EventStatsListDto dto = EventStatsListDto.fromUserWithEventStat(userWithStats, uriInfo);
 
         return Response.created(EventStatsUriUtils.getStatsUri(uriInfo,eventId))
                 .entity(dto)
                 .build();
-
     }
 
     @POST
@@ -215,21 +196,16 @@ public class EventResource {
         Events e = eventsService.getEventDetails(eventId);
         final long sessionId = e.getSession().getsId();
 
-
-
         List<UserWithEventStats<? extends EventStat>> userWithStats = eventsService.saveTennisPlayerStats(eventId, sessionId,
                 stats.getStats().stream().map(tsf -> tsf.asTennisEventStat(eventId)).collect(Collectors.toList()),
                 stats.getWinTeam());
-
 
         EventStatsListDto dto = EventStatsListDto.fromUserWithEventStat(userWithStats, uriInfo);
 
         return Response.created(EventStatsUriUtils.getStatsUri(uriInfo,eventId))
                 .entity(dto)
                 .build();
-
     }
-
 
     @GET
     @Produces(MIMETypes.EVENT_DETAILS_TYPE)
@@ -242,7 +218,6 @@ public class EventResource {
         return Response.ok(dto).build();
     }
 
-
     @PATCH
     @Consumes(MIMETypes.EVENT_UPDATE_TYPE)
     @Produces(MIMETypes.EVENT_DETAILS_TYPE)
@@ -250,9 +225,6 @@ public class EventResource {
     @PreAuthorize("@accessHelper.isEventCreator(#eventId)")
     public Response updateEvent(@PathParam("id") long eventId,
                                 @Valid EventUpdateForm form) {
-
-
-
 
         Events e = eventsService.editEvent(
                 eventId,
@@ -288,7 +260,5 @@ public class EventResource {
         eventsService.cancelEvent(eventId);
         return Response.noContent().build();
     }
-
-
 
 }

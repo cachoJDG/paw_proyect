@@ -9,7 +9,6 @@ import ar.edu.itba.paw.webapp.utils.MIMETypes;
 import ar.edu.itba.paw.webapp.utils.UriUtils.ImageUriUtils;
 import ar.edu.itba.paw.webapp.utils.Utils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
 
 import javax.validation.Valid;
@@ -59,6 +58,4 @@ public class ImageResource {
                 .entity(imageDto)
                 .build();
     }
-
-
 }
