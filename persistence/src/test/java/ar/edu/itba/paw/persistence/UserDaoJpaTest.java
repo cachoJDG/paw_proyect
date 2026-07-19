@@ -153,12 +153,12 @@ public class UserDaoJpaTest extends AbstractJpaTest {
         flushAndClear();
 
         // Act
-        boolean success = userDao.updateUserDetailsWithoutPassword(user.getuId(), "New", "Name", "es", image.getImageId());
+        Optional<User> updatedUser = userDao.updateUserDetailsWithoutPassword(user.getuId(), "New", "Name", "es", image.getImageId());
         flushAndClear();
 
         // Assert
-        assertTrue(success);
-        User updated = em.find(User.class, user.getuId());
+        assertTrue(updatedUser.isPresent());
+        User updated = updatedUser.get();
         assertEquals("New", updated.getFirstName());
         assertEquals("Name", updated.getLastName());
         assertEquals("es", updated.getuLanguage());
