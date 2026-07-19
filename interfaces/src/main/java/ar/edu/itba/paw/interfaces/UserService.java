@@ -44,7 +44,7 @@ public interface UserService {
 
     void registerGuest(UUID userId, String rawPassword, long sessionId);
 
-    void updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language, Long imageId);
+    User updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language, Long imageId);
 
     String getLanguage(UUID id);
 

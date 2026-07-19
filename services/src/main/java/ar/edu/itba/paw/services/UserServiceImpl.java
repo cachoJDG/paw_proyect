@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.services;
 
+import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
@@ -9,6 +10,7 @@ import ar.edu.itba.paw.interfaces.exceptions.badrequest.RequestIdNotFormUser;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.UserAlreadyVerifiedException;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.UserExistsException;
 import ar.edu.itba.paw.interfaces.exceptions.conflict.UserIsNotGuestException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.ImageNotFoundException;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.UserNotFoundException;
 import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
@@ -38,15 +40,17 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final SessionService sessionService;
     private final MailService mailService;
+    private final ImageService imageService;
 
     @Autowired
     public UserServiceImpl(final UserDao userDao,
             final PasswordEncoder passwordEncoder, SessionService sessionService,
-            final MailService mailService) {
+            final MailService mailService, final ImageService imageService) {
         this.userDao = userDao;
         this.passwordEncoder = passwordEncoder;
         this.sessionService = sessionService;
         this.mailService = mailService;
+        this.imageService = imageService;
     }
 
     @Override
@@ -276,22 +280,26 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public void updateUserDetailsWithoutPassword(UUID id,
+    public User updateUserDetailsWithoutPassword(UUID id,
             String firstName,
             String lastName,
             String language,
             Long imageId) {
-        if (userDao.findById(id).isEmpty()) {
-            throw new UserNotFoundException(id.toString());
+
+        User userOptional = findByIdOptional(id).orElseThrow(UserNotFoundException::new);
+
+        if(imageId != null){
+            if(!imageService.exists(imageId)){
+                throw new ImageNotFoundException();
+            }
         }
-        if (!userDao.updateUserDetailsWithoutPassword(
-                id,
-                firstName,
-                lastName,
-                language,
-                imageId)) {
+
+        Optional<User> updatedUser = userDao.updateUserDetailsWithoutPassword(id, firstName, lastName, language, imageId);
+
+        if (updatedUser.isEmpty()) {
             throw new RuntimeException("Error updating user");
         }
+        return updatedUser.get();
     }
 
     @Transactional

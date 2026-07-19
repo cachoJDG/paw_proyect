@@ -154,19 +154,30 @@ public class UserDaoJpa implements UserDao {
     }
 
     @Override
-    public boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language, Long imageId) {
+    public Optional<User> updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language, Long imageId) {
         User user = em.find(User.class, id);
+
         if (user == null) {
-            return false;
+            return Optional.empty();
         }
-        user.setFirstName(firstName);
-        user.setLastName(lastName);
-        user.setuLanguage(language);
+
+        if(firstName != null){
+            user.setFirstName(firstName);
+        }
+
+        if(lastName != null){
+            user.setLastName(lastName);
+        }
+
+        if(language != null){
+            user.setuLanguage(language);
+        }
+
         if (imageId != null) {
             Image image = em.find(Image.class, imageId);
             user.setProfileImg(image);
         }
-        return true;
+        return Optional.of(user);
     }
 
     @Override

@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.webapp.controller.resources;
 
-
 import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.UserService;
@@ -93,23 +92,15 @@ public class UserResource {
     public Response updateUser(@PathParam("id") UUID id,
                                @Valid EditUserForm form) {
 
-        final User u = userService.findUserById(id);
-
-        userService.updateUserDetailsWithoutPassword(
+        User user = userService.updateUserDetailsWithoutPassword(
                 id,
                 form.getFirstName(),
                 form.getLastName(),
                 form.getLanguage(),
                 form.getImageId()
         );
-        u.setFirstName(form.getFirstName());
-        u.setLastName(form.getLastName());
-        u.setuLanguage(form.getLanguage());
-        if (form.getImageId() != null) {
-            u.setProfileImg(imageService.getImageById(form.getImageId()));
-        }
 
-        final UserDetailsDto dto = UserDetailsDto.fromUser(u,uriInfo);
+        final UserDetailsDto dto = UserDetailsDto.fromUser(user,uriInfo);
         return Response.ok(dto).build();
     }
 

@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.services;
 
+import ar.edu.itba.paw.interfaces.ImageService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidRequestId;
@@ -34,12 +35,13 @@ public class UserServiceImplTest {
     @Mock private PasswordEncoder passwordEncoder;
     @Mock private SessionService sessionService;
     @Mock private MailService mailService;
+    @Mock private ImageService imageService;
 
     private UserServiceImpl service;
 
     @Before
     public void setUp() {
-        service = new UserServiceImpl(userDao, passwordEncoder, sessionService, mailService);
+        service = new UserServiceImpl(userDao, passwordEncoder, sessionService, mailService, imageService);
         LocaleContextHolder.setLocale(Locale.ENGLISH);
     }
 
