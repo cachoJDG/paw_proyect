@@ -16,8 +16,6 @@ import ar.edu.itba.paw.webapp.utils.MIMETypes;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.UserUriUtils;
 import ar.edu.itba.paw.webapp.utils.Utils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Component;
@@ -34,7 +32,6 @@ import java.util.UUID;
 @Component
 public class UserResource {
 
-    private static final Logger log = LoggerFactory.getLogger(UserResource.class);
     private final UserService userService;
     private final RequestsService requestsService;
     private final ImageService imageService;
@@ -96,10 +93,9 @@ public class UserResource {
     @PreAuthorize("@accessHelper.isProfileOwner(#id)")
     @Consumes(MIMETypes.USER_PATCH_TYPE)
     @Produces(MIMETypes.USER_DETAILS_TYPE)
-    public Response patchUser(@PathParam("id") UUID id,
-                                  @Valid EditUserForm form) {
+    public Response updateUser(@PathParam("id") UUID id,
+                               @Valid EditUserForm form) {
 
-        //Todo: Ver como handlear cuando tira la excepción
         final User u = userService.findUserById(id);
 
         userService.updateUserDetailsWithoutPassword(

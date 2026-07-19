@@ -14,12 +14,11 @@ public class PawAuthUser extends User {
 
     private final UUID u_id;
 
-
-
     public PawAuthUser(String username, String password, Collection<? extends GrantedAuthority> authorities, UUID u_id) {
         super(username,password, authorities);
         this.u_id = u_id;
     }
+
     public PawAuthUser(String username, String password, boolean enabled, boolean accountNonExpired,
                        boolean credentialsNonExpired, boolean accountNonLocked,
                        Collection<? extends GrantedAuthority> authorities, UUID u_id) {

@@ -2,8 +2,8 @@ package ar.edu.itba.paw.webapp.config;
 
 import ar.edu.itba.paw.webapp.auth.filters.JwtTokenFilter;
 import ar.edu.itba.paw.webapp.auth.filters.BasicAuthFilter;
-import ar.edu.itba.paw.webapp.auth.handlers.RestAccessDeniedHandler;
-import ar.edu.itba.paw.webapp.auth.handlers.RestAuthenticationEntryPoint;
+import ar.edu.itba.paw.webapp.auth.handlers.AccessDeniedHandler;
+import ar.edu.itba.paw.webapp.auth.handlers.AuthenticationEntryPoint;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -25,7 +25,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 
-import javax.servlet.http.HttpServletResponse;
 import java.util.Arrays;
 import java.util.Collections;
 
@@ -46,10 +45,10 @@ public class WebAuthConfig extends WebSecurityConfigurerAdapter {
     private BasicAuthFilter basicAuthFilter;
 
     @Autowired
-    private RestAuthenticationEntryPoint restAuthenticationEntryPoint;
+    private AuthenticationEntryPoint restAuthenticationEntryPoint;
 
     @Autowired
-    private RestAccessDeniedHandler restAccessDeniedHandler;
+    private AccessDeniedHandler restAccessDeniedHandler;
 
     @Autowired
     public WebAuthConfig(UserDetailsService userDetailsService,

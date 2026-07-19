@@ -31,7 +31,6 @@ import java.util.Properties;
 
 import java.nio.charset.StandardCharsets;
 
-//@EnableWebMvc
 @ComponentScan({ "ar.edu.itba.paw.webapp.controller", "ar.edu.itba.paw.webapp.mappers", "ar.edu.itba.paw.services", "ar.edu.itba.paw.persistence",
         "ar.edu.itba.paw.webapp.config" })
 @PropertySource("classpath:application.properties")
@@ -46,7 +45,6 @@ public class WebConfig {
     public static PropertySourcesPlaceholderConfigurer propertySourcesPlaceholderConfigurer() {
         return new PropertySourcesPlaceholderConfigurer();
     }
-
 
     @Value("${spring.datasource.url}")
     private String dbUrl;
@@ -70,7 +68,6 @@ public class WebConfig {
 
     @Bean
     public PlatformTransactionManager transactionManager(final EntityManagerFactory emf) {
-
 
         return new JpaTransactionManager(emf);
     }

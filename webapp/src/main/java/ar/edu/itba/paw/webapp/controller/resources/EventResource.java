@@ -40,16 +40,14 @@ import java.util.stream.Collectors;
 public class EventResource {
 
     private final EventsService eventsService;
-    private final SessionService sessionService;
     private final AccessHelper accessHelper;
 
     private static final Integer NO_WINNERS = 0;
 
     @Autowired
-    public EventResource(final EventsService eventsService,final SessionService sessionService, final AccessHelper accessHelper) {
+    public EventResource(final EventsService eventsService, final AccessHelper accessHelper) {
         this.eventsService = eventsService;
         this.accessHelper = accessHelper;
-        this.sessionService = sessionService;
     }
 
     @Context
