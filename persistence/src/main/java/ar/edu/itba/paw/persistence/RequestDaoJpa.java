@@ -3,7 +3,6 @@ package ar.edu.itba.paw.persistence;
 import ar.edu.itba.paw.interfaces.exceptions.notfound.FriendshipNotFoundException;
 import ar.edu.itba.paw.models.*;
 import ar.edu.itba.paw.models.friends.Friendship;
-import ar.edu.itba.paw.models.friends.FriendshipId;
 import ar.edu.itba.paw.models.friends.FriendshipStatus;
 import ar.edu.itba.paw.models.session.Participation;
 import ar.edu.itba.paw.models.session.ParticipationStatus;
@@ -105,8 +104,6 @@ public class RequestDaoJpa implements RequestsDao {
         return Optional.ofNullable(em.find(Friendship.class, friendshipId));
     }
 
-
-
     private boolean removeFriendRequestFromDatabase(User sender, User receiver) {
         TypedQuery<Friendship> query = em.createQuery(
                 "SELECT f FROM Friendship f WHERE f.user.uId = :senderId AND f.friend.uId = :receiverId",
@@ -134,7 +131,6 @@ public class RequestDaoJpa implements RequestsDao {
         removeFriendRequestFromDatabase(senderId, receiverId);
     }
 
-
     @Override
     public void acceptFriendRequest(UUID receiverId, UUID senderId) {
         User receiver = em.find(User.class, receiverId);
@@ -161,8 +157,6 @@ public class RequestDaoJpa implements RequestsDao {
         }
         em.flush();
     }
-
-
 
     @Override
     public void removeFriend(UUID userId, UUID friendId) {
@@ -195,9 +189,6 @@ public class RequestDaoJpa implements RequestsDao {
         em.persist(userTwo);
     }
 
-
-
-
     @Override
     public boolean existsFriendRequestOrFriendship(UUID senderId, UUID receiverId) {
         return existsFriendRequest(senderId, receiverId) || existsFriendship(senderId, receiverId);
@@ -228,8 +219,6 @@ public class RequestDaoJpa implements RequestsDao {
         return ((Number) query.getSingleResult()).intValue() > 0;
     }
 
-
-
     @Override
     public PaginatedResult<Friendship> getFriendships(FriendshipStatus status,Long id, UUID sentBy, UUID sentTo, String sentByMail, String sentToMail, int page, int pageSize) {
         int currentPage = Math.max(page, 1);
@@ -245,14 +234,11 @@ public class RequestDaoJpa implements RequestsDao {
 
         int totalCount = ((Number) countQuery.getSingleResult()).intValue();
 
-
-
         int totalPages = (int) Math.ceil((double) totalCount / pageSize);
 
         if (totalCount == 0) {
             return new PaginatedResult<>(Collections.emptyList(), 0, totalPages, pageSize, 1);
         }
-
 
         String idsSql = "select f.id from friendships f " +
                 queryParts.getJoins() + queryParts.getWhere() +
@@ -263,8 +249,6 @@ public class RequestDaoJpa implements RequestsDao {
 
         idQuery.setParameter(queryParts.getParameters().size() + 1, pageSize);
         idQuery.setParameter(queryParts.getParameters().size() + 2, offset);
-
-
         @SuppressWarnings("unchecked")
         List<Number> rawResults = idQuery.getResultList();
 

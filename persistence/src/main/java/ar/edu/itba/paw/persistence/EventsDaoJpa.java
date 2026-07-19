@@ -8,7 +8,6 @@ import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.event.*;
 import ar.edu.itba.paw.models.session.Session;
-import ar.edu.itba.paw.models.session.SessionFootballStats;
 import ar.edu.itba.paw.persistence.query.EventQueryParts;
 import ar.edu.itba.paw.persistence.query.QueryParts;
 import ar.edu.itba.paw.persistenceinterface.EventsDao;
@@ -27,7 +26,6 @@ public class EventsDaoJpa implements EventsDao {
 
     @PersistenceContext
     private EntityManager em;
-
 
     @Override
     public Optional<Events> createEvents(Long sessionId, LocalDateTime eventDate,
@@ -82,10 +80,12 @@ public class EventsDaoJpa implements EventsDao {
             case TENNIS -> addUserToTennisEvent(eventId, userId);
         }
     }
+
     private void addUserToFootballEvent(long eventId, UUID userId) {
         FootballEventStat fstat = new FootballEventStat(em.find(Events.class,eventId), em.getReference(User.class,userId), 0, 0, 0, "none", 0);
         em.persist(fstat);
     }
+
     private void addUserToTennisEvent(long eventId, UUID userId) {
         TennisEventStat stat = new TennisEventStat(em.find(Events.class,eventId),em.getReference(User.class,userId), 0, 0, 0, 0, 0, 0, 0,0);
         em.persist(stat);
@@ -135,7 +135,6 @@ public class EventsDaoJpa implements EventsDao {
         }
     }
 
-
     @Override
     public void saveTennisPlayerStats(long eventId, UUID userId, Integer set1, Integer set2, Integer set3, Integer set4, Integer set5, int aces, int doubleFaults, int team) {
         TennisEventStat tstat = em.find(TennisEventStat.class, new EventStatId(em.find(Events.class,eventId),em.find(User.class,userId)));
@@ -149,7 +148,6 @@ public class EventsDaoJpa implements EventsDao {
         tstat.setTeam(team);
         em.persist(tstat);
     }
-
 
     @Override
     public Map<Integer, List<User>> getTeams(long eventId, Sports sports) {
@@ -167,7 +165,6 @@ public class EventsDaoJpa implements EventsDao {
         }
         return teams;
     }
-
 
     @Override
     public List<UserWithEventStats<? extends EventStat>> getEventUsersWithStats(long eventId, Sports sports) {
@@ -215,8 +212,6 @@ public class EventsDaoJpa implements EventsDao {
         return e;
     }
 
-
-
     @Override
     public void cancelEvent(long sessionId, long eventId) {
         Events e = em.find(Events.class, eventId);
@@ -225,14 +220,12 @@ public class EventsDaoJpa implements EventsDao {
         em.remove(e);
     }
 
-
     @Override
     public List<Events> getScheduledEventsToFinish() {
         return em.createQuery("SELECT e FROM Events e WHERE e.scheduledAt <= :now AND e.finished = false", Events.class)
                 .setParameter("now", LocalDateTime.now())
                 .getResultList();
     }
-
 
     @Override
     public void finishEvent(long sessionId, long eventId) {
@@ -242,7 +235,6 @@ public class EventsDaoJpa implements EventsDao {
             em.persist(e);
         }
     }
-
 
     @Override
     public void setAlreadyUploaded(long eventId) {
@@ -305,9 +297,6 @@ public class EventsDaoJpa implements EventsDao {
         return Optional.of(t);
     }
 
-
-
-
     @Override
     public PaginatedResult<Events> getFilteredEventsWithPage(Long eventId, Long sessionId, UUID joinedBy, String startDate, String endDate, Boolean finished, int page, int pageSize) {
 
@@ -325,7 +314,6 @@ public class EventsDaoJpa implements EventsDao {
 
         int totalCount = ((Number) countQuery.getSingleResult()).intValue();
 
-
         int totalPages = (int) Math.ceil((double) totalCount / pageSize);
 
         if (totalCount == 0) {
@@ -342,14 +330,12 @@ public class EventsDaoJpa implements EventsDao {
         idQuery.setParameter(queryParts.getParameters().size() + 1, pageSize);
         idQuery.setParameter(queryParts.getParameters().size() + 2, offset);
 
-
         @SuppressWarnings("unchecked")
         List<Object[]> rawResults = idQuery.getResultList();
 
         List<Long> ids = rawResults.stream()
                 .map(row -> ((Number) row[0]).longValue())
                 .collect(Collectors.toList());
-
 
         List<Events> events = Collections.emptyList();
         if (!ids.isEmpty()) {

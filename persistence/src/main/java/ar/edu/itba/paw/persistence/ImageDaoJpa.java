@@ -1,19 +1,12 @@
 package ar.edu.itba.paw.persistence;
 
 import ar.edu.itba.paw.models.Image;
-import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.persistenceinterface.ImageDao;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.Optional;
-import java.util.UUID;
 
 @Repository
 public class ImageDaoJpa implements ImageDao {
@@ -22,7 +15,7 @@ public class ImageDaoJpa implements ImageDao {
     private EntityManager em;
 
     private Image toImageEntity( byte[] image, String mimeType) {
-        Image img = new Image(); // todo preguntar si esta bien q el contructor sea publico para todo
+        Image img = new Image();
         img.setContent(image);
         img.setUploadedAt(LocalDateTime.now());
         img.setImageType(mimeType);

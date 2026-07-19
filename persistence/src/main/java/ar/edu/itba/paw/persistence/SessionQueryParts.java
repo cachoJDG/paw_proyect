@@ -46,7 +46,6 @@ public class SessionQueryParts implements QueryParts {
             params.add(loggedUserId);
         }
 
-
         if (location != null && !location.isEmpty()) {
             where.append("AND ss.location = ? ");
             params.add(location);

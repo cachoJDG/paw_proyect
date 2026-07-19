@@ -34,7 +34,6 @@ public class UserDaoJpa implements UserDao {
             Long eventId,
             int page, int pageSize) {
 
-
         int currentPage = Math.max(page, 1);
         int offset      = (currentPage - 1) * pageSize;
 
@@ -46,23 +45,16 @@ public class UserDaoJpa implements UserDao {
         String countSql = "select count(distinct user_accounts.u_id) from user_accounts " +
                 queryParts.getJoins() + queryParts.getWhere();
 
-
-
         Query countQuery = em.createNativeQuery(countSql);
         queryParts.applyParameters(countQuery, queryParts.getParameters());
 
-
-
         int totalCount = ((Number) countQuery.getSingleResult()).intValue();
-
-
 
         int totalPages = (int) Math.ceil((double) totalCount / pageSize);
 
         if (totalCount == 0) {
             return new PaginatedResult<>(Collections.emptyList(), 0, totalPages, pageSize, 1);
         }
-
 
         String idsSql = "select distinct CAST(user_accounts.u_id AS text) from user_accounts " +
                 queryParts.getJoins() + queryParts.getWhere() +
@@ -74,14 +66,12 @@ public class UserDaoJpa implements UserDao {
         idQuery.setParameter(queryParts.getParameters().size() + 1, pageSize);
         idQuery.setParameter(queryParts.getParameters().size() + 2, offset);
 
-
         @SuppressWarnings("unchecked")
         List<String> rawResults = idQuery.getResultList();
 
         List<UUID> ids = rawResults.stream()
                 .map(UUID::fromString)
                 .toList();
-
 
         List<User> users = new ArrayList<>();
         if (!ids.isEmpty()) {
@@ -90,7 +80,6 @@ public class UserDaoJpa implements UserDao {
             userQ.setParameter("ids", ids);
             users = userQ.getResultList();
         }
-
 
         return new PaginatedResult<>(users,totalPages,pageSize,page,currentPage);
     }
@@ -164,8 +153,6 @@ public class UserDaoJpa implements UserDao {
         return true;
     }
 
-
-
     @Override
     public boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language, Long imageId) {
         User user = em.find(User.class, id);
@@ -226,7 +213,6 @@ public class UserDaoJpa implements UserDao {
         TypedQuery<VerifyRequestModel> q = em.createQuery("FROM VerifyRequestModel v", VerifyRequestModel.class);
         return q.getResultList();
     }
-
 
     @Override
     public Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport) {
