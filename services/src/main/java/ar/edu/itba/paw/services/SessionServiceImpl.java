@@ -137,6 +137,7 @@ public class SessionServiceImpl implements SessionService {
     @Transactional
     public List<Participation> getSessionParticipations(long sessionId, String status) {
         Session session = findSessionById(sessionId);
+        LOGGER.info("Getting session participations for session {} with status {}", sessionId, status);
         List<String> possibleStatuses = Arrays.stream(ParticipationStatus.values()).map(Enum::name).toList();
         if(status == null){
             return sessionDao.getSessionParticipations(sessionId, ParticipationStatus.ACCEPTED.toString());
@@ -211,7 +212,6 @@ public class SessionServiceImpl implements SessionService {
         return sessionDao.getFilteredSessionsWithPage(location, groupName, startDate, endDate, loggedUserId, joinedBy,
                 ownedBy, withRequestsFrom, withInvitationsTo ,isPrivate, friendsOf, sport, page, pageSize);
     }
-
 
     @Override
     @Transactional
@@ -295,5 +295,4 @@ public class SessionServiceImpl implements SessionService {
                 .getSport();
         return sessionDao.getSessionStatsWithUser(sessionId, sport);
     }
-
 }

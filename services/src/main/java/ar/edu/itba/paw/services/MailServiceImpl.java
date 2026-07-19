@@ -59,7 +59,6 @@ public class MailServiceImpl implements MailService {
                 }
         }
 
-
         @Override
         @Async
         public void sendVerifyUserEmail(String to, UUID requestIdUUID, Locale locale) {

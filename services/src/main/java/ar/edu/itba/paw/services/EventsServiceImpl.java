@@ -39,9 +39,6 @@ public class EventsServiceImpl implements EventsService {
     private final MailService mailService;
     private static final Logger LOGGER = LoggerFactory.getLogger(EventsServiceImpl.class);
 
-
-
-
     @Autowired
     public EventsServiceImpl(final EventsDao eventsDao, final SessionDao sessionDao, UserService userService, SessionService sessionService,
                              MailService mailService) {
@@ -66,7 +63,6 @@ public class EventsServiceImpl implements EventsService {
         return new PaginatedResult<>(eventsWithScores, evs.totalCount(), evs.totalPages(), evs.pageSize(),evs.currentPage());
     }
 
-
     @Override
     @Transactional(readOnly = true)
     public EventScore getEventScore(long eventId, long sessionId) {
@@ -89,7 +85,6 @@ public class EventsServiceImpl implements EventsService {
         }
         return null;
     }
-
 
     @Override
     @Transactional
@@ -178,17 +173,12 @@ public class EventsServiceImpl implements EventsService {
         }
     }
 
-
-
-
     @Override
     @Transactional
     public void addUserToEvent(long eventId, long sessionId, UUID uId) {
         Session s = sessionService.findSessionById(sessionId);
         addUserToEvent(eventId, uId, s.getSport());
     }
-
-
 
     @Override
     @Transactional

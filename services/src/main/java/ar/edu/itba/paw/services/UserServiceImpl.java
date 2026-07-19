@@ -3,7 +3,6 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
-import ar.edu.itba.paw.interfaces.exceptions.badrequest.BadRequestException;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidEmailException;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidRequestId;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.RequestIdNotFormUser;
@@ -102,7 +101,6 @@ public class UserServiceImpl implements UserService {
         return u.get();
     }
 
-
     @Override
     public PaginatedResult<User> findUsers(String firstName,
                                            String lastName,
@@ -126,7 +124,6 @@ public class UserServiceImpl implements UserService {
             mailService.sendVerifyUserEmail(email, requestId, locale);
         }
     }
-
 
     @Override
     @Transactional
@@ -155,9 +152,6 @@ public class UserServiceImpl implements UserService {
         userDao.deleteVerificationRequest(requestId);
         return u;
     }
-
-
-
 
     @Override
     @Transactional
@@ -220,8 +214,6 @@ public class UserServiceImpl implements UserService {
         return userDao.findByEmail(email).orElseThrow(() -> new UserNotFoundException(email));
     }
 
-
-
     @Override
     @Transactional(readOnly = true)
     public User findUserByRequestId(UUID requestId) {
@@ -238,7 +230,6 @@ public class UserServiceImpl implements UserService {
     public void deleteTokenPasswordChange(UUID requestId) {
         userDao.deleteVerificationRequest(requestId);
     }
-
 
     @Override
     @Transactional(readOnly = true)
@@ -283,8 +274,6 @@ public class UserServiceImpl implements UserService {
 
     }
 
-
-
     @Override
     @Transactional
     public void updateUserDetailsWithoutPassword(UUID id,
@@ -323,7 +312,6 @@ public class UserServiceImpl implements UserService {
 
             }
         }
-
     }
 
     @Transactional
@@ -341,7 +329,6 @@ public class UserServiceImpl implements UserService {
         updatePassword(id,password);
         return true;
     }
-
 
     @Transactional
     public boolean updatePassword(String password, UUID requestId) {
@@ -368,7 +355,6 @@ public class UserServiceImpl implements UserService {
         Optional<User> invited = userDao.createInvitedUser(email);
         return invited.orElseThrow(() -> new IllegalStateException("Error creating invited user"));
     }
-
 
     @Override
     @Transactional
