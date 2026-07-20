@@ -7,7 +7,7 @@ html {
 .hero-section {
   background: linear-gradient(135deg, #1b264f 0%, #576ca8 100%);
   color: #fff;
-  padding: 60px 0;
+  padding: 42px 0 60px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
   margin-top: -1.5rem; /* pull up to meet the header closely */
   width: 100vw;

@@ -42,7 +42,7 @@
 }
 
 .sports-background__ball--tennis {
-  top: 13%;
+  top: 20%;
   left: 9%;
 }
 
@@ -56,7 +56,7 @@
 
 .sports-background__ball--basketball {
   left: 15%;
-  bottom: 22%;
+  bottom: 15%;
   font-size: 3.2rem;
   animation-delay: 2s;
   animation-duration: 9s;
@@ -80,7 +80,7 @@
 }
 
 .sports-background__ball--baseball {
-  top: 32%;
+  top: 40%;
   left: 24%;
   font-size: 3.25rem;
   animation-delay: 3s;
