@@ -34,7 +34,7 @@ function buildFormValues(user) {
   };
 }
 
-function UpdateUserForm({ initialValues, onSubmit, isSubmitting, isEditing, onEditingChange, submitError, onChangeWhileError }) {
+function UpdateUserForm({ initialValues, onSubmit, isSubmitting, isEditing, onEditingChange, submitError, onChangeWhileError, isCurrentUser = true }) {
   const { t } = useTranslation();
   const fileInputId = useId();
   const [values, setValues] = useState(() => buildFormValues(initialValues));
@@ -115,6 +115,27 @@ function UpdateUserForm({ initialValues, onSubmit, isSubmitting, isEditing, onEd
     setFieldErrors({});
     onEditingChange(false);
     onChangeWhileError?.();
+  }
+
+  if (!isCurrentUser) {
+    return (
+      <div className="profile-readonly-grid">
+        <div className="profile-readonly-item">
+          <span className="uk-form-label">{t("userUpdate.firstName.label")}</span>
+          <p>{values.firstName || t("settings.notAvailable")}</p>
+        </div>
+
+        <div className="profile-readonly-item">
+          <span className="uk-form-label">{t("userUpdate.lastName.label")}</span>
+          <p>{values.lastName || t("settings.notAvailable")}</p>
+        </div>
+
+        <div className="profile-readonly-item profile-readonly-item--full">
+          <span className="uk-form-label">{t("userUpdate.language.label")}</span>
+          <p>{values.language ? t(`language.${values.language}`) : t("settings.notAvailable")}</p>
+        </div>
+      </div>
+    );
   }
 
   return (

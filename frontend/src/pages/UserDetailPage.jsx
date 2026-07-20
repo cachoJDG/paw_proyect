@@ -405,32 +405,16 @@ function UserDetailPage() {
                   </button>
                 ) : null}
               </div>
-              {isCurrentUser ? (
-                <UpdateUserForm
-                  initialValues={item}
-                  onSubmit={handleSubmit}
-                  isSubmitting={updateUserDetailMutation.isPending}
-                  isEditing={isProfileEditing}
-                  onEditingChange={setIsProfileEditing}
-                  submitError={submitError}
-                  onChangeWhileError={() => setSubmitError(null)}
-                />
-              ) : (
-                <div className="profile-readonly-grid">
-                  <div className="profile-readonly-item">
-                    <span className="uk-form-label">{t("userUpdate.firstName.label")}</span>
-                    <p>{item.firstName || t("settings.notAvailable")}</p>
-                  </div>
-                  <div className="profile-readonly-item">
-                    <span className="uk-form-label">{t("userUpdate.lastName.label")}</span>
-                    <p>{item.lastName || t("settings.notAvailable")}</p>
-                  </div>
-                  <div className="profile-readonly-item profile-readonly-item--full">
-                    <span className="uk-form-label">{t("userUpdate.language.label")}</span>
-                    <p>{item.language ? t(`language.${item.language}`) : t("settings.notAvailable")}</p>
-                  </div>
-                </div>
-              )}
+              <UpdateUserForm
+                initialValues={item}
+                onSubmit={handleSubmit}
+                isSubmitting={updateUserDetailMutation.isPending}
+                isEditing={isProfileEditing}
+                onEditingChange={setIsProfileEditing}
+                submitError={submitError}
+                onChangeWhileError={() => setSubmitError(null)}
+                isCurrentUser={isCurrentUser}
+              />
             </div>
           ) : null}
 

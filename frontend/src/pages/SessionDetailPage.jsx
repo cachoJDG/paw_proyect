@@ -2,6 +2,7 @@
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import EventCard from "../components/EventCard";
 import RawImage from "../components/RawImage";
 import { PARTICIPATION_STATUS } from "../constants/domain";
@@ -137,6 +138,7 @@ function SessionDetailPage() {
   const { sessionId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const queryClient = useQueryClient();
   const { logout, currentUserEmail, currentUserId } = useAuth();
   const handleParticipationMutation = useHandleSessionParticipationMutation();
   const inviteToSessionMutation = useInviteToSessionMutation();
@@ -935,7 +937,10 @@ function SessionDetailPage() {
             sport={item.sport}
             isOpen={isCreateEventOpen}
             onClose={() => setIsCreateEventOpen(false)}
-            onCreated={() => navigate(`${APP_ROUTES.events}?sessionId=${item.id}`)}
+            onCreated={() => {
+              setIsCreateEventOpen(false);
+              queryClient.invalidateQueries({ queryKey: ["events"] });
+            }}
           />
 
           {isDeleteConfirmOpen ? (
