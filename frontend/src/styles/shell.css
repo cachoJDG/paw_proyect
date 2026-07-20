@@ -261,24 +261,23 @@
   position: fixed;
   bottom: 2rem;
   right: 2rem;
-  width: 48px;
-  height: 48px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
-  border: 1px solid #7dd3fc;
-  color: #ffffff;
+  background: linear-gradient(135deg, #1b264f 0%, #3f528c 100%) !important;
+  border: 1px solid #576ca8 !important;
+  color: #ffffff !important;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 25px rgba(2, 132, 199, 0.45);
+  box-shadow: 0 10px 25px rgba(27, 38, 79, 0.35);
   cursor: pointer;
   z-index: 100;
   opacity: 0;
   pointer-events: none;
   transform: translateY(20px) scale(0.8);
   transition: opacity 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
-              transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
-              box-shadow 0.2s ease;
+              transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .floating-create-action--visible {
@@ -287,13 +286,19 @@
   transform: translateY(0) scale(1);
 }
 
-.floating-create-action:hover {
+.floating-create-action:hover,
+.floating-create-action:focus-visible,
+.floating-create-action:active {
+  background: linear-gradient(135deg, #1b264f 0%, #3f528c 100%) !important;
+  border-color: #576ca8 !important;
+  color: #ffffff !important;
   transform: scale(1.1);
-  box-shadow: 0 14px 30px rgba(2, 132, 199, 0.55);
+  box-shadow: 0 10px 25px rgba(27, 38, 79, 0.35);
 }
 
 .floating-create-action__icon {
-  font-size: 1.5rem;
+  color: #ffffff !important;
+  font-size: 1.8rem;
   font-weight: bold;
   line-height: 1;
   transition: transform 0.3s ease;
@@ -301,8 +306,10 @@
   user-select: none;
 }
 
-.floating-create-action:hover .floating-create-action__icon {
-  transform: rotate(90deg);
+.floating-create-action:hover .floating-create-action__icon,
+.floating-create-action:focus-visible .floating-create-action__icon,
+.floating-create-action:active .floating-create-action__icon {
+  color: #ffffff !important;
 }
 
 .floating-create-action__tooltip {
