@@ -297,8 +297,9 @@ function UserDetailPage() {
                         oldPassword: passwordForm.oldPassword,
                         newPassword: passwordForm.newPassword,
                       });
-                      setPasswordSuccess(true);
                       setPasswordForm({ oldPassword: "", newPassword: "", confirmPassword: "" });
+                      setIsChangePasswordOpen(false);
+                      setPasswordSuccess(true);
                     } catch (err) {
                       if (err?.key === "errors.auth.sessionExpired") {
                         handleUnauthorized();
@@ -357,12 +358,6 @@ function UserDetailPage() {
                     </div>
                   ) : null}
 
-                  {passwordSuccess ? (
-                    <div className="status-panel" style={{ marginBottom: "1rem" }}>
-                      {t("changePassword.success")}
-                    </div>
-                  ) : null}
-
                   <div className="actions filters-form__actions settings-menu__logout-confirm-actions">
                     <button className="button-primary" type="submit" disabled={changePasswordMutation.isPending}>
                       {changePasswordMutation.isPending ? t("changePassword.submit.loading") : t("changePassword.submit.default")}
@@ -372,6 +367,22 @@ function UserDetailPage() {
                     </button>
                   </div>
                 </form>
+              </div>
+            </div>
+          ) : null}
+
+          {passwordSuccess ? (
+            <div className="app-modal" role="dialog" aria-modal="true" aria-label={t("changePassword.success")}>
+              <div className="app-modal__backdrop" onClick={() => setPasswordSuccess(false)} aria-hidden="true" />
+              <div className="app-modal__card panel panel--padded" style={{ maxWidth: "420px", width: "90%", zIndex: 1000 }}>
+                <div className="status-panel" style={{ marginBottom: "1.25rem" }}>
+                  {t("changePassword.success")}
+                </div>
+                <div className="actions filters-form__actions settings-menu__logout-confirm-actions">
+                  <button className="button-secondary" type="button" onClick={() => setPasswordSuccess(false)}>
+                    {t("legacy.profile.close")}
+                  </button>
+                </div>
               </div>
             </div>
           ) : null}
