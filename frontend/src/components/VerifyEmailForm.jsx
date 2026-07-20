@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 function VerifyEmailForm({
   initialEmail = "",
+  initialCode = "",
   onSubmit,
   isSubmitting,
   submitError,
@@ -14,7 +15,19 @@ function VerifyEmailForm({
 }) {
   const { t } = useTranslation();
   const [email, setEmail] = useState(initialEmail);
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(initialCode);
+
+  useEffect(() => {
+    if (initialEmail) {
+      setEmail(initialEmail);
+    }
+  }, [initialEmail]);
+
+  useEffect(() => {
+    if (initialCode) {
+      setCode(initialCode);
+    }
+  }, [initialCode]);
 
   async function handleSubmit(event) {
     event.preventDefault();
