@@ -34,7 +34,7 @@ function buildFormValues(user) {
   };
 }
 
-function UpdateUserForm({ initialValues, onSubmit, isSubmitting, isEditing, onEditingChange, submitError, onChangeWhileError }) {
+function UpdateUserForm({ initialValues, onSubmit, isSubmitting, isEditing, onEditingChange, submitError, onChangeWhileError, isCurrentUser = true }) {
   const { t } = useTranslation();
   const fileInputId = useId();
   const [values, setValues] = useState(() => buildFormValues(initialValues));
@@ -115,6 +115,33 @@ function UpdateUserForm({ initialValues, onSubmit, isSubmitting, isEditing, onEd
     setFieldErrors({});
     onEditingChange(false);
     onChangeWhileError?.();
+  }
+
+  if (!isCurrentUser) {
+    return (
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+        <div>
+          <span className="uk-form-label" style={{ fontWeight: "bold" }}>{t("userUpdate.firstName.label")}</span>
+          <p style={{ margin: "8px 0 0 0", padding: "8px 12px", background: "transparent", color: "var(--color-text-strong)" }}>
+            {values.firstName}
+          </p>
+        </div>
+
+        <div>
+          <span className="uk-form-label" style={{ fontWeight: "bold" }}>{t("userUpdate.lastName.label")}</span>
+          <p style={{ margin: "8px 0 0 0", padding: "8px 12px", background: "transparent", color: "var(--color-text-strong)" }}>
+            {values.lastName}
+          </p>
+        </div>
+
+        <div style={{ gridColumn: "1 / -1" }}>
+          <span className="uk-form-label" style={{ fontWeight: "bold" }}>{t("userUpdate.language.label")}</span>
+          <p style={{ margin: "8px 0 0 0", padding: "8px 12px", background: "transparent", color: "var(--color-text-strong)" }}>
+            {t(`language.${values.language}`)}
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (

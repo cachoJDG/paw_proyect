@@ -413,6 +413,7 @@ function UserDetailPage() {
                 onEditingChange={setIsProfileEditing}
                 submitError={submitError}
                 onChangeWhileError={() => setSubmitError(null)}
+                isCurrentUser={isCurrentUser}
               />
             </div>
           ) : null}
