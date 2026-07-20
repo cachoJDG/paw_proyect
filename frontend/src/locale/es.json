@@ -614,6 +614,7 @@
   "verification.code.label": "Código de verificación (enviado al mail)",
   "verification.code.placeholder": "Pega el código de verificación (UUID)",
   "verification.submit.default": "Verificar e iniciar sesión",
+  "verification.submit.confirm": "Confirmar verificación",
   "verification.submit.loading": "Verificando...",
   "verification.success": "¡Email verificado correctamente! Iniciando sesión...",
   "verification.back": "Volver al inicio de sesión",

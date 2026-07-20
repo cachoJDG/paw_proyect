@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 function VerifyEmailForm({
   initialEmail = "",
   initialCode = "",
+  hasToken = false,
   onSubmit,
   isSubmitting,
   submitError,
@@ -31,7 +32,7 @@ function VerifyEmailForm({
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (!email.trim() || !code.trim()) return;
+    if (!email.trim() || (!hasToken && !code.trim())) return;
     await onSubmit({ email: email.trim(), code: code.trim() });
   }
 
@@ -57,21 +58,32 @@ function VerifyEmailForm({
           />
         </label>
 
-        <label className="field">
-          <span className="field__label">{t("verification.code.label")}</span>
-          <input
-            type="text"
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-            placeholder={t("verification.code.placeholder")}
-            required
-            disabled={isSubmitting}
-          />
-        </label>
+        {!hasToken && (
+          <label className="field">
+            <span className="field__label">{t("verification.code.label")}</span>
+            <input
+              type="text"
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+              placeholder={t("verification.code.placeholder")}
+              required
+              disabled={isSubmitting}
+            />
+          </label>
+        )}
 
         <div className="actions auth-form__actions" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-          <button className="button-primary" type="submit" disabled={isSubmitting || !email.trim() || !code.trim()} style={{ width: "100%" }}>
-            {isSubmitting ? t("verification.submit.loading") : t("verification.submit.default")}
+          <button
+            className="button-primary"
+            type="submit"
+            disabled={isSubmitting || !email.trim() || (!hasToken && !code.trim())}
+            style={{ width: "100%" }}
+          >
+            {isSubmitting
+              ? t("verification.submit.loading")
+              : hasToken
+              ? t("verification.submit.confirm")
+              : t("verification.submit.default")}
           </button>
           
           <button

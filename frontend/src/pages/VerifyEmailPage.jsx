@@ -107,6 +107,7 @@ function VerifyEmailPage() {
         <VerifyEmailForm
           initialEmail={initialEmail}
           initialCode={initialCode}
+          hasToken={Boolean(requestId)}
           onSubmit={handleSubmit}
           isSubmitting={isSubmitting}
           submitError={submitError}

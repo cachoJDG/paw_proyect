@@ -614,6 +614,7 @@
   "verification.code.label": "Verification code (from email)",
   "verification.code.placeholder": "Paste the verification code (UUID)",
   "verification.submit.default": "Verify and sign in",
+  "verification.submit.confirm": "Confirm email verification",
   "verification.submit.loading": "Verifying...",
   "verification.success": "Email verified successfully! Logging you in...",
   "verification.back": "Back to login",
