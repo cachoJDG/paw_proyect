@@ -673,7 +673,7 @@ function SessionDetailPage() {
                 <>
                   <div className="sessions-grid">
                     {eventsState.items.map((event) => (
-                      <EventCard key={event.id ?? event.links?.self} event={event} activeSessionId={sessionId} />
+                      <EventCard key={event.id ?? event.links?.self} event={event} />
                     ))}
                   </div>
 

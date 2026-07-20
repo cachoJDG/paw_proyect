@@ -12,7 +12,7 @@ function formatScore(score, t) {
   return score.summary;
 }
 
-function EventCard({ event, activeSessionId }) {
+function EventCard({ event }) {
   const { t } = useTranslation();
   const location = useLocation();
   const from = `${location.pathname}${location.search}`;
@@ -56,12 +56,6 @@ function EventCard({ event, activeSessionId }) {
             <span className="market-card__meta-icon" aria-hidden="true">🏆</span>
             <span className="market-card__meta-text">{formatScore(event.score, t)}</span>
           </li>
-          {activeSessionId ? (
-            <li className="market-card__meta-item">
-              <span className="market-card__meta-icon" aria-hidden="true">🔗</span>
-              <span className="market-card__meta-text">#{activeSessionId}</span>
-            </li>
-          ) : null}
         </ul>
       </div>
 

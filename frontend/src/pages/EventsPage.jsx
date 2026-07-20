@@ -183,7 +183,7 @@ function EventsPage() {
         {status === "success" ? (
           <div className="sessions-grid">
             {items.map((event) => (
-              <EventCard key={event.id ?? event.links.self} event={event} activeSessionId={filters.sessionId} />
+              <EventCard key={event.id ?? event.links.self} event={event} />
             ))}
           </div>
         ) : null}

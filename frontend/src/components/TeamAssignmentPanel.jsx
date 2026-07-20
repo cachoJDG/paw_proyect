@@ -55,7 +55,6 @@ function TeamAssignmentPanel({
   const [assignments, setAssignments] = useState({});
   const [selectedParticipantIds, setSelectedParticipantIds] = useState([]);
   const [participantSearch, setParticipantSearch] = useState("");
-  const [isParticipantListCollapsed, setIsParticipantListCollapsed] = useState(false);
   const [matchRecommendation, setMatchRecommendation] = useState(null);
   const [successMessage, setSuccessMessage] = useState(false);
   const [addSuccessMessage, setAddSuccessMessage] = useState(false);
@@ -260,17 +259,16 @@ function TeamAssignmentPanel({
         <div
           style={{
             marginBottom: "1.2rem",
-            padding: "1rem",
+            padding: "0.75rem 0",
             border: "1px solid var(--color-border)",
             borderRadius: "8px",
-            background: "#ffffff",
+            borderLeft: 0,
+            borderRight: 0,
+            background: "transparent",
           }}
         >
-          <div className="toolbar toolbar--between" style={{ alignItems: "flex-start", gap: "1rem" }}>
-            <div>
-              <h4 className="section-title">{t("teamsAssignment.recommendationTitle")}</h4>
-              <p className="helper-text">{t("teamsAssignment.recommendationDescription")}</p>
-            </div>
+          <div className="toolbar toolbar--between" style={{ alignItems: "center", gap: "1rem", marginBottom: matchRecommendation || !canRecommendTeams ? "0.65rem" : 0 }}>
+            <h4 className="section-title" style={{ margin: 0 }}>{t("teamsAssignment.recommendationTitle")}</h4>
             <button
               className="button-secondary"
               type="button"
@@ -284,9 +282,9 @@ function TeamAssignmentPanel({
           </div>
 
           {!canRecommendTeams ? (
-            <div className="status-panel" style={{ marginTop: "1rem" }}>
+            <p className="helper-text" style={{ margin: 0 }}>
               {t("teamsAssignment.recommendationNotEnoughPlayers")}
-            </div>
+            </p>
           ) : null}
 
           {matchRecommendation ? (
@@ -294,28 +292,27 @@ function TeamAssignmentPanel({
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-                gap: "0.75rem",
-                marginTop: "1rem",
+                gap: "0.5rem",
               }}
             >
-              <div className="status-panel">
+              <span className="tag">
                 {t("teamsAssignment.recommendationTeamScore", {
                   team: t("teamsAssignment.team1"),
                   score: matchRecommendation.team1Average.toFixed(1),
                 })}
-              </div>
-              <div className="status-panel">
+              </span>
+              <span className="tag">
                 {t("teamsAssignment.recommendationTeamScore", {
                   team: t("teamsAssignment.team2"),
                   score: matchRecommendation.team2Average.toFixed(1),
                 })}
-              </div>
-              <div className="status-panel">
+              </span>
+              <span className="tag">
                 {t("teamsAssignment.recommendationStatsCoverage", {
                   count: matchRecommendation.playersWithStats,
                   total: allParticipants.length,
                 })}
-              </div>
+              </span>
             </div>
           ) : null}
         </div>
@@ -337,18 +334,6 @@ function TeamAssignmentPanel({
               <p className="helper-text">{t("teamsAssignment.addParticipantsDescription")}</p>
             </div>
             <div className="actions">
-              {isAddParticipantsOpen && addableSessionParticipants.length > 0 ? (
-                <button
-                  className="button-secondary"
-                  type="button"
-                  onClick={() => setIsParticipantListCollapsed((current) => !current)}
-                  disabled={isAddingParticipants}
-                >
-                  {isParticipantListCollapsed
-                    ? t("teamsAssignment.expandParticipants")
-                    : t("teamsAssignment.collapseParticipants")}
-                </button>
-              ) : null}
               <button
                 className={isAddParticipantsOpen ? "button-secondary" : "button-primary"}
                 type="button"
@@ -433,13 +418,7 @@ function TeamAssignmentPanel({
                 </div>
               ) : null}
 
-              {visibleSessionParticipants.length > 0 && isParticipantListCollapsed ? (
-                <div className="status-panel" style={{ marginTop: "1rem" }}>
-                  {t("teamsAssignment.collapsedParticipants", { count: visibleSessionParticipants.length })}
-                </div>
-              ) : null}
-
-              {visibleSessionParticipants.length > 0 && !isParticipantListCollapsed ? (
+              {visibleSessionParticipants.length > 0 ? (
                 <div
                   style={{
                     marginTop: "1rem",
