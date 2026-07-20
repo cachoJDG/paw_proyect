@@ -117,6 +117,7 @@ export function normalizeEventListItem(rawItem) {
 
   return {
     id: parseEventIdFromSelfLink(selfLink),
+    sessionId: extractPositiveIntegerFromLink(links.session),
     date: asString(item?.dateString),
     time: asString(item?.time),
     scheduledAt: asString(item?.scheduledAt),
@@ -131,6 +132,7 @@ export function normalizeEventListItem(rawItem) {
     links: {
       self: selfLink,
       participants: asString(links.participants),
+      session: asString(links.session),
     },
   };
 }

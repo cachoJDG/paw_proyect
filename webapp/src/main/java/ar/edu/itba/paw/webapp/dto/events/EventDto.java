@@ -66,6 +66,9 @@ public class EventDto {
         if(event.getEvId() != 0){
             eventDto.links.put("self", EventsUriUtils.getEventUri(uriInfo, event.getEvId()));
             eventDto.links.put("participants", UserUriUtils.getEventParticipants(uriInfo, event.getEvId()));
+            if (event.getSession() != null) {
+                eventDto.links.put("session", ar.edu.itba.paw.webapp.utils.UriUtils.SessionUriUtils.getSessionUri(uriInfo, event.getSession().getsId()));
+            }
         }
         return eventDto;
     }
