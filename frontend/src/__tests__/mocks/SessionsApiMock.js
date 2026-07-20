@@ -97,6 +97,13 @@ function isAuthorized(request) {
   return authorization.startsWith(`${AUTH_SCHEMES.bearer} `);
 }
 
+async function hasValidParticipantPostBody(request) {
+  const contentType = request.headers.get(API_HEADERS.contentType) ?? "";
+  const body = await request.json().catch(() => null);
+
+  return contentType.includes(API_ACCEPT.sessionInvite) && body?.email === TEST_USER_EMAIL;
+}
+
 export const sessionsHandlers = [
   http.get(sessionsUrl(API_ROUTES.sessions), ({ request }) => {
     const authorization = request.headers.get(API_HEADERS.authorization) ?? "";
@@ -163,9 +170,13 @@ export const sessionsHandlers = [
     });
   }),
 
-  http.post(sessionsUrl(API_ROUTES.sessionParticipants(":sessionId")), ({ request }) => {
+  http.post(sessionsUrl(API_ROUTES.sessionParticipants(":sessionId")), async ({ request }) => {
     if (!isAuthorized(request)) {
       return HttpResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    if (!(await hasValidParticipantPostBody(request))) {
+      return HttpResponse.json({ message: "Invalid participant request" }, { status: 400 });
     }
 
     return HttpResponse.json({ joinType: PARTICIPATION_STATUS.accepted }, {

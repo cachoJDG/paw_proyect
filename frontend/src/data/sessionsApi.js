@@ -85,13 +85,13 @@ export async function deleteSession({ sessionId }) {
   };
 }
 
-export async function joinSession({ sessionId }) {
+export async function joinSession({ sessionId, email }) {
   const response = await sendAuthenticatedRequest({
     method: "post",
     url: API_ROUTES.sessionParticipants(sessionId),
-    data: "",
+    data: { email },
     headers: {
-      [API_HEADERS.contentType]: API_ACCEPT.sessionJoin,
+      [API_HEADERS.contentType]: API_ACCEPT.sessionInvite,
       [API_HEADERS.accept]: API_ACCEPT.sessionParticipant,
     },
     validateStatus: () => true,
