@@ -46,7 +46,6 @@ function UserDetailPage() {
   }
 
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
-  const [isUserIdModalOpen, setIsUserIdModalOpen] = useState(false);
   const [passwordForm, setPasswordForm] = useState({ oldPassword: "", newPassword: "", confirmPassword: "" });
   const [passwordFieldErrors, setPasswordFieldErrors] = useState({});
   const [passwordSubmitError, setPasswordSubmitError] = useState(null);
@@ -233,20 +232,15 @@ function UserDetailPage() {
             </div>
             <div className="legacy-profile-hero-actions">
               {isCurrentUser ? (
-                <>
-                  <button className="change-password-btn" type="button" onClick={() => setIsUserIdModalOpen(true)}>
-                    🆔 {t("legacy.profile.viewUserId")}
-                  </button>
-                  <button className="change-password-btn" type="button" onClick={() => {
-                    setPasswordForm({ oldPassword: "", newPassword: "", confirmPassword: "" });
-                    setPasswordFieldErrors({});
-                    setPasswordSubmitError(null);
-                    setPasswordSuccess(false);
-                    setIsChangePasswordOpen(true);
-                  }}>
-                    🔒 {t("legacy.profile.changePassword")}
-                  </button>
-                </>
+                <button className="change-password-btn" type="button" onClick={() => {
+                  setPasswordForm({ oldPassword: "", newPassword: "", confirmPassword: "" });
+                  setPasswordFieldErrors({});
+                  setPasswordSubmitError(null);
+                  setPasswordSuccess(false);
+                  setIsChangePasswordOpen(true);
+                }}>
+                  🔒 {t("legacy.profile.changePassword")}
+                </button>
               ) : (
                 !isFriend && (
                   <button
@@ -267,23 +261,6 @@ function UserDetailPage() {
           {actionError ? (
             <div className="status-panel status-panel--error" style={{ marginTop: "10px" }}>
               {actionError.message ?? t(actionError.key, actionError.values)}
-            </div>
-          ) : null}
-
-          {isUserIdModalOpen ? (
-            <div className="app-modal" role="dialog" aria-modal="true" aria-label={t("users.detail.userId")}>
-              <div className="app-modal__backdrop" onClick={() => setIsUserIdModalOpen(false)} aria-hidden="true" />
-              <div className="app-modal__card app-modal__card--logout-confirm panel panel--padded">
-                <h2 className="section-title">{t("users.detail.userId")}</h2>
-                <p className="helper-text" style={{ overflowWrap: "anywhere" }}>
-                  {userId ?? t("settings.notAvailable")}
-                </p>
-                <div className="actions filters-form__actions settings-menu__logout-confirm-actions">
-                  <button className="button-primary" type="button" onClick={() => setIsUserIdModalOpen(false)}>
-                    {t("legacy.profile.close")}
-                  </button>
-                </div>
-              </div>
             </div>
           ) : null}
 
