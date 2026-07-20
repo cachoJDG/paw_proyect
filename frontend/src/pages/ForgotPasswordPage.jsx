@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import ForgotPasswordForm from "../components/ForgotPasswordForm";
+import SportsBackground from "../components/SportsBackground";
 import { APP_ROUTES } from "../constants/routes";
 import { useForgotPasswordMutation } from "../hooks/useForgotPasswordMutation";
 
@@ -26,6 +27,7 @@ function ForgotPasswordPage() {
 
   return (
     <section className="auth-page auth-page--sport">
+      <SportsBackground />
       <div className="panel panel--padded auth-card auth-card--featured">
         <div className="auth-card__header">
           <p className="auth-card__eyebrow">{t("passwordForgot.eyebrow")}</p>

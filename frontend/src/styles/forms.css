@@ -15,8 +15,88 @@
   inset: 0;
   z-index: 0;
   background:
-    linear-gradient(135deg, rgba(4, 18, 51, 0.92) 0%, rgba(7, 45, 100, 0.78) 100%),
+    radial-gradient(circle at 15% 15%, rgba(87, 108, 168, 0.16), transparent 24rem),
+    radial-gradient(circle at 86% 78%, rgba(83, 177, 210, 0.18), transparent 26rem),
+    linear-gradient(180deg, rgba(244, 249, 253, 0.96) 0%, rgba(222, 236, 247, 0.96) 100%),
     url("../assets/branding/background.png") center/cover no-repeat;
+}
+
+.sports-background {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sports-background__ball {
+  position: absolute;
+  display: inline-block;
+  font-size: 3.6rem;
+  line-height: 1;
+  opacity: 0.42;
+  filter: drop-shadow(0 14px 18px rgba(27, 38, 79, 0.16));
+  animation: sports-ball-float 8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.sports-background__ball--tennis {
+  top: 13%;
+  left: 9%;
+}
+
+.sports-background__ball--football {
+  right: 11%;
+  bottom: 12%;
+  font-size: 3.4rem;
+  animation-duration: 10s;
+  animation-direction: reverse;
+}
+
+.sports-background__ball--basketball {
+  left: 15%;
+  bottom: 22%;
+  font-size: 3.2rem;
+  animation-delay: 2s;
+  animation-duration: 9s;
+}
+
+.sports-background__ball--volleyball {
+  top: 18%;
+  right: 15%;
+  font-size: 3.9rem;
+  animation-delay: 1s;
+  animation-duration: 7s;
+  animation-direction: reverse;
+}
+
+.sports-background__ball--rugby {
+  top: 38%;
+  right: 23%;
+  font-size: 3.3rem;
+  animation-delay: 2s;
+  animation-duration: 9s;
+}
+
+.sports-background__ball--baseball {
+  top: 32%;
+  left: 24%;
+  font-size: 3.25rem;
+  animation-delay: 3s;
+  animation-duration: 11s;
+  animation-direction: reverse;
+}
+
+@keyframes sports-ball-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  50% {
+    transform: translateY(-44px) rotate(10deg);
+  }
 }
 
 .auth-card {
@@ -24,7 +104,7 @@
   display: grid;
   gap: 1.4rem;
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .auth-card--featured {

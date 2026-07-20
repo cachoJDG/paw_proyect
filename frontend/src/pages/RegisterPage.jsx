@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import PasswordInput from "../components/PasswordInput";
+import SportsBackground from "../components/SportsBackground";
 import { APP_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
 import { useRegisterUserMutation } from "../hooks/useRegisterUserMutation";
@@ -44,6 +45,7 @@ function RegisterPage() {
 
   return (
     <section className="auth-page auth-page--sport">
+      <SportsBackground />
       <div className="panel panel--padded auth-card auth-card--featured">
         <div className="auth-card__header">
           <p className="auth-card__eyebrow">{t("register.eyebrow")}</p>

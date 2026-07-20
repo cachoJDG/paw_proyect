@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import SportsBackground from "../components/SportsBackground";
 import VerifyEmailForm from "../components/VerifyEmailForm";
 import { APP_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
@@ -97,6 +98,7 @@ function VerifyEmailPage() {
 
   return (
     <section className="auth-page auth-page--sport">
+      <SportsBackground />
       <div className="panel panel--padded auth-card auth-card--featured">
         <div className="auth-card__header">
           <p className="auth-card__eyebrow">{t("verification.eyebrow")}</p>

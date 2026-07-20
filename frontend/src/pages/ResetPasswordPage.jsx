@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import ResetPasswordForm from "../components/ResetPasswordForm";
+import SportsBackground from "../components/SportsBackground";
 import { APP_ROUTES } from "../constants/routes";
 import { useResetPasswordMutation } from "../hooks/useResetPasswordMutation";
 
@@ -33,6 +34,7 @@ function ResetPasswordPage() {
 
   return (
     <section className="auth-page auth-page--sport">
+      <SportsBackground />
       <div className="panel panel--padded auth-card auth-card--featured">
         <div className="auth-card__header">
           <p className="auth-card__eyebrow">{t("passwordReset.eyebrow")}</p>
