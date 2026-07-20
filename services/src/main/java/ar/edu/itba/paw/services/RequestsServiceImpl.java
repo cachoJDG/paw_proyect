@@ -427,6 +427,7 @@ public class RequestsServiceImpl implements RequestsService {
     }
 
     @Override
+    @Transactional
     public void acceptFriendRequest(UUID friendId, long requestId) {
         Optional<Friendship> friendOpt = requestsDao.getFriendship(requestId);
         if (friendOpt.isEmpty()) {
@@ -437,7 +438,7 @@ public class RequestsServiceImpl implements RequestsService {
         {
             throw new FriendShipNotFromUser();
         }
-        requestsDao.acceptFriendRequest(f.getUser().getuId(), friendId);
+        requestsDao.acceptFriendRequest(friendId, f.getUser().getuId());
     }
 
     private void sendFriendRequestAcceptedEmail(UUID userId, UUID friendId) {
