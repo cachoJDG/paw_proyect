@@ -15,7 +15,6 @@ function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, on
   const finishEventMutation = useFinishEventMutation();
   const uploadStatsMutation = useUploadEventStatsMutation();
 
-  const [winTeam, setWinTeam] = useState("0");
   const [playerStats, setPlayerStats] = useState({});
   const [successMessage, setSuccessMessage] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
@@ -51,13 +50,6 @@ function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, on
       }
     });
     setPlayerStats(initial);
-
-    // Default winTeam for tennis should be 1 since draw is not allowed
-    if (sport?.toUpperCase() === "TENNIS") {
-      setWinTeam("1");
-    } else {
-      setWinTeam("0");
-    }
   }, [eventDetailItem, sport]);
 
   if (team1Players.length === 0 || team2Players.length === 0) {
@@ -77,6 +69,47 @@ function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, on
         [field]: value,
       },
     }));
+  }
+
+  function resolveFootballWinner(statsList) {
+    const goalsByTeam = statsList.reduce((acc, stat) => ({
+      ...acc,
+      [stat.team]: (acc[stat.team] ?? 0) + Number(stat.goals || 0),
+    }), {});
+
+    if ((goalsByTeam[1] ?? 0) === (goalsByTeam[2] ?? 0)) return 0;
+    return (goalsByTeam[1] ?? 0) > (goalsByTeam[2] ?? 0) ? 1 : 2;
+  }
+
+  function resolveTennisWinner(statsList) {
+    const setFields = ["set1GamesWon", "set2GamesWon", "set3GamesWon", "set4GamesWon", "set5GamesWon"];
+    const wonSets = { 1: 0, 2: 0 };
+    const totalGames = { 1: 0, 2: 0 };
+
+    setFields.forEach((field) => {
+      const team1Games = statsList
+        .filter((stat) => stat.team === 1)
+        .reduce((total, stat) => total + Number(stat[field] || 0), 0);
+      const team2Games = statsList
+        .filter((stat) => stat.team === 2)
+        .reduce((total, stat) => total + Number(stat[field] || 0), 0);
+
+      totalGames[1] += team1Games;
+      totalGames[2] += team2Games;
+
+      if (team1Games > team2Games) wonSets[1] += 1;
+      if (team2Games > team1Games) wonSets[2] += 1;
+    });
+
+    if (wonSets[1] !== wonSets[2]) return wonSets[1] > wonSets[2] ? 1 : 2;
+    if (totalGames[1] !== totalGames[2]) return totalGames[1] > totalGames[2] ? 1 : 2;
+    return 1;
+  }
+
+  function resolveWinningTeam(statsList) {
+    return sport?.toUpperCase() === "FOOTBALL"
+      ? resolveFootballWinner(statsList)
+      : resolveTennisWinner(statsList);
   }
 
   async function handleSubmit(e) {
@@ -123,7 +156,7 @@ function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, on
         .filter(Boolean);
 
       const payload = {
-        winTeam: Number(winTeam),
+        winTeam: resolveWinningTeam(statsList),
         stats: statsList,
       };
 
@@ -162,24 +195,6 @@ function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, on
       ) : null}
 
       <form onSubmit={handleSubmit}>
-        <div className="create-session-form__grid" style={{ marginBottom: "1.5rem" }}>
-          <label className="field create-session-form__field--wide">
-            <span className="field__label">{t("event.statsUpload.winnerLabel")}</span>
-            <select
-              value={winTeam}
-              onChange={(e) => setWinTeam(e.target.value)}
-              disabled={isPending}
-              style={{ width: "100%", padding: "0.75rem", borderRadius: "10px", border: "1px solid var(--color-border)" }}
-            >
-              {sport?.toUpperCase() === "FOOTBALL" ? (
-                <option value="0">{t("event.statsUpload.winnerDraw")}</option>
-              ) : null}
-              <option value="1">{t("event.statsUpload.winnerTeam1")}</option>
-              <option value="2">{t("event.statsUpload.winnerTeam2")}</option>
-            </select>
-          </label>
-        </div>
-
         {/* Player stats inputs */}
         <div style={{ display: "grid", gap: "1.5rem", marginBottom: "1.5rem" }}>
           {/* Team 1 Section */}
