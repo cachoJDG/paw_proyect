@@ -17,6 +17,7 @@ function VerifyEmailForm({
   const { t } = useTranslation();
   const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState(initialCode);
+  const isEmailPrepopulated = Boolean(initialEmail);
 
   useEffect(() => {
     if (initialEmail) {
@@ -45,18 +46,25 @@ function VerifyEmailForm({
   return (
     <>
       <form className="auth-form" onSubmit={handleSubmit}>
-        <label className="field">
-          <span className="field__label">{t("verification.email.label")}</span>
-          <input
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder={t("verification.email.placeholder")}
-            required
-            disabled={isSubmitting}
-          />
-        </label>
+        {isEmailPrepopulated ? (
+          <div className="profile-readonly-item">
+            <span className="field__label">{t("verification.email.label")}</span>
+            <p>{email}</p>
+          </div>
+        ) : (
+          <label className="field">
+            <span className="field__label">{t("verification.email.label")}</span>
+            <input
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder={t("verification.email.placeholder")}
+              required
+              disabled={isSubmitting}
+            />
+          </label>
+        )}
 
         {!hasToken && (
           <label className="field">
