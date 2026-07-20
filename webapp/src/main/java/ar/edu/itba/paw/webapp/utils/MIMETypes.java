@@ -30,7 +30,6 @@ public class MIMETypes {
     public static final String SESSION_PARTICIPANT_TYPE = "application/vnd.sportrack.sessionparticipant.v1+json";
     public static final String SESSION_HANDLE_PARTICIPATION = "application/vnd.sportrack.sessionhandleparticipation.v1+json";
     public static final String SESSION_INVITE_TYPE = "application/vnd.sportrack.sessioninvite.v1+json";
-    public static final String SESSION_JOIN_TYPE = "application/vnd.sportrack.sessionjoin.v1+json";
     public static final String SESSION_UPDATE_TYPE= "application/vnd.sportrack.sessionupdate.v1+json";
     public static final String SESSION_STATS_TYPE = "application/vnd.sportrack.sessionstats.v1+json";
 

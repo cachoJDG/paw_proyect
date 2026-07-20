@@ -4,6 +4,7 @@ import ar.edu.itba.paw.interfaces.EventsService;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.SessionService;
 import ar.edu.itba.paw.interfaces.UserService;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.EventCannotBeFinishedException;
 import ar.edu.itba.paw.interfaces.exceptions.forbidden.AddOthersToEventException;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.EventAlreadyFinished;
 import ar.edu.itba.paw.interfaces.exceptions.badrequest.IncorrectSportType;
@@ -383,13 +384,6 @@ public class EventsServiceImpl implements EventsService {
         eventsDao.setAlreadyUploaded(eventId);
     }
 
-
-
-
-
-
-
-
     @Override
     @Transactional
     public Events editEvent(long eventId, LocalDateTime scheduledAtAsTimestamp, String location, Integer maxParticipants, Boolean hasFinished) {
@@ -409,7 +403,7 @@ public class EventsServiceImpl implements EventsService {
         if (isFinishOnlyRequest) {
             boolean finished = finishEvent(sessionId, eventId);
             if (!finished) {
-                throw new ConflictException("event.invalid");
+                throw new EventCannotBeFinishedException("event.invalid.empty.teams");
             }
             return getEventDetails(eventId);
         }
