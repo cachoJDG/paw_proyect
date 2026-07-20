@@ -13,11 +13,16 @@ export function useJoinSessionMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (sessionId) => {
+    mutationFn: async ({ sessionId, email }) => {
       let response;
+      const trimmedEmail = typeof email === "string" ? email.trim() : "";
+
+      if (!trimmedEmail) {
+        throw buildAppError("errors.sessionJoin.missingEmail");
+      }
 
       try {
-        response = await joinSession({ sessionId });
+        response = await joinSession({ sessionId, email: trimmedEmail });
       } catch {
         throw buildNetworkError("errors.sessionJoin.network");
       }
@@ -40,11 +45,11 @@ export function useJoinSessionMutation() {
 
       throw buildRequestError("errors.sessionJoin.requestFailed", response.status, response.message);
     },
-    onSuccess: async (_result, sessionId) => {
+    onSuccess: async (_result, variables) => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["session-detail", String(sessionId)] }),
+        queryClient.invalidateQueries({ queryKey: ["session-detail", String(variables.sessionId)] }),
         queryClient.invalidateQueries({ queryKey: ["sessions"] }),
-        queryClient.invalidateQueries({ queryKey: ["session-participants", String(sessionId)] }),
+        queryClient.invalidateQueries({ queryKey: ["session-participants", String(variables.sessionId)] }),
       ]);
     },
   });

@@ -474,6 +474,7 @@
   "errors.sessionJoin.requestFailed": "La API devolvio HTTP {{status}} al unirte al grupo.",
   "errors.sessionJoin.network": "No se pudo conectar con el backend al unirte al grupo.",
   "errors.sessionJoin.conflict": "Ya formas parte de este grupo o la solicitud ya fue enviada.",
+  "errors.sessionJoin.missingEmail": "Volvé a iniciar sesión antes de unirte a este grupo.",
   "errors.eventDetail.notFound": "El evento que buscaste no existe o ya no esta disponible.",
   "errors.eventDetail.forbidden": "No tienes acceso a este evento.",
   "errors.eventDetail.requestFailed": "La API devolvio HTTP {{status}} al pedir el detalle del evento.",

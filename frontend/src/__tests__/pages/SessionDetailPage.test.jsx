@@ -84,7 +84,10 @@ describe("SessionDetailPage", () => {
           },
         });
       }),
-      http.post(sessionsUrl(API_ROUTES.sessionParticipants(":sessionId")), () => {
+      http.post(sessionsUrl(API_ROUTES.sessionParticipants(":sessionId")), async ({ request }) => {
+        await expect(request.json()).resolves.toEqual({ email: TEST_USER_EMAIL });
+        expect(request.headers.get(API_HEADERS.contentType)).toBe(API_ACCEPT.sessionInvite);
+
         acceptedParticipants = [buildSessionParticipantPayload({
           userId: TEST_USER_ID,
           email: TEST_USER_EMAIL,
@@ -118,7 +121,10 @@ describe("SessionDetailPage", () => {
         HttpResponse.json({ message: "Private session" }, { status: 403 })),
       http.get(sessionsUrl(API_ROUTES.sessionParticipants(":sessionId")), () =>
         new HttpResponse(null, { status: 204 })),
-      http.post(sessionsUrl(API_ROUTES.sessionParticipants(":sessionId")), () => {
+      http.post(sessionsUrl(API_ROUTES.sessionParticipants(":sessionId")), async ({ request }) => {
+        await expect(request.json()).resolves.toEqual({ email: TEST_USER_EMAIL });
+        expect(request.headers.get(API_HEADERS.contentType)).toBe(API_ACCEPT.sessionInvite);
+
         return HttpResponse.json({ joinType: PARTICIPATION_STATUS.pending }, {
           status: 201,
           headers: {

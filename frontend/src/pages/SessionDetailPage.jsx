@@ -260,7 +260,7 @@ function SessionDetailPage() {
     setAccessRequestFeedback(null);
 
     try {
-      const participation = await joinSessionMutation.mutateAsync(sessionId);
+      const participation = await joinSessionMutation.mutateAsync({ sessionId, email: currentUserEmail });
       if (participation?.joinType) {
         saveJoinState(sessionId, participation.joinType);
       }
@@ -346,7 +346,7 @@ function SessionDetailPage() {
     setJoinSuccessFeedback(null);
 
     try {
-      const participation = await joinSessionMutation.mutateAsync(sessionId);
+      const participation = await joinSessionMutation.mutateAsync({ sessionId, email: currentUserEmail });
       if (participation?.joinType) {
         saveJoinState(sessionId, participation.joinType);
         setJoinSuccessFeedback(participation.joinType);

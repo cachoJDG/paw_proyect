@@ -438,7 +438,10 @@ function EventDetailPage() {
     if (!targetSessionId) return;
 
     try {
-      const participation = await joinSessionMutation.mutateAsync(targetSessionId);
+      const participation = await joinSessionMutation.mutateAsync({
+        sessionId: targetSessionId,
+        email: currentUserEmail,
+      });
       if (participation?.joinType) {
         saveJoinState(targetSessionId, participation.joinType);
       }
