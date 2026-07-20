@@ -53,6 +53,7 @@ describe("EventDetailPage", () => {
   it("lets the session owner add accepted session participants to the event", async () => {
     window.localStorage.setItem(STORAGE_KEYS.primaryAccessToken, TEST_ACCESS_TOKEN);
     let postedBody = null;
+    let participantsRequestCount = 0;
 
     server.use(
       http.get(eventsUrl(API_ROUTES.eventDetail(":eventId")), ({ params }) => {
@@ -104,6 +105,8 @@ describe("EventDetailPage", () => {
         });
       }),
       http.get(sessionsUrl(API_ROUTES.sessionParticipants(SESSION_ID)), () => {
+        participantsRequestCount += 1;
+
         return HttpResponse.json([
           {
             userId: EXISTING_USER_ID,
@@ -141,6 +144,10 @@ describe("EventDetailPage", () => {
       </Routes>,
       { initialEntries: [`/events/${EVENT_ID}`] },
     );
+
+    const openAddParticipantsButton = await screen.findByRole("button", { name: "Add session participants" });
+    expect(participantsRequestCount).toBe(0);
+    await user.click(openAddParticipantsButton);
 
     await user.click(await screen.findByLabelText("grace@example.com"));
     await user.click(await screen.findByLabelText("alan@example.com"));

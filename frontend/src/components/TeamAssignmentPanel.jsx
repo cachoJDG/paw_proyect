@@ -1,6 +1,7 @@
 // Panel component for assigning players to teams before a match starts.
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { buildBalancedMatchRecommendation } from "../data/helpers/matchmaking";
 import { extractUserIdFromLink } from "../data/helpers/users";
 import { useEventTeamsQuery } from "../hooks/useEventTeamsQuery";
 import { useSetEventTeamsMutation } from "../hooks/useSetEventTeamsMutation";
@@ -39,6 +40,10 @@ function TeamAssignmentPanel({
   sessionParticipants = [],
   sessionParticipantsStatus = "idle",
   eventParticipantsLimit = null,
+  sessionStats = null,
+  sessionStatsStatus = "idle",
+  isAddParticipantsOpen = false,
+  onToggleAddParticipants = null,
   isAddingParticipants = false,
   onAddParticipants = null,
   onUnauthorized,
@@ -51,6 +56,7 @@ function TeamAssignmentPanel({
   const [selectedParticipantIds, setSelectedParticipantIds] = useState([]);
   const [participantSearch, setParticipantSearch] = useState("");
   const [isParticipantListCollapsed, setIsParticipantListCollapsed] = useState(false);
+  const [matchRecommendation, setMatchRecommendation] = useState(null);
   const [successMessage, setSuccessMessage] = useState(false);
   const [addSuccessMessage, setAddSuccessMessage] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
@@ -156,13 +162,32 @@ function TeamAssignmentPanel({
     }
   }
 
-  if (allParticipants.length === 0 && addableSessionParticipants.length === 0) {
+  if (!canManageTeams && allParticipants.length === 0) {
     return null;
   }
 
   const team1Players = allParticipants.filter((p) => (assignments[p.userId] ?? p.defaultTeam) === 1);
   const team2Players = allParticipants.filter((p) => (assignments[p.userId] ?? p.defaultTeam) === 2);
   const unassignedPlayers = allParticipants.filter((p) => (assignments[p.userId] ?? p.defaultTeam) === 0);
+  const canRecommendTeams = canManageTeams && allParticipants.length >= 2;
+
+  function handleRecommendTeams() {
+    setSuccessMessage(false);
+    setErrorMessage(null);
+
+    const recommendation = buildBalancedMatchRecommendation({
+      participants: allParticipants,
+      sessionStats,
+    });
+
+    if (!recommendation) {
+      setErrorMessage(t("teamsAssignment.recommendationNotEnoughPlayers"));
+      return;
+    }
+
+    setAssignments(recommendation.assignments);
+    setMatchRecommendation(recommendation);
+  }
 
   return (
     <section className="panel panel--padded detail-section-card">
@@ -192,8 +217,36 @@ function TeamAssignmentPanel({
       ) : null}
 
       {addSuccessMessage ? (
-        <div className="status-panel" style={{ marginBottom: "1rem" }}>
-          {t("teamsAssignment.addParticipantsSuccess")}
+        <div
+          role="status"
+          style={{
+            position: "fixed",
+            right: "1rem",
+            bottom: "1rem",
+            zIndex: 1200,
+            maxWidth: "340px",
+            padding: "0.9rem 1rem",
+            border: "1px solid var(--color-border-strong)",
+            borderRadius: "8px",
+            background: "#ffffff",
+            boxShadow: "0 12px 30px rgba(15, 23, 42, 0.18)",
+            display: "grid",
+            gridTemplateColumns: "minmax(0, 1fr) auto",
+            gap: "0.75rem",
+            alignItems: "center",
+          }}
+        >
+          <span style={{ color: "var(--color-text-strong)", fontWeight: 600 }}>
+            {t("teamsAssignment.addParticipantsSuccess")}
+          </span>
+          <button
+            className="button-secondary"
+            type="button"
+            onClick={() => setAddSuccessMessage(false)}
+            style={{ minHeight: "32px", padding: "0.25rem 0.6rem" }}
+          >
+            {t("teamsAssignment.dismissNotification")}
+          </button>
         </div>
       ) : null}
 
@@ -215,16 +268,76 @@ function TeamAssignmentPanel({
         >
           <div className="toolbar toolbar--between" style={{ alignItems: "flex-start", gap: "1rem" }}>
             <div>
-              <h4 className="section-title">{t("teamsAssignment.addParticipantsTitle")}</h4>
-              <p className="helper-text">
-                {t("teamsAssignment.selectedParticipants", {
-                  count: selectedParticipantIds.length,
-                  total: remainingSlots ?? addableSessionParticipants.length,
+              <h4 className="section-title">{t("teamsAssignment.recommendationTitle")}</h4>
+              <p className="helper-text">{t("teamsAssignment.recommendationDescription")}</p>
+            </div>
+            <button
+              className="button-secondary"
+              type="button"
+              onClick={handleRecommendTeams}
+              disabled={!canRecommendTeams || sessionStatsStatus === "loading"}
+            >
+              {sessionStatsStatus === "loading"
+                ? t("teamsAssignment.recommendationLoading")
+                : t("teamsAssignment.recommendationAction")}
+            </button>
+          </div>
+
+          {!canRecommendTeams ? (
+            <div className="status-panel" style={{ marginTop: "1rem" }}>
+              {t("teamsAssignment.recommendationNotEnoughPlayers")}
+            </div>
+          ) : null}
+
+          {matchRecommendation ? (
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+                gap: "0.75rem",
+                marginTop: "1rem",
+              }}
+            >
+              <div className="status-panel">
+                {t("teamsAssignment.recommendationTeamScore", {
+                  team: t("teamsAssignment.team1"),
+                  score: matchRecommendation.team1Average.toFixed(1),
                 })}
-              </p>
+              </div>
+              <div className="status-panel">
+                {t("teamsAssignment.recommendationTeamScore", {
+                  team: t("teamsAssignment.team2"),
+                  score: matchRecommendation.team2Average.toFixed(1),
+                })}
+              </div>
+              <div className="status-panel">
+                {t("teamsAssignment.recommendationStatsCoverage", {
+                  count: matchRecommendation.playersWithStats,
+                  total: allParticipants.length,
+                })}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {canManageTeams ? (
+        <div
+          style={{
+            marginBottom: "1.2rem",
+            padding: "1rem",
+            border: "1px solid var(--color-border)",
+            borderRadius: "8px",
+            background: "#ffffff",
+          }}
+        >
+          <div className="toolbar toolbar--between" style={{ alignItems: "center", gap: "1rem" }}>
+            <div>
+              <h4 className="section-title">{t("teamsAssignment.addParticipantsTitle")}</h4>
+              <p className="helper-text">{t("teamsAssignment.addParticipantsDescription")}</p>
             </div>
             <div className="actions">
-              {addableSessionParticipants.length > 0 ? (
+              {isAddParticipantsOpen && addableSessionParticipants.length > 0 ? (
                 <button
                   className="button-secondary"
                   type="button"
@@ -237,95 +350,127 @@ function TeamAssignmentPanel({
                 </button>
               ) : null}
               <button
-                className="button-primary"
+                className={isAddParticipantsOpen ? "button-secondary" : "button-primary"}
                 type="button"
-                onClick={handleAddParticipants}
-                disabled={
-                  isAddingParticipants
-                  || selectedParticipantIds.length === 0
-                  || selectedCountLimit === 0
-                }
+                onClick={onToggleAddParticipants}
+                disabled={isAddingParticipants}
               >
-                {isAddingParticipants ? t("teamsAssignment.addingParticipants") : t("teamsAssignment.addParticipants")}
+                {isAddParticipantsOpen
+                  ? t("teamsAssignment.closeAddParticipants")
+                  : t("teamsAssignment.openAddParticipants")}
               </button>
+              {isAddParticipantsOpen ? (
+                <button
+                  className="button-primary"
+                  type="button"
+                  onClick={handleAddParticipants}
+                  disabled={
+                    sessionParticipantsStatus === "loading"
+                    || sessionParticipantsStatus === "idle"
+                    || sessionParticipantsStatus === "error"
+                    || isAddingParticipants
+                    || selectedParticipantIds.length === 0
+                    || selectedCountLimit === 0
+                  }
+                >
+                  {isAddingParticipants ? t("teamsAssignment.addingParticipants") : t("teamsAssignment.addParticipants")}
+                </button>
+              ) : null}
             </div>
           </div>
 
-          <label className="field" style={{ marginTop: "1rem" }}>
-            <span className="field__label">{t("teamsAssignment.searchParticipantsLabel")}</span>
-            <input
-              type="search"
-              value={participantSearch}
-              onChange={(event) => setParticipantSearch(event.target.value)}
-              placeholder={t("teamsAssignment.searchParticipantsPlaceholder")}
-              disabled={isAddingParticipants || addableSessionParticipants.length === 0}
-            />
-          </label>
-
-          {sessionParticipantsStatus === "loading" ? (
+          {isAddParticipantsOpen ? (
             <div className="status-panel" style={{ marginTop: "1rem" }}>
-              {t("session.detail.participants.loading")}
+              {t("teamsAssignment.selectedParticipants", {
+                count: selectedParticipantIds.length,
+                total: remainingSlots ?? addableSessionParticipants.length,
+              })}
             </div>
           ) : null}
 
-          {sessionParticipantsStatus === "error" ? (
-            <div className="status-panel status-panel--error" style={{ marginTop: "1rem" }}>
-              {t("errors.participants.requestFailed")}
-            </div>
-          ) : null}
-
-          {sessionParticipantsStatus !== "loading" && addableSessionParticipants.length === 0 ? (
+          {!isAddParticipantsOpen ? (
             <div className="status-panel" style={{ marginTop: "1rem" }}>
-              {remainingSlots === 0
-                ? t("eventJoin.full")
-                : t("teamsAssignment.noSessionParticipantsToAdd")}
+              {t("teamsAssignment.addParticipantsClosed")}
             </div>
           ) : null}
 
-          {addableSessionParticipants.length > 0 && visibleSessionParticipants.length === 0 ? (
-            <div className="status-panel" style={{ marginTop: "1rem" }}>
-              {t("teamsAssignment.noSearchResults")}
-            </div>
-          ) : null}
+          {isAddParticipantsOpen ? (
+            <>
+              <label className="field" style={{ marginTop: "1rem" }}>
+                <span className="field__label">{t("teamsAssignment.searchParticipantsLabel")}</span>
+                <input
+                  type="search"
+                  value={participantSearch}
+                  onChange={(event) => setParticipantSearch(event.target.value)}
+                  placeholder={t("teamsAssignment.searchParticipantsPlaceholder")}
+                  disabled={isAddingParticipants || addableSessionParticipants.length === 0}
+                />
+              </label>
 
-          {visibleSessionParticipants.length > 0 && isParticipantListCollapsed ? (
-            <div className="status-panel" style={{ marginTop: "1rem" }}>
-              {t("teamsAssignment.collapsedParticipants", { count: visibleSessionParticipants.length })}
-            </div>
-          ) : null}
+              {sessionParticipantsStatus === "loading" ? (
+                <div className="status-panel" style={{ marginTop: "1rem" }}>
+                  {t("session.detail.participants.loading")}
+                </div>
+              ) : null}
 
-          {visibleSessionParticipants.length > 0 && !isParticipantListCollapsed ? (
-            <div
-              style={{
-                marginTop: "1rem",
-                border: "1px solid var(--color-border)",
-                borderRadius: "8px",
-                overflow: "hidden",
-                background: "#ffffff",
-                maxHeight: "240px",
-                overflowY: "auto",
-              }}
-            >
-              {visibleSessionParticipants.map((participant) => {
-                const userId = participant.userId;
-                const isSelected = selectedParticipantIds.includes(userId);
-                const isDisabled = remainingSlots === 0
-                  || (!isSelected && remainingSlots !== null && selectedParticipantIds.length >= remainingSlots);
+              {sessionParticipantsStatus === "error" ? (
+                <div className="status-panel status-panel--error" style={{ marginTop: "1rem" }}>
+                  {t("errors.participants.requestFailed")}
+                </div>
+              ) : null}
 
-                return (
-                  <label
-                    key={userId}
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "20px minmax(0, 1fr)",
-                      alignItems: "center",
-                      gap: "0.75rem",
-                      padding: "0.75rem 0.9rem",
-                      borderBottom: "1px solid var(--color-border)",
-                      cursor: isDisabled ? "not-allowed" : "pointer",
-                      opacity: isDisabled && !isSelected ? 0.55 : 1,
-                    }}
-                  >
+              {sessionParticipantsStatus !== "loading" && addableSessionParticipants.length === 0 ? (
+                <div className="status-panel" style={{ marginTop: "1rem" }}>
+                  {remainingSlots === 0
+                    ? t("eventJoin.full")
+                    : t("teamsAssignment.noSessionParticipantsToAdd")}
+                </div>
+              ) : null}
+
+              {addableSessionParticipants.length > 0 && visibleSessionParticipants.length === 0 ? (
+                <div className="status-panel" style={{ marginTop: "1rem" }}>
+                  {t("teamsAssignment.noSearchResults")}
+                </div>
+              ) : null}
+
+              {visibleSessionParticipants.length > 0 && isParticipantListCollapsed ? (
+                <div className="status-panel" style={{ marginTop: "1rem" }}>
+                  {t("teamsAssignment.collapsedParticipants", { count: visibleSessionParticipants.length })}
+                </div>
+              ) : null}
+
+              {visibleSessionParticipants.length > 0 && !isParticipantListCollapsed ? (
+                <div
+                  style={{
+                    marginTop: "1rem",
+                    border: "1px solid var(--color-border)",
+                    borderRadius: "8px",
+                    overflow: "hidden",
+                    background: "#ffffff",
+                    maxHeight: "240px",
+                    overflowY: "auto",
+                  }}
+                >
+                  {visibleSessionParticipants.map((participant) => {
+                    const userId = participant.userId;
+                    const isSelected = selectedParticipantIds.includes(userId);
+                    const isDisabled = remainingSlots === 0
+                      || (!isSelected && remainingSlots !== null && selectedParticipantIds.length >= remainingSlots);
+
+                    return (
+                      <label
+                        key={userId}
+                        style={{
+                          display: "grid",
+                          gridTemplateColumns: "20px minmax(0, 1fr)",
+                          alignItems: "center",
+                          gap: "0.75rem",
+                          padding: "0.75rem 0.9rem",
+                          borderBottom: "1px solid var(--color-border)",
+                          cursor: isDisabled ? "not-allowed" : "pointer",
+                          opacity: isDisabled && !isSelected ? 0.55 : 1,
+                        }}
+                      >
                     <input
                       type="checkbox"
                       checked={isSelected}
@@ -348,6 +493,8 @@ function TeamAssignmentPanel({
                 );
               })}
             </div>
+          ) : null}
+            </>
           ) : null}
         </div>
       ) : null}

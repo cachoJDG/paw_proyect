@@ -15,6 +15,7 @@ import { useJoinEventMutation } from "../hooks/useJoinEventMutation";
 import { useJoinSessionMutation } from "../hooks/useJoinSessionMutation";
 import { useEventSummaryQuery } from "../hooks/useEventSummaryQuery";
 import { useSessionParticipantsQuery } from "../hooks/useSessionParticipantsQuery";
+import { useSessionStatsQuery } from "../hooks/useSessionStatsQuery";
 import EventStatsUploadForm from "../components/EventStatsUploadForm";
 import { extractUserIdFromLink } from "../data/helpers/users";
 import { saveJoinState } from "../data/sessionJoinState";
@@ -321,10 +322,12 @@ function EventDetailPage() {
   const [finishConfirmed, setFinishConfirmed] = useState(false);
   const [joinAccessError, setJoinAccessError] = useState(null);
   const [isStatsEditorOpen, setIsStatsEditorOpen] = useState(false);
+  const [isAddParticipantsOpen, setIsAddParticipantsOpen] = useState(false);
 
   useEffect(() => {
     setFinishConfirmed(false);
     setIsStatsEditorOpen(false);
+    setIsAddParticipantsOpen(false);
   }, [eventId]);
 
   const effectiveEventSummary = eventSummary
@@ -400,6 +403,16 @@ function EventDetailPage() {
       && !isStatsEditorOpen,
   );
   const sessionParticipantsState = useSessionParticipantsQuery({
+    sessionId: effectiveEventSummary?.sessionId,
+    enabled: Boolean(
+      canManageTeams
+      && isOpenForPreMatchActions
+      && isAddParticipantsOpen
+      && effectiveEventSummary?.sessionId,
+    ),
+    onUnauthorized: handleUnauthorized,
+  });
+  const sessionStatsState = useSessionStatsQuery({
     sessionId: effectiveEventSummary?.sessionId,
     enabled: Boolean(canManageTeams && isOpenForPreMatchActions && effectiveEventSummary?.sessionId),
     onUnauthorized: handleUnauthorized,
@@ -592,6 +605,10 @@ function EventDetailPage() {
               sessionParticipants={sessionParticipantsState.items}
               sessionParticipantsStatus={sessionParticipantsState.status}
               eventParticipantsLimit={effectiveEventSummary?.participantsLimit}
+              sessionStats={sessionStatsState.item}
+              sessionStatsStatus={sessionStatsState.status}
+              isAddParticipantsOpen={isAddParticipantsOpen}
+              onToggleAddParticipants={() => setIsAddParticipantsOpen((current) => !current)}
               isAddingParticipants={joinEventMutation.isPending}
               onAddParticipants={handleAddEventParticipants}
               onUnauthorized={handleUnauthorized}
