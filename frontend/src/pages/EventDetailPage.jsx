@@ -386,7 +386,7 @@ function EventDetailPage() {
 
   const canManageTeams = sessionQuery?.item && currentUserId
     ? extractUserIdFromLink(sessionQuery.item.creator) === currentUserId
-    : true;
+    : false;
   const shouldShowStatsForm = Boolean(
     canManageTeams
       && effectiveEventSummary?.hasFinished
