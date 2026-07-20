@@ -54,6 +54,8 @@ export function useJoinEventMutation() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["events"] }),
         queryClient.invalidateQueries({ queryKey: ["event-detail", String(eventId)] }),
+        queryClient.invalidateQueries({ queryKey: ["event-summary", String(eventId)] }),
+        queryClient.invalidateQueries({ queryKey: ["event-teams", String(eventId)] }),
       ]);
     },
   });

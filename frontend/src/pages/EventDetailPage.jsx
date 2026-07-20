@@ -14,6 +14,7 @@ import { useSessionDetailQuery } from "../hooks/useSessionDetailQuery";
 import { useJoinEventMutation } from "../hooks/useJoinEventMutation";
 import { useJoinSessionMutation } from "../hooks/useJoinSessionMutation";
 import { useEventSummaryQuery } from "../hooks/useEventSummaryQuery";
+import { useSessionParticipantsQuery } from "../hooks/useSessionParticipantsQuery";
 import EventStatsUploadForm from "../components/EventStatsUploadForm";
 import { extractUserIdFromLink } from "../data/helpers/users";
 import { saveJoinState } from "../data/sessionJoinState";
@@ -398,6 +399,11 @@ function EventDetailPage() {
       && effectiveEventSummary?.hasStatistics
       && !isStatsEditorOpen,
   );
+  const sessionParticipantsState = useSessionParticipantsQuery({
+    sessionId: effectiveEventSummary?.sessionId,
+    enabled: Boolean(canManageTeams && isOpenForPreMatchActions && effectiveEventSummary?.sessionId),
+    onUnauthorized: handleUnauthorized,
+  });
 
   const { status, item, error } = useEventDetailQuery({
     eventId,
@@ -430,6 +436,19 @@ function EventDetailPage() {
       setJoinAccessError(err?.key === "errors.eventJoin.forbidden"
         ? { key: "eventJoin.mustJoinGroup" }
         : (err?.key ? err : { key: "errors.eventJoin.network" }));
+    }
+  }
+
+  async function handleAddEventParticipants(userIds) {
+    try {
+      await joinEventMutation.mutateAsync({ eventId: Number(eventId), userId: userIds });
+    } catch (err) {
+      if (err?.key === "errors.auth.sessionExpired") {
+        handleUnauthorized();
+        return;
+      }
+
+      throw err;
     }
   }
 
@@ -570,6 +589,11 @@ function EventDetailPage() {
               eventId={eventId}
               eventDetailItem={item}
               canManageTeams={canManageTeams}
+              sessionParticipants={sessionParticipantsState.items}
+              sessionParticipantsStatus={sessionParticipantsState.status}
+              eventParticipantsLimit={effectiveEventSummary?.participantsLimit}
+              isAddingParticipants={joinEventMutation.isPending}
+              onAddParticipants={handleAddEventParticipants}
               onUnauthorized={handleUnauthorized}
             />
           ) : (

@@ -32,16 +32,49 @@ function buildParticipantList(eventDetailItem) {
   return list;
 }
 
-function TeamAssignmentPanel({ eventId, eventDetailItem, canManageTeams = true, onUnauthorized }) {
+function TeamAssignmentPanel({
+  eventId,
+  eventDetailItem,
+  canManageTeams = true,
+  sessionParticipants = [],
+  sessionParticipantsStatus = "idle",
+  eventParticipantsLimit = null,
+  isAddingParticipants = false,
+  onAddParticipants = null,
+  onUnauthorized,
+}) {
   const { t } = useTranslation();
   const teamsQuery = useEventTeamsQuery({ eventId, onUnauthorized });
   const setTeamsMutation = useSetEventTeamsMutation();
 
   const [assignments, setAssignments] = useState({});
+  const [selectedParticipantIds, setSelectedParticipantIds] = useState([]);
+  const [participantSearch, setParticipantSearch] = useState("");
+  const [isParticipantListCollapsed, setIsParticipantListCollapsed] = useState(false);
   const [successMessage, setSuccessMessage] = useState(false);
+  const [addSuccessMessage, setAddSuccessMessage] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
 
   const allParticipants = buildParticipantList(eventDetailItem);
+  const eventParticipantIds = new Set(allParticipants.map((participant) => participant.userId));
+  const normalizedSearch = participantSearch.trim().toLowerCase();
+  const addableSessionParticipants = sessionParticipants
+    .map((participant) => ({
+      ...participant,
+      userId: participant.userId || extractUserId(participant.links?.user),
+      email: participant.email || "",
+    }))
+    .filter((participant) => participant.userId && !eventParticipantIds.has(participant.userId))
+    .sort((first, second) => first.email.localeCompare(second.email));
+  const visibleSessionParticipants = normalizedSearch
+    ? addableSessionParticipants.filter((participant) => participant.email.toLowerCase().includes(normalizedSearch))
+    : addableSessionParticipants;
+  const remainingSlots = Number.isFinite(Number(eventParticipantsLimit))
+    ? Math.max(Number(eventParticipantsLimit) - allParticipants.length, 0)
+    : null;
+  const selectedCountLimit = remainingSlots === null
+    ? selectedParticipantIds.length
+    : Math.min(selectedParticipantIds.length, remainingSlots);
 
   useEffect(() => {
     const initialMap = {};
@@ -60,6 +93,36 @@ function TeamAssignmentPanel({ eventId, eventDetailItem, canManageTeams = true, 
 
     setAssignments(initialMap);
   }, [teamsQuery.status, teamsQuery.items, eventDetailItem]);
+
+  function handleToggleParticipant(userId) {
+    if (!canManageTeams || !userId) return;
+    setAddSuccessMessage(false);
+    setErrorMessage(null);
+    setSelectedParticipantIds((current) => (
+      current.includes(userId)
+        ? current.filter((selectedId) => selectedId !== userId)
+        : [...current, userId]
+    ));
+  }
+
+  async function handleAddParticipants() {
+    if (!canManageTeams || !onAddParticipants) return;
+    setSuccessMessage(false);
+    setAddSuccessMessage(false);
+    setErrorMessage(null);
+
+    const userIds = selectedParticipantIds.slice(0, selectedCountLimit);
+    if (userIds.length === 0) return;
+
+    try {
+      await onAddParticipants(userIds);
+      setSelectedParticipantIds([]);
+      setParticipantSearch("");
+      setAddSuccessMessage(true);
+    } catch (err) {
+      setErrorMessage(err?.message ?? t(err?.key ?? "errors.eventJoin.network", err?.values));
+    }
+  }
 
   function handleSetTeam(userId, teamNumber) {
     if (!canManageTeams) return;
@@ -93,7 +156,7 @@ function TeamAssignmentPanel({ eventId, eventDetailItem, canManageTeams = true, 
     }
   }
 
-  if (allParticipants.length === 0) {
+  if (allParticipants.length === 0 && addableSessionParticipants.length === 0) {
     return null;
   }
 
@@ -128,9 +191,164 @@ function TeamAssignmentPanel({ eventId, eventDetailItem, canManageTeams = true, 
         </div>
       ) : null}
 
+      {addSuccessMessage ? (
+        <div className="status-panel" style={{ marginBottom: "1rem" }}>
+          {t("teamsAssignment.addParticipantsSuccess")}
+        </div>
+      ) : null}
+
       {errorMessage ? (
         <div className="status-panel status-panel--error" style={{ marginBottom: "1rem" }}>
           {errorMessage}
+        </div>
+      ) : null}
+
+      {canManageTeams ? (
+        <div
+          style={{
+            marginBottom: "1.2rem",
+            padding: "1rem",
+            border: "1px solid var(--color-border)",
+            borderRadius: "8px",
+            background: "#ffffff",
+          }}
+        >
+          <div className="toolbar toolbar--between" style={{ alignItems: "flex-start", gap: "1rem" }}>
+            <div>
+              <h4 className="section-title">{t("teamsAssignment.addParticipantsTitle")}</h4>
+              <p className="helper-text">
+                {t("teamsAssignment.selectedParticipants", {
+                  count: selectedParticipantIds.length,
+                  total: remainingSlots ?? addableSessionParticipants.length,
+                })}
+              </p>
+            </div>
+            <div className="actions">
+              {addableSessionParticipants.length > 0 ? (
+                <button
+                  className="button-secondary"
+                  type="button"
+                  onClick={() => setIsParticipantListCollapsed((current) => !current)}
+                  disabled={isAddingParticipants}
+                >
+                  {isParticipantListCollapsed
+                    ? t("teamsAssignment.expandParticipants")
+                    : t("teamsAssignment.collapseParticipants")}
+                </button>
+              ) : null}
+              <button
+                className="button-primary"
+                type="button"
+                onClick={handleAddParticipants}
+                disabled={
+                  isAddingParticipants
+                  || selectedParticipantIds.length === 0
+                  || selectedCountLimit === 0
+                }
+              >
+                {isAddingParticipants ? t("teamsAssignment.addingParticipants") : t("teamsAssignment.addParticipants")}
+              </button>
+            </div>
+          </div>
+
+          <label className="field" style={{ marginTop: "1rem" }}>
+            <span className="field__label">{t("teamsAssignment.searchParticipantsLabel")}</span>
+            <input
+              type="search"
+              value={participantSearch}
+              onChange={(event) => setParticipantSearch(event.target.value)}
+              placeholder={t("teamsAssignment.searchParticipantsPlaceholder")}
+              disabled={isAddingParticipants || addableSessionParticipants.length === 0}
+            />
+          </label>
+
+          {sessionParticipantsStatus === "loading" ? (
+            <div className="status-panel" style={{ marginTop: "1rem" }}>
+              {t("session.detail.participants.loading")}
+            </div>
+          ) : null}
+
+          {sessionParticipantsStatus === "error" ? (
+            <div className="status-panel status-panel--error" style={{ marginTop: "1rem" }}>
+              {t("errors.participants.requestFailed")}
+            </div>
+          ) : null}
+
+          {sessionParticipantsStatus !== "loading" && addableSessionParticipants.length === 0 ? (
+            <div className="status-panel" style={{ marginTop: "1rem" }}>
+              {remainingSlots === 0
+                ? t("eventJoin.full")
+                : t("teamsAssignment.noSessionParticipantsToAdd")}
+            </div>
+          ) : null}
+
+          {addableSessionParticipants.length > 0 && visibleSessionParticipants.length === 0 ? (
+            <div className="status-panel" style={{ marginTop: "1rem" }}>
+              {t("teamsAssignment.noSearchResults")}
+            </div>
+          ) : null}
+
+          {visibleSessionParticipants.length > 0 && isParticipantListCollapsed ? (
+            <div className="status-panel" style={{ marginTop: "1rem" }}>
+              {t("teamsAssignment.collapsedParticipants", { count: visibleSessionParticipants.length })}
+            </div>
+          ) : null}
+
+          {visibleSessionParticipants.length > 0 && !isParticipantListCollapsed ? (
+            <div
+              style={{
+                marginTop: "1rem",
+                border: "1px solid var(--color-border)",
+                borderRadius: "8px",
+                overflow: "hidden",
+                background: "#ffffff",
+                maxHeight: "240px",
+                overflowY: "auto",
+              }}
+            >
+              {visibleSessionParticipants.map((participant) => {
+                const userId = participant.userId;
+                const isSelected = selectedParticipantIds.includes(userId);
+                const isDisabled = remainingSlots === 0
+                  || (!isSelected && remainingSlots !== null && selectedParticipantIds.length >= remainingSlots);
+
+                return (
+                  <label
+                    key={userId}
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "20px minmax(0, 1fr)",
+                      alignItems: "center",
+                      gap: "0.75rem",
+                      padding: "0.75rem 0.9rem",
+                      borderBottom: "1px solid var(--color-border)",
+                      cursor: isDisabled ? "not-allowed" : "pointer",
+                      opacity: isDisabled && !isSelected ? 0.55 : 1,
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      disabled={isDisabled || isAddingParticipants}
+                      onChange={() => handleToggleParticipant(userId)}
+                    />
+                    <span
+                      style={{
+                        minWidth: 0,
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                        color: "var(--color-text-strong)",
+                        fontWeight: 600,
+                      }}
+                    >
+                      {participant.email || t("participants.noEmail")}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
