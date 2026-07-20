@@ -1,5 +1,5 @@
 // Session detail page with summary, events, and participants.
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
@@ -216,6 +216,8 @@ function SessionDetailPage() {
     : null;
   const [eventsSubTab, setEventsSubTab] = useState("upcoming");
   const [eventsPage, setEventsPage] = useState(1);
+  const lastCreateEventViewRef = useRef({ activeTab: "events", eventsSubTab: "upcoming", eventsPage: 1 });
+  const pendingRequestsAutoOpenedSessionRef = useRef(null);
 
   const getLocalDateString = () => {
     const d = new Date();
@@ -269,6 +271,27 @@ function SessionDetailPage() {
   const [isInviteFormOpen, setIsInviteFormOpen] = useState(false);
   const [isPendingRequestsOpen, setIsPendingRequestsOpen] = useState(false);
   const [isEditingParticipants, setIsEditingParticipants] = useState(false);
+
+  useEffect(() => {
+    if (!isSessionOwner || !item?.private || pendingParticipantsState.status !== "success") {
+      return;
+    }
+
+    if (pendingRequestsCount === 0) {
+      if (pendingRequestsAutoOpenedSessionRef.current === sessionId) {
+        pendingRequestsAutoOpenedSessionRef.current = null;
+      }
+      return;
+    }
+
+    if (pendingRequestsAutoOpenedSessionRef.current === sessionId) {
+      return;
+    }
+
+    pendingRequestsAutoOpenedSessionRef.current = sessionId;
+    setActiveTab("summary");
+    setIsPendingRequestsOpen(true);
+  }, [isSessionOwner, item?.private, pendingParticipantsState.status, pendingRequestsCount, sessionId]);
 
   function closeAccessRequestModal() {
     setAccessRequestFeedback(null);
@@ -343,6 +366,27 @@ function SessionDetailPage() {
 
   function handleCancelLeave() {
     setIsLeaveConfirmOpen(false);
+  }
+
+  function handleOpenCreateEvent() {
+    lastCreateEventViewRef.current = { activeTab, eventsSubTab, eventsPage };
+    setIsCreateEventOpen(true);
+  }
+
+  async function handleEventCreated() {
+    const previousView = lastCreateEventViewRef.current;
+
+    setIsCreateEventOpen(false);
+    setActiveTab(previousView.activeTab);
+    setEventsSubTab(previousView.eventsSubTab);
+    setEventsPage(previousView.eventsPage);
+
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["events"] }),
+      queryClient.invalidateQueries({ queryKey: ["session-detail", String(sessionId)] }),
+    ]);
+
+    navigate(APP_ROUTES.sessionDetail(sessionId), { replace: true, state: { from: backTo } });
   }
 
   async function handleConfirmDeleteSession() {
@@ -567,7 +611,7 @@ function SessionDetailPage() {
                     <h3 className="section-title">{t("eventCreate.title")}</h3>
                     <p className="helper-text">{t("eventCreate.sectionDescription")}</p>
                   </div>
-                  <button className="button-primary" type="button" onClick={() => setIsCreateEventOpen(true)}>
+                  <button className="button-primary" type="button" onClick={handleOpenCreateEvent}>
                     + {t("eventCreate.open")}
                   </button>
                 </div>
@@ -956,10 +1000,7 @@ function SessionDetailPage() {
             sport={item.sport}
             isOpen={isCreateEventOpen}
             onClose={() => setIsCreateEventOpen(false)}
-            onCreated={() => {
-              setIsCreateEventOpen(false);
-              queryClient.invalidateQueries({ queryKey: ["events"] });
-            }}
+            onCreated={handleEventCreated}
           />
 
           {isDeleteConfirmOpen ? (

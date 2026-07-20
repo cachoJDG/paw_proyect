@@ -627,6 +627,7 @@
   "event.statsUpload.winnerTeam2": "Ganó el Equipo 2",
   "event.statsUpload.submitFinish": "Finalizar evento y guardar estadísticas",
   "event.statsUpload.submitOnly": "Guardar estadísticas",
+  "event.statsUpload.submitLoading": "Guardando estadísticas...",
   "event.statsUpload.modifyAction": "Modificar datos",
   "event.statsUpload.cancelEdit": "Cancelar",
   "event.statsUpload.success": "Estadísticas guardadas con éxito.",

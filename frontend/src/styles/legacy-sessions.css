@@ -129,7 +129,7 @@ html {
 .filter-section {
   max-width: 1200px;
   position: relative;
-  z-index: 10;
+  z-index: 1;
   margin: 0 auto 40px;
   background: white;
   padding: 24px;

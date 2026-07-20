@@ -627,6 +627,7 @@
   "event.statsUpload.winnerTeam2": "Team 2 Won",
   "event.statsUpload.submitFinish": "Finish Event & Save Stats",
   "event.statsUpload.submitOnly": "Save Stats",
+  "event.statsUpload.submitLoading": "Saving stats...",
   "event.statsUpload.modifyAction": "Edit match data",
   "event.statsUpload.cancelEdit": "Cancel",
   "event.statsUpload.success": "Stats saved successfully.",

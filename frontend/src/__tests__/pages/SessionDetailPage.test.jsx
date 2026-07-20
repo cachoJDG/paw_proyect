@@ -8,6 +8,7 @@ import { PARTICIPATION_STATUS } from "../../constants/domain";
 import { getStoredJoinState } from "../../data/sessionJoinState";
 import i18n from "../../i18n";
 import SessionDetailPage from "../../pages/SessionDetailPage";
+import { buildEventListPayload, eventsUrl } from "../mocks/EventsApiMock";
 import {
   TEST_ACCESS_TOKEN,
   TEST_USER_EMAIL,
@@ -32,6 +33,7 @@ function renderSessionDetailPage() {
     <Routes>
       <Route path="/sessions" element={<div>Sessions page</div>} />
       <Route path="/sessions/:sessionId" element={<SessionDetailPage />} />
+      <Route path="/events" element={<div>Events page</div>} />
     </Routes>,
     { initialEntries: [`/sessions/${SESSION_ID}`] },
   );
@@ -144,6 +146,52 @@ describe("SessionDetailPage", () => {
     await waitFor(() => expect(getStoredJoinState(SESSION_ID)).toBe(PARTICIPATION_STATUS.pending));
   });
 
+  it("opens the summary pending requests panel by default for owners with pending requests", async () => {
+    server.use(
+      http.get(sessionsUrl(API_ROUTES.sessionDetail(":sessionId")), ({ params }) => {
+        return HttpResponse.json(buildSessionDetailPayload({
+          id: params.sessionId,
+          private: true,
+          creator: sessionsUrl(API_ROUTES.userDetail(TEST_USER_ID)),
+        }), {
+          status: 200,
+          headers: {
+            [API_HEADERS.etag]: '"session-detail-v1"',
+            [API_HEADERS.contentType]: API_ACCEPT.sessionDetail,
+          },
+        });
+      }),
+      http.get(sessionsUrl(API_ROUTES.sessionParticipants(":sessionId")), ({ request }) => {
+        const status = new URL(request.url).searchParams.get("status");
+
+        if (status === PARTICIPATION_STATUS.pending) {
+          return HttpResponse.json([
+            buildSessionParticipantPayload({
+              userId: OTHER_USER_ID,
+              email: "pending@example.com",
+              joinType: PARTICIPATION_STATUS.pending,
+            }),
+          ], {
+            status: 200,
+            headers: {
+              [API_HEADERS.contentType]: API_ACCEPT.sessionParticipants,
+            },
+          });
+        }
+
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    renderSessionDetailPage();
+
+    await waitFor(() => {
+      expect(screen.getByRole("tab", { name: /Summary/ })).toHaveAttribute("aria-selected", "true");
+    });
+    expect(await screen.findByText("pending@example.com")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Accept" })).toBeInTheDocument();
+  });
+
   it("shows session stats ordered by player wins", async () => {
     server.use(
       http.get(sessionsUrl(API_ROUTES.sessionStats(":sessionId")), () => {
@@ -201,5 +249,42 @@ describe("SessionDetailPage", () => {
     expect(within(rows[1]).getByText("winner@example.com")).toBeInTheDocument();
     expect(within(rows[1]).getByText("4")).toBeInTheDocument();
     expect(within(rows[2]).getByText("runner-up@example.com")).toBeInTheDocument();
+  });
+
+  it("keeps the current session events subtab after creating an event", async () => {
+    server.use(
+      http.post(eventsUrl(API_ROUTES.events), () => {
+        return HttpResponse.json(buildEventListPayload({
+          id: 99,
+          links: {
+            self: eventsUrl(API_ROUTES.eventDetail(99)),
+            participants: eventsUrl(API_ROUTES.eventParticipants(99)),
+            session: sessionsUrl(API_ROUTES.sessionDetail(SESSION_ID)),
+          },
+        }), {
+          status: 201,
+          headers: {
+            [API_HEADERS.contentType]: API_ACCEPT.eventList,
+          },
+        });
+      }),
+    );
+
+    const user = userEvent.setup();
+    renderSessionDetailPage();
+
+    await user.click(await screen.findByRole("tab", { name: "Past" }));
+    expect(screen.getByRole("tab", { name: "Past" })).toHaveAttribute("aria-selected", "true");
+
+    await user.click(screen.getByRole("button", { name: "+ Create event" }));
+
+    const dialog = screen.getByRole("dialog");
+    await user.type(within(dialog).getByLabelText("Location"), "Field 1");
+    await user.click(within(dialog).getByRole("button", { name: "Create event" }));
+
+    await waitFor(() => {
+      expect(screen.queryByText("Events page")).not.toBeInTheDocument();
+      expect(screen.getByRole("tab", { name: "Past" })).toHaveAttribute("aria-selected", "true");
+    });
   });
 });

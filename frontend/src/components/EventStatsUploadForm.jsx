@@ -487,7 +487,7 @@ function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, on
         <div className="actions">
           <button className="button-primary" type="submit" disabled={isPending}>
             {isPending
-              ? t("eventCreate.submit.loading")
+              ? t("event.statsUpload.submitLoading")
               : hasFinished
               ? t("event.statsUpload.submitOnly")
               : t("event.statsUpload.submitFinish")}
