@@ -28,7 +28,7 @@ public interface RequestsDao {
 
     void rejectFriendRequest(UUID userId, UUID friendId);
 
-    void acceptFriendRequest(UUID userId, UUID friendId);
+    void acceptFriendRequest(UUID receiverId, UUID senderId);
 
     void removeFriend(UUID userId, UUID friendId);
 

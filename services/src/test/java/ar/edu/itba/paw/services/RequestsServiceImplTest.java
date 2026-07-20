@@ -18,7 +18,9 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.lang.reflect.Method;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
@@ -115,7 +117,14 @@ public class RequestsServiceImplTest {
 
         service.acceptFriendRequest(recipient.getuId(), FRIENDSHIP_ID);
 
+        verify(requestsDao).acceptFriendRequest(recipient.getuId(), requester.getuId());
+    }
 
+    @Test
+    public void acceptFriendRequestIsTransactional() throws NoSuchMethodException {
+        Method method = RequestsServiceImpl.class.getMethod("acceptFriendRequest", UUID.class, long.class);
+
+        assertNotNull(method.getAnnotation(Transactional.class));
     }
 
     @Test
