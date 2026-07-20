@@ -25,11 +25,13 @@ function ForgotPasswordForm({ onSubmit, isSubmitting, submitError, successMessag
           />
         </label>
 
-        <div className="actions auth-form__actions--end">
-          <button className="button-primary" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? t("passwordForgot.submit.loading") : t("passwordForgot.submit.default")}
-          </button>
-        </div>
+        {!successMessage ? (
+          <div className="actions auth-form__actions--end">
+            <button className="button-primary" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? t("passwordForgot.submit.loading") : t("passwordForgot.submit.default")}
+            </button>
+          </div>
+        ) : null}
       </form>
 
       {successMessage ? <div className="status-panel">{successMessage}</div> : null}
