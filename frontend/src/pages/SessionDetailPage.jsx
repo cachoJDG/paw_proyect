@@ -33,6 +33,15 @@ import { useSessionStatsQuery } from "../hooks/useSessionStatsQuery";
 
 function SessionStatsTable({ sports, statsList, t }) {
   const isFootball = sports?.toUpperCase() === "FOOTBALL";
+  const formatWinRate = (value) => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? `${parsed.toFixed(1)}%` : "-";
+  };
+  const sortedStatsList = [...statsList].sort((first, second) => {
+    const winsDiff = Number(second.stats?.wins ?? 0) - Number(first.stats?.wins ?? 0);
+    if (winsDiff !== 0) return winsDiff;
+    return Number(second.stats?.winRate ?? 0) - Number(first.stats?.winRate ?? 0);
+  });
 
   return (
     <div style={{ overflowX: "auto", marginTop: "1rem" }}>
@@ -40,6 +49,10 @@ function SessionStatsTable({ sports, statsList, t }) {
         <thead>
           <tr style={{ borderBottom: "2px solid var(--color-border-strong)", textAlign: "left" }}>
             <th style={{ padding: "12px 8px" }}>{t("stats.participant")}</th>
+            <th style={{ padding: "12px 8px" }}>{t("stats.wins")}</th>
+            <th style={{ padding: "12px 8px" }}>{t("stats.losses")}</th>
+            <th style={{ padding: "12px 8px" }}>{t("stats.winRate")}</th>
+            <th style={{ padding: "12px 8px" }}>{t("stats.totalMatches")}</th>
             {isFootball ? (
               <>
                 <th style={{ padding: "12px 8px" }}>{t("stats.goals")}</th>
@@ -61,11 +74,17 @@ function SessionStatsTable({ sports, statsList, t }) {
           </tr>
         </thead>
         <tbody>
-          {statsList.map((row, idx) => (
+          {sortedStatsList.map((row, idx) => (
             <tr key={idx} style={{ borderBottom: "1px solid var(--color-border)" }}>
               <td style={{ padding: "12px 8px", fontWeight: "600", color: "var(--color-text-strong)" }}>
                 {row.userMail}
               </td>
+              <td style={{ padding: "12px 8px", fontWeight: "700", color: "var(--color-text-strong)" }}>
+                {row.stats?.wins ?? 0}
+              </td>
+              <td style={{ padding: "12px 8px" }}>{row.stats?.losses ?? 0}</td>
+              <td style={{ padding: "12px 8px" }}>{formatWinRate(row.stats?.winRate)}</td>
+              <td style={{ padding: "12px 8px" }}>{row.stats?.totalMatches ?? 0}</td>
               {isFootball ? (
                 <>
                   <td style={{ padding: "12px 8px" }}>{row.stats?.goals ?? 0}</td>

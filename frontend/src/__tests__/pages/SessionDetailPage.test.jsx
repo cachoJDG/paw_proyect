@@ -16,7 +16,7 @@ import {
   buildSessionParticipantPayload,
   sessionsUrl,
 } from "../mocks/SessionsApiMock";
-import { renderWithProviders, screen, waitFor } from "../setup/react";
+import { renderWithProviders, screen, waitFor, within } from "../setup/react";
 import { server } from "../setup/server";
 
 const SESSION_ID = "42";
@@ -142,5 +142,64 @@ describe("SessionDetailPage", () => {
 
     expect(await screen.findByText("Your request to join the private group was sent. The owner can now accept or reject it.")).toBeInTheDocument();
     await waitFor(() => expect(getStoredJoinState(SESSION_ID)).toBe(PARTICIPATION_STATUS.pending));
+  });
+
+  it("shows session stats ordered by player wins", async () => {
+    server.use(
+      http.get(sessionsUrl(API_ROUTES.sessionStats(":sessionId")), () => {
+        return HttpResponse.json({
+          sports: "FOOTBALL",
+          stats: [
+            {
+              userMail: "runner-up@example.com",
+              stats: {
+                totalMatches: 4,
+                wins: 1,
+                losses: 3,
+                winRate: 25,
+                goals: 3,
+                assists: 2,
+                minutesPlayed: 360,
+                yellowCards: 0,
+                redCards: 0,
+              },
+            },
+            {
+              userMail: "winner@example.com",
+              stats: {
+                totalMatches: 5,
+                wins: 4,
+                losses: 1,
+                winRate: 80,
+                goals: 7,
+                assists: 3,
+                minutesPlayed: 450,
+                yellowCards: 1,
+                redCards: 0,
+              },
+            },
+          ],
+        }, {
+          status: 200,
+          headers: {
+            [API_HEADERS.contentType]: API_ACCEPT.sessionStats,
+          },
+        });
+      }),
+    );
+
+    const user = userEvent.setup();
+    renderSessionDetailPage();
+
+    await user.click(await screen.findByRole("tab", { name: "Stats" }));
+
+    expect(await screen.findByRole("columnheader", { name: "Wins" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Losses" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Win Rate" })).toBeInTheDocument();
+
+    const rows = await screen.findAllByRole("row");
+    expect(within(rows[1]).getByText("winner@example.com")).toBeInTheDocument();
+    expect(within(rows[1]).getByText("4")).toBeInTheDocument();
+    expect(within(rows[2]).getByText("runner-up@example.com")).toBeInTheDocument();
   });
 });
