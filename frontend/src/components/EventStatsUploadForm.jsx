@@ -1,8 +1,10 @@
 // Form for uploading player statistics and finishing an event.
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import ConfirmDialog from "./ConfirmDialog";
 import { extractUserIdFromLink } from "../data/helpers/users";
 import { useFinishEventMutation } from "../hooks/useFinishEventMutation";
+import { useModalDismiss } from "../hooks/useModalDismiss";
 import { useUploadEventStatsMutation } from "../hooks/useUploadEventStatsMutation";
 
 function extractUserId(linkOrId) {
@@ -18,6 +20,11 @@ function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, on
   const [playerStats, setPlayerStats] = useState({});
   const [successMessage, setSuccessMessage] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
+  const [isTennisTieModalOpen, setIsTennisTieModalOpen] = useState(false);
+  const tennisTieModalRef = useModalDismiss(
+    isTennisTieModalOpen,
+    () => setIsTennisTieModalOpen(false),
+  );
 
   const team1Players = (eventDetailItem?.team1 || []).map((p) => ({ ...p, team: 1 }));
   const team2Players = (eventDetailItem?.team2 || []).map((p) => ({ ...p, team: 2 }));
@@ -84,7 +91,6 @@ function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, on
   function resolveTennisWinner(statsList) {
     const setFields = ["set1GamesWon", "set2GamesWon", "set3GamesWon", "set4GamesWon", "set5GamesWon"];
     const wonSets = { 1: 0, 2: 0 };
-    const totalGames = { 1: 0, 2: 0 };
 
     setFields.forEach((field) => {
       const team1Games = statsList
@@ -94,16 +100,12 @@ function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, on
         .filter((stat) => stat.team === 2)
         .reduce((total, stat) => total + Number(stat[field] || 0), 0);
 
-      totalGames[1] += team1Games;
-      totalGames[2] += team2Games;
-
       if (team1Games > team2Games) wonSets[1] += 1;
       if (team2Games > team1Games) wonSets[2] += 1;
     });
 
     if (wonSets[1] !== wonSets[2]) return wonSets[1] > wonSets[2] ? 1 : 2;
-    if (totalGames[1] !== totalGames[2]) return totalGames[1] > totalGames[2] ? 1 : 2;
-    return 1;
+    return 0;
   }
 
   function resolveWinningTeam(statsList) {
@@ -118,12 +120,6 @@ function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, on
     setErrorMessage(null);
 
     try {
-      // Step 1: Finish event if not finished yet
-      if (!hasFinished) {
-        await finishEventMutation.mutateAsync(Number(eventId));
-      }
-
-      // Step 2: Prepare payload for stats
       const statsList = allPlayers
         .map((p) => {
           const uid = extractUserId(p.userLink || p.user);
@@ -155,12 +151,23 @@ function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, on
         })
         .filter(Boolean);
 
+      const winningTeam = resolveWinningTeam(statsList);
+      if (sport?.toUpperCase() === "TENNIS" && winningTeam === 0) {
+        setIsTennisTieModalOpen(true);
+        return;
+      }
+
+      // Validate the result before finishing the event, so an invalid tennis
+      // score cannot leave the event finished without its statistics.
+      if (!hasFinished) {
+        await finishEventMutation.mutateAsync(Number(eventId));
+      }
+
       const payload = {
-        winTeam: resolveWinningTeam(statsList),
+        winTeam: winningTeam,
         stats: statsList,
       };
 
-      // Step 3: Upload stats
       await uploadStatsMutation.mutateAsync({
         eventId: Number(eventId),
         sport,
@@ -189,7 +196,7 @@ function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, on
       ) : null}
 
       {errorMessage ? (
-        <div className="status-panel status-panel--error" style={{ marginBottom: "1rem" }}>
+        <div className="status-panel status-panel--error" role="alert" style={{ marginBottom: "1rem" }}>
           {errorMessage}
         </div>
       ) : null}
@@ -499,6 +506,16 @@ function EventStatsUploadForm({ eventId, eventDetailItem, sport, hasFinished, on
           ) : null}
         </div>
       </form>
+
+      <ConfirmDialog
+        isOpen={isTennisTieModalOpen}
+        modalRef={tennisTieModalRef}
+        title={t("event.statsUpload.tennisTieTitle")}
+        description={t("event.statsUpload.tennisTieWarning")}
+        confirmLabel={t("event.statsUpload.tennisTieAction")}
+        onConfirm={() => setIsTennisTieModalOpen(false)}
+        onCancel={() => setIsTennisTieModalOpen(false)}
+      />
     </section>
   );
 }

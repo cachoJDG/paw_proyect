@@ -37,9 +37,11 @@ function ConfirmDialog({
           <button className="button-primary" type="button" onClick={onConfirm} disabled={isPending}>
             {confirmLabel}
           </button>
-          <button className="button-secondary" type="button" onClick={onCancel} disabled={isPending}>
-            {cancelLabel}
-          </button>
+          {cancelLabel ? (
+            <button className="button-secondary" type="button" onClick={onCancel} disabled={isPending}>
+              {cancelLabel}
+            </button>
+          ) : null}
         </div>
       </div>
     </div>
