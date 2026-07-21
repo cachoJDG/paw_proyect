@@ -1,7 +1,7 @@
 package ar.edu.itba.paw.webapp.form.annotations;
 
-import ar.edu.itba.paw.webapp.form.user.PasswordForm;
-import ar.edu.itba.paw.webapp.form.user.UserForm;
+import ar.edu.itba.paw.webapp.form.rest.user.PasswordForm;
+import ar.edu.itba.paw.webapp.form.rest.user.UserForm;
 
 import javax.validation.ConstraintValidator;
 import javax.validation.ConstraintValidatorContext;

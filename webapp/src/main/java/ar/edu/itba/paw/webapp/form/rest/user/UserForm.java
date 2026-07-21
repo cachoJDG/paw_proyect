@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.webapp.form.user;
+package ar.edu.itba.paw.webapp.form.rest.user;
 
 import ar.edu.itba.paw.webapp.form.annotations.PasswordMatches;
 
