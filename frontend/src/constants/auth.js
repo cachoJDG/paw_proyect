@@ -7,5 +7,4 @@ export const AUTH_SCHEMES = {
 export const STORAGE_KEYS = {
   primaryAccessToken: "jwt",
   refreshToken: "refreshToken",
-  accessTokenCandidates: ["jwt", "accessToken", "access_token", "jwtToken", "token", "authToken"],
 };
