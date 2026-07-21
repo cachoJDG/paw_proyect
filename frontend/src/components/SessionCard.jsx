@@ -6,25 +6,31 @@ import { extractPositiveIntegerFromLink } from "../data/helpers/links";
 import { getStoredJoinState } from "../data/sessionJoinState";
 import logoUrl from "../assets/branding/logo.png";
 
-function SessionCard({ session, isJoinedInScope }) {
+function SessionCard({ session, isJoinedInScope, isPendingInScope }) {
   const { t } = useTranslation();
   const location = useLocation();
 
   const joinState = getStoredJoinState(session.id);
   const isJoined = isJoinedInScope || joinState === "ACCEPTED";
-  const isPending = !isJoined && joinState === "PENDING";
+  const isPending = !isJoined && (isPendingInScope || joinState === "PENDING");
 
   const sportLabel = session.sport
     ? t(`legacy.session.create.form.sport.${session.sport.toLowerCase()}`, { defaultValue: session.sport })
     : "";
 
+  // A pending request is not actionable from the card: rendering it as a plain
+  // container (instead of a link) avoids offering a path back to the join flow.
+  const CardTag = isPending ? "div" : Link;
+  const cardProps = isPending
+    ? { className: "session-card-legacy session-card-legacy--static" }
+    : {
+      className: "session-card-legacy",
+      to: APP_ROUTES.sessionDetail(session.id),
+      state: { from: `${location.pathname}${location.search}` },
+    };
+
   return (
-    <Link
-      className="session-card-legacy"
-      to={APP_ROUTES.sessionDetail(session.id)}
-      state={{ from: `${location.pathname}${location.search}` }}
-      id={`session-card-${session.id}`}
-    >
+    <CardTag {...cardProps} id={`session-card-${session.id}`}>
       <div className="uk-card-media-top">
         <RawImage
           imageId={extractPositiveIntegerFromLink(session.links?.image)}
@@ -86,7 +92,7 @@ function SessionCard({ session, isJoinedInScope }) {
           </div>
         )}
       </div>
-    </Link>
+    </CardTag>
   );
 }
 

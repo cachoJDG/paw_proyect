@@ -137,7 +137,11 @@ function ProfileSessionsTabs({ currentUserId, isCurrentUser = true, onUnauthoriz
       {status === "success" ? (
         <div className="sessions-grid">
           {items.map((session) => (
-            <SessionCard key={session.id ?? session.links?.self} session={session} />
+            <SessionCard
+              key={session.id ?? session.links?.self}
+              session={session}
+              isPendingInScope={isCurrentUser && activeTab === "requests"}
+            />
           ))}
         </div>
       ) : null}

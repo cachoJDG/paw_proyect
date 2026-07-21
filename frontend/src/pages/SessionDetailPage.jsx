@@ -530,12 +530,7 @@ function SessionDetailPage() {
       {status === "success" && item ? (
         <>
           <div className={`panel panel--padded detail-hero detail-hero--feature detail-hero--sport ${sportTheme.modifier}`}>
-            <RawImage
-              imageId={extractPositiveIntegerFromLink(item.links?.image)}
-              alt={item.groupName}
-              className="market-card__cover-image"
-              fallback={<span className="detail-hero__glyph" aria-hidden="true">{sportTheme.glyph}</span>}
-            />
+            <span className="detail-hero__glyph" aria-hidden="true">{sportTheme.glyph}</span>
             <div className="detail-hero__main">
               <div className="inline-meta">
                 <span className="tag">#{item.id}</span>
@@ -549,16 +544,18 @@ function SessionDetailPage() {
             <div className="detail-actions" style={{ display: "flex", flexDirection: "column", gap: "10px", alignItems: "flex-end" }}>
               <span className="tag">{item.currentPlayers ?? 0} / {item.maxPlayers ?? "-"}</span>
               {!isSessionOwner ? (
-                <div style={{ display: "flex", gap: "10px" }}>
-                  <button className="button-primary" type="button" onClick={handleJoinSession} disabled={joinSessionMutation.isPending || joinFeedback === PARTICIPATION_STATUS.accepted || joinFeedback === PARTICIPATION_STATUS.pending}>
-                    {joinSessionMutation.isPending
-                      ? t("sessionJoin.loading")
-                      : joinFeedback === PARTICIPATION_STATUS.accepted
-                        ? t("sessionJoin.joined")
-                        : joinFeedback === PARTICIPATION_STATUS.pending
-                          ? t("sessionJoin.pending")
+                <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+                  {joinFeedback === PARTICIPATION_STATUS.pending ? (
+                    <span className="tag">{t("sessionJoin.pending")}</span>
+                  ) : (
+                    <button className="button-primary" type="button" onClick={handleJoinSession} disabled={joinSessionMutation.isPending || joinFeedback === PARTICIPATION_STATUS.accepted}>
+                      {joinSessionMutation.isPending
+                        ? t("sessionJoin.loading")
+                        : joinFeedback === PARTICIPATION_STATUS.accepted
+                          ? t("sessionJoin.joined")
                           : getJoinButtonLabel(item.private, t)}
-                  </button>
+                    </button>
+                  )}
                   {joinFeedback === PARTICIPATION_STATUS.accepted || joinFeedback === PARTICIPATION_STATUS.pending ? (
                     <button
                       className="button-secondary"

@@ -425,6 +425,14 @@ html {
   cursor: pointer;
 }
 
+/* Non-navigable card (pending request): no click affordance. */
+.session-card-legacy--static:hover,
+.session-card-legacy--static:hover .uk-card-media-top img {
+  transform: none;
+  box-shadow: 0 4px 12px rgba(87, 108, 168, 0.12);
+  cursor: default;
+}
+
 .uk-card-media-top {
   position: relative;
   overflow: hidden;
@@ -836,12 +844,6 @@ html {
   border-radius: 10px;
   padding: 16px;
   text-align: center;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.legacy-stat-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(87, 108, 168, 0.12);
 }
 
 .legacy-stat-card .stat-title {
