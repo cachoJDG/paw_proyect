@@ -60,7 +60,6 @@ public class EventResource {
     @Produces(MIMETypes.EVENT_TYPE)
     public Response getEvents(@Valid @BeanParam EventFilterForm eventFilterForm,
                               @Context Request request) {
-        //TODO add "finished", "already uploaded" and "validEvent" filters
         final PaginatedResult<EventsWithScore> result = eventsService.getFilteredEventsWithPage(
                 eventFilterForm.getEventId(),
                 eventFilterForm.getSessionId(),
