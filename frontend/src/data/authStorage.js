@@ -43,40 +43,13 @@ export function extractJwt(value) {
     return isLikelyJwt(token) ? token : null;
   }
 
-  if (isLikelyJwt(trimmed)) return trimmed;
-
-  try {
-    const parsed = JSON.parse(trimmed);
-    if (!parsed || typeof parsed !== "object") return null;
-
-    for (const key of STORAGE_KEYS.accessTokenCandidates) {
-      const token = extractJwt(parsed[key]);
-      if (token) return token;
-    }
-  } catch {
-    return null;
-  }
-
-  return null;
+  return isLikelyJwt(trimmed) ? trimmed : null;
 }
 
 export function getStoredAccessToken() {
   if (typeof window === "undefined" || !window.localStorage) return null;
 
-  for (const key of STORAGE_KEYS.accessTokenCandidates) {
-    const token = extractJwt(window.localStorage.getItem(key));
-    if (token) return token;
-  }
-
-  for (let index = 0; index < window.localStorage.length; index += 1) {
-    const key = window.localStorage.key(index);
-    if (!key || key.toLowerCase().includes("refresh")) continue;
-
-    const token = extractJwt(window.localStorage.getItem(key));
-    if (token) return token;
-  }
-
-  return null;
+  return extractJwt(window.localStorage.getItem(STORAGE_KEYS.primaryAccessToken));
 }
 
 export function getStoredRefreshToken() {
@@ -146,10 +119,7 @@ export function saveJwtTokensFromHeaders(headers) {
 export function clearStoredSession() {
   if (typeof window === "undefined" || !window.localStorage) return;
 
-  for (const key of STORAGE_KEYS.accessTokenCandidates) {
-    window.localStorage.removeItem(key);
-  }
-
+  window.localStorage.removeItem(STORAGE_KEYS.primaryAccessToken);
   window.localStorage.removeItem(STORAGE_KEYS.refreshToken);
 }
 
