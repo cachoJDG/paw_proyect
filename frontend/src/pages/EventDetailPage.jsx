@@ -3,6 +3,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
+import ConfirmDialog from "../components/ConfirmDialog";
+import EventActionsMenu from "../components/EventActionsMenu";
+import EventEditModal from "../components/EventEditModal";
 import EventStatsTeamList from "../components/EventStatsTeamList";
 import TeamAssignmentPanel from "../components/TeamAssignmentPanel";
 import { APP_ROUTES } from "../constants/routes";
@@ -24,260 +27,6 @@ import { useUpdateEventMutation } from "../hooks/useUpdateEventMutation";
 import { useCancelEventMutation } from "../hooks/useCancelEventMutation";
 import { useFinishEventMutation } from "../hooks/useFinishEventMutation";
 
-function EventActionsMenu({ onEdit, onFinish, onCancel, canFinish }) {
-  const [isOpen, setIsOpen] = useState(false);
-  const { t } = useTranslation();
-
-  return (
-    <div style={{ position: "relative" }}>
-      <button
-        className="button-secondary"
-        style={{
-          width: "40px",
-          height: "40px",
-          borderRadius: "50%",
-          padding: 0,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontSize: "1.5rem",
-          lineHeight: 1,
-        }}
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-label="Actions"
-      >
-        ⋮
-      </button>
-
-      {isOpen ? (
-        <>
-          <div
-            style={{
-              position: "fixed",
-              inset: 0,
-              zIndex: 99,
-            }}
-            onClick={() => setIsOpen(false)}
-          />
-          <ul
-            className="panel"
-            style={{
-              position: "absolute",
-              top: "45px",
-              right: 0,
-              width: "160px",
-              margin: 0,
-              padding: "8px 0",
-              listStyle: "none",
-              background: "#ffffff",
-              border: "1px solid var(--color-border)",
-              borderRadius: "10px",
-              boxShadow: "0 6px 20px rgba(0,0,0,0.1)",
-              zIndex: 100,
-              textAlign: "left",
-            }}
-          >
-            <li>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsOpen(false);
-                  onEdit();
-                }}
-                style={{
-                  width: "100%",
-                  border: "none",
-                  background: "none",
-                  padding: "10px 16px",
-                  borderRadius: 0,
-                  textAlign: "left",
-                  color: "var(--color-text-strong)",
-                  fontSize: "0.95rem",
-                }}
-                className="dropdown-item"
-              >
-                ✏️ {t("eventUpdate.action")}
-              </button>
-            </li>
-            {canFinish ? (
-              <li>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsOpen(false);
-                    onFinish();
-                  }}
-                  style={{
-                    width: "100%",
-                    border: "none",
-                    background: "none",
-                    padding: "10px 16px",
-                    borderRadius: 0,
-                    textAlign: "left",
-                    color: "var(--color-text-strong)",
-                    fontSize: "0.95rem",
-                  }}
-                  className="dropdown-item"
-                >
-                  ✅ {t("eventFinish.action")}
-                </button>
-              </li>
-            ) : null}
-            <li>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsOpen(false);
-                  onCancel();
-                }}
-                style={{
-                  width: "100%",
-                  border: "none",
-                  background: "none",
-                  padding: "10px 16px",
-                  borderRadius: 0,
-                  textAlign: "left",
-                  color: "var(--color-danger, #e15252)",
-                  fontSize: "0.95rem",
-                }}
-                className="dropdown-item"
-              >
-                🗑️ {t("eventCancel.action")}
-              </button>
-            </li>
-          </ul>
-        </>
-      ) : null}
-    </div>
-  );
-}
-
-function EditEventModal({ eventSummary, isOpen, onClose, onSubmit, isSubmitting, submitError }) {
-  const { t } = useTranslation();
-  const modalRef = useModalDismiss(isOpen, onClose);
-
-  const [values, setValues] = useState({
-    scheduledAt: eventSummary?.scheduledAt ? eventSummary.scheduledAt.substring(0, 16) : "",
-    location: eventSummary?.location ?? "",
-    maxParticipants: String(eventSummary?.participantsLimit ?? 10),
-  });
-  const [fieldErrors, setFieldErrors] = useState({});
-
-  function handleChange(event) {
-    const { name, value } = event.target;
-    setValues((current) => ({ ...current, [name]: value }));
-
-    if (fieldErrors[name]) {
-      setFieldErrors((current) => {
-        const next = { ...current };
-        delete next[name];
-        return next;
-      });
-    }
-  }
-
-  function handleSubmit(event) {
-    event.preventDefault();
-    const errors = {};
-    if (!values.scheduledAt) {
-      errors.scheduledAt = "errors.eventCreate.scheduledAtRequired";
-    }
-    if (!values.location.trim()) {
-      errors.location = "errors.eventCreate.locationRequired";
-    }
-    if (!values.maxParticipants) {
-      errors.maxParticipants = "errors.eventCreate.maxParticipantsRequired";
-    } else if (Number(values.maxParticipants) < 2) {
-      errors.maxParticipants = "errors.eventCreate.maxParticipantsMin";
-    }
-
-    if (Object.keys(errors).length > 0) {
-      setFieldErrors(errors);
-      return;
-    }
-
-    onSubmit({
-      location: values.location.trim(),
-      scheduledAt: values.scheduledAt,
-      maxParticipants: Number(values.maxParticipants),
-    });
-  }
-
-  if (!isOpen) return null;
-
-  return (
-    <div
-      ref={modalRef}
-      tabIndex={-1}
-      className="app-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-label={t("eventUpdate.title")}
-    >
-      <div className="app-modal__backdrop" onClick={onClose} aria-hidden="true" />
-      <div className="app-modal__card panel panel--padded" style={{ maxWidth: "500px", width: "90%", zIndex: 1000 }}>
-        <h2 className="section-title">{t("eventUpdate.title")}</h2>
-        <p className="helper-text">{t("eventUpdate.description")}</p>
-
-        <form onSubmit={handleSubmit} style={{ marginTop: "1.5rem" }}>
-          <div className="create-session-form__grid" style={{ display: "grid", gap: "1rem", marginBottom: "1.5rem" }}>
-            <label className="field">
-              <span className="field__label">{t("eventCreate.scheduledAt.label")}</span>
-              <input
-                type="datetime-local"
-                name="scheduledAt"
-                value={values.scheduledAt}
-                onChange={handleChange}
-              />
-              {fieldErrors.scheduledAt ? <span className="form-error-text">{t(fieldErrors.scheduledAt)}</span> : null}
-            </label>
-
-            <label className="field">
-              <span className="field__label">{t("eventCreate.maxParticipants.label")}</span>
-              <input
-                type="number"
-                name="maxParticipants"
-                min="2"
-                max="100"
-                value={values.maxParticipants}
-                onChange={handleChange}
-              />
-              {fieldErrors.maxParticipants ? <span className="form-error-text">{t(fieldErrors.maxParticipants)}</span> : null}
-            </label>
-
-            <label className="field">
-              <span className="field__label">{t("eventCreate.location.label")}</span>
-              <input
-                type="text"
-                name="location"
-                value={values.location}
-                onChange={handleChange}
-              />
-              {fieldErrors.location ? <span className="form-error-text">{t(fieldErrors.location)}</span> : null}
-            </label>
-          </div>
-
-          {submitError ? (
-            <div className="status-panel status-panel--error" style={{ marginBottom: "1rem" }}>
-              {t(submitError.key, submitError.values)}
-            </div>
-          ) : null}
-
-          <div className="actions filters-form__actions settings-menu__logout-confirm-actions">
-            <button className="button-primary" type="submit" disabled={isSubmitting}>
-              {isSubmitting ? t("eventUpdate.submit.loading") : t("eventUpdate.submit.default")}
-            </button>
-            <button className="button-secondary" type="button" onClick={onClose} disabled={isSubmitting}>
-              {t("eventCreate.cancel")}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-}
-
 function findCachedEventSummary(queryClient, eventId) {
   const normalizedEventId = Number(eventId);
   if (!Number.isInteger(normalizedEventId)) {
@@ -295,9 +44,8 @@ function findCachedEventSummary(queryClient, eventId) {
   return null;
 }
 
-function EventDetailPage() {
+function EventDetailPageContent({ eventId }) {
   const { t } = useTranslation();
-  const { eventId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
@@ -340,15 +88,11 @@ function EventDetailPage() {
   const finishConfirmRef = useModalDismiss(isFinishConfirmOpen, closeFinishConfirm);
   const joinAccessErrorRef = useModalDismiss(Boolean(joinAccessError), closeJoinAccessError);
 
-  useEffect(() => {
-    setFinishConfirmed(false);
-    setIsStatsEditorOpen(false);
-    setIsAddParticipantsOpen(false);
-  }, [eventId]);
-
-  const effectiveEventSummary = eventSummary
-    ? { ...eventSummary, hasFinished: Boolean(eventSummary.hasFinished || finishConfirmed) }
-    : eventSummary;
+  const effectiveEventSummary = useMemo(() => (
+    eventSummary
+      ? { ...eventSummary, hasFinished: Boolean(eventSummary.hasFinished || finishConfirmed) }
+      : eventSummary
+  ), [eventSummary, finishConfirmed]);
 
   const isBeforeMatch = useMemo(() => {
     if (!effectiveEventSummary?.scheduledAt) return true;
@@ -660,7 +404,7 @@ function EventDetailPage() {
             </>
           )}
 
-          <EditEventModal
+          <EventEditModal
             eventSummary={eventSummary}
             isOpen={isEditOpen}
             onClose={() => setIsEditOpen(false)}
@@ -669,130 +413,49 @@ function EventDetailPage() {
             submitError={editError}
           />
 
-          {isCancelConfirmOpen ? (
-            <div
-              ref={cancelConfirmRef}
-              tabIndex={-1}
-              className="app-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-label={t("eventCancel.confirmTitle")}
-            >
-              <div className="app-modal__backdrop" onClick={() => setIsCancelConfirmOpen(false)} aria-hidden="true"></div>
-
-              <div className="app-modal__card app-modal__card--logout-confirm panel panel--padded">
-                <h2 className="section-title">{t("eventCancel.confirmTitle")}</h2>
-                <p className="helper-text">{t("eventCancel.confirmDescription")}</p>
-
-                <div className="actions filters-form__actions settings-menu__logout-confirm-actions">
-                  <button
-                    className="button-primary"
-                    type="button"
-                    onClick={handleConfirmCancelEvent}
-                    disabled={cancelMutation.isPending}
-                  >
-                    {cancelMutation.isPending
-                      ? t("eventCancel.loading")
-                      : t("sessionDelete.accept")}
-                  </button>
-                  <button
-                    className="button-secondary"
-                    type="button"
-                    onClick={() => setIsCancelConfirmOpen(false)}
-                    disabled={cancelMutation.isPending}
-                  >
-                    {t("sessionDelete.cancel")}
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {isFinishConfirmOpen ? (
-            <div
-              ref={finishConfirmRef}
-              tabIndex={-1}
-              className="app-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-label={t("eventFinish.confirmTitle")}
-            >
-              <div className="app-modal__backdrop" onClick={() => setIsFinishConfirmOpen(false)} aria-hidden="true"></div>
-
-              <div className="app-modal__card app-modal__card--logout-confirm panel panel--padded">
-                <h2 className="section-title">{t("eventFinish.confirmTitle")}</h2>
-                <p className="helper-text">{t("eventFinish.confirmDescription")}</p>
-
-                {finishError ? (
-                  <div className="status-panel status-panel--error" style={{ marginBottom: "1rem" }}>
-                    {finishError.message ?? t(finishError.key, finishError.values)}
-                  </div>
-                ) : null}
-
-                <div className="actions filters-form__actions settings-menu__logout-confirm-actions">
-                  <button
-                    className="button-primary"
-                    type="button"
-                    onClick={handleConfirmFinishEvent}
-                    disabled={finishMutation.isPending}
-                  >
-                    {finishMutation.isPending
-                      ? t("eventFinish.loading")
-                      : t("sessionDelete.accept")}
-                  </button>
-                  <button
-                    className="button-secondary"
-                    type="button"
-                    onClick={() => setIsFinishConfirmOpen(false)}
-                    disabled={finishMutation.isPending}
-                  >
-                    {t("sessionDelete.cancel")}
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {joinAccessError ? (
-            <div
-              ref={joinAccessErrorRef}
-              tabIndex={-1}
-              className="app-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-label={t("eventJoin.errorTitle")}
-            >
-              <div className="app-modal__backdrop" onClick={() => setJoinAccessError(null)} aria-hidden="true"></div>
-
-              <div className="app-modal__card app-modal__card--logout-confirm panel panel--padded">
-                <h2 className="section-title">{t("eventJoin.errorTitle")}</h2>
-                <p className="helper-text">{joinAccessError.message ?? t(joinAccessError.key, joinAccessError.values)}</p>
-
-                <div className="actions filters-form__actions settings-menu__logout-confirm-actions">
-                  <button
-                    className="button-primary"
-                    type="button"
-                    onClick={handleJoinGroupFromModal}
-                    disabled={joinSessionMutation.isPending}
-                  >
-                    {joinSessionMutation.isPending ? t("sessionJoin.loading") : t("sessionJoin.joinAction")}
-                  </button>
-                  <button
-                    className="button-secondary"
-                    type="button"
-                    onClick={() => setJoinAccessError(null)}
-                    disabled={joinSessionMutation.isPending}
-                  >
-                    {t("sessionDelete.cancel")}
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : null}
+          <ConfirmDialog
+            isOpen={isCancelConfirmOpen}
+            modalRef={cancelConfirmRef}
+            title={t("eventCancel.confirmTitle")}
+            description={t("eventCancel.confirmDescription")}
+            confirmLabel={cancelMutation.isPending ? t("eventCancel.loading") : t("sessionDelete.accept")}
+            cancelLabel={t("sessionDelete.cancel")}
+            onConfirm={handleConfirmCancelEvent}
+            onCancel={closeCancelConfirm}
+            isPending={cancelMutation.isPending}
+          />
+          <ConfirmDialog
+            isOpen={isFinishConfirmOpen}
+            modalRef={finishConfirmRef}
+            title={t("eventFinish.confirmTitle")}
+            description={t("eventFinish.confirmDescription")}
+            error={finishError ? finishError.message ?? t(finishError.key, finishError.values) : null}
+            confirmLabel={finishMutation.isPending ? t("eventFinish.loading") : t("sessionDelete.accept")}
+            cancelLabel={t("sessionDelete.cancel")}
+            onConfirm={handleConfirmFinishEvent}
+            onCancel={closeFinishConfirm}
+            isPending={finishMutation.isPending}
+          />
+          <ConfirmDialog
+            isOpen={Boolean(joinAccessError)}
+            modalRef={joinAccessErrorRef}
+            title={t("eventJoin.errorTitle")}
+            description={joinAccessError ? joinAccessError.message ?? t(joinAccessError.key, joinAccessError.values) : ""}
+            confirmLabel={joinSessionMutation.isPending ? t("sessionJoin.loading") : t("sessionJoin.joinAction")}
+            cancelLabel={t("sessionDelete.cancel")}
+            onConfirm={handleJoinGroupFromModal}
+            onCancel={closeJoinAccessError}
+            isPending={joinSessionMutation.isPending}
+          />
         </>
       ) : null}
     </section>
   );
+}
+
+function EventDetailPage() {
+  const { eventId } = useParams();
+  return <EventDetailPageContent key={eventId} eventId={eventId} />;
 }
 
 export default EventDetailPage;
