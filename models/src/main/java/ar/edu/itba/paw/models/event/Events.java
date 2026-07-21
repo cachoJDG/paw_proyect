@@ -1,6 +1,5 @@
 package ar.edu.itba.paw.models.event;
 
-
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.session.Session;
 
@@ -22,22 +21,15 @@ public class Events {
     @Column(name = "ev_id")
     private long evId;
 
-
-    @ManyToOne(fetch = FetchType.LAZY , optional = false)
-    @JoinColumn(name="s_id", nullable=true)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "s_id", nullable = true)
     private Session session;
 
-
-    /// MUY IMPORTANTE. este oneToMany tiene que ser si o si pegarle a la clase concreta, no se
-    /// puede hacer uno solo para la abstracta que agarre a las 2 concretas.
-    /// Y MUY IMPORTANTE el mappedBy TIENE QUE SER EL NOMBRE DE LA VARIABLE JAVA DE LA CLASE HIJA
-    /// NO DE LA BASE DE DATOS.
-    @OneToMany(orphanRemoval = true,mappedBy = "event", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
+    @OneToMany(orphanRemoval = true, mappedBy = "event", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
 
     private Set<FootballEventStat> footballEventStats;
-    @OneToMany(orphanRemoval = true,mappedBy = "event", fetch = FetchType.LAZY,cascade = CascadeType.ALL)
+    @OneToMany(orphanRemoval = true, mappedBy = "event", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private Set<TennisEventStat> tennisEventStats;
-
 
     @Column(name = "scheduled_at", nullable = false)
     private LocalDateTime scheduledAt;
@@ -45,31 +37,26 @@ public class Events {
     @Transient
     public String getScheduledDateFormatted() {
         return scheduledAt.format(
-                DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", new Locale("es","AR"))
-        );
+                DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", new Locale("es", "AR")));
     }
 
     @Transient
     public String getScheduledTimeFormatted() {
         return scheduledAt.format(
-                DateTimeFormatter.ofPattern("HH:mm")
-        );
+                DateTimeFormatter.ofPattern("HH:mm"));
     }
 
-
-    @Column(name="location", length=100)
+    @Column(name = "location", length = 100)
     private String location;
 
     @Column(name = "max_participants")
     private int maxParticipants;
 
-
     @Column(name = "win_team")
     private int winTeam;
-    // 1 = Win team 1, 2 = Win team 2
 
     @Column(name = "finished", nullable = false)
-    private  boolean finished;
+    private boolean finished;
 
     @Column(name = "already_uploaded", nullable = false)
     private boolean alreadyUploaded;
@@ -77,11 +64,6 @@ public class Events {
     @Column(name = "invalid_event", nullable = false)
     private boolean invalid;
 
-
-    /// Esto lo estoy poniendo transient xq no quiero que la base de datos
-    /// me lo cargue o me lo guarde automaticamente. quiero que JPA lo ignore
-    /// como lo tengo que calcular a partir de otras tabas, no hay una forma feliz de hacerlo.
-    /// en todas las queries tengo que fetchearlo y guardarlo a mano.
     @Transient
     private Set<User> participants = new HashSet<>();
 
@@ -104,7 +86,6 @@ public class Events {
         return getParticipants().size();
     }
 
-
     public boolean isAlreadyUploaded() {
         return alreadyUploaded;
     }
@@ -112,6 +93,7 @@ public class Events {
     public long getEvId() {
         return evId;
     }
+
     public LocalDateTime getScheduledAt() {
         return scheduledAt;
     }
@@ -127,8 +109,6 @@ public class Events {
     public int getWinTeam() {
         return winTeam;
     }
-
-
 
     public boolean isFinished() {
         return finished;
@@ -154,8 +134,6 @@ public class Events {
         this.maxParticipants = maxParticipants;
     }
 
-
-
     public void setWinTeam(int winTeam) {
         this.winTeam = winTeam;
     }
@@ -180,11 +158,12 @@ public class Events {
         this.session = session;
     }
 
-    Events(){
+    public Events() {
 
     }
 
-    public Events(Session sId, LocalDateTime scheduledAt, String location, int maxParticipants, int winTeam, boolean finished, boolean alreadyUploaded, boolean invalid) {
+    public Events(Session sId, LocalDateTime scheduledAt, String location, int maxParticipants, int winTeam,
+            boolean finished, boolean alreadyUploaded, boolean invalid) {
         this.session = sId;
         this.scheduledAt = scheduledAt;
         this.location = location;
@@ -195,8 +174,6 @@ public class Events {
         this.invalid = invalid;
         this.alreadyUploaded = alreadyUploaded;
     }
-
-
 
     @Override
     public String toString() {
@@ -214,7 +191,8 @@ public class Events {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof Events events)) return false;
+        if (!(o instanceof Events events))
+            return false;
         return getEvId() == events.getEvId();
     }
 

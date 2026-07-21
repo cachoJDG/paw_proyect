@@ -8,5 +8,4 @@ public class UserIsNotVerifiedException extends AuthenticationException {
         super(message);
     }
 
-
 }

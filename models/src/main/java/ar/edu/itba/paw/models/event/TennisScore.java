@@ -12,11 +12,9 @@ public class TennisScore extends EventScore{
     private int set5Team1;
     private int set5Team2;
 
-
     private TennisScore(long eventId) {
         super(eventId);
     }
-
 
     public int getSet1Team1() { return set1Team1; }
     public int getSet1Team2() { return set1Team2; }

@@ -39,7 +39,7 @@ public class MailServiceImpl implements MailService {
 
         public MailServiceImpl(JavaMailSender mailSender, TemplateEngine templateEngine, MessageSource messageSource,
                                @Value("${spring.mail.username}") String senderEmail,
-                               @Value("${app.base-url:http://localhost:8080}") String baseUrl) {
+                               @Value("${app.base-url:http://localhost:8080/paw-2025a-07}") String baseUrl) {
                 this.mailSender = mailSender;
                 this.templateEngine = templateEngine;
                 this.messageSource = messageSource;
@@ -58,7 +58,6 @@ public class MailServiceImpl implements MailService {
                         emailCss = "";
                 }
         }
-
 
         @Override
         @Async
@@ -215,14 +214,14 @@ public class MailServiceImpl implements MailService {
 
         @Override
         @Async
-        public void sendPasswordResetEmail(String to, UUID requestId, Locale locale) {
+        public void sendPasswordResetEmail(String to,UUID userId, UUID requestId, Locale locale) {
                 try {
                         final Context context = new Context(locale);
                         context.setVariable("email", to);
+                        context.setVariable("userId", userId);
                         context.setVariable("requestId", requestId);
                         context.setVariable("emailCss", emailCss);
                         context.setVariable("baseUrl", baseUrl);
-
                         final String htmlContent = templateEngine.process("password-reset-email", context);
                         final MimeMessage mimeMessage = mailSender.createMimeMessage();
                         final MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
@@ -240,6 +239,8 @@ public class MailServiceImpl implements MailService {
                         LOGGER.error("Unexpected error (password reset mail): {}", e.getMessage());
                 }
         }
+
+
 
         @Override
         @Async
@@ -276,6 +277,7 @@ public class MailServiceImpl implements MailService {
                         LOGGER.error("Unexpected error (existing user invitation mail): {}", e.getMessage());
                 }
         }
+
 
         @Override
         @Async
@@ -374,6 +376,7 @@ public class MailServiceImpl implements MailService {
                         LOGGER.error("Unexpected error (edited event mail): {}", e.getMessage());
                 }
         }
+
 
         @Override
         @Async

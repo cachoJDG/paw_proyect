@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models.event;
 
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 
 import javax.persistence.*;
@@ -15,10 +16,6 @@ public abstract class EventStat {
     @JoinColumn(name = "ev_id", insertable = false, updatable = false)
     @Id
     private Events event;
-
-
-    /// Insertable y updatable en false porque no se puede modificar
-    /// es para que no tenga conflictos con los de arriba que tocan los mismos campos
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "u_id", insertable = false, updatable = false)
@@ -38,7 +35,6 @@ public abstract class EventStat {
 
     }
 
-
     public void setTeam(int team) {
         this.team = team;
     }
@@ -51,6 +47,7 @@ public abstract class EventStat {
                 '}';
     }
 
+    public abstract Sports getSports();
 
     public int getTeam() {
         return team;

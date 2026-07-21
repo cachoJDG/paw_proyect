@@ -1,42 +1,34 @@
 package ar.edu.itba.paw.persistenceinterface;
 
+import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.friends.FriendRequest;
+import ar.edu.itba.paw.models.friends.Friendship;
+import ar.edu.itba.paw.models.friends.FriendshipStatus;
+import ar.edu.itba.paw.models.session.Participation;
+import ar.edu.itba.paw.models.session.ParticipationStatus;
+import ar.edu.itba.paw.models.session.Session;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 
 public interface RequestsDao {
 
-    void requestJoin(long sessionId, UUID userId);
+    Participation requestJoin(Session session, User user);
 
-    void cleanUpRequest(long sessionId, UUID userId);
+    Optional<Participation> handleParticipation(long sessionId, UUID userId, ParticipationStatus status);
 
-    List<User> getRequests(long sessionId);
+    Optional<Participation> findParticipation(long sessionId, UUID userId);
 
-    Long findRequest(long sessionId, UUID userId);
+    Optional<Participation> sendInvitationToSession(long sessionId, UUID userId);
 
-    List<Long> getUserPendingSessionRequests(UUID uId);
+    Friendship sendFriendRequest(UUID sender, UUID receiver);
 
-    boolean createInvitation(long sessionId, UUID userId);
-
-    boolean acceptInvitation(long sessionId, UUID userId);
-
-    boolean deleteInvitation(long sessionId, UUID userId);
-
-    void sendFriendRequest(UUID sender, UUID receiver);
-
-    List<FriendRequest> getFriendRequests(UUID uId, int page, int pageSize);
-
-    List<FriendRequest> getSentFriendRequests(UUID uId, int page, int pageSize);
-
-    void cancelFriendRequest(UUID userId, UUID friendId);
+    Optional<Friendship> getFriendship(long friendshipId);
 
     void rejectFriendRequest(UUID userId, UUID friendId);
 
-    void acceptFriendRequest(UUID userId, UUID friendId);
+    void acceptFriendRequest(UUID receiverId, UUID senderId);
 
     void removeFriend(UUID userId, UUID friendId);
 
@@ -46,7 +38,5 @@ public interface RequestsDao {
 
     boolean existsFriendship(UUID senderId, UUID receiverId);
 
-    List<User> getSessionInvitations(long sessionId, int page, int pageSize);
-
-    Optional<User> getInvitationBySessionIdAndUserId(long sessionId, UUID userId);
+    PaginatedResult<Friendship> getFriendships(FriendshipStatus status,Long id, UUID sentBy, UUID sentTo, String sentByMail, String sentToMail, int page, int pageSize);
 }

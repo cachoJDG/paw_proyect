@@ -1,0 +1,61 @@
+package ar.edu.itba.paw.webapp.controller.resources;
+
+import ar.edu.itba.paw.interfaces.ImageService;
+import ar.edu.itba.paw.models.Image;
+import ar.edu.itba.paw.webapp.dto.ImageDto;
+import ar.edu.itba.paw.webapp.form.rest.UploadImageForm;
+import ar.edu.itba.paw.webapp.utils.CacheUtils;
+import ar.edu.itba.paw.webapp.utils.MIMETypes;
+import ar.edu.itba.paw.webapp.utils.UriUtils.ImageUriUtils;
+import ar.edu.itba.paw.webapp.utils.Utils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import javax.validation.Valid;
+import javax.ws.rs.*;
+import javax.ws.rs.core.*;
+
+@Path(ImageUriUtils.IMAGES)
+@Component
+public class ImageResource {
+
+    private final ImageService imageService;
+
+    @Context
+    private UriInfo uriInfo;
+
+    @Autowired
+    public ImageResource(final ImageService imageService) {
+        this.imageService = imageService;
+    }
+
+    @GET
+    @Path("{id:\\d+}")
+    @Produces("image/*")
+    public Response getImage(@PathParam("id") long imageId) {
+
+        Image image = imageService.getImageById(imageId);
+
+        String extension = "image/png".equals(image.getImageType()) ? ".png" : ".jpg";
+        String filename = Utils.IMAGE_FILENAME_PREFIX + imageId + extension;
+
+        Response.ResponseBuilder responseBuilder = Response.ok(image.getContent())
+                .type(image.getImageType())
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + filename + "\"");
+
+        return CacheUtils.setMaxAge(responseBuilder, Utils.IMAGE_MAX_AGE).build();
+    }
+
+    @POST
+    @Consumes(MediaType.MULTIPART_FORM_DATA)
+    @Produces(MIMETypes.IMAGE_TYPE)
+    public Response uploadImage(@Valid @BeanParam UploadImageForm uploadImageForm){
+        Image image = imageService.createImage(uploadImageForm.getBytes(),
+                uploadImageForm.getFormDataBodyPart().getMediaType().toString());
+
+        final ImageDto imageDto = ImageDto.fromImage(uriInfo, image);
+        return Response.created(ImageUriUtils.getImageUri(uriInfo, image.getImageId()))
+                .entity(imageDto)
+                .build();
+    }
+}

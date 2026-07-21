@@ -1,5 +1,6 @@
 package ar.edu.itba.paw.models.session;
 
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import org.hibernate.annotations.Immutable;
 
@@ -39,6 +40,12 @@ public class SessionTennisStats extends SessionStats {
 
     SessionTennisStats() {
     }
+
+    @Override
+    public Sports getSports() {
+        return Sports.TENNIS;
+    }
+
     @Override
     public String toString() {
         return super.toString() + "SessionTennisStats{" +

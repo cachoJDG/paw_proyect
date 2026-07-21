@@ -5,6 +5,7 @@ import javax.persistence.Entity;
 import javax.persistence.Table;
 import java.util.UUID;
 
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import org.hibernate.annotations.Immutable;
 import org.hibernate.annotations.Subselect;
@@ -15,7 +16,6 @@ import org.hibernate.annotations.Synchronize;
 @Table(name = "sessionFootball_user_stats")
 public class SessionFootballStats extends SessionStats{
 
-    // TODO preguntar si una vista tiene q ser asi porque el problema es que los setters no se donde van a setear tampoco porque es una vista
     @Column(name = "goals", updatable = false)
     private  long goals;
     @Column(name = "assists", updatable = false)
@@ -37,6 +37,11 @@ public class SessionFootballStats extends SessionStats{
         this.redCards = redCards;
     }
     protected SessionFootballStats() {}
+
+    @Override
+    public Sports getSports() {
+        return Sports.FOOTBALL;
+    }
 
     @Override
     public String toString() {

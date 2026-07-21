@@ -7,7 +7,7 @@ import java.util.List;
 
 public final class FStatsFormList extends StatFormList {
 
-    @NotEmpty(message = "Debe haber al menos una estadística")
+    @NotEmpty(message = "{statFormList.stats.notEmpty}")
     @Valid
     private List<FStatsForm> stats = new ArrayList<>();
 
@@ -22,13 +22,5 @@ public final class FStatsFormList extends StatFormList {
     public FStatsFormList() {
         super();
     }
-
-
-
-
-
-
-
-
 
 }

@@ -1,21 +1,12 @@
 package ar.edu.itba.paw.interfaces;
 
-import org.springframework.web.multipart.MultipartFile;
-
-import java.util.Optional;
-import java.util.UUID;
+import ar.edu.itba.paw.models.Image;
 
 public interface ImageService {
 
-    void uploadProfileImage(UUID userId, MultipartFile image);
+    Image createImage(byte[] image, String mimeType);
 
-    Optional<byte[]> getProfileImage(UUID userId);
+    Image getImageById(long imageId);
 
-    public void uploadSessionImage(long sessionId, MultipartFile image);
-
-    Optional<byte[]> getSessionImage(long sessionId);
-
-    public void uploadUserImage(UUID userId, MultipartFile image);
-
-    Optional<byte[]> getUserImage(UUID userId);
+    boolean exists(long imageId);
 }

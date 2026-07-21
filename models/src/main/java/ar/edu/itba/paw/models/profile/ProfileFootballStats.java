@@ -6,12 +6,12 @@ import org.hibernate.annotations.Immutable;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
+import java.util.Objects;
 
 @Immutable
 @Table(name = "user_futbol_stats") //Puede ser SUBSELECT (select * from user_futbol_stats)
 @Entity
 public class ProfileFootballStats extends ProfileStats {
-
 
     @Column(name = "goals")
     private  int goals;
@@ -28,7 +28,6 @@ public class ProfileFootballStats extends ProfileStats {
 
     }
 
-
     public ProfileFootballStats(int totalMatches, float winRate, int wins, int losses, int goals, int assists, int yellowCards, int redCards, int minutesPlayed) {
         super(totalMatches, winRate, wins, losses);
         this.goals = goals;
@@ -41,8 +40,6 @@ public class ProfileFootballStats extends ProfileStats {
     public int getGoals() {
         return goals;
     }
-
-
 
     public int getAssists() {
         return assists;
@@ -79,4 +76,11 @@ public class ProfileFootballStats extends ProfileStats {
     public void setMinutesPlayed(int minutesPlayed) {
         this.minutesPlayed = minutesPlayed;
     }
+
+    //TODO JUAMBA esto espero este bien
+    public  String eTagHashCode(){
+        int hash = Objects.hash(getWinRate(), getWins(), getLosses(), getTotalMatches(), goals, assists, yellowCards, redCards, minutesPlayed);
+        return Integer.toHexString(hash);
+    }
+
 }

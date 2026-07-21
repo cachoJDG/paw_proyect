@@ -2,21 +2,16 @@ package ar.edu.itba.paw.webapp.form.stats;
 
 import ar.edu.itba.paw.models.Sports;
 
-import javax.validation.constraints.Max;
-import javax.validation.constraints.Min;
-
 
 public sealed abstract class StatFormList permits FStatsFormList, TStatsFormList {
 
 
-    @Min(0)
-    @Max(2)
-    private Integer winTeam;
+    private int winTeam;
 
-    public Integer getWinTeam() {
+    public int getWinTeam() {
         return winTeam;
     }
-    public void setWinTeam(Integer winTeam) {
+    public void setWinTeam(int winTeam) {
         this.winTeam = winTeam;
     }
 

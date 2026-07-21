@@ -1,38 +1,34 @@
 package ar.edu.itba.paw.interfaces;
 
+import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.friends.FriendRequest;
 
-import java.util.List;
-import java.util.Set;
+import ar.edu.itba.paw.models.friends.Friendship;
+import ar.edu.itba.paw.models.friends.FriendshipStatus;
+import ar.edu.itba.paw.models.session.Participation;
+import ar.edu.itba.paw.models.session.ParticipationStatus;
+import ar.edu.itba.paw.models.session.Session;
+
+import java.util.Optional;
 import java.util.UUID;
 
 public interface RequestsService {
 
-    void requestJoin(long sessionId, UUID userId);
+    Participation requestJoin(Session session, User user);
 
-    void acceptJoin(long sessionId, UUID userId);
+    Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status, UUID loggedUser);
 
-    void rejectJoin(long sessionId, UUID userId);
+    Friendship sendFriendRequest(UUID userId, String receiver, UUID sender);
 
-    List<User> getRequests(long sessionId);
+    Optional<Participation> findParticipation(long sessionId, UUID userId);
 
-    void sendFriendRequest(UUID sender, String receiver);
+    PaginatedResult<Friendship> getFriendships(FriendshipStatus status,Long id, UUID sentBy, UUID sentTo, String sentByMail, String sentToMail, int page, int pageSize);
 
-    Long findRequest(long sessionId, UUID userId);
+    void cancelFriendship(UUID userOrFriendId, long friendshipId);
 
-    List<Long> getUserPendingSessionsIDs(UUID uId);
+    void acceptFriendRequest(UUID userId, long requestId);
 
-    List<FriendRequest> getFriendRequests(UUID uId, int page, int pageSize);
+    Participation joinSession(long sessionId, UUID userID);
 
-    List<FriendRequest> getSentFriendRequests(UUID uId, int page, int pageSize);
-
-    void cancelFriendRequest(UUID userId, UUID friendId);
-
-    void rejectFriendRequest(UUID userId, UUID friendId);
-
-    void acceptFriendRequest(UUID userId, UUID friendId);
-
-    void removeFriend(UUID userId, UUID friendId);
-
-}
+    Participation inviteToSession(long sessionId, String email, UUID loggedUserId);
+    }

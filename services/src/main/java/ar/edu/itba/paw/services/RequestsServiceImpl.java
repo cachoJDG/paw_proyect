@@ -3,9 +3,20 @@ package ar.edu.itba.paw.services;
 import ar.edu.itba.paw.interfaces.MailService;
 import ar.edu.itba.paw.interfaces.RequestsService;
 import ar.edu.itba.paw.interfaces.SessionService;
-import ar.edu.itba.paw.interfaces.exceptions.*;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidFriendFilters;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidSenderId;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.InvalidStatusException;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.NotInSessionException;
+import ar.edu.itba.paw.interfaces.exceptions.conflict.*;
+import ar.edu.itba.paw.interfaces.exceptions.badrequest.FriendShipNotFromUser;
+import ar.edu.itba.paw.interfaces.exceptions.forbidden.NotSessionCreatorException;
+import ar.edu.itba.paw.interfaces.exceptions.notfound.*;
+import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
-import ar.edu.itba.paw.models.friends.FriendRequest;
+import ar.edu.itba.paw.models.friends.Friendship;
+import ar.edu.itba.paw.models.friends.FriendshipStatus;
+import ar.edu.itba.paw.models.session.Participation;
+import ar.edu.itba.paw.models.session.ParticipationStatus;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.persistenceinterface.RequestsDao;
@@ -16,10 +27,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
-
 
 @Service
 public class RequestsServiceImpl implements RequestsService {
@@ -41,15 +51,155 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Override
     @Transactional
-    public void requestJoin(long sessionId, UUID userId) {
-        LOGGER.info("Request to join session {}, by user {}",sessionId, userId);
-        if(sessionService.isUserJoinedInSession(userId, sessionId) || requestsDao.findRequest(sessionId, userId) != null) {
-            return;
+    public Participation requestJoin(Session session, User user) {
+        LOGGER.info("Request to join session {}, by user {}",session.getsId(), user.getuId());
+
+        UUID userId = user.getuId();
+        long sessionId = session.getsId();
+
+        if(sessionService.isUserJoinedInSession(userId, sessionId)) {
+            throw new UserAlreadyInSessionException();
         }
+
+        Optional<Participation> maybeParticipation = findParticipation(sessionId, userId);
+
+        if (maybeParticipation.isPresent() && !maybeParticipation.get().getStatus().equals(ParticipationStatus.REJECTED)) {
+            throw new RequestAlreadyExistsException();
+        }
+
         sendSessionRequestEmail(sessionId, userId);
 
-        requestsDao.requestJoin(sessionId, userId);
+        Participation requestParticipation = requestsDao.requestJoin(session, user);
         LOGGER.info("Join request for session {} from user {} saved successfully", sessionId, userId);
+        return requestParticipation;
+    }
+
+    @Override
+    @Transactional
+    public Participation joinSession(long sessionId, UUID userID){
+        Session session = sessionService.findByIdOptional(sessionId)
+                .orElseThrow(SessionNotFoundException::new);
+
+        int currentCount = sessionService.countParticipants(sessionId);
+        if (currentCount >= session.getMaxPlayers()) {
+            LOGGER.warn("Session {} is full", sessionId);
+            throw new SessionFullException();
+        }
+
+        if(session.isPrivate()){
+            User newMember = userDao.findById(userID)
+                    .orElseThrow(UserNotFoundException::new);
+            return requestJoin(session, newMember);
+        }
+        return sessionService.joinSession(userID, sessionId);
+    }
+
+    @Override
+    @Transactional
+    public Participation inviteToSession(long sessionId, String email, UUID loggedUserId) {
+
+        Session session = sessionService.findSessionById(sessionId);
+        Optional<User> maybeUser = userDao.findByEmail(email);
+
+        if(maybeUser.isEmpty()) {
+            if(!sessionService.isUserJoinedInSession(loggedUserId, sessionId)) {
+                throw new NotInSessionException("not.in.session");
+            }
+            if (session.isPrivate() && !session.getCreator().getuId().equals(loggedUserId)){
+                throw new NotSessionCreatorException("owner.can.invite.in.private");
+            }
+            return inviteNewUser(session, email);
+        }
+
+        User user = maybeUser.get();
+
+        if (session.isPrivate() && !session.getCreator().getuId().equals(loggedUserId) && !user.getuId().equals(loggedUserId)) {
+            throw new NotSessionCreatorException("owner.can.invite.in.private");
+        }
+
+        if(sessionService.isUserJoinedInSession(user.getuId(), sessionId)) {
+            throw new UserAlreadyInSessionException();
+        }
+
+        if (user.getuId().equals(loggedUserId)) {
+            return joinSession(sessionId, user.getuId());
+        }
+
+        if(sessionService.isUserJoinedInSession(loggedUserId, sessionId)) {
+
+            Optional<Participation> maybeParticipation = findParticipation(sessionId, user.getuId());
+
+            if (maybeParticipation.isPresent() && !maybeParticipation.get().getStatus().equals(ParticipationStatus.REJECTED)) {
+                throw new InvitationAlreadyExists();
+            }
+
+            if (user.isGuest()) {
+                return addGuestToSession(user, sessionId, session.getGroupName(), sessionService.getSessionCreator(sessionId).getMail());
+            }
+
+            Optional<Participation> invitation = requestsDao.sendInvitationToSession(sessionId, user.getuId());
+
+            if (invitation.isPresent()) {
+                Locale locale = Locale.forLanguageTag(invitation.get().getUser().getuLanguage());
+                mailService.sendExistingUserInvitationEmail
+                        (invitation.get().getUser().getMail(), invitation.get().getSession().getCreator().getMail(), invitation.get().getSession().getGroupName(),
+                                invitation.get().getSession().getSport(), invitation.get().getSession().getLocation().getDisplayName(),
+                                invitation.get().getSession().getMaxPlayers(), invitation.get().getSession().getsId(),
+                                invitation.get().getUser().getuId(), locale);
+            }
+            return invitation.get();
+        }
+        else{
+            throw new NotInSessionException("not.in.session");
+        }
+
+    }
+
+    private Participation inviteNewUser(Session session, String email) {
+
+        int currentCount = sessionService.countParticipants(session.getsId());
+
+        if (currentCount >= session.getMaxPlayers()) {
+            LOGGER.warn("Session {} is full", session.getsId());
+            throw new SessionFullException();
+        }
+        User sessionCreator = sessionService.getSessionCreator(session.getsId());
+        String sessionCreatorEmail = sessionCreator.getMail();
+        String groupName = session.getGroupName();
+        long sessionId = session.getsId();
+
+        Optional<User> maybeUser = userDao.findByEmail(email);
+
+        return createGuestUserAndAddToSession(email, sessionId, groupName, sessionCreatorEmail);
+    }
+
+    private Participation createGuestUserAndAddToSession(String email, long sessionId, String groupName, String sessionCreatorEmail) {
+        Optional<User> maybeInvitedGuest = userDao.createInvitedUser(email);
+        User invitedGuest = maybeInvitedGuest.get();
+
+        Participation newGuestParticipation = sessionService.joinSessionByEmail(email, sessionId);
+
+        if (newGuestParticipation != null) {
+            LOGGER.info("User {} added to session: {}", invitedGuest.getuId(), sessionId);
+            Locale locale = Locale.forLanguageTag(invitedGuest.getuLanguage());
+            mailService.sendNewUserInvitationEmail(email, sessionCreatorEmail, groupName, invitedGuest.getuId(), sessionId, locale);
+
+        } else {
+            LOGGER.warn("Could not add user: {} to the session: {}", invitedGuest.getuId(), sessionId);
+        }
+        return newGuestParticipation;
+    }
+
+    private Participation addGuestToSession(User u, long sessionId, String groupName, String sessionCreatorEmail) {
+        Participation guestParticipation = sessionService.joinSessionByEmail(u.getMail(), sessionId);
+        if (guestParticipation != null) {
+            LOGGER.info("Guest {} added to session: {}", u.getuId(), sessionId);
+            Locale locale = Locale.forLanguageTag(u.getuLanguage());
+            mailService.sendNewUserInvitationEmail(u.getMail(), sessionCreatorEmail, groupName, u.getuId(), sessionId, locale);
+        } else {
+            LOGGER.warn("Couldn't add guest: {} to session: {}", u.getuId(), sessionId);
+        }
+        return guestParticipation;
     }
 
     private void sendSessionRequestEmail(long sessionId, UUID userId) {
@@ -59,7 +209,7 @@ public class RequestsServiceImpl implements RequestsService {
         String groupName = session.getGroupName();
 
         User user = userDao.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(UserNotFoundException::new);
         String userMail = user.getMail();
         Locale locale = Locale.forLanguageTag(creator.getuLanguage());
         try {
@@ -70,6 +220,8 @@ public class RequestsServiceImpl implements RequestsService {
         }
     }
 
+
+
     private void sendAcceptedRequestEmail(long sessionId, UUID userId) {
         User creator = sessionService.getSessionCreator(sessionId);
         String creatorMail = creator.getMail();
@@ -77,11 +229,11 @@ public class RequestsServiceImpl implements RequestsService {
         String groupName = session.getGroupName();
 
         User user = userDao.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(UserNotFoundException::new);
         String userMail = user.getMail();
 
         Sports sport = sessionService.getSessionSport(sessionId);
-        String location = sessionService.findSessionById(sessionId).getLocation();
+        String location = sessionService.findSessionById(sessionId).getLocation().getDisplayName();
         int maxPlayers = sessionService.getSessionMaxPlayers(sessionId);
         Locale locale = Locale.forLanguageTag(user.getuLanguage());
         try {
@@ -98,7 +250,7 @@ public class RequestsServiceImpl implements RequestsService {
         String groupName = session.getGroupName();
 
         User user = userDao.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+                .orElseThrow(UserNotFoundException::new);
         String userMail = user.getMail();
         Locale locale = Locale.forLanguageTag(user.getuLanguage());
         try {
@@ -119,56 +271,87 @@ public class RequestsServiceImpl implements RequestsService {
         }
     }
 
-    @Override
+
+
+
     @Transactional
-    public void acceptJoin(long sessionId, UUID userId) {
-        if(findRequest(sessionId, userId) == null) {
-            throw new SessionRequestNotExistsException("Session request does not exist");
+    public Participation handleParticipation(long sessionId, UUID userId, ParticipationStatus status, UUID loggedUser) {
+        Participation existing = findParticipation(sessionId, userId)
+                .orElseThrow(() -> new SessionRequestNotExistsException("Session request does not exist"));
+
+        User owner = sessionService.getSessionCreator(sessionId);
+
+        if(status.equals(ParticipationStatus.PENDING)){
+            throw new InvalidStatusException("exception.invalid.status.pending");
         }
-        sessionService.joinSession(userId,sessionId);
-        sendAcceptedRequestEmail(sessionId, userId);
-        requestsDao.cleanUpRequest(sessionId, userId);
-        LOGGER.info("Join request for session {} from user {} marked as handled", sessionId, userId);
+
+        if(!loggedUser.equals(owner.getuId()) && !loggedUser.equals(userId)) {
+            throw new NotSessionCreatorException("exception.participation.not.creator");
+        }
+
+        if(existing.getStatus() == ParticipationStatus.INVITED && loggedUser.equals(owner.getuId())){
+            throw new InvitationAlreadyExists();
+        }
+
+        if (existing.getStatus() == ParticipationStatus.INVITED && existing.getUser().getuId().equals(loggedUser)) {
+
+            return requestsDao.handleParticipation(sessionId, userId, status)
+                    .orElseThrow(SessionRequestNotExistsException::new);
+        }
+
+        if (existing.getStatus() != ParticipationStatus.PENDING) {
+            throw new RequestAlreadyHandledException();
+        }
+
+        Participation updated = requestsDao.handleParticipation(sessionId, userId, status)
+                .orElseThrow(SessionRequestNotExistsException::new);
+
+        if (updated.getStatus() == ParticipationStatus.ACCEPTED) {
+            sendAcceptedRequestEmail(sessionId, userId);
+        } else if (updated.getStatus() == ParticipationStatus.REJECTED) {
+            sendRejectedRequestEmail(sessionId, userId);
+        }
+
+        return updated;
     }
 
 
-    @Override
     @Transactional
-    public void rejectJoin(long sessionId, UUID userId) {
-        sendRejectedRequestEmail(sessionId, userId);
-        requestsDao.cleanUpRequest(sessionId, userId);
-        LOGGER.info("Join request for session {} from user {} marked as rejected", sessionId, userId);
-    }
-
     @Override
-    @Transactional(readOnly = true)
-    public List<User> getRequests(long sessionId) {
-        return requestsDao.getRequests(sessionId);
-    }
+    public Friendship sendFriendRequest(UUID userId, String receiver, UUID sender) {
 
-    @Transactional
-    @Override
-    public void sendFriendRequest(UUID sender, String receiver) {
-        User senderUser = userDao.findById(sender)
-                .orElseThrow(() -> new UserNotFoundException("Sender user not found"));
+        if(!userId.equals(sender)){
+            throw new InvalidSenderId();
+        }
+
+        User senderUser = userDao.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("exception.friend.senderNotExists"));
         User receiverUser = userDao.findByEmail(receiver)
-                .orElseThrow(() -> new ReceiverNotFoundException(receiver, sender));
+                .orElseThrow(() -> new ReceiverNotFoundException(receiver, userId));
         if (receiverUser.isGuest()){
-            throw new ReceiverIsGuestException(receiver, sender);
+            throw new ReceiverIsGuestException(receiver, userId);
         }
 
         if (senderUser.equals(receiverUser)) {
             throw new InvitationToSelfException(senderUser.getuId());
         }
 
-        if (existsFriendRequestOrFriendship(sender, receiverUser.getuId())) {
-            throw new AlreadySentFriendRequestException(sender, receiverUser.getuId());
+        if (existsFriendRequestOrFriendship(userId, receiverUser.getuId())) {
+            throw new AlreadySentFriendRequestException(userId, receiverUser.getuId());
+        }
+
+
+        if(requestsDao.existsFriendRequest(receiverUser.getuId(), userId)) {
+            sendFriendRequestAcceptedEmail(userId, receiverUser.getuId());
+           requestsDao.acceptFriendRequest(userId, receiverUser.getuId());
+           return new Friendship(senderUser,receiverUser,FriendshipStatus.ACCEPTED);
+
         }
 
         String senderMail = senderUser.getMail();
         sendFriendRequestEmail(receiverUser, senderMail, receiverUser.getuId());
 
-        requestsDao.sendFriendRequest(sender, receiverUser.getuId());
+        return requestsDao.sendFriendRequest(userId, receiverUser.getuId());
     }
 
     @Transactional
@@ -178,56 +361,61 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Transactional(readOnly = true)
     @Override
-    public List<FriendRequest> getFriendRequests(UUID uId, int page, int pageSize) {
-        return requestsDao.getFriendRequests(uId, page, pageSize);
+    public PaginatedResult<Friendship> getFriendships(FriendshipStatus status,Long id, UUID sentBy, UUID sentTo, String sentByMail, String sentToMail, int page, int pageSize) {
+        if(sentBy == null && sentByMail == null &&
+                sentTo == null && sentToMail == null){
+            throw new InvalidFriendFilters("exception.friend.no.filters");
+        }
+
+
+        return requestsDao.getFriendships(status,id,sentBy,sentTo,sentByMail,sentToMail,page,pageSize);
+    }
+
+
+    @Transactional
+    @Override
+    public Optional<Participation> findParticipation(long sessionId, UUID userId) {
+        return requestsDao.findParticipation(sessionId, userId);
     }
 
     @Transactional
     @Override
-    public Long findRequest(long sessionId, UUID userId) {
-        return requestsDao.findRequest(sessionId, userId);
-    }
+    public void cancelFriendship(UUID userOrFriendId, long friendshipId) {
+            Optional<Friendship> f1Opt = requestsDao.getFriendship(friendshipId);
+            if (f1Opt.isEmpty()) {
+                throw new FriendshipNotFoundException(friendshipId);
+            }
+            Friendship f1 = f1Opt.get();
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<Long> getUserPendingSessionsIDs(UUID uId) {
-        return requestsDao.getUserPendingSessionRequests(uId);
-    }
-
-    @Override
-    @Transactional
-    public List<FriendRequest> getSentFriendRequests(UUID uId, int page, int pageSize) {
-        return requestsDao.getSentFriendRequests(uId, page, pageSize);
-    }
-
-    @Override
-    @Transactional
-    public void cancelFriendRequest(UUID userId, UUID friendId) {
-        requestsDao.cancelFriendRequest(userId, friendId);
-        LOGGER.info("Friend request for user {} has been deleted", userId);
-    }
-
-    @Transactional
-    public void deleteReceivedFriendRequest(UUID userId, UUID friendId) {
-        requestsDao.rejectFriendRequest(userId, friendId);
-        LOGGER.info("Friend request from user {} has been deleted", userDao.findById(friendId));
-    }
+            if(!f1.getUser().getuId().equals(userOrFriendId) && !f1.getFriend().getuId().equals(userOrFriendId))
+            {
+                throw new FriendShipNotFromUser();
+            }
 
 
-    @Override
-    @Transactional
-    public void rejectFriendRequest(UUID userId, UUID friendId) {
-        requestsDao.rejectFriendRequest(userId, friendId);
-        sendFriendRequestRejectedEmail(userId, friendId);
+            if(f1.getStatus() == FriendshipStatus.ACCEPTED) {
+                requestsDao.removeFriend(f1.getUser().getuId(), f1.getFriend().getuId());
+            }
+
+            else
+            {
+
+                if(f1.getFriend().getuId().equals(userOrFriendId))
+                {
+                    sendFriendRequestRejectedEmail(f1.getUser().getuId(), f1.getFriend().getuId());
+                }
+                requestsDao.rejectFriendRequest(f1.getUser().getuId(), f1.getFriend().getuId());
+            }
+
     }
 
     private void sendFriendRequestRejectedEmail(UUID userId, UUID friendId) {
         User user = userDao.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(UserNotFoundException::new);
         String userMail = user.getMail();
 
         User friend = userDao.findById(friendId)
-                .orElseThrow(() -> new IllegalArgumentException("Friend user not found"));
+                .orElseThrow(UserNotFoundException::new);
         String friendMail = friend.getMail();
         Locale locale = Locale.forLanguageTag(friend.getuLanguage());
 
@@ -240,19 +428,27 @@ public class RequestsServiceImpl implements RequestsService {
 
     @Override
     @Transactional
-    public void acceptFriendRequest(UUID userId, UUID friendId) {
-        requestsDao.acceptFriendRequest(userId, friendId);
-        sendFriendRequestAcceptedEmail(userId, friendId);
+    public void acceptFriendRequest(UUID friendId, long requestId) {
+        Optional<Friendship> friendOpt = requestsDao.getFriendship(requestId);
+        if (friendOpt.isEmpty()) {
+            throw new FriendshipNotFoundException(requestId);
+        }
+        Friendship f = friendOpt.get();
+        if(!f.getFriend().getuId().equals(friendId))
+        {
+            throw new FriendShipNotFromUser();
+        }
+        requestsDao.acceptFriendRequest(friendId, f.getUser().getuId());
     }
 
     private void sendFriendRequestAcceptedEmail(UUID userId, UUID friendId) {
         User user = userDao.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+                .orElseThrow(UserNotFoundException::new);
         String userMail = user.getMail();
         String userFirstName = user.getFirstName();
 
         User friend = userDao.findById(friendId)
-                .orElseThrow(() -> new IllegalArgumentException("Friend user not found"));
+                .orElseThrow(UserNotFoundException::new);
         String friendMail = friend.getMail();
         Locale locale = Locale.forLanguageTag(friend.getuLanguage());
 
@@ -262,12 +458,4 @@ public class RequestsServiceImpl implements RequestsService {
             LOGGER.error("Error sending friend request accepted email", e);
         }
     }
-
-
-    @Override
-    @Transactional
-    public void removeFriend(UUID userId, UUID friendId) {
-        requestsDao.removeFriend(userId, friendId);
-    }
-
 }

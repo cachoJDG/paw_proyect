@@ -1,0 +1,31 @@
+package ar.edu.itba.paw.interfaces.exceptions.notfound;
+
+import java.util.UUID;
+
+public class FriendshipNotFoundException extends NotFoundException {
+
+    private static final String DEFAULT_MESSAGE = "exception.friendship.NotFound";
+
+    private final UUID sender;
+    private final UUID receiver;
+
+    public FriendshipNotFoundException(UUID sender, UUID receiver) {
+        super(DEFAULT_MESSAGE);
+        this.sender = sender;
+        this.receiver = receiver;
+    }
+
+    public FriendshipNotFoundException(long friendshipId) {
+        super(DEFAULT_MESSAGE);
+        this.sender = null;
+        this.receiver = null;
+    }
+
+    public UUID getSender() {
+        return sender;
+    }
+
+    public UUID getReceiver() {
+        return receiver;
+    }
+}

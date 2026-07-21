@@ -1,7 +1,6 @@
 package ar.edu.itba.paw.interfaces;
 
 import ar.edu.itba.paw.models.Sports;
-
 import java.time.LocalDateTime;
 import java.util.Locale;
 import java.util.UUID;
@@ -20,7 +19,7 @@ public interface MailService {
 
         void sendPasswordChangeEmail(String to, Locale locale);
 
-        void sendPasswordResetEmail(String to, UUID requestId, Locale locale);
+        void sendPasswordResetEmail(String to,UUID userId, UUID requestId, Locale locale);
 
         void sendExistingUserInvitationEmail(String to, String creatorName, String groupName,
                                              Sports sport, String location, int maxPlayers, Long sessionId, UUID userId, Locale locale);

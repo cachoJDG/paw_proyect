@@ -1,12 +1,12 @@
 package ar.edu.itba.paw.models.event;
 
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
 import java.util.UUID;
-
 
 @Entity
 @Table(name = "event_futbol_stats")
@@ -24,7 +24,8 @@ public class FootballEventStat extends EventStat {
     @Column(name = "minutes_played")
     private int minutesPlayed;
 
-    public FootballEventStat(long eventId, UUID userId, Integer goals, Integer assists, Integer team, String cardStatus, Integer minutesPlayed) {
+    public FootballEventStat(long eventId, UUID userId, int goals, int assists, int team, String cardStatus,
+            int minutesPlayed) {
         this(
                 new Events(eventId),
                 new User(userId),
@@ -32,10 +33,8 @@ public class FootballEventStat extends EventStat {
                 assists,
                 team,
                 cardStatus,
-                minutesPlayed
-        );
+                minutesPlayed);
     }
-
 
     public void setGoals(int goals) {
         this.goals = goals;
@@ -53,11 +52,11 @@ public class FootballEventStat extends EventStat {
         this.minutesPlayed = minutesPlayed;
     }
 
-    FootballEventStat() {
+    public FootballEventStat() {
     }
 
-
-    public FootballEventStat(Events evId, User uId, int goals, int assists, int team, String cardStatus, int minutesPlayed) {
+    public FootballEventStat(Events evId, User uId, int goals, int assists, int team, String cardStatus,
+            int minutesPlayed) {
 
         super(evId, uId, team);
         this.goals = goals;
@@ -67,20 +66,26 @@ public class FootballEventStat extends EventStat {
 
     }
 
+    @Override
+    public Sports getSports() {
+        return Sports.FOOTBALL;
+    }
 
     public int getGoals() {
         return goals;
     }
+
     public int getAssists() {
         return assists;
     }
+
     public String getCardStatus() {
         return cardStatus;
     }
+
     public int getMinutesPlayed() {
         return minutesPlayed;
     }
-
 
     @Override
     public String toString() {

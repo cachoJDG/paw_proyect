@@ -1,0 +1,441 @@
+.auth-page {
+  min-height: calc(100vh - 140px);
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.auth-page--sport {
+  overflow: hidden;
+}
+
+.auth-page--sport::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(87, 108, 168, 0.16), transparent 24rem),
+    radial-gradient(circle at 86% 78%, rgba(83, 177, 210, 0.18), transparent 26rem),
+    linear-gradient(180deg, rgba(244, 249, 253, 0.96) 0%, rgba(222, 236, 247, 0.96) 100%),
+    url("../assets/branding/background.png") center/cover no-repeat;
+}
+
+.sports-background {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sports-background__ball {
+  position: absolute;
+  display: inline-block;
+  font-size: 3.6rem;
+  line-height: 1;
+  opacity: 0.42;
+  filter: drop-shadow(0 14px 18px rgba(27, 38, 79, 0.16));
+  animation: sports-ball-float 8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.sports-background__ball--tennis {
+  top: 20%;
+  left: 9%;
+}
+
+.sports-background__ball--football {
+  right: 11%;
+  bottom: 12%;
+  font-size: 3.4rem;
+  animation-duration: 10s;
+  animation-direction: reverse;
+}
+
+.sports-background__ball--basketball {
+  left: 15%;
+  bottom: 15%;
+  font-size: 3.2rem;
+  animation-delay: 2s;
+  animation-duration: 9s;
+}
+
+.sports-background__ball--volleyball {
+  top: 18%;
+  right: 15%;
+  font-size: 3.9rem;
+  animation-delay: 1s;
+  animation-duration: 7s;
+  animation-direction: reverse;
+}
+
+.sports-background__ball--rugby {
+  top: 38%;
+  right: 23%;
+  font-size: 3.3rem;
+  animation-delay: 2s;
+  animation-duration: 9s;
+}
+
+.sports-background__ball--baseball {
+  top: 40%;
+  left: 24%;
+  font-size: 3.25rem;
+  animation-delay: 3s;
+  animation-duration: 11s;
+  animation-direction: reverse;
+}
+
+@keyframes sports-ball-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  50% {
+    transform: translateY(-44px) rotate(10deg);
+  }
+}
+
+.auth-card {
+  width: min(460px, 100%);
+  display: grid;
+  gap: 1.4rem;
+  position: relative;
+  z-index: 2;
+}
+
+.auth-card--featured {
+  background:
+    radial-gradient(circle at top right, rgba(87, 108, 168, 0.2), transparent 30%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.99) 0%, rgba(244, 247, 253, 0.98) 100%);
+}
+
+.auth-card__header {
+  display: grid;
+  gap: 0.5rem;
+  text-align: center;
+  justify-content: center;
+}
+
+.auth-card__eyebrow {
+  margin: 0;
+  color: var(--color-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.auth-card__title {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: -0.04em;
+}
+
+.auth-card__footer-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.auth-inline-link {
+  color: var(--color-secondary);
+  font-weight: 600;
+}
+
+.auth-inline-link:hover {
+  color: var(--color-primary);
+}
+
+.auth-footer-separator {
+  width: 42px;
+  height: 1px;
+  background: rgba(87, 108, 168, 0.26);
+}
+
+.auth-form,
+.create-session-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.auth-form__actions {
+  justify-content: stretch;
+}
+
+.auth-form__actions--end {
+  justify-content: flex-end;
+}
+
+.auth-form__actions .button-primary {
+  width: 100%;
+}
+
+.field {
+  display: grid;
+  gap: 0.55rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid rgba(87, 108, 168, 0.16);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 244, 252, 0.82) 100%);
+  box-shadow: 0 6px 14px rgba(27, 38, 79, 0.06);
+  min-width: 0;
+}
+
+.password-field {
+  position: relative;
+  display: block;
+}
+
+.password-field input {
+  width: 100%;
+  padding-right: 3.25rem;
+}
+
+.password-field__toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.8rem;
+  width: 2rem;
+  height: 2rem;
+  min-height: 0;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-secondary);
+  line-height: 1;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.password-field__toggle:hover:not(:disabled) {
+  background: var(--color-surface-accent);
+  color: var(--color-primary);
+  transform: translateY(-50%);
+}
+
+.password-field__icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+input[type="datetime-local"] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.filters-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  align-items: end;
+}
+
+.filters-form__actions {
+  align-self: end;
+}
+
+.create-session-form__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.create-session-form__field--wide {
+  grid-column: 1 / -1;
+}
+
+.session-update-description-input {
+  min-height: 84px;
+}
+
+.create-session-form__privacy {
+  align-self: center;
+}
+
+.create-session-form__actions {
+  justify-content: flex-start;
+}
+
+.session-update-modal-card {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.session-update-modal-body {
+  min-height: 0;
+  overflow: auto;
+  padding-right: 0.25rem;
+}
+
+.session-update-modal-actions {
+  padding-top: 1rem;
+  margin-top: 1rem;
+  border-top: 1px solid rgba(87, 108, 168, 0.16);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, #ffffff 100%);
+}
+
+.user-update-avatar-row {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.user-update-avatar-field,
+.user-update-identity-field,
+.user-update-language-field {
+  width: min(100%, 720px);
+  justify-self: center;
+}
+
+.user-update-identity-field {
+  grid-column: 1 / -1;
+}
+
+.user-update-avatar-field {
+  text-align: center;
+}
+
+.user-update-avatar-preview,
+.user-update-avatar-empty {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.user-update-avatar-preview {
+  position: relative;
+  border: 2px solid var(--color-border);
+}
+
+.user-update-avatar-empty {
+  display: grid;
+  place-items: center;
+  background: var(--color-surface-accent);
+  border: 2px dashed var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.user-update-avatar-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.user-update-avatar-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.user-update-avatar-file-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.user-update-avatar-file-button {
+  min-height: 36px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.user-update-avatar-file-name {
+  color: var(--color-text);
+  font-size: 0.92rem;
+}
+
+.session-update-cover-row {
+  justify-content: flex-start;
+}
+
+.session-update-cover-preview,
+.session-update-cover-empty {
+  width: 120px;
+  height: 68px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.session-update-cover-preview {
+  position: relative;
+  border: 2px solid var(--color-border);
+}
+
+.session-update-cover-empty {
+  display: grid;
+  place-items: center;
+  background: var(--color-surface-accent);
+  border: 2px dashed var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.form-error-text {
+  color: var(--color-danger);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding-left: 0.1rem;
+}
+
+.checkbox-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 52px;
+  padding: 0.95rem 1rem;
+  border: 1px solid rgba(87, 108, 168, 0.16);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 244, 252, 0.82) 100%);
+  box-shadow: 0 6px 14px rgba(27, 38, 79, 0.06);
+  color: var(--color-text);
+}
+
+.checkbox-field input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--color-primary-hover);
+  transform: scale(1.15);
+}
+
+.select-input {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-secondary) 50%),
+    linear-gradient(135deg, var(--color-secondary) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) calc(50% - 3px),
+    calc(100% - 12px) calc(50% - 3px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 2.4rem;
+}

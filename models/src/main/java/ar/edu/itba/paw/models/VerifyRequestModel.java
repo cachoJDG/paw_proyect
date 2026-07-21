@@ -1,13 +1,9 @@
 package ar.edu.itba.paw.models;
 
 import javax.persistence.*;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.Objects;
 import java.util.UUID;
-
-
 
 @Entity
 @Table(name = "mail_verification_requests")
@@ -16,7 +12,6 @@ public class VerifyRequestModel {
     @Column(name = "verification_code", columnDefinition = "UUID", updatable = false, nullable = false)
     private UUID requestId;
 
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "u_id")
     private User user;
@@ -24,7 +19,6 @@ public class VerifyRequestModel {
     @Column(name = "expires_at", nullable = false)
     private LocalDateTime expirationDate;
 
-    /// TODO sacar, es solo para que compile
     @Transient
     private String expirationDateOld;
 
@@ -40,7 +34,6 @@ public class VerifyRequestModel {
         this.expirationDate = expirationDate;
     }
 
-    // Esto se deberia correr antes de guardarlo en la database
     @PrePersist
     public void generateUuid() {
         if (requestId == null) {
@@ -49,7 +42,7 @@ public class VerifyRequestModel {
     }
 
     public VerifyRequestModel(){
-        // Just for Hibernate, we love you!
+
     }
 
     public UUID getRequestId() {
@@ -87,6 +80,7 @@ public class VerifyRequestModel {
     public LocalDateTime getExpirationDateTime() {
         return expirationDate;
     }
+
     public void setExpirationDate(LocalDateTime expirationDate) {
         this.expirationDate = expirationDate;
     }
@@ -96,9 +90,4 @@ public class VerifyRequestModel {
     }
 
 
-//    public boolean isExpired() {
-//        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS");
-//        LocalDateTime expirationDateOld = LocalDateTime.parse(getExpirationDate(), formatter);
-//        return LocalDateTime.now().isAfter(expirationDate);
-//    }
 }

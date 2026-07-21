@@ -27,31 +27,19 @@ public class PawUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(final String s) throws UsernameNotFoundException {
-
-        /// Estoy usando optional xq necesito que sean las authentication Exception, y no las que usamos siempre
-        /// entonces la tengo que tirar desde aca
         final User user = us.findByUsernameOptional(s)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with mail: " + s));
 
         if(user.isGuest()){
-            throw new UserIsGuestException("User is guest");
+            throw new UserIsGuestException("exception.user.is.guest");
         }
         if(!user.isVerified()){
             throw new UserIsNotVerifiedException("User is not verified");
         }
-
-
-
-        //esto tiene que ser cargado dinamicamente con la info de la database y el usuario
-        //siempre aca va con ROLE_
         final Collection<? extends GrantedAuthority> authorities = Arrays.asList(
                 new SimpleGrantedAuthority("ROLE_USER"),
                 new SimpleGrantedAuthority("ROLE_ADMIN")
         );
-
-        //el User de spring este, puede tomar mas parametros en el constructor si es necesario
-        //cosas como
-        //enabled, accountNotExpired, credentialsNotExpired, accountNonLocked
         return new PawAuthUser(s,user.getPassword(),authorities, user.getuId());
     }
 }

@@ -7,6 +7,7 @@ import java.util.Objects;
 @Entity
 @Table(name = "images")
 public class Image {
+
     @Id
     @SequenceGenerator(name = "images_seq_gen", sequenceName = "images_image_id_seq", allocationSize = 1)
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "images_seq_gen")
@@ -19,8 +20,11 @@ public class Image {
     @Column(name = "uploaded_at")
     private LocalDateTime uploadedAt;
 
+    @Column(name = "mime_type", length = 100)
+    private String imageType;
+
     public Image(){
-        // Just for Hibernate, we love you!
+
     }
 
     public long getImageId() {
@@ -45,6 +49,14 @@ public class Image {
 
     public void setUploadedAt(LocalDateTime uploadedAt) {
         this.uploadedAt = uploadedAt;
+    }
+
+    public String getImageType() {
+        return imageType;
+    }
+
+    public void setImageType(String imageType) {
+        this.imageType = imageType;
     }
 
     @Override

@@ -1,27 +1,88 @@
 package ar.edu.itba.paw.persistence;
 
+import ar.edu.itba.paw.models.Image;
+import ar.edu.itba.paw.models.PaginatedResult;
 import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 import ar.edu.itba.paw.models.VerifyRequestModel;
-import ar.edu.itba.paw.models.profile.ProfileFootballStats;
 import ar.edu.itba.paw.models.profile.ProfileStats;
-import ar.edu.itba.paw.models.profile.ProfileTennisStats;
-//import ar.edu.itba.paw.persistence.helper.SportsDatabaseHelper;
+import ar.edu.itba.paw.persistence.query.QueryParts;
+import ar.edu.itba.paw.persistence.query.UserQueryParts;
 import ar.edu.itba.paw.persistenceinterface.UserDao;
 import org.springframework.stereotype.Repository;
 
 import javax.persistence.*;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Repository
 public class UserDaoJpa implements UserDao {
 
     @PersistenceContext
     private EntityManager em;
+
+    @Override
+    public PaginatedResult<User> findUsers(
+            String firstName,
+            String lastName,
+            String mail,
+            UUID userId,
+            Long joinedInSessionId,
+            UUID friendsWithUserId,
+            UUID friendRequestSentByUserId,
+            UUID friendRequestReceivedByUserId,
+            Long eventId,
+            int page, int pageSize) {
+
+        int currentPage = Math.max(page, 1);
+        int offset      = (currentPage - 1) * pageSize;
+
+        QueryParts queryParts = new UserQueryParts(firstName, lastName, mail, userId,
+                joinedInSessionId, friendsWithUserId, friendRequestSentByUserId,
+                friendRequestReceivedByUserId,eventId);
+
+
+        String countSql = "select count(distinct user_accounts.u_id) from user_accounts " +
+                queryParts.getJoins() + queryParts.getWhere();
+
+        Query countQuery = em.createNativeQuery(countSql);
+        queryParts.applyParameters(countQuery, queryParts.getParameters());
+
+        int totalCount = ((Number) countQuery.getSingleResult()).intValue();
+
+        int totalPages = (int) Math.ceil((double) totalCount / pageSize);
+
+        if (totalCount == 0) {
+            return new PaginatedResult<>(Collections.emptyList(), 0, totalPages, pageSize, 1);
+        }
+
+        String idsSql = "select distinct CAST(user_accounts.u_id AS text) from user_accounts " +
+                queryParts.getJoins() + queryParts.getWhere() +
+                " LIMIT ? OFFSET ?";
+
+        Query idQuery = em.createNativeQuery(idsSql);
+        queryParts.applyParameters(idQuery, queryParts.getParameters());
+
+        idQuery.setParameter(queryParts.getParameters().size() + 1, pageSize);
+        idQuery.setParameter(queryParts.getParameters().size() + 2, offset);
+
+        @SuppressWarnings("unchecked")
+        List<String> rawResults = idQuery.getResultList();
+
+        List<UUID> ids = rawResults.stream()
+                .map(UUID::fromString)
+                .toList();
+
+        List<User> users = new ArrayList<>();
+        if (!ids.isEmpty()) {
+            TypedQuery<User> userQ = em.createQuery(
+                    "FROM User u WHERE u.uId IN :ids", User.class);
+            userQ.setParameter("ids", ids);
+            users = userQ.getResultList();
+        }
+
+        return new PaginatedResult<>(users,totalPages,pageSize,page,currentPage);
+    }
 
     @Override
     public Optional<User> create(String mail, String password, String language,
@@ -35,15 +96,15 @@ public class UserDaoJpa implements UserDao {
 
     @Override
     public Optional<VerifyRequestModel> createVerificationRequest(UUID userId) {
-        // 1) Borro anteriores
+
         em.createQuery("DELETE FROM VerifyRequestModel v WHERE v.user.uId = :uid")
                 .setParameter("uid", userId)
                 .executeUpdate();
 
-        // 2) Creo el proxy user sin cargar sus stats
+
         User userProxy = em.getReference(User.class, userId);
 
-        // 3) Persisto sólo la VerifyRequestModel
+
         LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(10);
         VerifyRequestModel req = new VerifyRequestModel(userProxy, expiresAt);
         em.persist(req);
@@ -61,7 +122,7 @@ public class UserDaoJpa implements UserDao {
     public Optional<User> findByEmail(String email) {
         final TypedQuery<User> q = em.createQuery("FROM User u WHERE u.mail = :mail", User.class);
         q.setParameter("mail", email);
-//        User r = em.find(User.class, email);
+
         return q.getResultList().stream().findFirst();
     }
 
@@ -70,8 +131,8 @@ public class UserDaoJpa implements UserDao {
         if (findByEmail(email).isPresent()) {
             return Optional.empty();
         }
-// Fix the parameter order to match the constructor
-        User user = new User(email, "", "en", null, "en",true,true);
+
+        User user = new User(email, "", "", null, "en",true,true);
         em.persist(user);
         return Optional.of(user);
     }
@@ -79,13 +140,6 @@ public class UserDaoJpa implements UserDao {
     @Override
     public Optional<User> findById(UUID id) {
         return Optional.ofNullable(em.find(User.class, id));
-    }
-
-    @Override
-    public Optional<User> findGuestByMail(String mail) {
-        final TypedQuery<User> q = em.createQuery("FROM User u WHERE u.mail = :mail AND u.isGuest = true", User.class);
-        q.setParameter("mail", mail);
-        return q.getResultList().stream().findFirst();
     }
 
     @Override
@@ -100,27 +154,30 @@ public class UserDaoJpa implements UserDao {
     }
 
     @Override
-    public boolean updateUserDetails(UUID id, String password, String firstName, String lastName) {
+    public Optional<User> updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language, Long imageId) {
         User user = em.find(User.class, id);
-        if (user == null) {
-            return false;
-        }
-        user.setPassword(password);
-        user.setFirstName(firstName);
-        user.setLastName(lastName);
-        return true;
-    }
 
-    @Override
-    public boolean updateUserDetailsWithoutPassword(UUID id, String firstName, String lastName, String language) {
-        User user = em.find(User.class, id);
         if (user == null) {
-            return false;
+            return Optional.empty();
         }
-        user.setFirstName(firstName);
-        user.setLastName(lastName);
-        user.setuLanguage(language);
-        return true;
+
+        if(firstName != null){
+            user.setFirstName(firstName);
+        }
+
+        if(lastName != null){
+            user.setLastName(lastName);
+        }
+
+        if(language != null){
+            user.setuLanguage(language);
+        }
+
+        if (imageId != null) {
+            Image image = em.find(Image.class, imageId);
+            user.setProfileImg(image);
+        }
+        return Optional.of(user);
     }
 
     @Override
@@ -140,23 +197,6 @@ public class UserDaoJpa implements UserDao {
     }
 
     @Override
-    public String getFirstName(UUID id) {
-        User u = em.find(User.class, id);
-        return u != null ? u.getFirstName() : null;
-    }
-
-    // Todo preguntar si esta bien esta forma de hacer las cosas
-//    @Override
-//    public boolean deleteVerificationRequest(UUID requestId) {
-//        VerifyRequestModel req = em.find(VerifyRequestModel.class, requestId);
-//        if (req == null) {
-//            return false;
-//        }
-//        em.remove(req);
-//        return true;
-//    }
-
-    @Override
     public boolean deleteVerificationRequest(UUID requestId) {
         int deleted = em.createQuery(
                         "DELETE FROM VerifyRequestModel v WHERE v.requestId = :rid")
@@ -164,7 +204,6 @@ public class UserDaoJpa implements UserDao {
                 .executeUpdate();
         return deleted > 0;
     }
-
 
     @Override
     public boolean verifyUser(UUID requestId) {
@@ -180,20 +219,11 @@ public class UserDaoJpa implements UserDao {
         return true;
     }
 
-    // TOdo Preguntar si es mejor asi con otro llamado a funcion
-//    @Override
-//    public boolean verifyUser(UUID requestId) {
-//        return getVerificationRequest(requestId)
-//                .map(req -> {
-//                    int updated = em.createQuery(
-//                                    "UPDATE User u SET u.isVerified = true WHERE u.uId = :id"
-//                            )
-//                            .setParameter("id", req.getUserId())
-//                            .executeUpdate();
-//                    return updated > 0;
-//                })
-//                .orElse(false);
-//    }
+    @Override
+    public List<VerifyRequestModel> getAllMailRequests() {
+        TypedQuery<VerifyRequestModel> q = em.createQuery("FROM VerifyRequestModel v", VerifyRequestModel.class);
+        return q.getResultList();
+    }
 
     @Override
     public Optional<ProfileStats> getProfileStatsByUserId(UUID id, Sports sport) {
@@ -205,90 +235,4 @@ public class UserDaoJpa implements UserDao {
             return Optional.ofNullable(u.getTennisStats());
         }
     }
-
-
-    @Override
-    public int getNumberOfSessionsJoined(UUID id) {
-        Long count = em.createQuery(
-                        "SELECT COUNT(s) FROM Session s JOIN s.participants p WHERE p.uId = :uid", Long.class
-                )
-                .setParameter("uid", id)
-                .getSingleResult();
-        return count.intValue();
-    }
-
-    @Override
-    public int getNumberOfEventsJoined(UUID id) {
-            Long count = em.createQuery(
-                            "SELECT COUNT(e) FROM EventStat e WHERE e.user.uId = :uid", Long.class)
-                    .setParameter("uid", id)
-                    .getSingleResult();
-            return count.intValue();
-    }
-
-    @Override
-    public List<VerifyRequestModel> getAllMailRequests() {
-        TypedQuery<VerifyRequestModel> q = em.createQuery("FROM VerifyRequestModel v", VerifyRequestModel.class);
-        return q.getResultList();
-    }
-
-    /* Acá comienza la magia de la paginación de SALINI */
-
-    @Override
-    public List<User> getFriends(UUID userId, int page, int pageSize) {
-        int offset = (page - 1) * pageSize;
-
-        String idSql =
-                "SELECT CAST(f.friend_id AS text) AS fid " +
-                        "FROM friendships f " +
-                        "WHERE f.user_id = :userId " +
-                        "LIMIT :limit OFFSET :offset";
-        Query idQ = em.createNativeQuery(idSql);
-        idQ.setParameter("userId", userId);
-        idQ.setParameter("limit", pageSize);
-        idQ.setParameter("offset", offset);
-
-        @SuppressWarnings("unchecked")
-        List<String> idsText = idQ.getResultList();
-        if (idsText.isEmpty()) {
-            return List.of();
-        }
-
-        List<UUID> friendIds = idsText.stream()
-                .map(UUID::fromString)
-                .toList();
-
-        // 2) Cargar entidades User con JPQL
-        List<User> users = em.createQuery(
-                        "SELECT u FROM User u WHERE u.id IN :ids", User.class)
-                .setParameter("ids", friendIds)
-                .getResultList();
-
-        return users;
-    }
-
-    @Override
-    public List<User> getFriendsInSession(UUID userId, long sessionId, int page, int pageSize) {
-        int offset = (page - 1) * pageSize;
-
-        // Using native SQL to get friends who are also in the session
-        Query query = em.createNativeQuery(
-                "SELECT DISTINCT u.* FROM user_accounts u " +
-                        "JOIN friendships f ON u.u_id = f.friend_id " +
-                        "JOIN users_per_session ups ON u.u_id = ups.u_id " +
-                        "WHERE f.user_id = :userId AND ups.s_id = :sessionId " +
-                        "ORDER BY u.mail " +
-                        "LIMIT :pageSize OFFSET :offset",
-                User.class
-        );
-
-        query.setParameter("userId", userId);
-        query.setParameter("sessionId", sessionId);
-        query.setParameter("pageSize", pageSize);
-        query.setParameter("offset", offset);
-
-        return query.getResultList();
-    }
-
-
 }

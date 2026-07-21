@@ -1,13 +1,12 @@
 package ar.edu.itba.paw.models.event;
 
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
 import java.util.UUID;
-
-
 
 @Entity
 @Table(name = "event_tennis_stats")
@@ -21,18 +20,23 @@ public class TennisEventStat extends EventStat {
 
     @Column(name = "set_3_games_won")
     private  Integer set3GamesWon;
+
     @Column(name = "set_4_games_won")
     private  Integer set4GamesWon;
+
     @Column(name = "set_5_games_won")
     private Integer set5GamesWon;
+
     @Column(name = "aces")
     private int aces;
+
     @Column(name = "double_faults")
     private  int doubleFaults;
 
+    public TennisEventStat(){
 
-    TennisEventStat(){}
-    public TennisEventStat(long evId, UUID uId, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int aces, int doubleFaults, int team) {
+    }
+    public TennisEventStat(long evId, UUID uId, int set1GamesWon, int set2GamesWon, int set3GamesWon, int set4GamesWon, int set5GamesWon, int aces, int doubleFaults, int team) {
 
         this(
                 new Events(evId),
@@ -48,7 +52,7 @@ public class TennisEventStat extends EventStat {
         );
     }
 
-    public TennisEventStat(Events evId, User uId, Integer set1GamesWon, Integer set2GamesWon, Integer set3GamesWon, Integer set4GamesWon, Integer set5GamesWon, int aces, int doubleFaults, int team) {
+    public TennisEventStat(Events evId, User uId, int set1GamesWon, int set2GamesWon, int set3GamesWon, int set4GamesWon, int set5GamesWon, int aces, int doubleFaults, int team) {
 
         super(evId, uId, team);
         this.set1GamesWon = set1GamesWon;
@@ -59,6 +63,11 @@ public class TennisEventStat extends EventStat {
         this.aces = aces;
         this.doubleFaults = doubleFaults;
 
+    }
+
+    @Override
+    public Sports getSports() {
+        return Sports.TENNIS;
     }
 
 
@@ -89,7 +98,6 @@ public class TennisEventStat extends EventStat {
     public int getDoubleFaults() {
         return doubleFaults;
     }
-
 
     public void setSet1GamesWon(Integer set1GamesWon) {
         this.set1GamesWon = set1GamesWon;

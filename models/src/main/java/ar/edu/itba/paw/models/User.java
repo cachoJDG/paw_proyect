@@ -2,27 +2,31 @@ package ar.edu.itba.paw.models;
 
 import ar.edu.itba.paw.models.event.FootballEventStat;
 import ar.edu.itba.paw.models.event.TennisEventStat;
-import ar.edu.itba.paw.models.friends.FriendRequest;
+
+import ar.edu.itba.paw.models.friends.Friendship;
 import ar.edu.itba.paw.models.profile.ProfileFootballStats;
 import ar.edu.itba.paw.models.profile.ProfileTennisStats;
+import ar.edu.itba.paw.models.session.Participation;
 import ar.edu.itba.paw.models.session.Session;
 import ar.edu.itba.paw.models.session.SessionFootballStats;
 import ar.edu.itba.paw.models.session.SessionTennisStats;
 
 import javax.persistence.*;
+import java.io.Serial;
+import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
 
-
 @Entity
 @Table(name = "user_accounts")
-public class User {
-// Si quiero tener una sequencia
-//    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "users_user_id_seq")
-//    @SequenceGenerator(sequenceName = "users_user_id_seq", name = "users_user_id_seq", allocationSize = 1)
+public class User implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     @Id
     @Column(name = "u_id", columnDefinition = "UUID", updatable = false, nullable = false)
     private UUID uId;
@@ -42,24 +46,17 @@ public class User {
     @Column(name = "lastname", length = 50)
     private String lastName;
 
-
     @Column(name = "is_guest", nullable = false)
-    private Boolean isGuest;
+    private boolean isGuest;
 
     @Column(name = "is_verified", nullable = false)
-    private Boolean isVerified;
-
-    /// MUY IMPORTANTE. este oneToMany tiene que ser si o si pegarle a la clase concreta, no se
-    /// puede hacer uno solo para la abstracta que agarre a las 2 concretas.
-    /// Y MUY IMPORTANTE el mappedBy TIENE QUE SER EL NOMBRE DE LA VARIABLE JAVA DE LA CLASE HIJA
-    /// NO DE LA BASE DE DATOS.
+    private boolean isVerified;
 
     @OneToMany(mappedBy = "creator", fetch = FetchType.LAZY)
     private Set<Session> sessionsCreated;
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<FootballEventStat> eventFootballStats;
-
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<TennisEventStat> eventTennisStats;
@@ -83,46 +80,26 @@ public class User {
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
     private Set<VerifyRequestModel> verifyRequestModel;
 
-    // TODO preguntar si es correcto hacer esto
-    @ManyToMany
-    @JoinTable(
-            name = "users_per_session",
-            joinColumns = @JoinColumn(name = "u_id"),
-            inverseJoinColumns = @JoinColumn(name = "s_id")
-    )
-    private Set<Session> joinedSessions;
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    private Set<Participation> participations = new HashSet<>();
 
+    @OneToMany(mappedBy = "user")
+    private Set<Friendship> sentFriendships;
 
-    //todo se borra todo esto?
-    @ManyToMany
-    @JoinTable(
-            name = "friendships",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "friend_id")
-    )
-    private Set<User> friends = new HashSet<>();
+    @OneToMany(mappedBy = "friend")
+    private Set<Friendship> receivedFriendships;
 
-    //todo se borra todo esto?
-    @OneToMany(mappedBy = "sender")
-    private Set<FriendRequest> sentFriendRequests;
+    public User() {
 
-    //todo se borra todo esto?
-    @OneToMany(mappedBy = "receiver")
-    private Set<FriendRequest> receivedFriendRequests;
-
-    User() {
-        // Just for Hibernate, we love you!
     }
 
-
-    /// TODO si no anda, gago dice que puede ser xq imageId tiene que ser un Long
     public User(String mail,
                 String password,
                 String firstName,
                 String lastName,
                 String uLanguage,
-                Boolean isGuest,
-                Boolean isVerified) {
+                boolean isGuest,
+                boolean isVerified) {
         this.mail = mail;
         this.password = password;
         this.firstName = firstName;
@@ -132,20 +109,15 @@ public class User {
         this.isVerified = isVerified;
     }
 
-    /// TODO ojo capaz no anda
     public User(UUID userId) {
         this.uId = userId;
     }
 
-    // Esto se deberia correr antes de guardarlo en la database
     @PrePersist
     private void generateUuid() {
         if (uId == null) {
             uId = UUID.randomUUID();
         }
-        //  Asegura los NOT NULL
-        if (isGuest == null)    isGuest    = false;
-        if (isVerified == null) isVerified = false;
     }
 
     public Set<Session> getSessionsCreated() {
@@ -156,23 +128,21 @@ public class User {
         this.sessionsCreated = sessionsCreated;
     }
 
-    public Boolean getVerified() {
+    public boolean getVerified() {
         return isVerified;
     }
 
-    public void setVerified(Boolean verified) {
+    public void setVerified(boolean verified) {
         isVerified = verified;
     }
 
-    public Boolean getGuest() {
+    public boolean getGuest() {
         return isGuest;
     }
 
-    public void setGuest(Boolean guest) {
+    public void setGuest(boolean guest) {
         isGuest = guest;
     }
-
-
 
     public void setLastName(String lastName) {
         this.lastName = lastName;
@@ -286,8 +256,12 @@ public class User {
         this.sessionTennisStats = sessionTennisStats;
     }
 
-    public Set<Session> getJoinedSessions() {
-        return joinedSessions;
+    public Set<Participation> getParticipations() {
+        return participations;
+    }
+
+    public void setParticipations(Set<Participation> participations) {
+        this.participations = participations;
     }
 
     public Image getProfileImg() {
@@ -298,10 +272,6 @@ public class User {
         this.profileImg = profileImg;
     }
 
-    public void setJoinedSessions(Set<Session> joinedSessions) {
-        this.joinedSessions = joinedSessions;
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -309,17 +279,15 @@ public class User {
         return Objects.equals(uId, user.uId);
     }
 
-//    public Set<User> getFriends() {
-//        return friends;
-//    }
-//
-//    public void setFriends(Set<User> friends) {
-//        this.friends = friends;
-//    }
-
     @Override
     public int hashCode() {
         return Objects.hash(uId);
+    }
+
+    //TODO: check fields OLIVE
+    public String eTagHashCode(){
+        int hash = Objects.hash(uId, mail, firstName, lastName, uLanguage, isGuest, isVerified, profileImg);
+        return Integer.toHexString(hash);
     }
 
     @Override
@@ -329,29 +297,24 @@ public class User {
                 '}';
     }
 
-    public Set<User> getFriends() {
-        return friends;
+    public Set<Friendship> getSentFriendships() {
+        return sentFriendships;
     }
 
-    public void setFriends(Set<User> friends) {
-        this.friends = friends;
+    public void setSentFriendships(Set<Friendship> friendRequests) {
+        this.sentFriendships = friendRequests;
     }
 
-    public Set<FriendRequest> getSentFriendRequests() {
-        return sentFriendRequests;
+    public Set<Friendship> getReceivedFriendships() {
+        return receivedFriendships;
     }
 
-    public void setSentFriendRequests(Set<FriendRequest> friendRequests) {
-        this.sentFriendRequests = friendRequests;
+    public void setReceivedFriendships(Set<Friendship> receivedFriendRequests) {
+        this.receivedFriendships = receivedFriendRequests;
     }
 
-    public Set<FriendRequest> getReceivedFriendRequests() {
-        return receivedFriendRequests;
-    }
 
-    public void setReceivedFriendRequests(Set<FriendRequest> receivedFriendRequests) {
-        this.receivedFriendRequests = receivedFriendRequests;
+
+
+
 }
-
-
-    }

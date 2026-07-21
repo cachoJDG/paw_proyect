@@ -1,12 +1,19 @@
 package ar.edu.itba.paw.webapp.form.stats;
 
 
+import javax.validation.constraints.Max;
+import javax.validation.constraints.Min;
+import javax.validation.constraints.NotNull;
 import java.util.UUID;
 
 public class SportStatForm{
 
+    @NotNull(message = "{sportStatForm.userId.null}")
     private UUID userId;
-    private Integer team;
+
+    @Min(0)
+    @Max(2)
+    private int team;
 
     public SportStatForm() {
         this.userId = null;
@@ -21,11 +28,11 @@ public class SportStatForm{
         this.userId = userId;
     }
 
-    public Integer getTeam() {
+    public int getTeam() {
         return team;
     }
 
-    public void setTeam(Integer team) {
+    public void setTeam(int team) {
         this.team = team;
     }
 

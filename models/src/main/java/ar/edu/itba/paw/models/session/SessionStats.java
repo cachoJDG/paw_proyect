@@ -1,28 +1,15 @@
 package ar.edu.itba.paw.models.session;
 
+import ar.edu.itba.paw.models.Sports;
 import ar.edu.itba.paw.models.User;
-import ar.edu.itba.paw.models.event.EventStatId;
 
 import javax.persistence.*;
 import java.util.Objects;
-import java.util.UUID;
 
-
-
-
-/// TODO PREGUNTAR no tengo idea si esto esta bien por el tema de las vistas SQL
-/// SUPUESTAMENTE las usas felizmente como si fuera una tabla, pero no se como hacer
-/// con la estrategia, si va o no va.
 @MappedSuperclass
 @IdClass(SessionStatsId.class)
 public abstract class SessionStats {
 
-
-
-
-
-    /// Insertable y updatable en false porque no se puede modificar
-    /// es para que no tenga conflictos con los de arriba que tocan los mismos campos
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "u_id", insertable = false, updatable = false, foreignKey = @ForeignKey(name = "none"))
     @Id
@@ -33,7 +20,6 @@ public abstract class SessionStats {
     @Id
     private Session session;
 
-
     @Column(name = "wins")
     private int wins;
     @Column(name = "defeats")
@@ -42,8 +28,6 @@ public abstract class SessionStats {
     private double winrate;
     @Column(name = "participations")
     private int participations;
-
-
 
     public SessionStats(Session sId, User uId, int wins, int defeats, double winrate, int participations) {
 
@@ -54,8 +38,6 @@ public abstract class SessionStats {
     }
 
     SessionStats() {}
-
-
 
     public void setWins(int wins) {
         this.wins = wins;
@@ -72,8 +54,6 @@ public abstract class SessionStats {
     public void setParticipations(int participations) {
         this.participations = participations;
     }
-
-
 
     public int getWins() {
         return wins;
@@ -106,6 +86,8 @@ public abstract class SessionStats {
     public void setSession(Session session) {
         this.session = session;
     }
+
+    public abstract Sports getSports();
 
     @Override
     public String toString() {
