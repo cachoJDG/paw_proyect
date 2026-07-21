@@ -1,15 +1,19 @@
 // Modal shown when a user opens a private session they have no access to yet.
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { useModalDismiss } from "../hooks/useModalDismiss";
 
 function PrivateSessionAccessModal({ isPending, feedback, onConfirm, onCancel }) {
   const { t } = useTranslation();
+  const modalRef = useModalDismiss(true, onCancel);
 
   const isSuccess = feedback?.kind === "success";
   const isError = feedback?.kind === "error";
 
   return createPortal(
     <div
+      ref={modalRef}
+      tabIndex={-1}
       className="app-modal"
       role="dialog"
       aria-modal="true"

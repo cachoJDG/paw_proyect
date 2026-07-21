@@ -2,6 +2,7 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import UpdateSessionForm from "./UpdateSessionForm";
+import { useModalDismiss } from "../hooks/useModalDismiss";
 
 function UpdateSessionPanel({ session, onSubmit, variant = "panel" }) {
   const { t } = useTranslation();
@@ -31,6 +32,8 @@ function UpdateSessionPanel({ session, onSubmit, variant = "panel" }) {
     setIsOpen(false);
   }
 
+  const modalRef = useModalDismiss(isOpen, handleCancel);
+
   const trigger = (
     <button className="button-secondary" type="button" onClick={() => setIsOpen(true)}>
       {t("sessionUpdate.open")}
@@ -38,7 +41,14 @@ function UpdateSessionPanel({ session, onSubmit, variant = "panel" }) {
   );
 
   const modal = isOpen ? (
-    <div className="app-modal" role="dialog" aria-modal="true">
+    <div
+      ref={modalRef}
+      tabIndex={-1}
+      className="app-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("sessionUpdate.title")}
+    >
       <div className="app-modal__backdrop" onClick={handleCancel} />
       <div className="app-modal__card panel panel--padded session-update-modal-card" style={{ width: "min(760px, 100%)" }}>
         <div className="toolbar" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.5rem" }}>

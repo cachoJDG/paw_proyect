@@ -17,6 +17,7 @@ import { useCreateFriendRequestMutation } from "../hooks/useCreateFriendRequestM
 import { useFriendRequestsQuery } from "../hooks/useFriendRequestsQuery";
 import { useHandleFriendRequestMutation } from "../hooks/useHandleFriendRequestMutation";
 import { useChangePasswordMutation } from "../hooks/useChangePasswordMutation";
+import { useModalDismiss } from "../hooks/useModalDismiss";
 import { buildUserDisplayName } from "../data/helpers/users";
 import { useUsersQuery } from "../hooks/useUsersQuery";
 
@@ -58,6 +59,11 @@ function UserDetailPage() {
   const [createForm, setCreateForm] = useState({ recipientEmail: "", error: null, success: false });
   const [friendActionState, setFriendActionState] = useState({ requestId: null, error: null });
   const [actionError, setActionError] = useState(null);
+
+  const closeChangePassword = useCallback(() => setIsChangePasswordOpen(false), []);
+  const closePasswordSuccess = useCallback(() => setPasswordSuccess(false), []);
+  const changePasswordRef = useModalDismiss(isChangePasswordOpen, closeChangePassword);
+  const passwordSuccessRef = useModalDismiss(passwordSuccess, closePasswordSuccess);
 
   const handleUnauthorized = useCallback(() => {
     logout();
@@ -265,7 +271,14 @@ function UserDetailPage() {
           ) : null}
 
           {isChangePasswordOpen ? (
-            <div className="app-modal" role="dialog" aria-modal="true" aria-label={t("changePassword.title")}>
+            <div
+              ref={changePasswordRef}
+              tabIndex={-1}
+              className="app-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("changePassword.title")}
+            >
               <div className="app-modal__backdrop" onClick={() => setIsChangePasswordOpen(false)} aria-hidden="true" />
               <div className="app-modal__card panel panel--padded" style={{ maxWidth: "460px", width: "90%", zIndex: 1000 }}>
                 <h2 className="section-title">{t("changePassword.title")}</h2>
@@ -372,7 +385,14 @@ function UserDetailPage() {
           ) : null}
 
           {passwordSuccess ? (
-            <div className="app-modal" role="dialog" aria-modal="true" aria-label={t("changePassword.success")}>
+            <div
+              ref={passwordSuccessRef}
+              tabIndex={-1}
+              className="app-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-label={t("changePassword.success")}
+            >
               <div className="app-modal__backdrop" onClick={() => setPasswordSuccess(false)} aria-hidden="true" />
               <div className="app-modal__card panel panel--padded" style={{ maxWidth: "420px", width: "90%", zIndex: 1000 }}>
                 <div className="status-panel" style={{ marginBottom: "1.25rem" }}>

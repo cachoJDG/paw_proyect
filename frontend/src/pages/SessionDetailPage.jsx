@@ -19,6 +19,7 @@ import { APP_ROUTES } from "../constants/routes";
 import { getSportTheme } from "../constants/sportTheme";
 import { DEFAULT_EVENT_PAGE_SIZE } from "../data/eventSearch";
 import { useHandleSessionParticipationMutation } from "../hooks/useHandleSessionParticipationMutation";
+import { useModalDismiss } from "../hooks/useModalDismiss";
 import { useInviteToSessionMutation } from "../hooks/useInviteToSessionMutation";
 import { useJoinSessionMutation } from "../hooks/useJoinSessionMutation";
 import { useDeleteSessionMutation } from "../hooks/useDeleteSessionMutation";
@@ -367,6 +368,10 @@ function SessionDetailPage() {
   function handleCancelLeave() {
     setIsLeaveConfirmOpen(false);
   }
+
+  const deleteModalRef = useModalDismiss(isDeleteConfirmOpen, handleCancelDelete);
+  const removeParticipantModalRef = useModalDismiss(Boolean(participantToRemove), handleCancelRemoveParticipant);
+  const leaveModalRef = useModalDismiss(isLeaveConfirmOpen, handleCancelLeave);
 
   function handleOpenCreateEvent() {
     lastCreateEventViewRef.current = { activeTab, eventsSubTab, eventsPage };
@@ -1002,6 +1007,8 @@ function SessionDetailPage() {
 
           {isDeleteConfirmOpen ? (
             <div
+              ref={deleteModalRef}
+              tabIndex={-1}
               className="app-modal"
               role="dialog"
               aria-modal="true"
@@ -1027,6 +1034,8 @@ function SessionDetailPage() {
 
           {participantToRemove ? (
             <div
+              ref={removeParticipantModalRef}
+              tabIndex={-1}
               className="app-modal"
               role="dialog"
               aria-modal="true"
@@ -1064,6 +1073,8 @@ function SessionDetailPage() {
 
           {isLeaveConfirmOpen ? (
             <div
+              ref={leaveModalRef}
+              tabIndex={-1}
               className="app-modal"
               role="dialog"
               aria-modal="true"

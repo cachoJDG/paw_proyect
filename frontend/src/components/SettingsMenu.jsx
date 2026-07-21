@@ -7,6 +7,7 @@ import { APP_ROUTES } from "../constants/routes";
 import { extractPositiveIntegerFromLink } from "../data/helpers/links";
 import { buildInitials } from "../data/helpers/users";
 import { useAuth } from "../hooks/useAuth";
+import { useModalDismiss } from "../hooks/useModalDismiss";
 import { useUserDetailQuery } from "../hooks/useUserDetailQuery";
 import RawImage from "./RawImage";
 
@@ -41,6 +42,8 @@ function SettingsMenu() {
   function handleCancelLogout() {
     setIsLogoutConfirmOpen(false);
   }
+
+  const logoutModalRef = useModalDismiss(isLogoutConfirmOpen, handleCancelLogout);
 
   function handleConfirmLogout() {
     setIsLogoutConfirmOpen(false);
@@ -93,6 +96,8 @@ function SettingsMenu() {
 
       {isLogoutConfirmOpen ? createPortal(
         <div
+          ref={logoutModalRef}
+          tabIndex={-1}
           className="app-modal"
           role="dialog"
           aria-modal="true"

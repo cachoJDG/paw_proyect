@@ -7,6 +7,7 @@ import CreateSessionForm from "./CreateSessionForm";
 import { APP_ROUTES } from "../constants/routes";
 import { useAuth } from "../hooks/useAuth";
 import { useCreateSessionMutation } from "../hooks/useCreateSessionMutation";
+import { useModalDismiss } from "../hooks/useModalDismiss";
 
 function CreateSessionQuickAction() {
   const { t } = useTranslation();
@@ -30,6 +31,9 @@ function CreateSessionQuickAction() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // `handleClose` is hoisted; the hook must run before the early returns below.
+  const modalRef = useModalDismiss(isOpen, handleClose);
 
   const isSessionsPage = location.pathname === APP_ROUTES.sessions || location.pathname === "/";
 
@@ -64,7 +68,14 @@ function CreateSessionQuickAction() {
   }
 
   const modal = isOpen ? createPortal(
-    <div className="app-modal" role="dialog" aria-modal="true" aria-label={t("sessionCreate.title")}>
+    <div
+      ref={modalRef}
+      tabIndex={-1}
+      className="app-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("sessionCreate.title")}
+    >
       <div className="app-modal__backdrop" onClick={handleClose} aria-hidden="true"></div>
 
       <div className="app-modal__card panel panel--padded create-session-panel">

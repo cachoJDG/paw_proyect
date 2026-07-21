@@ -12,6 +12,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useEventDetailQuery } from "../hooks/useEventDetailQuery";
 import { useSessionDetailQuery } from "../hooks/useSessionDetailQuery";
 import { useJoinEventMutation } from "../hooks/useJoinEventMutation";
+import { useModalDismiss } from "../hooks/useModalDismiss";
 import { useJoinSessionMutation } from "../hooks/useJoinSessionMutation";
 import { useEventSummaryQuery } from "../hooks/useEventSummaryQuery";
 import { useSessionParticipantsQuery } from "../hooks/useSessionParticipantsQuery";
@@ -154,6 +155,7 @@ function EventActionsMenu({ onEdit, onFinish, onCancel, canFinish }) {
 
 function EditEventModal({ eventSummary, isOpen, onClose, onSubmit, isSubmitting, submitError }) {
   const { t } = useTranslation();
+  const modalRef = useModalDismiss(isOpen, onClose);
 
   const [values, setValues] = useState({
     scheduledAt: eventSummary?.scheduledAt ? eventSummary.scheduledAt.substring(0, 16) : "",
@@ -205,7 +207,14 @@ function EditEventModal({ eventSummary, isOpen, onClose, onSubmit, isSubmitting,
   if (!isOpen) return null;
 
   return (
-    <div className="app-modal" role="dialog" aria-modal="true" aria-label={t("eventUpdate.title")}>
+    <div
+      ref={modalRef}
+      tabIndex={-1}
+      className="app-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t("eventUpdate.title")}
+    >
       <div className="app-modal__backdrop" onClick={onClose} aria-hidden="true" />
       <div className="app-modal__card panel panel--padded" style={{ maxWidth: "500px", width: "90%", zIndex: 1000 }}>
         <h2 className="section-title">{t("eventUpdate.title")}</h2>
@@ -323,6 +332,13 @@ function EventDetailPage() {
   const [joinAccessError, setJoinAccessError] = useState(null);
   const [isStatsEditorOpen, setIsStatsEditorOpen] = useState(false);
   const [isAddParticipantsOpen, setIsAddParticipantsOpen] = useState(false);
+
+  const closeCancelConfirm = useCallback(() => setIsCancelConfirmOpen(false), []);
+  const closeFinishConfirm = useCallback(() => setIsFinishConfirmOpen(false), []);
+  const closeJoinAccessError = useCallback(() => setJoinAccessError(null), []);
+  const cancelConfirmRef = useModalDismiss(isCancelConfirmOpen, closeCancelConfirm);
+  const finishConfirmRef = useModalDismiss(isFinishConfirmOpen, closeFinishConfirm);
+  const joinAccessErrorRef = useModalDismiss(Boolean(joinAccessError), closeJoinAccessError);
 
   useEffect(() => {
     setFinishConfirmed(false);
@@ -655,6 +671,8 @@ function EventDetailPage() {
 
           {isCancelConfirmOpen ? (
             <div
+              ref={cancelConfirmRef}
+              tabIndex={-1}
               className="app-modal"
               role="dialog"
               aria-modal="true"
@@ -692,6 +710,8 @@ function EventDetailPage() {
 
           {isFinishConfirmOpen ? (
             <div
+              ref={finishConfirmRef}
+              tabIndex={-1}
               className="app-modal"
               role="dialog"
               aria-modal="true"
@@ -735,6 +755,8 @@ function EventDetailPage() {
 
           {joinAccessError ? (
             <div
+              ref={joinAccessErrorRef}
+              tabIndex={-1}
               className="app-modal"
               role="dialog"
               aria-modal="true"

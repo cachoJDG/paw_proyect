@@ -18,6 +18,7 @@ import SessionCard from "../components/SessionCard";
 import { useAuth } from "../hooks/useAuth";
 import { useSessionsQuery } from "../hooks/useSessionsQuery";
 import { useCreateSessionMutation } from "../hooks/useCreateSessionMutation";
+import { useModalDismiss } from "../hooks/useModalDismiss";
 
 const MAX_VISIBLE_PAGES = 5;
 
@@ -134,6 +135,8 @@ function SessionsPage() {
     setIsCreateModalOpen(false);
   }
 
+  const createModalRef = useModalDismiss(isCreateModalOpen, handleCloseCreateModal);
+
   async function handleCreateSubmit(payload) {
     setSubmitError(null);
     try {
@@ -155,7 +158,14 @@ function SessionsPage() {
 
   const createModal = isCreateModalOpen
     ? createPortal(
-        <div className="app-modal" role="dialog" aria-modal="true" aria-label={t("sessionCreate.title")}>
+        <div
+          ref={createModalRef}
+          tabIndex={-1}
+          className="app-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("sessionCreate.title")}
+        >
           <div className="app-modal__backdrop" onClick={handleCloseCreateModal} aria-hidden="true"></div>
 
           <div className="app-modal__card panel panel--padded create-session-panel">
