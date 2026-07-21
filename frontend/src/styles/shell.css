@@ -287,7 +287,10 @@
   transform: translateY(0) scale(1);
 }
 
-.floating-create-action:hover {
+.floating-create-action:hover:not(:disabled) {
+  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  border-color: #7dd3fc;
+  color: #ffffff;
   transform: scale(1.1);
   box-shadow: 0 14px 30px rgba(2, 132, 199, 0.55);
 }
@@ -296,12 +299,14 @@
   font-size: 1.5rem;
   font-weight: bold;
   line-height: 1;
+  color: #ffffff;
   transition: transform 0.3s ease;
   display: inline-block;
   user-select: none;
 }
 
 .floating-create-action:hover .floating-create-action__icon {
+  color: #ffffff;
   transform: rotate(90deg);
 }
 
