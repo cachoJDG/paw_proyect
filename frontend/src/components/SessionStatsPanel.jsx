@@ -58,7 +58,6 @@ function SessionStatsPanel({ state, t }) {
       <div className="toolbar toolbar--start">
         <div>
           <h3 className="section-title">{t("legacy.profile.stats.title")}</h3>
-          <p className="helper-text">{t("session.detail.description")}</p>
         </div>
       </div>
 
