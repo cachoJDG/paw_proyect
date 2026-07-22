@@ -223,6 +223,16 @@
   border-color: rgba(245, 243, 245, 0.22);
 }
 
+.settings-menu__guest-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 138px;
+  border-radius: 999px;
+  padding-inline: 1.35rem;
+  text-align: center;
+}
+
 .app-modal {
   position: fixed;
   inset: 0;
