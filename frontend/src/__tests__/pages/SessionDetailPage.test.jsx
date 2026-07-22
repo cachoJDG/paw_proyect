@@ -5,7 +5,6 @@ import { Route, Routes } from "react-router-dom";
 import { API_ACCEPT, API_HEADERS, API_ROUTES } from "../../constants/api";
 import { STORAGE_KEYS } from "../../constants/auth";
 import { PARTICIPATION_STATUS } from "../../constants/domain";
-import { getStoredJoinState } from "../../data/sessionJoinState";
 import i18n from "../../i18n";
 import SessionDetailPage from "../../pages/SessionDetailPage";
 import { buildEventListPayload, eventsUrl } from "../mocks/EventsApiMock";
@@ -52,7 +51,7 @@ describe("SessionDetailPage", () => {
   });
 
   it("lets a non-owner join a public session and shows joined feedback", async () => {
-    let acceptedParticipants = [];
+    let myJoinType = null;
 
     server.use(
       http.get(sessionsUrl(API_ROUTES.sessionDetail(":sessionId")), ({ params }) => {
@@ -68,21 +67,21 @@ describe("SessionDetailPage", () => {
           },
         });
       }),
-      http.get(sessionsUrl(API_ROUTES.sessionParticipants(":sessionId")), ({ request }) => {
-        const status = new URL(request.url).searchParams.get("status");
-
-        if (status === PARTICIPATION_STATUS.pending) {
-          return new HttpResponse(null, { status: 204 });
+      http.get(sessionsUrl(API_ROUTES.sessionParticipants(":sessionId")), () =>
+        new HttpResponse(null, { status: 204 })),
+      http.get(`${sessionsUrl(API_ROUTES.sessionParticipants(":sessionId"))}/:userId`, () => {
+        if (!myJoinType) {
+          return HttpResponse.json({ message: "Not found" }, { status: 404 });
         }
 
-        if (acceptedParticipants.length === 0) {
-          return new HttpResponse(null, { status: 204 });
-        }
-
-        return HttpResponse.json(acceptedParticipants, {
+        return HttpResponse.json(buildSessionParticipantPayload({
+          userId: TEST_USER_ID,
+          email: TEST_USER_EMAIL,
+          joinType: myJoinType,
+        }), {
           status: 200,
           headers: {
-            [API_HEADERS.contentType]: API_ACCEPT.sessionParticipants,
+            [API_HEADERS.contentType]: API_ACCEPT.sessionSingleParticipant,
           },
         });
       }),
@@ -90,11 +89,7 @@ describe("SessionDetailPage", () => {
         await expect(request.json()).resolves.toEqual({ email: TEST_USER_EMAIL });
         expect(request.headers.get(API_HEADERS.contentType)).toBe(API_ACCEPT.sessionInvite);
 
-        acceptedParticipants = [buildSessionParticipantPayload({
-          userId: TEST_USER_ID,
-          email: TEST_USER_EMAIL,
-          joinType: PARTICIPATION_STATUS.accepted,
-        })];
+        myJoinType = PARTICIPATION_STATUS.accepted;
 
         return HttpResponse.json({ joinType: PARTICIPATION_STATUS.accepted }, {
           status: 201,
@@ -143,7 +138,6 @@ describe("SessionDetailPage", () => {
     await user.click(screen.getByRole("button", { name: "Send request" }));
 
     expect(await screen.findByText("Your request to join the private group was sent. The owner can now accept or reject it.")).toBeInTheDocument();
-    await waitFor(() => expect(getStoredJoinState(SESSION_ID)).toBe(PARTICIPATION_STATUS.pending));
   });
 
   it("opens the summary pending requests panel by default for owners with pending requests", async () => {

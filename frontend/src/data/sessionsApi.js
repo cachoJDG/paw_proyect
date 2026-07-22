@@ -193,6 +193,31 @@ export async function fetchSessionParticipants({ sessionId, status = PARTICIPATI
   };
 }
 
+export async function fetchMyParticipation({ sessionId, userId, signal }) {
+  const response = await sendAuthenticatedRequest({
+    method: "get",
+    url: `${API_ROUTES.sessionParticipants(sessionId)}/${userId}`,
+    signal,
+    headers: {
+      [API_HEADERS.accept]: API_ACCEPT.sessionSingleParticipant,
+    },
+    validateStatus: () => true,
+  });
+
+  // A 404 means the current user has no participation for this session.
+  if (response.status === 404) {
+    return { status: 200, message: null, joinType: null };
+  }
+
+  const item = response.data && typeof response.data === "object" ? response.data : null;
+
+  return {
+    status: response.status,
+    message: extractApiErrorMessage(response.data),
+    joinType: item?.joinType ?? null,
+  };
+}
+
 export async function removeSessionParticipant({ sessionId, userId }) {
   const response = await sendAuthenticatedRequest({
     method: "delete",

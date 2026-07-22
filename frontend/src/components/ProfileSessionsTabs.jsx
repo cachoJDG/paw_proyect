@@ -2,8 +2,11 @@
 // Each tab activates one of the personal session filters (friends, requests, invitations).
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
 import SessionCard from "./SessionCard";
+import { PARTICIPATION_STATUS } from "../constants/domain";
 import { DEFAULT_SESSION_FILTERS, getSessionsPageFromLink } from "../data/sessionSearch";
+import { useHandleSessionParticipationMutation } from "../hooks/useHandleSessionParticipationMutation";
 import { useSessionsQuery } from "../hooks/useSessionsQuery";
 
 const TABS = ["friends", "requests", "invitations"];
@@ -37,6 +40,9 @@ function buildTabFilters(tab, currentUserId) {
 
 function ProfileSessionsTabs({ currentUserId, isCurrentUser = true, onUnauthorized }) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const handleParticipationMutation = useHandleSessionParticipationMutation();
+  const [processingInvitationId, setProcessingInvitationId] = useState(null);
   const [activeTab, setActiveTab] = useState(TABS[0]);
   const [pagesByTab, setPagesByTab] = useState({
     friends: 1,
@@ -83,6 +89,32 @@ function ProfileSessionsTabs({ currentUserId, isCurrentUser = true, onUnauthoriz
   function goToLink(rel) {
     goToPage(getSessionsPageFromLink(links[rel]));
   }
+
+  async function resolveInvitation(session, status) {
+    if (processingInvitationId) return;
+
+    setProcessingInvitationId(session.id);
+
+    try {
+      await handleParticipationMutation.mutateAsync({
+        sessionId: session.id,
+        userId: currentUserId,
+        status,
+      });
+      await queryClient.invalidateQueries({ queryKey: ["sessions"] });
+    } catch (mutationError) {
+      if (mutationError?.key === "errors.auth.sessionExpired") {
+        onUnauthorized?.();
+        return;
+      }
+
+      alert(mutationError?.message ?? t(mutationError?.key ?? "errors.sessionRequests.network", mutationError?.values));
+    } finally {
+      setProcessingInvitationId(null);
+    }
+  }
+
+  const showInvitationActions = isCurrentUser && activeTab === "invitations";
 
   if (!currentUserId) {
     return null;
@@ -141,6 +173,11 @@ function ProfileSessionsTabs({ currentUserId, isCurrentUser = true, onUnauthoriz
               key={session.id ?? session.links?.self}
               session={session}
               isPendingInScope={isCurrentUser && activeTab === "requests"}
+              invitationActions={showInvitationActions ? {
+                onAccept: () => resolveInvitation(session, PARTICIPATION_STATUS.accepted),
+                onReject: () => resolveInvitation(session, PARTICIPATION_STATUS.rejected),
+                isProcessing: processingInvitationId === session.id,
+              } : undefined}
             />
           ))}
         </div>

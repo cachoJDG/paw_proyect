@@ -49,6 +49,7 @@ export const API_ACCEPT = {
   sessionUpdate: "application/vnd.sportrack.sessionupdate.v1+json",
   sessionParticipant: "application/vnd.sportrack.sessionparticipant.v1+json",
   sessionParticipants: "application/vnd.sportrack.sessionparticipantstatus.v1+json",
+  sessionSingleParticipant: "application/vnd.sportrack.sessionsingleparticipantstatus.v1+json",
   sessionHandleParticipation: "application/vnd.sportrack.sessionhandleparticipation.v1+json",
   sessionInvite: "application/vnd.sportrack.sessioninvite.v1+json",
   sessionStats: "application/vnd.sportrack.sessionstats.v1+json",

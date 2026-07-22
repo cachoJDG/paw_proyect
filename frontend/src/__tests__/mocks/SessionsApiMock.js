@@ -163,6 +163,15 @@ export const sessionsHandlers = [
     });
   }),
 
+  http.get(`${sessionsUrl(API_ROUTES.sessionParticipants(":sessionId"))}/:userId`, ({ request }) => {
+    if (!isAuthorized(request)) {
+      return HttpResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    // By default the current user has no participation for the session.
+    return HttpResponse.json({ message: "Not found" }, { status: 404 });
+  }),
+
   http.post(sessionsUrl(API_ROUTES.sessionParticipants(":sessionId")), ({ request }) => {
     if (!isAuthorized(request)) {
       return HttpResponse.json({ message: "Unauthorized" }, { status: 401 });

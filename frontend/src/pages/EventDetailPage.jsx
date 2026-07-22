@@ -9,7 +9,6 @@ import EventEditModal from "../components/EventEditModal";
 import EventStatsTeamList from "../components/EventStatsTeamList";
 import TeamAssignmentPanel from "../components/TeamAssignmentPanel";
 import { APP_ROUTES } from "../constants/routes";
-import { PARTICIPATION_STATUS } from "../constants/domain";
 import { getSportTheme } from "../constants/sportTheme";
 import { useAuth } from "../hooks/useAuth";
 import { useEventDetailQuery } from "../hooks/useEventDetailQuery";
@@ -22,7 +21,6 @@ import { useSessionParticipantsQuery } from "../hooks/useSessionParticipantsQuer
 import { useSessionStatsQuery } from "../hooks/useSessionStatsQuery";
 import EventStatsUploadForm from "../components/EventStatsUploadForm";
 import { extractUserIdFromLink } from "../data/helpers/users";
-import { saveJoinState } from "../data/sessionJoinState";
 import { useUpdateEventMutation } from "../hooks/useUpdateEventMutation";
 import { useCancelEventMutation } from "../hooks/useCancelEventMutation";
 import { useFinishEventMutation } from "../hooks/useFinishEventMutation";
@@ -230,13 +228,10 @@ function EventDetailPageContent({ eventId }) {
     if (!targetSessionId) return;
 
     try {
-      const participation = await joinSessionMutation.mutateAsync({
+      await joinSessionMutation.mutateAsync({
         sessionId: targetSessionId,
         email: currentUserEmail,
       });
-      if (participation?.joinType) {
-        saveJoinState(targetSessionId, participation.joinType);
-      }
       setJoinAccessError(null);
     } catch (joinError) {
       if (joinError?.key === "errors.auth.sessionExpired") {
@@ -245,10 +240,6 @@ function EventDetailPageContent({ eventId }) {
       }
 
       if (joinError?.key === "errors.sessionJoin.conflict") {
-        const nextJoinState = sessionQuery.item?.private
-          ? PARTICIPATION_STATUS.pending
-          : PARTICIPATION_STATUS.accepted;
-        saveJoinState(targetSessionId, nextJoinState);
         setJoinAccessError(null);
         return;
       }
