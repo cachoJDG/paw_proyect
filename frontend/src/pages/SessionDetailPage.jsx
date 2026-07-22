@@ -11,7 +11,7 @@ import SessionSummaryTab from "../components/SessionSummaryTab";
 import { PARTICIPATION_STATUS } from "../constants/domain";
 import { extractPositiveIntegerFromLink } from "../data/helpers/links";
 import { extractUserIdFromLink } from "../data/helpers/users";
-import { clearJoinState, getStoredJoinState, saveJoinState } from "../data/sessionJoinState";
+import { myParticipationQueryKey, useMyParticipationQuery } from "../hooks/useMyParticipationQuery";
 import PrivateSessionAccessModal from "../components/PrivateSessionAccessModal";
 import CreateEventModal from "../components/CreateEventModal";
 import { APP_ROUTES } from "../constants/routes";
@@ -35,32 +35,9 @@ function extractCreatorId(creator) {
   return extractUserIdFromLink(creator);
 }
 
-function resolveJoinState({ sessionId, item, participantsState, currentUserEmail }) {
-  const storedJoinState = getStoredJoinState(sessionId);
-
-  if (currentUserEmail && ["success", "empty"].includes(participantsState.status)) {
-    const isAcceptedParticipant = participantsState.status === "success"
-      ? participantsState.items.some((participant) => participant.email === currentUserEmail)
-      : false;
-
-    if (isAcceptedParticipant) return PARTICIPATION_STATUS.accepted;
-  }
-
-  if (storedJoinState === PARTICIPATION_STATUS.pending) {
-    return PARTICIPATION_STATUS.pending;
-  }
-
-  if (
-    storedJoinState === PARTICIPATION_STATUS.accepted
-    && !["success", "empty"].includes(participantsState.status)
-  ) {
-    return PARTICIPATION_STATUS.accepted;
-  }
-
-  if (item.currentPlayers >= item.maxPlayers) {
-    return null;
-  }
-
+function resolveJoinState(myParticipation) {
+  if (myParticipation === PARTICIPATION_STATUS.accepted) return PARTICIPATION_STATUS.accepted;
+  if (myParticipation === PARTICIPATION_STATUS.pending) return PARTICIPATION_STATUS.pending;
   return null;
 }
 
@@ -112,6 +89,12 @@ function SessionDetailPage() {
     sessionId,
     onUnauthorized: handleUnauthorized,
   });
+  const myParticipation = useMyParticipationQuery({
+    sessionId,
+    userId: currentUserId,
+    enabled: isAuthenticated,
+    onUnauthorized: handleUnauthorized,
+  });
   const pendingParticipantsState = useSessionParticipantsQuery({
     sessionId,
     status: PARTICIPATION_STATUS.pending,
@@ -124,7 +107,7 @@ function SessionDetailPage() {
     ? pendingParticipantsState.items.length
     : 0;
   const joinFeedback = status === "success" && item
-    ? resolveJoinState({ sessionId, item, participantsState, currentUserEmail })
+    ? resolveJoinState(myParticipation)
     : null;
   const [eventsSubTab, setEventsSubTab] = useState("upcoming");
   const [eventsPage, setEventsPage] = useState(1);
@@ -206,6 +189,10 @@ function SessionDetailPage() {
     navigate(APP_ROUTES.sessions, { replace: true });
   }
 
+  function refreshMyParticipation() {
+    queryClient.invalidateQueries({ queryKey: myParticipationQueryKey(sessionId, currentUserId) });
+  }
+
   async function handleRequestAccess() {
     if (!isAuthenticated) {
       navigate(APP_ROUTES.login, { state: { from: currentPath } });
@@ -215,10 +202,8 @@ function SessionDetailPage() {
     setAccessRequestFeedback(null);
 
     try {
-      const participation = await joinSessionMutation.mutateAsync({ sessionId, email: currentUserEmail });
-      if (participation?.joinType) {
-        saveJoinState(sessionId, participation.joinType);
-      }
+      await joinSessionMutation.mutateAsync({ sessionId, email: currentUserEmail });
+      refreshMyParticipation();
       setAccessRequestFeedback({ kind: "success" });
     } catch (joinError) {
       if (joinError?.key === "errors.auth.sessionExpired") {
@@ -227,7 +212,7 @@ function SessionDetailPage() {
       }
 
       if (joinError?.key === "errors.sessionJoin.conflict") {
-        saveJoinState(sessionId, PARTICIPATION_STATUS.pending);
+        refreshMyParticipation();
         setAccessRequestFeedback({ kind: "success" });
         return;
       }
@@ -333,7 +318,7 @@ function SessionDetailPage() {
     try {
       const participation = await joinSessionMutation.mutateAsync({ sessionId, email: currentUserEmail });
       if (participation?.joinType) {
-        saveJoinState(sessionId, participation.joinType);
+        refreshMyParticipation();
         setJoinSuccessFeedback(participation.joinType);
       }
     } catch (joinError) {
@@ -344,10 +329,7 @@ function SessionDetailPage() {
 
       if (joinError?.key === "errors.sessionJoin.conflict") {
         const nextJoinState = item?.private ? PARTICIPATION_STATUS.pending : PARTICIPATION_STATUS.accepted;
-        saveJoinState(
-          sessionId,
-          nextJoinState,
-        );
+        refreshMyParticipation();
         setJoinSuccessFeedback(nextJoinState);
         return;
       }
@@ -391,7 +373,7 @@ function SessionDetailPage() {
       await removeParticipantMutation.mutateAsync({ sessionId, userId });
 
       if (userId === currentUserId) {
-        clearJoinState(sessionId);
+        refreshMyParticipation();
         setJoinSuccessFeedback(null);
       }
     } catch (removeError) {

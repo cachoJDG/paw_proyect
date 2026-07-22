@@ -3,16 +3,21 @@ import { useTranslation } from "react-i18next";
 import RawImage from "./RawImage";
 import { APP_ROUTES } from "../constants/routes";
 import { extractPositiveIntegerFromLink } from "../data/helpers/links";
-import { getStoredJoinState } from "../data/sessionJoinState";
 import logoUrl from "../assets/branding/logo.png";
 
-function SessionCard({ session, isJoinedInScope, isPendingInScope }) {
+function SessionCard({ session, isJoinedInScope, isPendingInScope, invitationActions }) {
   const { t } = useTranslation();
   const location = useLocation();
 
-  const joinState = getStoredJoinState(session.id);
-  const isJoined = isJoinedInScope || joinState === "ACCEPTED";
-  const isPending = !isJoined && (isPendingInScope || joinState === "PENDING");
+  const isJoined = Boolean(isJoinedInScope);
+  const isPending = !isJoined && Boolean(isPendingInScope);
+
+  // Invitation actions live inside the card <Link>, so clicks must not navigate.
+  function runInvitationAction(event, action) {
+    event.preventDefault();
+    event.stopPropagation();
+    action();
+  }
 
   const sportLabel = session.sport
     ? t(`legacy.session.create.form.sport.${session.sport.toLowerCase()}`, { defaultValue: session.sport })
@@ -83,6 +88,32 @@ function SessionCard({ session, isJoinedInScope, isPendingInScope }) {
           <div className="joined-indicator" style={{ color: "#576ca8" }}>
             <span style={{ backgroundColor: "#e7edfb", color: "#576ca8" }}>✓</span>
             <strong>{t("legacy.session.all.requestpending")}</strong>
+          </div>
+        ) : invitationActions ? (
+          <div
+            className="actions session-card-invitation-actions"
+            style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem", width: "100%" }}
+          >
+            <button
+              className="button-primary"
+              type="button"
+              style={{ minHeight: "36px", padding: "0.35rem 0.5rem", display: "flex", justifyContent: "center", alignItems: "center", gap: "0.35rem" }}
+              disabled={invitationActions.isProcessing}
+              aria-label={t("sessionRequests.accept")}
+              onClick={(event) => runInvitationAction(event, invitationActions.onAccept)}
+            >
+              <span aria-hidden="true">✓</span> {t("sessionRequests.accept")}
+            </button>
+            <button
+              className="button-secondary"
+              type="button"
+              style={{ minHeight: "36px", padding: "0.35rem 0.5rem", display: "flex", justifyContent: "center", alignItems: "center", gap: "0.35rem" }}
+              disabled={invitationActions.isProcessing}
+              aria-label={t("sessionRequests.reject")}
+              onClick={(event) => runInvitationAction(event, invitationActions.onReject)}
+            >
+              <span aria-hidden="true">✕</span> {t("sessionRequests.reject")}
+            </button>
           </div>
         ) : (
           <div className="details-indicator">

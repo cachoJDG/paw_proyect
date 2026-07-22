@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { APP_ROUTES } from "../constants/routes";
 import { PARTICIPATION_STATUS } from "../constants/domain";
-import { saveJoinState } from "../data/sessionJoinState";
 import { useAuth } from "../hooks/useAuth";
 import { useHandleSessionParticipationMutation } from "../hooks/useHandleSessionParticipationMutation";
 
@@ -33,8 +32,7 @@ function SessionInvitationPage() {
         status: PARTICIPATION_STATUS.accepted,
       },
       {
-        onSuccess: (participation) => {
-          saveJoinState(sessionId, participation?.joinType ?? PARTICIPATION_STATUS.accepted);
+        onSuccess: () => {
           navigate(APP_ROUTES.sessionDetail(sessionId), { replace: true });
         },
         onError: (requestError) => {
