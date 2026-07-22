@@ -1,4 +1,4 @@
-package ar.edu.itba.paw.webapp.form.stats;
+package ar.edu.itba.paw.webapp.form.rest.stats;
 
 
 import javax.validation.constraints.Max;

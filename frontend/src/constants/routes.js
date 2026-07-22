@@ -14,6 +14,6 @@ export const APP_ROUTES = {
   userDetail: (userId) => `/users/${userId}`,
   friendRequests: "/friends/requests",
   settingsEdit: "/settings/edit",
-  verifyEmail: "/verify/email",
-  verifyEmailWithToken: (requestId) => `/verify/email/${requestId}`,
+  verifyEmail: "/email-verification",
+  verifyEmailWithToken: (requestId) => `/email-verification/${requestId}`,
 };

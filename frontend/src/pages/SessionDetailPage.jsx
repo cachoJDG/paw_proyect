@@ -70,7 +70,7 @@ function SessionDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const { logout, currentUserEmail, currentUserId } = useAuth();
+  const { logout, currentUserEmail, currentUserId, isAuthenticated } = useAuth();
   const handleParticipationMutation = useHandleSessionParticipationMutation();
   const inviteToSessionMutation = useInviteToSessionMutation();
   const joinSessionMutation = useJoinSessionMutation();
@@ -207,6 +207,11 @@ function SessionDetailPage() {
   }
 
   async function handleRequestAccess() {
+    if (!isAuthenticated) {
+      navigate(APP_ROUTES.login, { state: { from: currentPath } });
+      return;
+    }
+
     setAccessRequestFeedback(null);
 
     try {
@@ -318,6 +323,11 @@ function SessionDetailPage() {
   }
 
   async function handleJoinSession() {
+    if (!isAuthenticated) {
+      navigate(APP_ROUTES.login, { state: { from: currentPath } });
+      return;
+    }
+
     setJoinSuccessFeedback(null);
 
     try {

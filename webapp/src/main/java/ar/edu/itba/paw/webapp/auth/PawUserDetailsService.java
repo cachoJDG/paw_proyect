@@ -33,9 +33,9 @@ public class PawUserDetailsService implements UserDetailsService {
         if(user.isGuest()){
             throw new UserIsGuestException("exception.user.is.guest");
         }
-        if(!user.isVerified()){
-            throw new UserIsNotVerifiedException("User is not verified");
-        }
+//        if(!user.isVerified()){
+//            throw new UserIsNotVerifiedException("User is not verified");
+//        }
         final Collection<? extends GrantedAuthority> authorities = Arrays.asList(
                 new SimpleGrantedAuthority("ROLE_USER"),
                 new SimpleGrantedAuthority("ROLE_ADMIN")

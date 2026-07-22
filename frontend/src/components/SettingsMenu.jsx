@@ -64,10 +64,10 @@ function SettingsMenu() {
     if (isOnAuthPage) return null;
     return (
       <div className="settings-menu">
-        <Link className="settings-menu__logout button-secondary" to={APP_ROUTES.login}>
+        <Link className="settings-menu__guest-action settings-menu__logout button-secondary" to={APP_ROUTES.login}>
           {t("login.submit")}
         </Link>
-        <Link className="settings-menu__logout button-secondary" to={APP_ROUTES.register}>
+        <Link className="settings-menu__guest-action settings-menu__logout button-secondary" to={APP_ROUTES.register}>
           {t("register.submit")}
         </Link>
       </div>

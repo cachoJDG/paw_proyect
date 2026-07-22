@@ -90,6 +90,9 @@ public class BasicAuthFilter extends OncePerRequestFilter {
                         SecurityContextHolder.getContext().setAuthentication(authentication);
                     }
                     else {
+                        Authentication authResult = authenticationManager.authenticate(
+                                new UsernamePasswordAuthenticationToken(email, password)
+                        );
                         userService.resendVerificationMail(email);
                         throw new UserIsNotVerifiedException("User is not verified");
                     }

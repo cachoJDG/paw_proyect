@@ -8,14 +8,14 @@ import ar.edu.itba.paw.webapp.auth.PawAuthUser;
 import ar.edu.itba.paw.webapp.dto.events.EventDto;
 import ar.edu.itba.paw.webapp.dto.events.EventStatsListDto;
 import ar.edu.itba.paw.webapp.dto.events.TeamAssignmentDto;
-import ar.edu.itba.paw.webapp.form.events.EventUpdateForm;
-import ar.edu.itba.paw.webapp.form.events.EventsCreateForm;
+import ar.edu.itba.paw.webapp.form.rest.events.EventUpdateForm;
+import ar.edu.itba.paw.webapp.form.rest.events.EventsCreateForm;
 import ar.edu.itba.paw.webapp.form.rest.common.UserIdForm;
 import ar.edu.itba.paw.webapp.form.rest.events.EventFilterForm;
 import ar.edu.itba.paw.webapp.form.rest.events.TeamAssignmentForm;
 import ar.edu.itba.paw.webapp.form.rest.events.TeamAssignmentListForm;
-import ar.edu.itba.paw.webapp.form.stats.FStatsFormList;
-import ar.edu.itba.paw.webapp.form.stats.TStatsFormList;
+import ar.edu.itba.paw.webapp.form.rest.stats.FStatsFormList;
+import ar.edu.itba.paw.webapp.form.rest.stats.TStatsFormList;
 import ar.edu.itba.paw.webapp.utils.MIMETypes;
 import ar.edu.itba.paw.webapp.utils.PaginationUtils;
 import ar.edu.itba.paw.webapp.utils.UriUtils.EventStatsUriUtils;
@@ -149,8 +149,6 @@ public class EventResource {
     @PreAuthorize("@accessHelper.canAccessEvent(#eventId)")
     public Response getEventStats(@PathParam("id") long eventId,
                                   @Context Request request){
-        final PawAuthUser loggedUser = Utils.getLoggedUser();
-
         List<UserWithEventStats<? extends EventStat>> stats = eventsService.getEventStatsWithUser(eventId);
 
         if (stats.isEmpty()) {

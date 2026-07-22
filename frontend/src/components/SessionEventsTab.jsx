@@ -27,7 +27,6 @@ function SessionEventsTab({ state, subTab, setSubTab, setPage, isOwner, onCreate
       <div className="toolbar toolbar--start" style={{ marginBottom: "1rem" }}>
         <div>
           <h3 className="section-title">{t("session.detail.events")}</h3>
-          <p className="helper-text">{t("session.detail.description")}</p>
         </div>
       </div>
 

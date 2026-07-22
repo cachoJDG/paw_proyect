@@ -36,10 +36,6 @@ export const router = createBrowserRouter(
           element: <LoginPage />,
         },
         {
-          path: APP_ROUTES.verifyEmail,
-          element: <VerifyEmailPage />,
-        },
-        {
           path: `${APP_ROUTES.verifyEmail}/:requestId`,
           element: <VerifyEmailPage />,
         },
@@ -69,11 +65,7 @@ export const router = createBrowserRouter(
         },
         {
           path: `${APP_ROUTES.sessions}/:sessionId`,
-          element: (
-            <ProtectedRoute>
-              <SessionDetailPage />
-            </ProtectedRoute>
-          ),
+          element: <SessionDetailPage />,
         },
         {
           path: `${APP_ROUTES.sessions}/:sessionId/participants/:userId`,
