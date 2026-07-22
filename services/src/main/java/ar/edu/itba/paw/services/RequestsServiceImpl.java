@@ -439,6 +439,7 @@ public class RequestsServiceImpl implements RequestsService {
             throw new FriendShipNotFromUser();
         }
         requestsDao.acceptFriendRequest(friendId, f.getUser().getuId());
+        sendFriendRequestAcceptedEmail(friendId, f.getUser().getuId());
     }
 
     private void sendFriendRequestAcceptedEmail(UUID userId, UUID friendId) {
