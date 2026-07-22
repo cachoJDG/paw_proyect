@@ -65,11 +65,7 @@ export const router = createBrowserRouter(
         },
         {
           path: `${APP_ROUTES.sessions}/:sessionId`,
-          element: (
-            <ProtectedRoute>
-              <SessionDetailPage />
-            </ProtectedRoute>
-          ),
+          element: <SessionDetailPage />,
         },
         {
           path: `${APP_ROUTES.sessions}/:sessionId/participants/:userId`,

@@ -149,8 +149,6 @@ public class EventResource {
     @PreAuthorize("@accessHelper.canAccessEvent(#eventId)")
     public Response getEventStats(@PathParam("id") long eventId,
                                   @Context Request request){
-        final PawAuthUser loggedUser = Utils.getLoggedUser();
-
         List<UserWithEventStats<? extends EventStat>> stats = eventsService.getEventStatsWithUser(eventId);
 
         if (stats.isEmpty()) {
