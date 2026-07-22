@@ -36,10 +36,6 @@ export const router = createBrowserRouter(
           element: <LoginPage />,
         },
         {
-          path: APP_ROUTES.verifyEmail,
-          element: <VerifyEmailPage />,
-        },
-        {
           path: `${APP_ROUTES.verifyEmail}/:requestId`,
           element: <VerifyEmailPage />,
         },

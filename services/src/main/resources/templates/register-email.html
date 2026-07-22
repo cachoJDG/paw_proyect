@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <title th:text="#{welcome.email.title}"></title>
@@ -27,8 +28,8 @@
             <p th:text="#{welcome.email.take.look}"></p>
 
             <div class="button-container">
-                <a th:href="${baseUrl + 'verify/email/' + requestId}" class="action-button"
-                th:text="#{welcome.email.view.sessions}"></a>
+                <a th:href="${baseUrl + 'email-verification/' + requestId}" class="action-button"
+                    th:text="#{welcome.email.view.sessions}"></a>
             </div>
 
             <p th:text="#{mail.team}"></p>
@@ -40,4 +41,5 @@
     </div>
 
 </body>
+
 </html>

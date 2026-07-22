@@ -1,3 +1,4 @@
+
 // Login screen for the initial Basic Auth handshake.
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -93,17 +94,6 @@ function LoginPage() {
         {error ? (
           <div className="status-panel status-panel--error">
             <p>{error.message ?? t(error.key, error.values)}</p>
-            {error.key === "errors.auth.unverifiedEmail" && (
-              <div style={{ marginTop: "0.5rem" }}>
-                <Link
-                  className="auth-inline-link"
-                  to={`${APP_ROUTES.verifyEmail}?email=${encodeURIComponent(email)}`}
-                  style={{ textDecoration: "underline", fontWeight: "bold" }}
-                >
-                  {t("verification.title")}
-                </Link>
-              </div>
-            )}
           </div>
         ) : null}
 
